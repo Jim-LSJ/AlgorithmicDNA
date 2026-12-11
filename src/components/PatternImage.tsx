@@ -1,5 +1,4 @@
-import React from 'react';
-import Image from 'next/image';
+import React, { useState } from 'react';
 import { useLanguage } from './LanguageContext';
 
 interface PatternImageProps {
@@ -9,13 +8,15 @@ interface PatternImageProps {
 
 const PatternImage: React.FC<PatternImageProps> = ({ src, alt }) => {
   const { t } = useLanguage();
-  if (!src) return null;
+  const [imgError, setImgError] = useState(false);
+  if (!src || imgError) return null;
 
   return (
     <div className="relative w-full max-h-[500px] aspect-video rounded-3xl overflow-hidden border border-slate-200 bg-slate-950 mb-12 shadow-2xl group/img">
       <img
         src={src}
         alt={alt}
+        onError={() => setImgError(true)}
         className="object-contain w-full h-full group-hover/img:scale-[1.02] transition-transform duration-1000"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent pointer-events-none" />

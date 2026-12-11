@@ -20,7 +20,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [codeLanguage, setCodeLanguage] = useState<CodeLanguage>('python');
 
   const t = (key: TranslationKey): string => {
-    return translations[language][key] || translations['en'][key];
+    return translations[language][key] || translations['en'][key] || key;
   };
 
   return (

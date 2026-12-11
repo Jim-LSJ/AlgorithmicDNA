@@ -6,6 +6,7 @@ import LanguageSelector from '@/components/LanguageSelector';
 import PatternCard from '@/components/PatternCard';
 import { Dna, Sparkles, BookOpen } from 'lucide-react';
 import { AlgorithmPattern } from '@/types';
+import { getCategoryTranslationKey } from '@/lib/categories';
 
 interface HomeClientProps {
   patterns: AlgorithmPattern[];
@@ -71,29 +72,8 @@ export default function HomeClient({ patterns, totalVariations }: HomeClientProp
       <div className="container mx-auto px-6 -mt-20 relative z-20 pb-20">
         {Array.from(new Set(patterns.map(p => p.category))).map(category => {
           const categoryPatterns = patterns.filter(p => p.category === category);
-          // Map category name to translation key
-          const catKeyMap: Record<string, any> = {
-            "Dynamic Programming": "cat_dp",
-            "Graph": "cat_graph",
-            "Binary Search": "cat_bs",
-            "Interval": "cat_interval",
-            "Sliding Window": "cat_sw",
-            "Binary Tree": "cat_tree",
-            "Priority Queue / Heap": "cat_heap",
-            "Prefix Sum & Difference Array": "cat_prefix",
-            "Monotonic Stack & Queue": "cat_stack",
-            "Trie": "cat_trie",
-            "Segment Tree & Fenwick Tree": "cat_segment",
-            "Design & Cache": "cat_cache",
-            "HashMap & Set Patterns": "cat_hash",
-            "Sorting & Searching": "cat_sorting",
-            "Linked List": "cat_list",
-            "Math & Strings": "cat_math",
-            "Backtracking": "cat_bt",
-            "Greedy": "cat_greedy",
-            "Divide and Conquer": "cat_dc"
-          };
-          const translatedCategory = t(catKeyMap[category] || category as any);
+          const translationKey = getCategoryTranslationKey(category);
+          const translatedCategory = translationKey ? t(translationKey) : category;
 
           return (
             <div key={category} className="mb-16">

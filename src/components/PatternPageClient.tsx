@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { AlgorithmPattern } from '@/types';
 import CodeDiffViewerClient from '@/components/CodeDiffViewerClient';
 import CodeLanguageSelector from '@/components/CodeLanguageSelector';
+import { getCategoryImageUrl } from '@/lib/categories';
 
 interface PatternPageClientProps {
   pattern: AlgorithmPattern;
@@ -70,7 +71,7 @@ const PatternPageClient: React.FC<PatternPageClientProps> = ({
 
       <div className="container mx-auto px-6 -mt-12">
         <div className="bg-white rounded-[2rem] shadow-2xl shadow-slate-200 p-8 lg:p-12 mb-12 border border-slate-100 min-h-[600px]">
-          <PatternImage src={pattern.imageUrl} alt={pattern.name} />
+          <PatternImage src={pattern.imageUrl || getCategoryImageUrl(pattern.category)} alt={pattern.name} />
 
           {isCpp && !hasCpp ? (
             <div className="py-20 text-center bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl">

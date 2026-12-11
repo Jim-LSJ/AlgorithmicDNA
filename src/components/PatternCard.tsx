@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import ComplexityBadge from './ComplexityBadge';
 import { AlgorithmPattern } from '@/types';
 import { ChevronRight, Boxes } from 'lucide-react';
 import { useLanguage } from './LanguageContext';
+import { getCategoryImageUrl } from '@/lib/categories';
 
 interface PatternCardProps {
   pattern: AlgorithmPattern;
@@ -11,16 +12,19 @@ interface PatternCardProps {
 
 const PatternCard: React.FC<PatternCardProps> = ({ pattern }) => {
   const { t } = useLanguage();
+  const [imgError, setImgError] = useState(false);
+  const resolvedImageUrl = pattern.imageUrl || getCategoryImageUrl(pattern.category);
 
   return (
     <Link href={`/patterns/${pattern.id}`}>
       <div className="group bg-white rounded-3xl border border-slate-200 overflow-hidden hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-1.5 transition-all duration-500 flex flex-col h-full bg-gradient-to-b from-white to-slate-50/50">
         {/* Pattern Image Thumbnail */}
         <div className="relative h-44 w-full overflow-hidden bg-slate-100">
-          {pattern.imageUrl ? (
+          {resolvedImageUrl && !imgError ? (
             <img 
-              src={pattern.imageUrl} 
+              src={resolvedImageUrl} 
               alt={pattern.name} 
+              onError={() => setImgError(true)}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
             />
           ) : (

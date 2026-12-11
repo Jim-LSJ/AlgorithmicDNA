@@ -42,6 +42,14 @@ export const translations = {
     cat_bt: "Backtracking",
     cat_greedy: "Greedy",
     cat_dc: "Divide and Conquer",
+    cat_bit: "Bit Manipulation",
+    cat_monotonic_queue: "Monotonic Queue",
+    cat_monotonic_stack: "Monotonic Stack",
+    cat_stack_basic: "Stack",
+    cat_two_pointers: "Two Pointers",
+    cat_array: "Array",
+    cat_palindrome: "Palindrome",
+    cat_quick_select: "Quick Select",
   },
   zh: {
     title: "演算法 DNA",
@@ -86,6 +94,14 @@ export const translations = {
     cat_bt: "回溯法 (Backtracking)",
     cat_greedy: "貪心算法 (Greedy)",
     cat_dc: "分治法 (Divide & Conquer)",
+    cat_bit: "位元運算 (Bit Manipulation)",
+    cat_monotonic_queue: "單調隊列 (Monotonic Queue)",
+    cat_monotonic_stack: "單調棧 (Monotonic Stack)",
+    cat_stack_basic: "堆疊 (Stack)",
+    cat_two_pointers: "雙指標 (Two Pointers)",
+    cat_array: "陣列 (Array)",
+    cat_palindrome: "回文 (Palindrome)",
+    cat_quick_select: "快速選擇 (Quick Select)",
   }
 };
 

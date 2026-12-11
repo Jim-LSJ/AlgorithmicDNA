@@ -76,6 +76,9 @@ import { quickSelect } from './sorting/quick-select';
 import { mathGeneral } from './math/general';
 import { divideConquerBasic } from './divide-and-conquer/basic';
 
+// Bit Manipulation
+import { bitManipulationTricks } from './bit/tricks';
+
 export const allPatterns = [
   // Binary Search
   standardBinarySearch,
@@ -154,6 +157,9 @@ export const allPatterns = [
   quickSelect,
   mathGeneral,
   divideConquerBasic,
+
+  // Bit Manipulation
+  bitManipulationTricks,
 ];
 
 export function getPatternById(id: string) {
