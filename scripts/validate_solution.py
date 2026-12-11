@@ -1074,6 +1074,15 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                     and "".join(str(x) for x in actual) == _num
                     and all(actual[i] + actual[i + 1] == actual[i + 2] for i in range(len(actual) - 2))
                 )
+        elif tc.get("advantageShuffleTest"):
+            _n1 = inp["nums1"]
+            _n2 = inp["nums2"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == len(_n1)
+                and sorted(actual) == sorted(_n1)
+                and sum(1 for a, b in zip(actual, _n2) if a > b) == expected
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
