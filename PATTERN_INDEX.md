@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `890`
-- **Solved Problems**: `700` (total solution entries: `701`)
+- **Next Problem ID**: `895`
+- **Solved Problems**: `705` (total solution entries: `706`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `189`
 - **Registered Patterns**: `61`
 
@@ -131,7 +131,7 @@
 | Dynamic Programming | `dp/grid` `[auto_added]` | [grid_1](patterns/dp/grid_1.py)* | 14 | 2002 (1754–2397) | [#62](solutions/dp/grid/62.json), [#63](solutions/dp/grid/63.json), [#64](solutions/dp/grid/64.json), [#118](solutions/dp/grid/118.json), [#119](solutions/dp/grid/119.json), [#120](solutions/dp/grid/120.json), [#174](solutions/dp/grid/174.json), [#221](solutions/dp/grid/221.json), [#576](solutions/dp/grid/576.json), [#688](solutions/dp/grid/688.json), [#741](solutions/dp/grid/741.json), [#764](solutions/dp/grid/764.json), [#799](solutions/dp/grid/799.json), [#808](solutions/dp/grid/808.json) |
 | Dynamic Programming | `dp/linear` `[auto_added]` | [linear_1](patterns/dp/linear_1.py)*, [linear_2](patterns/dp/linear_2.py)* | 17 | 2007 (1358–2392) | [#70](solutions/dp/linear/70.json), [#91](solutions/dp/linear/91.json), [#139](solutions/dp/linear/139.json), [#198](solutions/dp/linear/198.json), [#213](solutions/dp/linear/213.json), [#472](solutions/dp/linear/472.json), [#509](solutions/dp/linear/509.json), [#639](solutions/dp/linear/639.json), [#740](solutions/dp/linear/740.json), [#746](solutions/dp/linear/746.json), [#790](solutions/dp/linear/790.json), [#813](solutions/dp/linear/813.json), [#818](solutions/dp/linear/818.json), [#823](solutions/dp/linear/823.json), [#837](solutions/dp/linear/837.json), [#873](solutions/dp/linear/873.json), [#887](solutions/dp/linear/887.json) |
 | Backtracking | `backtracking/grid` `[auto_added]` | [grid_1](patterns/backtracking/grid_1.py)* | 1 | - | [#79](solutions/backtracking/grid/79.json) |
-| Dynamic Programming | `dp/interval` `[auto_added]` | [interval_1](patterns/dp/interval_1.py)*, [interval_2](patterns/dp/interval_2.py)* | 10 | 1590 (1590–1590) | [#87](solutions/dp/interval/87.json), [#95](solutions/dp/interval/95.json), [#96](solutions/dp/interval/96.json), [#241](solutions/dp/interval/241.json), [#312](solutions/dp/interval/312.json), [#375](solutions/dp/interval/375.json), [#486](solutions/dp/interval/486.json), [#546](solutions/dp/interval/546.json), [#664](solutions/dp/interval/664.json), [#877](solutions/dp/interval/877.json) |
+| Dynamic Programming | `dp/interval` `[auto_added]` | [interval_1](patterns/dp/interval_1.py)*, [interval_2](patterns/dp/interval_2.py)* | 11 | 1687 (1590–1784) | [#87](solutions/dp/interval/87.json), [#95](solutions/dp/interval/95.json), [#96](solutions/dp/interval/96.json), [#241](solutions/dp/interval/241.json), [#312](solutions/dp/interval/312.json), [#375](solutions/dp/interval/375.json), [#486](solutions/dp/interval/486.json), [#546](solutions/dp/interval/546.json), [#664](solutions/dp/interval/664.json), [#877](solutions/dp/interval/877.json), [#894](solutions/dp/interval/894.json) |
 | Binary Tree | `binary-tree/construct` `[auto_added]` | [construct_1](patterns/binary-tree/construct_1.py)*, [construct_2](patterns/binary-tree/construct_2.py)* | 4 | 1732 (1732–1732) | [#105](solutions/binary-tree/construct/105.json), [#106](solutions/binary-tree/construct/106.json), [#108](solutions/binary-tree/construct/108.json), [#889](solutions/binary-tree/construct/889.json) |
 | Dynamic Programming | `dp/state-machine` `[auto_added]` | [state-machine_1](patterns/dp/state-machine_1.py)*, [state-machine_2](patterns/dp/state-machine_2.py)* | 9 | 2066 (2066–2066) | [#121](solutions/dp/state-machine/121.json), [#122](solutions/dp/state-machine/122.json), [#123](solutions/dp/state-machine/123.json), [#188](solutions/dp/state-machine/188.json), [#309](solutions/dp/state-machine/309.json), [#376](solutions/dp/state-machine/376.json), [#552](solutions/dp/state-machine/552.json), [#714](solutions/dp/state-machine/714.json), [#801](solutions/dp/state-machine/801.json) |
 | Design | `design/lru-cache` `[auto_added]` | [lru-cache_1](patterns/design/lru-cache_1.py)* | 1 | - | [#146](solutions/design/lru-cache/146.json) |
@@ -158,7 +158,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 267 | **Rating Avg (Min–Max)**: 1614 (1165–2863)
+- **Count**: 271 | **Rating Avg (Min–Max)**: 1618 (1165–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -427,3 +427,7 @@
 - [#883 Projection Area of 3D Shapes](solutions/misc/883.json) (Rating: 1425.4)
 - [#884 Uncommon Words from Two Sentences](solutions/misc/884.json) (Rating: 1259.4)
 - [#885 Spiral Matrix III](solutions/misc/885.json) (Rating: 1678.4)
+- [#890 Find and Replace Pattern](solutions/misc/890.json) (Rating: 1414.5)
+- [#891 Sum of Subsequence Widths](solutions/misc/891.json) (Rating: 2182.6)
+- [#892 Surface Area of 3D Shapes](solutions/misc/892.json) (Rating: 1507.9)
+- [#893 Groups of Special-Equivalent Strings](solutions/misc/893.json) (Rating: 1590.1)

@@ -1,0 +1,198 @@
+{
+  "problemId": 894,
+  "titleSlug": "all-possible-full-binary-trees",
+  "title": "All Possible Full Binary Trees",
+  "titleZh": "所有可能的滿二元樹",
+  "difficulty": "Medium",
+  "rating": 1784.3,
+  "contest": "Weekly Contest 99",
+  "leetcodeUrl": "https://leetcode.com/problems/all-possible-full-binary-trees/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Tree",
+    "Recursion",
+    "Memoization",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_1.py",
+  "variableMapping": {
+    "n": "輸入的節點總數，滿二元樹僅在 n 為奇數時存在解",
+    "build": "帶 @lru_cache(None) 記憶化的切分遞迴函式，回傳由 k 個節點構成的所有滿二元樹根節點清單",
+    "k": "目前子問題需建構的滿二元樹節點總數（必為奇數）",
+    "trees": "收集目前節點數 k 下所有由左右子樹笛卡兒積組合出的滿二元樹根節點清單",
+    "left_n": "枚舉的左子樹節點數，範圍為 1 到 k - 2 且步長為 2 的奇數",
+    "right_n": "對應的右子樹節點數，等於 k - 1 - left_n（扣除根節點與左子樹）",
+    "left": "由 build(left_n) 產生的單一合法左子樹根節點",
+    "right": "由 build(right_n) 產生的單一合法右子樹根節點"
+  },
+  "complexity": {
+    "time": "O(2^n)",
+    "space": "O(2^n)"
+  },
+  "summary": "本題採用由上而下記憶化切分動態規劃（Interval / Split DP with @lru_cache(None)）求解。由於滿二元樹每個節點必有 0 或 2 個子節點，節點總數必為奇數，因此當 n 為偶數時直接回傳空陣列 []。對奇數 n，定義狀態 build(k) 回傳以 k 個節點構成的所有滿二元樹根節點清單：遞迴基底為 k == 1 時回傳單一節點 [TreeNode(0)]；當 k >= 3 時，扣除根節點後剩餘 k - 1 個節點需分配給左右子樹，且左右子樹皆須為奇數個節點，因此以步長 2 枚舉左子樹節點數 left_n（1, 3, ..., k - 2）與右子樹節點數 right_n = k - 1 - left_n，將 build(left_n) 與 build(right_n) 兩兩做笛卡兒積配對並建立 TreeNode(0, left, right)。透過 @lru_cache(None) 快取重複子問題並共享子樹物件，節點數為 n = 2m + 1 時總樹數為第 m 個卡塔蘭數 C_m = O(2^n / n^{3/2})，總新建節點數與時間、空間複雜度皆為 O(2^n)。",
+  "entryPoint": "allPossibleFBT",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def allPossibleFBT(self, n: int) -> List[Optional[TreeNode]]:",
+    "        if n % 2 == 0:  # <- [NEW] 滿二元樹的節點總數必為奇數，偶數 n 直接無解",
+    "            return []",
+    "",
+    "        @lru_cache(None)",
+    "        def build(k: int) -> List[Optional[TreeNode]]:",
+    "            if k == 1:",
+    "                return [TreeNode(0)]  # <- [MOD] 基底條件：單一節點即可構成唯一的滿二元樹",
+    "",
+    "            trees: List[Optional[TreeNode]] = []",
+    "            for left_n in range(1, k, 2):  # <- [MOD] 左右子樹節點數皆須為奇數，故以步長 2 枚舉左子樹節點數 left_n",
+    "                right_n = k - 1 - left_n",
+    "                for left in build(left_n):",
+    "                    for right in build(right_n):",
+    "                        trees.append(TreeNode(0, left, right))  # <- [NEW] 將左右子樹清單做笛卡兒積配對，建立新根節點並加入結果",
+    "            return trees",
+    "",
+    "        return build(n)"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List, Optional\n\n\nclass Solution:\n    def allPossibleFBT(self, n: int) -> List[Optional[TreeNode]]:\n        [[new|if n % 2 == 0:|Full binary trees always have an odd number of nodes so even n has no solution|滿二元樹的節點總數必為奇數，偶數 n 直接無解]]\n            return []\n\n        @lru_cache(None)\n        def build(k: int) -> List[Optional[TreeNode]]:\n            if k == 1:\n                [[mod|return [TreeNode(0)]|Base case: a single node forms one valid full binary tree|基底條件：單一節點即可構成唯一的滿二元樹]]\n\n            trees: List[Optional[TreeNode]] = []\n            [[mod|for left_n in range(1, k, 2):|Only odd subtree sizes are valid so step left_n by 2 from 1 to k - 2|左右子樹節點數皆須為奇數，故以步長 2 枚舉左子樹節點數 left_n]]\n                right_n = k - 1 - left_n\n                for left in build(left_n):\n                    for right in build(right_n):\n                        [[new|trees.append(TreeNode(0, left, right))|Pair every left and right subtree via Cartesian product under a new root|將左右子樹清單做笛卡兒積配對，建立新根節點並加入結果]]\n            return trees\n\n        return build(n)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": [
+        [
+          0
+        ]
+      ],
+      "treeArrayOutput": true,
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": [],
+      "treeArrayOutput": true,
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "treeArrayOutput": true,
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": [],
+      "treeArrayOutput": true,
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": [
+        [
+          0,
+          0,
+          0,
+          null,
+          null,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "treeArrayOutput": true,
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 7
+      },
+      "expected": [
+        [
+          0,
+          0,
+          0,
+          null,
+          null,
+          0,
+          0,
+          null,
+          null,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          null,
+          null,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          null,
+          null,
+          null,
+          null,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          null,
+          null,
+          0,
+          0
+        ]
+      ],
+      "treeArrayOutput": true,
+      "unordered": true
+    }
+  ]
+}

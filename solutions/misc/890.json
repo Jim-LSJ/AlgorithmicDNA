@@ -1,0 +1,185 @@
+{
+  "problemId": 890,
+  "titleSlug": "find-and-replace-pattern",
+  "title": "Find and Replace Pattern",
+  "titleZh": "查找和替換模式",
+  "difficulty": "Medium",
+  "rating": 1414.5,
+  "contest": "Weekly Contest 98",
+  "leetcodeUrl": "https://leetcode.com/problems/find-and-replace-pattern/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "words": "待比對的候選單字串列，每個單字與 pattern 長度相同",
+    "pattern": "目標模式字串，需檢查每個單字是否與其存在字元雙射關係",
+    "matches": "輔助函式，透過雙向雜湊表驗證單一 word 是否與 pattern 同構（存在雙射）",
+    "word": "當前正在檢查的候選單字",
+    "p_to_w": "正向雜湊表，記錄 pattern 字元映射至 word 字元，確保同一模式字元映射一致",
+    "w_to_p": "反向雜湊表，記錄 word 字元對應回 pattern 字元，防止不同模式字元映射到同一目標字元",
+    "c1": "當前遍歷到的 pattern 字元",
+    "c2": "當前遍歷到的 word 對應位置字元"
+  },
+  "complexity": {
+    "time": "O(N * L)",
+    "space": "O(1) (O(|Σ|))"
+  },
+  "summary": "本題要求從 words 中篩選出所有與 pattern 存在字元雙射（一對一且映成，Bijection）關係的單字，本質上是對每個候選單字執行同構字串檢查（與 LC #205 Isomorphic Strings 相同）。定義輔助函式 matches(word)，同時維護正向雜湊表 p_to_w（pattern 字元 -> word 字元）與反向雜湊表 w_to_p（word 字元 -> pattern 字元），以 zip(pattern, word) 同步掃描對應字元對 (c1, c2)：若 c1 已映射至不同於 c2 的字元，或 c2 已被不同於 c1 的模式字元佔用（例如 pattern 為 \"aba\" 而 word 為 \"aaa\" 時發生多對一碰撞），即立刻提前返回 False；否則記錄雙向映射並繼續。最後以串列生成式篩選所有通過 matches(word) 檢查的單字並回傳。設 N 為 words 數量、L 為單字長度，時間複雜度為 O(N * L)；由於輸入僅含小寫英文字母（|Σ| = 26），雜湊表所需額外輔助空間為 O(|Σ|) = O(1)（不含回傳結果串列）。",
+  "entryPoint": "findAndReplacePattern",
+  "devPreview": [
+    "class Solution:",
+    "    def findAndReplacePattern(self, words: list[str], pattern: str) -> list[str]:",
+    "        def matches(word: str) -> bool:",
+    "            p_to_w: dict[str, str] = {}  # <- [NEW] 建立正向映射表 pattern 字元 -> word 字元",
+    "            w_to_p: dict[str, str] = {}  # <- [NEW] 建立反向映射表 word 字元 -> pattern 字元，確保雙射唯一性",
+    "            for c1, c2 in zip(pattern, word):",
+    "                if (c1 in p_to_w and p_to_w[c1] != c2) or (c2 in w_to_p and w_to_p[c2] != c1):  # <- [NEW] 檢查正向或反向映射是否發生衝突，若有衝突則立即提前返回 False",
+    "                    return False",
+    "                p_to_w[c1] = c2",
+    "                w_to_p[c2] = c1",
+    "            return True",
+    "",
+    "        return [word for word in words if matches(word)]  # <- [NEW] 篩選並回傳所有與 pattern 滿足雙射關係的單字"
+  ],
+  "annotatedCode": "class Solution:\n    def findAndReplacePattern(self, words: list[str], pattern: str) -> list[str]:\n        def matches(word: str) -> bool:\n            [[new|p_to_w: dict[str, str] = {}|Forward map from pattern characters to word characters|建立正向映射表 pattern 字元 -> word 字元]]\n            [[new|w_to_p: dict[str, str] = {}|Reverse map from word characters to pattern characters to enforce bijection|建立反向映射表 word 字元 -> pattern 字元，確保雙射唯一性]]\n            for c1, c2 in zip(pattern, word):\n                [[new|if (c1 in p_to_w and p_to_w[c1] != c2) or (c2 in w_to_p and w_to_p[c2] != c1):|Return False immediately on any forward or reverse mapping conflict|檢查正向或反向映射是否發生衝突，若有衝突則立即提前返回 False]]\n                    return False\n                p_to_w[c1] = c2\n                w_to_p[c2] = c1\n            return True\n\n        [[new|return [word for word in words if matches(word)]|Filter and return all words that satisfy a bijection with pattern|篩選並回傳所有與 pattern 滿足雙射關係的單字]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "abc",
+          "deq",
+          "mee",
+          "aqq",
+          "dkd",
+          "ccc"
+        ],
+        "pattern": "abb"
+      },
+      "expected": [
+        "mee",
+        "aqq"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "b",
+          "c"
+        ],
+        "pattern": "a"
+      },
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "cba",
+          "xyz"
+        ],
+        "pattern": "abb"
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "xyz",
+          "aab",
+          "def",
+          "aba",
+          "ghi"
+        ],
+        "pattern": "abc"
+      },
+      "expected": [
+        "xyz",
+        "def",
+        "ghi"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "bbb",
+          "aba",
+          "ccc",
+          "xyz"
+        ],
+        "pattern": "aaa"
+      },
+      "expected": [
+        "bbb",
+        "ccc"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "aaa",
+          "abc",
+          "xyx",
+          "dcd",
+          "abb"
+        ],
+        "pattern": "aba"
+      },
+      "expected": [
+        "xyx",
+        "dcd"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "mee",
+          "mee",
+          "ccc",
+          "aqq",
+          "mee"
+        ],
+        "pattern": "abb"
+      },
+      "expected": [
+        "mee",
+        "mee",
+        "aqq",
+        "mee"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "abacaba",
+          "xyxzyxy",
+          "xyxzxyx",
+          "aaaaaaa"
+        ],
+        "pattern": "abacaba"
+      },
+      "expected": [
+        "abacaba",
+        "xyxzxyx"
+      ],
+      "unordered": true
+    }
+  ]
+}
