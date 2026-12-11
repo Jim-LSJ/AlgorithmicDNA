@@ -1,0 +1,116 @@
+{
+  "problemId": 887,
+  "titleSlug": "super-egg-drop",
+  "title": "Super Egg Drop",
+  "titleZh": "雞蛋掉落",
+  "difficulty": "Hard",
+  "rating": 2376.9,
+  "contest": "Weekly Contest 97",
+  "leetcodeUrl": "https://leetcode.com/problems/super-egg-drop/",
+  "officialTags": [
+    "Math",
+    "Binary Search",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "k": "k (可用的相同雞蛋數量，1 <= k <= 100)",
+    "n": "n (建築物的總樓層數，1 <= n <= 10000)",
+    "dp": "dp (長度為 k + 1 的滾動一維 DP 陣列，dp[e] 表示在當前 moves 次操作下，使用 e 顆蛋最多能確定臨界樓層 f 的總樓層數)",
+    "moves": "moves (目前已執行的扔蛋操作次數，當 dp[k] >= n 時即為最少所需操作次數)",
+    "e": "e (內層倒序枚舉的可用雞蛋數，範圍由 k 遞減至 1)"
+  },
+  "complexity": {
+    "time": "O(k * m), where m is the answer (O(k log n) when k >= log n, worst-case O(k * n^(1/k)))",
+    "space": "O(k)"
+  },
+  "summary": "本題採用反轉狀態的滾動一維動態規劃（dp/linear 的 linear_1 滾動狀態變體），將原本「給定蛋數與樓層數求最少次數」的 O(k * n^2) 問題轉化為「給定蛋數與操作次數求最多可確認樓層數」。定義 dp[e] 為在當前操作次數 moves 下，擁有 e 顆雞蛋最多能確定臨界樓層 f 的樓層數，初始皆為 0。每增加一次操作 moves += 1，假設在某一樓層投擲一顆蛋：若蛋破了，剩下 e - 1 顆蛋與 moves - 1 次操作，可辨識下方最多 dp[e - 1] 層；若蛋沒破，剩下 e 顆蛋與 moves - 1 次操作，可辨識上方最多 dp[e] 層；加上當前測試的這一層，總共可覆蓋 dp[e] + dp[e - 1] + 1 層。因此每輪只需將蛋數 e 由 k 倒序更新至 1，即可原位完成滾動轉移而不覆蓋上一輪的 dp[e - 1]。一旦 dp[k] >= n，當前的 moves 即為所需的最少操作次數。時間複雜度 O(k * m)（其中 m 為答案，當 k >= log n 時為 O(k log n)，最壞情況為 O(k * n^(1/k))），空間複雜度 O(k)。",
+  "entryPoint": "superEggDrop",
+  "devPreview": [
+    "class Solution:",
+    "    def superEggDrop(self, k: int, n: int) -> int:",
+    "        dp = [0] * (k + 1)  # <- [MOD] 反轉 DP 狀態並改為長度 k + 1 的滾動一維陣列，dp[e] 表示當前嘗試次數下用 e 顆蛋最多可確認的樓層數",
+    "        moves = 0  # <- [NEW] 記錄目前已進行的測試次數，作為 DP 狀態推進的層數",
+    "        while dp[k] < n:  # <- [MOD] 持續遞增測試次數直到 k 顆蛋可覆蓋的樓層數達到 n，取代固定遍歷至 n 的迴圈",
+    "            moves += 1",
+    "            for e in range(k, 0, -1):  # <- [NEW] 倒序枚舉剩餘蛋數 e，確保讀取到的 dp[e - 1] 仍為上一輪測試次數的狀態",
+    "                dp[e] = dp[e] + dp[e - 1] + 1  # <- [MOD] 狀態轉移：未破可測上方 dp[e] 層、破掉可測下方 dp[e - 1] 層，加上當前測試樓層共 +1",
+    "        return moves"
+  ],
+  "annotatedCode": "class Solution:\n    def superEggDrop(self, k: int, n: int) -> int:\n        [[mod|dp = [0] * (k + 1)|Invert state to rolling 1D DP where dp[e] is the max floors distinguishable with e eggs in current moves|反轉 DP 狀態並改為長度 k + 1 的滾動一維陣列，dp[e] 表示當前嘗試次數下用 e 顆蛋最多可確認的樓層數]]\n        [[new|moves = 0|Track the number of egg drops taken so far as the DP layer counter|記錄目前已進行的測試次數，作為 DP 狀態推進的層數]]\n        [[mod|while dp[k] < n:|Increment moves until k eggs can cover at least n floors instead of looping up to n|持續遞增測試次數直到 k 顆蛋可覆蓋的樓層數達到 n，取代固定遍歷至 n 的迴圈]]\n            moves += 1\n            [[new|for e in range(k, 0, -1):|Iterate egg count backwards so dp[e - 1] still holds the previous move layer|倒序枚舉剩餘蛋數 e，確保讀取到的 dp[e - 1] 仍為上一輪測試次數的狀態]]\n                [[mod|dp[e] = dp[e] + dp[e - 1] + 1|Combine unbroken upper floors (dp[e]), broken lower floors (dp[e - 1]), and the tested floor (+1)|狀態轉移：未破可測上方 dp[e] 層、破掉可測下方 dp[e - 1] 層，加上當前測試樓層共 +1]]\n        return moves\n",
+  "testCases": [
+    {
+      "input": {
+        "k": 1,
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "k": 2,
+        "n": 6
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "k": 3,
+        "n": 14
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "k": 2,
+        "n": 100
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "k": 1,
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "k": 100,
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "k": 100,
+        "n": 10000
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "k": 4,
+        "n": 5000
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "k": 1,
+        "n": 10000
+      },
+      "expected": 10000
+    },
+    {
+      "input": {
+        "k": 3,
+        "n": 10000
+      },
+      "expected": 40
+    }
+  ]
+}

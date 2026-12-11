@@ -1,0 +1,226 @@
+{
+  "problemId": 886,
+  "titleSlug": "possible-bipartition",
+  "title": "Possible Bipartition",
+  "titleZh": "可能的二分法",
+  "difficulty": "Medium",
+  "rating": 1794.6,
+  "contest": "Weekly Contest 97",
+  "leetcodeUrl": "https://leetcode.com/problems/possible-bipartition/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory",
+    "Graph Coloring",
+    "Bipartite Graph"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "總人數（節點編號從 1 到 n）",
+    "dislikes": "輸入的不喜歡關係邊清單，每對 [a, b] 表示人員 a 與 b 不能分在同一組",
+    "graph": "由 dislikes 建構的 1-indexed 無向圖鄰接表，graph[u] 為與人員 u 互相不喜歡的相鄰節點清單",
+    "color": "取代原模板 visited，1-indexed 三態染色陣列（0 表未造訪，1 與 -1 分別代表兩個分組）",
+    "start": "對應原模板 src，目前外層迴圈選取的連通分量 BFS 起始節點（範圍 1 到 n）",
+    "queue": "queue（雙端佇列，儲存當前連通分量中待展開檢查鄰居的節點）",
+    "node": "node（當前從佇列前端彈出並進行鄰居染色檢查的節點）",
+    "neighbor": "neighbor（當前節點 node 在鄰接表 graph[node] 中的互斥鄰居節點）"
+  },
+  "complexity": {
+    "time": "O(V + E) where V = n is the number of people and E = len(dislikes) is the number of dislike pairs (building the adjacency list takes O(V + E), and BFS visits each node and undirected edge at most once)",
+    "space": "O(V + E) (the adjacency list takes O(V + E), while the color array and BFS queue take O(V))"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 deque、queue、node 與 neighbor 的鄰接表展開骨架，並將其延伸為 1-indexed 二分圖二染色判定。本題給定邊清單 dislikes 而非鄰接表，因此先建立長度為 n + 1 的無向圖鄰接表 graph，將每一對不喜歡關係 [a, b] 雙向加入。接著以三態陣列 color（0 代表未造訪，1 與 -1 代表兩個分組）取代原模板的布林陣列 visited；由於圖可能不連通，外層迴圈枚舉 1 到 n 的所有節點 start，對每個尚未染色的節點先標記為顏色 1 再啟動 BFS。展開節點 node 的每個互斥鄰居 neighbor 時，若尚未染色則賦予相反顏色 -color[node] 並加入佇列；若已染色且與 color[node] 同色，代表出現衝突（存在奇數環），立即回傳 False。若所有連通分量皆完成合法二染色，則回傳 True。時間與空間複雜度皆為 O(V + E)。",
+  "entryPoint": "possibleBipartition",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def possibleBipartition(self, n: int, dislikes: List[List[int]]) -> bool:",
+    "        graph = [[] for _ in range(n + 1)]  # <- [NEW] 由 dislikes 邊清單建立 1-indexed 無向圖鄰接表",
+    "        for a, b in dislikes:",
+    "            graph[a].append(b)",
+    "            graph[b].append(a)",
+    "",
+    "        color = [0] * (n + 1)  # <- [MOD] 以 1-indexed 三態染色陣列 color（0 表未造訪，1 與 -1 表兩個分組）取代原模板的布林陣列 visited",
+    "",
+    "        for start in range(1, n + 1):  # <- [NEW] 枚舉所有 1..n 號人員作為起點，確保不連通圖的每個連通分量都被檢查",
+    "            if color[start] != 0:",
+    "                continue",
+    "            color[start] = 1",
+    "            queue = deque([start])",
+    "",
+    "            while queue:",
+    "                node = queue.popleft()",
+    "                for neighbor in graph[node]:",
+    "                    if color[neighbor] == 0:",
+    "                        color[neighbor] = -color[node]  # <- [MOD] 將未染色的互斥鄰居染成相反顏色以分入另一組",
+    "                        queue.append(neighbor)",
+    "                    elif color[neighbor] == color[node]:  # <- [NEW] 若互相不喜歡的兩人已被分在同一組（同色），代表存在奇數環而無法二分",
+    "                        return False",
+    "",
+    "        return True  # <- [NEW] 若所有連通分量皆完成合法二染色且無衝突，回傳 True"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def possibleBipartition(self, n: int, dislikes: List[List[int]]) -> bool:\n        [[new|graph = [[] for _ in range(n + 1)]|Build a 1-indexed undirected adjacency list from the dislikes edge pairs|由 dislikes 邊清單建立 1-indexed 無向圖鄰接表]]\n        for a, b in dislikes:\n            graph[a].append(b)\n            graph[b].append(a)\n\n        [[mod|color = [0] * (n + 1)|Replace boolean visited with a 1-indexed 3-state color array (0: unvisited, 1/-1: two groups)|以 1-indexed 三態染色陣列 color（0 表未造訪，1 與 -1 表兩個分組）取代原模板的布林陣列 visited]]\n\n        [[new|for start in range(1, n + 1):|Iterate over all people 1..n as BFS starts to cover every disconnected component|枚舉所有 1..n 號人員作為起點，確保不連通圖的每個連通分量都被檢查]]\n            if color[start] != 0:\n                continue\n            color[start] = 1\n            queue = deque([start])\n\n            while queue:\n                node = queue.popleft()\n                for neighbor in graph[node]:\n                    if color[neighbor] == 0:\n                        [[mod|color[neighbor] = -color[node]|Assign the opposite color to an unvisited disliked neighbor to place them in the other group|將未染色的互斥鄰居染成相反顏色以分入另一組]]\n                        queue.append(neighbor)\n                    [[new|elif color[neighbor] == color[node]:|Detect a same-color conflict between two people who dislike each other, proving an odd cycle exists|若互相不喜歡的兩人已被分在同一組（同色），代表存在奇數環而無法二分]]\n                        return False\n\n        [[new|return True|Return True if all connected components are validly 2-colored without conflict|若所有連通分量皆完成合法二染色且無衝突，回傳 True]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "dislikes": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 3,
+        "dislikes": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 5,
+        "dislikes": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 4,
+        "dislikes": []
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 1,
+        "dislikes": []
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 5,
+        "dislikes": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 4,
+        "dislikes": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 5,
+        "dislikes": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected": true
+    }
+  ]
+}
