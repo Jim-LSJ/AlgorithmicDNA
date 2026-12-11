@@ -1,0 +1,201 @@
+{
+  "problemId": 874,
+  "titleSlug": "walking-robot-simulation",
+  "title": "Walking Robot Simulation",
+  "titleZh": "模擬行走機器人",
+  "difficulty": "Medium",
+  "rating": 1846.4,
+  "contest": "Weekly Contest 94",
+  "leetcodeUrl": "https://leetcode.com/problems/walking-robot-simulation/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "commands": "機器人依序執行的指令陣列（-2 左轉、-1 右轉、1 至 9 向前移動步數）",
+    "obstacles": "障礙物座標列表，每個元素為 [x, y]",
+    "dirs": "依順時針順序排列的四個方向向量：北 (0, 1)、東 (1, 0)、南 (0, -1)、西 (-1, 0)",
+    "obstacle_set": "將障礙物座標轉為元組集合以實現 O(1) 碰撞查詢",
+    "x": "機器人當前的 X 座標",
+    "y": "機器人當前的 Y 座標",
+    "d": "機器人當前面向的方向索引（0=北、1=東、2=南、3=西）",
+    "max_dist": "機器人路徑上曾到達的最大歐幾里得距離平方值",
+    "cmd": "當前正在執行的指令值",
+    "dx": "當前方向在 X 軸上的單位位移量",
+    "dy": "當前方向在 Y 軸上的單位位移量",
+    "nx": "嘗試前進一步後的候選 X 座標",
+    "ny": "嘗試前進一步後的候選 Y 座標"
+  },
+  "complexity": {
+    "time": "O(m + n)",
+    "space": "O(m)"
+  },
+  "summary": "使用雜湊集合搭配逐步模擬追蹤機器人的位置與方向。先將所有障礙物座標轉換為元組集合 obstacle_set，使每一步的碰撞檢查皆可在 O(1) 時間完成；同時定義順時針排列的四個方向向量 dirs = ((0, 1), (1, 0), (0, -1), (-1, 0))（依序為北、東、南、西），初始位置 (0, 0)、方向索引 d = 0。依序處理每個指令 cmd：遇到 -2 時左轉（d = (d - 1) % 4），遇到 -1 時右轉（d = (d + 1) % 4）；遇到正整數 k（1 <= k <= 9）時沿當前方向 (dx, dy) 每次前進 1 單位，先檢查下一格 (nx, ny) 是否在 obstacle_set 中，若是則立刻停止該指令，否則更新座標並以 x * x + y * y 更新最大距離平方 max_dist。由於只在「移入下一格前」檢查障礙物，即使原點 (0, 0) 存在障礙物也不會阻擋機器人從原點出發，卻能在後續嘗試回到原點時正確攔截。設 m 為障礙物數量、n 為指令數量（每條移動指令最多 9 步），總時間複雜度為 O(m + n)，儲存障礙物集合的空間複雜度為 O(m)。",
+  "entryPoint": "robotSim",
+  "devPreview": [
+    "class Solution:",
+    "    def robotSim(self, commands: list[int], obstacles: list[list[int]]) -> int:",
+    "        dirs = ((0, 1), (1, 0), (0, -1), (-1, 0))  # <- [NEW] 依順時針定義北、東、南、西方向向量，方便用模運算處理左右轉",
+    "        obstacle_set = {(ox, oy) for ox, oy in obstacles}  # <- [NEW] 將障礙物座標存入集合以支援 O(1) 碰撞查詢",
+    "        x = y = d = max_dist = 0",
+    "        for cmd in commands:",
+    "            if cmd == -2:",
+    "                d = (d - 1) % 4  # <- [NEW] 逆時針左轉 90 度",
+    "            elif cmd == -1:",
+    "                d = (d + 1) % 4  # <- [NEW] 順時針右轉 90 度",
+    "            else:",
+    "                dx, dy = dirs[d]",
+    "                for _ in range(cmd):",
+    "                    nx, ny = x + dx, y + dy",
+    "                    if (nx, ny) in obstacle_set:  # <- [NEW] 移入前檢查障礙物，遇阻即停（亦自然忽略初始位於 (0, 0) 的障礙物）",
+    "                        break",
+    "                    x, y = nx, ny",
+    "                    max_dist = max(max_dist, x * x + y * y)  # <- [NEW] 更新路徑上曾到達的最大歐幾里得距離平方",
+    "        return max_dist"
+  ],
+  "annotatedCode": "class Solution:\n    def robotSim(self, commands: list[int], obstacles: list[list[int]]) -> int:\n        [[new|dirs = ((0, 1), (1, 0), (0, -1), (-1, 0))|Define clockwise direction vectors (N, E, S, W) for modular turning|依順時針定義北、東、南、西方向向量，方便用模運算處理左右轉]]\n        [[new|obstacle_set = {(ox, oy) for ox, oy in obstacles}|Store obstacle coordinates in a hash set for O(1) collision checks|將障礙物座標存入集合以支援 O(1) 碰撞查詢]]\n        x = y = d = max_dist = 0\n        for cmd in commands:\n            if cmd == -2:\n                [[new|d = (d - 1) % 4|Turn 90 degrees left (counter-clockwise)|逆時針左轉 90 度]]\n            elif cmd == -1:\n                [[new|d = (d + 1) % 4|Turn 90 degrees right (clockwise)|順時針右轉 90 度]]\n            else:\n                dx, dy = dirs[d]\n                for _ in range(cmd):\n                    nx, ny = x + dx, y + dy\n                    [[new|if (nx, ny) in obstacle_set:|Check next cell before stepping; stop on obstacle (naturally ignores initial obstacle at origin)|移入前檢查障礙物，遇阻即停（亦自然忽略初始位於 (0, 0) 的障礙物）]]\n                        break\n                    x, y = nx, ny\n                    [[new|max_dist = max(max_dist, x * x + y * y)|Update maximum squared Euclidean distance reached so far|更新路徑上曾到達的最大歐幾里得距離平方]]\n        return max_dist\n",
+  "testCases": [
+    {
+      "input": {
+        "commands": [
+          4,
+          -1,
+          3
+        ],
+        "obstacles": []
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "commands": [
+          4,
+          -1,
+          4,
+          -2,
+          4
+        ],
+        "obstacles": [
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "expected": 65
+    },
+    {
+      "input": {
+        "commands": [
+          6,
+          -1,
+          -1,
+          6
+        ],
+        "obstacles": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 36
+    },
+    {
+      "input": {
+        "commands": [
+          -2,
+          -1,
+          -1,
+          -2,
+          -2
+        ],
+        "obstacles": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "commands": [
+          9,
+          -1,
+          -1,
+          9
+        ],
+        "obstacles": []
+      },
+      "expected": 81
+    },
+    {
+      "input": {
+        "commands": [
+          -2,
+          5,
+          -2,
+          6
+        ],
+        "obstacles": [
+          [
+            -3,
+            0
+          ]
+        ]
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "commands": [
+          -1,
+          2,
+          -2,
+          2,
+          -2,
+          2,
+          -2,
+          5
+        ],
+        "obstacles": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "commands": [
+          -1,
+          9
+        ],
+        "obstacles": [
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

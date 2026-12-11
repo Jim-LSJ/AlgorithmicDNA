@@ -1,0 +1,165 @@
+{
+  "problemId": 873,
+  "titleSlug": "length-of-longest-fibonacci-subsequence",
+  "title": "Length of Longest Fibonacci Subsequence",
+  "titleZh": "最長的斐波那契子序列的長度",
+  "difficulty": "Medium",
+  "rating": 1911.2,
+  "contest": "Weekly Contest 94",
+  "leetcodeUrl": "https://leetcode.com/problems/length-of-longest-fibonacci-subsequence/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "arr": "arr (輸入的嚴格遞增正整數陣列)",
+    "n": "n (輸入陣列 arr 的長度)",
+    "index": "index (雜湊表，將每個元素值 val 映射至其索引 i，支援 O(1) 查詢前驅元素)",
+    "dp": "dp (大小為 n x n 的二維 DP 陣列，dp[j][i] 表示以 (arr[j], arr[i]) 作為最後兩項的最長費氏子序列長度，初始皆為 2)",
+    "ans": "ans (目前找到的最長費氏子序列長度，若未找到任何長度至少為 3 的子序列則維持 0)",
+    "i": "i (當前作為費氏子序列最後一項的元素索引，範圍 0 至 n - 1)",
+    "j": "j (當前枚舉作為費氏子序列倒數第二項的元素索引，範圍 0 至 i - 1)",
+    "prev": "prev (欲構成費氏關係所需的前一項數值 arr[i] - arr[j])",
+    "k": "k (前驅數值 prev 在陣列中的索引 index[prev]，因 prev < arr[j] 且陣列嚴格遞增，必滿足 k < j)"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用線性動態規劃（dp/linear 的 linear_2 雙層枚舉變體）搭配雜湊表查詢。由於費波那契子序列的下一項由前兩項唯一決定，僅記錄單一結尾索引無法完成狀態轉移，故將狀態擴充為二維 dp[j][i]，代表以 (arr[j], arr[i]) 作為最後兩項的最長費氏子序列長度，初始值皆為 2。先建立數值至索引的雜湊映射 index；接著外層由小到大枚舉結尾索引 i，內層枚舉倒數第二項索引 j（0 <= j < i），計算所需的前驅值 prev = arr[i] - arr[j]。由於 arr 嚴格遞增，條件 prev < arr[j] 可自動保證前驅索引 k = index[prev] 嚴格小於 j（避免重複使用 arr[j] 本身），若 prev 存在於 index 中，則轉移 dp[j][i] = dp[k][j] + 1 並更新全域最大值 ans。由於任一成功轉移皆至少得到長度 3，若從未發生轉移則 ans 維持 0，最終直接回傳 ans。時間複雜度 O(n^2)，空間複雜度 O(n^2)。",
+  "entryPoint": "lenLongestFibSubseq",
+  "devPreview": [
+    "class Solution:",
+    "    def lenLongestFibSubseq(self, arr: list[int]) -> int:",
+    "        n = len(arr)",
+    "        index = {val: i for i, val in enumerate(arr)}  # <- [NEW] 建立數值至索引的雜湊映射，供 O(1) 查詢前驅元素",
+    "        dp = [[2] * n for _ in range(n)]  # <- [MOD] 改用二維 DP 陣列記錄以 (arr[j], arr[i]) 結尾的最長費氏子序列長度，初始皆為 2",
+    "        ans = 0",
+    "",
+    "        for i in range(n):",
+    "            for j in range(i):",
+    "                prev = arr[i] - arr[j]",
+    "                if prev < arr[j] and prev in index:  # <- [MOD] 確保前驅值嚴格小於 arr[j]（保證索引 k < j）且存在於雜湊表中",
+    "                    k = index[prev]",
+    "                    dp[j][i] = dp[k][j] + 1  # <- [MOD] 由狀態 (k, j) 延伸當前元素 arr[i]，更新長度為 dp[k][j] + 1",
+    "                    ans = max(ans, dp[j][i])",
+    "",
+    "        return ans  # <- [MOD] 回傳最長費氏子序列長度（若不存在則維持初始值 0）"
+  ],
+  "annotatedCode": "class Solution:\n    def lenLongestFibSubseq(self, arr: list[int]) -> int:\n        n = len(arr)\n        [[new|index = {val: i for i, val in enumerate(arr)}|Map each value to its index for O(1) predecessor lookup|建立數值至索引的雜湊映射，供 O(1) 查詢前驅元素]]\n        [[mod|dp = [[2] * n for _ in range(n)]|Track longest Fibonacci-like length ending with pair (arr[j], arr[i]), initialized to 2|改用二維 DP 陣列記錄以 (arr[j], arr[i]) 結尾的最長費氏子序列長度，初始皆為 2]]\n        ans = 0\n\n        for i in range(n):\n            for j in range(i):\n                prev = arr[i] - arr[j]\n                [[mod|if prev < arr[j] and prev in index:|Ensure strict increasing order k < j and check whether the required predecessor exists|確保前驅值嚴格小於 arr[j]（保證索引 k < j）且存在於雜湊表中]]\n                    k = index[prev]\n                    [[mod|dp[j][i] = dp[k][j] + 1|Extend the Fibonacci-like subsequence ending at (arr[k], arr[j]) by arr[i]|由狀態 (k, j) 延伸當前元素 arr[i]，更新長度為 dp[k][j] + 1]]\n                    ans = max(ans, dp[j][i])\n\n        [[mod|return ans|Return maximum length found (at least 3) or 0 if no Fibonacci-like subsequence exists|回傳最長費氏子序列長度（若不存在則維持初始值 0）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          3,
+          7,
+          11,
+          12,
+          14,
+          18
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          4,
+          7,
+          8,
+          9,
+          10,
+          14,
+          15,
+          18,
+          23,
+          32,
+          50
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          4
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          5,
+          8,
+          13,
+          21
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          100000000,
+          100000001,
+          200000001,
+          300000002,
+          500000003,
+          800000005
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}

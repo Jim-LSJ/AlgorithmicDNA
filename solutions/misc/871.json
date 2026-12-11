@@ -1,0 +1,203 @@
+{
+  "problemId": 871,
+  "titleSlug": "minimum-number-of-refueling-stops",
+  "title": "Minimum Number of Refueling Stops",
+  "titleZh": "最低加油次數",
+  "difficulty": "Hard",
+  "rating": 2074.4,
+  "contest": "Weekly Contest 93",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-refueling-stops/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "target": "目的地距離起點的英里數",
+    "startFuel": "汽車出發時的初始油量（同時代表初始可達最遠距離）",
+    "stations": "沿途加油站列表，每項為 [位置, 油量]",
+    "max_heap": "以負值模擬的最大堆積，儲存所有已經過但尚未加油的加油站油量",
+    "fuel": "目前累計油量所能抵達的最遠總距離",
+    "stops": "累計的最低加油次數",
+    "pos": "當前目標位置（加油站位置或終點 target）",
+    "gas": "當前加油站提供的油量（終點哨兵為 0）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用「反悔貪婪 + 最大堆積」（Greedy + Max-Heap）策略求解。由於油箱容量無上限且每英里耗油 1 公升，累計獲得的總油量 fuel 即等同於車輛目前最遠可抵達的位置。我們將終點 [target, 0] 作為哨兵附加至加油站陣列尾端，依位置由近到遠逐一掃描每個目標點 (pos, gas)：行駛途中經過的加油站不急著立刻加油，而是將其油量取負壓入最大堆積 max_heap 備用；當現有油量不足以抵達當前位置（fuel < pos）時，便反悔性地從 max_heap 中彈出油量最大的已通過加油站補油並令 stops 加 1，直到 fuel >= pos 為止。若過程中 max_heap 已空卻仍無法到達 pos，代表無論如何加油皆無法抵達，直接回傳 -1。每個加油站至多進出堆積各一次，時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "minRefuelStops",
+  "devPreview": [
+    "import heapq",
+    "",
+    "class Solution:",
+    "    def minRefuelStops(self, target: int, startFuel: int, stations: list[list[int]]) -> int:",
+    "        max_heap: list[int] = []",
+    "        fuel = startFuel",
+    "        stops = 0",
+    "        for pos, gas in stations + [[target, 0]]:  # <- [NEW] 將終點視為油量為 0 的哨兵站，統一處理抵達終點與中途加油邏輯",
+    "            while fuel < pos:  # <- [NEW] 油量不足以抵達當前位置時，持續從已通過的加油站中補油",
+    "                if not max_heap:  # <- [NEW] 若已無可用加油站卻仍無法到達，表示無法抵達目的地",
+    "                    return -1",
+    "                fuel += -heapq.heappop(max_heap)  # <- [NEW] 貪婪取出已通過加油站中油量最大者進行反悔補油",
+    "                stops += 1",
+    "            heapq.heappush(max_heap, -gas)  # <- [NEW] 將當前加油站油量取負壓入最大堆積，留待後續油量不足時補油",
+    "        return stops"
+  ],
+  "annotatedCode": "import heapq\n\nclass Solution:\n    def minRefuelStops(self, target: int, startFuel: int, stations: list[list[int]]) -> int:\n        max_heap: list[int] = []\n        fuel = startFuel\n        stops = 0\n        [[new|for pos, gas in stations + [[target, 0]]:|Append destination as a zero-gas sentinel station to unify reachability checks|將終點視為油量為 0 的哨兵站，統一處理抵達終點與中途加油邏輯]]\n            [[new|while fuel < pos:|Retroactively refuel from passed stations while current fuel cannot reach pos|油量不足以抵達當前位置時，持續從已通過的加油站中補油]]\n                [[new|if not max_heap:|Return -1 if no passed stations remain to bridge the fuel deficit|若已無可用加油站卻仍無法到達，表示無法抵達目的地]]\n                    return -1\n                [[new|fuel += -heapq.heappop(max_heap)|Greedily add the largest available gas reserve from previously passed stations|貪婪取出已通過加油站中油量最大者進行反悔補油]]\n                stops += 1\n            [[new|heapq.heappush(max_heap, -gas)|Store negated gas capacity of the reached station in the max-heap for future use|將當前加油站油量取負壓入最大堆積，留待後續油量不足時補油]]\n        return stops\n",
+  "testCases": [
+    {
+      "input": {
+        "target": 1,
+        "startFuel": 1,
+        "stations": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "target": 100,
+        "startFuel": 1,
+        "stations": [
+          [
+            10,
+            100
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "target": 100,
+        "startFuel": 10,
+        "stations": [
+          [
+            10,
+            60
+          ],
+          [
+            20,
+            30
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            60,
+            40
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "target": 50,
+        "startFuel": 50,
+        "stations": [
+          [
+            10,
+            20
+          ],
+          [
+            30,
+            20
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "target": 100,
+        "startFuel": 20,
+        "stations": [
+          [
+            10,
+            20
+          ],
+          [
+            30,
+            20
+          ],
+          [
+            50,
+            10
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "target": 200,
+        "startFuel": 30,
+        "stations": [
+          [
+            10,
+            20
+          ],
+          [
+            20,
+            30
+          ],
+          [
+            30,
+            40
+          ],
+          [
+            110,
+            90
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "target": 100,
+        "startFuel": 50,
+        "stations": [
+          [
+            25,
+            50
+          ],
+          [
+            50,
+            25
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "target": 1000000000,
+        "startFuel": 100000000,
+        "stations": [
+          [
+            100000000,
+            300000000
+          ],
+          [
+            400000000,
+            300000000
+          ],
+          [
+            700000000,
+            300000000
+          ]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}
