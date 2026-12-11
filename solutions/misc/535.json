@@ -1,0 +1,113 @@
+{
+  "problemId": 535,
+  "titleSlug": "encode-and-decode-tinyurl",
+  "title": "Encode and Decode TinyURL",
+  "titleZh": "TinyURL 的加密與解密",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/encode-and-decode-tinyurl/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Design",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "long_to_short": "紀錄原始長網址對應到短網址的雜湊表，確保重複編碼同一網址時回傳相同結果",
+    "short_to_long": "紀錄短網址對應回原始長網址的反向雜湊表，供解碼時 O(1) 查詢",
+    "counter": "單調遞增的整數計數器，用來為每個新長網址產生唯一且無碰撞的短碼",
+    "short": "由固定網域前綴與計數器編號組合成的新短網址字串"
+  },
+  "complexity": {
+    "time": "O(1) per encode/decode",
+    "space": "O(n)"
+  },
+  "summary": "採用雙向雜湊表（Two-Way Hash Map）搭配單調遞增計數器實作 TinyURL 編解碼服務。類別中維護 long_to_short、short_to_long 兩個字典與整數計數器 counter：呼叫 encode(longUrl) 時，若該長網址已存在於 long_to_short 中，直接回傳既有短網址以維持冪等性並避免重複配置；否則將 counter 加一並組合出唯一的短網址 http://tinyurl.com/{counter}，同步寫入雙向雜湊表後回傳。呼叫 decode(shortUrl) 時直接從 short_to_long 查表還原原始網址。每次 encode 與 decode 操作皆為 O(1) 時間複雜度（不含字串長度複製），儲存 n 筆不同網址的空間複雜度為 O(n)。",
+  "entryPoint": "Codec",
+  "devPreview": [
+    "class Codec:",
+    "    def __init__(self) -> None:",
+    "        self.long_to_short: dict[str, str] = {}  # <- [NEW] 建立長網址對應短網址的雜湊表以支援冪等編碼",
+    "        self.short_to_long: dict[str, str] = {}  # <- [NEW] 建立短網址對應長網址的雜湊表以供 O(1) 解碼",
+    "        self.counter = 0  # <- [NEW] 初始化單調遞增計數器以產生無碰撞的唯一短碼",
+    "",
+    "    def encode(self, longUrl: str) -> str:",
+    "        if longUrl in self.long_to_short:  # <- [NEW] 若長網址已編碼過，直接回傳既有短網址避免重複分配",
+    "            return self.long_to_short[longUrl]",
+    "        self.counter += 1  # <- [NEW] 遞增計數器取得下一個唯一識別編號",
+    "        short = f\"http://tinyurl.com/{self.counter}\"  # <- [NEW] 組合固定前綴與計數器編號成為短網址",
+    "        self.long_to_short[longUrl] = short",
+    "        self.short_to_long[short] = longUrl  # <- [NEW] 同步儲存雙向對照表以便快速編碼與解碼",
+    "        return short",
+    "",
+    "    def decode(self, shortUrl: str) -> str:",
+    "        return self.short_to_long[shortUrl]  # <- [NEW] 透過反向雜湊表以 O(1) 時間還原原始長網址"
+  ],
+  "annotatedCode": "class Codec:\n    def __init__(self) -> None:\n        [[new|self.long_to_short: dict[str, str] = {}|Map each long URL to its assigned short URL for idempotent encoding|建立長網址對應短網址的雜湊表以支援冪等編碼]]\n        [[new|self.short_to_long: dict[str, str] = {}|Map each short URL back to its original long URL for O(1) decoding|建立短網址對應長網址的雜湊表以供 O(1) 解碼]]\n        [[new|self.counter = 0|Initialize a monotonic counter to generate collision-free short codes|初始化單調遞增計數器以產生無碰撞的唯一短碼]]\n\n    def encode(self, longUrl: str) -> str:\n        [[new|if longUrl in self.long_to_short:|Return the existing short URL when longUrl was already encoded|若長網址已編碼過，直接回傳既有短網址避免重複分配]]\n            return self.long_to_short[longUrl]\n        [[new|self.counter += 1|Increment the counter to obtain the next unique identifier|遞增計數器取得下一個唯一識別編號]]\n        [[new|short = f\"http://tinyurl.com/{self.counter}\"|Build the shortened URL from the base prefix and counter value|組合固定前綴與計數器編號成為短網址]]\n        self.long_to_short[longUrl] = short\n        [[new|self.short_to_long[short] = longUrl|Store both directions in the hash maps for O(1) lookup|同步儲存雙向對照表以便快速編碼與解碼]]\n        return short\n\n    def decode(self, shortUrl: str) -> str:\n        [[new|return self.short_to_long[shortUrl]|Look up and return the original long URL in O(1) time|透過反向雜湊表以 O(1) 時間還原原始長網址]]\n",
+  "testCases": [
+    {
+      "input": {
+        "urls": [
+          "https://leetcode.com/problems/design-tinyurl"
+        ]
+      },
+      "codecUrlRoundTrip": true,
+      "expected": [
+        "https://leetcode.com/problems/design-tinyurl"
+      ]
+    },
+    {
+      "input": {
+        "urls": [
+          "https://leetcode.com/problems/encode-and-decode-tinyurl/",
+          "https://github.com/python/cpython",
+          "http://example.com/docs/getting-started"
+        ]
+      },
+      "codecUrlRoundTrip": true,
+      "expected": [
+        "https://leetcode.com/problems/encode-and-decode-tinyurl/",
+        "https://github.com/python/cpython",
+        "http://example.com/docs/getting-started"
+      ]
+    },
+    {
+      "input": {
+        "urls": [
+          "https://example.com/alpha",
+          "https://example.com/beta",
+          "https://example.com/alpha",
+          "https://example.com/beta",
+          "https://example.com/gamma"
+        ]
+      },
+      "codecUrlRoundTrip": true,
+      "expected": [
+        "https://example.com/alpha",
+        "https://example.com/beta",
+        "https://example.com/alpha",
+        "https://example.com/beta",
+        "https://example.com/gamma"
+      ]
+    },
+    {
+      "input": {
+        "urls": [
+          "https://example.com/search?q=tiny+url&lang=zh-TW#results",
+          "http://sub.domain.org:8080/path/to/page?id=42&ref=home#section-2",
+          "https://api.service.io/v1/items?filter=a%20b&sort=desc#top"
+        ]
+      },
+      "codecUrlRoundTrip": true,
+      "expected": [
+        "https://example.com/search?q=tiny+url&lang=zh-TW#results",
+        "http://sub.domain.org:8080/path/to/page?id=42&ref=home#section-2",
+        "https://api.service.io/v1/items?filter=a%20b&sort=desc#top"
+      ]
+    }
+  ]
+}

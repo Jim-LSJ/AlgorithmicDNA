@@ -1,0 +1,122 @@
+{
+  "problemId": 464,
+  "titleSlug": "can-i-win",
+  "title": "Can I Win",
+  "titleZh": "我能贏嗎",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/can-i-win/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Memoization",
+    "Game Theory",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "maxChoosableInteger": "可選整數池的上限（可從 1 到 maxChoosableInteger 不重複選取）",
+    "desiredTotal": "率先達到或超過即獲勝的目標累計總和",
+    "dp": "帶 @lru_cache(None) 記憶化的狀態壓縮遞迴函式，回傳當前玩家在該狀態下是否必勝",
+    "used_mask": "位元遮罩，第 i 個位元為 1 表示整數 i 已被選取過",
+    "remaining": "距離達到 desiredTotal 還需要累加的剩餘數值",
+    "i": "當前回合嘗試選取的候選整數（1 到 maxChoosableInteger）"
+  },
+  "complexity": {
+    "time": "O(2^n * n)",
+    "space": "O(2^n)"
+  },
+  "summary": "本題採用由上而下記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）結合博弈論必勝／必敗態判定求解。首先處理兩個邊界條件：若 desiredTotal <= 0，先手無須動作即獲勝，直接回傳 True；若所有可選整數總和 maxChoosableInteger * (maxChoosableInteger + 1) // 2 < desiredTotal，則雙方永遠無法達標，直接回傳 False。接著定義 dp(used_mask, remaining) 表示在已選整數集合為 used_mask、距離目標尚缺 remaining 時，當前行動玩家能否強制獲勝。由於 remaining 可由 used_mask 唯一決定，可達狀態數至多為 2^n（n = maxChoosableInteger）。每一狀態枚舉所有尚未選取的整數 i（used_mask & (1 << i) == 0）：若 i >= remaining 可直接獲勝，或選取 i 後對手進入必敗態（not dp(used_mask + (1 << i), remaining - i)），則當前玩家必勝並回傳 True；若所有選擇皆無法致勝則回傳 False。總時間複雜度為 O(2^n * n)，空間複雜度為 O(2^n)。",
+  "entryPoint": "canIWin",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def canIWin(self, maxChoosableInteger: int, desiredTotal: int) -> bool:",
+    "        if desiredTotal <= 0:  # <- [NEW] 若目標總和不大於 0，先手玩家直接獲勝",
+    "            return True",
+    "        if maxChoosableInteger * (maxChoosableInteger + 1) // 2 < desiredTotal:  # <- [NEW] 若所有可選整數的總和仍小於目標值，則無人能獲勝，回傳 False",
+    "            return False",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int, remaining: int) -> bool:  # <- [MOD] 以位元遮罩記錄已選整數，並追蹤距離獲勝還需累加的剩餘值",
+    "            for i in range(1, maxChoosableInteger + 1):  # <- [MOD] 枚舉 1 到 maxChoosableInteger 的每個候選整數",
+    "                if used_mask & (1 << i) == 0:",
+    "                    if i >= remaining or not dp(used_mask + (1 << i), remaining - i):  # <- [MOD] 若選取 i 直接達標，或能讓對手落入必敗狀態，則當前玩家必勝",
+    "                        return True",
+    "            return False  # <- [MOD] 所有選擇都無法阻止對手獲勝，當前狀態為必敗",
+    "",
+    "        return dp(0, desiredTotal)  # <- [MOD] 從尚未選取任何數字、剩餘目標為 desiredTotal 的初始狀態開始判定"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def canIWin(self, maxChoosableInteger: int, desiredTotal: int) -> bool:\n        [[new|if desiredTotal <= 0:|If target is already 0 or less, the first player wins immediately|若目標總和不大於 0，先手玩家直接獲勝]]\n            return True\n        [[new|if maxChoosableInteger * (maxChoosableInteger + 1) // 2 < desiredTotal:|If the sum of all choosable integers is less than desiredTotal, no player can win|若所有可選整數的總和仍小於目標值，則無人能獲勝，回傳 False]]\n            return False\n\n        @lru_cache(None)\n        [[mod|def dp(used_mask: int, remaining: int) -> bool:|Track used integers with bitmask and remaining total needed to win|以位元遮罩記錄已選整數，並追蹤距離獲勝還需累加的剩餘值]]\n            [[mod|for i in range(1, maxChoosableInteger + 1):|Try choosing each integer from 1 to maxChoosableInteger|枚舉 1 到 maxChoosableInteger 的每個候選整數]]\n                if used_mask & (1 << i) == 0:\n                    [[mod|if i >= remaining or not dp(used_mask + (1 << i), remaining - i):|Current player wins if i reaches remaining or forces the opponent into a losing state|若選取 i 直接達標，或能讓對手落入必敗狀態，則當前玩家必勝]]\n                        return True\n            [[mod|return False|No winning move exists from this state, so the current player loses|所有選擇都無法阻止對手獲勝，當前狀態為必敗]]\n\n        [[mod|return dp(0, desiredTotal)|Start the game with no integers used and full desiredTotal remaining|從尚未選取任何數字、剩餘目標為 desiredTotal 的初始狀態開始判定]]\n",
+  "testCases": [
+    {
+      "input": {
+        "maxChoosableInteger": 10,
+        "desiredTotal": 11
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "maxChoosableInteger": 10,
+        "desiredTotal": 0
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "maxChoosableInteger": 10,
+        "desiredTotal": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "maxChoosableInteger": 10,
+        "desiredTotal": 40
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "maxChoosableInteger": 4,
+        "desiredTotal": 6
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "maxChoosableInteger": 5,
+        "desiredTotal": 50
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "maxChoosableInteger": 1,
+        "desiredTotal": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "maxChoosableInteger": 3,
+        "desiredTotal": 6
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "maxChoosableInteger": 4,
+        "desiredTotal": 10
+      },
+      "expected": false
+    }
+  ]
+}

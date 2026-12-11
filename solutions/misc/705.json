@@ -1,0 +1,379 @@
+{
+  "problemId": 705,
+  "titleSlug": "design-hashset",
+  "title": "Design HashSet",
+  "titleZh": "設計雜湊集合",
+  "difficulty": "Easy",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/design-hashset/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Linked List",
+    "Design",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "size": "雜湊表桶數（取質數 1009），用以均勻分散鍵值並降低雜湊碰撞機率",
+    "buckets": "大小為 size 的二維串列，每個桶子以分離鏈結法（Separate Chaining）存放同雜湊值的鍵",
+    "_hash": "雜湊函式，以 key % self.size 將整數鍵映射至 [0, size - 1] 的桶索引",
+    "bucket": "由 _hash(key) 定位出的目標桶串列，用於檢查、新增或刪除指定鍵",
+    "key": "欲新增、移除或查詢的整數鍵值（範圍 0 至 10^6）"
+  },
+  "complexity": {
+    "time": "O(1) average per operation, O(n / b) worst-case where n is the number of stored keys and b = 1009",
+    "space": "O(n + b) where n is the number of unique keys stored and b = 1009"
+  },
+  "summary": "採用分離鏈結法（Separate Chaining）實作雜湊集合，選用質數 1009 作為桶數 self.size，並配置 1009 個空串列作為 self.buckets。透過雜湊函式 _hash(key) = key % self.size 將整數鍵對應至指定桶子：add(key) 僅在鍵尚未存在於該桶時附加，避免重複元素造成單次 remove 無法徹底刪除；remove(key) 於鍵存在時將其自桶中移除，否則不做任何動作；contains(key) 則檢查鍵是否位於對應桶中。在鍵值分布均勻下，各項操作平均時間複雜度為 O(1)，空間複雜度為 O(n + b)。",
+  "entryPoint": "MyHashSet",
+  "devPreview": [
+    "class MyHashSet:",
+    "    def __init__(self):",
+    "        self.size = 1009  # <- [NEW] 選用質數 1009 作為桶數以降低雜湊碰撞機率",
+    "        self.buckets: list[list[int]] = [[] for _ in range(self.size)]  # <- [NEW] 以分離鏈結法配置固定數量的桶串列",
+    "",
+    "    def _hash(self, key: int) -> int:",
+    "        return key % self.size  # <- [NEW] 以取模運算將鍵映射至對應桶索引",
+    "",
+    "    def add(self, key: int) -> None:",
+    "        bucket = self.buckets[self._hash(key)]",
+    "        if key not in bucket:  # <- [NEW] 檢查鍵是否已存在以避免重複寫入",
+    "            bucket.append(key)",
+    "",
+    "    def remove(self, key: int) -> None:",
+    "        bucket = self.buckets[self._hash(key)]",
+    "        if key in bucket:  # <- [NEW] 僅當鍵存在於對應桶中時才執行移除",
+    "            bucket.remove(key)",
+    "",
+    "    def contains(self, key: int) -> bool:",
+    "        bucket = self.buckets[self._hash(key)]",
+    "        return key in bucket  # <- [NEW] 檢查目標鍵是否存在於對應桶串列中"
+  ],
+  "annotatedCode": "class MyHashSet:\n    def __init__(self):\n        [[new|self.size = 1009|Choose prime bucket count 1009 to reduce hash collisions|選用質數 1009 作為桶數以降低雜湊碰撞機率]]\n        [[new|self.buckets: list[list[int]] = [[] for _ in range(self.size)]|Initialize fixed array of bucket lists for separate chaining|以分離鏈結法配置固定數量的桶串列]]\n\n    def _hash(self, key: int) -> int:\n        [[new|return key % self.size|Map integer key to bucket index via modulo hashing|以取模運算將鍵映射至對應桶索引]]\n\n    def add(self, key: int) -> None:\n        bucket = self.buckets[self._hash(key)]\n        [[new|if key not in bucket:|Guard against duplicate entries before appending to the bucket|檢查鍵是否已存在以避免重複寫入]]\n            bucket.append(key)\n\n    def remove(self, key: int) -> None:\n        bucket = self.buckets[self._hash(key)]\n        [[new|if key in bucket:|Remove key only when present in the bucket to avoid ValueError|僅當鍵存在於對應桶中時才執行移除]]\n            bucket.remove(key)\n\n    def contains(self, key: int) -> bool:\n        bucket = self.buckets[self._hash(key)]\n        [[new|return key in bucket|Check membership within the key's hashed bucket|檢查目標鍵是否存在於對應桶串列中]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashSet",
+          "add",
+          "add",
+          "contains",
+          "contains",
+          "add",
+          "contains",
+          "remove",
+          "contains"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        false,
+        null,
+        true,
+        null,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashSet",
+          "add",
+          "add",
+          "add",
+          "contains",
+          "contains",
+          "contains",
+          "remove",
+          "contains",
+          "contains",
+          "contains",
+          "remove",
+          "contains",
+          "contains"
+        ],
+        "args": [
+          [],
+          [
+            0
+          ],
+          [
+            1009
+          ],
+          [
+            2018
+          ],
+          [
+            0
+          ],
+          [
+            1009
+          ],
+          [
+            2018
+          ],
+          [
+            1009
+          ],
+          [
+            0
+          ],
+          [
+            1009
+          ],
+          [
+            2018
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            2018
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        true,
+        true,
+        true,
+        null,
+        true,
+        false,
+        true,
+        null,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashSet",
+          "add",
+          "add",
+          "add",
+          "contains",
+          "remove",
+          "contains",
+          "add",
+          "contains"
+        ],
+        "args": [
+          [],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        true,
+        null,
+        false,
+        null,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashSet",
+          "remove",
+          "contains",
+          "add",
+          "remove",
+          "contains",
+          "remove",
+          "remove",
+          "contains"
+        ],
+        "args": [
+          [],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            1014
+          ],
+          [
+            5
+          ],
+          [
+            1014
+          ],
+          [
+            1014
+          ],
+          [
+            1014
+          ],
+          [
+            1014
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        false,
+        null,
+        null,
+        true,
+        null,
+        null,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashSet",
+          "contains",
+          "contains",
+          "add",
+          "add",
+          "add",
+          "contains",
+          "contains",
+          "contains",
+          "remove",
+          "contains",
+          "contains",
+          "remove",
+          "contains"
+        ],
+        "args": [
+          [],
+          [
+            0
+          ],
+          [
+            1000000
+          ],
+          [
+            0
+          ],
+          [
+            1000000
+          ],
+          [
+            81
+          ],
+          [
+            0
+          ],
+          [
+            1000000
+          ],
+          [
+            81
+          ],
+          [
+            1000000
+          ],
+          [
+            1000000
+          ],
+          [
+            81
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        false,
+        null,
+        null,
+        null,
+        true,
+        true,
+        true,
+        null,
+        false,
+        true,
+        null,
+        false
+      ]
+    }
+  ]
+}

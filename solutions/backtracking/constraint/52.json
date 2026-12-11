@@ -1,0 +1,89 @@
+{
+  "problemId": 52,
+  "titleSlug": "n-queens-ii",
+  "title": "N-Queens II",
+  "titleZh": "N 皇后 II",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/n-queens-ii/",
+  "officialTags": [
+    "Backtracking",
+    "Algorithm X"
+  ],
+  "patternIds": [
+    "backtracking/constraint"
+  ],
+  "templateVariant": "patterns/backtracking/constraint_1.py",
+  "variableMapping": {
+    "slots": "row in range(n) (逐列放置皇后，每列恰好放置 1 個)",
+    "idx": "row (目前正在嘗試放置皇后的列索引)",
+    "candidates": "col in range(n) (目前列中可嘗試放置皇后的所有行索引)",
+    "can_place": "col not in cols and (row - col) not in diag1 and (row + col) not in diag2 (以三個集合 O(1) 檢查同行、主對角線與副對角線衝突)",
+    "place": "對 cols、diag1 (row - col)、diag2 (row + col) 執行 add 以標記攻擊範圍約束",
+    "undo": "對 cols、diag1 (row - col)、diag2 (row + col) 執行 remove 以撤銷攻擊範圍約束"
+  },
+  "complexity": {
+    "time": "O(N!) worst-case (upper bound N choices in row 0, at most N-1 in row 1, ..., heavily pruned by diagonal constraints)",
+    "space": "O(N) recursion stack and constraint sets (cols, diag1, diag2)"
+  },
+  "summary": "採用約束滿足回溯（Constraint Backtracking: Place & Undo）模板求解 N 皇后總解數。由於每列恰須放置一個皇后，我們以 row 作為遞迴深度逐列枚舉放置位置 col，並利用三個雜湊集合 cols、diag1（主對角線鍵值 row - col）與 diag2（副對角線鍵值 row + col）在 O(1) 時間內檢查並維護同行與斜向攻擊約束。相較於原模板找到單一可行解即回傳 True 短路，本題改為於終止條件 row == n 時回傳 1，並在每層累加所有合法分支 backtrack(row + 1) 的回傳值，無需實際建構棋盤即可直接統計所有相異合法擺法的總數。",
+  "entryPoint": "totalNQueens",
+  "devPreview": [
+    "class Solution:",
+    "    def totalNQueens(self, n: int) -> int:",
+    "        cols, diag1, diag2 = set(), set(), set()  # <- [NEW] 以三個集合追蹤已佔用的行、主對角線 (row - col) 與副對角線 (row + col)",
+    "",
+    "        def backtrack(row: int) -> int:",
+    "            if row == n:",
+    "                return 1  # <- [MOD] 所有列皆合法放置完畢時回傳 1 計數，取代原模板回傳 True 短路",
+    "            count = 0  # <- [NEW] 累加目前列所有合法擺放分支的總解數",
+    "            for col in range(n):",
+    "                if col in cols or (row - col) in diag1 or (row + col) in diag2:  # <- [MOD] 若同行、主對角線 (row - col) 或副對角線 (row + col) 已有皇后則剪枝跳過",
+    "                    continue",
+    "                cols.add(col); diag1.add(row - col); diag2.add(row + col)  # <- [MOD] 標記此皇后所佔用的行、主對角線與副對角線約束",
+    "                count += backtrack(row + 1)  # <- [MOD] 遞迴求解下一列並累加所有合法解數量，而非找到單一解即返回",
+    "                cols.remove(col); diag1.remove(row - col); diag2.remove(row + col)  # <- [MOD] 回溯時撤銷行、主對角線與副對角線的約束標記",
+    "            return count  # <- [MOD] 回傳此分支累積的合法解總數，取代原模板無解時回傳 False",
+    "",
+    "        return backtrack(0)"
+  ],
+  "annotatedCode": "class Solution:\n    def totalNQueens(self, n: int) -> int:\n        [[new|cols, diag1, diag2 = set(), set(), set()|Track occupied columns, main diagonals (row - col), and anti-diagonals (row + col)|以三個集合追蹤已佔用的行、主對角線 (row - col) 與副對角線 (row + col)]]\n\n        def backtrack(row: int) -> int:\n            if row == n:\n                [[mod|return 1|Count 1 valid placement when all n rows are filled instead of returning True|所有列皆合法放置完畢時回傳 1 計數，取代原模板回傳 True 短路]]\n            [[new|count = 0|Accumulate total valid placements across all column choices in this row|累加目前列所有合法擺放分支的總解數]]\n            for col in range(n):\n                [[mod|if col in cols or (row - col) in diag1 or (row + col) in diag2:|Prune if column, main diagonal (row - col), or anti-diagonal (row + col) is under attack|若同行、主對角線 (row - col) 或副對角線 (row + col) 已有皇后則剪枝跳過]]\n                    continue\n                [[mod|cols.add(col); diag1.add(row - col); diag2.add(row + col)|Mark column and both diagonal constraints for the placed queen|標記此皇后所佔用的行、主對角線與副對角線約束]]\n                [[mod|count += backtrack(row + 1)|Recurse to next row and sum all valid solutions instead of short-circuiting|遞迴求解下一列並累加所有合法解數量，而非找到單一解即返回]]\n                [[mod|cols.remove(col); diag1.remove(row - col); diag2.remove(row + col)|Undo column and diagonal constraint markings on backtrack|回溯時撤銷行、主對角線與副對角線的約束標記]]\n            [[mod|return count|Return total valid placements found from this row instead of False|回傳此分支累積的合法解總數，取代原模板無解時回傳 False]]\n\n        return backtrack(0)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 8
+      },
+      "expected": 92
+    }
+  ]
+}

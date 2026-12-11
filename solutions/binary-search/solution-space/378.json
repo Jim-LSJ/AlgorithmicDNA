@@ -1,0 +1,176 @@
+{
+  "problemId": 378,
+  "titleSlug": "kth-smallest-element-in-a-sorted-matrix",
+  "title": "Kth Smallest Element in a Sorted Matrix",
+  "titleZh": "有序矩陣中第 K 小的元素",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Matrix"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "entryPoint": "kthSmallest",
+  "variableMapping": {
+    "low": "搜尋下界 matrix[0][0]（矩陣中的最小值）",
+    "high": "搜尋上界 matrix[-1][-1]（矩陣中的最大值，半開區間設為 matrix[-1][-1] + 1）",
+    "is_feasible": "單調驗算條件 count_le(mid) >= k（計算矩陣中小於等於 mid 的元素個數是否至少有 k 個）",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於第 k 小的矩陣元素值",
+    "right": "半開區間 [left, right) 的右邊界（不含）",
+    "mid": "當前測試的候選數值"
+  },
+  "complexity": {
+    "time": "O(n log(max - min))",
+    "space": "O(1)"
+  },
+  "summary": "在矩陣值域 [matrix[0][0], matrix[-1][-1]] 上套用最小可行解二分搜尋（solution-space_1）。每次驗算利用行列皆遞增的特性，從左下角出發做階梯式掃描，在 O(n) 時間內統計小於等於 mid 的元素總數 count_le(mid)；由於 count_le(mid) >= k 具單調性，最小可行解必然存在於矩陣中且即為第 k 小元素，整體時間複雜度為 O(n log(max - min))、空間複雜度為 O(1)。",
+  "devPreview": [
+    "class Solution:",
+    "    def kthSmallest(self, matrix: list[list[int]], k: int) -> int:",
+    "        n = len(matrix)",
+    "",
+    "        def count_le(target: int) -> int:  # <- [NEW] 輔助函式：從左下角出發做 O(n) 階梯式掃描，計算小於等於 target 的元素數量",
+    "            count = 0",
+    "            row, col = n - 1, 0",
+    "            while row >= 0 and col < n:",
+    "                if matrix[row][col] <= target:",
+    "                    count += row + 1  # <- [NEW] 當前直欄 [0..row] 皆小於等於 target，一次累加並右移一欄",
+    "                    col += 1",
+    "                else:",
+    "                    row -= 1",
+    "            return count",
+    "",
+    "        left, right = matrix[0][0], matrix[-1][-1] + 1  # <- [MOD] 設定值域半開搜尋區間 [最小值, 最大值 + 1)",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if count_le(mid) >= k:  # <- [MOD] 單調可行性判斷：矩陣中至少有 k 個元素小於等於 mid",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "class Solution:\n    def kthSmallest(self, matrix: list[list[int]], k: int) -> int:\n        n = len(matrix)\n\n        [[new|def count_le(target: int) -> int:|Helper counting elements <= target via O(n) bottom-left staircase scan|輔助函式：從左下角出發做 O(n) 階梯式掃描，計算小於等於 target 的元素數量]]\n            count = 0\n            row, col = n - 1, 0\n            while row >= 0 and col < n:\n                if matrix[row][col] <= target:\n                    [[new|count += row + 1|Entire column segment [0..row] is <= target; accumulate and move right|當前直欄 [0..row] 皆小於等於 target，一次累加並右移一欄]]\n                    col += 1\n                else:\n                    row -= 1\n            return count\n\n        left, right = [[mod|matrix[0][0], matrix[-1][-1] + 1|Set half-open value search range [min, max + 1) over the matrix|設定值域半開搜尋區間 [最小值, 最大值 + 1)]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if [[mod|count_le(mid) >= k|Monotonic feasibility check: at least k elements are <= mid|單調可行性判斷：矩陣中至少有 k 個元素小於等於 mid]]:\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            5,
+            9
+          ],
+          [
+            10,
+            11,
+            13
+          ],
+          [
+            12,
+            13,
+            15
+          ]
+        ],
+        "k": 8
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            -5
+          ]
+        ],
+        "k": 1
+      },
+      "expected": -5
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            -5,
+            -4
+          ],
+          [
+            -5,
+            -4
+          ]
+        ],
+        "k": 2
+      },
+      "expected": -5
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "k": 4
+      },
+      "expected": 3
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "problemId": 137,
+  "titleSlug": "single-number-ii",
+  "title": "Single Number II",
+  "titleZh": "只出現一次的數字 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/single-number-ii/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入整數陣列，其中除了一個元素恰好出現 1 次外，其餘元素皆出現 3 次",
+    "ones": "位元遮罩，記錄目前各二進位位元累計出現次數模 3 餘 1 的位元集合",
+    "twos": "位元遮罩，記錄目前各二進位位元累計出現次數模 3 餘 2 的位元集合",
+    "num": "當前遍歷到的整數元素"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "利用雙位元遮罩 (ones, twos) 建立每位元獨立的三狀態有限狀態機（模 3 計數器），以 O(N) 時間與 O(1) 額外空間找出唯一只出現一次的數字。對於每一個二進位位元，以 (ones, twos) 分別表示該位元累計出現 1 的次數模 3 後的三種狀態：(0, 0) 代表餘 0、(1, 0) 代表餘 1、(0, 1) 代表餘 2。每次讀入元素 num 時，依序執行 ones = (ones ^ num) & ~twos 與 twos = (twos ^ num) & ~ones，即可讓每個為 1 的位元依序完成 (0, 0) -> (1, 0) -> (0, 1) -> (0, 0) 的循環轉移，將出現 3 次的數字完全抵銷。由於 Python 整數採用無限精度二補數表示，負數高位延伸的無限個 1 位元同樣遵守模 3 狀態轉移規則，因此不需額外的 32 位元符號位修正即可正確處理負數與邊界值（如 -2^31），最終直接回傳 ones 即為答案。",
+  "entryPoint": "singleNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def singleNumber(self, nums: list[int]) -> int:",
+    "        ones = 0  # <- [NEW] 初始化模 3 餘 1 的位元遮罩",
+    "        twos = 0  # <- [NEW] 初始化模 3 餘 2 的位元遮罩",
+    "        for num in nums:",
+    "            ones = (ones ^ num) & ~twos  # <- [NEW] 更新餘 1 狀態：僅在 twos 為 0 時翻轉對應位元",
+    "            twos = (twos ^ num) & ~ones  # <- [NEW] 更新餘 2 狀態：僅在更新後的 ones 為 0 時翻轉對應位元",
+    "        return ones  # <- [NEW] 所有出現 3 次的位元皆歸零，ones 即為唯一出現 1 次的整數"
+  ],
+  "annotatedCode": "class Solution:\n    def singleNumber(self, nums: list[int]) -> int:\n        [[new|ones = 0|Initialize bitmask tracking bits seen 1 time mod 3|初始化模 3 餘 1 的位元遮罩]]\n        [[new|twos = 0|Initialize bitmask tracking bits seen 2 times mod 3|初始化模 3 餘 2 的位元遮罩]]\n        for num in nums:\n            [[new|ones = (ones ^ num) & ~twos|Transition mod-3 state for ones: toggle bit only when not already in twos|更新餘 1 狀態：僅在 twos 為 0 時翻轉對應位元]]\n            [[new|twos = (twos ^ num) & ~ones|Transition mod-3 state for twos: toggle bit only when cleared from ones|更新餘 2 狀態：僅在更新後的 ones 為 0 時翻轉對應位元]]\n        [[new|return ones|Bits appearing 3 times cancel to (0, 0), leaving the single number in ones|所有出現 3 次的位元皆歸零，ones 即為唯一出現 1 次的整數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          3,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          99
+        ]
+      },
+      "expected": 99
+    },
+    {
+      "input": {
+        "nums": [
+          -2,
+          -2,
+          1,
+          1,
+          4,
+          1,
+          4,
+          4,
+          -4,
+          -2
+        ]
+      },
+      "expected": -4
+    },
+    {
+      "input": {
+        "nums": [
+          -2147483648,
+          -2147483648,
+          -2147483648,
+          -1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          2147483647,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 2147483647
+    },
+    {
+      "input": {
+        "nums": [
+          -2147483648
+        ]
+      },
+      "expected": -2147483648
+    }
+  ]
+}

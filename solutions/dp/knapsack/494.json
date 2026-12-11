@@ -1,0 +1,144 @@
+{
+  "problemId": 494,
+  "titleSlug": "target-sum",
+  "title": "Target Sum",
+  "titleZh": "目標和",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/target-sum/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Knapsack Problem",
+    "0-1 Knapsack"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_2.py",
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列，對應 0-1 背包中每個只能選取一次的物品清單 items",
+    "target": "題目要求透過加上 '+' 或 '-' 號後達成的目標表達式總和",
+    "total": "陣列所有元素的總和，用於推導正號子集目標和並判斷可行性",
+    "cap": "正號子集的目標容量 (total + target) // 2，對應 0-1 背包的目標容量 target",
+    "dp": "一維整數計數動態規劃陣列，dp[x] 表示從已考慮的元素中選出子集使總和恰好為 x 的方法數",
+    "num": "當前枚舉的元素數值（對應模板中的 item）",
+    "x": "當前更新的子集和容量（反向遍歷以確保每個元素最多只被選取一次，同時自然處理 num == 0 的情況）"
+  },
+  "complexity": {
+    "time": "O(n * cap)",
+    "space": "O(cap)"
+  },
+  "summary": "本題可透過數學推導轉化為 0-1 背包（0-1 Knapsack）子集和計數問題。設陣列總和為 total，將加上 '+' 號的元素子集和記為 P、加上 '-' 號的元素子集和記為 N，則有 P - N = target 且 P + N = total，兩式相加得 2 * P = total + target。若 abs(target) > total 或 total + target 為奇數，則無整數解，直接回傳 0；否則問題等價於從 nums 中選出若干元素使其總和恰好等於 cap = (total + target) // 2 的方案數。定義一維整數陣列 dp[x] 表示湊出總和 x 的方法數，初始化 dp[0] = 1。外層枚舉每個數字 num，內層反向遍歷容量 x 從 cap 遞減至 num，將模板的布林轉移改為累加計數 dp[x] += dp[x - num]；此寫法不僅避免同一元素重複選取，對 num == 0 亦會將既有方案數乘以 2（對應 +0 與 -0）。時間複雜度為 O(n * cap)，空間複雜度為 O(cap)。",
+  "entryPoint": "findTargetSumWays",
+  "devPreview": [
+    "class Solution:",
+    "    def findTargetSumWays(self, nums: list[int], target: int) -> int:",
+    "        total = sum(nums)  # <- [NEW] 計算陣列總和以推導正號子集目標和",
+    "        if abs(target) > total or (total + target) % 2 == 1:  # <- [NEW] 目標超出範圍或 (total + target) 為奇數時無解",
+    "            return 0  # <- [NEW] 無合法分割方案時提前回傳 0",
+    "        cap = (total + target) // 2  # <- [NEW] 透過 P - N = target 與 P + N = total 求得 0-1 背包目標容量",
+    "",
+    "        dp = [0] * (cap + 1)  # <- [MOD] 將布林存在性 DP 改為整數計數 DP，記錄湊出各總和的方法數",
+    "        dp[0] = 1  # <- [MOD] 總和為 0 的空子集方案數初始化為 1",
+    "",
+    "        for num in nums:",
+    "            for x in range(cap, num - 1, -1):",
+    "                dp[x] += dp[x - num]  # <- [MOD] 將存在性邏輯或轉移改為累加方案數（同時自然處理 num == 0）",
+    "",
+    "        return dp[cap]"
+  ],
+  "annotatedCode": "class Solution:\n    def findTargetSumWays(self, nums: list[int], target: int) -> int:\n        [[new|total = sum(nums)|Compute total sum to derive positive subset target|計算陣列總和以推導正號子集目標和]]\n        [[new|if abs(target) > total or (total + target) % 2 == 1:|No valid assignment if target is out of range or parity mismatches|目標超出範圍或 (total + target) 為奇數時無解]]\n            [[new|return 0|Early exit when no valid subset partition exists|無合法分割方案時提前回傳 0]]\n        [[new|cap = (total + target) // 2|Derive 0-1 knapsack target capacity from P - N = target and P + N = total|透過 P - N = target 與 P + N = total 求得 0-1 背包目標容量]]\n\n        [[mod|dp = [0] * (cap + 1)|Change boolean reachability DP to integer counting DP|將布林存在性 DP 改為整數計數 DP，記錄湊出各總和的方法數]]\n        [[mod|dp[0] = 1|Initialize count of empty subset summing to zero as 1|總和為 0 的空子集方案數初始化為 1]]\n\n        for num in nums:\n            for x in range(cap, num - 1, -1):\n                [[mod|dp[x] += dp[x - num]|Accumulate number of ways instead of boolean OR (naturally handles num == 0)|將存在性邏輯或轉移改為累加方案數（同時自然處理 num == 0）]]\n\n        return dp[cap]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "target": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "target": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "target": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "target": 1
+      },
+      "expected": 256
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          0
+        ],
+        "target": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          100
+        ],
+        "target": -200
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "target": 0
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "target": -3
+      },
+      "expected": 5
+    }
+  ]
+}

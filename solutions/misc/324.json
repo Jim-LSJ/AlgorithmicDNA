@@ -1,0 +1,166 @@
+{
+  "problemId": 324,
+  "titleSlug": "wiggle-sort-ii",
+  "title": "Wiggle Sort II",
+  "titleZh": "擺動排序 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/wiggle-sort-ii/",
+  "officialTags": [
+    "Array",
+    "Divide and Conquer",
+    "Greedy",
+    "Sorting",
+    "Quickselect"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "arr": "將原始陣列 nums 由小到大排序後的副本，用於切分較小半部與較大半部",
+    "mid": "切分點索引 (len(nums) + 1) // 2，使較小半部包含 ceil(n / 2) 個元素（對應偶數索引位置），較大半部包含 floor(n / 2) 個元素（對應奇數索引位置）",
+    "nums": "原地修改的目標陣列：偶數索引 nums[::2]（波谷）填入反轉後的較小半部 arr[:mid][::-1]，奇數索引 nums[1::2]（波峰）填入反轉後的較大半部 arr[mid:][::-1]"
+  },
+  "complexity": {
+    "time": "O(N log N)",
+    "space": "O(N)"
+  },
+  "summary": "採用「排序後雙半部反轉交錯」的確定性解法。先將 nums 排序得到 arr，並以 mid = (len(nums) + 1) // 2 切分為較小半部 arr[:mid]（對應偶數索引波谷）與較大半部 arr[mid:]（對應奇數索引波峰）。關鍵在於兩個半部都必須「由大到小反轉」後再交錯寫回 nums[::2] 與 nums[1::2]：若正向交錯，當陣列中存在等於中位數的重複元素時（如 [4, 5, 5, 6]），較小半部尾端與較大半部開頭的相同元素會相鄰而破壞嚴格不等式；反轉後則將兩個半部的中位數重複值分別推向陣列的最前端與最尾端，最大化彼此距離，保證對所有合法輸入皆滿足 nums[0] < nums[1] > nums[2] < nums[3]...。此解法時間複雜度為 O(N log N)、空間複雜度為 O(N) 且輸出完全確定。進階 Follow-up（平均 O(N) 時間、O(1) 額外空間）可透過 Quickselect（三向荷蘭國旗分割）找出中位數，並搭配虛擬索引映射 idx(i) = (1 + 2 * i) % (n | 1) 原地執行三向分割，將大於中位數的元素集中至奇數索引、小於中位數的元素集中至偶數索引。",
+  "entryPoint": "wiggleSort",
+  "devPreview": [
+    "class Solution:",
+    "    def wiggleSort(self, nums: list[int]) -> None:",
+    "        \"\"\"",
+    "        Do not return anything, modify nums in-place instead.",
+    "        \"\"\"",
+    "        arr = sorted(nums)  # <- [NEW] 複製並由小到大排序 nums，方便切分較小半部與較大半部",
+    "        mid = (len(nums) + 1) // 2  # <- [NEW] 計算切分點 mid，確保較小半部元素數量與偶數索引位置數一致",
+    "        nums[::2] = arr[:mid][::-1]  # <- [NEW] 將較小半部反轉後填入偶數索引（波谷），使接近中位數的元素遠離相鄰的較大半部",
+    "        nums[1::2] = arr[mid:][::-1]  # <- [NEW] 將較大半部反轉後填入奇數索引（波峰），避免中位數重複值相鄰"
+  ],
+  "annotatedCode": "class Solution:\n    def wiggleSort(self, nums: list[int]) -> None:\n        \"\"\"\n        Do not return anything, modify nums in-place instead.\n        \"\"\"\n        [[new|arr = sorted(nums)|Sort a copy of nums to separate the smaller half and larger half|複製並由小到大排序 nums，方便切分較小半部與較大半部]]\n        [[new|mid = (len(nums) + 1) // 2|Split index so the smaller half holds ceil(n / 2) elements for even indices|計算切分點 mid，確保較小半部元素數量與偶數索引位置數一致]]\n        [[new|nums[::2] = arr[:mid][::-1]|Place the reversed smaller half at even indices to push median duplicates to the front|將較小半部反轉後填入偶數索引（波谷），使接近中位數的元素遠離相鄰的較大半部]]\n        [[new|nums[1::2] = arr[mid:][::-1]|Place the reversed larger half at odd indices to push median duplicates to the back|將較大半部反轉後填入奇數索引（波峰），避免中位數重複值相鄰]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          1,
+          1,
+          6,
+          4
+        ]
+      },
+      "inPlaceArg": "nums",
+      "expected": [
+        1,
+        6,
+        1,
+        5,
+        1,
+        4
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          2,
+          2,
+          3,
+          1
+        ]
+      },
+      "inPlaceArg": "nums",
+      "expected": [
+        2,
+        3,
+        1,
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          5,
+          5,
+          6
+        ]
+      },
+      "inPlaceArg": "nums",
+      "expected": [
+        5,
+        6,
+        4,
+        5
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "inPlaceArg": "nums",
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "inPlaceArg": "nums",
+      "expected": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1
+        ]
+      },
+      "inPlaceArg": "nums",
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          1
+        ]
+      },
+      "inPlaceArg": "nums",
+      "expected": [
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ]
+    }
+  ]
+}

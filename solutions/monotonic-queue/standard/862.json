@@ -1,0 +1,180 @@
+{
+  "problemId": 862,
+  "titleSlug": "shortest-subarray-with-sum-at-least-k",
+  "title": "Shortest Subarray with Sum at Least K",
+  "titleZh": "和至少為 K 的最短子陣列",
+  "difficulty": "Hard",
+  "rating": 2306.8,
+  "contest": "Weekly Contest 91",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Queue",
+    "Sliding Window",
+    "Heap (Priority Queue)",
+    "Prefix Sum",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "monotonic-queue/standard"
+  ],
+  "templateVariant": "patterns/monotonic-queue/standard_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列（元素可為正數、零或負數）",
+    "k": "子陣列元素總和的目標下界（至少為 k）",
+    "n": "輸入陣列 nums 的長度",
+    "prefix": "長度為 n + 1 的前綴和陣列，prefix[i] 表示 nums[0..i-1] 的總和",
+    "i": "目前遍歷到的索引（建構前綴和時為陣列索引，單調佇列掃描時為右端點前綴索引）",
+    "num": "建構前綴和時當前遍歷到的元素 nums[i]",
+    "dq": "單調遞增雙端佇列（collections.deque），儲存候選左端點索引並維持對應前綴和嚴格遞增",
+    "min_len": "目前找到總和至少為 k 的最短子陣列長度，初始化為 n + 1 作為無解哨兵",
+    "cur_sum": "當前右端點索引 i 對應的前綴和 prefix[i]"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用「前綴和 + 單調遞增雙端佇列（Prefix Sum + Monotonic Queue）」在 O(n) 時間內求解含負數陣列中和至少為 k 的最短子陣列長度。由於 nums 可能包含負數，傳統雙指標滑動視窗不具單調性而無法直接套用；改先建構長度為 n + 1 的前綴和陣列 prefix，將原問題轉化為對每個右端點 i 尋找最大的左端點 j < i，使得 prefix[i] - prefix[j] >= k。以雙端佇列 dq 儲存候選左端點索引並維持對應前綴和由隊首至隊尾嚴格遞增：遍歷每個 (i, cur_sum) 時，首先從隊首持續彈出所有滿足 cur_sum - prefix[dq[0]] >= k 的索引並更新 min_len = min(min_len, i - dq.popleft())，因為任何更靠右的端點與該隊首配對只會得到更長的子陣列，故該索引已無保留價值；接著從隊尾彈出所有滿足 prefix[dq[-1]] >= cur_sum 的索引，因為它們既較靠左（長度較長）且前綴和又不小於 cur_sum（較難滿足差值 >= k），完全被當前索引 i 嚴格支配；最後將 i 加入隊尾。每個前綴索引至多進出佇列各一次，時間複雜度為 O(n)，前綴和陣列與佇列的空間複雜度為 O(n)。",
+  "entryPoint": "shortestSubarray",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class Solution:",
+    "    def shortestSubarray(self, nums: list[int], k: int) -> int:",
+    "        n = len(nums)",
+    "        prefix = [0] * (n + 1)  # <- [NEW] 建構前綴和陣列，將子陣列總和轉為前綴和差值",
+    "        for i, num in enumerate(nums):",
+    "            prefix[i + 1] = prefix[i] + num",
+    "",
+    "        dq = deque()",
+    "        min_len = n + 1",
+    "",
+    "        for i, cur_sum in enumerate(prefix):",
+    "            while dq and cur_sum - prefix[dq[0]] >= k:  # <- [MOD] 隊首滿足總和至少為 k 即更新最短長度並彈出，因後續右端點只會更長",
+    "                min_len = min(min_len, i - dq.popleft())",
+    "            while dq and prefix[dq[-1]] >= cur_sum:  # <- [MOD] 維護前綴和嚴格遞增，淘汰隊尾較大或相等且較靠左的劣勢索引",
+    "                dq.pop()",
+    "            dq.append(i)",
+    "",
+    "        return min_len if min_len <= n else -1  # <- [MOD] 若無任何合法子陣列則回傳 -1"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass Solution:\n    def shortestSubarray(self, nums: list[int], k: int) -> int:\n        n = len(nums)\n        [[new|prefix = [0] * (n + 1)|Build prefix sum array to express subarray sums as prefix differences|建構前綴和陣列，將子陣列總和轉為前綴和差值]]\n        for i, num in enumerate(nums):\n            prefix[i + 1] = prefix[i] + num\n\n        dq = deque()\n        min_len = n + 1\n\n        for i, cur_sum in enumerate(prefix):\n            [[mod|while dq and cur_sum - prefix[dq[0]] >= k:|Pop front indices whose subarray sum reaches k and update min_len since later endpoints are strictly longer|隊首滿足總和至少為 k 即更新最短長度並彈出，因後續右端點只會更長]]\n                min_len = min(min_len, i - dq.popleft())\n            [[mod|while dq and prefix[dq[-1]] >= cur_sum:|Maintain strictly increasing prefix sums by popping back indices dominated by current index|維護前綴和嚴格遞增，淘汰隊尾較大或相等且較靠左的劣勢索引]]\n                dq.pop()\n            dq.append(i)\n\n        [[mod|return min_len if min_len <= n else -1|Return -1 if no subarray with sum at least k exists|若無任何合法子陣列則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ],
+        "k": 4
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          -1,
+          2
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          84,
+          -37,
+          32,
+          40,
+          95
+        ],
+        "k": 167
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -2,
+          -3
+        ],
+        "k": 1
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          10
+        ],
+        "k": 10
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          -28,
+          81,
+          -20,
+          28,
+          -29
+        ],
+        "k": 89
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          5,
+          0,
+          5
+        ],
+        "k": 10
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          48,
+          99,
+          37,
+          4,
+          -31
+        ],
+        "k": 140
+      },
+      "expected": 2
+    }
+  ]
+}

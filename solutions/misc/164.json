@@ -1,0 +1,146 @@
+{
+  "problemId": 164,
+  "titleSlug": "maximum-gap",
+  "title": "Maximum Gap",
+  "titleZh": "最大間距",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-gap/",
+  "officialTags": [
+    "Array",
+    "Sorting",
+    "Bucket Sort",
+    "Radix Sort",
+    "Pigeonhole Principle"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "輸入陣列 nums 的長度",
+    "min_val": "陣列中的最小值，作為分桶的起點偏移量",
+    "max_val": "陣列中的最大值，與 min_val 決定值域跨度",
+    "bucket_size": "每個桶子的值域寬度 ceil((max_val - min_val) / (n - 1))，確保最大間距必不發生在同一桶內",
+    "bucket_count": "總桶數 (max_val - min_val) // bucket_size + 1（不超過 n 個）",
+    "buckets": "長度為 bucket_count 的陣列，每個非空桶僅記錄該桶內元素的 [最小值, 最大值]",
+    "prev_max": "前一個非空桶的最大值，用來與當前非空桶的最小值計算相鄰桶間距",
+    "max_gap": "目前已找到的最大相鄰元素差值"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "利用鴿籠原理（Pigeonhole Principle）與桶排序（Bucket Sort）在線性時間與線性空間內求出排序後相鄰元素的最大間距。當元素個數少於 2 或全部元素相等（min_val == max_val）時直接回傳 0。否則，將 [min_val, max_val] 均分為寬度 bucket_size = ceil((max_val - min_val) / (n - 1)) 的若干個桶：由鴿籠原理可知，排序後的最大相鄰間距必然大於或等於 bucket_size，而同一桶內任意兩元素的差值最多為 bucket_size - 1，因此最大間距絕不可能出現在同一個桶內，只需記錄每個非空桶的最小值與最大值，最後由左至右掃描所有非空桶，計算當前桶最小值與前一個非空桶最大值之差並更新 max_gap 即可。整體無須執行 O(N log N) 比較排序，時間與額外空間複雜度皆為 O(N)。",
+  "entryPoint": "maximumGap",
+  "devPreview": [
+    "class Solution:",
+    "    def maximumGap(self, nums: list[int]) -> int:",
+    "        n = len(nums)",
+    "        if n < 2:  # <- [NEW] 元素少於 2 個時不存在相鄰元素，直接回傳 0",
+    "            return 0",
+    "        min_val, max_val = min(nums), max(nums)  # <- [NEW] 掃描一次取得陣列的最小值與最大值",
+    "        if min_val == max_val:  # <- [NEW] 若所有元素皆相同，最大間距為 0 且避免後續除以 0",
+    "            return 0",
+    "        bucket_size = (max_val - min_val + n - 2) // (n - 1)  # <- [NEW] 依鴿籠原理設定桶寬為 ceil((max_val - min_val) / (n - 1))",
+    "        bucket_count = (max_val - min_val) // bucket_size + 1  # <- [NEW] 計算涵蓋 [min_val, max_val] 所需的總桶數",
+    "        buckets = [None] * bucket_count  # <- [NEW] 每個桶僅維護 [bucket_min, bucket_max]，不需儲存所有元素",
+    "        for num in nums:",
+    "            idx = (num - min_val) // bucket_size  # <- [NEW] 計算元素 num 所屬的桶索引",
+    "            if buckets[idx] is None:",
+    "                buckets[idx] = [num, num]",
+    "            else:",
+    "                if num < buckets[idx][0]:",
+    "                    buckets[idx][0] = num",
+    "                if num > buckets[idx][1]:",
+    "                    buckets[idx][1] = num",
+    "        max_gap = 0",
+    "        prev_max = min_val  # <- [NEW] 記錄上一個非空桶的最大值",
+    "        for bucket in buckets:  # <- [NEW] 依序掃描非空桶，最大間距必出現於相鄰非空桶之間",
+    "            if bucket is None:",
+    "                continue",
+    "            max_gap = max(max_gap, bucket[0] - prev_max)  # <- [NEW] 以當前桶最小值減去前一個非空桶最大值更新最大間距",
+    "            prev_max = bucket[1]",
+    "        return max_gap"
+  ],
+  "annotatedCode": "class Solution:\n    def maximumGap(self, nums: list[int]) -> int:\n        n = len(nums)\n        [[new|if n < 2:|Return 0 immediately when fewer than two elements exist|元素少於 2 個時不存在相鄰元素，直接回傳 0]]\n            return 0\n        [[new|min_val, max_val = min(nums), max(nums)|Find the global minimum and maximum in a single linear pass|掃描一次取得陣列的最小值與最大值]]\n        [[new|if min_val == max_val:|Return 0 when all elements are equal to avoid zero bucket size|若所有元素皆相同，最大間距為 0 且避免後續除以 0]]\n            return 0\n        [[new|bucket_size = (max_val - min_val + n - 2) // (n - 1)|Set bucket width to ceil((max_val - min_val) / (n - 1)) by the Pigeonhole Principle|依鴿籠原理設定桶寬為 ceil((max_val - min_val) / (n - 1))]]\n        [[new|bucket_count = (max_val - min_val) // bucket_size + 1|Compute the number of buckets needed to cover [min_val, max_val]|計算涵蓋 [min_val, max_val] 所需的總桶數]]\n        [[new|buckets = [None] * bucket_count|Store only [bucket_min, bucket_max] per non-empty bucket in O(N) space|每個桶僅維護 [bucket_min, bucket_max]，不需儲存所有元素]]\n        for num in nums:\n            [[new|idx = (num - min_val) // bucket_size|Map each number to its corresponding bucket index|計算元素 num 所屬的桶索引]]\n            if buckets[idx] is None:\n                buckets[idx] = [num, num]\n            else:\n                if num < buckets[idx][0]:\n                    buckets[idx][0] = num\n                if num > buckets[idx][1]:\n                    buckets[idx][1] = num\n        max_gap = 0\n        [[new|prev_max = min_val|Track the maximum value of the previous non-empty bucket|記錄上一個非空桶的最大值]]\n        [[new|for bucket in buckets:|Scan buckets in order since the maximum gap must span across non-empty buckets|依序掃描非空桶，最大間距必出現於相鄰非空桶之間]]\n            if bucket is None:\n                continue\n            [[new|max_gap = max(max_gap, bucket[0] - prev_max)|Update max_gap using the gap between current bucket min and previous bucket max|以當前桶最小值減去前一個非空桶最大值更新最大間距]]\n            prev_max = bucket[1]\n        return max_gap\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          6,
+          9,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          10
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1000000000
+        ]
+      },
+      "expected": 999999999
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          100,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 97
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

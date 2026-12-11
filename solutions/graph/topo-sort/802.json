@@ -1,0 +1,209 @@
+{
+  "problemId": 802,
+  "titleSlug": "find-eventual-safe-states",
+  "title": "Find Eventual Safe States",
+  "titleZh": "找到最終的安全狀態",
+  "difficulty": "Medium",
+  "rating": 1962.3,
+  "contest": "Weekly Contest 76",
+  "leetcodeUrl": "https://leetcode.com/problems/find-eventual-safe-states/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Kosaraju's Algorithm",
+    "Tarjan's SCC Algorithm"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_2.py",
+  "variableMapping": {
+    "graph": "輸入的有向圖鄰接表，graph[i] 列出節點 i 所有出邊指向的相鄰節點，對應模板中的 graph",
+    "n": "有向圖的節點總數 len(graph)，對應模板中的 n",
+    "visited": "三色狀態陣列（0：未走訪，1：走訪中或已判定不安全，2：已驗證為安全節點），對應模板中的 visited",
+    "results": "依節點編號遞增收集所有最終安全節點的結果串列，對應模板中的 results",
+    "dfs": "三色深度優先搜尋函式，判斷節點 node 是否為安全節點並記憶化結果，對應模板中的 dfs",
+    "node": "目前檢查或拜訪的節點編號，對應模板中的 node",
+    "next_node": "當前節點出邊指向的相鄰節點，對應模板中的 next_node"
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)"
+  },
+  "summary": "一個節點為最終安全節點，若且唯若從該節點出發的所有有向路徑都不會進入環（包含自環）。直接套用三色 DFS 環偵測拓撲排序模板（topo-sort_2.py），以 visited 陣列記錄各節點狀態：0 代表未走訪、1 代表正在遞迴堆疊上或已判定為不安全、2 代表已驗證為安全。進入 dfs(node) 時先將 visited[node] 設為 1，若任一相鄰節點 next_node 回傳 False 則立即提前回傳 False（保留狀態 1 作為不安全記憶化標記，避免重複探索）；唯有所有出邊相鄰節點皆安全（包含無出邊的終端節點）時，才將 visited[node] 設為 2 並回傳 True。最後依序檢查 0 至 n - 1 並收集回傳 True 的節點，即可自然得到遞增排序的安全節點列表，時間複雜度為 O(V + E)，輔助空間複雜度為 O(V)。",
+  "entryPoint": "eventualSafeNodes",
+  "devPreview": [
+    "class Solution:",
+    "    def eventualSafeNodes(self, graph: list[list[int]]) -> list[int]:",
+    "        n = len(graph)",
+    "        visited = [0] * n  # 0: not visited, 1: visiting/unsafe, 2: safe",
+    "        results = []",
+    "",
+    "        def dfs(node: int) -> bool:",
+    "            if visited[node] == 2:",
+    "                return True  # <- [MOD] 若節點狀態已為 2（安全），直接回傳 True",
+    "            elif visited[node] == 1:",
+    "                return False  # <- [MOD] 若節點狀態為 1（走訪中代表成環，或已判定不安全），直接回傳 False",
+    "",
+    "            visited[node] = 1",
+    "            for next_node in graph[node]:",
+    "                if not dfs(next_node):  # <- [MOD] 只要任一相鄰節點不安全即提前中止，並保留狀態 1 標記為不安全",
+    "                    return False",
+    "            visited[node] = 2",
+    "            return True",
+    "",
+    "        for node in range(n):",
+    "            if dfs(node):  # <- [MOD] 依節點編號遞增收集所有經 DFS 驗證為安全的節點",
+    "                results.append(node)",
+    "",
+    "        return results"
+  ],
+  "annotatedCode": "class Solution:\n    def eventualSafeNodes(self, graph: list[list[int]]) -> list[int]:\n        n = len(graph)\n        visited = [0] * n  # 0: not visited, 1: visiting/unsafe, 2: safe\n        results = []\n\n        def dfs(node: int) -> bool:\n            if visited[node] == 2:\n                [[mod|return True|Return True immediately if node is already verified safe (state 2)|若節點狀態已為 2（安全），直接回傳 True]]\n            elif visited[node] == 1:\n                [[mod|return False|Return False if node is visiting or previously marked unsafe (state 1)|若節點狀態為 1（走訪中代表成環，或已判定不安全），直接回傳 False]]\n\n            visited[node] = 1\n            for next_node in graph[node]:\n                [[mod|if not dfs(next_node):|Short-circuit and keep state 1 (unsafe) if any outgoing neighbor is unsafe|只要任一相鄰節點不安全即提前中止，並保留狀態 1 標記為不安全]]\n                    return False\n            visited[node] = 2\n            return True\n\n        for node in range(n):\n            [[mod|if dfs(node):|Collect every node whose outgoing paths all terminate safely in ascending order|依節點編號遞增收集所有經 DFS 驗證為安全的節點]]\n                results.append(node)\n\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "graph": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            5
+          ],
+          [
+            0
+          ],
+          [
+            5
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        2,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          []
+        ]
+      },
+      "expected": [
+        4
+      ]
+    },
+    {
+      "input": {
+        "graph": [
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1,
+            2
+          ],
+          [],
+          [
+            3
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  ]
+}

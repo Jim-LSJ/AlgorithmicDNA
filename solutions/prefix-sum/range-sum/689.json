@@ -1,0 +1,249 @@
+{
+  "problemId": 689,
+  "titleSlug": "maximum-sum-of-3-non-overlapping-subarrays",
+  "title": "Maximum Sum of 3 Non-Overlapping Subarrays",
+  "titleZh": "三個無重疊子陣列的最大和",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-sum-of-3-non-overlapping-subarrays/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Sliding Window",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "k": "三個互不重疊子陣列各自的固定長度",
+    "prefix": "長度為 len(nums) + 1 的 1-indexed 前綴和陣列，prefix[i + 1] 代表 nums[0..i] 的總和",
+    "i": "遍歷陣列或視窗起始位置時的索引",
+    "num": "建立前綴和時當前遍歷到的陣列元素 nums[i]",
+    "window_sums": "所有長度為 k 的子陣列總和陣列，window_sums[i] 對應 nums[i : i + k] 的總和",
+    "m": "合法的長度為 k 之子陣列起始位置總數（len(nums) - k + 1）",
+    "left_best": "前綴最佳起始索引陣列，left_best[i] 記錄範圍 [0, i] 內總和最大且字典序最小的視窗起點",
+    "right_best": "後綴最佳起始索引陣列，right_best[i] 記錄範圍 [i, m - 1] 內總和最大且字典序最小的視窗起點",
+    "best_idx": "掃描 left_best 或 right_best 過程中維護的當前最佳視窗起始索引",
+    "best_total": "目前找到的三個無重疊子陣列最大總和",
+    "ans": "對應最大總和且字典序最小的三個子陣列起始索引清單 [left, mid, right]",
+    "mid": "枚舉的中間子陣列起始索引，合法範圍為 [k, m - k - 1]",
+    "left": "在中間子陣列確定為 mid 時，左側不重疊範圍 [0, mid - k] 內的最佳起始索引",
+    "right": "在中間子陣列確定為 mid 時，右側不重疊範圍 [mid + k, m - 1] 內的最佳起始索引",
+    "total": "當前組合 [left, mid, right] 對應的三個子陣列總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "先利用 1D 前綴和陣列 prefix 在 O(n) 時間內預先算出所有長度為 k 的子陣列總和 window_sums（每段總和為 prefix[i + k] - prefix[i]），共 m = len(nums) - k + 1 個候選起點。接著以動態規劃思想預處理兩個輔助陣列：從左往右建立 left_best[i]（僅在嚴格大於 > 時更新，確保同分取最小索引）與從右往左建立 right_best[i]（在大於等於 >= 時更新，確保同分取較小的左側索引）。最後枚舉中間子陣列的起始索引 mid ∈ [k, m - k - 1]，直接以 O(1) 查表取得左側最佳起點 left = left_best[mid - k] 與右側最佳起點 right = right_best[mid + k]，並僅在三段總和 total 嚴格大於 best_total 時更新答案 ans，保證最終結果為字典序最小的三元組。整體僅需線性掃描數次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "maxSumOfThreeSubarrays",
+  "devPreview": [
+    "class Solution:",
+    "    def maxSumOfThreeSubarrays(self, nums: list[int], k: int) -> list[int]:",
+    "        prefix = [0] * (len(nums) + 1)",
+    "        for i, num in enumerate(nums):",
+    "            prefix[i + 1] = prefix[i] + num",
+    "",
+    "        window_sums = [prefix[i + k] - prefix[i] for i in range(len(nums) - k + 1)]  # <- [MOD] 以 1D 前綴和 O(1) 區間差預計算所有長度為 k 的視窗總和",
+    "        m = len(window_sums)  # <- [NEW] 記錄所有合法視窗起點數量 m = len(nums) - k + 1",
+    "",
+    "        left_best = [0] * m  # <- [NEW] 預處理前綴最佳起點 left_best[i]（[0..i] 中總和最大且索引最小者）",
+    "        best_idx = 0  # <- [NEW] 初始化左側掃描的最佳起始索引為 0",
+    "        for i in range(m):  # <- [NEW] 由左至右掃描建立 left_best",
+    "            if window_sums[i] > window_sums[best_idx]:  # <- [NEW] 僅在嚴格大於時更新，確保同分保留字典序較小的起點",
+    "                best_idx = i  # <- [NEW] 更新目前左側最佳視窗起點",
+    "            left_best[i] = best_idx  # <- [NEW] 記錄前綴範圍 [0..i] 的最佳視窗起點",
+    "",
+    "        right_best = [0] * m  # <- [NEW] 預處理後綴最佳起點 right_best[i]（[i..m-1] 中總和最大且索引最小者）",
+    "        best_idx = m - 1  # <- [NEW] 初始化右側倒序掃描的最佳起始索引為 m - 1",
+    "        for i in range(m - 1, -1, -1):  # <- [NEW] 由右至左掃描建立 right_best",
+    "            if window_sums[i] >= window_sums[best_idx]:  # <- [NEW] 使用大於等於（>=）讓較小的索引 i 在同分時覆蓋較大索引",
+    "                best_idx = i  # <- [NEW] 更新目前右側最佳視窗起點",
+    "            right_best[i] = best_idx  # <- [NEW] 記錄後綴範圍 [i..m-1] 的最佳視窗起點",
+    "",
+    "        best_total = -1  # <- [NEW] 記錄三個無重疊子陣列的最大總和（所有元素皆為正整數）",
+    "        ans = [0, k, 2 * k]  # <- [NEW] 初始化答案為字典序最小的三元組",
+    "        for mid in range(k, m - k):  # <- [NEW] 枚舉中間子陣列起點 mid，保留左右至少各長度 k 的空間",
+    "            left = left_best[mid - k]  # <- [NEW] O(1) 查表取得左側不重疊範圍 [0..mid-k] 的最佳起點",
+    "            right = right_best[mid + k]  # <- [NEW] O(1) 查表取得右側不重疊範圍 [mid+k..m-1] 的最佳起點",
+    "            total = window_sums[left] + window_sums[mid] + window_sums[right]  # <- [NEW] 計算當前三段無重疊子陣列的總和",
+    "            if total > best_total:  # <- [NEW] 僅在嚴格大於時更新，確保整體組合維持字典序最小",
+    "                best_total = total  # <- [NEW] 更新最大總和",
+    "                ans = [left, mid, right]  # <- [NEW] 更新最佳三個起始索引",
+    "",
+    "        return ans  # <- [NEW] 回傳總和最大且字典序最小的三個子陣列起始索引"
+  ],
+  "annotatedCode": "class Solution:\n    def maxSumOfThreeSubarrays(self, nums: list[int], k: int) -> list[int]:\n        prefix = [0] * (len(nums) + 1)\n        for i, num in enumerate(nums):\n            prefix[i + 1] = prefix[i] + num\n\n        [[mod|window_sums = [prefix[i + k] - prefix[i] for i in range(len(nums) - k + 1)]|Use O(1) prefix-sum range differences to precompute all length-k window sums|以 1D 前綴和 O(1) 區間差預計算所有長度為 k 的視窗總和]]\n        [[new|m = len(window_sums)|Store total number of valid length-k starting indices|記錄所有合法視窗起點數量 m = len(nums) - k + 1]]\n\n        [[new|left_best = [0] * m|Allocate prefix-best starting index array for range [0..i]|預處理前綴最佳起點 left_best[i]（[0..i] 中總和最大且索引最小者）]]\n        [[new|best_idx = 0|Initialize running best window index for left-to-right scan|初始化左側掃描的最佳起始索引為 0]]\n        [[new|for i in range(m):|Scan left to right to build left_best|由左至右掃描建立 left_best]]\n            [[new|if window_sums[i] > window_sums[best_idx]:|Update strictly on greater sum so smaller indices win ties|僅在嚴格大於時更新，確保同分保留字典序較小的起點]]\n                [[new|best_idx = i|Record new best left starting index|更新目前左側最佳視窗起點]]\n            [[new|left_best[i] = best_idx|Store best starting index in [0..i]|記錄前綴範圍 [0..i] 的最佳視窗起點]]\n\n        [[new|right_best = [0] * m|Allocate suffix-best starting index array for range [i..m-1]|預處理後綴最佳起點 right_best[i]（[i..m-1] 中總和最大且索引最小者）]]\n        [[new|best_idx = m - 1|Initialize running best window index for right-to-left scan|初始化右側倒序掃描的最佳起始索引為 m - 1]]\n        [[new|for i in range(m - 1, -1, -1):|Scan right to left to build right_best|由右至左掃描建立 right_best]]\n            [[new|if window_sums[i] >= window_sums[best_idx]:|Update on greater-or-equal while scanning backwards so smaller indices win ties|使用大於等於（>=）讓較小的索引 i 在同分時覆蓋較大索引]]\n                [[new|best_idx = i|Record new best right starting index|更新目前右側最佳視窗起點]]\n            [[new|right_best[i] = best_idx|Store best starting index in [i..m-1]|記錄後綴範圍 [i..m-1] 的最佳視窗起點]]\n\n        [[new|best_total = -1|Track maximum combined sum of three non-overlapping subarrays|記錄三個無重疊子陣列的最大總和（所有元素皆為正整數）]]\n        [[new|ans = [0, k, 2 * k]|Initialize result to the lexicographically smallest valid triplet|初始化答案為字典序最小的三元組]]\n        [[new|for mid in range(k, m - k):|Enumerate middle subarray start index leaving room for left and right subarrays|枚舉中間子陣列起點 mid，保留左右至少各長度 k 的空間]]\n            [[new|left = left_best[mid - k]|Look up best non-overlapping left subarray starting in [0..mid-k]|O(1) 查表取得左側不重疊範圍 [0..mid-k] 的最佳起點]]\n            [[new|right = right_best[mid + k]|Look up best non-overlapping right subarray starting in [mid+k..m-1]|O(1) 查表取得右側不重疊範圍 [mid+k..m-1] 的最佳起點]]\n            [[new|total = window_sums[left] + window_sums[mid] + window_sums[right]|Compute combined sum of the three chosen subarrays|計算當前三段無重疊子陣列的總和]]\n            [[new|if total > best_total:|Update strictly on greater sum to preserve lexicographically smallest triplet|僅在嚴格大於時更新，確保整體組合維持字典序最小]]\n                [[new|best_total = total|Update best three-subarray sum|更新最大總和]]\n                [[new|ans = [left, mid, right]|Update best starting index triplet|更新最佳三個起始索引]]\n\n        [[new|return ans|Return lexicographically smallest indices achieving maximum sum|回傳總和最大且字典序最小的三個子陣列起始索引]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          2,
+          6,
+          7,
+          5,
+          1
+        ],
+        "k": 2
+      },
+      "expected": [
+        0,
+        3,
+        5
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1
+        ],
+        "k": 2
+      },
+      "expected": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          5,
+          10,
+          6,
+          11,
+          17
+        ],
+        "k": 2
+      },
+      "expected": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "k": 2
+      },
+      "expected": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          9,
+          1,
+          8,
+          8,
+          1,
+          7,
+          7,
+          1,
+          7,
+          7
+        ],
+        "k": 2
+      },
+      "expected": [
+        0,
+        3,
+        6
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          1,
+          7,
+          7,
+          1,
+          8,
+          8,
+          1,
+          9,
+          9
+        ],
+        "k": 2
+      },
+      "expected": [
+        0,
+        6,
+        9
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          1,
+          4,
+          1,
+          5,
+          9,
+          2,
+          6
+        ],
+        "k": 1
+      },
+      "expected": [
+        4,
+        5,
+        7
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          13,
+          20,
+          19,
+          19,
+          2,
+          10,
+          1,
+          1,
+          19
+        ],
+        "k": 3
+      },
+      "expected": [
+        1,
+        4,
+        7
+      ]
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "problemId": 782,
+  "titleSlug": "transform-to-chessboard",
+  "title": "Transform to Chessboard",
+  "titleZh": "變為棋盤",
+  "difficulty": "Hard",
+  "rating": 2429.7,
+  "contest": "Weekly Contest 71",
+  "leetcodeUrl": "https://leetcode.com/problems/transform-to-chessboard/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Bit Manipulation",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "board": "輸入的 n x n 二進位方陣",
+    "n": "棋盤的邊長（列數與欄數）",
+    "r": "檢查矩形不變量時的列索引",
+    "c": "檢查矩形不變量時的欄索引",
+    "row_sum": "第 0 列中元素 1 的總數",
+    "col_sum": "第 0 欄中元素 1 的總數",
+    "row_mis": "第 0 欄與交替模式（1, 0, 1, ...）錯位的列數",
+    "col_mis": "第 0 列與交替模式（1, 0, 1, ...）錯位的欄數",
+    "i": "遍歷首列與首欄時的索引位置"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(1)"
+  },
+  "summary": "利用交換任意兩列或兩欄的代數不變量，可在 O(n^2) 時間與 O(1) 額外空間內判定並求得最少移動次數。首先，任何合法棋盤與其經由列／欄交換所得的盤面，皆須滿足所有 2x2 矩形四角異或為 0，即 board[0][0] ^ board[r][0] ^ board[0][c] ^ board[r][c] == 0；這等價於整張棋盤最多只有兩種互補的列樣式與兩種互補的欄樣式。其次，第 0 列與第 0 欄中 1 的數量 row_sum 與 col_sum 都必須落在 [n // 2, (n + 1) // 2] 之間，才能排成黑白交替的結構。當上述兩個充要條件成立後，列交換與欄交換彼此獨立，分別計算首欄與首列相對於交替模式（1, 0, 1, ...）的錯位數 row_mis 與 col_mis：若 n 為奇數，合法的目標起始位元唯一，且可達目標的錯位數必為偶數，故當錯位數為奇數時以 n - mis 切換至互補目標；若 n 為偶數，0 開頭與 1 開頭皆可達，直接取 min(mis, n - mis)。最後因每次交換可同時修正兩個錯位，回傳 (row_mis + col_mis) // 2。",
+  "entryPoint": "movesToChessboard",
+  "devPreview": [
+    "class Solution:",
+    "    def movesToChessboard(self, board: list[list[int]]) -> int:",
+    "        n = len(board)",
+    "        for r in range(n):",
+    "            for c in range(n):",
+    "                if board[0][0] ^ board[r][0] ^ board[0][c] ^ board[r][c]:  # <- [NEW] 檢查 2x2 矩形四角異和不變量，確保整張棋盤最多只有兩種互補的列與欄樣式",
+    "                    return -1",
+    "",
+    "        row_sum = col_sum = row_mis = col_mis = 0",
+    "        for i in range(n):",
+    "            row_sum += board[0][i]",
+    "            col_sum += board[i][0]",
+    "            row_mis += board[i][0] == i % 2  # <- [NEW] 統計第 0 欄與交替模式（1, 0, 1, ...）錯位的列數",
+    "            col_mis += board[0][i] == i % 2  # <- [NEW] 統計第 0 列與交替模式（1, 0, 1, ...）錯位的欄數",
+    "",
+    "        if not (n // 2 <= row_sum <= (n + 1) // 2):  # <- [NEW] 檢查第 0 列中 0 與 1 的數量是否平衡",
+    "            return -1",
+    "        if not (n // 2 <= col_sum <= (n + 1) // 2):  # <- [NEW] 檢查第 0 欄中 0 與 1 的數量是否平衡",
+    "            return -1",
+    "",
+    "        if n % 2:",
+    "            if row_mis % 2:  # <- [NEW] 奇數邊長時可達目標的錯位數必為偶數，若為奇數則改取互補目標 n - row_mis",
+    "                row_mis = n - row_mis",
+    "            if col_mis % 2:",
+    "                col_mis = n - col_mis",
+    "        else:",
+    "            row_mis = min(row_mis, n - row_mis)  # <- [NEW] 偶數邊長時兩種交替起始位元皆合法，取錯位數較少者",
+    "            col_mis = min(col_mis, n - col_mis)",
+    "",
+    "        return (row_mis + col_mis) // 2  # <- [NEW] 每次交換可同時修正兩個錯位，總最少步數為錯位總數的一半"
+  ],
+  "annotatedCode": "class Solution:\n    def movesToChessboard(self, board: list[list[int]]) -> int:\n        n = len(board)\n        for r in range(n):\n            for c in range(n):\n                [[new|if board[0][0] ^ board[r][0] ^ board[0][c] ^ board[r][c]:|Verify the 2x2 rectangle XOR invariant so at most two complementary row/column patterns exist|檢查 2x2 矩形四角異和不變量，確保整張棋盤最多只有兩種互補的列與欄樣式]]\n                    return -1\n\n        row_sum = col_sum = row_mis = col_mis = 0\n        for i in range(n):\n            row_sum += board[0][i]\n            col_sum += board[i][0]\n            [[new|row_mis += board[i][0] == i % 2|Count row positions mismatching the alternating pattern starting with 1|統計第 0 欄與交替模式（1, 0, 1, ...）錯位的列數]]\n            [[new|col_mis += board[0][i] == i % 2|Count column positions mismatching the alternating pattern starting with 1|統計第 0 列與交替模式（1, 0, 1, ...）錯位的欄數]]\n\n        [[new|if not (n // 2 <= row_sum <= (n + 1) // 2):|Ensure the count of 1s in row 0 is balanced|檢查第 0 列中 0 與 1 的數量是否平衡]]\n            return -1\n        [[new|if not (n // 2 <= col_sum <= (n + 1) // 2):|Ensure the count of 1s in column 0 is balanced|檢查第 0 欄中 0 與 1 的數量是否平衡]]\n            return -1\n\n        if n % 2:\n            [[new|if row_mis % 2:|For odd n, the reachable target must have an even mismatch count; flip if odd|奇數邊長時可達目標的錯位數必為偶數，若為奇數則改取互補目標 n - row_mis]]\n                row_mis = n - row_mis\n            if col_mis % 2:\n                col_mis = n - col_mis\n        else:\n            [[new|row_mis = min(row_mis, n - row_mis)|For even n, both alternating targets are reachable so pick fewer mismatches|偶數邊長時兩種交替起始位元皆合法，取錯位數較少者]]\n            col_mis = min(col_mis, n - col_mis)\n\n        [[new|return (row_mis + col_mis) // 2|Each swap fixes two mismatches, so minimum moves is half the total mismatches|每次交換可同時修正兩個錯位，總最少步數為錯位總數的一半]]\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "board": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "board": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "board": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "board": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "board": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": -1
+    }
+  ]
+}

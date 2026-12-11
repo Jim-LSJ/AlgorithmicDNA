@@ -1,0 +1,118 @@
+{
+  "problemId": 639,
+  "titleSlug": "decode-ways-ii",
+  "title": "Decode Ways II",
+  "titleZh": "解碼方法 II",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/decode-ways-ii/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "s": "s (含數字字元與萬用字元 '*' 的編碼字串，長度 1 <= len(s) <= 10^5)",
+    "MOD": "MOD (題目指定的取餘常數 10^9 + 7)",
+    "prev2": "prev2 (滾動狀態 dp[i - 1]，表示前 i - 1 個字元 s[:i - 1] 的合法解碼方法數)",
+    "prev1": "prev1 (滾動狀態 dp[i]，表示前 i 個字元 s[:i] 的合法解碼方法數)",
+    "curr": "curr (當前狀態 dp[i + 1]，由單字元與雙字元加權轉移並取餘得出)"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "採用一維線性動態規劃（1D Linear DP）搭配滾動變數壓縮空間，求解含萬用字元 '*' 的字串解碼總數並對 10^9 + 7 取餘。由於 '*' 可代表 '1' 至 '9'（不含 '0'），先定義輔助函式 ways1(ch) 計算單字元合法解碼數（'*' 為 9、'0' 為 0、其餘為 1）與 ways2(a, b) 計算相鄰兩字元組成 10 至 26 的合法解碼數（'**' 為 15、'*b' 依 b <= '6' 為 2 或 1、'a*' 依 a 為 '1'/'2' 對應 9/6，否則檢查 10 <= int(a + b) <= 26）。初始化 prev2 = 1（空前綴）與 prev1 = ways1(s[0])，從索引 1 遍歷至結尾，依轉移式 curr = (prev1 * ways1(s[i]) + prev2 * ways2(s[i - 1], s[i])) % MOD 滾動更新 prev2, prev1 = prev1, curr，最終回傳 prev1。時間複雜度 O(N)，空間複雜度 O(1)。",
+  "entryPoint": "numDecodings",
+  "devPreview": [
+    "class Solution:",
+    "    def numDecodings(self, s: str) -> int:",
+    "        MOD = 10**9 + 7  # <- [NEW] 定義模數 10^9 + 7 防止大數溢位",
+    "",
+    "        def ways1(ch: str) -> int:  # <- [NEW] 計算單一字元（數字或萬用字元 '*'）的合法解碼數",
+    "            if ch == \"*\":",
+    "                return 9",
+    "            return 0 if ch == \"0\" else 1",
+    "",
+    "        def ways2(a: str, b: str) -> int:  # <- [NEW] 計算相鄰兩字元（含萬用字元 '*'）組成 10 至 26 的合法解碼數",
+    "            if a == \"*\" and b == \"*\":",
+    "                return 15",
+    "            if a == \"*\":",
+    "                return 2 if b <= \"6\" else 1",
+    "            if b == \"*\":",
+    "                return 9 if a == \"1\" else (6 if a == \"2\" else 0)",
+    "            return 1 if 10 <= int(a + b) <= 26 else 0",
+    "",
+    "        prev2, prev1 = 1, ways1(s[0])  # <- [MOD] 初始化滾動狀態：空前綴為 1，首字元解碼數為 ways1(s[0])",
+    "        for i in range(1, len(s)):",
+    "            curr = (prev1 * ways1(s[i]) + prev2 * ways2(s[i - 1], s[i])) % MOD  # <- [MOD] 結合單字元與雙字元加權轉移並對 MOD 取餘數",
+    "            prev2, prev1 = prev1, curr",
+    "        return prev1"
+  ],
+  "annotatedCode": "class Solution:\n    def numDecodings(self, s: str) -> int:\n        [[new|MOD = 10**9 + 7|Define modulus to prevent integer overflow|定義模數 10^9 + 7 防止大數溢位]]\n\n        [[new|def ways1(ch: str) -> int:|Count valid 1-character decodings for a digit or wildcard|計算單一字元（數字或萬用字元 '*'）的合法解碼數]]\n            if ch == \"*\":\n                return 9\n            return 0 if ch == \"0\" else 1\n\n        [[new|def ways2(a: str, b: str) -> int:|Count valid 2-character decodings (10-26) including wildcards|計算相鄰兩字元（含萬用字元 '*'）組成 10 至 26 的合法解碼數]]\n            if a == \"*\" and b == \"*\":\n                return 15\n            if a == \"*\":\n                return 2 if b <= \"6\" else 1\n            if b == \"*\":\n                return 9 if a == \"1\" else (6 if a == \"2\" else 0)\n            return 1 if 10 <= int(a + b) <= 26 else 0\n\n        [[mod|prev2, prev1 = 1, ways1(s[0])|Initialize rolling DP states for empty prefix and first character|初始化滾動狀態：空前綴為 1，首字元解碼數為 ways1(s[0])]]\n        for i in range(1, len(s)):\n            [[mod|curr = (prev1 * ways1(s[i]) + prev2 * ways2(s[i - 1], s[i])) % MOD|Weighted 1-char and 2-char transitions modulo 10^9 + 7|結合單字元與雙字元加權轉移並對 MOD 取餘數]]\n            prev2, prev1 = prev1, curr\n        return prev1\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "*"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "s": "1*"
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "s": "2*"
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "s": "**"
+      },
+      "expected": 96
+    },
+    {
+      "input": {
+        "s": "0"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "*1*1*0"
+      },
+      "expected": 404
+    },
+    {
+      "input": {
+        "s": "**********"
+      },
+      "expected": 483456820
+    },
+    {
+      "input": {
+        "s": "*0"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "*7"
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "s": "0*"
+      },
+      "expected": 0
+    }
+  ]
+}

@@ -1,0 +1,518 @@
+{
+  "problemId": 715,
+  "titleSlug": "range-module",
+  "title": "Range Module",
+  "titleZh": "Range 模組",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/range-module/",
+  "officialTags": [
+    "Design",
+    "Segment Tree",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "track": "嚴格遞增的平坦端點陣列，偶數索引為半開區間起點（含）、奇數索引為終點（不含），且相鄰區間必已合併",
+    "left": "欲新增、查詢或移除的半開區間左端點（含）",
+    "right": "欲新增、查詢或移除的半開區間右端點（不含）",
+    "start": "二分搜尋定位左端點於 track 中的插入索引，用以判斷其落在區間內（奇數）或區間外（偶數）",
+    "end": "二分搜尋定位右端點於 track 中的插入索引，用以判斷其落在區間內（奇數）或區間外（偶數）",
+    "subtrack": "欲替換 track[start:end] 的新端點列表（長度為 0 至 2），以維持奇偶配對與嚴格遞增不變性"
+  },
+  "complexity": {
+    "time": "O(n) worst-case for addRange and removeRange due to list slicing, O(log n) for queryRange, where n is the number of disjoint tracked intervals",
+    "space": "O(n) to store the sorted boundary endpoints of disjoint tracked intervals"
+  },
+  "summary": "採用嚴格遞增的平坦端點陣列 self.track 維護所有互不相交且不相鄰的半開區間 [track[2k], track[2k+1])，偶數索引代表區間起點、奇數索引代表區間終點。addRange(left, right) 以 bisect_left(track, left) 與 bisect_right(track, right) 定位覆蓋範圍，僅當 start 為偶數時保留 left、end 為偶數時保留 right，並以切片一次替換 track[start:end]，自動完成重疊與相鄰區間合併；removeRange(left, right) 採相同定位方式，僅當 start 為奇數時補回左殘段終點 left、end 為奇數時補回右殘段起點 right，自動完成區間切割或跨區間刪除；queryRange(left, right) 則以 bisect_right(track, left) 與 bisect_left(track, right) 驗證兩端點是否落於同一個已追蹤區間內（start == end 且為奇數），達成 O(log n) 查詢。",
+  "entryPoint": "RangeModule",
+  "devPreview": [
+    "from bisect import bisect_left, bisect_right",
+    "",
+    "",
+    "class RangeModule:",
+    "    def __init__(self):",
+    "        self.track: list[int] = []  # <- [NEW] 以平坦有序端點陣列儲存互不相交且不相鄰的半開區間（偶數為起點、奇數為終點）",
+    "",
+    "    def addRange(self, left: int, right: int) -> None:",
+    "        start = bisect_left(self.track, left)  # <- [NEW] 以 bisect_left 定位 left，確保與前一段相鄰時（奇數索引）能自動合併",
+    "        end = bisect_right(self.track, right)  # <- [NEW] 以 bisect_right 定位 right，確保與後一段相鄰時（奇數索引）能自動合併",
+    "        subtrack: list[int] = []",
+    "        if start % 2 == 0:  # <- [NEW] start 為偶數代表 left 位於現有區間外，需新增為區間起點",
+    "            subtrack.append(left)",
+    "        if end % 2 == 0:  # <- [NEW] end 為偶數代表 right 位於現有區間外，需新增為區間終點",
+    "            subtrack.append(right)",
+    "        self.track[start:end] = subtrack  # <- [NEW] 以切片替換受影響的端點區段，一次完成新增與合併",
+    "",
+    "    def queryRange(self, left: int, right: int) -> bool:",
+    "        start = bisect_right(self.track, left)  # <- [NEW] 以 bisect_right 定位 left 所屬區間的終點索引（若在區間內必為奇數）",
+    "        end = bisect_left(self.track, right)  # <- [NEW] 以 bisect_left 定位 right 所需的區間終點索引（半開邊界相等時亦吻合）",
+    "        return start == end and start % 2 == 1  # <- [NEW] 兩端點落於同一奇數索引代表 [left, right) 完全被單一追蹤區間涵蓋",
+    "",
+    "    def removeRange(self, left: int, right: int) -> None:",
+    "        start = bisect_left(self.track, left)",
+    "        end = bisect_right(self.track, right)",
+    "        subtrack: list[int] = []",
+    "        if start % 2 == 1:  # <- [NEW] start 為奇數代表 left 切開某現有區間，需保留 left 作為左殘段的新終點",
+    "            subtrack.append(left)",
+    "        if end % 2 == 1:  # <- [NEW] end 為奇數代表 right 切開某現有區間，需保留 right 作為右殘段的新起點",
+    "            subtrack.append(right)",
+    "        self.track[start:end] = subtrack  # <- [NEW] 以切片移除被覆蓋端點並寫入切割後的新邊界"
+  ],
+  "annotatedCode": "from bisect import bisect_left, bisect_right\n\n\nclass RangeModule:\n    def __init__(self):\n        [[new|self.track: list[int] = []|Maintain sorted flat boundary array of disjoint non-adjacent half-open intervals (even=start, odd=end)|以平坦有序端點陣列儲存互不相交且不相鄰的半開區間（偶數為起點、奇數為終點）]]\n\n    def addRange(self, left: int, right: int) -> None:\n        [[new|start = bisect_left(self.track, left)|Locate left with bisect_left so touching a previous end lands on an odd index and merges|以 bisect_left 定位 left，確保與前一段相鄰時（奇數索引）能自動合併]]\n        [[new|end = bisect_right(self.track, right)|Locate right with bisect_right so touching a next start lands on an odd index and merges|以 bisect_right 定位 right，確保與後一段相鄰時（奇數索引）能自動合併]]\n        subtrack: list[int] = []\n        [[new|if start % 2 == 0:|Even start means left lies outside existing intervals and becomes a new interval start|start 為偶數代表 left 位於現有區間外，需新增為區間起點]]\n            subtrack.append(left)\n        [[new|if end % 2 == 0:|Even end means right lies outside existing intervals and becomes a new interval end|end 為偶數代表 right 位於現有區間外，需新增為區間終點]]\n            subtrack.append(right)\n        [[new|self.track[start:end] = subtrack|Replace affected boundary slice in one step to insert and merge overlapping intervals|以切片替換受影響的端點區段，一次完成新增與合併]]\n\n    def queryRange(self, left: int, right: int) -> bool:\n        [[new|start = bisect_right(self.track, left)|Use bisect_right on left to find the enclosing interval end index (odd iff left is tracked)|以 bisect_right 定位 left 所屬區間的終點索引（若在區間內必為奇數）]]\n        [[new|end = bisect_left(self.track, right)|Use bisect_left on right so an exact right boundary match shares the same end index|以 bisect_left 定位 right 所需的區間終點索引（半開邊界相等時亦吻合）]]\n        [[new|return start == end and start % 2 == 1|Both endpoints share the same odd index iff [left, right) lies entirely inside one tracked interval|兩端點落於同一奇數索引代表 [left, right) 完全被單一追蹤區間涵蓋]]\n\n    def removeRange(self, left: int, right: int) -> None:\n        start = bisect_left(self.track, left)\n        end = bisect_right(self.track, right)\n        subtrack: list[int] = []\n        [[new|if start % 2 == 1:|Odd start means left splits an existing interval so left becomes the new end of the left remainder|start 為奇數代表 left 切開某現有區間，需保留 left 作為左殘段的新終點]]\n            subtrack.append(left)\n        [[new|if end % 2 == 1:|Odd end means right splits an existing interval so right becomes the new start of the right remainder|end 為奇數代表 right 切開某現有區間，需保留 right 作為右殘段的新起點]]\n            subtrack.append(right)\n        [[new|self.track[start:end] = subtrack|Replace removed boundary slice with any split remainder endpoints|以切片移除被覆蓋端點並寫入切割後的新邊界]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeModule",
+          "addRange",
+          "removeRange",
+          "queryRange",
+          "queryRange",
+          "queryRange"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            20
+          ],
+          [
+            14,
+            16
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            13,
+            15
+          ],
+          [
+            16,
+            17
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeModule",
+          "addRange",
+          "addRange",
+          "queryRange",
+          "queryRange",
+          "addRange",
+          "addRange",
+          "queryRange",
+          "queryRange"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            5
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            15,
+            20
+          ],
+          [
+            10,
+            15
+          ],
+          [
+            1,
+            20
+          ],
+          [
+            1,
+            21
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        true,
+        null,
+        null,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeModule",
+          "addRange",
+          "removeRange",
+          "removeRange",
+          "queryRange",
+          "queryRange",
+          "queryRange",
+          "queryRange",
+          "queryRange",
+          "queryRange",
+          "queryRange"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            30
+          ],
+          [
+            15,
+            20
+          ],
+          [
+            25,
+            28
+          ],
+          [
+            10,
+            15
+          ],
+          [
+            15,
+            16
+          ],
+          [
+            14,
+            16
+          ],
+          [
+            20,
+            25
+          ],
+          [
+            25,
+            28
+          ],
+          [
+            28,
+            30
+          ],
+          [
+            29,
+            31
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeModule",
+          "addRange",
+          "addRange",
+          "addRange",
+          "addRange",
+          "removeRange",
+          "queryRange",
+          "queryRange",
+          "queryRange",
+          "queryRange",
+          "queryRange",
+          "removeRange",
+          "queryRange",
+          "queryRange",
+          "removeRange",
+          "queryRange"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            5
+          ],
+          [
+            8,
+            12
+          ],
+          [
+            15,
+            20
+          ],
+          [
+            25,
+            30
+          ],
+          [
+            3,
+            18
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            8,
+            12
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            25,
+            30
+          ],
+          [
+            20,
+            25
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            25,
+            30
+          ],
+          [
+            1,
+            30
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true,
+        false,
+        false,
+        true,
+        true,
+        null,
+        true,
+        true,
+        null,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeModule",
+          "queryRange",
+          "removeRange",
+          "addRange",
+          "addRange",
+          "queryRange",
+          "queryRange",
+          "queryRange",
+          "addRange",
+          "queryRange",
+          "removeRange",
+          "queryRange",
+          "queryRange",
+          "removeRange",
+          "queryRange",
+          "queryRange"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            5,
+            15
+          ],
+          [
+            7,
+            12
+          ],
+          [
+            5,
+            15
+          ],
+          [
+            4,
+            15
+          ],
+          [
+            5,
+            16
+          ],
+          [
+            2,
+            20
+          ],
+          [
+            2,
+            20
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            5,
+            20
+          ],
+          [
+            18,
+            20
+          ],
+          [
+            5,
+            18
+          ],
+          [
+            17,
+            19
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        null,
+        null,
+        null,
+        true,
+        false,
+        false,
+        null,
+        true,
+        null,
+        false,
+        true,
+        null,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeModule",
+          "addRange",
+          "queryRange",
+          "removeRange",
+          "queryRange",
+          "queryRange",
+          "queryRange",
+          "addRange",
+          "queryRange"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            1000000000
+          ],
+          [
+            1,
+            1000000000
+          ],
+          [
+            500000000,
+            600000000
+          ],
+          [
+            1,
+            500000000
+          ],
+          [
+            499999999,
+            500000001
+          ],
+          [
+            600000000,
+            1000000000
+          ],
+          [
+            500000000,
+            600000000
+          ],
+          [
+            1,
+            1000000000
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        true,
+        null,
+        true,
+        false,
+        true,
+        null,
+        true
+      ]
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "problemId": 109,
+  "titleSlug": "convert-sorted-list-to-binary-search-tree",
+  "title": "Convert Sorted List to Binary Search Tree",
+  "titleZh": "將有序鏈結串列轉換為二元搜尋樹",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/",
+  "officialTags": [
+    "Linked List",
+    "Divide and Conquer",
+    "Tree",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/construct",
+    "linked-list/slow-fast"
+  ],
+  "templateVariant": [
+    "patterns/binary-tree/construct_1.py",
+    "patterns/linked-list/slow-fast_1.py"
+  ],
+  "variableMapping": {
+    "head": "head (輸入的升序單向鏈結串列頭節點)",
+    "dfs": "dfs (分治遞迴函式，將左閉右開鏈結串列區段 [left, right) 轉換為高度平衡二元搜尋樹)",
+    "left": "left (當前鏈結串列區段的左邊界節點，包含)",
+    "right": "right (當前鏈結串列區段的右邊界哨兵節點，不包含；整條串列時為 None)",
+    "slow": "slow (慢指標，每次走一步；迴圈結束時指向 [left, right) 的中間節點，作為當前子樹根節點)",
+    "fast": "fast (快指標，每次走兩步，抵達 right 或 fast.next == right 時停止)",
+    "node": "node (以 slow.val 建立的當前子樹根節點 TreeNode)"
+  },
+  "complexity": {
+    "time": "O(N log N)",
+    "space": "O(log N)"
+  },
+  "summary": "本題為組合模板題（binary-tree/construct + linked-list/slow-fast）：由於輸入為升序鏈結串列，無法像陣列一樣以 O(1) 隨機存取中間元素，因此結合快慢指標與分治建樹。定義遞迴函式 dfs(left, right) 處理左閉右開的鏈結串列區段 [left, right)，無需斷開原串列的 next 指標。每次以 slow = fast = left 出發，在 while fast != right and fast.next != right 條件下推進快慢指標，迴圈結束時 slow 恰好指向區段中點。以 slow.val 建立根節點後，將左右兩半分別遞迴建構左子樹 dfs(left, slow) 與右子樹 dfs(slow.next, right)，確保左右子樹節點數差不超過 1，滿足高度平衡 BST 性質。遞迴深度為 O(log N)，每層所有區段的快慢指標總走訪量為 O(N)，故總時間複雜度為 O(N log N)，遞迴堆疊空間複雜度為 O(log N)。",
+  "entryPoint": "sortedListToBST",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def sortedListToBST(self, head: Optional[ListNode]) -> Optional[TreeNode]:",
+    "        def dfs(left: Optional[ListNode], right: Optional[ListNode]) -> Optional[TreeNode]:  # <- [MOD] 將左閉右開區間 [left, right) 的邊界由陣列索引改為鏈結串列節點指標",
+    "            if left == right:",
+    "                return None",
+    "",
+    "            slow = fast = left  # <- [MOD] 將快慢指標起點由 head 改為當前區段起點 left",
+    "            while fast != right and fast.next != right:  # <- [MOD] 將快指標終止條件由 None 改為右邊界節點 right",
+    "                slow = slow.next",
+    "                fast = fast.next.next",
+    "",
+    "            node = TreeNode(slow.val)  # <- [MOD] 以快慢指標找到的中間節點 slow.val 作為當前子樹根節點數值",
+    "            node.left = dfs(left, slow)  # <- [MOD] 以中間節點 slow 作為左子樹的右邊界，遞迴建構 [left, slow)",
+    "            node.right = dfs(slow.next, right)  # <- [MOD] 以 slow.next 作為右子樹的左邊界，遞迴建構 [slow.next, right)",
+    "            return node",
+    "",
+    "        return dfs(head, None)  # <- [MOD] 以整條鏈結串列的左閉右開區間 [head, None) 啟動分治建樹"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def sortedListToBST(self, head: Optional[ListNode]) -> Optional[TreeNode]:\n        def dfs([[mod|left: Optional[ListNode], right: Optional[ListNode]|Use list node pointers instead of array indices for half-open range [left, right)|將左閉右開區間 [left, right) 的邊界由陣列索引改為鏈結串列節點指標]]) -> Optional[TreeNode]:\n            if left == right:\n                return None\n\n            slow = fast = [[mod|left|Initialize slow/fast pointers at segment start left instead of head|將快慢指標起點由 head 改為當前區段起點 left]]\n            while [[mod|fast != right and fast.next != right|Stop fast pointer at segment boundary right instead of None|將快指標終止條件由 None 改為右邊界節點 right]]:\n                slow = slow.next\n                fast = fast.next.next\n\n            node = TreeNode([[mod|slow.val|Use middle list node value as BST root value|以快慢指標找到的中間節點 slow.val 作為當前子樹根節點數值]])\n            node.left = dfs(left, [[mod|slow|Recurse on left half [left, slow) using middle node pointer|以中間節點 slow 作為左子樹的右邊界，遞迴建構 [left, slow)]])\n            node.right = dfs([[mod|slow.next|Recurse on right half [slow.next, right) starting after middle node|以 slow.next 作為右子樹的左邊界，遞迴建構 [slow.next, right)]], right)\n            return node\n\n        return dfs([[mod|head, None|Start divide-and-conquer construction over full list [head, None)|以整條鏈結串列的左閉右開區間 [head, None) 啟動分治建樹]])\n",
+  "testCases": [
+    {
+      "input": {
+        "head": [
+          -10,
+          -3,
+          0,
+          5,
+          9
+        ]
+      },
+      "expected": [
+        0,
+        -3,
+        9,
+        -10,
+        null,
+        5
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "head": []
+      },
+      "expected": [],
+      "linkedListInputs": [
+        "head"
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1
+        ]
+      },
+      "expected": [
+        1
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          3
+        ]
+      },
+      "expected": [
+        3,
+        1
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": [
+        2,
+        1,
+        3
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": [
+        3,
+        2,
+        4,
+        1
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          -5,
+          -2,
+          0,
+          2,
+          5,
+          8,
+          10
+        ]
+      },
+      "expected": [
+        2,
+        -2,
+        8,
+        -5,
+        0,
+        5,
+        10
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "treeOutput": true
+    }
+  ]
+}

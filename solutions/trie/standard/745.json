@@ -1,0 +1,280 @@
+{
+  "problemId": 745,
+  "titleSlug": "prefix-and-suffix-search",
+  "title": "Prefix and Suffix Search",
+  "titleZh": "前綴和後綴搜尋",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/prefix-and-suffix-search/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Design",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含 children 子節點雜湊表與 weight 最大單字索引",
+    "children": "dict[str, TrieNode]，將字元映射至下一層 TrieNode",
+    "weight": "int，記錄所有經過此節點的單字中最大的索引值，預設為 -1",
+    "root": "字典樹的空根節點 TrieNode",
+    "words": "初始化傳入的單字列表",
+    "idx": "當前單字在 words 中的索引（由小到大遞增）",
+    "word": "當前處理或插入字典樹的字串",
+    "i": "枚舉單字後綴的起始索引（0 至 len(word)）",
+    "_find_node": "沿 prefix 逐字向下走訪並回傳終點節點；若路徑中斷則回傳 None",
+    "pref": "查詢條件的前綴字串",
+    "suff": "查詢條件的後綴字串"
+  },
+  "complexity": {
+    "time": "O(N * L^2) for __init__, O(L) for f, where N is len(words) and L is max word length",
+    "space": "O(N * L^2)"
+  },
+  "summary": "沿用標準字典樹（trie/standard）結構，將 TrieNode 中的 is_end 替換為整數欄位 weight，記錄所有經過該節點的單字中最大的索引值。建構 WordFilter 時，依序遍歷每個單字 (idx, word)，枚舉所有後綴 word[i:]（i 從 0 到 len(word)），將組合字串 word[i:] + \"#\" + word 插入字典樹，並於沿途每個節點更新 node.weight = idx；由於 idx 由小到大遞增，後插入的較大索引會自然覆寫較小索引（同時處理重複單字與多組匹配）。查詢 f(pref, suff) 時，直接以分隔符拼接出 suff + \"#\" + pref 並透過共用的 _find_node 定位終點節點，若存在則回傳 node.weight，否則回傳 -1。建置時間與空間複雜度皆為 O(N * L^2)，單次查詢時間複雜度為 O(L)。",
+  "entryPoint": "WordFilter",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.weight: int = -1  # <- [MOD] 以 weight 欄位取代 is_end，記錄經過此節點的最大單字索引",
+    "",
+    "",
+    "class WordFilter:  # <- [MOD] 依題目介面將類別名稱由 Trie 改為 WordFilter",
+    "    def __init__(self, words: list[str]):  # <- [NEW] 接收初始單字陣列以預先建立後綴與單字的組合路徑",
+    "        self.root = TrieNode()",
+    "        for idx, word in enumerate(words):  # <- [NEW] 依索引由小到大遍歷單字，確保較大索引覆寫較小權重",
+    "            for i in range(len(word) + 1):  # <- [NEW] 枚舉單字的每個後綴起始位置 i",
+    "                self.insert(word[i:] + \"#\" + word, idx)  # <- [NEW] 將後綴、分隔符 '#' 與原單字拼接後連同索引插入字典樹",
+    "",
+    "    def insert(self, word: str, weight: int) -> None:  # <- [NEW] 傳入單字索引 weight 以於插入路徑上更新權重",
+    "        node = self.root",
+    "        for ch in word:",
+    "            if ch not in node.children:",
+    "                node.children[ch] = TrieNode()",
+    "            node = node.children[ch]",
+    "            node.weight = weight  # <- [MOD] 沿途每個節點皆更新最大索引 weight，取代原本只在終點標記 is_end",
+    "",
+    "    def _find_node(self, prefix: str) -> Optional[TrieNode]:",
+    "        node = self.root",
+    "        for ch in prefix:",
+    "            if ch not in node.children:",
+    "                return None",
+    "            node = node.children[ch]",
+    "        return node",
+    "",
+    "    def f(self, pref: str, suff: str) -> int:  # <- [MOD] 以 f(pref, suff) 取代原本的 search 與 startsWith 查詢介面",
+    "        node = self._find_node(suff + \"#\" + pref)  # <- [MOD] 以 'suff#pref' 組合鍵一次定位同時滿足後綴與前綴的節點",
+    "        return node.weight if node is not None else -1  # <- [MOD] 若節點存在則回傳最大單字索引 weight，否則回傳 -1"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        [[mod|self.weight: int = -1|Replace is_end flag with weight storing the largest matching word index|以 weight 欄位取代 is_end，記錄經過此節點的最大單字索引]]\n\n\nclass [[mod|WordFilter|Rename class from Trie to WordFilter per problem interface|依題目介面將類別名稱由 Trie 改為 WordFilter]]:\n    def __init__(self, [[new|words: list[str]|Accept initial word list to pre-populate suffix#word paths|接收初始單字陣列以預先建立後綴與單字的組合路徑]]):\n        self.root = TrieNode()\n        [[new|for idx, word in enumerate(words):|Iterate words in ascending index order so larger indices overwrite earlier weights|依索引由小到大遍歷單字，確保較大索引覆寫較小權重]]\n            [[new|for i in range(len(word) + 1):|Enumerate every suffix starting position i of word|枚舉單字的每個後綴起始位置 i]]\n                [[new|self.insert(word[i:] + \"#\" + word, idx)|Insert suffix + '#' + word into the Trie with current index|將後綴、分隔符 '#' 與原單字拼接後連同索引插入字典樹]]\n\n    def insert(self, word: str, [[new|weight: int|Pass word index as weight to record along the inserted path|傳入單字索引 weight 以於插入路徑上更新權重]]) -> None:\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n            node = node.children[ch]\n            [[mod|node.weight = weight|Update node weight at every step along the path instead of marking is_end|沿途每個節點皆更新最大索引 weight，取代原本只在終點標記 is_end]]\n\n    def _find_node(self, prefix: str) -> Optional[TrieNode]:\n        node = self.root\n        for ch in prefix:\n            if ch not in node.children:\n                return None\n            node = node.children[ch]\n        return node\n\n    def [[mod|f(self, pref: str, suff: str) -> int|Replace search and startsWith with combined suffix-prefix lookup f(pref, suff)|以 f(pref, suff) 取代原本的 search 與 startsWith 查詢介面]]:\n        node = self._find_node([[mod|suff + \"#\" + pref|Query combined 'suff#pref' key to match suffix and prefix in one traversal|以 'suff#pref' 組合鍵一次定位同時滿足後綴與前綴的節點]])\n        [[mod|return node.weight if node is not None else -1|Return largest stored word index at node, or -1 if no match exists|若節點存在則回傳最大單字索引 weight，否則回傳 -1]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "WordFilter",
+          "f"
+        ],
+        "args": [
+          [
+            [
+              "apple"
+            ]
+          ],
+          [
+            "a",
+            "e"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "WordFilter",
+          "f",
+          "f",
+          "f"
+        ],
+        "args": [
+          [
+            [
+              "apple",
+              "banana",
+              "apple"
+            ]
+          ],
+          [
+            "a",
+            "e"
+          ],
+          [
+            "app",
+            "ple"
+          ],
+          [
+            "b",
+            "a"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "WordFilter",
+          "f",
+          "f",
+          "f",
+          "f"
+        ],
+        "args": [
+          [
+            [
+              "apple",
+              "apricot",
+              "ape",
+              "ample"
+            ]
+          ],
+          [
+            "a",
+            "e"
+          ],
+          [
+            "ap",
+            "e"
+          ],
+          [
+            "ap",
+            "t"
+          ],
+          [
+            "am",
+            "le"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        3,
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "WordFilter",
+          "f",
+          "f",
+          "f",
+          "f"
+        ],
+        "args": [
+          [
+            [
+              "apple",
+              "banana"
+            ]
+          ],
+          [
+            "b",
+            "e"
+          ],
+          [
+            "z",
+            "e"
+          ],
+          [
+            "a",
+            "z"
+          ],
+          [
+            "apples",
+            "e"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "WordFilter",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f"
+        ],
+        "args": [
+          [
+            [
+              "a",
+              "aa",
+              "abc",
+              "abac"
+            ]
+          ],
+          [
+            "a",
+            "a"
+          ],
+          [
+            "aa",
+            "aa"
+          ],
+          [
+            "abc",
+            "abc"
+          ],
+          [
+            "abac",
+            "abac"
+          ],
+          [
+            "ab",
+            "c"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        1,
+        2,
+        3,
+        3
+      ]
+    }
+  ]
+}

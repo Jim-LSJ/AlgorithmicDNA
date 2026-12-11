@@ -1,0 +1,141 @@
+{
+  "problemId": 59,
+  "titleSlug": "spiral-matrix-ii",
+  "title": "Spiral Matrix II",
+  "titleZh": "螺旋矩陣 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/spiral-matrix-ii/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "matrix": "大小為 n x n 的結果矩陣，依順時針螺旋順序填入 1 到 n^2",
+    "top": "目前尚未填入區域的上邊界列索引（閉區間 [top, bottom]）",
+    "bottom": "目前尚未填入區域的下邊界列索引（閉區間 [top, bottom]）",
+    "left": "目前尚未填入區域的左邊界行索引（閉區間 [left, right]）",
+    "right": "目前尚未填入區域的右邊界行索引（閉區間 [left, right]）",
+    "num": "下一個待填入矩陣的正整數計數器，從 1 遞增至 n^2"
+  },
+  "complexity": {
+    "time": "O(N^2)",
+    "space": "O(1)"
+  },
+  "summary": "採用四邊界收縮模擬（4-Boundary Simulation），與 LC #54 保持完全一致的由外而內順時針剝層架構。先配置 n x n 的零矩陣並維護尚未填值區域的四個閉區間邊界 top、bottom、left、right 與遞增計數器 num（初值為 1）。當 top <= bottom 且 left <= right 時，依序沿上邊界由左至右填入並將 top 下移、沿右邊界由上至下填入並將 right 左移；接著先檢查 top <= bottom 再沿下邊界由右至左填入並將 bottom 上移，最後檢查 left <= right 再沿左邊界由下至上填入並將 left 右移，確保奇數階矩陣收斂至正中央單格時不會重複寫入。每個格子恰好寫入一次，時間複雜度為 O(N^2)，除輸出矩陣外額外空間複雜度為 O(1)。",
+  "entryPoint": "generateMatrix",
+  "devPreview": [
+    "class Solution:",
+    "    def generateMatrix(self, n: int) -> list[list[int]]:",
+    "        matrix: list[list[int]] = [[0] * n for _ in range(n)]  # <- [NEW] 初始化 n x n 結果矩陣",
+    "        top, bottom = 0, n - 1  # <- [NEW] 初始化尚未填入區域的上下邊界列索引（閉區間）",
+    "        left, right = 0, n - 1  # <- [NEW] 初始化尚未填入區域的左右邊界行索引（閉區間）",
+    "        num = 1  # <- [NEW] 初始化待填入的遞增數值（從 1 到 n^2）",
+    "        while top <= bottom and left <= right:  # <- [NEW] 當上下與左右邊界尚未交錯時，持續由外而內順時針填層",
+    "            for col in range(left, right + 1):  # <- [NEW] 由左至右填入當前上邊界列",
+    "                matrix[top][col] = num",
+    "                num += 1",
+    "            top += 1  # <- [NEW] 上邊界填入完成，將 top 向下收縮一列",
+    "            for row in range(top, bottom + 1):  # <- [NEW] 由上至下填入當前右邊界行",
+    "                matrix[row][right] = num",
+    "                num += 1",
+    "            right -= 1  # <- [NEW] 右邊界填入完成，將 right 向左收縮一行",
+    "            if top <= bottom:  # <- [NEW] 檢查是否仍有剩餘列，避免單列或奇數中心格重複寫入",
+    "                for col in range(right, left - 1, -1):",
+    "                    matrix[bottom][col] = num",
+    "                    num += 1",
+    "                bottom -= 1  # <- [NEW] 下邊界填入完成，將 bottom 向上收縮一列",
+    "            if left <= right:  # <- [NEW] 檢查是否仍有剩餘行，避免單行重複寫入",
+    "                for row in range(bottom, top - 1, -1):",
+    "                    matrix[row][left] = num",
+    "                    num += 1",
+    "                left += 1  # <- [NEW] 左邊界填入完成，將 left 向右收縮一行",
+    "        return matrix"
+  ],
+  "annotatedCode": "class Solution:\n    def generateMatrix(self, n: int) -> list[list[int]]:\n        [[new|matrix: list[list[int]] = [[0] * n for _ in range(n)]|Initialize the n x n result matrix with zeros|初始化 n x n 結果矩陣]]\n        [[new|top, bottom = 0, n - 1|Initialize inclusive top and bottom row boundaries|初始化尚未填入區域的上下邊界列索引（閉區間）]]\n        [[new|left, right = 0, n - 1|Initialize inclusive left and right column boundaries|初始化尚未填入區域的左右邊界行索引（閉區間）]]\n        [[new|num = 1|Initialize the next value to place from 1 to n^2|初始化待填入的遞增數值（從 1 到 n^2）]]\n        [[new|while top <= bottom and left <= right:|Fill one clockwise layer while a valid submatrix remains|當上下與左右邊界尚未交錯時，持續由外而內順時針填層]]\n            [[new|for col in range(left, right + 1):|Fill the top boundary from left to right|由左至右填入當前上邊界列]]\n                matrix[top][col] = num\n                num += 1\n            [[new|top += 1|Shrink the top boundary downward after filling the top row|上邊界填入完成，將 top 向下收縮一列]]\n            [[new|for row in range(top, bottom + 1):|Fill the right boundary from top to bottom|由上至下填入當前右邊界行]]\n                matrix[row][right] = num\n                num += 1\n            [[new|right -= 1|Shrink the right boundary leftward after filling the right column|右邊界填入完成，將 right 向左收縮一行]]\n            [[new|if top <= bottom:|Guard against re-filling when only a single row or center cell remained|檢查是否仍有剩餘列，避免單列或奇數中心格重複寫入]]\n                for col in range(right, left - 1, -1):\n                    matrix[bottom][col] = num\n                    num += 1\n                [[new|bottom -= 1|Shrink the bottom boundary upward|下邊界填入完成，將 bottom 向上收縮一列]]\n            [[new|if left <= right:|Guard against re-filling when only a single column remained|檢查是否仍有剩餘行，避免單行重複寫入]]\n                for row in range(bottom, top - 1, -1):\n                    matrix[row][left] = num\n                    num += 1\n                [[new|left += 1|Shrink the left boundary rightward|左邊界填入完成，將 left 向右收縮一行]]\n        return matrix\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          8,
+          9,
+          4
+        ],
+        [
+          7,
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          12,
+          13,
+          14,
+          5
+        ],
+        [
+          11,
+          16,
+          15,
+          6
+        ],
+        [
+          10,
+          9,
+          8,
+          7
+        ]
+      ]
+    }
+  ]
+}

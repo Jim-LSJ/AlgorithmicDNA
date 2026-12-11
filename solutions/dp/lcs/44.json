@@ -1,0 +1,116 @@
+{
+  "problemId": 44,
+  "titleSlug": "wildcard-matching",
+  "title": "Wildcard Matching",
+  "titleZh": "萬用字元匹配",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/wildcard-matching/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Greedy",
+    "Recursion"
+  ],
+  "patternIds": [
+    "dp/lcs"
+  ],
+  "templateVariant": "patterns/dp/lcs_1.py",
+  "variableMapping": {
+    "s1": "s（輸入字串）",
+    "s2": "p（萬用字元模式字串）",
+    "dp": "dp（二維布林表：dp[i][j] 為 True 若且唯若 s[:i] 匹配 p[:j]）",
+    "i": "i（字串 s 的前綴長度，範圍 1..len(s)）",
+    "j": "j（模式 p 的前綴長度，範圍 1..len(p)）"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(M * N)"
+  },
+  "summary": "延伸二維 LCS 雙字串前綴 DP 模板（lcs_1.py），將整數長度改為布林匹配狀態 dp[i][j]（代表 s[:i] 與 p[:j] 是否完全匹配）。初始化第 0 列讓開頭連續的 '*' 可匹配空字串，將單字元相等判斷擴充支援萬用字元 '?'，並將 else 分支改為 '*' 狀態轉移：結合匹配零個字元（dp[i][j - 1]）或匹配一個以上字元（dp[i - 1][j]）。",
+  "entryPoint": "isMatch",
+  "devPreview": [
+    "class Solution:",
+    "    def isMatch(self, s: str, p: str) -> bool:",
+    "        dp = [[False for j in range(len(p) + 1)] for i in range(len(s) + 1)]  # <- [MOD] 改為布林值記錄是否匹配，而非整數 LCS 長度",
+    "        dp[0][0] = True  # <- [NEW] 空字串與空樣式互相匹配",
+    "        for j in range(1, len(p) + 1):  # <- [NEW] 初始化第 0 列：開頭連續的 '*' 可匹配空字串",
+    "            if p[j - 1] == \"*\":  # <- [NEW] 檢查目前樣式字元是否為 '*'",
+    "                dp[0][j] = dp[0][j - 1]  # <- [NEW] 若前綴 p[:j - 1] 可匹配空字串，加上 '*' 仍可匹配空字串",
+    "",
+    "        for i in range(1, len(s) + 1):",
+    "            for j in range(1, len(p) + 1):",
+    "                if s[i - 1] == p[j - 1] or p[j - 1] == \"?\":  # <- [NEW] 萬用字元 '?' 可匹配任意單一字元",
+    "                    dp[i][j] = dp[i - 1][j - 1]  # <- [MOD] 直接繼承左上角匹配狀態，不累加長度",
+    "                elif p[j - 1] == \"*\":  # <- [MOD] 處理 '*' 匹配任意序列，取代 LCS 的取最大值",
+    "                    dp[i][j] = dp[i][j - 1] or dp[i - 1][j]  # <- [MOD] '*' 匹配零個字元（左方）或一個以上字元（上方），取代取最大值",
+    "",
+    "        return dp[len(s)][len(p)]"
+  ],
+  "annotatedCode": "class Solution:\n    def isMatch(self, s: str, p: str) -> bool:\n        dp = [[[[mod|False|Track boolean match state instead of integer LCS length|改為布林值記錄是否匹配，而非整數 LCS 長度]] for j in range(len(p) + 1)] for i in range(len(s) + 1)]\n        [[new|dp[0][0] = True|Empty string matches empty pattern|空字串與空樣式互相匹配]]\n        [[new|for j in range(1, len(p) + 1):|Initialize row 0 where leading '*' can match the empty string|初始化第 0 列：開頭連續的 '*' 可匹配空字串]]\n            [[new|if p[j - 1] == \"*\":|Check if current pattern character is '*'|檢查目前樣式字元是否為 '*']]\n                [[new|dp[0][j] = dp[0][j - 1]|Leading '*' matches empty string if prefix p[:j - 1] also matches|若前綴 p[:j - 1] 可匹配空字串，加上 '*' 仍可匹配空字串]]\n\n        for i in range(1, len(s) + 1):\n            for j in range(1, len(p) + 1):\n                if s[i - 1] == p[j - 1] [[new|or p[j - 1] == \"?\"|Wildcard '?' matches any single character|萬用字元 '?' 可匹配任意單一字元]]:\n                    dp[i][j] = [[mod|dp[i - 1][j - 1]|Inherit diagonal match state directly without incrementing length|直接繼承左上角匹配狀態，不累加長度]]\n                [[mod|elif p[j - 1] == \"*\":|Handle '*' matching any sequence instead of LCS max|處理 '*' 匹配任意序列，取代 LCS 的取最大值]]\n                    dp[i][j] = [[mod|dp[i][j - 1] or dp[i - 1][j]|'*' matches zero chars (left) or one-or-more chars (above) instead of max|'*' 匹配零個字元（左方）或一個以上字元（上方），取代取最大值]]\n\n        return dp[len(s)][len(p)]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aa",
+        "p": "a"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "aa",
+        "p": "*"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "cb",
+        "p": "?a"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "adceb",
+        "p": "*a*b"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "acdcb",
+        "p": "a*c?b"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "",
+        "p": ""
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "",
+        "p": "***"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "",
+        "p": "?*"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "abc",
+        "p": ""
+      },
+      "expected": false
+    }
+  ]
+}

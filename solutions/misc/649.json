@@ -1,0 +1,102 @@
+{
+  "problemId": 649,
+  "titleSlug": "dota2-senate",
+  "title": "Dota2 Senate",
+  "titleZh": "Dota2 參議院",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/dota2-senate/",
+  "officialTags": [
+    "String",
+    "Greedy",
+    "Queue"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "senate": "代表各參議員所屬政黨的字串（'R' 為 Radiant，'D' 為 Dire）",
+    "n": "參議員總人數，亦作為勝出參議員排入下一輪投票順位的偏移量",
+    "radiant": "依投票順位儲存仍具投票權的 Radiant 參議員索引佇列",
+    "dire": "依投票順位儲存仍具投票權的 Dire 參議員索引佇列",
+    "i": "初始化時遍歷參議員字串的當前位置索引",
+    "party": "當前參議員所屬政黨字元（'R' 或 'D'）",
+    "r": "當前佇列前端最早行動的 Radiant 參議員順位索引",
+    "d": "當前佇列前端最早行動的 Dire 參議員順位索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用雙佇列（Two-Queue）貪婪模擬。每位輪到投票的參議員最佳策略都是優先禁止「接下來最早輪到投票的敵對陣營參議員」的權利，因為越早行動的對手威脅越大。實作上將所有 'R' 與 'D' 的初始索引分別存入 radiant 與 dire 兩個佇列；只要兩陣營皆仍有成員，就同時從兩佇列前端取出最早順位 r 與 d 進行對決：索引較小者先手，可永久淘汰對方並以「原索引 + n」重新排入己方佇列尾端等待下一輪投票。當其中一個佇列清空時，另一方即宣告勝利。由於每次對決必淘汰一名參議員，最多進行 n 次迴圈，整體時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "predictPartyVictory",
+  "devPreview": [
+    "from collections import deque  # <- [NEW] 匯入 deque 作為雙陣營投票順位佇列",
+    "",
+    "",
+    "class Solution:",
+    "    def predictPartyVictory(self, senate: str) -> str:",
+    "        n = len(senate)  # <- [NEW] 記錄參議員總人數，作為下一輪索引偏移量",
+    "        radiant = deque()  # <- [NEW] 建立 Radiant 陣營的投票順位佇列",
+    "        dire = deque()  # <- [NEW] 建立 Dire 陣營的投票順位佇列",
+    "        for i, party in enumerate(senate):  # <- [NEW] 依初始順序將兩陣營參議員索引分別入列",
+    "            if party == \"R\":",
+    "                radiant.append(i)",
+    "            else:",
+    "                dire.append(i)",
+    "        while radiant and dire:  # <- [NEW] 當雙方皆有具投票權成員時持續進行貪婪對決",
+    "            r = radiant.popleft()  # <- [NEW] 取出最早行動的 Radiant 參議員順位",
+    "            d = dire.popleft()  # <- [NEW] 取出最早行動的 Dire 參議員順位",
+    "            if r < d:  # <- [NEW] 順位較前者先手淘汰對方並加 n 排入下一輪",
+    "                radiant.append(r + n)",
+    "            else:",
+    "                dire.append(d + n)",
+    "        return \"Radiant\" if radiant else \"Dire\"  # <- [NEW] 佇列非空的一方獲得最終勝利"
+  ],
+  "annotatedCode": "[[new|from collections import deque|Import deque to maintain voting order queues for both parties|匯入 deque 作為雙陣營投票順位佇列]]\n\n\nclass Solution:\n    def predictPartyVictory(self, senate: str) -> str:\n        [[new|n = len(senate)|Record total number of senators as the index offset for the next round|記錄參議員總人數，作為下一輪索引偏移量]]\n        [[new|radiant = deque()|Initialize queue for Radiant senators' voting indices|建立 Radiant 陣營的投票順位佇列]]\n        [[new|dire = deque()|Initialize queue for Dire senators' voting indices|建立 Dire 陣營的投票順位佇列]]\n        [[new|for i, party in enumerate(senate):|Enqueue initial indices of senators into their respective party queues|依初始順序將兩陣營參議員索引分別入列]]\n            if party == \"R\":\n                radiant.append(i)\n            else:\n                dire.append(i)\n        [[new|while radiant and dire:|Simulate greedy bans while both parties still have active senators|當雙方皆有具投票權成員時持續進行貪婪對決]]\n            [[new|r = radiant.popleft()|Pop the earliest active Radiant senator index|取出最早行動的 Radiant 參議員順位]]\n            [[new|d = dire.popleft()|Pop the earliest active Dire senator index|取出最早行動的 Dire 參議員順位]]\n            [[new|if r < d:|The senator with the smaller index bans the opponent and advances to the next round with index + n|順位較前者先手淘汰對方並加 n 排入下一輪]]\n                radiant.append(r + n)\n            else:\n                dire.append(d + n)\n        [[new|return \"Radiant\" if radiant else \"Dire\"|Return the party whose queue still has remaining senators|佇列非空的一方獲得最終勝利]]\n",
+  "testCases": [
+    {
+      "input": {
+        "senate": "RD"
+      },
+      "expected": "Radiant"
+    },
+    {
+      "input": {
+        "senate": "RDD"
+      },
+      "expected": "Dire"
+    },
+    {
+      "input": {
+        "senate": "DDRRR"
+      },
+      "expected": "Dire"
+    },
+    {
+      "input": {
+        "senate": "R"
+      },
+      "expected": "Radiant"
+    },
+    {
+      "input": {
+        "senate": "D"
+      },
+      "expected": "Dire"
+    },
+    {
+      "input": {
+        "senate": "DRRDRDRDRDDRDRDR"
+      },
+      "expected": "Radiant"
+    },
+    {
+      "input": {
+        "senate": "RRDDD"
+      },
+      "expected": "Radiant"
+    }
+  ]
+}

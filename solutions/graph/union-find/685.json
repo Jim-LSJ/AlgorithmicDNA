@@ -1,0 +1,284 @@
+{
+  "problemId": 685,
+  "titleSlug": "redundant-connection-ii",
+  "title": "Redundant Connection II",
+  "titleZh": "冗餘連接 II",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/redundant-connection-ii/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_2.py",
+  "variableMapping": {
+    "edges": "代表有向圖中所有邊的串列，每條邊由父節點與子節點 [i, j] 組成（1-indexed）",
+    "n": "節點總數，等於邊數 len(edges)",
+    "size": "並查集陣列長度，因節點編號為 1 至 n，設為 n + 1",
+    "self.parent": "並查集的父節點陣列，初始時每個節點各自為根節點",
+    "dsu": "用來維護連通狀態與偵測成環的並查集實例",
+    "i": "目前查詢或有向邊的起點（父節點）編號",
+    "j": "目前合併或有向邊的終點（子節點）編號",
+    "root_i": "節點 i 所屬連通分量的根節點",
+    "root_j": "節點 j 所屬連通分量的根節點",
+    "direct_parent": "記錄每個節點首次出現的直接父節點，用來偵測是否存在入度為 2 的節點",
+    "cand1": "若存在雙父節點，指向該節點的第一條候選冗餘邊",
+    "cand2": "若存在雙父節點，指向該節點的第二條（較晚出現）候選冗餘邊"
+  },
+  "complexity": {
+    "time": "O(n * alpha(n))",
+    "space": "O(n)"
+  },
+  "summary": "有根樹多加一條有向邊共有三種情況：無雙父節點（純有向環）、有雙父節點且跳過較晚出現的 cand2 後無環、或跳過 cand2 後仍成環。先掃描所有邊以 direct_parent 記錄是否有節點入度為 2（記下 cand1 與 cand2），再以類別型並查集（跳過 cand2）檢查剩餘邊是否成環：若仍成環，代表環經過 cand1（有雙父時回傳 cand1，否則回傳觸發成環的當前邊）；若無環則回傳較晚出現的 cand2。",
+  "entryPoint": "findRedundantDirectedConnection",
+  "devPreview": [
+    "class DSU:",
+    "    def __init__(self, size):",
+    "        self.parent = [i for i in range(size)]",
+    "",
+    "    def find(self, i):",
+    "        if self.parent[i] != i:",
+    "            self.parent[i] = self.find(self.parent[i])",
+    "        return self.parent[i]",
+    "",
+    "    def union(self, i, j):",
+    "        root_i, root_j = self.find(i), self.find(j)  # <- [MOD] 先找出兩節點的根節點以利成環判斷",
+    "        if root_i == root_j:  # <- [NEW] 若兩端點已在同一連通分量，加入此邊必成環",
+    "            return False  # <- [NEW] 回傳 False 表示偵測到成環邊",
+    "        self.parent[root_i] = root_j  # <- [MOD] 以已查得的根節點將 i 的集合併入 j",
+    "        return True  # <- [NEW] 回傳 True 表示成功合併兩個不同分量",
+    "",
+    "",
+    "class Solution:",
+    "    def findRedundantDirectedConnection(self, edges: list[list[int]]) -> list[int]:",
+    "        n = len(edges)  # <- [NEW] 節點數等於邊數 n",
+    "        direct_parent = [0] * (n + 1)  # <- [NEW] 記錄每個節點的直接父節點以偵測入度為 2",
+    "        cand1, cand2 = [], []  # <- [NEW] 儲存指向雙父節點的兩條候選邊（先後順序）",
+    "        for i, j in edges:  # <- [NEW] 第一輪掃描檢查是否存在擁有兩個父節點的節點",
+    "            if direct_parent[j] != 0:  # <- [NEW] 節點 j 已有父節點，找到兩條衝突候選邊",
+    "                cand1 = [direct_parent[j], j]  # <- [NEW] 記錄較早出現的第一條候選邊",
+    "                cand2 = [i, j]  # <- [NEW] 記錄較晚出現的第二條候選邊",
+    "            else:",
+    "                direct_parent[j] = i  # <- [NEW] 記錄節點 j 首次出現的直接父節點",
+    "",
+    "        dsu = DSU(n + 1)  # <- [NEW] 節點編號為 1 至 n，建立大小為 n + 1 的並查集",
+    "        for i, j in edges:  # <- [NEW] 第二輪以並查集檢查跳過 cand2 後是否仍有環",
+    "            if [i, j] == cand2:  # <- [NEW] 優先嘗試移除較晚出現的 cand2",
+    "                continue  # <- [NEW] 跳過 cand2 不納入並查集合併",
+    "            if not dsu.union(i, j):  # <- [NEW] 偵測到成環邊",
+    "                return cand1 if cand1 else [i, j]  # <- [NEW] 若有雙父則 cand1 在環中必刪，否則回傳此純環最後一條邊",
+    "        return cand2  # <- [NEW] 跳過 cand2 後無環，故 cand2 為合法且最晚出現的答案"
+  ],
+  "annotatedCode": "class DSU:\n    def __init__(self, size):\n        self.parent = [i for i in range(size)]\n\n    def find(self, i):\n        if self.parent[i] != i:\n            self.parent[i] = self.find(self.parent[i])\n        return self.parent[i]\n\n    def union(self, i, j):\n        [[mod|root_i, root_j = self.find(i), self.find(j)|Cache both roots before merging to detect cycles|先找出兩節點的根節點以利成環判斷]]\n        [[new|if root_i == root_j:|Cycle detected when both endpoints already share a root|若兩端點已在同一連通分量，加入此邊必成環]]\n            [[new|return False|Signal cycle-closing edge without merging|回傳 False 表示偵測到成環邊]]\n        [[mod|self.parent[root_i] = root_j|Attach root of i under root of j using cached roots|以已查得的根節點將 i 的集合併入 j]]\n        [[new|return True|Signal successful merge of two components|回傳 True 表示成功合併兩個不同分量]]\n\n\nclass Solution:\n    def findRedundantDirectedConnection(self, edges: list[list[int]]) -> list[int]:\n        [[new|n = len(edges)|Node count equals number of directed edges|節點數等於邊數 n]]\n        [[new|direct_parent = [0] * (n + 1)|Track each node's first direct parent to detect in-degree 2|記錄每個節點的直接父節點以偵測入度為 2]]\n        [[new|cand1, cand2 = [], []|Store the two candidate edges for a two-parent node|儲存指向雙父節點的兩條候選邊（先後順序）]]\n        [[new|for i, j in edges:|First pass to detect any node with two parents|第一輪掃描檢查是否存在擁有兩個父節點的節點]]\n            [[new|if direct_parent[j] != 0:|Node j already has a parent so record both candidate edges|節點 j 已有父節點，找到兩條衝突候選邊]]\n                [[new|cand1 = [direct_parent[j], j]|Record earlier incoming edge to node j|記錄較早出現的第一條候選邊]]\n                [[new|cand2 = [i, j]|Record later incoming edge to node j|記錄較晚出現的第二條候選邊]]\n            else:\n                [[new|direct_parent[j] = i|Record the first parent of node j|記錄節點 j 首次出現的直接父節點]]\n\n        [[new|dsu = DSU(n + 1)|Allocate 1-indexed DSU for nodes 1..n|節點編號為 1 至 n，建立大小為 n + 1 的並查集]]\n        [[new|for i, j in edges:|Second pass checks for cycles while skipping cand2|第二輪以並查集檢查跳過 cand2 後是否仍有環]]\n            [[new|if [i, j] == cand2:|Tentatively remove the later candidate edge cand2|優先嘗試移除較晚出現的 cand2]]\n                [[new|continue|Skip merging cand2 into DSU|跳過 cand2 不納入並查集合併]]\n            [[new|if not dsu.union(i, j):|Cycle still exists among remaining edges|偵測到成環邊]]\n                [[new|return cand1 if cand1 else [i, j]|If two parents exist then cand1 is on the cycle; otherwise return the cycle-closing edge|若有雙父則 cand1 在環中必刪，否則回傳此純環最後一條邊]]\n        [[new|return cand2|No cycle when skipping cand2 so cand2 is the valid last redundant edge|跳過 cand2 後無環，故 cand2 為合法且最晚出現的答案]]\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        4,
+        1
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        1
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        2
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        2
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        1
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        4,
+        2
+      ]
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "problemId": 211,
+  "titleSlug": "design-add-and-search-words-data-structure",
+  "title": "Design Add and Search Words Data Structure",
+  "titleZh": "添加與搜尋單字 - 資料結構設計",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/design-add-and-search-words-data-structure/",
+  "officialTags": [
+    "String",
+    "Depth-First Search",
+    "Design",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "TrieNode (字典樹節點，包含 children 子節點雜湊表與 is_end 單字結尾標記)",
+    "children": "node.children (dict[str, TrieNode]，將字元映射至下一層 TrieNode)",
+    "is_end": "node.is_end (bool，標記從根節點走到此節點是否構成一個完整已新增的單字)",
+    "root": "self.root (字典樹的空根節點 TrieNode)",
+    "addWord": "對應模板 insert(word)，將單字逐字寫入字典樹並標記 is_end",
+    "dfs": "替代模板 _find_node 的遞迴搜尋函式，支援萬用字元 '.' 分支比對",
+    "word": "addWord / search 的目標字串"
+  },
+  "complexity": {
+    "time": "O(L) for addWord; O(26^d * L) worst-case for search, where L is word length and d <= 2 is the number of '.' wildcards",
+    "space": "O(total characters inserted + L) for Trie nodes and recursion stack"
+  },
+  "summary": "沿用標準字典樹（trie/standard）結構，以 TrieNode 的 children 雜湊表與 is_end 結尾標記儲存所有新增的單字。addWord(word) 與模板的 insert 完全一致，從 self.root 出發逐字建立節點並標記終點。由於 search(word) 需支援可匹配任意字母的萬用字元 '.'，將原本線性的 _find_node 改寫為遞迴函式 dfs(index, node)：當 index == len(word) 時回傳 node.is_end；遇到 '.' 時遍歷 node.children.values() 嘗試所有子節點分支，只要任一路徑成功即回傳 True；遇到一般字元則檢查是否存在於 node.children 並遞迴進入對應子節點。單次 addWord 時間複雜度為 O(L)，search 在最多 d 個萬用字元下最壞時間複雜度為 O(26^d * L)（本題 d <= 2）。",
+  "entryPoint": "WordDictionary",
+  "devPreview": [
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.is_end: bool = False",
+    "",
+    "",
+    "class WordDictionary:  # <- [MOD] 依題目介面將類別名稱由 Trie 改為 WordDictionary",
+    "    def __init__(self):",
+    "        self.root = TrieNode()",
+    "",
+    "    def addWord(self, word: str) -> None:  # <- [MOD] 依題目 API 將 insert 改名為 addWord",
+    "        node = self.root",
+    "        for ch in word:",
+    "            if ch not in node.children:",
+    "                node.children[ch] = TrieNode()",
+    "            node = node.children[ch]",
+    "        node.is_end = True",
+    "",
+    "    def search(self, word: str) -> bool:",
+    "        def dfs(index: int, node: TrieNode) -> bool:  # <- [NEW] 以 DFS 取代線性 _find_node，以支援 '.' 萬用字元的分支搜尋",
+    "            if index == len(word):  # <- [NEW] 遞迴終止條件：已比對完所有字元",
+    "                return node.is_end  # <- [NEW] 僅當目前節點為完整單字結尾時才算配對成功",
+    "            ch = word[index]",
+    "            if ch == \".\":  # <- [NEW] 萬用字元 '.' 可配對任意存在的子節點字元",
+    "                return any(dfs(index + 1, child) for child in node.children.values())  # <- [NEW] 遍歷所有子節點分支，只要任一路徑配對成功即回傳 True",
+    "            if ch not in node.children:",
+    "                return False",
+    "            return dfs(index + 1, node.children[ch])  # <- [MOD] 精確字元則遞迴進入對應的子節點繼續比對",
+    "",
+    "        return dfs(0, self.root)  # <- [MOD] 從索引 0 與根節點 self.root 開始進行 DFS 配對"
+  ],
+  "annotatedCode": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        self.is_end: bool = False\n\n\nclass [[mod|WordDictionary|Rename class from Trie to WordDictionary per problem interface|依題目介面將類別名稱由 Trie 改為 WordDictionary]]:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def [[mod|addWord|Rename insert to addWord to match WordDictionary API|依題目 API 將 insert 改名為 addWord]](self, word: str) -> None:\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n            node = node.children[ch]\n        node.is_end = True\n\n    def search(self, word: str) -> bool:\n        [[new|def dfs(index: int, node: TrieNode) -> bool:|Replace linear _find_node with DFS to support '.' wildcard branching|以 DFS 取代線性 _find_node，以支援 '.' 萬用字元的分支搜尋]]\n            [[new|if index == len(word):|Base case: all characters in word have been matched|遞迴終止條件：已比對完所有字元]]\n                [[new|return node.is_end|Match succeeds only if current node marks a complete word|僅當目前節點為完整單字結尾時才算配對成功]]\n            ch = word[index]\n            [[new|if ch == \".\":|Wildcard '.' can match any existing child character|萬用字元 '.' 可配對任意存在的子節點字元]]\n                [[new|return any(dfs(index + 1, child) for child in node.children.values())|Branch across all children and return True if any path matches|遍歷所有子節點分支，只要任一路徑配對成功即回傳 True]]\n            if ch not in node.children:\n                return False\n            [[mod|return dfs(index + 1, node.children[ch])|Recurse into matching child node for exact character|精確字元則遞迴進入對應的子節點繼續比對]]\n\n        [[mod|return dfs(0, self.root)|Start DFS matching from index 0 at self.root|從索引 0 與根節點 self.root 開始進行 DFS 配對]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "WordDictionary",
+          "addWord",
+          "addWord",
+          "addWord",
+          "search",
+          "search",
+          "search",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            "bad"
+          ],
+          [
+            "dad"
+          ],
+          [
+            "mad"
+          ],
+          [
+            "pad"
+          ],
+          [
+            "bad"
+          ],
+          [
+            ".ad"
+          ],
+          [
+            "b.."
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "WordDictionary",
+          "addWord",
+          "addWord",
+          "search",
+          "search",
+          "search",
+          "search",
+          "search",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            "a"
+          ],
+          [
+            "ab"
+          ],
+          [
+            "a"
+          ],
+          [
+            "a."
+          ],
+          [
+            "ab"
+          ],
+          [
+            ".a"
+          ],
+          [
+            ".b"
+          ],
+          [
+            "ab."
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "WordDictionary",
+          "search",
+          "search",
+          "addWord",
+          "addWord",
+          "search",
+          "search",
+          "search",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            "."
+          ],
+          [
+            "a"
+          ],
+          [
+            "at"
+          ],
+          [
+            "at"
+          ],
+          [
+            ".."
+          ],
+          [
+            "."
+          ],
+          [
+            "..."
+          ],
+          [
+            "a."
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        false,
+        null,
+        null,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "WordDictionary",
+          "addWord",
+          "addWord",
+          "addWord",
+          "search",
+          "search",
+          "search",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            "bat"
+          ],
+          [
+            "bar"
+          ],
+          [
+            "car"
+          ],
+          [
+            "b.r"
+          ],
+          [
+            "c.t"
+          ],
+          [
+            ".ar"
+          ],
+          [
+            "..t"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        true,
+        false,
+        true,
+        true
+      ]
+    }
+  ]
+}

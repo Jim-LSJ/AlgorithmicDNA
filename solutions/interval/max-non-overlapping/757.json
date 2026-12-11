@@ -1,0 +1,226 @@
+{
+  "problemId": 757,
+  "titleSlug": "set-intersection-size-at-least-two",
+  "title": "Set Intersection Size At Least Two",
+  "titleZh": "設置交集大小至少為 2",
+  "difficulty": "Hard",
+  "rating": 2378.6,
+  "contest": "Weekly Contest 65",
+  "leetcodeUrl": "https://leetcode.com/problems/set-intersection-size-at-least-two/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "interval/max-non-overlapping"
+  ],
+  "templateVariant": "patterns/interval/max-non-overlapping_1.py",
+  "variableMapping": {
+    "intervals": "輸入的整數閉區間陣列，每個元素為 [start, end]，先依右端點升序、左端點降序排序",
+    "count": "累計選入包含集合的最少整數個數，初始為 0",
+    "p1": "目前已選集合中第二大的整數（嚴格小於 p2），初始為 -1",
+    "p2": "目前已選集合中最大的整數，初始為 -1",
+    "start": "當前遍歷區間的左端點",
+    "end": "當前遍歷區間的右端點"
+  },
+  "complexity": {
+    "time": "O(N log N)",
+    "space": "O(N)"
+  },
+  "summary": "套用最大不重疊區間（Max Non-overlapping Intervals）貪心模板並擴展為「每個區間至少選取 2 個交集點」的區間穿刺（Interval Piercing）變形。首先將區間依 (x[1], -x[0]) 排序（右端點升序、左端點降序）：當兩個區間共享相同右端點時，讓較窄的區間優先處理，確保所選的兩個點能同時覆蓋較寬區間，避免在後續遇到同右端點區間時重複選取 end。遍歷過程中僅需維護已選集合中最大的兩個整數 p1 < p2（初始皆為 -1）：若 start > p2，代表兩點皆未落入當前區間，貪心選取最靠右的 end - 1 與 end（count += 2）以最大化覆蓋後續區間的機會；若 p1 < start <= p2，代表僅有 p2 落入當前區間，貪心補選 end 並更新 p1, p2 = p2, end（count += 1）；否則兩點皆已落入區間，無須新增。時間複雜度由排序主導為 O(N log N)，空間複雜度為 O(N)（Python Timsort 輔助空間，額外狀態變數僅 O(1)）。",
+  "entryPoint": "intersectionSizeTwo",
+  "devPreview": [
+    "class Solution:",
+    "    def intersectionSizeTwo(self, intervals: list[list[int]]) -> int:",
+    "        intervals.sort(key=lambda x: (x[1], -x[0]))  # <- [MOD] 依右端點升序、左端點降序排序，確保相同右端點時較窄區間先處理，避免重複選取右端點",
+    "        count = 0",
+    "        p1, p2 = -1, -1  # <- [MOD] 改用兩個變數追蹤目前最大的兩個已選整數，而非單一右端點",
+    "        for start, end in intervals:",
+    "            if start > p2:  # <- [MOD] 兩個已選點皆未落入當前區間，貪心補選 end - 1 與 end 兩個點",
+    "                p1, p2 = end - 1, end",
+    "                count += 2",
+    "            elif start > p1:  # <- [NEW] 僅有 p2 落入當前區間，貪心補選右端點 end 作為第二個交集點",
+    "                p1, p2 = p2, end",
+    "                count += 1",
+    "        return count"
+  ],
+  "annotatedCode": "class Solution:\n    def intersectionSizeTwo(self, intervals: list[list[int]]) -> int:\n        [[mod|intervals.sort(key=lambda x: (x[1], -x[0]))|Sort by end ascending and start descending so tighter intervals sharing the same end are processed first|依右端點升序、左端點降序排序，確保相同右端點時較窄區間先處理，避免重複選取右端點]]\n        count = 0\n        [[mod|p1, p2 = -1, -1|Track the two largest chosen integers instead of a single interval end|改用兩個變數追蹤目前最大的兩個已選整數，而非單一右端點]]\n        for start, end in intervals:\n            [[mod|if start > p2:|Neither chosen point falls in the current interval; greedily pick end - 1 and end|兩個已選點皆未落入當前區間，貪心補選 end - 1 與 end 兩個點]]\n                p1, p2 = end - 1, end\n                count += 2\n            [[new|elif start > p1:|Only p2 falls in the current interval; greedily pick end as the second point|僅有 p2 落入當前區間，貪心補選右端點 end 作為第二個交集點]]\n                p1, p2 = p2, end\n                count += 1\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            8,
+            9
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            0,
+            2
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            10,
+            12
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "problemId": 622,
+  "titleSlug": "design-circular-queue",
+  "title": "Design Circular Queue",
+  "titleZh": "設計循環佇列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/design-circular-queue/",
+  "officialTags": [
+    "Array",
+    "Linked List",
+    "Design",
+    "Queue"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "buf": "固定長度 k 的環形緩衝區陣列，用於存放佇列元素並重複利用空間",
+    "head": "指向目前隊首元素的索引位置，出隊時以模運算循環前進",
+    "count": "目前佇列中的有效元素個數，用於區分空佇列與滿佇列並推算隊尾索引",
+    "capacity": "循環佇列的最大容量 k",
+    "tail_idx": "新元素入隊時應寫入的隊尾下一個槽位索引 (head + count) % capacity",
+    "rear_idx": "目前隊尾最後一個有效元素的索引 (head + count - 1) % capacity",
+    "value": "欲加入循環佇列的整數值"
+  },
+  "complexity": {
+    "time": "O(1) per operation",
+    "space": "O(k)"
+  },
+  "summary": "使用固定長度為 k 的陣列實作環形緩衝區（Ring Buffer），並以 head 記錄隊首索引、count 記錄目前元素個數、capacity 記錄總容量 k。透過 count 可直接以 O(1) 判斷 isEmpty 與 isFull，無需浪費額外哨兵槽位來區分空與滿。入隊 enQueue 時計算寫入位置 tail_idx = (head + count) % capacity 並遞增 count；出隊 deQueue 時將 head 循環前移 (head + 1) % capacity 並遞減 count；查詢 Front 與 Rear 則分別回傳 buf[head] 與 buf[(head + count - 1) % capacity]，所有操作皆為 O(1) 時間與 O(k) 空間。",
+  "entryPoint": "MyCircularQueue",
+  "devPreview": [
+    "class MyCircularQueue:",
+    "    def __init__(self, k: int):",
+    "        self.buf = [0] * k  # <- [NEW] 配置固定大小為 k 的環形緩衝區陣列",
+    "        self.head = 0  # <- [NEW] 記錄目前隊首元素索引",
+    "        self.count = 0  # <- [NEW] 記錄目前元素數量以 O(1) 區分空與滿",
+    "        self.capacity = k  # <- [NEW] 儲存佇列最大容量供模運算循環使用",
+    "",
+    "    def enQueue(self, value: int) -> bool:",
+    "        if self.isFull():",
+    "            return False",
+    "        tail_idx = (self.head + self.count) % self.capacity  # <- [NEW] 以模運算計算隊尾下一個可寫入槽位",
+    "        self.buf[tail_idx] = value",
+    "        self.count += 1",
+    "        return True",
+    "",
+    "    def deQueue(self) -> bool:",
+    "        if self.isEmpty():",
+    "            return False",
+    "        self.head = (self.head + 1) % self.capacity  # <- [NEW] 將隊首指標循環前移一格並減少計數",
+    "        self.count -= 1",
+    "        return True",
+    "",
+    "    def Front(self) -> int:",
+    "        if self.isEmpty():",
+    "            return -1",
+    "        return self.buf[self.head]  # <- [NEW] 直接回傳隊首索引對應元素",
+    "",
+    "    def Rear(self) -> int:",
+    "        if self.isEmpty():",
+    "            return -1",
+    "        rear_idx = (self.head + self.count - 1) % self.capacity  # <- [NEW] 透過 head 與 count 推算隊尾元素索引",
+    "        return self.buf[rear_idx]",
+    "",
+    "    def isEmpty(self) -> bool:",
+    "        return self.count == 0  # <- [NEW] 元素計數為 0 代表佇列為空",
+    "",
+    "    def isFull(self) -> bool:",
+    "        return self.count == self.capacity  # <- [NEW] 元素計數達容量上限代表佇列已滿"
+  ],
+  "annotatedCode": "class MyCircularQueue:\n    def __init__(self, k: int):\n        [[new|self.buf = [0] * k|Allocate fixed-size ring buffer of length k|配置固定大小為 k 的環形緩衝區陣列]]\n        [[new|self.head = 0|Track current front element index|記錄目前隊首元素索引]]\n        [[new|self.count = 0|Track current number of elements to distinguish empty vs full in O(1)|記錄目前元素數量以 O(1) 區分空與滿]]\n        [[new|self.capacity = k|Store maximum queue capacity for modulo wraparound|儲存佇列最大容量供模運算循環使用]]\n\n    def enQueue(self, value: int) -> bool:\n        if self.isFull():\n            return False\n        [[new|tail_idx = (self.head + self.count) % self.capacity|Compute next writable tail slot via modulo wraparound|以模運算計算隊尾下一個可寫入槽位]]\n        self.buf[tail_idx] = value\n        self.count += 1\n        return True\n\n    def deQueue(self) -> bool:\n        if self.isEmpty():\n            return False\n        [[new|self.head = (self.head + 1) % self.capacity|Advance front pointer circularly by one slot|將隊首指標循環前移一格並減少計數]]\n        self.count -= 1\n        return True\n\n    def Front(self) -> int:\n        if self.isEmpty():\n            return -1\n        [[new|return self.buf[self.head]|Return front element in O(1) time|直接回傳隊首索引對應元素]]\n\n    def Rear(self) -> int:\n        if self.isEmpty():\n            return -1\n        [[new|rear_idx = (self.head + self.count - 1) % self.capacity|Derive rear element index from head and count|透過 head 與 count 推算隊尾元素索引]]\n        return self.buf[rear_idx]\n\n    def isEmpty(self) -> bool:\n        [[new|return self.count == 0|Queue is empty when count is zero|元素計數為 0 代表佇列為空]]\n\n    def isFull(self) -> bool:\n        [[new|return self.count == self.capacity|Queue is full when count reaches capacity|元素計數達容量上限代表佇列已滿]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCircularQueue",
+          "enQueue",
+          "enQueue",
+          "enQueue",
+          "enQueue",
+          "Rear",
+          "isFull",
+          "deQueue",
+          "enQueue",
+          "Rear"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [],
+          [],
+          [],
+          [
+            4
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        3,
+        true,
+        true,
+        true,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCircularQueue",
+          "isEmpty",
+          "isFull",
+          "Front",
+          "Rear",
+          "deQueue",
+          "enQueue",
+          "Front",
+          "Rear",
+          "isEmpty",
+          "deQueue",
+          "isEmpty",
+          "Front",
+          "Rear",
+          "deQueue"
+        ],
+        "args": [
+          [
+            2
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            0
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        -1,
+        -1,
+        false,
+        true,
+        0,
+        0,
+        false,
+        true,
+        true,
+        -1,
+        -1,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCircularQueue",
+          "enQueue",
+          "enQueue",
+          "enQueue",
+          "deQueue",
+          "deQueue",
+          "enQueue",
+          "enQueue",
+          "enQueue",
+          "Front",
+          "Rear",
+          "isFull",
+          "deQueue",
+          "deQueue",
+          "deQueue",
+          "isEmpty",
+          "enQueue",
+          "enQueue",
+          "Front",
+          "Rear"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            10
+          ],
+          [
+            20
+          ],
+          [
+            30
+          ],
+          [],
+          [],
+          [
+            40
+          ],
+          [
+            50
+          ],
+          [
+            60
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            60
+          ],
+          [
+            70
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        30,
+        50,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        60,
+        70
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCircularQueue",
+          "isEmpty",
+          "isFull",
+          "enQueue",
+          "isEmpty",
+          "isFull",
+          "enQueue",
+          "Front",
+          "Rear",
+          "deQueue",
+          "isEmpty",
+          "Front",
+          "Rear",
+          "enQueue",
+          "Front",
+          "Rear"
+        ],
+        "args": [
+          [
+            1
+          ],
+          [],
+          [],
+          [
+            7
+          ],
+          [],
+          [],
+          [
+            8
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            9
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        7,
+        7,
+        true,
+        true,
+        -1,
+        -1,
+        true,
+        9,
+        9
+      ]
+    }
+  ]
+}

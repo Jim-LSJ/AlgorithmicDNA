@@ -1,0 +1,182 @@
+{
+  "problemId": 853,
+  "titleSlug": "car-fleet",
+  "title": "Car Fleet",
+  "titleZh": "車隊",
+  "difficulty": "Medium",
+  "rating": 1678.1,
+  "contest": "Weekly Contest 89",
+  "leetcodeUrl": "https://leetcode.com/problems/car-fleet/",
+  "officialTags": [
+    "Array",
+    "Stack",
+    "Sorting",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "target": "target（終點里程位置）",
+    "position": "position（每輛車的起始位置陣列）",
+    "speed": "speed（每輛車的行駛速度陣列）",
+    "cars": "cars（依起始位置由大到小排序後的車輛 (pos, spd) 配對清單，對應模板中的 nums）",
+    "stack": "stack（儲存各獨立車隊抵達終點時間的嚴格遞增單調堆疊）",
+    "pos": "pos（當前遍歷車輛的起始位置）",
+    "spd": "spd（當前遍歷車輛的行駛速度）",
+    "time": "time（當前車輛在不受阻擋情況下抵達終點所需的時間）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序結合單調遞增堆疊（Monotonic Stack）計算最終抵達終點的車隊數。由於後方車輛無法超車，且一旦追上前方車隊便會以較慢速度併入同行，因此先將所有車輛依起始位置由大到小排序，從最接近終點的車輛開始依序處理。對每輛車計算其不受阻擋時的抵達時間 time = (target - pos) / spd：若堆疊為空，或 time 嚴格大於堆疊頂端車隊的抵達時間 stack[-1]，代表此車無法在抵達終點前追上前方車隊，會自成新車隊並將 time 壓入堆疊；反之若 time <= stack[-1]，代表會在抵達終點前或剛好於終點追上前方車隊而合併，不需壓入。遍歷結束後，堆疊長度即為車隊總數。排序耗時 O(n log n)，單次遍歷與堆疊空間皆為 O(n)。",
+  "entryPoint": "carFleet",
+  "devPreview": [
+    "class Solution:",
+    "    def carFleet(self, target: int, position: list[int], speed: list[int]) -> int:",
+    "        cars = sorted(zip(position, speed), reverse=True)  # <- [NEW] 將車輛依起始位置由大到小排序，優先處理最接近終點的車輛",
+    "        stack = []",
+    "        for pos, spd in cars:  # <- [MOD] 依距離終點由近到遠遍歷每輛車的位置與速度",
+    "            time = (target - pos) / spd  # <- [NEW] 計算當前車輛在不受阻擋情況下抵達終點的時間",
+    "            if not stack or time > stack[-1]:  # <- [MOD] 維護嚴格遞增的車隊抵達時間堆疊，僅當當前車輛無法追上前方車隊時才形成新車隊",
+    "                stack.append(time)",
+    "        return len(stack)  # <- [MOD] 回傳堆疊長度即為最終抵達終點的車隊總數"
+  ],
+  "annotatedCode": "class Solution:\n    def carFleet(self, target: int, position: list[int], speed: list[int]) -> int:\n        [[new|cars = sorted(zip(position, speed), reverse=True)|Sort cars by starting position in descending order so leading cars are processed first|將車輛依起始位置由大到小排序，優先處理最接近終點的車輛]]\n        stack = []\n        [[mod|for pos, spd in cars:|Iterate over sorted cars from closest to farthest from target|依距離終點由近到遠遍歷每輛車的位置與速度]]\n            [[new|time = (target - pos) / spd|Compute the unobstructed arrival time of the current car to target|計算當前車輛在不受阻擋情況下抵達終點的時間]]\n            [[mod|if not stack or time > stack[-1]:|Maintain a strictly increasing stack of fleet arrival times; only push when the car cannot catch up to the fleet ahead|維護嚴格遞增的車隊抵達時間堆疊，僅當當前車輛無法追上前方車隊時才形成新車隊]]\n                stack.append(time)\n        [[mod|return len(stack)|Return the stack size as the total number of car fleets arriving at target|回傳堆疊長度即為最終抵達終點的車隊總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "target": 12,
+        "position": [
+          10,
+          8,
+          0,
+          5,
+          3
+        ],
+        "speed": [
+          2,
+          4,
+          1,
+          1,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "target": 10,
+        "position": [
+          3
+        ],
+        "speed": [
+          3
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "target": 100,
+        "position": [
+          0,
+          2,
+          4
+        ],
+        "speed": [
+          4,
+          2,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "target": 10,
+        "position": [
+          6,
+          8
+        ],
+        "speed": [
+          2,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "target": 20,
+        "position": [
+          15,
+          10,
+          5,
+          0
+        ],
+        "speed": [
+          1,
+          3,
+          5,
+          10
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "target": 10,
+        "position": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "speed": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "target": 15,
+        "position": [
+          2,
+          12,
+          7,
+          10,
+          4
+        ],
+        "speed": [
+          1,
+          3,
+          2,
+          5,
+          4
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "target": 10,
+        "position": [
+          4,
+          0
+        ],
+        "speed": [
+          2,
+          3
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "problemId": 591,
+  "titleSlug": "tag-validator",
+  "title": "Tag Validator",
+  "titleZh": "標籤驗證器",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/tag-validator/",
+  "officialTags": [
+    "String",
+    "Stack"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "code": "code (輸入的程式碼片段字串，對應模板的 s)",
+    "stack": "stack (保存尚未閉合之開始標籤名稱的 LIFO 堆疊)",
+    "i": "i (目前掃描位置的索引指標，支援跨越多字元標籤與 CDATA 區塊)",
+    "n": "n (輸入字串 code 的總長度)",
+    "j": "j (目前標籤結尾 '>' 或 CDATA 結尾 ']]>' 的位置索引)",
+    "tag": "tag (從 '<TAG>' 或 '</TAG>' 擷取出的標籤名稱)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用堆疊配對（Stack Pair Matching）結合線性索引掃描，以 stack 維護所有尚未閉合的開始標籤名稱。從索引 i = 0 開始向右解析 code：若 i > 0 時堆疊已空，代表最外層標籤提早閉合卻仍有剩餘字元（如並列根標籤 <A></A><B></B>），直接回傳 False。遇見 '<' 時分為三種情況：(1) 若以 '<![CDATA[' 開頭，須先確認已在標籤內部（stack 非空），並尋找第一個 ']]>' 跳過整段 CDATA 內容；(2) 若以 '</' 開頭，尋找下一個 '>' 擷取結束標籤名稱 tag，檢查堆疊非空且頂端與 tag 相符後彈出；(3) 否則視為開始標籤，尋找下一個 '>' 擷取 tag，驗證長度介於 1 到 9 且全為大寫英文字母後推入堆疊。若當前字元不為 '<'，則須確認 stack 非空後推進一格。掃描結束後回傳 not stack，確保所有開啟標籤皆已正確閉合。每個字元至多被掃描常數次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "isValid",
+  "devPreview": [
+    "class Solution:",
+    "    def isValid(self, code: str) -> bool:",
+    "        stack = []",
+    "        i, n = 0, len(code)  # <- [NEW] 以索引指標與長度控制線性解析位置",
+    "        while i < n:  # <- [MOD] 改用索引迴圈以跨越多字元標籤與 CDATA，取代模板的逐字元走訪",
+    "            if i > 0 and not stack:  # <- [NEW] 確保整段程式碼被單一最外層閉合標籤完整包覆，防止並列多根標籤",
+    "                return False",
+    "            if code[i] == \"<\":  # <- [NEW] 遇見 '<' 時分流解析 CDATA、結束標籤或開始標籤",
+    "                if code.startswith(\"<![CDATA[\", i):  # <- [NEW] 於有效標籤內遇到 CDATA 時，直接跳過至第一個結尾標記並忽略內部字元",
+    "                    if not stack:",
+    "                        return False",
+    "                    j = code.find(\"]]>\", i + 9)",
+    "                    if j == -1:",
+    "                        return False",
+    "                    i = j + 3",
+    "                elif code.startswith(\"</\", i):  # <- [MOD] 解析結束標籤名稱並與堆疊頂端比對，取代模板的單字元雜湊表查表",
+    "                    j = code.find(\">\", i + 2)",
+    "                    if j == -1:",
+    "                        return False",
+    "                    tag = code[i + 2 : j]",
+    "                    if not stack or stack[-1] != tag:",
+    "                        return False",
+    "                    stack.pop()",
+    "                    i = j + 1",
+    "                else:  # <- [MOD] 驗證 1 至 9 個大寫字母組成的開始標籤名稱並推入堆疊",
+    "                    j = code.find(\">\", i + 1)",
+    "                    if j == -1:",
+    "                        return False",
+    "                    tag = code[i + 1 : j]",
+    "                    if not (1 <= len(tag) <= 9) or not all(\"A\" <= c <= \"Z\" for c in tag):",
+    "                        return False",
+    "                    stack.append(tag)",
+    "                    i = j + 1",
+    "            else:  # <- [NEW] 拒絕出現在任何標籤之外的純文字並推進索引",
+    "                if not stack:",
+    "                    return False",
+    "                i += 1",
+    "        return not stack"
+  ],
+  "annotatedCode": "class Solution:\n    def isValid(self, code: str) -> bool:\n        stack = []\n        [[new|i, n = 0, len(code)|Track cursor index and total string length for linear parsing|以索引指標與長度控制線性解析位置]]\n        [[mod|while i < n:|Use index-based loop to jump across multi-char tags and CDATA instead of single-char iteration|改用索引迴圈以跨越多字元標籤與 CDATA，取代模板的逐字元走訪]]\n            [[new|if i > 0 and not stack:|Ensure entire snippet is wrapped by a single outermost closed tag|確保整段程式碼被單一最外層閉合標籤完整包覆，防止並列多根標籤]]\n                return False\n            [[new|if code[i] == \"<\":|Dispatch on '<' to parse CDATA, closing tag, or opening tag|遇見 '<' 時分流解析 CDATA、結束標籤或開始標籤]]\n                [[new|if code.startswith(\"<![CDATA[\", i):|Skip CDATA block verbatim inside an open tag until first closing marker|於有效標籤內遇到 CDATA 時，直接跳過至第一個結尾標記並忽略內部字元]]\n                    if not stack:\n                        return False\n                    j = code.find(\"]]>\", i + 9)\n                    if j == -1:\n                        return False\n                    i = j + 3\n                [[mod|elif code.startswith(\"</\", i):|Parse closing tag name and match against stack top instead of single-char pair lookup|解析結束標籤名稱並與堆疊頂端比對，取代模板的單字元雜湊表查表]]\n                    j = code.find(\">\", i + 2)\n                    if j == -1:\n                        return False\n                    tag = code[i + 2 : j]\n                    if not stack or stack[-1] != tag:\n                        return False\n                    stack.pop()\n                    i = j + 1\n                [[mod|else:|Validate 1-to-9 uppercase opening tag name and push onto stack|驗證 1 至 9 個大寫字母組成的開始標籤名稱並推入堆疊]]\n                    j = code.find(\">\", i + 1)\n                    if j == -1:\n                        return False\n                    tag = code[i + 1 : j]\n                    if not (1 <= len(tag) <= 9) or not all(\"A\" <= c <= \"Z\" for c in tag):\n                        return False\n                    stack.append(tag)\n                    i = j + 1\n            [[new|else:|Reject plain text outside any enclosing tag and advance index|拒絕出現在任何標籤之外的純文字並推進索引]]\n                if not stack:\n                    return False\n                i += 1\n        return not stack\n",
+  "testCases": [
+    {
+      "input": {
+        "code": "<DIV>This is the first line <![CDATA[<div>]]></DIV>"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "code": "<DIV>>>  ![cdata[]] <![CDATA[<div>]>]]>]]>>]</DIV>"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "code": "<A>  <B> </A>   </B>"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "code": "<A></A><B></B>"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "code": "<DIV>unclosed"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "code": "<ABCDEFGHIJ></ABCDEFGHIJ>"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "code": "<A><![CDATA[</A>]]></A>"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "code": "<![CDATA[wahaha]]]><![CDATA[]> wahaha]]>"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "code": "<A><B>hello</B></A>"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "code": "<aB></aB>"
+      },
+      "expected": false
+    }
+  ]
+}

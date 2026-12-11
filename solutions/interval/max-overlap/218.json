@@ -1,0 +1,151 @@
+{
+  "problemId": 218,
+  "titleSlug": "the-skyline-problem",
+  "title": "The Skyline Problem",
+  "titleZh": "天際線問題",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/the-skyline-problem/",
+  "officialTags": [
+    "Array",
+    "Divide and Conquer",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Sweep Line",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "interval/max-overlap"
+  ],
+  "templateVariant": "patterns/interval/max-overlap_1.py",
+  "variableMapping": {
+    "buildings": "intervals (輸入的建築區間陣列，每筆為 [left, right, height]，依起點非遞減排序)",
+    "events": "events (掃描線事件串列，起點記錄為 (left, -height, right)，終點記錄為 (right, 0, 0))",
+    "heap": "最大堆積（以負高度儲存 (-height, right) 維護當前活躍建築，並含地面哨兵 (0, inf)）",
+    "skyline": "max_count (改以結果串列儲存天際線關鍵點 [x, height]，僅在最高高度變化時追加)",
+    "x": "_ (掃描線目前所在之關鍵 x 座標)",
+    "neg_h": "val (事件高度標記；負值代表建築起點高度，0 代表建築終點標記)",
+    "right": "起點事件對應的建築右邊界，存入堆積供延遲刪除判斷過期時機",
+    "curr_max": "count (當前 x 座標下所有活躍建築的最大高度 -heap[0][0])"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題以掃描線（Sweep Line，對應 interval/max-overlap 模板）搭配最大堆積與延遲刪除（Lazy Deletion）求解。將每棟建築 [left, right, height] 拆成起點事件 (left, -height, right) 與終點事件 (right, 0, 0) 後統一排序：相同 x 座標時，起點以負高度排序使較高建築優先處理，而終點標記 0 排在所有起點之後，藉此一次解決同起點遮蔽、相接等高建築不斷裂及同終點下降等所有邊界平手問題。掃描過程以最大堆積 heap 維護活躍建築 (-height, right)，預先放入地面哨兵 (0, inf) 確保堆積永不為空；每到達一個關鍵座標 x，先以 while 迴圈延遲彈出堆頂所有右邊界 <= x 的已結束建築，再於起點事件將新建築推入堆積，最後讀取堆頂最大高度 curr_max = -heap[0][0]，僅當 curr_max 與前一個關鍵點高度不同時才輸出 [x, curr_max]，自動合併相鄰等高水平線段。每個建築最多入堆與出堆各一次，整體時間複雜度 O(n log n)，空間複雜度 O(n)。",
+  "entryPoint": "getSkyline",
+  "devPreview": [
+    "import heapq",
+    "",
+    "",
+    "class Solution:",
+    "    def getSkyline(self, buildings: list[list[int]]) -> list[list[int]]:",
+    "        events = []",
+    "        for left, right, height in buildings:",
+    "            events.append((left, -height, right))  # <- [MOD] 記錄建築起點事件，以負高度排序確保同 x 座標時較高建築優先處理",
+    "            events.append((right, 0, 0))  # <- [MOD] 記錄建築終點事件作為關鍵 x 座標標記（0 排在負高度之後，確保相接建築不斷裂）",
+    "        events.sort()",
+    "",
+    "        heap: list[tuple[int, float]] = [(0, float(\"inf\"))]  # <- [NEW] 最大堆積存放活躍建築的 (-height, right)，並以地面哨兵 (0, inf) 確保堆永不為空",
+    "        skyline: list[list[int]] = []  # <- [MOD] 以串列記錄天際線關鍵點 [x, height]，取代單一最大重疊計數",
+    "        for x, neg_h, right in events:",
+    "            while heap[0][1] <= x:  # <- [NEW] 延遲刪除堆頂右端點 <= x 的已結束建築",
+    "                heapq.heappop(heap)",
+    "            if neg_h < 0:  # <- [NEW] 遇起點事件時將建築 (-height, right) 推入最大堆積",
+    "                heapq.heappush(heap, (neg_h, right))",
+    "            curr_max = -heap[0][0]  # <- [MOD] 從最大堆積頂端讀取當前活躍建築的最高高度",
+    "            if not skyline or skyline[-1][1] != curr_max:  # <- [MOD] 僅當最高高度發生變化時輸出關鍵點，自動合併等高水平線段",
+    "                skyline.append([x, curr_max])",
+    "",
+    "        return skyline"
+  ],
+  "annotatedCode": "import heapq\n\n\nclass Solution:\n    def getSkyline(self, buildings: list[list[int]]) -> list[list[int]]:\n        events = []\n        for left, right, height in buildings:\n            [[mod|events.append((left, -height, right))|Record start event with negative height so taller buildings at the same x are processed first|記錄建築起點事件，以負高度排序確保同 x 座標時較高建築優先處理]]\n            [[mod|events.append((right, 0, 0))|Record end event as a critical x-coordinate marker (0 sorts after negative start heights)|記錄建築終點事件作為關鍵 x 座標標記（0 排在負高度之後，確保相接建築不斷裂）]]\n        events.sort()\n\n        [[new|heap: list[tuple[int, float]] = [(0, float(\"inf\"))]|Max-heap storing (-height, right) of active buildings with a permanent ground sentinel (0, inf)|最大堆積存放活躍建築的 (-height, right)，並以地面哨兵 (0, inf) 確保堆永不為空]]\n        [[mod|skyline: list[list[int]] = []|Store skyline keypoints [x, height] instead of a single max overlap counter|以串列記錄天際線關鍵點 [x, height]，取代單一最大重疊計數]]\n        for x, neg_h, right in events:\n            [[new|while heap[0][1] <= x:|Lazily pop expired buildings whose right edge is at or before current x|延遲刪除堆頂右端點 <= x 的已結束建築]]\n                heapq.heappop(heap)\n            [[new|if neg_h < 0:|Push active building (-height, right) into max-heap on start events|遇起點事件時將建築 (-height, right) 推入最大堆積]]\n                heapq.heappush(heap, (neg_h, right))\n            [[mod|curr_max = -heap[0][0]|Read current maximum active height from the max-heap top|從最大堆積頂端讀取當前活躍建築的最高高度]]\n            [[mod|if not skyline or skyline[-1][1] != curr_max:|Emit a new keypoint only when the maximum height changes (merges collinear segments)|僅當最高高度發生變化時輸出關鍵點，自動合併等高水平線段]]\n                skyline.append([x, curr_max])\n\n        return skyline\n",
+  "testCases": [
+    {
+      "input": {
+        "buildings": [
+          [2, 9, 10],
+          [3, 7, 15],
+          [5, 12, 12],
+          [15, 20, 10],
+          [19, 24, 8]
+        ]
+      },
+      "expected": [
+        [2, 10],
+        [3, 15],
+        [7, 12],
+        [12, 0],
+        [15, 10],
+        [20, 8],
+        [24, 0]
+      ]
+    },
+    {
+      "input": {
+        "buildings": [
+          [0, 2, 3],
+          [2, 5, 3]
+        ]
+      },
+      "expected": [
+        [0, 3],
+        [5, 0]
+      ]
+    },
+    {
+      "input": {
+        "buildings": [
+          [1, 2, 1],
+          [1, 2, 2],
+          [1, 2, 3]
+        ]
+      },
+      "expected": [
+        [1, 3],
+        [2, 0]
+      ]
+    },
+    {
+      "input": {
+        "buildings": [
+          [0, 3, 3],
+          [1, 5, 3],
+          [2, 4, 3],
+          [3, 7, 3]
+        ]
+      },
+      "expected": [
+        [0, 3],
+        [7, 0]
+      ]
+    },
+    {
+      "input": {
+        "buildings": [
+          [2, 9, 10]
+        ]
+      },
+      "expected": [
+        [2, 10],
+        [9, 0]
+      ]
+    },
+    {
+      "input": {
+        "buildings": [
+          [0, 5, 10],
+          [5, 8, 4],
+          [5, 9, 7]
+        ]
+      },
+      "expected": [
+        [0, 10],
+        [5, 7],
+        [9, 0]
+      ]
+    }
+  ]
+}

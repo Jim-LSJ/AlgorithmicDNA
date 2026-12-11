@@ -1,0 +1,236 @@
+{
+  "problemId": 815,
+  "titleSlug": "bus-routes",
+  "title": "Bus Routes",
+  "titleZh": "公車路線",
+  "difficulty": "Hard",
+  "rating": 1964.4,
+  "contest": "Weekly Contest 79",
+  "leetcodeUrl": "https://leetcode.com/problems/bus-routes/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Breadth-First Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "routes": "公車路線陣列，routes[i] 代表第 i 班公車循環行駛的所有站牌編號",
+    "source": "起點站牌編號",
+    "target": "終點站牌編號",
+    "stop_to_routes": "雜湊表，將每個站牌編號映射到經過該站的所有公車路線索引清單",
+    "route_id": "當前公車路線的索引編號",
+    "stops": "單一公車路線所經過的站牌清單",
+    "stop": "建圖過程中遍歷到的單一站牌編號",
+    "visited_stops": "visited（雜湊集合，記錄已造訪的站牌以避免重複入列）",
+    "visited_routes": "布林陣列，記錄已展開的公車路線以確保每條路線至多掃描一次",
+    "queue": "queue（雙端佇列，儲存當前層待展開的站牌編號以執行分層 BFS）",
+    "buses": "目前已搭乘的公車總數（即當前 BFS 層數）",
+    "node": "node（當前從佇列彈出的站牌編號）",
+    "neighbor": "neighbor（透過未造訪路線可一次搭車抵達的相鄰站牌編號）"
+  },
+  "complexity": {
+    "time": "O(M) where M = sum(len(r) for r in routes) (each stop-to-route entry and each route's stop list is scanned at most once via visited_stops and visited_routes)",
+    "space": "O(M) (stop_to_routes stores M route references in total; visited_stops, visited_routes, and queue store at most S stops and R routes where S, R <= M)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 deque、queue、node 與 neighbor 的無權最短路徑核心架構。由於每搭乘一班公車即可抵達該路線上的任意站牌，本題建立站牌到路線的反向索引 stop_to_routes，以分層 BFS 計算從 source 到 target 所需的最少搭車次數 buses。相較於原模板的關鍵調整包括：開頭先判斷 source == target 直接回傳 0（即使該站不在任何路線中），並檢查起終點是否存在於 stop_to_routes 以提前回傳 -1；因站牌編號稀疏且範圍達 10^6，改以雜湊集合 visited_stops 記錄已造訪站牌；同時維護布林陣列 visited_routes 確保每條路線至多展開一次，避免多條路線共用多個站點時重複掃描導致 O(R^2 * S) 超時；每層以 for _ in range(len(queue)) 推進一次搭車次數，透過「站牌 → 未造訪路線 → 路線上所有站牌」展開隱式鄰居，首次抵達 target 即回傳 buses。時間與空間複雜度皆為 O(M)，其中 M 為所有路線的站牌總數。",
+  "entryPoint": "numBusesToDestination",
+  "devPreview": [
+    "from collections import defaultdict, deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numBusesToDestination(self, routes: List[List[int]], source: int, target: int) -> int:",
+    "        if source == target: return 0  # <- [NEW] 若起點即為終點，無需搭車直接回傳 0（即使不在任何路線中）",
+    "",
+    "        stop_to_routes = defaultdict(list)  # <- [NEW] 建立站牌到公車路線索引的反向索引表",
+    "        for route_id, stops in enumerate(routes):",
+    "            for stop in stops:",
+    "                stop_to_routes[stop].append(route_id)",
+    "",
+    "        if source not in stop_to_routes or target not in stop_to_routes: return -1  # <- [NEW] 若起點或終點未出現在任何路線中，直接回傳 -1",
+    "",
+    "        visited_stops = {source}  # <- [MOD] 站牌編號稀疏，改用雜湊集合記錄已造訪站牌",
+    "        visited_routes = [False] * len(routes)  # <- [NEW] 額外記錄已展開的路線，確保每條路線至多掃描一次以避免超時",
+    "        queue = deque([source])",
+    "        buses = 0",
+    "",
+    "        while queue:",
+    "            buses += 1",
+    "            for _ in range(len(queue)):  # <- [MOD] 改為分層 BFS，每一層對應多搭乘一班公車",
+    "                node = queue.popleft()",
+    "                for route_id in stop_to_routes[node]:  # <- [MOD] 透過「站牌 → 路線 → 路線上所有站牌」展開隱式鄰居",
+    "                    if visited_routes[route_id]: continue",
+    "                    visited_routes[route_id] = True",
+    "                    for neighbor in routes[route_id]:",
+    "                        if neighbor == target: return buses  # <- [NEW] 首次展開至終點站時立即回傳最少搭車次數",
+    "                        if neighbor not in visited_stops:",
+    "                            visited_stops.add(neighbor)",
+    "                            queue.append(neighbor)",
+    "",
+    "        return -1  # <- [NEW] 若所有可達站牌皆搜尋完畢仍未抵達終點，回傳 -1"
+  ],
+  "annotatedCode": "from collections import defaultdict, deque\nfrom typing import List\n\n\nclass Solution:\n    def numBusesToDestination(self, routes: List[List[int]], source: int, target: int) -> int:\n        [[new|if source == target: return 0|Return 0 immediately when source equals target, even if not on any route|若起點即為終點，無需搭車直接回傳 0（即使不在任何路線中）]]\n\n        [[new|stop_to_routes = defaultdict(list)|Build a reverse index mapping each bus stop to the route indices passing through it|建立站牌到公車路線索引的反向索引表]]\n        for route_id, stops in enumerate(routes):\n            for stop in stops:\n                stop_to_routes[stop].append(route_id)\n\n        [[new|if source not in stop_to_routes or target not in stop_to_routes: return -1|Return -1 early if either source or target does not appear on any route|若起點或終點未出現在任何路線中，直接回傳 -1]]\n\n        [[mod|visited_stops = {source}|Use a hash set for visited stops since stop IDs are sparse|站牌編號稀疏，改用雜湊集合記錄已造訪站牌]]\n        [[new|visited_routes = [False] * len(routes)|Track visited routes so each route is expanded at most once to avoid TLE|額外記錄已展開的路線，確保每條路線至多掃描一次以避免超時]]\n        queue = deque([source])\n        buses = 0\n\n        while queue:\n            buses += 1\n            [[mod|for _ in range(len(queue)):|Process nodes level by level so each BFS wave equals one bus ride|改為分層 BFS，每一層對應多搭乘一班公車]]\n                node = queue.popleft()\n                [[mod|for route_id in stop_to_routes[node]:|Expand implicit neighbors via stop to route to stops instead of graph[node]|透過「站牌 → 路線 → 路線上所有站牌」展開隱式鄰居]]\n                    if visited_routes[route_id]: continue\n                    visited_routes[route_id] = True\n                    for neighbor in routes[route_id]:\n                        [[new|if neighbor == target: return buses|Return minimum bus count immediately upon first reaching target|首次展開至終點站時立即回傳最少搭車次數]]\n                        if neighbor not in visited_stops:\n                            visited_stops.add(neighbor)\n                            queue.append(neighbor)\n\n        [[new|return -1|Return -1 if BFS exhausts all reachable stops without reaching target|若所有可達站牌皆搜尋完畢仍未抵達終點，回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "routes": [
+          [
+            1,
+            2,
+            7
+          ],
+          [
+            3,
+            6,
+            7
+          ]
+        ],
+        "source": 1,
+        "target": 6
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "routes": [
+          [
+            7,
+            12
+          ],
+          [
+            4,
+            5,
+            15
+          ],
+          [
+            6
+          ],
+          [
+            15,
+            19
+          ],
+          [
+            9,
+            12,
+            13
+          ]
+        ],
+        "source": 15,
+        "target": 12
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "routes": [
+          [
+            1,
+            2,
+            7
+          ],
+          [
+            3,
+            6,
+            7
+          ]
+        ],
+        "source": 99,
+        "target": 99
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "routes": [
+          [
+            1,
+            2,
+            7
+          ]
+        ],
+        "source": 1,
+        "target": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "routes": [
+          [
+            1,
+            2,
+            7
+          ]
+        ],
+        "source": 1,
+        "target": 7
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "routes": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "source": 1,
+        "target": 4
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "routes": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ],
+        "source": 1,
+        "target": 9
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "routes": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            3,
+            5,
+            6
+          ]
+        ],
+        "source": 1,
+        "target": 6
+      },
+      "expected": 2
+    }
+  ]
+}

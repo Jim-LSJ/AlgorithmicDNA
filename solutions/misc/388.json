@@ -1,0 +1,85 @@
+{
+  "problemId": 388,
+  "titleSlug": "longest-absolute-file-path",
+  "title": "Longest Absolute File Path",
+  "titleZh": "檔案的最長絕對路徑",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/longest-absolute-file-path/",
+  "officialTags": [
+    "String",
+    "Stack",
+    "Depth-First Search"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "input": "以換行與 Tab 縮排表示檔案系統階層的輸入字串",
+    "max_len": "目前找到的最長檔案絕對路徑長度",
+    "depth_len": "以深度為鍵的雜湊表，記錄該深度對應父目錄前綴（含尾端斜線）的累計長度",
+    "line": "依換行字元切分後的單一項目字串（包含前導 Tab）",
+    "name": "移除前導 Tab 後的純目錄或檔案名稱",
+    "depth": "目前項目所在的目錄深度（前導 Tab 的數量）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "將輸入字串依換行字元切分為各行，每行的前導 '\\t' 數量即為該項目在檔案系統樹中的深度 depth（需保留名稱中的空白字元，故只移除 '\\t'）。使用以深度為鍵的雜湊表 depth_len 維護各層父目錄路徑前綴的累計長度（初始化 depth_len = {0: 0}），由於輸入順序等同樹的前序走訪，每當遇到新目錄時直接覆寫 depth_len[depth + 1] = depth_len[depth] + len(name) + 1（加 1 為路徑分隔符 '/'）即可維持當前分支的正確父路徑長度；若名稱包含 '.' 則代表為檔案，計算 depth_len[depth] + len(name) 並更新最大長度 max_len。整個字串僅線性掃描一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "lengthLongestPath",
+  "devPreview": [
+    "class Solution:",
+    "    def lengthLongestPath(self, input: str) -> int:",
+    "        max_len = 0",
+    "        depth_len = {0: 0}  # <- [NEW] 以深度為鍵記錄對應父目錄路徑前綴的累計長度（含尾端斜線 '/'）",
+    "        for line in input.split(\"\\n\"):  # <- [NEW] 依前序走訪順序逐行處理檔案系統中的每個項目",
+    "            name = line.lstrip(\"\\t\")  # <- [NEW] 僅移除前導 Tab，保留目錄或檔案名稱中的空白字元",
+    "            depth = len(line) - len(name)  # <- [NEW] 計算前導 Tab 數量以取得目前項目的目錄深度",
+    "            if \".\" in name:  # <- [NEW] 名稱含 '.' 代表檔案，計算其完整絕對路徑長度並更新最大值",
+    "                max_len = max(max_len, depth_len[depth] + len(name))",
+    "            else:",
+    "                depth_len[depth + 1] = depth_len[depth] + len(name) + 1  # <- [NEW] 記錄此目錄下層子項目的父路徑前綴長度（加 1 計入斜線 '/'）",
+    "        return max_len"
+  ],
+  "annotatedCode": "class Solution:\n    def lengthLongestPath(self, input: str) -> int:\n        max_len = 0\n        [[new|depth_len = {0: 0}|Map each depth to the cumulative prefix length of its parent directories (including trailing '/')|以深度為鍵記錄對應父目錄路徑前綴的累計長度（含尾端斜線 '/'）]]\n        [[new|for line in input.split(\"\\n\"):|Process each file system entry line by line in preorder|依前序走訪順序逐行處理檔案系統中的每個項目]]\n            [[new|name = line.lstrip(\"\\t\")|Strip only leading tabs so spaces inside file or directory names are preserved|僅移除前導 Tab，保留目錄或檔案名稱中的空白字元]]\n            [[new|depth = len(line) - len(name)|Count leading tabs to determine the nesting depth of the entry|計算前導 Tab 數量以取得目前項目的目錄深度]]\n            [[new|if \".\" in name:|A dot indicates a file; compute its full absolute path length and update max_len|名稱含 '.' 代表檔案，計算其完整絕對路徑長度並更新最大值]]\n                max_len = max(max_len, depth_len[depth] + len(name))\n            else:\n                [[new|depth_len[depth + 1] = depth_len[depth] + len(name) + 1|Record prefix length for children of this directory (plus 1 for '/')|記錄此目錄下層子項目的父路徑前綴長度（加 1 計入斜線 '/'）]]\n        return max_len\n",
+  "testCases": [
+    {
+      "input": {
+        "input": "dir\n\tsubdir1\n\tsubdir2\n\t\tfile.ext"
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "input": "dir\n\tsubdir1\n\t\tfile1.ext\n\t\tsubsubdir1\n\tsubdir2\n\t\tsubsubdir2\n\t\t\tfile2.ext"
+      },
+      "expected": 32
+    },
+    {
+      "input": {
+        "input": "a"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "input": "file1.txt\nfile2.txt\nlongfile.txt"
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "input": "dir\n        file.txt"
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "input": "dir\n\tfile.txt\n\tsubdir\n\t\ta.b"
+      },
+      "expected": 14
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "problemId": 97,
+  "titleSlug": "interleaving-string",
+  "title": "Interleaving String",
+  "titleZh": "交錯字串",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/interleaving-string/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/lcs"
+  ],
+  "templateVariant": "patterns/dp/lcs_1.py",
+  "variableMapping": {
+    "s1": "s1 (第一個來源字串)",
+    "s2": "s2 (第二個來源字串)",
+    "s3": "s3 (目標交錯字串，本題額外輸入)",
+    "dp": "dp (二維布林 DP 表格，dp[i][j] 表示 s1[:i] 與 s2[:j] 是否能交錯組成 s3[:i + j])",
+    "i": "i (s1 的前綴長度，範圍 1..len(s1))",
+    "j": "j (s2 的前綴長度，範圍 1..len(s2))"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(M * N)"
+  },
+  "summary": "套用二維 LCS 雙字串前綴動態規劃（lcs_1.py）模板求解交錯字串問題。先檢查 len(s1) + len(s2) == len(s3) 排除長度不符的情況，並將狀態 dp[i][j] 改為布林值，代表 s1[:i] 與 s2[:j] 能否交錯組成 s3[:i + j]。初始化 dp[0][0] = True，並分別填滿第 0 欄（僅取 s1）與第 0 列（僅取 s2）的邊界條件；在雙層迴圈中，若上方狀態 dp[i - 1][j] 為真且 s1[i - 1] == s3[i + j - 1]，或左方狀態 dp[i][j - 1] 為真且 s2[j - 1] == s3[i + j - 1]，則 dp[i][j] 為真，最終回傳 dp[len(s1)][len(s2)]。時間與空間複雜度皆為 O(M * N)。",
+  "entryPoint": "isInterleave",
+  "devPreview": [
+    "class Solution:",
+    "    def isInterleave(self, s1: str, s2: str, s3: str) -> bool:",
+    "        if len(s1) + len(s2) != len(s3):  # <- [NEW] 若 s1 與 s2 的長度總和不等於 s3，直接回傳 False",
+    "            return False  # <- [NEW] 長度不符，不可能由兩字串交錯組成",
+    "",
+    "        dp = [[False for j in range(len(s2) + 1)] for i in range(len(s1) + 1)]  # <- [MOD] 改為布林值記錄 s1[:i] 與 s2[:j] 是否可交錯組成 s3[:i + j]，而非整數 LCS 長度",
+    "        dp[0][0] = True  # <- [NEW] 兩個空前綴可交錯組成空字串",
+    "        for i in range(1, len(s1) + 1):  # <- [NEW] 初始化第 0 欄：僅使用 s1 前綴比對 s3",
+    "            dp[i][0] = dp[i - 1][0] and s1[i - 1] == s3[i - 1]  # <- [NEW] 前一個前綴匹配且 s1[i - 1] == s3[i - 1] 時為 True",
+    "        for j in range(1, len(s2) + 1):  # <- [NEW] 初始化第 0 列：僅使用 s2 前綴比對 s3",
+    "            dp[0][j] = dp[0][j - 1] and s2[j - 1] == s3[j - 1]  # <- [NEW] 前一個前綴匹配且 s2[j - 1] == s3[j - 1] 時為 True",
+    "",
+    "        for i in range(1, len(s1) + 1):",
+    "            for j in range(1, len(s2) + 1):",
+    "                dp[i][j] = (dp[i - 1][j] and s1[i - 1] == s3[i + j - 1]) or (dp[i][j - 1] and s2[j - 1] == s3[i + j - 1])  # <- [MOD] 狀態轉移：檢查能否由上方取 s1[i - 1] 或由左方取 s2[j - 1] 匹配 s3[i + j - 1]，取代 LCS 的兩字串比對",
+    "",
+    "        return dp[len(s1)][len(s2)]"
+  ],
+  "annotatedCode": "class Solution:\n    def isInterleave(self, s1: str, s2: str, s3: str) -> bool:\n        [[new|if len(s1) + len(s2) != len(s3):|Quick reject if total length of s1 and s2 does not match s3|若 s1 與 s2 的長度總和不等於 s3，直接回傳 False]]\n            [[new|return False|Length mismatch makes interleaving impossible|長度不符，不可能由兩字串交錯組成]]\n\n        dp = [[[[mod|False|Use boolean DP state to track whether s1[:i] and s2[:j] interleave to form s3[:i + j]|改為布林值記錄 s1[:i] 與 s2[:j] 是否可交錯組成 s3[:i + j]，而非整數 LCS 長度]] for j in range(len(s2) + 1)] for i in range(len(s1) + 1)]\n        [[new|dp[0][0] = True|Two empty prefixes interleave to form an empty string|兩個空前綴可交錯組成空字串]]\n        [[new|for i in range(1, len(s1) + 1):|Initialize column 0 using only characters from s1|初始化第 0 欄：僅使用 s1 前綴比對 s3]]\n            [[new|dp[i][0] = dp[i - 1][0] and s1[i - 1] == s3[i - 1]|s1[:i] matches s3[:i] if previous prefix matched and current char equals s3[i - 1]|前一個前綴匹配且 s1[i - 1] == s3[i - 1] 時為 True]]\n        [[new|for j in range(1, len(s2) + 1):|Initialize row 0 using only characters from s2|初始化第 0 列：僅使用 s2 前綴比對 s3]]\n            [[new|dp[0][j] = dp[0][j - 1] and s2[j - 1] == s3[j - 1]|s2[:j] matches s3[:j] if previous prefix matched and current char equals s3[j - 1]|前一個前綴匹配且 s2[j - 1] == s3[j - 1] 時為 True]]\n\n        for i in range(1, len(s1) + 1):\n            for j in range(1, len(s2) + 1):\n                [[mod|dp[i][j] = (dp[i - 1][j] and s1[i - 1] == s3[i + j - 1]) or (dp[i][j - 1] and s2[j - 1] == s3[i + j - 1])|Transition: match s3[i + j - 1] from s1 (up) or s2 (left) instead of LCS character comparison|狀態轉移：檢查能否由上方取 s1[i - 1] 或由左方取 s2[j - 1] 匹配 s3[i + j - 1]，取代 LCS 的兩字串比對]]\n\n        return dp[len(s1)][len(s2)]\n",
+  "testCases": [
+    {
+      "input": {
+        "s1": "aabcc",
+        "s2": "dbbca",
+        "s3": "aadbbcbcac"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "aabcc",
+        "s2": "dbbca",
+        "s3": "aadbbbaccc"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "",
+        "s2": "",
+        "s3": ""
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "a",
+        "s2": "",
+        "s3": "a"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "",
+        "s2": "b",
+        "s3": "b"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "a",
+        "s2": "b",
+        "s3": "a"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "ab",
+        "s2": "cd",
+        "s3": "acbd"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "ab",
+        "s2": "cd",
+        "s3": "adcb"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "a",
+        "s2": "b",
+        "s3": "ba"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "abc",
+        "s2": "def",
+        "s3": "abdecf"
+      },
+      "expected": true
+    }
+  ]
+}

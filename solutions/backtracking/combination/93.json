@@ -1,0 +1,121 @@
+{
+  "problemId": 93,
+  "titleSlug": "restore-ip-addresses",
+  "title": "Restore IP Addresses",
+  "titleZh": "復原 IP 位址",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/restore-ip-addresses/",
+  "officialTags": [
+    "String",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "s": "輸入的純數字字串，需插入三個點號切分為四段合法 IP",
+    "results": "儲存所有合法 IP 位址字串的結果陣列",
+    "backtrack": "組合回溯遞迴函式，逐段切分字串並收集 4 個合法區段",
+    "start": "當前區段在字串 s 中的起始切分索引",
+    "prefix": "目前已切分並加入路徑的合法 IP 區段陣列"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "套用基礎組合回溯（Combination）模板將數字字串切分為 4 個合法 IPv4 區段。與模板從 1..n 選取 k 個元素不同，本題將終止條件改為 len(prefix) == 4 且要求 start == len(s) 確保整個字串剛好用完，並以 \".\".join(prefix) 組成 IP 字串；每層遞迴從 start 往後枚舉長度 1 至 3 的子字串 segment，若多於一位數卻以 '0' 開頭或數值大於 255 則直接 break 剪枝。由於最多切分 4 段且每段最多 3 種長度，搜尋空間上界為常數 3^4，時間與空間複雜度皆為 O(1)。",
+  "entryPoint": "restoreIpAddresses",
+  "devPreview": [
+    "class Solution:",
+    "    def restoreIpAddresses(self, s: str) -> list[str]:",
+    "        results = []",
+    "",
+    "        def backtrack(start, prefix):",
+    "            if len(prefix) == 4:  # <- [MOD] 固定收集 4 個 IP 區段而非模板參數 k",
+    "                if start == len(s):  # <- [NEW] 僅在整個字串 s 剛好切分完畢時才記錄合法 IP",
+    "                    results.append(\".\".join(prefix))  # <- [MOD] 以點號連接 4 個區段組成 IP 字串，而非直接複製 prefix",
+    "                return",
+    "            for end in range(start + 1, min(len(s) + 1, start + 4)):  # <- [MOD] 從 start 往後枚舉長度為 1 到 3 的區段結尾索引",
+    "                segment = s[start:end]  # <- [NEW] 切出當前候選 IP 區段",
+    "                if len(segment) > 1 and segment[0] == \"0\":  # <- [NEW] 多於一位數時禁止前導零，後續更長區段亦不合法故直接中斷",
+    "                    break",
+    "                if int(segment) > 255:  # <- [NEW] 每個 IP 區段數值不可超過 255，更長區段必更大故直接中斷",
+    "                    break",
+    "                prefix.append(segment)",
+    "                backtrack(end, prefix)",
+    "                prefix.pop()",
+    "",
+    "        backtrack(0, [])",
+    "        return results"
+  ],
+  "annotatedCode": "class Solution:\n    def restoreIpAddresses(self, s: str) -> list[str]:\n        results = []\n\n        def backtrack(start, prefix):\n            if [[mod|len(prefix) == 4|Require exactly 4 IP segments instead of k elements|固定收集 4 個 IP 區段而非模板參數 k]]:\n                [[new|if start == len(s):|Only record valid IP when all characters of s are consumed|僅在整個字串 s 剛好切分完畢時才記錄合法 IP]]\n                    results.append([[mod|\".\".join(prefix)|Join the 4 segments with dots instead of copying prefix|以點號連接 4 個區段組成 IP 字串，而非直接複製 prefix]])\n                return\n            for [[mod|end in range(start + 1, min(len(s) + 1, start + 4))|Enumerate segment lengths 1 to 3 starting from start|從 start 往後枚舉長度為 1 到 3 的區段結尾索引]]:\n                [[new|segment = s[start:end]|Extract current candidate IP segment|切出當前候選 IP 區段]]\n                [[new|if len(segment) > 1 and segment[0] == \"0\":|Disallow leading zeros for multi-digit segments|多於一位數時禁止前導零，後續更長區段亦不合法故直接中斷]]\n                    break\n                [[new|if int(segment) > 255:|IP segment value must not exceed 255|每個 IP 區段數值不可超過 255，更長區段必更大故直接中斷]]\n                    break\n                prefix.append(segment)\n                backtrack(end, prefix)\n                prefix.pop()\n\n        backtrack(0, [])\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "25525511135"
+      },
+      "expected": [
+        "255.255.11.135",
+        "255.255.111.35"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "0000"
+      },
+      "expected": [
+        "0.0.0.0"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "101023"
+      },
+      "expected": [
+        "1.0.10.23",
+        "1.0.102.3",
+        "10.1.0.23",
+        "10.10.2.3",
+        "101.0.2.3"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "010010"
+      },
+      "expected": [
+        "0.10.0.10",
+        "0.100.1.0"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "111"
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "1111111111111"
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "255255255255"
+      },
+      "expected": [
+        "255.255.255.255"
+      ],
+      "unordered": true
+    }
+  ]
+}

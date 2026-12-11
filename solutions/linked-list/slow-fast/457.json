@@ -1,0 +1,153 @@
+{
+  "problemId": 457,
+  "titleSlug": "circular-array-loop",
+  "title": "Circular Array Loop",
+  "titleZh": "環形陣列是否存在循環",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/circular-array-loop/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Two Pointers",
+    "Floyd's Cycle Finding Algorithm"
+  ],
+  "patternIds": [
+    "linked-list/slow-fast"
+  ],
+  "templateVariant": "patterns/linked-list/slow-fast_1.py",
+  "variableMapping": {
+    "head": "i（外層迴圈枚舉的起點索引，對應慢快指標模板中的起點 head）",
+    "slow": "slow（慢指標索引，每輪透過 next_idx(slow) 沿環形陣列前進 1 步）",
+    "fast": "fast（快指標索引，每輪透過 next_idx(next_idx(fast)) 沿環形陣列前進 2 步）",
+    "n": "n（輸入陣列 nums 的長度，用於環狀取模運算）",
+    "curr": "curr（路徑驗證失敗後，沿同方向將整條失敗路徑標記為 0 的遍歷索引）",
+    "direction": "direction（保存起點方向 nums[i]，避免原地清零後遺失方向符號）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "將陣列索引視為隱式有向圖的節點，並定義 next_idx(i) = (i + nums[i]) % n 作為跳轉指標，套用 Floyd 龜兔賽跑快慢指標（linked-list/slow-fast_1）偵測同方向且長度大於 1 的環。外層枚舉每個尚未被排除（nums[i] != 0）的起點 i，初始化 slow = fast = i，並在確保 fast 與 next_idx(fast) 皆與起點同號（乘積 > 0）的前提下，讓 slow 每次走 1 步、fast 每次走 2 步。若兩者相遇（slow == fast），進一步檢查 slow != next_idx(slow) 以排除長度為 1 的自環，成立即回傳 True，否則跳出。若從 i 出發無法形成合法循環，則沿相同方向將整條訪問過的路徑原地標記為 0，使每個索引最多只會被走訪常數次，達成時間複雜度 O(n) 與額外空間複雜度 O(1)。",
+  "entryPoint": "circularArrayLoop",
+  "devPreview": [
+    "class Solution:",
+    "    def circularArrayLoop(self, nums: list[int]) -> bool:",
+    "        n = len(nums)  # <- [NEW] 取得陣列長度以供環狀取模計算",
+    "",
+    "        def next_idx(i: int) -> int:  # <- [NEW] 定義環形陣列的下一步索引計算函式",
+    "            return (i + nums[i]) % n",
+    "",
+    "        for i in range(n):  # <- [NEW] 枚舉每個索引作為起點，嘗試偵測同方向循環",
+    "            if nums[i] == 0:  # <- [NEW] 跳過已被標記為無效路徑（值為 0）的起點",
+    "                continue",
+    "",
+    "            slow = fast = i  # <- [MOD] 將快慢指標初始化為當前起點索引 i，取代鏈結串列 head",
+    "            while nums[fast] * nums[i] > 0 and nums[next_idx(fast)] * nums[i] > 0:  # <- [MOD] 以同方向乘積大於 0 取代原本的 fast and fast.next 邊界檢查",
+    "                slow = next_idx(slow)  # <- [MOD] 透過環狀跳轉函式推進 slow 一步，取代 slow.next",
+    "                fast = next_idx(next_idx(fast))  # <- [MOD] 透過兩次環狀跳轉推進 fast 兩步，取代 fast.next.next",
+    "                if slow == fast:  # <- [NEW] 快慢指標相遇，檢查是否為長度大於 1 的合法循環",
+    "                    if slow != next_idx(slow):  # <- [NEW] 排除長度為 1 的自環，確認後回傳 True",
+    "                        return True",
+    "                    break",
+    "",
+    "            curr = i  # <- [NEW] 若未找到合法循環，準備沿起點方向將失敗路徑原地清零",
+    "            direction = nums[i]  # <- [NEW] 暫存起點方向符號，避免清零 nums[i] 後無法判斷同向",
+    "            while nums[curr] * direction > 0:  # <- [NEW] 沿相同方向將所有無法成環的節點設為 0，確保整體 O(n) 時間",
+    "                nxt = next_idx(curr)",
+    "                nums[curr] = 0",
+    "                curr = nxt",
+    "",
+    "        return False"
+  ],
+  "annotatedCode": "class Solution:\n    def circularArrayLoop(self, nums: list[int]) -> bool:\n        [[new|n = len(nums)|Store array length for circular modulo indexing|取得陣列長度以供環狀取模計算]]\n\n        [[new|def next_idx(i: int) -> int:|Define helper to compute the next circular index|定義環形陣列的下一步索引計算函式]]\n            return (i + nums[i]) % n\n\n        [[new|for i in range(n):|Try each unvisited index as a starting point for cycle detection|枚舉每個索引作為起點，嘗試偵測同方向循環]]\n            [[new|if nums[i] == 0:|Skip indices already marked as dead-end paths|跳過已被標記為無效路徑（值為 0）的起點]]\n                continue\n\n            [[mod|slow = fast = i|Initialize both pointers at starting index i instead of linked list head|將快慢指標初始化為當前起點索引 i，取代鏈結串列 head]]\n            [[mod|while nums[fast] * nums[i] > 0 and nums[next_idx(fast)] * nums[i] > 0:|Replace null checks with same-direction sign checks for fast and its next step|以同方向乘積大於 0 取代原本的 fast and fast.next 邊界檢查]]\n                [[mod|slow = next_idx(slow)|Advance slow by 1 circular step instead of slow.next|透過環狀跳轉函式推進 slow 一步，取代 slow.next]]\n                [[mod|fast = next_idx(next_idx(fast))|Advance fast by 2 circular steps instead of fast.next.next|透過兩次環狀跳轉推進 fast 兩步，取代 fast.next.next]]\n                [[new|if slow == fast:|Pointers met; verify whether the cycle has length greater than 1|快慢指標相遇，檢查是否為長度大於 1 的合法循環]]\n                    [[new|if slow != next_idx(slow):|Ensure the detected cycle is not a 1-element self-loop|排除長度為 1 的自環，確認後回傳 True]]\n                        return True\n                    break\n\n            [[new|curr = i|Prepare to zero-mark all nodes along the failed path starting from i|若未找到合法循環，準備沿起點方向將失敗路徑原地清零]]\n            [[new|direction = nums[i]|Preserve initial direction sign before overwriting nums[i] with 0|暫存起點方向符號，避免清零 nums[i] 後無法判斷同向]]\n            [[new|while nums[curr] * direction > 0:|Zero-mark the entire same-direction dead-end path to guarantee O(n) total time|沿相同方向將所有無法成環的節點設為 0，確保整體 O(n) 時間]]\n                nxt = next_idx(curr)\n                nums[curr] = 0\n                curr = nxt\n\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          -1,
+          1,
+          2,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -2,
+          -3,
+          -4,
+          -5,
+          6
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          -1,
+          5,
+          1,
+          4
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          -2,
+          1,
+          -1,
+          -2,
+          -2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          -2,
+          -3,
+          -9
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2
+        ]
+      },
+      "expected": true
+    }
+  ]
+}

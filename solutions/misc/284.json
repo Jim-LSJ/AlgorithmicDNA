@@ -1,0 +1,199 @@
+{
+  "problemId": 284,
+  "titleSlug": "peeking-iterator",
+  "title": "Peeking Iterator",
+  "titleZh": "窺視迭代器",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/peeking-iterator/",
+  "officialTags": [
+    "Array",
+    "Design",
+    "Iterator"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self._iter": "底層的原始 Iterator 物件，僅支援 next() 與 hasNext() 操作",
+    "self._has_next": "布林旗標，記錄前瞻快取中是否仍存在尚未消費的下一個元素（可支援泛型與 None 元素）",
+    "self._next": "單元素前瞻快取（1-element lookahead cache），存放下一個將被回傳的元素值；若已迭代完畢則為 None",
+    "val": "執行 next() 時暫存當前快取元素的區域變數，於更新快取後回傳"
+  },
+  "complexity": {
+    "time": "O(1) per operation",
+    "space": "O(1)"
+  },
+  "summary": "透過單元素前瞻快取（1-element lookahead cache）包裝底層迭代器以支援不推進指標的 peek() 操作。初始化時即檢查 iterator.hasNext()，將結果存於獨立布林旗標 self._has_next，並於有元素時預先呼叫 iterator.next() 緩存於 self._next。之後 peek() 直接回傳 self._next、hasNext() 直接回傳 self._has_next；呼叫 next() 時則先暫存目前的 self._next，再從底層迭代器預取下一個元素更新快取後回傳暫存值。由於使用獨立布林旗標而非以 None 判斷結尾，此設計亦天然支援泛型（包含元素本身為 None 的情況）。所有操作皆為 O(1) 時間複雜度與 O(1) 額外空間複雜度。",
+  "entryPoint": "PeekingIterator",
+  "devPreview": [
+    "class PeekingIterator:",
+    "    def __init__(self, iterator):",
+    "        self._iter = iterator  # <- [NEW] 保存底層迭代器參考",
+    "        self._has_next = iterator.hasNext()  # <- [NEW] 記錄是否仍有下一個元素（使用獨立布林旗標，即使元素可為 None 也適用）",
+    "        self._next = iterator.next() if self._has_next else None  # <- [NEW] 預先取出並快取下一個元素，以支援 O(1) 窺視",
+    "",
+    "    def peek(self):",
+    "        return self._next  # <- [NEW] 直接回傳快取中的下一個元素，不推進迭代器",
+    "",
+    "    def next(self):",
+    "        val = self._next  # <- [NEW] 暫存目前快取的元素作為回傳值",
+    "        self._has_next = self._iter.hasNext()",
+    "        self._next = self._iter.next() if self._has_next else None  # <- [NEW] 推進底層迭代器並更新單元素前瞻快取",
+    "        return val",
+    "",
+    "    def hasNext(self):",
+    "        return self._has_next"
+  ],
+  "annotatedCode": "class PeekingIterator:\n    def __init__(self, iterator):\n        [[new|self._iter = iterator|Store the underlying iterator|保存底層迭代器參考]]\n        [[new|self._has_next = iterator.hasNext()|Track whether a cached next element exists (generic-safe even if elements can be None)|記錄是否仍有下一個元素（使用獨立布林旗標，即使元素可為 None 也適用）]]\n        [[new|self._next = iterator.next() if self._has_next else None|Pre-fetch and cache the next element for O(1) lookahead|預先取出並快取下一個元素，以支援 O(1) 窺視]]\n\n    def peek(self):\n        [[new|return self._next|Return the cached element without advancing the iterator|直接回傳快取中的下一個元素，不推進迭代器]]\n\n    def next(self):\n        [[new|val = self._next|Save the currently cached element to return|暫存目前快取的元素作為回傳值]]\n        self._has_next = self._iter.hasNext()\n        [[new|self._next = self._iter.next() if self._has_next else None|Advance the underlying iterator and refresh the 1-element cache|推進底層迭代器並更新單元素前瞻快取]]\n        return val\n\n    def hasNext(self):\n        return self._has_next\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "constructorIteratorArgs": [0],
+      "input": {
+        "commands": [
+          "PeekingIterator",
+          "next",
+          "peek",
+          "next",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [[1, 2, 3]],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        2,
+        3,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorIteratorArgs": [0],
+      "input": {
+        "commands": [
+          "PeekingIterator",
+          "hasNext",
+          "peek",
+          "peek",
+          "hasNext",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [[42]],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        42,
+        42,
+        true,
+        42,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorIteratorArgs": [0],
+      "input": {
+        "commands": [
+          "PeekingIterator",
+          "peek",
+          "next",
+          "hasNext",
+          "peek",
+          "peek",
+          "next",
+          "next",
+          "hasNext",
+          "peek",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [[5, 5, 10, 20]],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        5,
+        5,
+        true,
+        5,
+        5,
+        5,
+        10,
+        true,
+        20,
+        20,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorIteratorArgs": [0],
+      "input": {
+        "commands": [
+          "PeekingIterator",
+          "peek",
+          "hasNext",
+          "next",
+          "next",
+          "peek",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [[100, 200, 300]],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        100,
+        true,
+        100,
+        200,
+        300,
+        300,
+        false
+      ]
+    }
+  ]
+}

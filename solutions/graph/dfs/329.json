@@ -1,0 +1,177 @@
+{
+  "problemId": 329,
+  "titleSlug": "longest-increasing-path-in-a-matrix",
+  "title": "Longest Increasing Path in a Matrix",
+  "titleZh": "矩陣中的最長遞增路徑",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Memoization",
+    "Matrix",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_2.py",
+  "variableMapping": {
+    "matrix": "輸入的 m x n 整數二維矩陣，對應模板中的 grid",
+    "rows": "矩陣的列數 (m)",
+    "cols": "矩陣的行數 (n)",
+    "directions": "四個相鄰移動方向（上、下、左、右）",
+    "dfs": "記憶化遞迴函式 dfs(r, c)，回傳以儲存格 (r, c) 為起點的最長嚴格遞增路徑長度（透過 @lru_cache(None) 記憶化）",
+    "best": "從當前儲存格 (r, c) 出發可達成的最長路徑長度，初始為 1（僅包含自身）",
+    "nr": "相鄰儲存格的新列座標",
+    "nc": "相鄰儲存格的新行座標"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "將矩陣視為隱式有向無環圖（DAG）：若相鄰儲存格數值嚴格大於當前儲存格，則存在一條有向邊，嚴格遞增的條件保證圖中絕無環。對每個儲存格 (r, c) 執行四方向記憶化深度優先搜尋（Top-Down Memoized DFS），使用 @lru_cache(None) 快取每個起點的最長遞增路徑長度，確保每個儲存格與其四條鄰邊最多只會被計算一次，最終回傳所有起點的最大值。時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "longestIncreasingPath",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def longestIncreasingPath(self, matrix: list[list[int]]) -> int:",
+    "        if not matrix or not matrix[0]: return 0  # <- [NEW] 防禦性檢查空矩陣輸入",
+    "        rows, cols = len(matrix), len(matrix[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(r: int, c: int) -> int:",
+    "            best = 1",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols and matrix[nr][nc] > matrix[r][c]:  # <- [MOD] 僅走向數值嚴格遞增的相鄰儲存格，確保隱式圖為無環 DAG",
+    "                    best = max(best, 1 + dfs(nr, nc))",
+    "            return best",
+    "",
+    "        return max(dfs(r, c) for r in range(rows) for c in range(cols))"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def longestIncreasingPath(self, matrix: list[list[int]]) -> int:\n        [[new|if not matrix or not matrix[0]: return 0|Guard against empty matrix input|防禦性檢查空矩陣輸入]]\n        rows, cols = len(matrix), len(matrix[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n\n        @lru_cache(None)\n        def dfs(r: int, c: int) -> int:\n            best = 1\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols and [[mod|matrix[nr][nc] > matrix[r][c]|Only traverse strictly increasing neighbors so the implicit graph is a DAG without cycles|僅走向數值嚴格遞增的相鄰儲存格，確保隱式圖為無環 DAG]]:\n                    best = max(best, 1 + dfs(nr, nc))\n            return best\n\n        return max(dfs(r, c) for r in range(rows) for c in range(cols))\n",
+  "testCases": [
+    {
+      "input": {
+        "matrix": [
+          [
+            9,
+            9,
+            4
+          ],
+          [
+            6,
+            6,
+            8
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            3,
+            2,
+            6
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            6,
+            5,
+            4
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            7,
+            7,
+            5
+          ],
+          [
+            2,
+            4,
+            6
+          ],
+          [
+            8,
+            2,
+            0
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

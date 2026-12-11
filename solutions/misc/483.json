@@ -1,0 +1,87 @@
+{
+  "problemId": 483,
+  "titleSlug": "smallest-good-base",
+  "title": "Smallest Good Base",
+  "titleZh": "最小好進位",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-good-base/",
+  "officialTags": [
+    "Math",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "val": "輸入字串 n 轉換後的整數值",
+    "max_m": "等比級數最高次方 m 的理論上界（val.bit_length() - 1）",
+    "m": "當前枚舉的最高次方數（表示該進位下共有 m + 1 個 1）",
+    "k": "由 m 次方根估計出的候選基底整數值",
+    "cand": "為消除浮點誤差而檢查的鄰近候選基底（k - 1、k、k + 1）"
+  },
+  "complexity": {
+    "time": "O((log N)^2)",
+    "space": "O(1)"
+  },
+  "summary": "若 k 為 n 的好進位，則 n 可表示為等比級數 1 + k + k^2 + ... + k^m = (k^(m+1) - 1) / (k - 1)。次方數 m 越大則對應基底 k 越小，且因 k >= 2 故 m 上界為 val.bit_length() - 1。從最大可能的 m 由大到小枚舉至 2：對每個 m >= 2，由二項式定理知 k^m < val < (k + 1)^m，唯一可能的整數解即為 val 的 m 次方根取整；為避免大數（達 10^18）下的 IEEE-754 浮點精度誤差，同時檢查 k - 1、k、k + 1 三個候選值並以精確整數乘法 cand^(m+1) - 1 == val * (cand - 1) 驗證，首次命中即為最小好進位。若 m >= 2 皆無解，則 m = 1 時基底 val - 1 必滿足 1 + (val - 1) = val，直接回傳 str(val - 1)。枚舉 O(log N) 個次方且每次冪運算耗時 O(log N)，總時間複雜度為 O((log N)^2)，空間複雜度為 O(1)。",
+  "entryPoint": "smallestGoodBase",
+  "devPreview": [
+    "class Solution:",
+    "    def smallestGoodBase(self, n: str) -> str:",
+    "        val = int(n)  # <- [NEW] 將輸入字串轉為整數以便進行等比級數計算",
+    "        max_m = val.bit_length() - 1  # <- [NEW] 計算最高次方上界（基底至少為 2 時的最大長度減一）",
+    "        for m in range(max_m, 1, -1):  # <- [NEW] 由大到小枚舉次方數 m（m 越大對應的基底 k 越小）",
+    "            k = int(val ** (1 / m))  # <- [NEW] 透過 m 次方根估算唯一候選基底 k",
+    "            for cand in (k - 1, k, k + 1):  # <- [NEW] 檢查鄰近三個整數以防範大數浮點數捨入誤差",
+    "                if cand >= 2 and cand ** (m + 1) - 1 == val * (cand - 1):  # <- [NEW] 以精確整數等比公式驗證候選基底是否合法",
+    "                    return str(cand)",
+    "        return str(val - 1)  # <- [NEW] 若 m >= 2 皆無解，m = 1 時 val - 1 必為好進位（表示為 11）"
+  ],
+  "annotatedCode": "class Solution:\n    def smallestGoodBase(self, n: str) -> str:\n        [[new|val = int(n)|Parse the input string into an integer for exact geometric sum math|將輸入字串轉為整數以便進行等比級數計算]]\n        [[new|max_m = val.bit_length() - 1|Compute upper bound on highest exponent m since base k is at least 2|計算最高次方上界（基底至少為 2 時的最大長度減一）]]\n        [[new|for m in range(max_m, 1, -1):|Iterate exponent m from largest to smallest so the first valid base k is minimal|由大到小枚舉次方數 m（m 越大對應的基底 k 越小）]]\n            [[new|k = int(val ** (1 / m))|Estimate the unique candidate base using the m-th root since k^m < val < (k + 1)^m|透過 m 次方根估算唯一候選基底 k]]\n            [[new|for cand in (k - 1, k, k + 1):|Check adjacent integers around k to guard against IEEE-754 floating-point rounding|檢查鄰近三個整數以防範大數浮點數捨入誤差]]\n                [[new|if cand >= 2 and cand ** (m + 1) - 1 == val * (cand - 1):|Verify the exact integer geometric series identity for candidate base|以精確整數等比公式驗證候選基底是否合法]]\n                    return str(cand)\n        [[new|return str(val - 1)|Fallback to m = 1 where base val - 1 always represents val as 11|若 m >= 2 皆無解，m = 1 時 val - 1 必為好進位（表示為 11）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": "13"
+      },
+      "expected": "3"
+    },
+    {
+      "input": {
+        "n": "4681"
+      },
+      "expected": "8"
+    },
+    {
+      "input": {
+        "n": "1000000000000000000"
+      },
+      "expected": "999999999999999999"
+    },
+    {
+      "input": {
+        "n": "3"
+      },
+      "expected": "2"
+    },
+    {
+      "input": {
+        "n": "7"
+      },
+      "expected": "2"
+    },
+    {
+      "input": {
+        "n": "2251799813685247"
+      },
+      "expected": "2"
+    },
+    {
+      "input": {
+        "n": "999999999000000001"
+      },
+      "expected": "999999999"
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "problemId": 833,
+  "titleSlug": "find-and-replace-in-string",
+  "title": "Find And Replace in String",
+  "titleZh": "字串中的尋找與取代",
+  "difficulty": "Medium",
+  "rating": 1461.0,
+  "contest": "Weekly Contest 84",
+  "leetcodeUrl": "https://leetcode.com/problems/find-and-replace-in-string/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的原始 0-indexed 字串",
+    "indices": "各次取代操作對應的起始索引陣列",
+    "sources": "各次取代操作預期比對的子字串陣列",
+    "targets": "各次取代操作比對成功時用於替換的目標字串陣列",
+    "replace": "雜湊表，記錄所有驗證匹配成功的起始索引及其對應的 (來源長度, 目標字串)",
+    "idx": "目前取代操作的起始索引位置",
+    "src": "目前取代操作要驗證的來源子字串",
+    "tgt": "目前取代操作比對成功時要寫入的目標字串",
+    "res": "依序收集輸出片段的字串列表，最後用於拼接結果",
+    "i": "線性掃描原始字串 s 的當前索引指標",
+    "n": "原始字串 s 的長度",
+    "src_len": "當前位置匹配成功的來源子字串長度，用於將指標向前跳躍"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n + m)"
+  },
+  "summary": "由於所有取代操作皆基於原始字串 s 同時進行且互不重疊，但輸入的 indices 未必有序且可能包含重複索引，可先建立雜湊表 replace 預處理所有合法取代。走訪 zip(indices, sources, targets)，僅當 s.startswith(src, idx) 成立時才寫入 replace[idx] = (len(src), tgt)；此作法既免去排序，又能避免同索引上未匹配的無效操作覆蓋掉真正匹配的操作。接著以指標 i 從 0 掃描至 n - 1：若 i 存在於 replace 中，則將對應的目標字串 tgt 加入 res 並將 i 向前跳躍 src_len 格；否則保留原字元 s[i] 並將 i 加 1。最後回傳 \"\".join(res)。設 n 為 s 的長度、m 為所有 sources 與 targets 的總字元數，驗證與拼接皆為線性掃描，時間與空間複雜度皆為 O(n + m)。",
+  "entryPoint": "findReplaceString",
+  "devPreview": [
+    "class Solution:",
+    "    def findReplaceString(",
+    "        self, s: str, indices: list[int], sources: list[str], targets: list[str]",
+    "    ) -> str:",
+    "        replace: dict[int, tuple[int, str]] = {}",
+    "        for idx, src, tgt in zip(indices, sources, targets):",
+    "            if s.startswith(src, idx):  # <- [NEW] 先驗證 src 是否於索引 idx 匹配，藉此同時處理未排序與重複索引",
+    "                replace[idx] = (len(src), tgt)  # <- [NEW] 將合法起始索引對應至來源長度與取代目標字串",
+    "        res: list[str] = []",
+    "        i = 0",
+    "        n = len(s)",
+    "        while i < n:",
+    "            if i in replace:",
+    "                src_len, tgt = replace[i]",
+    "                res.append(tgt)  # <- [NEW] 於匹配起點輸出取代後的目標字串",
+    "                i += src_len  # <- [NEW] 將指標跳過整個被取代的來源子字串長度",
+    "            else:",
+    "                res.append(s[i])",
+    "                i += 1",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "class Solution:\n    def findReplaceString(\n        self, s: str, indices: list[int], sources: list[str], targets: list[str]\n    ) -> str:\n        replace: dict[int, tuple[int, str]] = {}\n        for idx, src, tgt in zip(indices, sources, targets):\n            [[new|if s.startswith(src, idx):|Verify source matches s at idx before recording, handling unsorted or duplicate indices|先驗證 src 是否於索引 idx 匹配，藉此同時處理未排序與重複索引]]\n                [[new|replace[idx] = (len(src), tgt)|Map each valid start index to its source length and replacement target|將合法起始索引對應至來源長度與取代目標字串]]\n        res: list[str] = []\n        i = 0\n        n = len(s)\n        while i < n:\n            if i in replace:\n                src_len, tgt = replace[i]\n                [[new|res.append(tgt)|Emit the replacement target string at the matched start index|於匹配起點輸出取代後的目標字串]]\n                [[new|i += src_len|Advance pointer past the entire replaced source substring|將指標跳過整個被取代的來源子字串長度]]\n            else:\n                res.append(s[i])\n                i += 1\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcd",
+        "indices": [
+          0,
+          2
+        ],
+        "sources": [
+          "a",
+          "cd"
+        ],
+        "targets": [
+          "eee",
+          "ffff"
+        ]
+      },
+      "expected": "eeebffff"
+    },
+    {
+      "input": {
+        "s": "abcd",
+        "indices": [
+          0,
+          2
+        ],
+        "sources": [
+          "ab",
+          "ec"
+        ],
+        "targets": [
+          "eee",
+          "ffff"
+        ]
+      },
+      "expected": "eeecd"
+    },
+    {
+      "input": {
+        "s": "vmokgggqzp",
+        "indices": [
+          3,
+          5,
+          1
+        ],
+        "sources": [
+          "kg",
+          "ggq",
+          "mo"
+        ],
+        "targets": [
+          "s",
+          "so",
+          "bfr"
+        ]
+      },
+      "expected": "vbfrssozp"
+    },
+    {
+      "input": {
+        "s": "abcdef",
+        "indices": [
+          0,
+          3
+        ],
+        "sources": [
+          "x",
+          "yz"
+        ],
+        "targets": [
+          "111",
+          "222"
+        ]
+      },
+      "expected": "abcdef"
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "indices": [
+          1,
+          3
+        ],
+        "sources": [
+          "bc",
+          "d"
+        ],
+        "targets": [
+          "",
+          ""
+        ]
+      },
+      "expected": "ae"
+    },
+    {
+      "input": {
+        "s": "ab",
+        "indices": [
+          0,
+          1
+        ],
+        "sources": [
+          "a",
+          "b"
+        ],
+        "targets": [
+          "hello",
+          "world"
+        ]
+      },
+      "expected": "helloworld"
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "indices": [
+          2,
+          2
+        ],
+        "sources": [
+          "xy",
+          "cd"
+        ],
+        "targets": [
+          "zzz",
+          "XY"
+        ]
+      },
+      "expected": "abXYe"
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "indices": [
+          2,
+          2
+        ],
+        "sources": [
+          "cd",
+          "cx"
+        ],
+        "targets": [
+          "XY",
+          "zzz"
+        ]
+      },
+      "expected": "abXYe"
+    }
+  ]
+}

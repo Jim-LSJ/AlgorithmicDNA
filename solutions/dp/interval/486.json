@@ -1,0 +1,131 @@
+{
+  "problemId": 486,
+  "titleSlug": "predict-the-winner",
+  "title": "Predict the Winner",
+  "titleZh": "預測贏家",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/predict-the-winner/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Recursion",
+    "Minimax",
+    "Game Theory",
+    "Zero-Sum Game"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列，兩位玩家輪流從陣列左端或右端取數",
+    "n": "輸入陣列 nums 的長度",
+    "dp": "二維區間動態規劃表，dp[left][right] 表示在閉區間 [left, right] 上當前先手玩家相對對手的最大淨勝分",
+    "i": "初始化長度為 1 的基底區間時所使用的索引",
+    "length": "由下而上遞推時目前枚舉的子區間長度，範圍為 2 到 n",
+    "left": "目前閉區間的左邊界索引（含）",
+    "right": "目前閉區間的右邊界索引（含），等於 left + length - 1"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用由下而上區間動態規劃（Bottom-Up Interval DP）結合零和賽局極小極大（Minimax）思維求解。定義 dp[left][right] 為在剩餘閉區間 nums[left..right] 中，輪到當前玩家行動時所能取得的最大淨勝分（己方得分減去對手得分）。當區間長度為 1 時，當前玩家直接取走唯一元素，故基底狀態為 dp[i][i] = nums[i]。對於長度 length 由 2 遞增至 n 的每個區間 [left, right]，當前玩家可選擇左端 nums[left] 或右端 nums[right]；取完後輪到對手在剩餘子區間取得其最大淨勝分，對當前玩家而言即為負貢獻，因此轉移式為 dp[left][right] = max(nums[left] - dp[left + 1][right], nums[right] - dp[left][right - 1])。最後檢查完整區間的淨勝分 dp[0][n - 1] >= 0 即可判斷玩家 1 是否能獲勝或平手。狀態數為 O(n^2)，每個狀態轉移為 O(1)，總時間與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "predictTheWinner",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def predictTheWinner(self, nums: List[int]) -> bool:",
+    "        n = len(nums)  # <- [NEW] 取得陣列長度以建立區間 DP 表",
+    "        dp = [[0] * n for _ in range(n)]  # <- [NEW] 建立 n x n 二維 DP 表，記錄各區間的最大淨勝分",
+    "",
+    "        for i in range(n):",
+    "            dp[i][i] = nums[i]  # <- [MOD] 長度為 1 的區間僅剩單一元素，先手淨勝分即為該元素數值",
+    "",
+    "        for length in range(2, n + 1):  # <- [MOD] 改由區間長度 2 至 n 由下而上遞推，確保子區間已先計算完成",
+    "            for left in range(n - length + 1):",
+    "                right = left + length - 1  # <- [NEW] 由左邊界與區間長度決定右邊界索引",
+    "                dp[left][right] = max(nums[left] - dp[left + 1][right], nums[right] - dp[left][right - 1])  # <- [MOD] 枚舉取左端或右端並扣除對手在剩餘子區間的最佳淨勝分，取較大值",
+    "",
+    "        return dp[0][n - 1] >= 0  # <- [MOD] 若完整區間的先手最大淨勝分不小於 0，代表玩家 1 可獲勝或平手"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def predictTheWinner(self, nums: List[int]) -> bool:\n        [[new|n = len(nums)|Get array length to size the interval DP table|取得陣列長度以建立區間 DP 表]]\n        [[new|dp = [[0] * n for _ in range(n)]|Allocate n x n DP table storing maximum score advantage for each interval|建立 n x n 二維 DP 表，記錄各區間的最大淨勝分]]\n\n        for i in range(n):\n            [[mod|dp[i][i] = nums[i]|Base case: a single-element interval gives the current player an advantage of nums[i]|長度為 1 的區間僅剩單一元素，先手淨勝分即為該元素數值]]\n\n        [[mod|for length in range(2, n + 1):|Iterate interval lengths bottom-up from 2 to n so smaller sub-intervals are solved first|改由區間長度 2 至 n 由下而上遞推，確保子區間已先計算完成]]\n            for left in range(n - length + 1):\n                [[new|right = left + length - 1|Compute the inclusive right boundary from left and length|由左邊界與區間長度決定右邊界索引]]\n                [[mod|dp[left][right] = max(nums[left] - dp[left + 1][right], nums[right] - dp[left][right - 1])|Choose either end and subtract the opponent's optimal advantage on the remaining sub-interval|枚舉取左端或右端並扣除對手在剩餘子區間的最佳淨勝分，取較大值]]\n\n        [[mod|return dp[0][n - 1] >= 0|Player 1 wins or ties if and only if the optimal score advantage on [0, n - 1] is non-negative|若完整區間的先手最大淨勝分不小於 0，代表玩家 1 可獲勝或平手]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          233,
+          7
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          2,
+          4,
+          6
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          55,
+          6,
+          8
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          10000000,
+          10000000,
+          10000000
+        ]
+      },
+      "expected": true
+    }
+  ]
+}

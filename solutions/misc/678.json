@@ -1,0 +1,114 @@
+{
+  "problemId": 678,
+  "titleSlug": "valid-parenthesis-string",
+  "title": "Valid Parenthesis String",
+  "titleZh": "有效的括號字串",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/valid-parenthesis-string/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Stack",
+    "Greedy",
+    "Bracket Sequences"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的括號字串，僅包含 '('、')' 與萬用字元 '*'",
+    "low": "目前為止最少可能尚未配對的左括號數量（下界，維持非負）",
+    "high": "目前為止最多可能尚未配對的左括號數量（上界）",
+    "ch": "單次線性掃描時當前處理的字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用單次遍歷的貪心上下界區間策略，動態維護目前尚未配對左括號數量的可能範圍 [low, high]。由於萬用字元 '*' 可視為 '('（+1）、')'（-1）或空字串（0），數學歸納法可證明前綴所有合法未配對左括號數必然構成連續整數區間 [low, high]。遍歷每個字元時：遇到 '(' 則 low 與 high 皆加 1；遇到 ')' 則 high 減 1 且 low 下界鉗制於 max(low - 1, 0)；遇到 '*' 則視為三種可能，令 low = max(low - 1, 0) 且 high += 1。過程中一旦 high < 0，代表即使將先前所有 '*' 都當作 '(' 仍無法抵銷右括號，直接回傳 False。遍歷結束後，檢查下界 low == 0 即可判斷是否存在使所有括號完全配對的合法方案。時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "checkValidString",
+  "devPreview": [
+    "class Solution:",
+    "    def checkValidString(self, s: str) -> bool:",
+    "        low = 0  # <- [NEW] 初始化最少未配對左括號數為 0",
+    "        high = 0  # <- [NEW] 初始化最多未配對左括號數為 0",
+    "        for ch in s:  # <- [NEW] 單次線性遍歷字串中的每個字元",
+    "            if ch == '(':  # <- [NEW] 遇到左括號時，上下界皆嚴格加 1",
+    "                low += 1  # <- [NEW] 最少未配對左括號數加 1",
+    "                high += 1  # <- [NEW] 最多未配對左括號數加 1",
+    "            elif ch == ')':  # <- [NEW] 遇到右括號時，上下界皆減 1（下界不小於 0）",
+    "                low = max(low - 1, 0)  # <- [NEW] 下界減 1 並鉗制於非負",
+    "                high -= 1  # <- [NEW] 上界減 1",
+    "            else:  # <- [NEW] 遇到 '*' 時，可當作 ')'、空字串或 '('",
+    "                low = max(low - 1, 0)  # <- [NEW] 貪心將 '*' 視為 ')' 以縮小下界（非負）",
+    "                high += 1  # <- [NEW] 貪心將 '*' 視為 '(' 以擴大上界",
+    "            if high < 0:  # <- [NEW] 上界小於 0 代表右括號過多，不可能合法",
+    "                return False  # <- [NEW] 提前終止並回傳 False",
+    "        return low == 0  # <- [NEW] 遍歷結束後下界為 0 即代表 0 落在合法區間內"
+  ],
+  "annotatedCode": "class Solution:\n    def checkValidString(self, s: str) -> bool:\n        [[new|low = 0|Initialize minimum possible unmatched open parentheses to 0|初始化最少未配對左括號數為 0]]\n        [[new|high = 0|Initialize maximum possible unmatched open parentheses to 0|初始化最多未配對左括號數為 0]]\n        [[new|for ch in s:|Scan each character in the string in a single pass|單次線性遍歷字串中的每個字元]]\n            [[new|if ch == '(':|Handle left parenthesis by incrementing both bounds|遇到左括號時，上下界皆嚴格加 1]]\n                [[new|low += 1|Increment minimum unmatched open count|最少未配對左括號數加 1]]\n                [[new|high += 1|Increment maximum unmatched open count|最多未配對左括號數加 1]]\n            [[new|elif ch == ')':|Handle right parenthesis by decrementing both bounds|遇到右括號時，上下界皆減 1（下界不小於 0）]]\n                [[new|low = max(low - 1, 0)|Decrement lower bound and clamp at zero|下界減 1 並鉗制於非負]]\n                [[new|high -= 1|Decrement upper bound|上界減 1]]\n            [[new|else:|Handle wildcard '*' which can act as ')', '', or '('|遇到 '*' 時，可當作 ')'、空字串或 '(']]\n                [[new|low = max(low - 1, 0)|Treat '*' as ')' to minimize lower bound, clamped at zero|貪心將 '*' 視為 ')' 以縮小下界（非負）]]\n                [[new|high += 1|Treat '*' as '(' to maximize upper bound|貪心將 '*' 視為 '(' 以擴大上界]]\n            [[new|if high < 0:|Too many closing parentheses even if all '*' were '('|上界小於 0 代表右括號過多，不可能合法]]\n                [[new|return False|Early exit when no valid assignment exists|提前終止並回傳 False]]\n        [[new|return low == 0|Valid if and only if zero unmatched open parentheses is reachable|遍歷結束後下界為 0 即代表 0 落在合法區間內]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "()"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "(*)"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "(*))"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "("
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "*"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": ")("
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "(((*)"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "(((******))"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": ")(*"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "*(("
+      },
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "problemId": 514,
+  "titleSlug": "freedom-trail",
+  "title": "Freedom Trail",
+  "titleZh": "自由之路",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/freedom-trail/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Depth-First Search",
+    "Breadth-First Search"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "ring": "刻在自由之路圓盤外圈上的字元字串",
+    "key": "需要依序拼寫出來的目標關鍵字字串",
+    "n": "圓盤字串 ring 的長度，用於計算環狀最短旋轉距離",
+    "pos": "將每個字元映射到其在 ring 中所有出現索引串列的雜湊表",
+    "i": "建立索引對照表時目前的圓盤位置索引",
+    "ch": "建立索引對照表時目前讀取的圓盤字元",
+    "dp": "記憶化遞迴函式，計算當 12:00 指向 ring_idx 且準備拼寫 key[key_idx:] 所需的最少步數",
+    "ring_idx": "目前對齊於 12:00 方向的圓盤字元索引",
+    "key_idx": "目前正準備拼寫的目標關鍵字索引",
+    "best": "從目前狀態出發能達成的最少總步數",
+    "next_idx": "目標字元 key[key_idx] 在圓盤上的候選位置索引",
+    "diff": "目前位置 ring_idx 與候選位置 next_idx 之間的線性索引差",
+    "step": "旋轉至 next_idx 並按下中心確認鍵的單次操作步數"
+  },
+  "complexity": {
+    "time": "O(len(key) * len(ring)^2)",
+    "space": "O(len(key) * len(ring))"
+  },
+  "summary": "本題可使用由上而下的記憶化動態規劃（Top-Down Memoized DP）求解。先預處理雜湊表 pos，記錄每個字元在圓盤 ring 中所有出現的索引位置。定義狀態 dp(ring_idx, key_idx) 表示目前 12:00 方向對準 ring[ring_idx]，且需要拼寫剩餘字串 key[key_idx:] 所需的最少步數。當 key_idx == len(key) 時代表拼寫完成，回傳 0；否則枚舉 key[key_idx] 在圓盤上的每個候選索引 next_idx，計算順時針與逆時針的環狀最短旋轉距離 min(diff, n - diff) 並加上 1 步按鍵成本，再遞迴加上 dp(next_idx, key_idx + 1)，取所有候選位置的最小值。最終回傳 dp(0, 0)。狀態總數為 O(len(key) * len(ring))，每個狀態最多枚舉 O(len(ring)) 個轉移目標，因此時間複雜度為 O(len(key) * len(ring)^2)，空間複雜度為 O(len(key) * len(ring))。",
+  "entryPoint": "findRotateSteps",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from functools import lru_cache",
+    "",
+    "class Solution:",
+    "    def findRotateSteps(self, ring: str, key: str) -> int:",
+    "        n = len(ring)  # <- [NEW] 取得圓盤長度以計算環狀距離",
+    "        pos = defaultdict(list)  # <- [NEW] 建立字元到圓盤索引串列的雜湊表",
+    "        for i, ch in enumerate(ring):  # <- [NEW] 遍歷圓盤記錄每個字元的所有位置",
+    "            pos[ch].append(i)  # <- [NEW] 將字元 ch 的出現索引加入對照表",
+    "",
+    "        @lru_cache(None)  # <- [NEW] 使用記憶化快取避免重複計算相同狀態",
+    "        def dp(ring_idx: int, key_idx: int) -> int:  # <- [NEW] 定義從 ring_idx 拼寫 key[key_idx:] 的最少步數函式",
+    "            if key_idx == len(key):  # <- [NEW] 終止條件：所有關鍵字字元皆已拼寫完成",
+    "                return 0  # <- [NEW] 剩餘所需步數為 0",
+    "            best = float(\"inf\")  # <- [NEW] 初始化當前狀態的最少步數為無窮大",
+    "            for next_idx in pos[key[key_idx]]:  # <- [NEW] 枚舉目標字元在圓盤上的每個出現位置",
+    "                diff = abs(next_idx - ring_idx)  # <- [NEW] 計算兩位置之間的線性索引差",
+    "                step = min(diff, n - diff) + 1  # <- [NEW] 取順逆時針較短旋轉距離並加上 1 步按鍵確認",
+    "                best = min(best, step + dp(next_idx, key_idx + 1))  # <- [NEW] 更新目前狀態的最少總步數",
+    "            return best  # <- [NEW] 回傳目前狀態的最優解",
+    "",
+    "        return dp(0, 0)  # <- [NEW] 從圓盤索引 0 與關鍵字索引 0 開始計算最少步數"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom functools import lru_cache\n\nclass Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        [[new|n = len(ring)|Get ring length for circular distance calculation|取得圓盤長度以計算環狀距離]]\n        [[new|pos = defaultdict(list)|Map each character to its list of indices on the ring|建立字元到圓盤索引串列的雜湊表]]\n        [[new|for i, ch in enumerate(ring):|Precompute all positions for every character in ring|遍歷圓盤記錄每個字元的所有位置]]\n            [[new|pos[ch].append(i)|Record index i for character ch|將字元 ch 的出現索引加入對照表]]\n\n        [[new|@lru_cache(None)|Memoize DP states to avoid redundant subproblems|使用記憶化快取避免重複計算相同狀態]]\n        [[new|def dp(ring_idx: int, key_idx: int) -> int:|Compute min steps from ring_idx to spell key[key_idx:]|定義從 ring_idx 拼寫 key[key_idx:] 的最少步數函式]]\n            [[new|if key_idx == len(key):|Base case: all characters in key have been spelled|終止條件：所有關鍵字字元皆已拼寫完成]]\n                [[new|return 0|No more steps needed|剩餘所需步數為 0]]\n            [[new|best = float(\"inf\")|Initialize minimum steps for current state to infinity|初始化當前狀態的最少步數為無窮大]]\n            [[new|for next_idx in pos[key[key_idx]]:|Try aligning every occurrence of key[key_idx] to 12:00|枚舉目標字元在圓盤上的每個出現位置]]\n                [[new|diff = abs(next_idx - ring_idx)|Compute linear index distance on the ring|計算兩位置之間的線性索引差]]\n                [[new|step = min(diff, n - diff) + 1|Take shorter circular rotation plus one button press|取順逆時針較短旋轉距離並加上 1 步按鍵確認]]\n                [[new|best = min(best, step + dp(next_idx, key_idx + 1))|Update minimum total steps across all candidate positions|更新目前狀態的最少總步數]]\n            [[new|return best|Return optimal steps from this state|回傳目前狀態的最優解]]\n\n        [[new|return dp(0, 0)|Start from ring index 0 and key index 0|從圓盤索引 0 與關鍵字索引 0 開始計算最少步數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "ring": "godding",
+        "key": "gd"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "ring": "godding",
+        "key": "godding"
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "ring": "abcde",
+        "key": "ade"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "ring": "a",
+        "key": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "ring": "ababcab",
+        "key": "acbaacba"
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "ring": "caotmcaataijjxi",
+        "key": "oatjiioicitatajtijciocjcaaxaaatmctxamacaamjjx"
+      },
+      "expected": 137
+    },
+    {
+      "input": {
+        "ring": "aaaa",
+        "key": "aaa"
+      },
+      "expected": 3
+    }
+  ]
+}

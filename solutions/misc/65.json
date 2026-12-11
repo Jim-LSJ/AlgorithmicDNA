@@ -1,0 +1,213 @@
+{
+  "problemId": 65,
+  "titleSlug": "valid-number",
+  "title": "Valid Number",
+  "titleZh": "有效數字",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/valid-number/",
+  "officialTags": [
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "seen_digit": "布林旗標，記錄當前區段（底數或指數部分）是否至少出現過一個數字",
+    "seen_dot": "布林旗標，記錄字串中是否已經出現過小數點 '.'",
+    "seen_exp": "布林旗標，記錄字串中是否已經出現過科學記號 'e' 或 'E'",
+    "i": "當前掃描字元在字串 s 中的索引位置",
+    "ch": "當前掃描到的字元"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "採用單次掃描的狀態旗標法（等價於有限狀態機 DFA）驗證字串是否符合有效整數、小數與可選科學記號的語法規則。維護三個布林旗標 seen_digit、seen_dot 與 seen_exp：遇到數字時將 seen_digit 設為 True；遇到正負號 '+' 或 '-' 時，只允許出現在字串開頭（i == 0）或緊接在 'e'/'E' 之後；遇到小數點 '.' 時，前面不可已出現過小數點或指數符號（指數必須為整數）；遇到 'e' 或 'E' 時，必須尚未出現過指數且底數至少已有一個數字，同時將 seen_exp 設為 True 並重置 seen_digit 為 False 以強制要求指數部分隨後至少要有一個數字；遇到其他任何字元則直接回傳 False。遍歷結束後回傳 seen_digit 確保底數或指數皆非空，時間複雜度為 O(N)，空間複雜度為 O(1)。",
+  "entryPoint": "isNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def isNumber(self, s: str) -> bool:",
+    "        seen_digit = False  # <- [NEW] 記錄當前區段（底數或指數）是否已見過數字",
+    "        seen_dot = False  # <- [NEW] 記錄是否已見過小數點 '.'",
+    "        seen_exp = False  # <- [NEW] 記錄是否已見過指數符號 'e' 或 'E'",
+    "        for i, ch in enumerate(s):",
+    "            if ch.isdigit():",
+    "                seen_digit = True  # <- [NEW] 標記當前區段已有至少一個數字",
+    "            elif ch in \"+-\":  # <- [NEW] 正負號只能出現在開頭或緊接在 'e'/'E' 之後",
+    "                if i > 0 and s[i - 1] not in \"eE\":",
+    "                    return False",
+    "            elif ch == \".\":  # <- [NEW] 小數點不可重複且不可出現在指數之後",
+    "                if seen_dot or seen_exp:",
+    "                    return False",
+    "                seen_dot = True",
+    "            elif ch in \"eE\":  # <- [NEW] 指數符號不可重複且前面須有數字，並重置 seen_digit 要求指數後有數字",
+    "                if seen_exp or not seen_digit:",
+    "                    return False",
+    "                seen_exp = True",
+    "                seen_digit = False",
+    "            else:  # <- [NEW] 出現其他非合法字元直接判定為無效",
+    "                return False",
+    "        return seen_digit  # <- [NEW] 確保結尾區段（底數或指數）至少包含一個數字"
+  ],
+  "annotatedCode": "class Solution:\n    def isNumber(self, s: str) -> bool:\n        [[new|seen_digit = False|Track whether the current section (mantissa or exponent) has at least one digit|記錄當前區段（底數或指數）是否已見過數字]]\n        [[new|seen_dot = False|Track whether a decimal point '.' has been seen|記錄是否已見過小數點 '.']]\n        [[new|seen_exp = False|Track whether an exponent marker 'e' or 'E' has been seen|記錄是否已見過指數符號 'e' 或 'E']]\n        for i, ch in enumerate(s):\n            if ch.isdigit():\n                [[new|seen_digit = True|Mark that the current numeric section contains a digit|標記當前區段已有至少一個數字]]\n            [[new|elif ch in \"+-\":|Sign is only valid at index 0 or immediately after 'e'/'E'|正負號只能出現在開頭或緊接在 'e'/'E' 之後]]\n                if i > 0 and s[i - 1] not in \"eE\":\n                    return False\n            [[new|elif ch == \".\":|Decimal point cannot appear twice or after an exponent|小數點不可重複且不可出現在指數之後]]\n                if seen_dot or seen_exp:\n                    return False\n                seen_dot = True\n            [[new|elif ch in \"eE\":|Exponent cannot repeat, requires prior digits, and resets seen_digit for exponent integer|指數符號不可重複且前面須有數字，並重置 seen_digit 要求指數後有數字]]\n                if seen_exp or not seen_digit:\n                    return False\n                seen_exp = True\n                seen_digit = False\n            [[new|else:|Reject any character outside digits, signs, dot, and e/E|出現其他非合法字元直接判定為無效]]\n                return False\n        [[new|return seen_digit|Valid only if at least one digit appeared in the final section|確保結尾區段（底數或指數）至少包含一個數字]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "0"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "e"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "."
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "2"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0089"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "-0.1"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "+3.14"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "4."
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "-.9"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "2e10"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "-90E3"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "3e+7"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "+6e-1"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "53.5e93"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "-123.456e789"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "46.e3"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "abc"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "1a"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "1e"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "e3"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "99e2.5"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "--6"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "-+3"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "95a54e53"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": ".e1"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "1e+"
+      },
+      "expected": false
+    }
+  ]
+}

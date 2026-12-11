@@ -1,0 +1,200 @@
+{
+  "problemId": 698,
+  "titleSlug": "partition-to-k-equal-sum-subsets",
+  "title": "Partition to K Equal Sum Subsets",
+  "titleZh": "劃分為 K 個相等的子集",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/partition-to-k-equal-sum-subsets/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Memoization",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "nums": "待劃分的正整數陣列（長度不超過 16）",
+    "k": "欲劃分出的相等總和非空子集數量",
+    "total": "陣列 nums 中所有元素的總和",
+    "target": "每個子集必須達到的目標總和（total // k）",
+    "n": "陣列 nums 的長度，同時為位元遮罩的位元數",
+    "dp": "帶 @lru_cache(None) 記憶化的位元遮罩遞迴函式，回傳當前狀態下剩餘元素能否完成劃分",
+    "used_mask": "位元遮罩，第 i 個位元為 1 表示 nums[i] 已被分配到某個子集中",
+    "curr_sum": "目前正在填裝的這個子集已累計的總和（範圍 0 到 target - 1）",
+    "i": "當前嘗試加入子集的候選元素索引",
+    "next_sum": "加入 nums[i] 後對 target 取餘數得到的新子集累計總和（湊滿 target 時歸零開啟下一個子集）"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(2^n)"
+  },
+  "summary": "本題採用由上而下記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）判斷能否將陣列劃分為 k 個總和相等的非空子集。首先檢查陣列總和 total 是否能被 k 整除，若無法整除直接回傳 False；否則令每個子集的目標總和為 target = total // k，將 nums 遞增排序後若最大值 nums[-1] > target 亦直接回傳 False。接著定義狀態 dp(used_mask, curr_sum)，其中 used_mask 以 n 個位元標記哪些元素已被使用，curr_sum 表示當前正在填裝的子集累計總和（由於 curr_sum 可由已選元素總和對 target 取餘數唯一決定，實際可達狀態數至多為 2^n）。當 used_mask == (1 << n) - 1 時代表所有元素均已合法湊滿 k 個子集，回傳 True。否則依序枚舉尚未使用的元素 i（used_mask & (1 << i) == 0）：因 nums 已遞增排序，一旦 curr_sum + nums[i] > target 即可直接 break 剪枝；否則令 next_sum = (curr_sum + nums[i]) % target（湊滿 target 自動歸零開啟下一組），遞迴查詢 dp(used_mask + (1 << i), next_sum)，只要任一分支成功即回傳 True。總時間複雜度為 O(n * 2^n)，記憶化空間複雜度為 O(2^n)。",
+  "entryPoint": "canPartitionKSubsets",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def canPartitionKSubsets(self, nums: list[int], k: int) -> bool:",
+    "        total = sum(nums)  # <- [NEW] 計算陣列總和並確認能被 k 整除，求出每個子集的目標總和",
+    "        if total % k != 0:",
+    "            return False",
+    "        target = total // k",
+    "        nums.sort()  # <- [NEW] 將陣列遞增排序，便於檢查最大值是否超標及在迴圈中提前剪枝",
+    "        if nums[-1] > target:",
+    "            return False",
+    "",
+    "        n = len(nums)",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int, curr_sum: int) -> bool:  # <- [MOD] 以位元遮罩記錄已分配元素，並追蹤目前子集的累計總和",
+    "            if used_mask == ((1 << n) - 1):",
+    "                return True  # <- [MOD] 所有元素皆已合法放入子集，回傳 True 表示劃分成功",
+    "",
+    "            for i in range(n):  # <- [MOD] 枚舉所有陣列索引，嘗試將尚未使用的元素加入目前子集",
+    "                if used_mask & (1 << i) == 0:",
+    "                    if curr_sum + nums[i] > target:  # <- [NEW] 因 nums 已遞增排序，後續元素只會更大，直接中斷迴圈剪枝",
+    "                        break",
+    "                    next_sum = (curr_sum + nums[i]) % target  # <- [NEW] 累加元素值，若剛好湊滿 target 則歸零以開始填裝下一個子集",
+    "                    if dp(used_mask + (1 << i), next_sum):  # <- [MOD] 標記元素 i 為已使用並遞迴檢查剩餘元素能否完成劃分",
+    "                        return True",
+    "            return False  # <- [MOD] 所有候選元素皆無法完成合法劃分，回傳 False",
+    "",
+    "        return dp(0, 0)  # <- [MOD] 從尚未選取任何元素且當前子集總和為 0 的狀態開始搜尋"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def canPartitionKSubsets(self, nums: list[int], k: int) -> bool:\n        [[new|total = sum(nums)|Compute total sum and verify it is divisible by k to determine each subset target|計算陣列總和並確認能被 k 整除，求出每個子集的目標總和]]\n        if total % k != 0:\n            return False\n        target = total // k\n        [[new|nums.sort()|Sort ascending to check if the largest element exceeds target and enable early break pruning|將陣列遞增排序，便於檢查最大值是否超標及在迴圈中提前剪枝]]\n        if nums[-1] > target:\n            return False\n\n        n = len(nums)\n\n        @lru_cache(None)\n        [[mod|def dp(used_mask: int, curr_sum: int) -> bool:|Track assigned elements via bitmask and current bucket sum mod target|以位元遮罩記錄已分配元素，並追蹤目前子集的累計總和]]\n            if used_mask == ((1 << n) - 1):\n                [[mod|return True|All elements are validly partitioned into k subsets, return True|所有元素皆已合法放入子集，回傳 True 表示劃分成功]]\n\n            [[mod|for i in range(n):|Iterate over all indices to try placing each unused element into the current subset|枚舉所有陣列索引，嘗試將尚未使用的元素加入目前子集]]\n                if used_mask & (1 << i) == 0:\n                    [[new|if curr_sum + nums[i] > target:|Since nums is sorted ascending, any subsequent element will also overflow; break early|因 nums 已遞增排序，後續元素只會更大，直接中斷迴圈剪枝]]\n                        break\n                    [[new|next_sum = (curr_sum + nums[i]) % target|Add nums[i] and wrap to 0 when reaching target to start filling the next subset|累加元素值，若剛好湊滿 target 則歸零以開始填裝下一個子集]]\n                    [[mod|if dp(used_mask + (1 << i), next_sum):|Mark element i as used and check if the remaining elements can be partitioned|標記元素 i 為已使用並遞迴檢查剩餘元素能否完成劃分]]\n                        return True\n            [[mod|return False|No candidate element leads to a valid partition from this state|所有候選元素皆無法完成合法劃分，回傳 False]]\n\n        [[mod|return dp(0, 0)|Start from empty bitmask with current subset sum 0|從尚未選取任何元素且當前子集總和為 0 的狀態開始搜尋]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          4,
+          3,
+          2,
+          3,
+          5,
+          2,
+          1
+        ],
+        "k": 4
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 3
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          5
+        ],
+        "k": 2
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          3
+        ],
+        "k": 2
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 4
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "k": 4
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          4,
+          4
+        ],
+        "k": 4
+      },
+      "expected": false
+    }
+  ]
+}

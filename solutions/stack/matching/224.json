@@ -1,0 +1,111 @@
+{
+  "problemId": 224,
+  "titleSlug": "basic-calculator",
+  "title": "Basic Calculator",
+  "titleZh": "基本計算機",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/basic-calculator/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Stack",
+    "Recursion"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "s": "s (輸入的合法加減與括號數學運算式字串)",
+    "ch": "ch (當前由左至右掃描的字元)",
+    "stack": "stack (保存外層括號狀態 [res, sign] 的 LIFO 堆疊)",
+    "pairs": "'(' 與 ')' (以左括號推入外層狀態、右括號彈出合併的配對邏輯，取代模板的雜湊表查表)",
+    "res": "res (當前括號層級的累計運算結果)",
+    "num": "num (正在逐位解析的當前多位數整數)",
+    "sign": "sign (即將套用於下一個數值或括號子式的正負號，+1 或 -1)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用堆疊配對（Stack Pair Matching）的單趟掃描求值策略處理含加減法、一元負號與巢狀括號的基本計算機。以 res 記錄當前括號層級的累計和、num 組裝多位數整數、sign 記錄當前正負號（初始為 +1）。由左至右遍歷字串 s：遇到數字時累加 num = num * 10 + int(ch)；遇到 '+' 或 '-' 時將 sign * num 結算至 res、歸零 num 並更新 sign（當一元負號出現在開頭或左括號後時 num 為 0，res += sign * 0 不影響結果且能正確將 sign 設為 -1）；遇到 '(' 時依序將外層的 res 與 sign 推入 stack 保存現場，並將 res 與 sign 重置為 0 與 1 以開始計算括號內子式；遇到 ')' 時先結算括號內最後一個數值，再依 LIFO 順序先彈出外層 sign 相乘、再彈出外層 res 相加完成合併；空白字元則自動略過。遍歷結束後回傳 res + sign * num 以結算尾端數值。每個字元僅處理一次，時間複雜度 O(n)，空間複雜度 O(n)。",
+  "entryPoint": "calculate",
+  "devPreview": [
+    "class Solution:",
+    "    def calculate(self, s: str) -> int:",
+    "        stack = []",
+    "        res = 0  # <- [NEW] 記錄當前括號層級的累計運算結果",
+    "        num = 0  # <- [NEW] 逐位組裝當前正在解析的多位數整數",
+    "        sign = 1  # <- [NEW] 記錄即將套用於下一個運算元或括號子式的正負號（+1 或 -1）",
+    "        for ch in s:",
+    "            if ch.isdigit():  # <- [NEW] 逐字元累加多位數數值",
+    "                num = num * 10 + int(ch)",
+    "            elif ch == \"+\" or ch == \"-\":  # <- [NEW] 遇到加號或減號時結算前一個數值並更新符號（自然支援一元負號）",
+    "                res += sign * num",
+    "                num = 0",
+    "                sign = 1 if ch == \"+\" else -1",
+    "            elif ch == \"(\":  # <- [MOD] 遇到左括號時將外層累計值與符號推入堆疊保存現場，取代模板直接推入字元",
+    "                stack.append(res)",
+    "                stack.append(sign)",
+    "                res = 0",
+    "                sign = 1",
+    "            elif ch == \")\":  # <- [MOD] 遇到右括號時結算括號內結果並彈出外層符號與累計值合併，取代模板的雜湊表配對彈出",
+    "                res += sign * num",
+    "                num = 0",
+    "                res *= stack.pop()",
+    "                res += stack.pop()",
+    "        return res + sign * num  # <- [MOD] 補上字串尾端尚未結算的最後一個數值並回傳最終結果，取代模板的空堆疊布林判斷"
+  ],
+  "annotatedCode": "class Solution:\n    def calculate(self, s: str) -> int:\n        stack = []\n        [[new|res = 0|Track running sum of the current parenthesized scope|記錄當前括號層級的累計運算結果]]\n        [[new|num = 0|Accumulate consecutive digits into a multi-digit integer|逐位組裝當前正在解析的多位數整數]]\n        [[new|sign = 1|Track the sign (+1 or -1) applied to the next operand or sub-expression|記錄即將套用於下一個運算元或括號子式的正負號（+1 或 -1）]]\n        for ch in s:\n            [[new|if ch.isdigit():|Accumulate multi-digit number character by character|逐字元累加多位數數值]]\n                num = num * 10 + int(ch)\n            [[new|elif ch == \"+\" or ch == \"-\":|Flush pending operand into res and update sign (naturally supports unary '-')|遇到加號或減號時結算前一個數值並更新符號（自然支援一元負號）]]\n                res += sign * num\n                num = 0\n                sign = 1 if ch == \"+\" else -1\n            [[mod|elif ch == \"(\":|Save outer scope (res, sign) onto stack before entering nested parentheses instead of pushing raw char|遇到左括號時將外層累計值與符號推入堆疊保存現場，取代模板直接推入字元]]\n                stack.append(res)\n                stack.append(sign)\n                res = 0\n                sign = 1\n            [[mod|elif ch == \")\":|Close inner scope and pop saved sign and outer res from stack instead of bracket-pair lookup|遇到右括號時結算括號內結果並彈出外層符號與累計值合併，取代模板的雜湊表配對彈出]]\n                res += sign * num\n                num = 0\n                res *= stack.pop()\n                res += stack.pop()\n        [[mod|return res + sign * num|Flush any trailing number and return final result instead of checking empty stack|補上字串尾端尚未結算的最後一個數值並回傳最終結果，取代模板的空堆疊布林判斷]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "1 + 1"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": " 2-1 + 2 "
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "(1+(4+5+2)-3)+(6+8)"
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "s": "- (3 + (4 + 5))"
+      },
+      "expected": -12
+    },
+    {
+      "input": {
+        "s": "-2+ 1"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s": "2147483647"
+      },
+      "expected": 2147483647
+    },
+    {
+      "input": {
+        "s": "1-(     -2)"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "-(3-(-2))"
+      },
+      "expected": -5
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "problemId": 337,
+  "titleSlug": "house-robber-iii",
+  "title": "House Robber III",
+  "titleZh": "打家劫舍 III",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/house-robber-iii/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "node": "node (當前拜訪的二元樹節點，代表一間房屋)",
+    "postorder": "postorder (後序遞迴函式，自底向上回傳以 node 為根的子樹狀態對 (rob_curr, skip_curr))",
+    "left_rob": "偷取左子節點時，左子樹可獲得的最大金額",
+    "left_skip": "不偷左子節點時，左子樹可獲得的最大金額",
+    "right_rob": "偷取右子節點時，右子樹可獲得的最大金額",
+    "right_skip": "不偷右子節點時，右子樹可獲得的最大金額",
+    "rob_curr": "偷取當前節點時，以 node 為根的子樹最大金額 (node.val + left_skip + right_skip)",
+    "skip_curr": "不偷當前節點時，以 node 為根的子樹最大金額 (max(left_rob, left_skip) + max(right_rob, right_skip))"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "summary": "沿用二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)），將其擴展為經典的樹狀動態規劃（Tree DP）：對每個節點 node 回傳二元組 (rob_curr, skip_curr)，分別代表「偷取 node」與「不偷 node」時以該節點為根的子樹最大金額。空節點終止條件回傳 (0, 0)；後序先遞迴求得左右子樹狀態 (left_rob, left_skip) 與 (right_rob, right_skip)，接著於後序階段合併狀態：若偷當前節點則左右直屬子節點皆不可偷，故 rob_curr = node.val + left_skip + right_skip；若不偷當前節點則左右子節點可各自獨立選擇較優解，故 skip_curr = max(left_rob, left_skip) + max(right_rob, right_skip)。最終回傳 max(postorder(root))。每個節點僅拜訪一次，時間複雜度為 O(n)，遞迴堆疊空間複雜度為 O(h)。",
+  "entryPoint": "rob",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def rob(self, root: Optional[TreeNode]) -> int:",
+    "        def postorder(node):",
+    "            if not node:",
+    "                return (0, 0)  # <- [MOD] 終止條件：空節點偷與不偷皆得 0（取代原本的空回傳）",
+    "            left_rob, left_skip = postorder(node.left)",
+    "            right_rob, right_skip = postorder(node.right)",
+    "            rob_curr = node.val + left_skip + right_skip  # <- [NEW] 偷取當前節點時，左右子節點皆不可偷",
+    "            skip_curr = max(left_rob, left_skip) + max(right_rob, right_skip)  # <- [NEW] 不偷當前節點時，左右子節點可各自選擇偷或不偷的最大值",
+    "            return (rob_curr, skip_curr)  # <- [MOD] 後序合併：回傳 (偷當前, 不偷當前) 的樹狀 DP 狀態對（取代 print(node.val)）",
+    "",
+    "        return max(postorder(root))  # <- [MOD] 回傳根節點偷或不偷兩者中的最大金額"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def rob(self, root: Optional[TreeNode]) -> int:\n        def postorder(node):\n            if not node:\n                [[mod|return (0, 0)|Base case: empty node yields (rob=0, skip=0) instead of returning None|終止條件：空節點偷與不偷皆得 0（取代原本的空回傳）]]\n            left_rob, left_skip = postorder(node.left)\n            right_rob, right_skip = postorder(node.right)\n            [[new|rob_curr = node.val + left_skip + right_skip|Robbing current node forces skipping both direct children|偷取當前節點時，左右子節點皆不可偷]]\n            [[new|skip_curr = max(left_rob, left_skip) + max(right_rob, right_skip)|Skipping current node allows choosing optimal rob/skip state independently for each child|不偷當前節點時，左右子節點可各自選擇偷或不偷的最大值]]\n            [[mod|return (rob_curr, skip_curr)|Postorder combine: return (rob_curr, skip_curr) DP state pair instead of printing node.val|後序合併：回傳 (偷當前, 不偷當前) 的樹狀 DP 狀態對（取代 print(node.val)）]]\n\n        [[mod|return max(postorder(root))|Return the maximum of robbing or skipping the root node|回傳根節點偷或不偷兩者中的最大金額]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          3,
+          2,
+          3,
+          null,
+          3,
+          null,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 7
+    },
+    {
+      "input": {
+        "root": [
+          3,
+          4,
+          5,
+          1,
+          3,
+          null,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 9
+    },
+    {
+      "input": {
+        "root": [
+          4,
+          1,
+          null,
+          2,
+          null,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 7
+    },
+    {
+      "input": {
+        "root": [
+          5
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 5
+    },
+    {
+      "input": {
+        "root": []
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          1,
+          3,
+          null,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 7
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "problemId": 632,
+  "titleSlug": "smallest-range-covering-elements-from-k-lists",
+  "title": "Smallest Range Covering Elements from K Lists",
+  "titleZh": "最小區間",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Sliding Window",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "heap/k-way-merge"
+  ],
+  "templateVariant": "patterns/heap/k-way-merge_1.py",
+  "variableMapping": {
+    "nums": "k 個已按非遞減順序排列的整數串列",
+    "heap": "最小堆，存放 (val, list_idx, elem_idx) 元組，維護各串列當前候選元素中的最小值",
+    "list_idx": "當前元素所屬的串列索引（對應多路歸併的串列編號）",
+    "row": "初始化階段遍歷的單一有序串列",
+    "curr_max": "堆中目前所有 k 個候選元素的最大值，作為當前覆蓋區間的右端點",
+    "best_l": "目前已找到的最小覆蓋區間左端點",
+    "best_r": "目前已找到的最小覆蓋區間右端點",
+    "min_val": "從最小堆彈出的當前全域最小值，作為當前覆蓋區間的左端點",
+    "elem_idx": "當前元素在其所屬串列中的位置索引",
+    "next_val": "同一串列中的下一個元素值，用於推進指標並更新 curr_max"
+  },
+  "complexity": {
+    "time": "O(N log k)",
+    "space": "O(k)"
+  },
+  "summary": "採用最小堆多路歸併（Heap K-Way Merge）模板並搭配維護當前最大值 curr_max。要使區間同時覆蓋 k 個串列，堆中必須始終保有每個串列各一個元素：初始化時將每個串列的首元素 (row[0], list_idx, 0) 推入最小堆 heap，同時記錄所有首元素的最大值 curr_max。每次從堆中彈出最小值 (min_val, list_idx, elem_idx)，此時 [min_val, curr_max] 即為以 min_val 為左端點、能覆蓋全部 k 個串列的最短區間；若 curr_max - min_val < best_r - best_l 則更新最佳區間（由於彈出的 min_val 非遞減，使用嚴格小於可自然在長度相等時保留左端點較小者）。接著將該串列的下一個元素 next_val 推入堆中並更新 curr_max；一旦某條串列已經耗盡（elem_idx + 1 == len(nums[list_idx])），便無法再湊齊 k 個串列的元素，立即結束迴圈並回傳 [best_l, best_r]。設總元素數為 N、串列數為 k，時間複雜度 O(N log k)，空間複雜度 O(k)。",
+  "entryPoint": "smallestRange",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def smallestRange(self, nums: List[List[int]]) -> List[int]:",
+    "        heap = []",
+    "        for list_idx, row in enumerate(nums):",
+    "            heapq.heappush(heap, (row[0], list_idx, 0))  # <- [MOD] 推入各串列首元素與其 (list_idx, 0) 索引",
+    "",
+    "        curr_max = max(row[0] for row in nums)  # <- [NEW] 追蹤堆中所有 k 個候選元素的當前最大值",
+    "        best_l, best_r = float(\"-inf\"), float(\"inf\")  # <- [NEW] 初始化最小覆蓋區間的左右端點",
+    "        while heap:",
+    "            min_val, list_idx, elem_idx = heapq.heappop(heap)  # <- [MOD] 彈出當前最小值作為區間左端點",
+    "            if curr_max - min_val < best_r - best_l:  # <- [NEW] 若當前區間更短則更新最佳解（平手保留較小左端點）",
+    "                best_l, best_r = min_val, curr_max",
+    "            if elem_idx + 1 == len(nums[list_idx]):  # <- [MOD] 任一串列耗盡即終止，因無法再覆蓋全部 k 個串列",
+    "                break",
+    "            next_val = nums[list_idx][elem_idx + 1]",
+    "            heapq.heappush(heap, (next_val, list_idx, elem_idx + 1))",
+    "            curr_max = max(curr_max, next_val)  # <- [NEW] 以新推入元素更新當前區間右端點最大值",
+    "",
+    "        return [best_l, best_r]"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def smallestRange(self, nums: List[List[int]]) -> List[int]:\n        heap = []\n        for list_idx, row in enumerate(nums):\n            [[mod|heapq.heappush(heap, (row[0], list_idx, 0))|Push first element of each list with (list_idx, 0)|推入各串列首元素與其 (list_idx, 0) 索引]]\n\n        [[new|curr_max = max(row[0] for row in nums)|Track current maximum across all k heap elements|追蹤堆中所有 k 個候選元素的當前最大值]]\n        [[new|best_l, best_r = float(\"-inf\"), float(\"inf\")|Initialize best smallest range bounds|初始化最小覆蓋區間的左右端點]]\n        while heap:\n            [[mod|min_val, list_idx, elem_idx = heapq.heappop(heap)|Pop current global minimum as range left bound|彈出當前最小值作為區間左端點]]\n            if [[new|curr_max - min_val < best_r - best_l|Update best range when strictly narrower|若當前區間更短則更新最佳解（平手保留較小左端點）]]:\n                best_l, best_r = min_val, curr_max\n            if [[mod|elem_idx + 1 == len(nums[list_idx])|Stop once any list is exhausted|任一串列耗盡即終止，因無法再覆蓋全部 k 個串列]]:\n                break\n            next_val = nums[list_idx][elem_idx + 1]\n            heapq.heappush(heap, (next_val, list_idx, elem_idx + 1))\n            [[new|curr_max = max(curr_max, next_val)|Update running maximum with newly pushed element|以新推入元素更新當前區間右端點最大值]]\n\n        return [best_l, best_r]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          [
+            4,
+            10,
+            15,
+            24,
+            26
+          ],
+          [
+            0,
+            9,
+            12,
+            20
+          ],
+          [
+            5,
+            18,
+            22,
+            30
+          ]
+        ]
+      },
+      "expected": [
+        20,
+        24
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          [
+            10
+          ],
+          [
+            10
+          ]
+        ]
+      },
+      "expected": [
+        10,
+        10
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9
+          ],
+          [
+            2,
+            4,
+            6,
+            8,
+            10
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          [
+            -5,
+            -4,
+            -3,
+            -2,
+            -1
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        4
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          [
+            -10,
+            0,
+            10
+          ]
+        ]
+      },
+      "expected": [
+        -10,
+        -10
+      ]
+    }
+  ]
+}

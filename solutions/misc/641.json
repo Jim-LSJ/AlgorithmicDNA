@@ -1,0 +1,345 @@
+{
+  "problemId": 641,
+  "titleSlug": "design-circular-deque",
+  "title": "Design Circular Deque",
+  "titleZh": "設計循環雙端佇列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/design-circular-deque/",
+  "officialTags": [
+    "Array",
+    "Linked List",
+    "Design",
+    "Queue"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.buf": "長度為 k 的固定大小環形緩衝陣列，用來存放雙端佇列中的元素",
+    "self.head": "指向目前佇列最前端元素的環形索引位置",
+    "self.count": "目前佇列中有效元素的數量，用於區分空佇列與滿佇列並推算尾端索引",
+    "self.capacity": "雙端佇列的最大容量 k，所有環形索引運算皆對其取模",
+    "tail": "呼叫 insertLast 時透過 (self.head + self.count) % self.capacity 計算出的尾端插入索引"
+  },
+  "complexity": {
+    "time": "O(1) per operation",
+    "space": "O(k)"
+  },
+  "summary": "使用長度為 k 的固定大小環形緩衝陣列 self.buf，搭配前端指標 self.head、元素計數 self.count 與容量 self.capacity，使所有雙端佇列操作皆達到 O(1) 時間複雜度與 O(k) 空間複雜度。透過維護 self.count 可直接區分佇列為空（count == 0）或已滿（count == capacity），無需額外預留空位。insertFront 將 self.head 向左環形移動一格後寫入；insertLast 則寫入 (self.head + self.count) % self.capacity；deleteFront 將 self.head 向右環形移動並遞減計數，deleteLast 僅需遞減 self.count；getFront 與 getRear 分別讀取 self.head 與 (self.head + self.count - 1) % self.capacity 處的元素。",
+  "entryPoint": "MyCircularDeque",
+  "devPreview": [
+    "class MyCircularDeque:",
+    "    def __init__(self, k: int):",
+    "        self.buf = [0] * k  # <- [NEW] 配置固定長度 k 的環形緩衝陣列",
+    "        self.head = 0  # <- [NEW] 指向目前佇列最前端元素的索引",
+    "        self.count = 0  # <- [NEW] 記錄目前元素數量以區分空與滿並推算尾端位置",
+    "        self.capacity = k  # <- [NEW] 記錄最大容量 k 供環形取模運算使用",
+    "",
+    "    def insertFront(self, value: int) -> bool:",
+    "        if self.count == self.capacity:",
+    "            return False",
+    "        self.head = (self.head - 1) % self.capacity  # <- [NEW] 前端指標向左環形移動一格（Python 取模自動處理負數）",
+    "        self.buf[self.head] = value",
+    "        self.count += 1",
+    "        return True",
+    "",
+    "    def insertLast(self, value: int) -> bool:",
+    "        if self.count == self.capacity:",
+    "            return False",
+    "        tail = (self.head + self.count) % self.capacity  # <- [NEW] 計算尾端下一個可寫入的環形索引",
+    "        self.buf[tail] = value",
+    "        self.count += 1",
+    "        return True",
+    "",
+    "    def deleteFront(self) -> bool:",
+    "        if self.count == 0:",
+    "            return False",
+    "        self.head = (self.head + 1) % self.capacity  # <- [NEW] 前端指標向右環形前進一格以邏輯移除前端元素",
+    "        self.count -= 1",
+    "        return True",
+    "",
+    "    def deleteLast(self) -> bool:",
+    "        if self.count == 0:",
+    "            return False",
+    "        self.count -= 1  # <- [NEW] 遞減元素計數即可邏輯移除尾端元素",
+    "        return True",
+    "",
+    "    def getFront(self) -> int:",
+    "        if self.count == 0:",
+    "            return -1",
+    "        return self.buf[self.head]  # <- [NEW] 直接回傳前端指標所指的元素",
+    "",
+    "    def getRear(self) -> int:",
+    "        if self.count == 0:",
+    "            return -1",
+    "        return self.buf[(self.head + self.count - 1) % self.capacity]  # <- [NEW] 透過環形公式取得最後一個元素",
+    "",
+    "    def isEmpty(self) -> bool:",
+    "        return self.count == 0  # <- [NEW] 計數為 0 表示雙端佇列為空",
+    "",
+    "    def isFull(self) -> bool:",
+    "        return self.count == self.capacity  # <- [NEW] 計數等於容量表示雙端佇列已滿"
+  ],
+  "annotatedCode": "class MyCircularDeque:\n    def __init__(self, k: int):\n        [[new|self.buf = [0] * k|Allocate fixed-size circular buffer of length k|配置固定長度 k 的環形緩衝陣列]]\n        [[new|self.head = 0|Index pointing to the current front element|指向目前佇列最前端元素的索引]]\n        [[new|self.count = 0|Track current element count to distinguish empty from full and compute rear|記錄目前元素數量以區分空與滿並推算尾端位置]]\n        [[new|self.capacity = k|Store maximum capacity k for modular wraparound|記錄最大容量 k 供環形取模運算使用]]\n\n    def insertFront(self, value: int) -> bool:\n        if self.count == self.capacity:\n            return False\n        [[new|self.head = (self.head - 1) % self.capacity|Move head one step backward with modular wraparound|前端指標向左環形移動一格（Python 取模自動處理負數）]]\n        self.buf[self.head] = value\n        self.count += 1\n        return True\n\n    def insertLast(self, value: int) -> bool:\n        if self.count == self.capacity:\n            return False\n        [[new|tail = (self.head + self.count) % self.capacity|Compute next writable rear slot index with wraparound|計算尾端下一個可寫入的環形索引]]\n        self.buf[tail] = value\n        self.count += 1\n        return True\n\n    def deleteFront(self) -> bool:\n        if self.count == 0:\n            return False\n        [[new|self.head = (self.head + 1) % self.capacity|Advance head one step forward to logically remove front element|前端指標向右環形前進一格以邏輯移除前端元素]]\n        self.count -= 1\n        return True\n\n    def deleteLast(self) -> bool:\n        if self.count == 0:\n            return False\n        [[new|self.count -= 1|Decrement count to logically remove the rear element|遞減元素計數即可邏輯移除尾端元素]]\n        return True\n\n    def getFront(self) -> int:\n        if self.count == 0:\n            return -1\n        [[new|return self.buf[self.head]|Return the element at the front index|直接回傳前端指標所指的元素]]\n\n    def getRear(self) -> int:\n        if self.count == 0:\n            return -1\n        [[new|return self.buf[(self.head + self.count - 1) % self.capacity]|Return the last element using circular index arithmetic|透過環形公式取得最後一個元素]]\n\n    def isEmpty(self) -> bool:\n        [[new|return self.count == 0|Deque is empty when count is zero|計數為 0 表示雙端佇列為空]]\n\n    def isFull(self) -> bool:\n        [[new|return self.count == self.capacity|Deque is full when count reaches capacity|計數等於容量表示雙端佇列已滿]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCircularDeque",
+          "insertLast",
+          "insertLast",
+          "insertFront",
+          "insertFront",
+          "getRear",
+          "isFull",
+          "deleteLast",
+          "insertFront",
+          "getFront"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [],
+          [],
+          [],
+          [
+            4
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        2,
+        true,
+        true,
+        true,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCircularDeque",
+          "isEmpty",
+          "isFull",
+          "getFront",
+          "getRear",
+          "deleteFront",
+          "deleteLast",
+          "insertLast",
+          "isEmpty",
+          "getFront",
+          "getRear",
+          "deleteFront",
+          "getFront",
+          "getRear"
+        ],
+        "args": [
+          [
+            2
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            7
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        -1,
+        -1,
+        false,
+        false,
+        true,
+        false,
+        7,
+        7,
+        true,
+        -1,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCircularDeque",
+          "insertFront",
+          "insertFront",
+          "insertLast",
+          "isFull",
+          "getFront",
+          "getRear",
+          "deleteFront",
+          "insertLast",
+          "getFront",
+          "getRear",
+          "deleteLast",
+          "deleteFront",
+          "getFront",
+          "getRear",
+          "deleteLast",
+          "isEmpty"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            10
+          ],
+          [
+            20
+          ],
+          [
+            30
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            40
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        20,
+        30,
+        true,
+        true,
+        10,
+        40,
+        true,
+        true,
+        30,
+        30,
+        true,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCircularDeque",
+          "isEmpty",
+          "isFull",
+          "insertFront",
+          "isFull",
+          "insertLast",
+          "insertFront",
+          "getFront",
+          "getRear",
+          "deleteLast",
+          "isEmpty",
+          "deleteFront",
+          "insertLast",
+          "getFront",
+          "getRear",
+          "deleteFront",
+          "getFront",
+          "getRear"
+        ],
+        "args": [
+          [
+            1
+          ],
+          [],
+          [],
+          [
+            5
+          ],
+          [],
+          [
+            6
+          ],
+          [
+            7
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            9
+          ],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        5,
+        5,
+        true,
+        true,
+        false,
+        true,
+        9,
+        9,
+        true,
+        -1,
+        -1
+      ]
+    }
+  ]
+}

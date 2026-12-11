@@ -1,0 +1,233 @@
+{
+  "problemId": 547,
+  "titleSlug": "number-of-provinces",
+  "title": "Number of Provinces",
+  "titleZh": "省份數量",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-provinces/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "isConnected": "代表城市間直接相連關係的 n x n 對稱相鄰矩陣",
+    "n": "城市的總數",
+    "parent": "並查集的父節點陣列，初始時每座城市各自為根節點",
+    "provinces": "目前尚未合併的獨立省份（連通分量）數量",
+    "i": "目前查詢或遍歷的城市索引",
+    "j": "上三角遍歷中與城市 i 配對檢查的城市索引",
+    "root_i": "城市 i 所屬連通分量的根節點",
+    "root_j": "城市 j 所屬連通分量的根節點"
+  },
+  "complexity": {
+    "time": "O(n^2 * alpha(n))",
+    "space": "O(n)"
+  },
+  "summary": "使用函式型並查集（帶路徑壓縮）將每個城市初始化為獨立省份（provinces = n）。由於相鄰矩陣對稱，僅需遍歷上三角所有城市對 (i, j)；當 isConnected[i][j] == 1 且 union(i, j) 成功合併兩個原本不連通的集合時，將省份數量減一，最終回傳剩餘的省份總數。",
+  "entryPoint": "findCircleNum",
+  "devPreview": [
+    "class Solution:",
+    "    def findCircleNum(self, isConnected: list[list[int]]) -> int:",
+    "        n = len(isConnected)  # <- [NEW] 從相鄰矩陣取得城市總數",
+    "        parent = [i for i in range(n)]",
+    "        provinces = n  # <- [NEW] 初始化省份數量為 n，隨每次有效合併遞減",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> bool:",
+    "            root_i, root_j = find(i), find(j)  # <- [MOD] 先找出兩座城市所屬的根節點",
+    "            if root_i == root_j:  # <- [NEW] 若已在同一省份則無須合併",
+    "                return False  # <- [NEW] 回傳 False 表示未發生合併",
+    "            parent[root_j] = root_i  # <- [MOD] 以已查得的根節點將 j 的集合併入 i",
+    "            return True  # <- [NEW] 回傳 True 表示成功合併兩個不同省份",
+    "",
+    "        for i in range(n):  # <- [MOD] 改為遍歷相鄰矩陣而非邊串列",
+    "            for j in range(i + 1, n):  # <- [NEW] 因無向圖矩陣對稱，僅需遍歷上三角",
+    "                if isConnected[i][j] == 1 and union(i, j):  # <- [NEW] 若兩城市相連且成功合併不同省份",
+    "                    provinces -= 1  # <- [NEW] 每次有效合併使省份總數減一",
+    "",
+    "        return provinces  # <- [MOD] 直接回傳即時維護的省份計數，省去最後統計根節點集合"
+  ],
+  "annotatedCode": "class Solution:\n    def findCircleNum(self, isConnected: list[list[int]]) -> int:\n        [[new|n = len(isConnected)|Get total number of cities from adjacency matrix|從相鄰矩陣取得城市總數]]\n        parent = [i for i in range(n)]\n        [[new|provinces = n|Track remaining connected components starting from n|初始化省份數量為 n，隨每次有效合併遞減]]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> bool:\n            [[mod|root_i, root_j = find(i), find(j)|Find roots of both cities before merging|先找出兩座城市所屬的根節點]]\n            [[new|if root_i == root_j:|Skip merge if already in the same province|若已在同一省份則無須合併]]\n                [[new|return False|Indicate no new merge occurred|回傳 False 表示未發生合併]]\n            [[mod|parent[root_j] = root_i|Merge root of j under root of i using cached roots|以已查得的根節點將 j 的集合併入 i]]\n            [[new|return True|Indicate two distinct provinces were merged|回傳 True 表示成功合併兩個不同省份]]\n\n        [[mod|for i in range(n):|Iterate over adjacency matrix instead of edge list|改為遍歷相鄰矩陣而非邊串列]]\n            [[new|for j in range(i + 1, n):|Only inspect upper triangle since graph is undirected|因無向圖矩陣對稱，僅需遍歷上三角]]\n                [[new|if isConnected[i][j] == 1 and union(i, j):|Merge directly connected cities from different provinces|若兩城市相連且成功合併不同省份]]\n                    [[new|provinces -= 1|Decrement province count on each successful merge|每次有效合併使省份總數減一]]\n\n        [[mod|return provinces|Return maintained component count directly instead of counting unique roots|直接回傳即時維護的省份計數，省去最後統計根節點集合]]\n",
+  "testCases": [
+    {
+      "input": {
+        "isConnected": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "isConnected": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "isConnected": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "isConnected": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "isConnected": [
+          [
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "isConnected": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "isConnected": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

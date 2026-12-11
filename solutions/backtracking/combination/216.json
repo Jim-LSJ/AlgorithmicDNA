@@ -1,0 +1,159 @@
+{
+  "problemId": 216,
+  "titleSlug": "combination-sum-iii",
+  "title": "Combination Sum III",
+  "titleZh": "組合總和 III",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/combination-sum-iii/",
+  "officialTags": [
+    "Array",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "k": "每個組合需選取的相異數字個數（與模板參數 k 完全一致）",
+    "n": "目標總和（對應初始 remaining；模板中的上限 n 在本題固定為 9）",
+    "results": "儲存所有長度為 k 且總和等於 n 的唯一組合結果陣列",
+    "backtrack": "組合回溯遞迴函式，透過 start 確保遞增選取 1..9 且每個數字最多使用一次",
+    "start": "本層迴圈開始枚舉的最小數字（範圍 1..9），避免產生重複組合",
+    "prefix": "目前已選取的數字路徑陣列",
+    "remaining": "距離目標總和 n 尚缺的剩餘數值"
+  },
+  "complexity": {
+    "time": "O(k * C(9, k))",
+    "space": "O(k)"
+  },
+  "summary": "套用基礎組合回溯模板（Unique 1..n choose k，backtracking/combination_1），將候選數字範圍固定為 1 到 9，並在 backtrack 中新增 remaining 參數追蹤距離目標總和 n 尚缺的數值。當 len(prefix) == k 時，僅在 remaining == 0 才複製 prefix[:] 存入 results 並返回；迴圈枚舉 i in range(start, 10) 時，因數字嚴格遞增，若 i > remaining 則後續數字必超出目標，直接 break 剪枝；否則將 i 加入 prefix，遞迴呼叫 backtrack(i + 1, prefix, remaining - i) 確保每個數字最多使用一次，返回後再彈出回溯。時間複雜度 O(k * C(9, k))，空間複雜度 O(k)（不含輸出空間）。",
+  "entryPoint": "combinationSum3",
+  "devPreview": [
+    "class Solution:",
+    "    def combinationSum3(self, k: int, n: int) -> list[list[int]]:",
+    "        results = []",
+    "",
+    "        def backtrack(start, prefix, remaining):  # <- [MOD] 新增 remaining 參數以追蹤距離目標總和 n 還差的數值",
+    "            if len(prefix) == k:",
+    "                if remaining == 0:  # <- [NEW] 僅當剩餘目標值歸零（組合總和等於 n）時才記錄結果",
+    "                    results.append(prefix[:])",
+    "                return",
+    "            for i in range(start, 10):  # <- [MOD] 將候選數字範圍固定為 1 到 9（取代模板的 1..n）",
+    "                if i > remaining:  # <- [NEW] 因 i 嚴格遞增，若當前數字已大於 remaining，後續數字皆會超過目標，提前剪枝",
+    "                    break  # <- [NEW] 提前終止本層迴圈以完成剪枝",
+    "                prefix.append(i)",
+    "                backtrack(i + 1, prefix, remaining - i)  # <- [MOD] 遞迴前往 i + 1（每個數字最多使用一次），並從 remaining 扣除當前數字 i",
+    "                prefix.pop()",
+    "",
+    "        backtrack(1, [], n)  # <- [MOD] 從數字 1、空路徑與初始剩餘目標總和 n 開始回溯",
+    "        return results"
+  ],
+  "annotatedCode": "class Solution:\n    def combinationSum3(self, k: int, n: int) -> list[list[int]]:\n        results = []\n\n        [[mod|def backtrack(start, prefix, remaining):|Add remaining parameter to track the leftover sum needed to reach target n|新增 remaining 參數以追蹤距離目標總和 n 還差的數值]]\n            if len(prefix) == k:\n                [[new|if remaining == 0:|Only record the combination when its sum equals n (remaining == 0)|僅當剩餘目標值歸零（組合總和等於 n）時才記錄結果]]\n                    results.append(prefix[:])\n                return\n            [[mod|for i in range(start, 10):|Fix candidate range to digits 1..9 instead of 1..n|將候選數字範圍固定為 1 到 9（取代模板的 1..n）]]\n                [[new|if i > remaining:|Prune search since i increases monotonically and all subsequent digits also exceed remaining|因 i 嚴格遞增，若當前數字已大於 remaining，後續數字皆會超過目標，提前剪枝]]\n                    [[new|break|Exit the loop early once i exceeds remaining|提前終止本層迴圈以完成剪枝]]\n                prefix.append(i)\n                [[mod|backtrack(i + 1, prefix, remaining - i)|Advance to i + 1 (each digit used at most once) while subtracting i from remaining|遞迴前往 i + 1（每個數字最多使用一次），並從 remaining 扣除當前數字 i]]\n                prefix.pop()\n\n        [[mod|backtrack(1, [], n)|Start backtracking from digit 1 with initial remaining sum equal to n|從數字 1、空路徑與初始剩餘目標總和 n 開始回溯]]\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "k": 3,
+        "n": 7
+      },
+      "expected": [
+        [
+          1,
+          2,
+          4
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 3,
+        "n": 9
+      },
+      "expected": [
+        [
+          1,
+          2,
+          6
+        ],
+        [
+          1,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          4
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 4,
+        "n": 1
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 2,
+        "n": 18
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 9,
+        "n": 45
+      },
+      "expected": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 2,
+        "n": 17
+      },
+      "expected": [
+        [
+          8,
+          9
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 2,
+        "n": 5
+      },
+      "expected": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

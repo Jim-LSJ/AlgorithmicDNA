@@ -1,0 +1,270 @@
+{
+  "problemId": 661,
+  "titleSlug": "image-smoother",
+  "title": "Image Smoother",
+  "titleZh": "圖片平滑器",
+  "difficulty": "Easy",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/image-smoother/",
+  "officialTags": [
+    "Array",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "img": "輸入的 m x n 灰階影像二維整數矩陣",
+    "rows": "影像矩陣的列數 m",
+    "cols": "影像矩陣的行數 n",
+    "ans": "儲存平滑處理後結果的 m x n 二維矩陣",
+    "r": "目前正在計算平滑值的目標格子列索引",
+    "c": "目前正在計算平滑值的目標格子行索引",
+    "total": "目標格子與其 3 x 3 有效鄰域內所有灰階值的總和",
+    "count": "目標格子與其 3 x 3 有效鄰域內落於矩陣邊界內的格子數量",
+    "nr": "3 x 3 鄰域掃描時的合法列索引，範圍為 [max(0, r - 1), min(rows - 1, r + 1)]",
+    "nc": "3 x 3 鄰域掃描時的合法行索引，範圍為 [max(0, c - 1), min(cols - 1, c + 1)]"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(1)"
+  },
+  "summary": "對 m x n 的灰階影像矩陣逐一計算每個格子的 3 x 3 平滑值。由於邊界與角落格子的鄰居可能不滿 9 個，掃描目標格子 (r, c) 周圍鄰域時，直接將列索引 nr 夾限在 [max(0, r - 1), min(rows - 1, r + 1)]、行索引 nc 夾限在 [max(0, c - 1), min(cols - 1, c + 1)]，即可免去越界判斷並精確累加所有有效格子的灰階總和 total 與個數 count。最後以整數除法 total // count（向下取整）寫入結果矩陣 ans[r][c]，避免原地覆寫影響尚未計算的相鄰格子。每個格子最多遍歷 9 個鄰域元素，整體時間複雜度為 O(m * n)，不包含輸出矩陣的額外空間複雜度為 O(1)。",
+  "entryPoint": "imageSmoother",
+  "devPreview": [
+    "class Solution:",
+    "    def imageSmoother(self, img: list[list[int]]) -> list[list[int]]:",
+    "        rows, cols = len(img), len(img[0])  # <- [NEW] 取得影像矩陣的列數與行數",
+    "        ans = [[0] * cols for _ in range(rows)]  # <- [NEW] 建立與原圖同尺寸的輸出矩陣避免原地修改干擾相鄰計算",
+    "        for r in range(rows):  # <- [NEW] 逐一列舉影像中的每個格子座標 (r, c)",
+    "            for c in range(cols):",
+    "                total = 0  # <- [NEW] 初始化當前 3 x 3 有效鄰域的像素總和與格子計數",
+    "                count = 0",
+    "                for nr in range(max(0, r - 1), min(rows, r + 2)):  # <- [NEW] 夾限 3 x 3 鄰域的列與行邊界並累加有效像素",
+    "                    for nc in range(max(0, c - 1), min(cols, c + 2)):",
+    "                        total += img[nr][nc]",
+    "                        count += 1",
+    "                ans[r][c] = total // count  # <- [NEW] 以向下取整的平均灰階值填入結果矩陣",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def imageSmoother(self, img: list[list[int]]) -> list[list[int]]:\n        [[new|rows, cols = len(img), len(img[0])|Read matrix dimensions|取得影像矩陣的列數與行數]]\n        [[new|ans = [[0] * cols for _ in range(rows)]|Allocate output matrix of same size|建立與原圖同尺寸的輸出矩陣避免原地修改干擾相鄰計算]]\n        [[new|for r in range(rows):|Iterate over every cell in the image|逐一列舉影像中的每個格子座標 (r, c)]]\n            for c in range(cols):\n                [[new|total = 0|Initialize neighborhood sum and valid cell count|初始化當前 3 x 3 有效鄰域的像素總和與格子計數]]\n                count = 0\n                [[new|for nr in range(max(0, r - 1), min(rows, r + 2)):|Clamp 3x3 neighborhood row and column bounds|夾限 3 x 3 鄰域的列與行邊界並累加有效像素]]\n                    for nc in range(max(0, c - 1), min(cols, c + 2)):\n                        total += img[nr][nc]\n                        count += 1\n                [[new|ans[r][c] = total // count|Store floored average in output cell|以向下取整的平均灰階值填入結果矩陣]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "img": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "img": [
+          [
+            100,
+            200,
+            100
+          ],
+          [
+            200,
+            50,
+            200
+          ],
+          [
+            100,
+            200,
+            100
+          ]
+        ]
+      },
+      "expected": [
+        [
+          137,
+          141,
+          137
+        ],
+        [
+          141,
+          138,
+          141
+        ],
+        [
+          137,
+          141,
+          137
+        ]
+      ]
+    },
+    {
+      "input": {
+        "img": [
+          [
+            5
+          ]
+        ]
+      },
+      "expected": [
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "input": {
+        "img": [
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1,
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "input": {
+        "img": [
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7
+          ],
+          [
+            8,
+            9,
+            10
+          ],
+          [
+            11,
+            12,
+            13
+          ],
+          [
+            14,
+            15,
+            16
+          ]
+        ]
+      },
+      "expected": [
+        [
+          4,
+          4,
+          5
+        ],
+        [
+          5,
+          6,
+          6
+        ],
+        [
+          8,
+          9,
+          9
+        ],
+        [
+          11,
+          12,
+          12
+        ],
+        [
+          13,
+          13,
+          14
+        ]
+      ]
+    },
+    {
+      "input": {
+        "img": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "input": {
+        "img": [
+          [
+            255,
+            0
+          ],
+          [
+            0,
+            255
+          ]
+        ]
+      },
+      "expected": [
+        [
+          127,
+          127
+        ],
+        [
+          127,
+          127
+        ]
+      ]
+    }
+  ]
+}

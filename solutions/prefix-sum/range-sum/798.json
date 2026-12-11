@@ -1,0 +1,163 @@
+{
+  "problemId": 798,
+  "titleSlug": "smallest-rotation-with-highest-score",
+  "title": "Smallest Rotation with Highest Score",
+  "titleZh": "得分最高的最小輪調",
+  "difficulty": "Hard",
+  "rating": 2129.7,
+  "contest": "Weekly Contest 75",
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-rotation-with-highest-score/",
+  "officialTags": [
+    "Array",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列，滿足 0 <= nums[i] < n",
+    "n": "陣列 nums 的長度，同時也是可能的旋轉步數總數",
+    "diff": "長度為 n + 1 的差分陣列，用於以 O(1) 標記每個元素可得分的旋轉區間 [low, high]",
+    "i": "當前元素在原陣列 nums 中的索引",
+    "num": "當前元素值 nums[i]",
+    "low": "元素 nums[i] 剛繞回索引 n - 1 並開始得分的最小旋轉步數 (i + 1) % n",
+    "high": "元素 nums[i] 降到數值以下前仍可得分的最大旋轉步數 (i - num + n) % n",
+    "k": "當前枚舉的左旋步數（0 <= k < n）",
+    "score": "透過差分陣列前綴和還原出的旋轉 k 步總得分",
+    "best_score": "目前已找到的最高得分",
+    "best_k": "達成最高得分的最小旋轉步數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "將問題轉換為「每個元素對哪些旋轉步數 k 有貢獻」，再以差分陣列（Difference Array）搭配前綴和還原求解。左旋 k 步後，原索引為 i 的元素 nums[i] 會移動至新索引 (i - k) % n，且在 (i - k) % n >= nums[i] 時獲得 1 分。由於題目保證 0 <= nums[i] < n，nums[i] 在剛從索引 0 繞回索引 n - 1 時必能得分，對應起始步數 low = (i + 1) % n；之後隨著 k 增加，其新索引逐步遞減，直到剛好等於 nums[i] 為止，對應結束步數 high = (i - num + n) % n。因此每個元素會在環狀區間 [low, high] 內貢獻 +1 分：我們在長度為 n + 1 的差分陣列 diff 上執行 diff[low] += 1 與 diff[high + 1] -= 1；若 low > high 代表區間跨過 n - 1 繞回 0（拆分為 [low, n - 1] 與 [0, high]），只需額外加上 diff[0] += 1 即可（當 nums[i] == 0 時亦自然涵蓋全部步數 [0, n - 1]）。最後由 k = 0 至 n - 1 累加前綴和 score += diff[k] 還原每個步數的總得分，並僅在 score > best_score 時更新 best_k，確保同分時回傳最小的旋轉步數 k。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "bestRotation",
+  "devPreview": [
+    "class Solution:",
+    "    def bestRotation(self, nums: list[int]) -> int:",
+    "        n = len(nums)",
+    "        diff = [0] * (n + 1)  # <- [MOD] 配置長度為 n + 1 的差分陣列，累計各旋轉步數 k 的得分區間",
+    "        for i, num in enumerate(nums):",
+    "            low = (i + 1) % n  # <- [NEW] nums[i] 繞到最右端 n - 1 並開始得分的最小旋轉步數",
+    "            high = (i - num + n) % n  # <- [NEW] nums[i] 仍滿足新索引 >= nums[i] 的最大旋轉步數",
+    "            diff[low] += 1",
+    "            diff[high + 1] -= 1",
+    "            if low > high:  # <- [NEW] 當區間跨過 n - 1 繞回 0 時，補上 [0, high] 的前段區間",
+    "                diff[0] += 1  # <- [NEW] 為繞回起點的前段區間 [0, high] 加上 +1",
+    "",
+    "        best_k = 0",
+    "        best_score = -1",
+    "        score = 0",
+    "        for k in range(n):",
+    "            score += diff[k]  # <- [MOD] 透過差分陣列的前綴和還原旋轉 k 步的總得分",
+    "            if score > best_score:  # <- [NEW] 使用嚴格大於（>），確保同分時保留最小的旋轉索引 k",
+    "                best_score = score",
+    "                best_k = k",
+    "        return best_k"
+  ],
+  "annotatedCode": "class Solution:\n    def bestRotation(self, nums: list[int]) -> int:\n        n = len(nums)\n        [[mod|diff = [0] * (n + 1)|Allocate difference array to accumulate scoring rotation intervals for each k|配置長度為 n + 1 的差分陣列，累計各旋轉步數 k 的得分區間]]\n        for i, num in enumerate(nums):\n            [[new|low = (i + 1) % n|Smallest k where nums[i] wraps to n - 1 and starts scoring|nums[i] 繞到最右端 n - 1 並開始得分的最小旋轉步數]]\n            [[new|high = (i - num + n) % n|Largest k where (i - k) % n still equals or exceeds nums[i]|nums[i] 仍滿足新索引 >= nums[i] 的最大旋轉步數]]\n            diff[low] += 1\n            diff[high + 1] -= 1\n            [[new|if low > high:|Handle cyclic interval wrapping past n - 1 back to 0|當區間跨過 n - 1 繞回 0 時，補上 [0, high] 的前段區間]]\n                [[new|diff[0] += 1|Add +1 for the wrapped prefix segment [0, high]|為繞回起點的前段區間 [0, high] 加上 +1]]\n\n        best_k = 0\n        best_score = -1\n        score = 0\n        for k in range(n):\n            [[mod|score += diff[k]|Reconstruct total score at rotation k via prefix sum of diff|透過差分陣列的前綴和還原旋轉 k 步的總得分]]\n            [[new|if score > best_score:|Use strict > so ties preserve the smallest rotation index k|使用嚴格大於（>），確保同分時保留最小的旋轉索引 k]]\n                best_score = score\n                best_k = k\n        return best_k\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          1,
+          4,
+          0
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          0,
+          2,
+          4
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          3,
+          2
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          1,
+          3,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          0
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          0,
+          3
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

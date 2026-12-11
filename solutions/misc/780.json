@@ -1,0 +1,138 @@
+{
+  "problemId": 780,
+  "titleSlug": "reaching-points",
+  "title": "Reaching Points",
+  "titleZh": "到達終點",
+  "difficulty": "Hard",
+  "rating": 1897.3,
+  "contest": "Weekly Contest 71",
+  "leetcodeUrl": "https://leetcode.com/problems/reaching-points/",
+  "officialTags": [
+    "Math",
+    "Euclidean Algorithm",
+    "Greatest Common Divisor"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "sx": "起點的 x 座標",
+    "sy": "起點的 y 座標",
+    "tx": "目標點（逆推過程中動態縮減）的 x 座標",
+    "ty": "目標點（逆推過程中動態縮減）的 y 座標"
+  },
+  "complexity": {
+    "time": "O(log(max(tx, ty)))",
+    "space": "O(1)"
+  },
+  "summary": "正向從 (sx, sy) 出發每一步都有兩個分支，狀態空間呈指數爆炸；但由於所有座標均為正整數，反向從 (tx, ty) 逆推時，每一步的前驅狀態都是唯一的——較大的座標必然是由原本的座標加上較小的座標而來（若 tx == ty 則不存在合法正整數前驅）。為避免重複減法在座標懸殊時耗時過長，當 tx > sx 且 ty > sy 時，直接以歐幾里得輾轉相除法取餘數一次跳過多次相減：若 tx > ty 則令 tx %= ty，否則令 ty %= tx（當 tx == ty 時 ty %= tx 會使 ty 歸零並安全結束迴圈）。取餘不會跳過合法起點，因為在 ty > sy 期間無法抵達 (sx, sy)，且若 sx >= ty 則即使中間經過 (sx, ty) 也無法再由 ty 減去 sx 得到正整數。迴圈終止後至少有一個座標不再大於對應起點，此時僅能沿單一座標反覆相減驗證：若 tx == sx 且 ty >= sy 則檢查 (ty - sy) % sx == 0；若 ty == sy 且 tx >= sx 則檢查 (tx - sx) % sy == 0；其餘情況皆不可達，回傳 False。每輪取餘至少使較大值減半，時間複雜度為 O(log(max(tx, ty)))，空間複雜度為 O(1)。",
+  "entryPoint": "reachingPoints",
+  "devPreview": [
+    "class Solution:",
+    "    def reachingPoints(self, sx: int, sy: int, tx: int, ty: int) -> bool:",
+    "        while tx > sx and ty > sy:  # <- [NEW] 從終點逆推：當兩座標皆嚴格大於起點時，唯一前驅方向由較大座標決定",
+    "            if tx > ty:",
+    "                tx %= ty  # <- [NEW] 以取餘一次合併多次減法 tx -= ty（類似歐幾里得輾轉相除）",
+    "            else:",
+    "                ty %= tx  # <- [NEW] 以取餘一次合併多次減法 ty -= tx（若 tx == ty 則 ty 歸零並終止迴圈）",
+    "        if tx == sx and ty >= sy:  # <- [NEW] x 座標已對齊，檢查剩餘 y 差值是否為 sx 的整數倍",
+    "            return (ty - sy) % sx == 0",
+    "        if ty == sy and tx >= sx:  # <- [NEW] y 座標已對齊，檢查剩餘 x 差值是否為 sy 的整數倍",
+    "            return (tx - sx) % sy == 0",
+    "        return False"
+  ],
+  "annotatedCode": "class Solution:\n    def reachingPoints(self, sx: int, sy: int, tx: int, ty: int) -> bool:\n        [[new|while tx > sx and ty > sy:|Work backward from target while both coordinates exceed source; the predecessor is unique|從終點逆推：當兩座標皆嚴格大於起點時，唯一前驅方向由較大座標決定]]\n            if tx > ty:\n                [[new|tx %= ty|Use modulo to batch repeated tx -= ty subtractions like Euclidean GCD|以取餘一次合併多次減法 tx -= ty（類似歐幾里得輾轉相除）]]\n            else:\n                [[new|ty %= tx|Use modulo to batch repeated ty -= tx subtractions; sets ty to 0 when tx == ty to exit cleanly|以取餘一次合併多次減法 ty -= tx（若 tx == ty 則 ty 歸零並終止迴圈）]]\n        [[new|if tx == sx and ty >= sy:|x matches sx; verify remaining y gap is a non-negative multiple of sx|x 座標已對齊，檢查剩餘 y 差值是否為 sx 的整數倍]]\n            return (ty - sy) % sx == 0\n        [[new|if ty == sy and tx >= sx:|y matches sy; verify remaining x gap is a non-negative multiple of sy|y 座標已對齊，檢查剩餘 x 差值是否為 sy 的整數倍]]\n            return (tx - sx) % sy == 0\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "sx": 1,
+        "sy": 1,
+        "tx": 3,
+        "ty": 5
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "sx": 1,
+        "sy": 1,
+        "tx": 2,
+        "ty": 2
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "sx": 1,
+        "sy": 1,
+        "tx": 1,
+        "ty": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "sx": 1,
+        "sy": 1,
+        "tx": 1000000000,
+        "ty": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "sx": 1,
+        "sy": 1,
+        "tx": 5,
+        "ty": 5
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "sx": 3,
+        "sy": 3,
+        "tx": 1,
+        "ty": 2
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "sx": 9,
+        "sy": 10,
+        "tx": 9,
+        "ty": 19
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "sx": 1,
+        "sy": 8,
+        "tx": 4,
+        "ty": 15
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "sx": 2,
+        "sy": 2,
+        "tx": 6,
+        "ty": 4
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "sx": 3,
+        "sy": 7,
+        "tx": 3,
+        "ty": 4
+      },
+      "expected": false
+    }
+  ]
+}

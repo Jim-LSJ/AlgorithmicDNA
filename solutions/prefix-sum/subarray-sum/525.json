@@ -1,0 +1,143 @@
+{
+  "problemId": 525,
+  "titleSlug": "contiguous-array",
+  "title": "Contiguous Array",
+  "titleZh": "連續陣列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/contiguous-array/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/subarray-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/subarray-sum_1.py",
+  "variableMapping": {
+    "nums": "nums (輸入的二元整數陣列，元素僅為 0 或 1)",
+    "max_len": "max_len (目前找到 0 與 1 數量相等的最長連續子陣列長度)",
+    "curr_sum": "curr_sum (將 0 視為 -1、1 視為 +1 後的累積前綴和)",
+    "prefix_map": "prefix_map (雜湊表，映射每個前綴和至其最早出現的索引，初始化 {0: -1} 以處理從索引 0 開始的子陣列)",
+    "i": "i (目前遍歷到的陣列索引)",
+    "num": "num (目前遍歷到的陣列元素值)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "將二元陣列中的 0 視為 -1、1 視為 +1，題目即轉化為「尋找總和為 0 的最長連續子陣列」（Prefix Sum + HashMap）。遍歷陣列時維護當前前綴和 curr_sum，並以雜湊表 prefix_map 僅記錄每個前綴和「最早」出現的索引（預置 {0: -1} 以涵蓋從索引 0 開始即平衡的子陣列）。若當前 curr_sum 已存在於 prefix_map 中，表示兩索引之間的區間和為 0（0 與 1 數量相等），更新 max_len = max(max_len, i - prefix_map[curr_sum])；否則記錄該前綴和首次出現的索引 i，不覆蓋既有索引以最大化後續子陣列長度。單次遍歷即可完成，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "findMaxLength",
+  "devPreview": [
+    "class Solution:",
+    "    def findMaxLength(self, nums: list[int]) -> int:",
+    "        max_len = 0  # <- [MOD] 改以 max_len 追蹤 0 與 1 數量相等的最長子陣列長度，而非累計子陣列數量",
+    "        curr_sum = 0",
+    "        prefix_map = {0: -1}  # <- [MOD] 改以雜湊表 prefix_map 記錄每個前綴和最早出現的索引，並預置前綴和 0 於索引 -1",
+    "        for i, num in enumerate(nums):  # <- [MOD] 同時追蹤索引 i 與元素 num 以計算子陣列長度",
+    "            curr_sum += 1 if num == 1 else -1  # <- [MOD] 將 0 視為 -1、1 視為 +1，使 0 與 1 數量相等的區間淨和為 0",
+    "            if curr_sum in prefix_map:  # <- [MOD] 檢查目前前綴和是否曾經出現過",
+    "                max_len = max(max_len, i - prefix_map[curr_sum])  # <- [MOD] 以目前索引減去該前綴和最早出現的索引來更新最大長度 max_len",
+    "            else:  # <- [NEW] 僅記錄每個前綴和最早出現的索引，以最大化後續子陣列長度",
+    "                prefix_map[curr_sum] = i  # <- [MOD] 存入該前綴和首次出現的索引 i",
+    "        return max_len  # <- [MOD] 回傳找到的最長平衡子陣列長度"
+  ],
+  "annotatedCode": "class Solution:\n    def findMaxLength(self, nums: list[int]) -> int:\n        [[mod|max_len = 0|Track maximum length of a balanced subarray instead of counting subarrays|改以 max_len 追蹤 0 與 1 數量相等的最長子陣列長度，而非累計子陣列數量]]\n        curr_sum = 0\n        [[mod|prefix_map = {0: -1}|Store earliest index for each prefix sum instead of frequency, seeded with sum 0 at index -1|改以雜湊表 prefix_map 記錄每個前綴和最早出現的索引，並預置前綴和 0 於索引 -1]]\n        [[mod|for i, num in enumerate(nums):|Track current index i alongside num to compute subarray length|同時追蹤索引 i 與元素 num 以計算子陣列長度]]\n            [[mod|curr_sum += 1 if num == 1 else -1|Treat 0 as -1 and 1 as +1 so equal counts yield zero net sum|將 0 視為 -1、1 視為 +1，使 0 與 1 數量相等的區間淨和為 0]]\n            [[mod|if curr_sum in prefix_map:|Check whether the same prefix sum has appeared earlier|檢查目前前綴和是否曾經出現過]]\n                [[mod|max_len = max(max_len, i - prefix_map[curr_sum])|Update max_len using distance from the earliest matching prefix sum index|以目前索引減去該前綴和最早出現的索引來更新最大長度 max_len]]\n            [[new|else:|Only store the earliest index for each prefix sum to maximize future subarray length|僅記錄每個前綴和最早出現的索引，以最大化後續子陣列長度]]\n                [[mod|prefix_map[curr_sum] = i|Record the first occurrence index of curr_sum|存入該前綴和首次出現的索引 i]]\n        [[mod|return max_len|Return the maximum balanced subarray length found|回傳找到的最長平衡子陣列長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          0,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          0
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "expected": 6
+    }
+  ]
+}

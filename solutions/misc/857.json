@@ -1,0 +1,190 @@
+{
+  "problemId": 857,
+  "titleSlug": "minimum-cost-to-hire-k-workers",
+  "title": "Minimum Cost to Hire K Workers",
+  "titleZh": "僱用 K 名工人的最低成本",
+  "difficulty": "Hard",
+  "rating": 2259.7,
+  "contest": "Weekly Contest 90",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-hire-k-workers/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "quality": "輸入的每位工人工作品質整數陣列",
+    "wage": "輸入的每位工人最低期望薪資整數陣列",
+    "k": "必須僱用的工人人數",
+    "workers": "依單位品質薪資比 (wage / quality) 由小到大排序後的 (ratio, quality) 元組陣列",
+    "max_heap": "以負值模擬的最大堆積，維護目前最多 k 位工人的工作品質",
+    "quality_sum": "目前保留在最大堆積中之工人的工作品質總和",
+    "min_cost": "遍歷所有候選基準薪資比後求得的最低僱用總成本",
+    "ratio": "當前工人的單位品質最低薪資比，作為候選組的統一計薪基準",
+    "q": "當前工人的工作品質"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用「依單位品質薪資比排序 + 最大堆積」的貪婪策略（Greedy + Max-Heap）。若選定一組 k 名工人並以統一費率 R（每單位品質薪資）發薪，則每位入選工人都必須滿足 R >= wage[i] / quality[i]，因此該組的最低可行費率必定由組內單位品質薪資比最大的工人決定，總成本即為 max(wage[i] / quality[i]) * sum(quality[i])。基於此性質，我們先將所有工人依 (wage / quality, quality) 由小到大排序，再由左至右枚舉每位工人作為當前候選組的計薪基準 ratio。此時所有已遍歷過的工人其薪資比皆不大於 ratio，均符合入選資格；為了使總成本最小，只需在這些候選工人中挑出品質總和最小的 k 人。我們以儲存負品質值的 max_heap 動態維護最多 k 名工人與其品質總和 quality_sum：每次加入新工人後，若堆積人數超過 k 就彈出品質最大的工人並自 quality_sum 扣除；一旦人數達到 k 即計算 ratio * quality_sum 更新 min_cost。排序耗時 O(n log n)，每個工人至多進出大小為 k 的堆積各一次耗時 O(n log k)，整體時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "mincostToHireWorkers",
+  "devPreview": [
+    "import heapq",
+    "",
+    "class Solution:",
+    "    def mincostToHireWorkers(self, quality: list[int], wage: list[int], k: int) -> float:",
+    "        workers = sorted((w / q, q) for q, w in zip(quality, wage))  # <- [NEW] 依單位品質薪資比由小到大排序，使遍歷到的工人可作為當前候選組的計薪基準",
+    "        max_heap: list[int] = []",
+    "        quality_sum = 0",
+    "        min_cost = float(\"inf\")",
+    "        for ratio, q in workers:",
+    "            heapq.heappush(max_heap, -q)  # <- [NEW] 將品質取負壓入最大堆積，以維護候選工人中品質最小的 k 人",
+    "            quality_sum += q",
+    "            if len(max_heap) > k:  # <- [NEW] 當堆積人數超過 k 時，淘汰品質最大的工人以最小化品質總和",
+    "                quality_sum += heapq.heappop(max_heap)  # <- [NEW] 從品質總和中扣除被淘汰的最大品質值",
+    "            if len(max_heap) == k:  # <- [NEW] 湊滿 k 名工人時，以當前工人的薪資比乘以品質總和更新最低總成本",
+    "                min_cost = min(min_cost, ratio * quality_sum)",
+    "        return min_cost"
+  ],
+  "annotatedCode": "import heapq\n\nclass Solution:\n    def mincostToHireWorkers(self, quality: list[int], wage: list[int], k: int) -> float:\n        [[new|workers = sorted((w / q, q) for q, w in zip(quality, wage))|Sort workers by wage-to-quality ratio ascending so each worker can serve as the group rate cap|依單位品質薪資比由小到大排序，使遍歷到的工人可作為當前候選組的計薪基準]]\n        max_heap: list[int] = []\n        quality_sum = 0\n        min_cost = float(\"inf\")\n        for ratio, q in workers:\n            [[new|heapq.heappush(max_heap, -q)|Push negated quality into max-heap to track the smallest k qualities among eligible workers|將品質取負壓入最大堆積，以維護候選工人中品質最小的 k 人]]\n            quality_sum += q\n            [[new|if len(max_heap) > k:|Evict the worker with the largest quality when the group exceeds k members|當堆積人數超過 k 時，淘汰品質最大的工人以最小化品質總和]]\n                [[new|quality_sum += heapq.heappop(max_heap)|Subtract the evicted largest quality from the running quality sum|從品質總和中扣除被淘汰的最大品質值]]\n            [[new|if len(max_heap) == k:|Once k workers are selected, evaluate total cost at the current captain's wage ratio|湊滿 k 名工人時，以當前工人的薪資比乘以品質總和更新最低總成本]]\n                min_cost = min(min_cost, ratio * quality_sum)\n        return min_cost\n",
+  "testCases": [
+    {
+      "input": {
+        "quality": [
+          10,
+          20,
+          5
+        ],
+        "wage": [
+          70,
+          50,
+          30
+        ],
+        "k": 2
+      },
+      "expected": 105.0
+    },
+    {
+      "input": {
+        "quality": [
+          3,
+          1,
+          10,
+          10,
+          1
+        ],
+        "wage": [
+          4,
+          8,
+          2,
+          2,
+          7
+        ],
+        "k": 3
+      },
+      "expected": 30.666666666666668
+    },
+    {
+      "input": {
+        "quality": [
+          10,
+          20,
+          5
+        ],
+        "wage": [
+          70,
+          50,
+          30
+        ],
+        "k": 1
+      },
+      "expected": 30.0
+    },
+    {
+      "input": {
+        "quality": [
+          4,
+          6,
+          10
+        ],
+        "wage": [
+          8,
+          18,
+          20
+        ],
+        "k": 3
+      },
+      "expected": 60.0
+    },
+    {
+      "input": {
+        "quality": [
+          5,
+          10,
+          2,
+          8
+        ],
+        "wage": [
+          15,
+          30,
+          6,
+          24
+        ],
+        "k": 2
+      },
+      "expected": 21.0
+    },
+    {
+      "input": {
+        "quality": [
+          100,
+          1,
+          1
+        ],
+        "wage": [
+          100,
+          2,
+          3
+        ],
+        "k": 2
+      },
+      "expected": 6.0
+    },
+    {
+      "input": {
+        "quality": [
+          7
+        ],
+        "wage": [
+          42
+        ],
+        "k": 1
+      },
+      "expected": 42.0
+    },
+    {
+      "input": {
+        "quality": [
+          4,
+          5,
+          1,
+          3
+        ],
+        "wage": [
+          12,
+          10,
+          5,
+          6
+        ],
+        "k": 2
+      },
+      "expected": 16.0
+    }
+  ]
+}

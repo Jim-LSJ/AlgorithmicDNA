@@ -1,0 +1,389 @@
+{
+  "problemId": 706,
+  "titleSlug": "design-hashmap",
+  "title": "Design HashMap",
+  "titleZh": "設計雜湊映射",
+  "difficulty": "Easy",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/design-hashmap/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Linked List",
+    "Design",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "size": "雜湊桶的質數總量（1009），用以均勻分散鍵值並降低雜湊碰撞機率",
+    "buckets": "大小為 size 的串列陣列，每個桶以分離連結法存放 [key, value] 鍵值對",
+    "_hash": "雜湊函式，以 key % self.size 計算鍵對應的桶索引",
+    "key": "欲插入、查詢或刪除的非負整數鍵（0 <= key <= 10^6）",
+    "value": "鍵對應的非負整數值（0 <= value <= 10^6）",
+    "bucket": "經雜湊映射後對應的單一碰撞桶串列",
+    "pair": "桶中存放的 [key, value] 鍵值對串列"
+  },
+  "complexity": {
+    "time": "O(1) average per operation (O(N / B) with B = 1009 buckets, O(N) worst-case)",
+    "space": "O(B + N) where B = 1009 is the bucket count and N is the number of stored keys"
+  },
+  "summary": "採用分離連結法（Separate Chaining）實作雜湊映射，選定質數桶量 size = 1009 建立二維串列 buckets，每個桶儲存 [key, value] 鍵值對，並以 _hash(key) = key % self.size 計算目標桶索引。執行 put(key, value) 時掃描對應桶，若鍵已存在則原地覆寫 value，否則附加新鍵值對 [key, value]；執行 get(key) 時於對應桶線性搜尋，找到即回傳對應值，未命中則回傳 -1；執行 remove(key) 時定位目標鍵索引並以 pop(i) 移除。在鍵均勻分布下，各操作平均時間複雜度為 O(1)，總空間複雜度為 O(B + N)。",
+  "entryPoint": "MyHashMap",
+  "devPreview": [
+    "class MyHashMap:",
+    "    def __init__(self):",
+    "        self.size = 1009  # <- [NEW] 選用質數 1009 作為桶數以降低雜湊碰撞聚集",
+    "        self.buckets: list[list[list[int]]] = [[] for _ in range(self.size)]  # <- [NEW] 建立分離連結法桶陣列，每桶存放 [key, value] 鍵值對",
+    "",
+    "    def _hash(self, key: int) -> int:",
+    "        return key % self.size  # <- [NEW] 以取模運算將整數鍵映射到對應桶索引",
+    "",
+    "    def put(self, key: int, value: int) -> None:",
+    "        bucket = self.buckets[self._hash(key)]",
+    "        for pair in bucket:",
+    "            if pair[0] == key:",
+    "                pair[1] = value  # <- [NEW] 若鍵已存在於桶中，直接覆寫對應的 value",
+    "                return",
+    "        bucket.append([key, value])  # <- [NEW] 若鍵不存在，附加新的 [key, value] 鍵值對",
+    "",
+    "    def get(self, key: int) -> int:",
+    "        bucket = self.buckets[self._hash(key)]",
+    "        for k, v in bucket:",
+    "            if k == key:",
+    "                return v  # <- [NEW] 在目標桶中命中鍵時回傳其對應值",
+    "        return -1  # <- [NEW] 桶中找不到該鍵時依題意回傳 -1",
+    "",
+    "    def remove(self, key: int) -> None:",
+    "        bucket = self.buckets[self._hash(key)]",
+    "        for i, (k, _) in enumerate(bucket):",
+    "            if k == key:",
+    "                bucket.pop(i)  # <- [NEW] 找到目標鍵後由該桶移除對應鍵值對",
+    "                return"
+  ],
+  "annotatedCode": "class MyHashMap:\n    def __init__(self):\n        [[new|self.size = 1009|Choose prime bucket count 1009 to minimize hash clustering|選用質數 1009 作為桶數以降低雜湊碰撞聚集]]\n        [[new|self.buckets: list[list[list[int]]] = [[] for _ in range(self.size)]|Initialize separate-chaining buckets storing [key, value] pairs|建立分離連結法桶陣列，每桶存放 [key, value] 鍵值對]]\n\n    def _hash(self, key: int) -> int:\n        [[new|return key % self.size|Map integer key to bucket index via modulo hashing|以取模運算將整數鍵映射到對應桶索引]]\n\n    def put(self, key: int, value: int) -> None:\n        bucket = self.buckets[self._hash(key)]\n        for pair in bucket:\n            if pair[0] == key:\n                [[new|pair[1] = value|Update value in place when key already exists in the bucket|若鍵已存在於桶中，直接覆寫對應的 value]]\n                return\n        [[new|bucket.append([key, value])|Append new [key, value] pair when key is not present|若鍵不存在，附加新的 [key, value] 鍵值對]]\n\n    def get(self, key: int) -> int:\n        bucket = self.buckets[self._hash(key)]\n        for k, v in bucket:\n            if k == key:\n                [[new|return v|Return mapped value when key is found in the bucket|在目標桶中命中鍵時回傳其對應值]]\n        [[new|return -1|Return -1 when key is absent from the bucket|桶中找不到該鍵時依題意回傳 -1]]\n\n    def remove(self, key: int) -> None:\n        bucket = self.buckets[self._hash(key)]\n        for i, (k, _) in enumerate(bucket):\n            if k == key:\n                [[new|bucket.pop(i)|Remove matching [key, value] entry from the bucket|找到目標鍵後由該桶移除對應鍵值對]]\n                return\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashMap",
+          "put",
+          "put",
+          "get",
+          "get",
+          "put",
+          "get",
+          "remove",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        1,
+        -1,
+        null,
+        1,
+        null,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashMap",
+          "put",
+          "put",
+          "put",
+          "get",
+          "get",
+          "get",
+          "put",
+          "get",
+          "remove",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            0,
+            10
+          ],
+          [
+            1009,
+            20
+          ],
+          [
+            2018,
+            30
+          ],
+          [
+            0
+          ],
+          [
+            1009
+          ],
+          [
+            2018
+          ],
+          [
+            1009,
+            25
+          ],
+          [
+            1009
+          ],
+          [
+            1009
+          ],
+          [
+            0
+          ],
+          [
+            1009
+          ],
+          [
+            2018
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        10,
+        20,
+        30,
+        null,
+        25,
+        null,
+        10,
+        -1,
+        30
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashMap",
+          "put",
+          "get",
+          "put",
+          "get",
+          "remove",
+          "get",
+          "put",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            42,
+            99
+          ],
+          [
+            42
+          ],
+          [
+            42,
+            0
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42,
+            7
+          ],
+          [
+            42
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        99,
+        null,
+        0,
+        null,
+        -1,
+        null,
+        7
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashMap",
+          "remove",
+          "get",
+          "put",
+          "remove",
+          "get",
+          "remove",
+          "remove",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            10,
+            100
+          ],
+          [
+            5
+          ],
+          [
+            10
+          ],
+          [
+            10
+          ],
+          [
+            10
+          ],
+          [
+            10
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        -1,
+        null,
+        null,
+        100,
+        null,
+        null,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyHashMap",
+          "put",
+          "put",
+          "get",
+          "get",
+          "put",
+          "put",
+          "get",
+          "get",
+          "remove",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            0,
+            0
+          ],
+          [
+            1000000,
+            1000000
+          ],
+          [
+            0
+          ],
+          [
+            1000000
+          ],
+          [
+            0,
+            1000000
+          ],
+          [
+            1000000,
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1000000
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1000000
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        0,
+        1000000,
+        null,
+        null,
+        1000000,
+        0,
+        null,
+        -1,
+        0
+      ]
+    }
+  ]
+}

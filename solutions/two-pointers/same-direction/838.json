@@ -1,0 +1,123 @@
+{
+  "problemId": 838,
+  "titleSlug": "push-dominoes",
+  "title": "Push Dominoes",
+  "titleZh": "推多米諾",
+  "difficulty": "Medium",
+  "rating": 1638.1,
+  "contest": "Weekly Contest 85",
+  "leetcodeUrl": "https://leetcode.com/problems/push-dominoes/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "two-pointers/same-direction"
+  ],
+  "templateVariant": "patterns/two-pointers/same-direction_1.py",
+  "variableMapping": {
+    "dominoes": "初始多米諾骨牌狀態字串，由 'L'、'R'、'.' 組成",
+    "s": "在首尾補上虛擬哨兵 'L' 與 'R' 後的新字串，統一所有邊界區間處理",
+    "res": "收集各區段最終狀態字元片段的結果列表",
+    "slow": "指向目前區段左邊界（已受力骨牌或左哨兵）的慢指標",
+    "fast": "向右掃描並定位目前區段右邊界（下一個非 '.' 骨牌或右哨兵）的快指標",
+    "mid": "slow 與 fast 兩邊界之間連續未推倒骨牌 '.' 的數量"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用同向雙指標（Same-Direction Two Pointers）搭配首尾哨兵，在單次線性掃描中直接決定每段連續直立骨牌 '.' 的最終狀態。先在原字串首尾分別加上不影響內部倒向的虛擬哨兵，構造 s = 'L' + dominoes + 'R'，使每一段 '.' 區間都必然夾在兩個明確的受力邊界 s[slow] 與 s[fast] 之間。初始化慢指標 slow = 0，快指標 fast 由 1 向右掃描：每當遇到非 '.' 字元，計算中間直立骨牌數 mid = fast - slow - 1，若 slow > 0 則先將真實左邊界 s[slow] 加入結果 res，再依兩端受力方向分三種情況填入中間區段：（1）兩端同向（'L...L' 或 'R...R'），中間全倒向 s[slow]；（2）兩端背離（'L...R'），中間不受力維持 '.'；（3）兩端相向（'R...L'），左右兩側各倒 mid // 2 個 'R' 與 'L'，若 mid 為奇數則正中央受力平衡維持一個 '.'。最後更新 slow = fast 進入下一區間。每個字元僅掃描與寫入一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "pushDominoes",
+  "devPreview": [
+    "class Solution:",
+    "    def pushDominoes(self, dominoes: str) -> str:",
+    "        s = \"L\" + dominoes + \"R\"  # <- [NEW] 首尾補上虛擬哨兵 'L' 與 'R'，讓所有直立區段都有明確的左右受力邊界",
+    "        res: list[str] = []",
+    "        slow = 0",
+    "        for fast in range(1, len(s)):",
+    "            if s[fast] == \".\":  # <- [MOD] 跳過直立骨牌 '.'，直到 fast 抵達目前區段的右邊界",
+    "                continue",
+    "            mid = fast - slow - 1",
+    "            if slow > 0:",
+    "                res.append(s[slow])",
+    "            if s[slow] == s[fast]:  # <- [NEW] 兩端同向（L...L 或 R...R）時，中間骨牌全數倒向同一方向",
+    "                res.append(s[slow] * mid)",
+    "            elif s[slow] == \"L\" and s[fast] == \"R\":  # <- [NEW] 兩端背離（L...R）時，中間骨牌不受力保持直立",
+    "                res.append(\".\" * mid)",
+    "            else:",
+    "                res.append(\"R\" * (mid // 2) + \".\" * (mid % 2) + \"L\" * (mid // 2))  # <- [NEW] 兩端相向（R...L）時，兩側對稱傾倒，奇數長度正中央受力平衡保持直立",
+    "            slow = fast  # <- [MOD] 將慢指標推進至目前右邊界，作為下一個區段的起點",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "class Solution:\n    def pushDominoes(self, dominoes: str) -> str:\n        [[new|s = \"L\" + dominoes + \"R\"|Pad left 'L' and right 'R' sentinels so every upright segment has explicit boundary forces|首尾補上虛擬哨兵 'L' 與 'R'，讓所有直立區段都有明確的左右受力邊界]]\n        res: list[str] = []\n        slow = 0\n        for fast in range(1, len(s)):\n            [[mod|if s[fast] == \".\":|Skip upright dominoes until fast reaches the right boundary of the current segment|跳過直立骨牌 '.'，直到 fast 抵達目前區段的右邊界]]\n                continue\n            mid = fast - slow - 1\n            if slow > 0:\n                res.append(s[slow])\n            [[new|if s[slow] == s[fast]:|Same boundary directions topple all middle dominoes toward that direction|兩端同向（L...L 或 R...R）時，中間骨牌全數倒向同一方向]]\n                res.append(s[slow] * mid)\n            [[new|elif s[slow] == \"L\" and s[fast] == \"R\":|Outward forces leave all middle dominoes standing upright|兩端背離（L...R）時，中間骨牌不受力保持直立]]\n                res.append(\".\" * mid)\n            else:\n                [[new|res.append(\"R\" * (mid // 2) + \".\" * (mid % 2) + \"L\" * (mid // 2))|Inward forces topple both halves symmetrically, leaving the exact center upright if odd|兩端相向（R...L）時，兩側對稱傾倒，奇數長度正中央受力平衡保持直立]]\n            [[mod|slow = fast|Advance slow pointer to the current right boundary for the next interval|將慢指標推進至目前右邊界，作為下一個區段的起點]]\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "dominoes": "RR.L"
+      },
+      "expected": "RR.L"
+    },
+    {
+      "input": {
+        "dominoes": ".L.R...LR..L.."
+      },
+      "expected": "LL.RR.LLRRLL.."
+    },
+    {
+      "input": {
+        "dominoes": "...."
+      },
+      "expected": "...."
+    },
+    {
+      "input": {
+        "dominoes": "."
+      },
+      "expected": "."
+    },
+    {
+      "input": {
+        "dominoes": "L"
+      },
+      "expected": "L"
+    },
+    {
+      "input": {
+        "dominoes": "R"
+      },
+      "expected": "R"
+    },
+    {
+      "input": {
+        "dominoes": "R...L"
+      },
+      "expected": "RR.LL"
+    },
+    {
+      "input": {
+        "dominoes": "R..L"
+      },
+      "expected": "RRLL"
+    },
+    {
+      "input": {
+        "dominoes": "L...R"
+      },
+      "expected": "L...R"
+    },
+    {
+      "input": {
+        "dominoes": "...L"
+      },
+      "expected": "LLLL"
+    },
+    {
+      "input": {
+        "dominoes": "R..."
+      },
+      "expected": "RRRR"
+    }
+  ]
+}

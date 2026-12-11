@@ -1,0 +1,170 @@
+{
+  "problemId": 811,
+  "titleSlug": "subdomain-visit-count",
+  "title": "Subdomain Visit Count",
+  "titleZh": "子網域訪問計數",
+  "difficulty": "Medium",
+  "rating": 1377.6,
+  "contest": "Weekly Contest 78",
+  "leetcodeUrl": "https://leetcode.com/problems/subdomain-visit-count/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "cpdomains": "輸入的計數配對網域字串陣列，格式為 \"rep d1.d2.d3\" 或 \"rep d1.d2\"",
+    "counts": "雜湊表，累計每個子網域對應的總存取次數",
+    "entry": "目前處理的單筆計數配對網域字串",
+    "count_str": "從 entry 依空白切分出的次數文字部分",
+    "domain": "從 entry 依空白切分出的完整網域字串",
+    "count": "轉換為整數型別的單筆存取次數",
+    "parts": "將 domain 以 '.' 切分後的各層網域標籤陣列",
+    "i": "列舉各層子網域後綴的起始索引",
+    "sub": "由 parts[i:] 以 '.' 拼接而成的子網域字串",
+    "dom": "輸出階段遍歷雜湊表的子網域名稱",
+    "cnt": "輸出階段遍歷雜湊表的對應累計存取次數"
+  },
+  "complexity": {
+    "time": "O(S)",
+    "space": "O(S)"
+  },
+  "summary": "使用雜湊表（Hash Table）搭配字串切分與後綴拼接，統計所有子網域的累計存取次數。遍歷 cpdomains 中的每筆紀錄 entry，先以空白切分出存取次數 count 與完整網域 domain，再將 domain 以 '.' 切分為各層標籤陣列 parts（依題意長度為 2 或 3）。接著對每個起始索引 i，將後綴 parts[i:] 以 '.' 重新拼接為子網域 sub，並將 count 累加至雜湊表 counts[sub]，如此可同時涵蓋完整網域與所有上層父網域（且重複出現的相同網域也會正確累加）。最後將 counts 中所有 (dom, cnt) 格式化為 \"cnt dom\" 字串陣列回傳（題目允許任意順序）。設 S 為所有輸入字串的總字元數，由於每個網域最多僅 3 層，每個字元最多被處理常數次，因此時間複雜度與空間複雜度皆為 O(S)。",
+  "entryPoint": "subdomainVisits",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def subdomainVisits(self, cpdomains: list[str]) -> list[str]:",
+    "        counts: dict[str, int] = defaultdict(int)",
+    "        for entry in cpdomains:",
+    "            count_str, domain = entry.split()  # <- [NEW] 將每筆紀錄依空白切分為存取次數字串與完整網域",
+    "            count = int(count_str)",
+    "            parts = domain.split(\".\")",
+    "            for i in range(len(parts)):",
+    "                sub = \".\".join(parts[i:])  # <- [NEW] 從索引 i 開始將後綴標籤以 '.' 拼接成各層子網域",
+    "                counts[sub] += count  # <- [NEW] 將本次存取次數累加至該子網域的雜湊表計數中",
+    "        return [f\"{cnt} {dom}\" for dom, cnt in counts.items()]  # <- [NEW] 將每個子網域與其累計總次數重新格式化為計數配對字串陣列"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def subdomainVisits(self, cpdomains: list[str]) -> list[str]:\n        counts: dict[str, int] = defaultdict(int)\n        for entry in cpdomains:\n            [[new|count_str, domain = entry.split()|Split each entry into its visit count string and full domain|將每筆紀錄依空白切分為存取次數字串與完整網域]]\n            count = int(count_str)\n            parts = domain.split(\".\")\n            for i in range(len(parts)):\n                [[new|sub = \".\".join(parts[i:])|Build each parent subdomain suffix starting at label index i|從索引 i 開始將後綴標籤以 '.' 拼接成各層子網域]]\n                [[new|counts[sub] += count|Accumulate the visit count for this subdomain in the hash table|將本次存取次數累加至該子網域的雜湊表計數中]]\n        [[new|return [f\"{cnt} {dom}\" for dom, cnt in counts.items()]|Format each subdomain and its total count back into count-paired strings|將每個子網域與其累計總次數重新格式化為計數配對字串陣列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "cpdomains": [
+          "9001 discuss.leetcode.com"
+        ]
+      },
+      "expected": [
+        "9001 leetcode.com",
+        "9001 discuss.leetcode.com",
+        "9001 com"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "cpdomains": [
+          "900 google.mail.com",
+          "50 yahoo.com",
+          "1 intel.mail.com",
+          "5 wiki.org"
+        ]
+      },
+      "expected": [
+        "901 mail.com",
+        "50 yahoo.com",
+        "900 google.mail.com",
+        "5 wiki.org",
+        "5 org",
+        "1 intel.mail.com",
+        "951 com"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "cpdomains": [
+          "42 example.com"
+        ]
+      },
+      "expected": [
+        "42 example.com",
+        "42 com"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "cpdomains": [
+          "10 a.b.c",
+          "20 x.b.c",
+          "30 y.z.c"
+        ]
+      },
+      "expected": [
+        "10 a.b.c",
+        "20 x.b.c",
+        "30 b.c",
+        "30 y.z.c",
+        "30 z.c",
+        "60 c"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "cpdomains": [
+          "100 a.b.com",
+          "250 a.b.com",
+          "50 b.com"
+        ]
+      },
+      "expected": [
+        "350 a.b.com",
+        "400 b.com",
+        "400 com"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "cpdomains": [
+          "7 alpha.io",
+          "13 beta.dev",
+          "29 gamma.net"
+        ]
+      },
+      "expected": [
+        "7 alpha.io",
+        "7 io",
+        "13 beta.dev",
+        "13 dev",
+        "29 gamma.net",
+        "29 net"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "cpdomains": [
+          "10000 sub.site.org",
+          "10000 site.org",
+          "10000 other.org"
+        ]
+      },
+      "expected": [
+        "10000 sub.site.org",
+        "20000 site.org",
+        "10000 other.org",
+        "30000 org"
+      ],
+      "unordered": true
+    }
+  ]
+}

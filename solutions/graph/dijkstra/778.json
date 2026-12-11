@@ -1,0 +1,259 @@
+{
+  "problemId": 778,
+  "titleSlug": "swim-in-rising-water",
+  "title": "Swim in Rising Water",
+  "titleZh": "水位上升的泳池中游泳",
+  "difficulty": "Hard",
+  "rating": 2096.6,
+  "contest": "Weekly Contest 70",
+  "leetcodeUrl": "https://leetcode.com/problems/swim-in-rising-water/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Minimax",
+    "Heap (Priority Queue)",
+    "Matrix",
+    "Dijkstra's Algorithm"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "grid": "輸入的 n x n 二維海拔高度矩陣",
+    "n": "矩陣的邊長（列數與行數）",
+    "min_dist": "二維陣列，記錄從起點 (0, 0) 抵達各格 (r, c) 所需的最小瓶頸水位，對應模板中的 min_dist",
+    "heap": "最小堆，儲存 (目前路徑最高水位, 列座標, 行座標)，對應模板中的 heap",
+    "directions": "四個相鄰移動方向的位移元組（右、左、下、上）",
+    "prev_dist": "從最小堆彈出的當前格最小瓶頸水位，對應模板中的 prev_dist",
+    "r": "當前處理格的列座標",
+    "c": "當前處理格的行座標",
+    "dr": "列方向位移量",
+    "dc": "行方向位移量",
+    "nr": "相鄰格的列座標",
+    "nc": "相鄰格的行座標",
+    "new_dist": "經由當前格移動到相鄰格 (nr, nc) 時的新路徑最高水位"
+  },
+  "complexity": {
+    "time": "O(n^2 log n)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題要求從 (0, 0) 游到 (n - 1, n - 1) 所需等待的最小水位時間，等價於在 n x n 網格圖中尋找一條路徑，使路徑上經過的最大海拔（瓶頸值）最小化，屬於經典極小極大（Minimax）最短路徑問題。將標準 Dijkstra 模板套用於二維網格：以二維陣列 min_dist 記錄抵達各格的最小瓶頸水位，起點 (0, 0) 初始水位為 grid[0][0]；每次從最小堆 heap 彈出水位最低的格子並以延遲刪除 if min_dist[r][c] < prev_dist: continue 過濾過期狀態。當終點 (n - 1, n - 1) 首度彈出時即已保證為全域最小時間，可直接提前回傳；否則向四方向相鄰格執行極小極大鬆弛 new_dist = max(prev_dist, grid[nr][nc]) 並推入最小堆。網格共有 n^2 個節點與 O(n^2) 條邊，時間複雜度為 O(n^2 log n)，空間複雜度為 O(n^2)。",
+  "entryPoint": "swimInWater",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def swimInWater(self, grid: list[list[int]]) -> int:",
+    "        n = len(grid)",
+    "        min_dist = [[math.inf] * n for _ in range(n)]  # <- [MOD] 以二維陣列 min_dist[r][c] 記錄抵達各格所需的最小瓶頸水位",
+    "        min_dist[0][0] = grid[0][0]  # <- [MOD] 起點 (0, 0) 本身就需要水位至少達到 grid[0][0] 的高度",
+    "        heap = [(grid[0][0], 0, 0)]",
+    "        directions = ((0, 1), (0, -1), (1, 0), (-1, 0))",
+    "",
+    "        while heap:",
+    "            prev_dist, r, c = heapq.heappop(heap)",
+    "            if min_dist[r][c] < prev_dist:",
+    "                continue",
+    "            if (r, c) == (n - 1, n - 1):  # <- [NEW] 當右下角終點首度從最小堆彈出時即已確定最小時間，直接提前回傳",
+    "                return prev_dist",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < n and 0 <= nc < n:",
+    "                    new_dist = max(prev_dist, grid[nr][nc])  # <- [MOD] 極小極大鬆弛：路徑代價改為沿途最高海拔 max，而非邊權重總和",
+    "                    if min_dist[nr][nc] > new_dist:",
+    "                        min_dist[nr][nc] = new_dist",
+    "                        heapq.heappush(heap, (new_dist, nr, nc))",
+    "",
+    "        return min_dist[n - 1][n - 1]"
+  ],
+  "annotatedCode": "import heapq\nimport math\n\n\nclass Solution:\n    def swimInWater(self, grid: list[list[int]]) -> int:\n        n = len(grid)\n        [[mod|min_dist = [[math.inf] * n for _ in range(n)]|Use 2D matrix min_dist[r][c] to store minimum bottleneck elevation to reach each cell|以二維陣列 min_dist[r][c] 記錄抵達各格所需的最小瓶頸水位]]\n        [[mod|min_dist[0][0] = grid[0][0]|Start cell already requires water level at least grid[0][0]|起點 (0, 0) 本身就需要水位至少達到 grid[0][0] 的高度]]\n        heap = [(grid[0][0], 0, 0)]\n        directions = ((0, 1), (0, -1), (1, 0), (-1, 0))\n\n        while heap:\n            prev_dist, r, c = heapq.heappop(heap)\n            if min_dist[r][c] < prev_dist:\n                continue\n            [[new|if (r, c) == (n - 1, n - 1):|Early return once the bottom-right target cell is popped with its optimal minimax time|當右下角終點首度從最小堆彈出時即已確定最小時間，直接提前回傳]]\n                return prev_dist\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < n and 0 <= nc < n:\n                    [[mod|new_dist = max(prev_dist, grid[nr][nc])|Minimax relaxation: path cost is the maximum elevation along the path instead of sum|極小極大鬆弛：路徑代價改為沿途最高海拔 max，而非邊權重總和]]\n                    if min_dist[nr][nc] > new_dist:\n                        min_dist[nr][nc] = new_dist\n                        heapq.heappush(heap, (new_dist, nr, nc))\n\n        return min_dist[n - 1][n - 1]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            24,
+            23,
+            22,
+            21,
+            5
+          ],
+          [
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          [
+            11,
+            17,
+            18,
+            19,
+            20
+          ],
+          [
+            10,
+            9,
+            8,
+            7,
+            6
+          ]
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            3,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            15,
+            14,
+            13,
+            4
+          ],
+          [
+            12,
+            11,
+            10,
+            5
+          ],
+          [
+            9,
+            8,
+            7,
+            6
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            5,
+            4,
+            3
+          ],
+          [
+            6,
+            7,
+            8
+          ]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            15,
+            10,
+            9
+          ],
+          [
+            1,
+            14,
+            11,
+            8
+          ],
+          [
+            2,
+            13,
+            12,
+            7
+          ],
+          [
+            3,
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      "expected": 6
+    }
+  ]
+}

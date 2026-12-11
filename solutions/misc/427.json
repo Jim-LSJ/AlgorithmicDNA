@@ -1,0 +1,353 @@
+{
+  "problemId": 427,
+  "titleSlug": "construct-quad-tree",
+  "title": "Construct Quad Tree",
+  "titleZh": "建立四叉樹",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/construct-quad-tree/",
+  "officialTags": [
+    "Array",
+    "Divide and Conquer",
+    "Tree",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的 n × n 二維二元矩陣（僅含 0 與 1），其中 n 為 2 的次方",
+    "build": "遞迴建構指定子矩陣對應四叉樹節點的輔助函式",
+    "r": "當前子矩陣左上角的列索引",
+    "c": "當前子矩陣左上角的行索引",
+    "size": "當前子矩陣的邊長",
+    "half": "切分後的四個象限子矩陣邊長（size // 2）",
+    "top_left": "左上象限子樹的根節點",
+    "top_right": "右上象限子樹的根節點",
+    "bottom_left": "左下象限子樹的根節點",
+    "bottom_right": "右下象限子樹的根節點",
+    "ch": "檢查四個象限子節點是否皆為同值葉節點時的迭代變數"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(log n)"
+  },
+  "summary": "採用由下而上的分治法（Bottom-up Divide and Conquer）建構四叉樹：若先由上而下掃描整個子矩陣判斷元素是否全部相同，最壞情況需 O(n^2 log n) 時間；改採由下而上遞迴，當子矩陣邊長 size == 1 時直接回傳對應值的葉節點 Node(grid[r][c], True)，否則將區域均分為邊長 half = size // 2 的四個象限並各自遞迴建樹。回溯時只需 O(1) 檢查四個子節點是否皆為葉節點且 val 相同：若皆相同則直接合併為單一葉節點 Node(top_left.val, True)，否則建立內部節點 Node(1, False, top_left, top_right, bottom_left, bottom_right)。每個格子僅在基底層訪問一次，總時間複雜度為 O(n^2)，遞迴堆疊空間為 O(log n)。",
+  "entryPoint": "construct",
+  "devPreview": [
+    "class Solution:",
+    "    def construct(self, grid: list[list[int]]) -> \"Node\":",
+    "        def build(r: int, c: int, size: int) -> \"Node\":  # <- [NEW] 遞迴建構以 (r, c) 為左上角、邊長為 size 的子矩陣對應的四叉樹",
+    "            if size == 1:  # <- [NEW] 遞迴終止條件：1×1 單一格子必為葉節點",
+    "                return Node(grid[r][c], True)",
+    "",
+    "            half = size // 2  # <- [NEW] 將當前子矩陣均分為四個邊長減半的象限",
+    "            top_left = build(r, c, half)  # <- [NEW] 遞迴建構左上象限子樹",
+    "            top_right = build(r, c + half, half)  # <- [NEW] 遞迴建構右上象限子樹",
+    "            bottom_left = build(r + half, c, half)  # <- [NEW] 遞迴建構左下象限子樹",
+    "            bottom_right = build(r + half, c + half, half)  # <- [NEW] 遞迴建構右下象限子樹",
+    "",
+    "            if all(ch.isLeaf and ch.val == top_left.val for ch in (top_left, top_right, bottom_left, bottom_right)):  # <- [NEW] 若四個子節點皆為葉節點且數值相同，以 O(1) 合併為單一葉節點",
+    "                return Node(top_left.val, True)",
+    "",
+    "            return Node(1, False, top_left, top_right, bottom_left, bottom_right)  # <- [NEW] 否則建立內部節點（isLeaf=False）並連接四個象限子樹",
+    "",
+    "        return build(0, 0, len(grid))  # <- [NEW] 從整個 n × n 矩陣啟動由下而上的分治建樹"
+  ],
+  "annotatedCode": "class Solution:\n    def construct(self, grid: list[list[int]]) -> \"Node\":\n        [[new|def build(r: int, c: int, size: int) -> \"Node\":|Recursively build the Quad-Tree for the size x size subgrid starting at (r, c)|遞迴建構以 (r, c) 為左上角、邊長為 size 的子矩陣對應的四叉樹]]\n            [[new|if size == 1:|Base case: a 1x1 cell is always a leaf node|遞迴終止條件：1×1 單一格子必為葉節點]]\n                return Node(grid[r][c], True)\n\n            [[new|half = size // 2|Split the current subgrid into four equal quadrants|將當前子矩陣均分為四個邊長減半的象限]]\n            [[new|top_left = build(r, c, half)|Recursively construct the top-left quadrant|遞迴建構左上象限子樹]]\n            [[new|top_right = build(r, c + half, half)|Recursively construct the top-right quadrant|遞迴建構右上象限子樹]]\n            [[new|bottom_left = build(r + half, c, half)|Recursively construct the bottom-left quadrant|遞迴建構左下象限子樹]]\n            [[new|bottom_right = build(r + half, c + half, half)|Recursively construct the bottom-right quadrant|遞迴建構右下象限子樹]]\n\n            [[new|if all(ch.isLeaf and ch.val == top_left.val for ch in (top_left, top_right, bottom_left, bottom_right)):|Merge four uniform leaves with the same value into a single leaf in O(1)|若四個子節點皆為葉節點且數值相同，以 O(1) 合併為單一葉節點]]\n                return Node(top_left.val, True)\n\n            [[new|return Node(1, False, top_left, top_right, bottom_left, bottom_right)|Otherwise create an internal node linking the four quadrant subtrees|否則建立內部節點（isLeaf=False）並連接四個象限子樹]]\n\n        [[new|return build(0, 0, len(grid))|Start bottom-up divide-and-conquer from the full n x n grid|從整個 n × n 矩陣啟動由下而上的分治建樹]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        null,
+        null,
+        null,
+        null,
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ]
+        ]
+      },
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        null,
+        null,
+        null,
+        null,
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "problemId": 399,
+  "titleSlug": "evaluate-division",
+  "title": "Evaluate Division",
+  "titleZh": "除法求值",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/evaluate-division/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory",
+    "Shortest Path",
+    "Bellman–Ford Algorithm",
+    "Floyd–Warshall Algorithm"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "graph": "帶權有向圖的鄰接表，記錄每個變數可達的相鄰變數與對應除法比值",
+    "dfs": "深度優先搜尋函式，計算從 node 到 target 的路徑權重連乘積，無法抵達則回傳 -1.0",
+    "node": "DFS 當前拜訪的變數節點，對應模板中的 node",
+    "target": "本次查詢欲抵達的目標變數（分母）",
+    "visited": "本次查詢已拜訪的變數集合，避免在環中無限遞迴，對應模板中的 visited",
+    "neighbor": "當前節點的相鄰變數，對應模板中的 neighbor",
+    "weight": "從當前節點到相鄰變數的有向邊權重（比值）",
+    "res": "從相鄰變數遞迴搜尋至目標變數的結果比值",
+    "ans": "存放所有查詢結果的浮點數陣列"
+  },
+  "complexity": {
+    "time": "O(Q * (V + E))",
+    "space": "O(V + E)"
+  },
+  "summary": "將每個等式 a / b = val 建模為帶權有向圖中的雙向邊：a -> b 權重為 val、b -> a 權重為 1.0 / val。對於每筆查詢 (src, dst)，若任一變數未曾出現於圖中則直接回傳 -1.0；否則從 src 啟動遞迴深度優先搜尋（DFS）並以 visited 集合避免走訪重複節點，沿著路徑將邊權重相乘，抵達 dst 時回傳 1.0 並逐層乘回答案，若無法連通則回傳 -1.0。時間複雜度為 O(Q * (V + E))，空間複雜度為 O(V + E)。",
+  "entryPoint": "calcEquation",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def calcEquation(",
+    "        self,",
+    "        equations: list[list[str]],",
+    "        values: list[float],",
+    "        queries: list[list[str]],",
+    "    ) -> list[float]:",
+    "        graph: dict[str, list[tuple[str, float]]] = defaultdict(list)  # <- [NEW] 根據等式建立帶權有向鄰接表",
+    "        for (a, b), val in zip(equations, values):",
+    "            graph[a].append((b, val))  # <- [NEW] 加入正向邊 a -> b，權重為 a / b",
+    "            graph[b].append((a, 1.0 / val))  # <- [NEW] 加入反向邊 b -> a，權重為倒數 b / a",
+    "",
+    "        def dfs(node: str, target: str, visited: set[str]) -> float:",
+    "            if node == target: return 1.0  # <- [MOD] 終止條件：抵達目標變數時回傳乘法單位元 1.0",
+    "            visited.add(node)",
+    "            for neighbor, weight in graph[node]:  # <- [MOD] 解包相鄰節點與邊的比值權重",
+    "                if neighbor not in visited:",
+    "                    res = dfs(neighbor, target, visited)  # <- [MOD] 遞迴搜尋從相鄰節點到目標變數的比值",
+    "                    if res != -1.0: return weight * res  # <- [NEW] 若找到有效路徑則將當前邊權重乘上子路徑結果並回傳",
+    "            return -1.0",
+    "",
+    "        ans: list[float] = []",
+    "        for src, dst in queries:",
+    "            if src not in graph or dst not in graph:  # <- [NEW] 未出現過的變數無法求值，直接回傳 -1.0",
+    "                ans.append(-1.0)",
+    "            else:",
+    "                ans.append(dfs(src, dst, set()))",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def calcEquation(\n        self,\n        equations: list[list[str]],\n        values: list[float],\n        queries: list[list[str]],\n    ) -> list[float]:\n        [[new|graph: dict[str, list[tuple[str, float]]] = defaultdict(list)|Build weighted directed adjacency list from equations|根據等式建立帶權有向鄰接表]]\n        for (a, b), val in zip(equations, values):\n            [[new|graph[a].append((b, val))|Add forward edge a -> b with weight a / b|加入正向邊 a -> b，權重為 a / b]]\n            [[new|graph[b].append((a, 1.0 / val))|Add reverse edge b -> a with reciprocal weight b / a|加入反向邊 b -> a，權重為倒數 b / a]]\n\n        def dfs(node: str, target: str, visited: set[str]) -> float:\n            [[mod|if node == target: return 1.0|Base case: reaching target returns multiplicative identity 1.0|終止條件：抵達目標變數時回傳乘法單位元 1.0]]\n            visited.add(node)\n            [[mod|for neighbor, weight in graph[node]:|Unpack neighbor node and edge weight ratio|解包相鄰節點與邊的比值權重]]\n                if neighbor not in visited:\n                    [[mod|res = dfs(neighbor, target, visited)|Recurse to find ratio from neighbor to target|遞迴搜尋從相鄰節點到目標變數的比值]]\n                    [[new|if res != -1.0: return weight * res|Propagate accumulated product along valid path|若找到有效路徑則將當前邊權重乘上子路徑結果並回傳]]\n            return -1.0\n\n        ans: list[float] = []\n        for src, dst in queries:\n            [[new|if src not in graph or dst not in graph:|Undefined variables cannot be evaluated, return -1.0|未出現過的變數無法求值，直接回傳 -1.0]]\n                ans.append(-1.0)\n            else:\n                ans.append(dfs(src, dst, set()))\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "equations": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "values": [
+          2.0,
+          3.0
+        ],
+        "queries": [
+          [
+            "a",
+            "c"
+          ],
+          [
+            "b",
+            "a"
+          ],
+          [
+            "a",
+            "e"
+          ],
+          [
+            "a",
+            "a"
+          ],
+          [
+            "x",
+            "x"
+          ]
+        ]
+      },
+      "expected": [
+        6.0,
+        0.5,
+        -1.0,
+        1.0,
+        -1.0
+      ]
+    },
+    {
+      "input": {
+        "equations": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "bc",
+            "cd"
+          ]
+        ],
+        "values": [
+          1.5,
+          2.5,
+          5.0
+        ],
+        "queries": [
+          [
+            "a",
+            "c"
+          ],
+          [
+            "c",
+            "b"
+          ],
+          [
+            "bc",
+            "cd"
+          ],
+          [
+            "cd",
+            "bc"
+          ]
+        ]
+      },
+      "expected": [
+        3.75,
+        0.4,
+        5.0,
+        0.2
+      ]
+    },
+    {
+      "input": {
+        "equations": [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "values": [
+          0.5
+        ],
+        "queries": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "a"
+          ],
+          [
+            "a",
+            "c"
+          ],
+          [
+            "x",
+            "y"
+          ]
+        ]
+      },
+      "expected": [
+        0.5,
+        2.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "input": {
+        "equations": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "a"
+          ],
+          [
+            "d",
+            "e"
+          ]
+        ],
+        "values": [
+          2.0,
+          2.0,
+          0.25,
+          4.0
+        ],
+        "queries": [
+          [
+            "a",
+            "c"
+          ],
+          [
+            "c",
+            "a"
+          ],
+          [
+            "a",
+            "d"
+          ],
+          [
+            "e",
+            "d"
+          ],
+          [
+            "d",
+            "d"
+          ]
+        ]
+      },
+      "expected": [
+        4.0,
+        0.25,
+        -1.0,
+        0.25,
+        1.0
+      ]
+    }
+  ]
+}

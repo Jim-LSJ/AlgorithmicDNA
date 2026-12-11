@@ -1,0 +1,219 @@
+{
+  "problemId": 85,
+  "titleSlug": "maximal-rectangle",
+  "title": "Maximal Rectangle",
+  "titleZh": "最大矩形",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/maximal-rectangle/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Stack",
+    "Matrix",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_2.py",
+  "variableMapping": {
+    "nums": "heights（逐列累加且尾端加上哨兵 0 的直方圖高度陣列）",
+    "stack": "stack（存放當前列各行索引的單調遞增堆疊）",
+    "num": "h（行索引 i 處的當前柱體高度）"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(N)"
+  },
+  "summary": "將二維 0/1 矩陣逐列降維成一維「柱狀圖最大矩形」問題：維護長度為 cols + 1 的高度陣列 heights（尾端固定保留哨兵 0），每掃描一列便更新每行連續 '1' 的垂直高度（遇到 '1' 累加 1，遇到 '0' 歸零）。接著對該列套用標準單調遞增堆疊（堆疊存放行索引），當遇到較矮柱高 h 時不斷彈出堆疊頂端並以該柱高作為矩形高度、左右第一個更矮柱子之間距作為寬度結算面積，尾端哨兵 0 確保所有未結算柱子在該列結束時全數出棧。總時間複雜度 O(M * N)，空間複雜度 O(N)。",
+  "entryPoint": "maximalRectangle",
+  "devPreview": [
+    "class Solution:",
+    "    def maximalRectangle(self, matrix: list[list[str]]) -> int:",
+    "        cols = len(matrix[0])",
+    "        heights = [0] * (cols + 1)  # <- [NEW] 維護每列的柱狀圖高度，並在尾端補上哨兵 0 以確保每列結束時清空堆疊",
+    "        max_area = 0  # <- [NEW] 記錄所有列中出現的最大矩形面積",
+    "        for row in matrix:  # <- [NEW] 逐列將當前橫列視為柱狀圖底邊，把二維矩陣降維成一維柱狀圖問題",
+    "            for j in range(cols):",
+    "                heights[j] = heights[j] + 1 if row[j] == \"1\" else 0  # <- [NEW] 遇到 '1' 時累加該行連續高度，遇到 '0' 則歸零重算",
+    "            stack = []",
+    "            for i, h in enumerate(heights):  # <- [MOD] 同時遍歷索引 i 與柱高 h（含尾端哨兵 0）以便計算矩形寬度",
+    "                while stack and heights[stack[-1]] > h:  # <- [MOD] 維護高度單調遞增堆疊；遇到較矮柱高 h 時結算被彈出柱子的最大矩形",
+    "                    height = heights[stack.pop()]  # <- [MOD] 彈出堆疊頂端索引並取出該柱高作為當前矩形的高",
+    "                    width = i if not stack else i - stack[-1] - 1  # <- [NEW] 寬度由左側第一個更矮柱子（若堆疊為空則為最左端）延伸至 i - 1",
+    "                    max_area = max(max_area, height * width)  # <- [NEW] 以結算出的矩形面積更新全域最大值",
+    "                stack.append(i)  # <- [MOD] 將當前索引壓入單調遞增堆疊",
+    "        return max_area  # <- [MOD] 回傳全域最大矩形面積而非堆疊本身"
+  ],
+  "annotatedCode": "class Solution:\n    def maximalRectangle(self, matrix: list[list[str]]) -> int:\n        cols = len(matrix[0])\n        [[new|heights = [0] * (cols + 1)|Maintain column histogram heights per row with a trailing sentinel 0 to flush the stack|維護每列的柱狀圖高度，並在尾端補上哨兵 0 以確保每列結束時清空堆疊]]\n        [[new|max_area = 0|Track the maximum rectangle area found across all rows|記錄所有列中出現的最大矩形面積]]\n        [[new|for row in matrix:|Treat each row as the base of a histogram, reducing the 2D matrix to 1D histogram problems|逐列將當前橫列視為柱狀圖底邊，把二維矩陣降維成一維柱狀圖問題]]\n            for j in range(cols):\n                [[new|heights[j] = heights[j] + 1 if row[j] == \"1\" else 0|Accumulate consecutive '1's vertically; reset height to 0 on '0'|遇到 '1' 時累加該行連續高度，遇到 '0' 則歸零重算]]\n            stack = []\n            [[mod|for i, h in enumerate(heights):|Iterate with column index i and height h (including sentinel 0) to compute widths|同時遍歷索引 i 與柱高 h（含尾端哨兵 0）以便計算矩形寬度]]\n                [[mod|while stack and heights[stack[-1]] > h:|Maintain monotonic increasing heights; a shorter bar h triggers area settlement|維護高度單調遞增堆疊；遇到較矮柱高 h 時結算被彈出柱子的最大矩形]]\n                    [[mod|height = heights[stack.pop()]|Pop the bar index and retrieve its height as the rectangle's height|彈出堆疊頂端索引並取出該柱高作為當前矩形的高]]\n                    [[new|width = i if not stack else i - stack[-1] - 1|Width spans from the previous smaller bar (or index 0 if stack is empty) to i - 1|寬度由左側第一個更矮柱子（若堆疊為空則為最左端）延伸至 i - 1]]\n                    [[new|max_area = max(max_area, height * width)|Update global maximum area with the settled rectangle|以結算出的矩形面積更新全域最大值]]\n                [[mod|stack.append(i)|Push current column index onto the monotonic increasing stack|將當前索引壓入單調遞增堆疊]]\n        [[mod|return max_area|Return the global maximum rectangle area instead of the stack|回傳全域最大矩形面積而非堆疊本身]]\n",
+  "testCases": [
+    {
+      "input": {
+        "matrix": [
+          [
+            "1",
+            "0",
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "0",
+            "0",
+            "1",
+            "0"
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            "0"
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            "1"
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "1",
+            "1"
+          ]
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            "1",
+            "1",
+            "0",
+            "1",
+            "1",
+            "1"
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            "1"
+          ],
+          [
+            "1"
+          ],
+          [
+            "0"
+          ],
+          [
+            "1"
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            "0",
+            "1",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            "1",
+            "0",
+            "1"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "problemId": 722,
+  "titleSlug": "remove-comments",
+  "title": "Remove Comments",
+  "titleZh": "刪除註解",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/remove-comments/",
+  "officialTags": [
+    "Array",
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "source": "輸入的原始碼字串陣列，每個元素代表一行程式碼",
+    "result": "儲存移除註解後所有非空程式碼行的結果陣列",
+    "buffer": "跨行累積目前尚未輸出之有效非註解字元的暫存字元串列",
+    "in_block": "布林狀態旗標，標記目前掃描位置是否正處於區塊註解 /* ... */ 內部",
+    "line": "目前正在逐字元掃描的單行原始碼字串",
+    "i": "目前在單行字串 line 中的掃描索引位置",
+    "n": "目前這一行字串 line 的總長度"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "採用單次掃描的有限狀態機（State Machine）逐行逐字元解析原始碼，時間與空間複雜度皆為 O(N)（N 為 source 所有字元總數）。核心僅需維護布林狀態 in_block（是否位於區塊註解 /* ... */ 內）與跨行暫存區 buffer：當 in_block 為 True 時，僅尋找結束符號 */（找到時關閉旗標並將索引前進 2 格），其餘字元包含 // 皆直接忽略；當 in_block 為 False 時，優先比對雙字元前綴——遇見 /* 立即開啟區塊註解並將索引前進 2 格（避免 /*/ 重疊誤判為結束），遇見 // 則直接中斷本行掃描（使行內其後的 /* 失效），否則將一般字元加入 buffer 並前進 1 格。每行掃描結束時，只有在不在區塊註解內（not in_block）且 buffer 非空時才將累積字元合併輸出並清空，如此一來跨行區塊註解會自然合併前後兩行的有效程式碼（移除隱式換行），且移除註解後成為空白的行也會自動略過。",
+  "entryPoint": "removeComments",
+  "devPreview": [
+    "class Solution:",
+    "    def removeComments(self, source: list[str]) -> list[str]:",
+    "        result = []",
+    "        buffer = []  # <- [NEW] 跨行暫存有效非註解字元，處理區塊註解移除隱式換行的合併",
+    "        in_block = False  # <- [NEW] 狀態旗標：追蹤目前是否處於區塊註解 /* ... */ 內部",
+    "        for line in source:",
+    "            i = 0",
+    "            n = len(line)",
+    "            while i < n:",
+    "                if in_block:  # <- [NEW] 位於區塊註解內時，僅尋找結束符號 */ 並忽略 // 等其他字元",
+    "                    if i + 1 < n and line[i] == \"*\" and line[i + 1] == \"/\":",
+    "                        in_block = False",
+    "                        i += 2  # <- [NEW] 一次跳過 2 個字元，避免後續字元與結尾符號重疊誤判",
+    "                    else:",
+    "                        i += 1",
+    "                else:",
+    "                    if i + 1 < n and line[i] == \"/\" and line[i + 1] == \"*\":  # <- [NEW] 遇見 /* 進入區塊註解並前進 2 格，防止 /*/ 重疊關閉",
+    "                        in_block = True",
+    "                        i += 2",
+    "                    elif i + 1 < n and line[i] == \"/\" and line[i + 1] == \"/\":  # <- [NEW] 遇見行註解 // 直接略過該行剩餘字元（包含後方的 /*）",
+    "                        break",
+    "                    else:",
+    "                        buffer.append(line[i])  # <- [NEW] 收集非註解的有效字元至暫存區",
+    "                        i += 1",
+    "            if not in_block and buffer:  # <- [NEW] 僅在不在區塊註解中且暫存區非空時輸出該行，自動省略空行並跨行合併",
+    "                result.append(\"\".join(buffer))",
+    "                buffer = []",
+    "        return result"
+  ],
+  "annotatedCode": "class Solution:\n    def removeComments(self, source: list[str]) -> list[str]:\n        result = []\n        [[new|buffer = []|Accumulate non-comment characters across lines for implicit newline removal|跨行暫存有效非註解字元，處理區塊註解移除隱式換行的合併]]\n        [[new|in_block = False|State flag tracking whether the parser is currently inside a block comment|狀態旗標：追蹤目前是否處於區塊註解 /* ... */ 內部]]\n        for line in source:\n            i = 0\n            n = len(line)\n            while i < n:\n                [[new|if in_block:|Inside a block comment, only search for '*/' and ignore '//' or other chars|位於區塊註解內時，僅尋找結束符號 */ 並忽略 // 等其他字元]]\n                    if i + 1 < n and line[i] == \"*\" and line[i + 1] == \"/\":\n                        in_block = False\n                        [[new|i += 2|Advance past both closing characters so they are not re-evaluated|一次跳過 2 個字元，避免後續字元與結尾符號重疊誤判]]\n                    else:\n                        i += 1\n                else:\n                    [[new|if i + 1 < n and line[i] == \"/\" and line[i + 1] == \"*\":|Enter block comment and advance by 2 to prevent '/*/' from self-closing|遇見 /* 進入區塊註解並前進 2 格，防止 /*/ 重疊關閉]]\n                        in_block = True\n                        i += 2\n                    [[new|elif i + 1 < n and line[i] == \"/\" and line[i + 1] == \"/\":|Line comment discards the rest of the line, overriding any later '/*'|遇見行註解 // 直接略過該行剩餘字元（包含後方的 /*）]]\n                        break\n                    else:\n                        [[new|buffer.append(line[i])|Keep valid non-comment character in the line buffer|收集非註解的有效字元至暫存區]]\n                        i += 1\n            [[new|if not in_block and buffer:|Flush non-empty buffer only when outside a block comment; omits empty lines and merges split lines|僅在不在區塊註解中且暫存區非空時輸出該行，自動省略空行並跨行合併]]\n                result.append(\"\".join(buffer))\n                buffer = []\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "source": [
+          "/*Test program */",
+          "int main()",
+          "{ ",
+          "  // variable declaration ",
+          "int a, b, c;",
+          "/* This is a test",
+          "   multiline  ",
+          "   comment for ",
+          "   testing */",
+          "a = b + c;",
+          "}"
+        ]
+      },
+      "expected": [
+        "int main()",
+        "{ ",
+        "  ",
+        "int a, b, c;",
+        "a = b + c;",
+        "}"
+      ]
+    },
+    {
+      "input": {
+        "source": [
+          "a/*comment",
+          "line",
+          "more_comment*/b"
+        ]
+      },
+      "expected": [
+        "ab"
+      ]
+    },
+    {
+      "input": {
+        "source": [
+          "a/*/b//*c",
+          "blank",
+          "d/*/e*//f"
+        ]
+      },
+      "expected": [
+        "ae*"
+      ]
+    },
+    {
+      "input": {
+        "source": [
+          "a/* // still in block",
+          "// another line",
+          "*/b"
+        ]
+      },
+      "expected": [
+        "ab"
+      ]
+    },
+    {
+      "input": {
+        "source": [
+          "int x = 1; // /* not a block comment",
+          "int y = 2;"
+        ]
+      },
+      "expected": [
+        "int x = 1; ",
+        "int y = 2;"
+      ]
+    },
+    {
+      "input": {
+        "source": [
+          "int a /*c1*/ = /*c2*/ 1;/*c3*/"
+        ]
+      },
+      "expected": [
+        "int a  =  1;"
+      ]
+    },
+    {
+      "input": {
+        "source": [
+          "// line comment",
+          "/* block",
+          "comment */",
+          "/* inline */"
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "source": [
+          "a/**/b// trailing",
+          "/* only */"
+        ]
+      },
+      "expected": [
+        "ab"
+      ]
+    }
+  ]
+}

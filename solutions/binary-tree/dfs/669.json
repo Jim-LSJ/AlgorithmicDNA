@@ -1,0 +1,198 @@
+{
+  "problemId": 669,
+  "titleSlug": "trim-a-binary-search-tree",
+  "title": "Trim a Binary Search Tree",
+  "titleZh": "修剪二元搜尋樹",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/trim-a-binary-search-tree/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_2.py",
+  "variableMapping": {
+    "root": "輸入二元搜尋樹的根節點",
+    "low": "修剪區間的下界（含）",
+    "high": "修剪區間的上界（含）",
+    "preorder": "執行前序深度優先搜尋並回傳修剪後子樹根節點的遞迴函式（對應模板的 preorder）",
+    "node": "當前前序遞迴拜訪的樹節點（對應模板的 node）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "summary": "嚴格沿用二元樹前序遍歷遞迴模板（binary-tree/dfs_2 的 preorder），結合二元搜尋樹（BST）的有序性質在前序位置進行剪枝與修剪：當節點為空時回傳 None；若 node.val < low，代表當前節點與整個左子樹皆小於下界，直接捨棄並遞迴回傳右子樹的修剪結果 preorder(node.right)；若 node.val > high，代表當前節點與整個右子樹皆大於上界，直接捨棄並遞迴回傳左子樹的修剪結果 preorder(node.left)；若 node.val 落在 [low, high] 區間內，則保留當前節點並分別遞迴修剪左右子樹後重新掛接至 node.left 與 node.right，最後回傳 node。每個節點至多拜訪一次，時間複雜度為 O(n)，遞迴呼叫堆疊空間複雜度為 O(h)（h 為樹高）。",
+  "entryPoint": "trimBST",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def trimBST(self, root: Optional[TreeNode], low: int, high: int) -> Optional[TreeNode]:",
+    "        def preorder(node: Optional[TreeNode]) -> Optional[TreeNode]:  # <- [MOD] 擴展前序遞迴函式使其回傳修剪後的子樹根節點",
+    "            if not node:",
+    "                return None  # <- [MOD] 空節點直接回傳 None 作為修剪基底",
+    "            if node.val < low:  # <- [MOD] 前序剪枝：節點值小於 low 時，捨棄當前節點與左子樹，直接回傳右子樹修剪結果",
+    "                return preorder(node.right)",
+    "            if node.val > high:  # <- [NEW] 前序剪枝：節點值大於 high 時，捨棄當前節點與右子樹，直接回傳左子樹修剪結果",
+    "                return preorder(node.left)",
+    "            node.left = preorder(node.left)  # <- [MOD] 遞迴修剪左子樹並將結果重新掛接至 node.left",
+    "            node.right = preorder(node.right)  # <- [MOD] 遞迴修剪右子樹並將結果重新掛接至 node.right",
+    "            return node  # <- [NEW] 當前節點值在合法區間內，回傳修剪後的當前節點",
+    "",
+    "        return preorder(root)"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def trimBST(self, root: Optional[TreeNode], low: int, high: int) -> Optional[TreeNode]:\n        [[mod|def preorder(node: Optional[TreeNode]) -> Optional[TreeNode]:|Extend preorder DFS to return the root of the trimmed subtree|擴展前序遞迴函式使其回傳修剪後的子樹根節點]]\n            if not node:\n                [[mod|return None|Return None for empty node as base case|空節點直接回傳 None 作為修剪基底]]\n            [[mod|if node.val < low:|Preorder pruning: discard node and left subtree when val < low, recurse right|前序剪枝：節點值小於 low 時，捨棄當前節點與左子樹，直接回傳右子樹修剪結果]]\n                return preorder(node.right)\n            [[new|if node.val > high:|Preorder pruning: discard node and right subtree when val > high, recurse left|前序剪枝：節點值大於 high 時，捨棄當前節點與右子樹，直接回傳左子樹修剪結果]]\n                return preorder(node.left)\n            [[mod|node.left = preorder(node.left)|Recursively trim left subtree and reattach to node.left|遞迴修剪左子樹並將結果重新掛接至 node.left]]\n            [[mod|node.right = preorder(node.right)|Recursively trim right subtree and reattach to node.right|遞迴修剪右子樹並將結果重新掛接至 node.right]]\n            [[new|return node|Current node is within [low, high]; return it as the trimmed subtree root|當前節點值在合法區間內，回傳修剪後的當前節點]]\n\n        return preorder(root)\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          0,
+          2
+        ],
+        "low": 1,
+        "high": 2
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        1,
+        null,
+        2
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          3,
+          0,
+          4,
+          null,
+          2,
+          null,
+          null,
+          1
+        ],
+        "low": 1,
+        "high": 3
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        3,
+        2,
+        null,
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ],
+        "low": 1,
+        "high": 2
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          2
+        ],
+        "low": 2,
+        "high": 4
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        2
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          3,
+          1,
+          4,
+          null,
+          2
+        ],
+        "low": 3,
+        "high": 4
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        3,
+        null,
+        4
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          0,
+          2
+        ],
+        "low": 5,
+        "high": 6
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [
+          5,
+          2,
+          7,
+          1,
+          4,
+          6,
+          8,
+          null,
+          null,
+          3
+        ],
+        "low": 3,
+        "high": 4
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        4,
+        3
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "problemId": 372,
+  "titleSlug": "super-pow",
+  "title": "Super Pow",
+  "titleZh": "超級次方",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/super-pow/",
+  "officialTags": [
+    "Math",
+    "Divide and Conquer",
+    "Euler's Totient Function",
+    "Euler's Theorem"
+  ],
+  "patternIds": [
+    "math/fast-pow"
+  ],
+  "templateVariant": "patterns/math/fast-pow_1.py",
+  "variableMapping": {
+    "base": "base (當前底數，進入 fast_pow 先取模 base %= mod，每輪迭代透過 (base * base) % mod 平方升級)",
+    "exp": "exp (非負整數指數，每輪右移一位 exp >>= 1 進行二進位分解，呼叫時僅為 10 或單一數字 d)",
+    "res": "res (外層為目前已處理前綴對應的 a^prefix mod 1337 累積值；內層 fast_pow 中為單次冪次累積結果，皆初始化為 1)",
+    "MOD": "MOD (題目固定模數 1337)",
+    "d": "d (由左至右遍歷大指數陣列 b 的當前十進位數字，0 <= d <= 9)"
+  },
+  "complexity": {
+    "time": "O(len(b))",
+    "space": "O(1)"
+  },
+  "summary": "利用模運算乘法分配律與指數拆解公式 a^(10k + d) mod 1337 = ((a^k)^10 mod 1337) * (a^d mod 1337) mod 1337，由左至右逐位處理超大指數陣列 b。將標準快速冪模板改寫為同餘版本 fast_pow(base, exp, mod)，預先對底數取模並在每次乘法後取模 1337。由於每處理一位數字僅呼叫兩次指數不超過 10 的 fast_pow（常數次迭代），整體時間複雜度為 O(len(b))，僅使用常數額外變數，空間複雜度為 O(1)。",
+  "entryPoint": "superPow",
+  "devPreview": [
+    "class Solution:",
+    "    def superPow(self, a: int, b: list[int]) -> int:",
+    "        MOD = 1337  # <- [NEW] 題目指定的模數常數",
+    "",
+    "        def fast_pow(base: int, exp: int, mod: int) -> int:  # <- [MOD] 新增模數參數以進行同餘快速冪運算",
+    "            base %= mod  # <- [NEW] 預先對底數取模以保持數值精簡",
+    "            res = 1  # <- [MOD] 改用整數乘法單位元 1 取代浮點數 1.0",
+    "            while exp > 0:",
+    "                if exp & 1:",
+    "                    res = (res * base) % mod  # <- [MOD] 指數最低位為 1 時累乘並取模",
+    "                base = (base * base) % mod  # <- [MOD] 每輪將底數平方並取模",
+    "                exp >>= 1",
+    "            return res",
+    "",
+    "        res = 1  # <- [NEW] 累積目前處理到的前綴次方同餘結果",
+    "        for d in b:  # <- [NEW] 由左至右逐位處理大指數陣列 b 的每位數字",
+    "            res = fast_pow(res, 10, MOD) * fast_pow(a, d, MOD) % MOD  # <- [NEW] 套用次方拆解公式 a^(10k + d) = (a^k)^10 * a^d (mod MOD)",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def superPow(self, a: int, b: list[int]) -> int:\n        [[new|MOD = 1337|Problem modulus constant|題目指定的模數常數]]\n\n        [[mod|def fast_pow(base: int, exp: int, mod: int) -> int:|Add modulus parameter for modular fast exponentiation|新增模數參數以進行同餘快速冪運算]]\n            [[new|base %= mod|Reduce base modulo mod upfront|預先對底數取模以保持數值精簡]]\n            [[mod|res = 1|Integer identity element instead of float 1.0|改用整數乘法單位元 1 取代浮點數 1.0]]\n            while exp > 0:\n                if exp & 1:\n                    [[mod|res = (res * base) % mod|Multiply and take modulo when lowest bit is 1|指數最低位為 1 時累乘並取模]]\n                [[mod|base = (base * base) % mod|Square base modulo mod each iteration|每輪將底數平方並取模]]\n                exp >>= 1\n            return res\n\n        [[new|res = 1|Accumulator for a^(prefix of b) mod MOD|累積目前處理到的前綴次方同餘結果]]\n        [[new|for d in b:|Process digits of exponent b from left to right|由左至右逐位處理大指數陣列 b 的每位數字]]\n            [[new|res = fast_pow(res, 10, MOD) * fast_pow(a, d, MOD) % MOD|Apply a^(10k + d) = (a^k)^10 * a^d (mod MOD)|套用次方拆解公式 a^(10k + d) = (a^k)^10 * a^d (mod MOD)]]\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "a": 2,
+        "b": [
+          3
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "a": 2,
+        "b": [
+          1,
+          0
+        ]
+      },
+      "expected": 1024
+    },
+    {
+      "input": {
+        "a": 1,
+        "b": [
+          4,
+          3,
+          3,
+          8,
+          5,
+          2
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "a": 2147483647,
+        "b": [
+          2,
+          0,
+          0
+        ]
+      },
+      "expected": 1198
+    },
+    {
+      "input": {
+        "a": 2,
+        "b": [
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "a": 1337,
+        "b": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "problemId": 861,
+  "titleSlug": "score-after-flipping-matrix",
+  "title": "Score After Flipping Matrix",
+  "titleZh": "翻轉矩陣後的得分",
+  "difficulty": "Medium",
+  "rating": 1818.0,
+  "contest": "Weekly Contest 91",
+  "leetcodeUrl": "https://leetcode.com/problems/score-after-flipping-matrix/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Bit Manipulation",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的 m x n 二元矩陣，每個元素為 0 或 1",
+    "rows": "矩陣的列數 m",
+    "cols": "矩陣的行數 n",
+    "score": "翻轉後矩陣所有列二進位數值的最大總得分",
+    "c": "當前遍歷的行索引（從 1 到 cols - 1）",
+    "r": "遍歷列索引時使用的迴圈變數（從 0 到 rows - 1）",
+    "ones": "在將第 0 行全部翻轉為 1 後，第 c 行中實質值為 1 的元素個數"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(1)"
+  },
+  "summary": "利用二進位權重特性由高位向低位進行貪心決策，無需實際修改原矩陣即可在 O(m * n) 時間與 O(1) 額外空間內求得最大得分。由於最高位（第 0 行）的權重 2^(n-1) 嚴格大於其餘所有低位權重總和 2^(n-1) - 1，任何最優解都必須確保每一列的第 0 行元素皆為 1：凡是 grid[r][0] == 0 的列都必須整列翻轉，而 grid[r][0] == 1 的列則保持不變。由此可直接推導出第 0 行的總貢獻必為 rows * (1 << (cols - 1))，且在完成列翻轉後，任一位置 (r, c) 的實質位元值為 1 的充要條件恰好是 grid[r][c] == grid[r][0]。接著針對每個剩餘行 c（從 1 到 cols - 1），由於行翻轉彼此獨立且不影響最高位，僅需統計該行實質值為 1 的個數 ones，並貪心地決定是否翻轉整行以取得 max(ones, rows - ones) 個 1，乘上對應的位元權重 1 << (cols - 1 - c) 累加至 score 即可。",
+  "entryPoint": "matrixScore",
+  "devPreview": [
+    "class Solution:",
+    "    def matrixScore(self, grid: list[list[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        score = rows * (1 << (cols - 1))  # <- [NEW] 最高位權重勝過其餘所有位元總和，必將每列第 0 行皆翻轉為 1，直接累加最高位貢獻",
+    "        for c in range(1, cols):",
+    "            ones = sum(grid[r][c] == grid[r][0] for r in range(rows))  # <- [NEW] 隱式計算列翻轉後第 c 行的 1 個數：當且僅當 grid[r][c] 與列首相同時實質值為 1",
+    "            score += max(ones, rows - ones) * (1 << (cols - 1 - c))  # <- [NEW] 貪心決定是否翻轉第 c 行以最大化該行 1 的個數，並乘上對應位元權重累加",
+    "        return score"
+  ],
+  "annotatedCode": "class Solution:\n    def matrixScore(self, grid: list[list[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        [[new|score = rows * (1 << (cols - 1))|The MSB outweighs all lower bits combined, so make every row's first bit 1 and add its total contribution|最高位權重勝過其餘所有位元總和，必將每列第 0 行皆翻轉為 1，直接累加最高位貢獻]]\n        for c in range(1, cols):\n            [[new|ones = sum(grid[r][c] == grid[r][0] for r in range(rows))|Implicitly count 1s in column c after row flips: cell (r, c) becomes 1 iff it matches grid[r][0]|隱式計算列翻轉後第 c 行的 1 個數：當且僅當 grid[r][c] 與列首相同時實質值為 1]]\n            [[new|score += max(ones, rows - ones) * (1 << (cols - 1 - c))|Greedily flip column c if it yields more 1s, then add the weighted contribution to the score|貪心決定是否翻轉第 c 行以最大化該行 1 的個數，並乘上對應位元權重累加]]\n        return score\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 39
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 18
+    }
+  ]
+}

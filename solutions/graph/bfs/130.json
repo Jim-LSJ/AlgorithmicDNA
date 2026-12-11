@@ -1,0 +1,391 @@
+{
+  "problemId": 130,
+  "titleSlug": "surrounded-regions",
+  "title": "Surrounded Regions",
+  "titleZh": "被圍繞的區域",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/surrounded-regions/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "m, n（二維棋盤 board 的列數與行數）",
+    "graph": "board（m × n 隱式四方向網格圖）",
+    "src": "所有位於邊界且 board[r][c] == 'O' 的座標 (r, c)（多源 BFS 起始種子）",
+    "visited": "原地直接將 board[r][c] 標記為 '#'，取代額外 visited 集合",
+    "queue": "queue（存放與邊界相連之 'O' 座標 (r, c) 的雙端佇列）",
+    "node": "(r, c)（從佇列彈出的當前網格座標）",
+    "neighbor": "(nr, nc)（四方向相鄰網格座標）"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(M * N)"
+  },
+  "summary": "逆向思考套用佇列型 BFS 模板（bfs_1.py）：與其直接判斷哪些 'O' 被完全包圍，不如先找出所有位於四條邊界上的 'O' 作為多源 BFS 起點，原地標記為 '#' 表示已拜訪且安全，接著四方向擴散將所有與邊界相連的 'O' 都標記為 '#'；最後再掃描整個棋盤一次，將未被標記的 'O' 翻轉為 'X'，並將 '#' 還原為 'O'。",
+  "entryPoint": "solve",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class Solution:",
+    "    def solve(self, board: list[list[str]]) -> None:",
+    "        m, n = len(board), len(board[0])  # <- [NEW] 取得矩陣列數 m 與行數 n",
+    "        queue = deque()  # <- [MOD] 初始化空的 BFS 佇列以進行多源邊界擴散",
+    "",
+    "        for r in range(m):  # <- [NEW] 掃描矩陣四條邊界以加入多源 BFS 起點",
+    "            for c in range(n):  # <- [NEW] 遍歷各行尋找邊界上的 'O'",
+    "                if (r in (0, m - 1) or c in (0, n - 1)) and board[r][c] == \"O\":  # <- [NEW] 檢查是否為邊界上的 'O' 格",
+    "                    board[r][c] = \"#\"  # <- [MOD] 原地將邊界 'O' 標記為 '#' 表示已拜訪且不可被包圍",
+    "                    queue.append((r, c))  # <- [NEW] 將邊界 'O' 座標加入佇列作為起點",
+    "",
+    "        while queue:",
+    "            r, c = queue.popleft()",
+    "            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # <- [MOD] 改為遍歷上下左右四方向網格鄰居",
+    "                nr, nc = r + dr, c + dc  # <- [NEW] 計算相鄰格座標",
+    "                if 0 <= nr < m and 0 <= nc < n and board[nr][nc] == \"O\":  # <- [MOD] 檢查座標未越界且為尚未標記的 'O'",
+    "                    board[nr][nc] = \"#\"  # <- [MOD] 原地標記與邊界相連的 'O' 為 '#'",
+    "                    queue.append((nr, nc))",
+    "",
+    "        for r in range(m):  # <- [NEW] 最後遍歷整個棋盤以翻轉被包圍區域並還原安全格",
+    "            for c in range(n):  # <- [NEW] 逐格檢查該列元素",
+    "                if board[r][c] == \"O\":  # <- [NEW] 未被標記的 'O' 代表完全被 'X' 包圍",
+    "                    board[r][c] = \"X\"  # <- [NEW] 將被包圍的 'O' 翻轉為 'X'",
+    "                elif board[r][c] == \"#\":  # <- [NEW] 標記為 '#' 的格子與邊界相連故不可翻轉",
+    "                    board[r][c] = \"O\"  # <- [NEW] 將安全標記 '#' 還原為 'O'"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass Solution:\n    def solve(self, board: list[list[str]]) -> None:\n        [[new|m, n = len(board), len(board[0])|Get matrix dimensions m and n|取得矩陣列數 m 與行數 n]]\n        [[mod|queue = deque()|Initialize empty BFS queue for multi-source border seeding|初始化空的 BFS 佇列以進行多源邊界擴散]]\n\n        [[new|for r in range(m):|Scan border cells to seed multi-source BFS|掃描矩陣四條邊界以加入多源 BFS 起點]]\n            [[new|for c in range(n):|Iterate columns to find border 'O' cells|遍歷各行尋找邊界上的 'O']]\n                [[new|if (r in (0, m - 1) or c in (0, n - 1)) and board[r][c] == \"O\":|Check if cell is on the border and is 'O'|檢查是否為邊界上的 'O' 格]]\n                    [[mod|board[r][c] = \"#\"|Mark border 'O' in-place as '#' (visited / safe) instead of separate visited array|原地將邊界 'O' 標記為 '#' 表示已拜訪且不可被包圍]]\n                    [[new|queue.append((r, c))|Enqueue border 'O' coordinate as a BFS source|將邊界 'O' 座標加入佇列作為起點]]\n\n        while queue:\n            r, c = queue.popleft()\n            [[mod|for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):|Explore 4-directional grid neighbors instead of adjacency list|改為遍歷上下左右四方向網格鄰居]]\n                [[new|nr, nc = r + dr, c + dc|Compute adjacent cell coordinates|計算相鄰格座標]]\n                [[mod|if 0 <= nr < m and 0 <= nc < n and board[nr][nc] == \"O\":|Check grid bounds and unvisited 'O' cell|檢查座標未越界且為尚未標記的 'O']]\n                    [[mod|board[nr][nc] = \"#\"|Mark reachable 'O' in-place as '#' (visited / safe)|原地標記與邊界相連的 'O' 為 '#']]\n                    queue.append((nr, nc))\n\n        [[new|for r in range(m):|Final pass to capture surrounded regions and restore safe cells|最後遍歷整個棋盤以翻轉被包圍區域並還原安全格]]\n            [[new|for c in range(n):|Inspect every cell in the row|逐格檢查該列元素]]\n                [[new|if board[r][c] == \"O\":|Unmarked 'O' is completely surrounded by 'X'|未被標記的 'O' 代表完全被 'X' 包圍]]\n                    [[new|board[r][c] = \"X\"|Capture surrounded 'O' by flipping to 'X'|將被包圍的 'O' 翻轉為 'X']]\n                [[new|elif board[r][c] == \"#\":|Marked '#' is connected to the border and safe|標記為 '#' 的格子與邊界相連故不可翻轉]]\n                    [[new|board[r][c] = \"O\"|Restore border-connected '#' back to 'O'|將安全標記 '#' 還原為 'O']]\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [
+            "X",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "X",
+            "X"
+          ]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "O",
+          "X",
+          "X"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "X"
+          ]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [
+          "X"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "O"
+          ]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [
+          "O"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "X",
+            "O",
+            "X",
+            "O"
+          ]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [
+          "X",
+          "O",
+          "X",
+          "O"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "O"
+          ],
+          [
+            "X"
+          ],
+          [
+            "O"
+          ],
+          [
+            "X"
+          ]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [
+          "O"
+        ],
+        [
+          "X"
+        ],
+        [
+          "O"
+        ],
+        [
+          "X"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "X",
+            "O",
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "O",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "O",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X",
+            "X",
+            "X"
+          ]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [
+          "X",
+          "O",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "O",
+          "O",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "O",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X",
+          "X",
+          "X"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O",
+            "O"
+          ],
+          [
+            "O",
+            "O",
+            "O"
+          ]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [
+          "O",
+          "O",
+          "O"
+        ],
+        [
+          "O",
+          "O",
+          "O"
+        ],
+        [
+          "O",
+          "O",
+          "O"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "X"
+          ]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "X",
+            "X",
+            "X"
+          ],
+          [
+            "X",
+            "O",
+            "X"
+          ],
+          [
+            "X",
+            "X",
+            "X"
+          ]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X"
+        ],
+        [
+          "X",
+          "X",
+          "X"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "problemId": 394,
+  "titleSlug": "decode-string",
+  "title": "Decode String",
+  "titleZh": "字串解碼",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/decode-string/",
+  "officialTags": [
+    "String",
+    "Stack",
+    "Recursion"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "s": "s (輸入的編碼字串，包含小寫英文字母、數字與合法配對的方括號)",
+    "ch": "ch (當前由左至右掃描的字元)",
+    "stack": "stack (保存外層狀態 (prev_chars, repeat) 的 LIFO 堆疊)",
+    "pairs": "'[' 與 ']' (遇到 '[' 保存外層狀態並開啟內層，遇到 ']' 彈出外層並重複拼接，取代模板的雜湊表查表)",
+    "curr_chars": "curr_chars (當前括號層級已解碼的字元清單)",
+    "curr_num": "curr_num (正在逐位解析的重複次數 k)",
+    "prev_chars": "prev_chars (彈出堆疊後取得的外層字元清單)",
+    "repeat": "repeat (彈出堆疊後取得的當前括號重複次數)"
+  },
+  "complexity": {
+    "time": "O(n + output_len)",
+    "space": "O(n + output_len)"
+  },
+  "summary": "採用堆疊配對（Stack Pair Matching）的單趟掃描策略解碼巢狀編碼字串 s。以 curr_chars 收集當前括號層級已解碼的字元清單、curr_num 逐位組裝重複次數 k，並以 stack 保存尚未閉合的外層狀態 (prev_chars, repeat)。由左至右遍歷 s：遇到數字時累加 curr_num = curr_num * 10 + int(ch)；遇到 '[' 時將外層狀態 (curr_chars, curr_num) 推入 stack，並將 curr_chars 與 curr_num 重置為空清單與 0 以進入內層；遇到 ']' 時彈出外層 (prev_chars, repeat)，將內層 curr_chars 重複 repeat 次後接在 prev_chars 之後成為新的 curr_chars；遇到一般小寫字母則直接加入 curr_chars。遍歷結束後以 \"\".join(curr_chars) 回傳最終解碼字串。每個輸入字元處理一次，展開與拼接總量與輸出長度成正比，時間與空間複雜度皆為 O(n + output_len)。",
+  "entryPoint": "decodeString",
+  "devPreview": [
+    "class Solution:",
+    "    def decodeString(self, s: str) -> str:",
+    "        stack = []",
+    "        curr_chars = []  # <- [NEW] 儲存當前括號層級已解碼的字元清單",
+    "        curr_num = 0  # <- [NEW] 逐位累計多位數重複次數 k",
+    "        for ch in s:",
+    "            if ch.isdigit():  # <- [NEW] 逐字元解析多位數重複次數",
+    "                curr_num = curr_num * 10 + int(ch)",
+    "            elif ch == \"[\":  # <- [MOD] 遇到 '[' 時將外層狀態推入堆疊並重置內層，取代模板直接推入字元",
+    "                stack.append((curr_chars, curr_num))",
+    "                curr_chars = []",
+    "                curr_num = 0",
+    "            elif ch == \"]\":  # <- [MOD] 遇到 ']' 時彈出外層狀態並重複拼接內層字元，取代模板的雜湊表配對彈出",
+    "                prev_chars, repeat = stack.pop()",
+    "                curr_chars = prev_chars + curr_chars * repeat",
+    "            else:  # <- [MOD] 將一般字母加入當前層級清單，取代模板推入堆疊",
+    "                curr_chars.append(ch)",
+    "        return \"\".join(curr_chars)  # <- [MOD] 將最終字元清單拼接為字串回傳，取代模板的空堆疊布林判斷"
+  ],
+  "annotatedCode": "class Solution:\n    def decodeString(self, s: str) -> str:\n        stack = []\n        [[new|curr_chars = []|Store decoded characters of the current bracket scope|儲存當前括號層級已解碼的字元清單]]\n        [[new|curr_num = 0|Accumulate multi-digit repeat count k|逐位累計多位數重複次數 k]]\n        for ch in s:\n            [[new|if ch.isdigit():|Parse multi-digit repeat count character by character|逐字元解析多位數重複次數]]\n                curr_num = curr_num * 10 + int(ch)\n            [[mod|elif ch == \"[\":|Save outer (curr_chars, curr_num) onto stack and reset scope instead of pushing raw char|遇到 '[' 時將外層狀態推入堆疊並重置內層，取代模板直接推入字元]]\n                stack.append((curr_chars, curr_num))\n                curr_chars = []\n                curr_num = 0\n            [[mod|elif ch == \"]\":|Pop outer (prev_chars, repeat) and combine expanded inner chars instead of pair lookup|遇到 ']' 時彈出外層狀態並重複拼接內層字元，取代模板的雜湊表配對彈出]]\n                prev_chars, repeat = stack.pop()\n                curr_chars = prev_chars + curr_chars * repeat\n            [[mod|else:|Append ordinary letter to current scope instead of pushing onto stack|將一般字母加入當前層級清單，取代模板推入堆疊]]\n                curr_chars.append(ch)\n        [[mod|return \"\".join(curr_chars)|Join final decoded character list into string instead of boolean empty-stack check|將最終字元清單拼接為字串回傳，取代模板的空堆疊布林判斷]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "3[a]2[bc]"
+      },
+      "expected": "aaabcbc"
+    },
+    {
+      "input": {
+        "s": "3[a2[c]]"
+      },
+      "expected": "accaccacc"
+    },
+    {
+      "input": {
+        "s": "2[abc]3[cd]ef"
+      },
+      "expected": "abcabccdcdcdef"
+    },
+    {
+      "input": {
+        "s": "abc3[cd]xyz"
+      },
+      "expected": "abccdcdcdxyz"
+    },
+    {
+      "input": {
+        "s": "10[a]"
+      },
+      "expected": "aaaaaaaaaa"
+    },
+    {
+      "input": {
+        "s": "abc"
+      },
+      "expected": "abc"
+    },
+    {
+      "input": {
+        "s": "2[a2[b3[c]]]"
+      },
+      "expected": "abcccbcccabcccbccc"
+    }
+  ]
+}

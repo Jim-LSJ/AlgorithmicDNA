@@ -1,0 +1,143 @@
+{
+  "problemId": 736,
+  "titleSlug": "parse-lisp-expression",
+  "title": "Parse Lisp Expression",
+  "titleZh": "Lisp 語法解析",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/parse-lisp-expression/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Stack",
+    "Recursion"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "expression": "輸入的 Lisp 語法運算式字串",
+    "n": "運算式字串 expression 的總長度",
+    "pos": "遞迴下降解析器目前在字串中的字元索引指標",
+    "start": "讀取單一詞彙（token）時的起始索引位置",
+    "scope": "目前層級的詞法作用域字典，對應變數名稱與其整數值",
+    "token": "剛解析出的單一詞彙，可能為整數字面值、變數名稱或運算子",
+    "op": "括號運算式的運算子名稱（add、mult 或 let）",
+    "v1": "add 或 mult 運算式的第一個子運算式求值結果",
+    "v2": "add 或 mult 運算式的第二個子運算式求值結果",
+    "res": "當前括號運算式的最終整數求值結果",
+    "local_scope": "let 區塊複製出的區域作用域字典，避免覆寫外層作用域並支援同層順序綁定"
+  },
+  "complexity": {
+    "time": "O(N^2)",
+    "space": "O(N^2)"
+  },
+  "summary": "採用遞迴下降解析器（Recursive Descent Parser）搭配全域字元指標 pos 逐一解析 Lisp 運算式，並以字典複製維護詞法作用域（Lexical Scope）。若當前字元不是左括號 '('，則直接讀取單一詞彙：以負號或數字開頭者轉為整數，否則於當前 scope 查表取得變數值；若為左括號 '('，則跳過 '(' 後讀取運算子 op（add、mult 或 let）並分派處理。其中 add 與 mult 依序遞迴求值兩個子運算式並回傳和或積；let 則先執行 local_scope = scope.copy() 建立獨立區域作用域，確保內層同名變數遮蔽（Shadowing）不會污染外層，接著在迴圈中判斷下一項是否為最終回傳運算式——若非小寫字母開頭（如 '(' 或整數）直接遞迴求值並結束，若為變數名稱則往前看一個字元：緊接右括號 ')' 代表該變數即為最終回傳值，否則為綁定對並就地更新 local_scope[token]，讓同一個 let 後續的綁定與主體能立即參照先前賦值。由於每層嵌套 let 複製作用域字典最壞耗費 O(N)，整體時間與空間複雜度皆為 O(N^2)（N 為運算式長度）。",
+  "entryPoint": "evaluate",
+  "devPreview": [
+    "class Solution:",
+    "    def evaluate(self, expression: str) -> int:",
+    "        n = len(expression)",
+    "        pos = 0",
+    "",
+    "        def parse_token() -> str:",
+    "            nonlocal pos",
+    "            start = pos",
+    "            while pos < n and expression[pos] not in (\" \", \")\"):  # <- [NEW] 讀取單一詞彙（運算子、變數或整數），直到遇見空白或右括號",
+    "                pos += 1",
+    "            return expression[start:pos]",
+    "",
+    "        def parse_expr(scope: dict[str, int]) -> int:",
+    "            nonlocal pos",
+    "            if expression[pos] != \"(\":  # <- [NEW] 基底情況：處理裸整數字面值或於當前詞法作用域查表取得變數值",
+    "                token = parse_token()",
+    "                if token[0] == \"-\" or token[0].isdigit():  # <- [NEW] 區分正負整數字面值與小寫字母開頭的變數識別字",
+    "                    return int(token)",
+    "                return scope[token]",
+    "",
+    "            pos += 1",
+    "            op = parse_token()  # <- [NEW] 跳過左括號後讀取運算子（add、mult 或 let）並分派求值",
+    "            pos += 1",
+    "",
+    "            if op == \"add\":",
+    "                v1 = parse_expr(scope)",
+    "                pos += 1",
+    "                v2 = parse_expr(scope)",
+    "                res = v1 + v2",
+    "            elif op == \"mult\":",
+    "                v1 = parse_expr(scope)",
+    "                pos += 1",
+    "                v2 = parse_expr(scope)",
+    "                res = v1 * v2",
+    "            else:",
+    "                local_scope = scope.copy()  # <- [NEW] 淺拷貝外層作用域，使內層 let 遮蔽外層變數而不污染外層",
+    "                while True:",
+    "                    if not expression[pos].islower():  # <- [NEW] 非小寫字母（如 '(' 或整數）不可能是變數名，必為 let 的最終回傳運算式",
+    "                        res = parse_expr(local_scope)",
+    "                        break",
+    "                    token = parse_token()",
+    "                    if expression[pos] == \")\":  # <- [NEW] 若變數名後緊接右括號 ')'，表示它是最終回傳運算式而非綁定對",
+    "                        res = local_scope[token]",
+    "                        break",
+    "                    pos += 1",
+    "                    local_scope[token] = parse_expr(local_scope)  # <- [NEW] 依序就地更新區域作用域，讓同一 let 後續綁定可參照先前變數",
+    "                    pos += 1",
+    "",
+    "            pos += 1",
+    "            return res",
+    "",
+    "        return parse_expr({})"
+  ],
+  "annotatedCode": "class Solution:\n    def evaluate(self, expression: str) -> int:\n        n = len(expression)\n        pos = 0\n\n        def parse_token() -> str:\n            nonlocal pos\n            start = pos\n            [[new|while pos < n and expression[pos] not in (\" \", \")\"):|Read one token (operator, variable, or integer) up to the next space or closing parenthesis|讀取單一詞彙（運算子、變數或整數），直到遇見空白或右括號]]\n                pos += 1\n            return expression[start:pos]\n\n        def parse_expr(scope: dict[str, int]) -> int:\n            nonlocal pos\n            [[new|if expression[pos] != \"(\":|Base case: evaluate a bare integer literal or look up a variable in lexical scope|基底情況：處理裸整數字面值或於當前詞法作用域查表取得變數值]]\n                token = parse_token()\n                [[new|if token[0] == \"-\" or token[0].isdigit():|Distinguish signed or unsigned integer literals from variable identifiers|區分正負整數字面值與小寫字母開頭的變數識別字]]\n                    return int(token)\n                return scope[token]\n\n            pos += 1\n            [[new|op = parse_token()|Read the S-expression operator ('add', 'mult', or 'let') after consuming '('|跳過左括號後讀取運算子（add、mult 或 let）並分派求值]]\n            pos += 1\n\n            if op == \"add\":\n                v1 = parse_expr(scope)\n                pos += 1\n                v2 = parse_expr(scope)\n                res = v1 + v2\n            elif op == \"mult\":\n                v1 = parse_expr(scope)\n                pos += 1\n                v2 = parse_expr(scope)\n                res = v1 * v2\n            else:\n                [[new|local_scope = scope.copy()|Copy enclosing scope so inner let bindings shadow outer ones without mutating outer scope|淺拷貝外層作用域，使內層 let 遮蔽外層變數而不污染外層]]\n                while True:\n                    [[new|if not expression[pos].islower():|A '(' or integer cannot start a variable name, so it must be the final let body expression|非小寫字母（如 '(' 或整數）不可能是變數名，必為 let 的最終回傳運算式]]\n                        res = parse_expr(local_scope)\n                        break\n                    token = parse_token()\n                    [[new|if expression[pos] == \")\":|If the variable is followed directly by ')', it is the final return expression rather than a binding|若變數名後緊接右括號 ')'，表示它是最終回傳運算式而非綁定對]]\n                        res = local_scope[token]\n                        break\n                    pos += 1\n                    [[new|local_scope[token] = parse_expr(local_scope)|Bind variables sequentially in place so later bindings in the same let see earlier ones|依序就地更新區域作用域，讓同一 let 後續綁定可參照先前變數]]\n                    pos += 1\n\n            pos += 1\n            return res\n\n        return parse_expr({})\n",
+  "testCases": [
+    {
+      "input": {
+        "expression": "(let x 2 (mult x (let x 3 y 4 (add x y))))"
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "expression": "(let x 3 x 2 x)"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "expression": "(let x 1 y 2 x (add x y) (add x y))"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "expression": "(let x 2 y (add x 1) (mult x y))"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "expression": "(let x 2 y (let x 5 (add x 1)) (add x y))"
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "expression": "(let x -2 (mult x -3))"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "expression": "-42"
+      },
+      "expected": -42
+    },
+    {
+      "input": {
+        "expression": "(let a1 3 b2 (add a1 1) (mult b2 -2))"
+      },
+      "expected": -8
+    }
+  ]
+}

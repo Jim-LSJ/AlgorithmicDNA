@@ -1,0 +1,201 @@
+{
+  "problemId": 658,
+  "titleSlug": "find-k-closest-elements",
+  "title": "Find K Closest Elements",
+  "titleZh": "找到 K 個最接近的元素",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/find-k-closest-elements/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Sliding Window",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "arr": "arr（已按升序排序的整數陣列）",
+    "k": "k（需要選取的最接近元素數量，亦即目標連續視窗的長度）",
+    "x": "x（目標基準值，用以比較陣列元素與其的距離）",
+    "left": "left（搜尋區間 [left, right] 的含端點下界，最終收斂至最佳視窗的起始索引）",
+    "right": "right（搜尋區間含端點上界，初始化為 len(arr) - k 以確保存取 arr[mid + k] 不越界）",
+    "mid": "mid（中點索引 left + (right - left) // 2，代表候選視窗 [mid, mid + k - 1] 的起始位置）"
+  },
+  "complexity": {
+    "time": "O(log(n - k) + k)",
+    "space": "O(1)"
+  },
+  "summary": "改寫下界二分搜尋（Lower Bound）模板，直接對長度為 k 的連續視窗起點進行二分搜尋。由於陣列已排序，最接近 x 的 k 個元素必然形成連續子陣列 arr[left:left + k]，其起點落在 [0, len(arr) - k]。每次取中點 mid 後，比較視窗左端 arr[mid] 與緊鄰視窗右外的 arr[mid + k] 誰更接近 x：使用有號差值 x - arr[mid] > arr[mid + k] - x 判斷（而非絕對值，避免 arr[mid] == arr[mid + k] 時方向誤判），若成立代表右移視窗更佳故更新 left = mid + 1；否則保留左側（距離相等時依題意優先選較小元素）並更新 right = mid。迴圈收斂後回傳 arr[left:left + k]，時間複雜度 O(log(n - k) + k)，不含輸出切片的額外空間複雜度為 O(1)。",
+  "entryPoint": "findClosestElements",
+  "devPreview": [
+    "class Solution:",
+    "    def findClosestElements(self, arr: list[int], k: int, x: int) -> list[int]:",
+    "        left, right = 0, len(arr) - k  # <- [MOD] 右界設為 len(arr) - k，搜尋視窗起點範圍 [0, len(arr) - k] 並確保 mid + k 不越界",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if x - arr[mid] > arr[mid + k] - x:  # <- [MOD] 以有號差值比較 arr[mid] 與 arr[mid + k] 到 x 的距離，正確處理重複元素與平手取小規則",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "",
+    "        return arr[left:left + k]  # <- [MOD] 回傳以收斂索引 left 為起點、長度為 k 的連續子陣列"
+  ],
+  "annotatedCode": "class Solution:\n    def findClosestElements(self, arr: list[int], k: int, x: int) -> list[int]:\n        left, right = 0, [[mod|len(arr) - k|Set right bound to len(arr) - k to search window start in [0, len(arr) - k] and keep mid + k in bounds|右界設為 len(arr) - k，搜尋視窗起點範圍 [0, len(arr) - k] 並確保 mid + k 不越界]]\n        while left < right:\n            mid = left + (right - left) // 2\n            [[mod|if x - arr[mid] > arr[mid + k] - x:|Compare signed distances of arr[mid] and arr[mid + k] to x to handle duplicates and tie-breaking cleanly|以有號差值比較 arr[mid] 與 arr[mid + k] 到 x 的距離，正確處理重複元素與平手取小規則]]\n                left = mid + 1\n            else:\n                right = mid\n\n        return [[mod|arr[left:left + k]|Return the length-k contiguous subarray starting at the converged index left|回傳以收斂索引 left 為起點、長度為 k 的連續子陣列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 4,
+        "x": 3
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 4,
+        "x": -1
+      },
+      "expected": [
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 4,
+        "x": 10
+      },
+      "expected": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          1,
+          10,
+          10,
+          10
+        ],
+        "k": 1,
+        "x": 9
+      },
+      "expected": [
+        10
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          3,
+          4,
+          7,
+          7,
+          8
+        ],
+        "k": 3,
+        "x": 5
+      },
+      "expected": [
+        3,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1
+        ],
+        "k": 1,
+        "x": 0
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "k": 3,
+        "x": 3
+      },
+      "expected": [
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "k": 3,
+        "x": 1
+      },
+      "expected": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

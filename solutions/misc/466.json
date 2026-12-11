@@ -1,0 +1,137 @@
+{
+  "problemId": 466,
+  "titleSlug": "count-the-repetitions",
+  "title": "Count The Repetitions",
+  "titleZh": "統計重複個數",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-repetitions/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s1_cnt": "目前已掃描完畢的 s1 次數",
+    "s2_cnt": "目前已完整匹配到的 s2 次數",
+    "index": "下一個待匹配的 s2 字元索引（介於 0 與 len(s2) - 1 之間）",
+    "recall": "雜湊表，記錄每個 s2 索引 index 首次於掃描完某個 s1 後出現時的 (s1_cnt, s2_cnt)",
+    "pre_loop": "進入循環節之前消耗的 s1 次數與匹配的 s2 次數 (s1_cnt_prime, s2_cnt_prime)",
+    "in_loop": "每個完整循環節消耗的 s1 次數與匹配的 s2 次數差值",
+    "ans": "整個 str1 中總計可完整匹配到的 s2 次數",
+    "rest": "扣除前導段與所有完整循環節後，剩餘需直接模擬的 s1 次數"
+  },
+  "complexity": {
+    "time": "O(|s1| * |s2|)",
+    "space": "O(|s2|)"
+  },
+  "summary": "利用鴿籠原理（Pigeonhole Principle）進行循環節偵測。逐次掃描 s1 並以指標 index 貪婪匹配 s2 的字元，每當 index 到達 len(s2) 時將 s2_cnt 加 1 並歸零。每次掃完一個完整的 s1 後，記錄當下的 s2 指標位置 index 對應的 (s1_cnt, s2_cnt) 至雜湊表 recall。由於 index 最多只有 |s2| 種可能值，至多掃描 |s2| + 1 次 s1 後必然出現重複的 index（或在途中已達 n1 直接回傳），進而切分出前導段 pre_loop 與單一循環節增量 in_loop。接著以 O(1) 乘法一次跳過所有完整循環節，最後僅對不足一個循環節的剩餘 rest 次 s1 執行模擬，將總匹配數 ans 除以 n2 即為所求。時間複雜度為 O(|s1| * |s2|)，空間複雜度為 O(|s2|)。",
+  "entryPoint": "getMaxRepetitions",
+  "devPreview": [
+    "class Solution:",
+    "    def getMaxRepetitions(self, s1: str, n1: int, s2: str, n2: int) -> int:",
+    "        if n1 == 0:",
+    "            return 0",
+    "        s1_cnt = 0",
+    "        s2_cnt = 0",
+    "        index = 0  # <- [NEW] 追蹤下一個待匹配的 s2 字元索引",
+    "        recall: dict[int, tuple[int, int]] = {}  # <- [NEW] 記錄各 index 首次出現時的 (s1_cnt, s2_cnt) 以偵測循環節",
+    "        while True:",
+    "            s1_cnt += 1",
+    "            for ch in s1:  # <- [NEW] 掃描一次 s1 並貪婪推進 s2 匹配進度",
+    "                if ch == s2[index]:",
+    "                    index += 1",
+    "                    if index == len(s2):",
+    "                        s2_cnt += 1",
+    "                        index = 0",
+    "            if s1_cnt == n1:  # <- [NEW] 若在出現循環節前即已掃完 n1 次 s1，直接回傳結果",
+    "                return s2_cnt // n2",
+    "            if index in recall:  # <- [NEW] index 重複出現，依鴿籠原理鎖定前導段與循環節長度",
+    "                s1_cnt_prime, s2_cnt_prime = recall[index]",
+    "                pre_loop = (s1_cnt_prime, s2_cnt_prime)",
+    "                in_loop = (s1_cnt - s1_cnt_prime, s2_cnt - s2_cnt_prime)",
+    "                break",
+    "            else:",
+    "                recall[index] = (s1_cnt, s2_cnt)",
+    "        ans = pre_loop[1] + (n1 - pre_loop[0]) // in_loop[0] * in_loop[1]  # <- [NEW] 以 O(1) 公式快轉計算前導段與所有完整循環節的 s2 匹配總數",
+    "        rest = (n1 - pre_loop[0]) % in_loop[0]  # <- [NEW] 計算扣除完整循環節後剩餘的 s1 次數",
+    "        for _ in range(rest):  # <- [NEW] 直接模擬剩餘不足一個循環節的 s1 掃描",
+    "            for ch in s1:",
+    "                if ch == s2[index]:",
+    "                    index += 1",
+    "                    if index == len(s2):",
+    "                        ans += 1",
+    "                        index = 0",
+    "        return ans // n2"
+  ],
+  "annotatedCode": "class Solution:\n    def getMaxRepetitions(self, s1: str, n1: int, s2: str, n2: int) -> int:\n        if n1 == 0:\n            return 0\n        s1_cnt = 0\n        s2_cnt = 0\n        [[new|index = 0|Track the next character index to match in s2|追蹤下一個待匹配的 s2 字元索引]]\n        [[new|recall: dict[int, tuple[int, int]] = {}|Record the first (s1_cnt, s2_cnt) seen for each index to detect cycles|記錄各 index 首次出現時的 (s1_cnt, s2_cnt) 以偵測循環節]]\n        while True:\n            s1_cnt += 1\n            [[new|for ch in s1:|Scan one pass of s1 and greedily advance the s2 pointer|掃描一次 s1 並貪婪推進 s2 匹配進度]]\n                if ch == s2[index]:\n                    index += 1\n                    if index == len(s2):\n                        s2_cnt += 1\n                        index = 0\n            [[new|if s1_cnt == n1:|Return directly if all n1 passes finish before any cycle appears|若在出現循環節前即已掃完 n1 次 s1，直接回傳結果]]\n                return s2_cnt // n2\n            [[new|if index in recall:|Repeated index found by Pigeonhole Principle; extract pre-loop and cycle increments|index 重複出現，依鴿籠原理鎖定前導段與循環節長度]]\n                s1_cnt_prime, s2_cnt_prime = recall[index]\n                pre_loop = (s1_cnt_prime, s2_cnt_prime)\n                in_loop = (s1_cnt - s1_cnt_prime, s2_cnt - s2_cnt_prime)\n                break\n            else:\n                recall[index] = (s1_cnt, s2_cnt)\n        [[new|ans = pre_loop[1] + (n1 - pre_loop[0]) // in_loop[0] * in_loop[1]|Fast-forward all complete cycles in O(1) to sum matched s2 counts|以 O(1) 公式快轉計算前導段與所有完整循環節的 s2 匹配總數]]\n        [[new|rest = (n1 - pre_loop[0]) % in_loop[0]|Compute remaining s1 passes after skipping all complete cycles|計算扣除完整循環節後剩餘的 s1 次數]]\n        [[new|for _ in range(rest):|Simulate the remaining tail passes of s1 directly|直接模擬剩餘不足一個循環節的 s1 掃描]]\n            for ch in s1:\n                if ch == s2[index]:\n                    index += 1\n                    if index == len(s2):\n                        ans += 1\n                        index = 0\n        return ans // n2\n",
+  "testCases": [
+    {
+      "input": {
+        "s1": "acb",
+        "n1": 4,
+        "s2": "ab",
+        "n2": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s1": "acb",
+        "n1": 1,
+        "s2": "acb",
+        "n2": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s1": "aaa",
+        "n1": 3,
+        "s2": "aa",
+        "n2": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s1": "abc",
+        "n1": 4,
+        "s2": "d",
+        "n2": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s1": "baba",
+        "n1": 11,
+        "s2": "baab",
+        "n2": 1
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "s1": "phqghumeaylnlfdxfircvscxggbwkfnqduxwfnfozvsrtkjprepggxrpnrvystmwcysyycqpevikeffmznimkkasvwsrenzkycxf",
+        "n1": 1000000,
+        "s2": "xtlsgypsfadpooefxzbcoejuvpvaboygpoeylfpbnpljvrvipyamyehwqnqrqpmxujjloovaowuxwhmsncbxcoksfzkvatxdknly",
+        "n2": 100
+      },
+      "expected": 303
+    },
+    {
+      "input": {
+        "s1": "aaaa",
+        "n1": 5,
+        "s2": "a",
+        "n2": 3
+      },
+      "expected": 6
+    }
+  ]
+}

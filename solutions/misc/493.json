@@ -1,0 +1,162 @@
+{
+  "problemId": 493,
+  "titleSlug": "reverse-pairs",
+  "title": "Reverse Pairs",
+  "titleZh": "翻轉對",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/reverse-pairs/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Divide and Conquer",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Merge Sort",
+    "Ordered Set",
+    "Treap"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "buf": "合併排序專用的預配置輔助陣列，避免遞迴過程中反覆配置記憶體",
+    "left": "當前分治子陣列的左邊界索引（含）",
+    "right": "當前分治子陣列的右邊界索引（含）",
+    "mid": "將當前區間分為左半與右半的中點索引",
+    "count": "區間 [left, right] 內累計的翻轉對總數",
+    "i": "統計跨區間翻轉對時遍歷左半排序區間的指標",
+    "j": "統計跨區間翻轉對時單調遞增掃描右半排序區間的指標",
+    "p1": "合併階段指向左半區間當前元素的指標",
+    "p2": "合併階段指向右半區間當前元素的指標",
+    "k": "合併階段寫入輔助陣列 buf 的當前位置索引"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用歸併排序（Merge Sort）分治架構：遞迴將區間 [left, right] 拆分為左半 [left, mid] 與右半 [mid + 1, right]，各自完成排序並回傳內部翻轉對數量。由於左右兩半皆已遞增排序，跨區間翻轉對（滿足 nums[i] > 2 * nums[j]）可透過雙指標在 O(n) 時間內完成統計：當左指標 i 向右移動時 nums[i] 單調遞增，因此右指標 j 不必回退，只需持續推進直到 nums[i] <= 2 * nums[j]，並將 j - (mid + 1) 累加至計數器。統計完畢後再以預先配置的輔助陣列 buf 執行標準二路合併，將排序結果寫回 nums[left:right + 1] 以維持遞迴不變量。由於 Python 整數具任意精度，2 * nums[j] 不會發生 32 位元溢位且可正確處理負數。整體遞迴深度為 O(log n)，每層統計與合併合計 O(n)，時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "reversePairs",
+  "devPreview": [
+    "class Solution:",
+    "    def reversePairs(self, nums: list[int]) -> int:",
+    "        buf = [0] * len(nums)  # <- [NEW] 預先配置輔助陣列供所有合併階段共用",
+    "",
+    "        def merge_sort(left: int, right: int) -> int:",
+    "            if left >= right:  # <- [NEW] 區間長度小於等於 1 時無翻轉對且已排序",
+    "                return 0",
+    "            mid = (left + right) // 2  # <- [NEW] 取中點將當前區間分為左右兩半",
+    "            count = merge_sort(left, mid) + merge_sort(mid + 1, right)  # <- [NEW] 遞迴排序左右子區間並累加各自內部的翻轉對數量",
+    "",
+    "            j = mid + 1  # <- [NEW] 初始化右半區間雙指標，利用單調性線性統計跨半區翻轉對",
+    "            for i in range(left, mid + 1):",
+    "                while j <= right and nums[i] > 2 * nums[j]:  # <- [NEW] 推進右指標直到不再滿足翻轉對條件",
+    "                    j += 1",
+    "                count += j - (mid + 1)  # <- [NEW] 右半區間 [mid + 1, j - 1] 皆與當前 nums[i] 構成翻轉對",
+    "",
+    "            p1, p2, k = left, mid + 1, left  # <- [NEW] 初始化二路合併指標，準備將兩有序半區合併至 buf",
+    "            while p1 <= mid and p2 <= right:",
+    "                if nums[p1] <= nums[p2]:",
+    "                    buf[k] = nums[p1]",
+    "                    p1 += 1",
+    "                else:",
+    "                    buf[k] = nums[p2]",
+    "                    p2 += 1",
+    "                k += 1",
+    "            while p1 <= mid:",
+    "                buf[k] = nums[p1]",
+    "                p1 += 1",
+    "                k += 1",
+    "            while p2 <= right:",
+    "                buf[k] = nums[p2]",
+    "                p2 += 1",
+    "                k += 1",
+    "            nums[left:right + 1] = buf[left:right + 1]  # <- [NEW] 將合併排序後的區間寫回原陣列",
+    "            return count",
+    "",
+    "        return merge_sort(0, len(nums) - 1)  # <- [NEW] 對整個陣列啟動分治歸併統計"
+  ],
+  "annotatedCode": "class Solution:\n    def reversePairs(self, nums: list[int]) -> int:\n        [[new|buf = [0] * len(nums)|Pre-allocate a reusable auxiliary buffer for merge steps|預先配置輔助陣列供所有合併階段共用]]\n\n        def merge_sort(left: int, right: int) -> int:\n            [[new|if left >= right:|Base case: subarray with at most one element has zero reverse pairs|區間長度小於等於 1 時無翻轉對且已排序]]\n                return 0\n            [[new|mid = (left + right) // 2|Split the current range into two halves|取中點將當前區間分為左右兩半]]\n            [[new|count = merge_sort(left, mid) + merge_sort(mid + 1, right)|Recursively sort both halves and sum internal reverse pairs|遞迴排序左右子區間並累加各自內部的翻轉對數量]]\n\n            [[new|j = mid + 1|Initialize monotonic right-half pointer for cross-half counting|初始化右半區間雙指標，利用單調性線性統計跨半區翻轉對]]\n            for i in range(left, mid + 1):\n                [[new|while j <= right and nums[i] > 2 * nums[j]:|Advance j while nums[i] > 2 * nums[j] holds on sorted halves|推進右指標直到不再滿足翻轉對條件]]\n                    j += 1\n                [[new|count += j - (mid + 1)|Add all right-half elements strictly before j that pair with nums[i]|右半區間 [mid + 1, j - 1] 皆與當前 nums[i] 構成翻轉對]]\n\n            [[new|p1, p2, k = left, mid + 1, left|Initialize two-way merge pointers into the auxiliary buffer|初始化二路合併指標，準備將兩有序半區合併至 buf]]\n            while p1 <= mid and p2 <= right:\n                if nums[p1] <= nums[p2]:\n                    buf[k] = nums[p1]\n                    p1 += 1\n                else:\n                    buf[k] = nums[p2]\n                    p2 += 1\n                k += 1\n            while p1 <= mid:\n                buf[k] = nums[p1]\n                p1 += 1\n                k += 1\n            while p2 <= right:\n                buf[k] = nums[p2]\n                p2 += 1\n                k += 1\n            [[new|nums[left:right + 1] = buf[left:right + 1]|Copy the merged sorted range back into nums|將合併排序後的區間寫回原陣列]]\n            return count\n\n        [[new|return merge_sort(0, len(nums) - 1)|Run divide-and-conquer merge sort over the entire array|對整個陣列啟動分治歸併統計]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          2,
+          3,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          3,
+          5,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -5
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          2147483647,
+          2147483647,
+          2147483647,
+          2147483647,
+          2147483647,
+          2147483647
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -2,
+          -3,
+          0,
+          5,
+          2
+        ]
+      },
+      "expected": 4
+    }
+  ]
+}

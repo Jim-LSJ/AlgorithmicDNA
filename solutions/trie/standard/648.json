@@ -1,0 +1,144 @@
+{
+  "problemId": 648,
+  "titleSlug": "replace-words",
+  "title": "Replace Words",
+  "titleZh": "單字替換",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/replace-words/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含 children 子節點雜湊表與 is_end 字根結尾標記",
+    "children": "node.children (dict[str, TrieNode]，將字元映射至下一層 TrieNode)",
+    "is_end": "node.is_end (bool，標記從根節點走到此節點是否構成字典中的完整字根)",
+    "root": "字典樹的空根節點 TrieNode",
+    "dictionary": "輸入的所有候選字根清單",
+    "sentence": "輸入的以單一空白分隔之英文句子",
+    "find_shortest_root": "替代模板 _find_node 的查詢函式，沿單字逐字走訪並在首次遇到 is_end 時回傳最短前綴字根",
+    "word": "正在插入字典樹的字根或正在進行替換查詢的句子單字",
+    "node": "走訪字典樹時的目前節點指標"
+  },
+  "complexity": {
+    "time": "O(D + S), where D is the total number of characters in dictionary and S is the length of sentence",
+    "space": "O(D + S) for the Trie nodes and the split/joined output words"
+  },
+  "summary": "採用標準字典樹（trie/standard）解決最長/最短字根替換問題。先將 dictionary 中的所有字根逐一插入以 root 為根節點的字典樹，並在每個字根結尾節點標記 is_end = True。接著將 sentence 以空白切分為單字，對每個單字呼叫 find_shortest_root(word)：從 root 出發逐字向下走訪，若某字元不存在於 node.children 則代表無匹配字根，直接回傳原單字 word；一旦移動後發現 node.is_end 為 True，立即提早回傳前綴 word[:i + 1]，確保取得長度最短的字根；若完整走訪完畢仍未遇到任何字根結尾，同樣保留原單字。最後將替換結果以空白串接回傳。時間與空間複雜度皆為 O(D + S)，其中 D 為字典總字元數、S 為句子長度。",
+  "entryPoint": "replaceWords",
+  "devPreview": [
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.is_end: bool = False",
+    "",
+    "",
+    "class Solution:  # <- [MOD] 將標準字典樹建構與最短前綴查詢封裝於 Solution.replaceWords 中",
+    "    def replaceWords(self, dictionary: list[str], sentence: str) -> str:  # <- [MOD] 依題目介面改寫為 replaceWords，將句子中的衍生字替換為最短字根",
+    "        root = TrieNode()",
+    "        for word in dictionary:  # <- [NEW] 遍歷字典中每個字根並插入字典樹",
+    "            node = root",
+    "            for ch in word:",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "            node.is_end = True",
+    "",
+    "        def find_shortest_root(word: str) -> str:  # <- [MOD] 改寫模板 _find_node，改為回傳第一個匹配到的最短字根或原單字",
+    "            node = root",
+    "            for i, ch in enumerate(word):  # <- [MOD] 同時追蹤索引 i，方便在命中字根結尾時切片回傳前綴",
+    "                if ch not in node.children:",
+    "                    return word  # <- [MOD] 路徑中斷表示無符合字根，保留並回傳原單字",
+    "                node = node.children[ch]",
+    "                if node.is_end:  # <- [NEW] 首次遇到完整字根結尾即為最短字根，立即提早回傳",
+    "                    return word[: i + 1]  # <- [NEW] 切片回傳長度為 i + 1 的最短匹配字根",
+    "            return word  # <- [MOD] 走完整個單字仍未命中任何字根結尾，保留原單字",
+    "",
+    "        return \" \".join(find_shortest_root(word) for word in sentence.split(\" \"))  # <- [NEW] 將句子切分並逐字替換後以單一空白重新組合"
+  ],
+  "annotatedCode": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        self.is_end: bool = False\n\n\nclass [[mod|Solution|Wrap standard Trie construction and shortest-prefix lookup inside Solution.replaceWords|將標準字典樹建構與最短前綴查詢封裝於 Solution.replaceWords 中]]:\n    def [[mod|replaceWords(self, dictionary: list[str], sentence: str) -> str|Entry point replacing standalone Trie methods to substitute derivatives with their shortest roots|依題目介面改寫為 replaceWords，將句子中的衍生字替換為最短字根]]:\n        root = TrieNode()\n        [[new|for word in dictionary:|Insert every root word from dictionary into the Trie|遍歷字典中每個字根並插入字典樹]]\n            node = root\n            for ch in word:\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n            node.is_end = True\n\n        [[mod|def find_shortest_root(word: str) -> str:|Adapt template _find_node to return the shortest matching root prefix or the original word|改寫模板 _find_node，改為回傳第一個匹配到的最短字根或原單字]]\n            node = root\n            [[mod|for i, ch in enumerate(word):|Track index i alongside each character to slice the prefix upon finding a root|同時追蹤索引 i，方便在命中字根結尾時切片回傳前綴]]\n                if ch not in node.children:\n                    [[mod|return word|Missing child means no root matches, so keep the original word|路徑中斷表示無符合字根，保留並回傳原單字]]\n                node = node.children[ch]\n                [[new|if node.is_end:|First encountered end-of-root node guarantees the shortest root prefix|首次遇到完整字根結尾即為最短字根，立即提早回傳]]\n                    [[new|return word[: i + 1]|Slice and return the shortest matching root of length i + 1|切片回傳長度為 i + 1 的最短匹配字根]]\n            [[mod|return word|No root ended along the word path, so keep the original word|走完整個單字仍未命中任何字根結尾，保留原單字]]\n\n        [[new|return \" \".join(find_shortest_root(word) for word in sentence.split(\" \"))|Split sentence by spaces, replace each word, and rejoin with single spaces|將句子切分並逐字替換後以單一空白重新組合]]\n",
+  "testCases": [
+    {
+      "input": {
+        "dictionary": [
+          "cat",
+          "bat",
+          "rat"
+        ],
+        "sentence": "the cattle was rattled by the battery"
+      },
+      "expected": "the cat was rat by the bat"
+    },
+    {
+      "input": {
+        "dictionary": [
+          "a",
+          "b",
+          "c"
+        ],
+        "sentence": "aadsfasf absbs bbab cadsfafs"
+      },
+      "expected": "a a b c"
+    },
+    {
+      "input": {
+        "dictionary": [
+          "a",
+          "aa",
+          "aaa",
+          "aaaa"
+        ],
+        "sentence": "a aa a aaaa aaa aaa aaa aaaaaa bbb baba ababa"
+      },
+      "expected": "a a a a a a a a bbb baba a"
+    },
+    {
+      "input": {
+        "dictionary": [
+          "catt",
+          "cat",
+          "bat",
+          "rat"
+        ],
+        "sentence": "the cattle was rattled by the battery"
+      },
+      "expected": "the cat was rat by the bat"
+    },
+    {
+      "input": {
+        "dictionary": [
+          "ac",
+          "ab"
+        ],
+        "sentence": "it is abnormal that this solution is accepted"
+      },
+      "expected": "it is ab that this solution is ac"
+    },
+    {
+      "input": {
+        "dictionary": [
+          "xyz"
+        ],
+        "sentence": "hello world"
+      },
+      "expected": "hello world"
+    },
+    {
+      "input": {
+        "dictionary": [
+          "cattle",
+          "bat"
+        ],
+        "sentence": "cat battle"
+      },
+      "expected": "cat bat"
+    }
+  ]
+}

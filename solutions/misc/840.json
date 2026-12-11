@@ -1,0 +1,241 @@
+{
+  "problemId": 840,
+  "titleSlug": "magic-squares-in-grid",
+  "title": "Magic Squares In Grid",
+  "titleZh": "矩陣中的幻方",
+  "difficulty": "Medium",
+  "rating": 1426.0,
+  "contest": "Weekly Contest 86",
+  "leetcodeUrl": "https://leetcode.com/problems/magic-squares-in-grid/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的二維整數矩陣",
+    "rows": "矩陣的總列數",
+    "cols": "矩陣的總行數",
+    "target": "合法 3x3 幻方必須包含的數字集合 {1..9}",
+    "count": "符合條件的 3x3 幻方子矩陣總數",
+    "r": "當前枚舉的 3x3 子矩陣左上角列索引",
+    "c": "當前枚舉的 3x3 子矩陣左上角行索引",
+    "vals": "當前 3x3 子矩陣中所有元素的集合",
+    "dr": "子矩陣內的列偏移量（0 到 2）",
+    "dc": "子矩陣內的行偏移量（0 到 2）",
+    "rows_ok": "布林值，表示三列總和是否皆為 15",
+    "cols_ok": "布林值，表示三行總和是否皆為 15",
+    "diag1_ok": "布林值，表示主對角線總和是否為 15",
+    "diag2_ok": "布林值，表示副對角線總和是否為 15"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(1)"
+  },
+  "summary": "枚舉矩陣中所有可能的 3x3 子矩陣並結合幻方數學性質進行快速剪枝與驗證。由 1 至 9 構成的 3x3 幻方總和為 45，故每列、每行與兩條對角線之和必為 15；又將中列、中行與兩條對角線相加可得 4 * 15 = 45 + 3 * center，可推得中心格必為 5。對每個左上角座標 (r, c)，先檢查中心格 grid[r + 1][c + 1] 是否為 5 以快速跳過不合法子矩陣；接著將 9 個元素收集成集合，確認其恰好等於 {1..9}（同時排除重複數字與 0 或 10 以上等超範圍數值）；最後驗證三列、三行及兩條對角線總和皆為 15 即累加計數。每個子矩陣僅需常數時間與常數空間檢查，總時間複雜度為 O(m * n)，空間複雜度為 O(1)。",
+  "entryPoint": "numMagicSquaresInside",
+  "devPreview": [
+    "class Solution:",
+    "    def numMagicSquaresInside(self, grid: list[list[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        target = set(range(1, 10))",
+    "        count = 0",
+    "",
+    "        for r in range(rows - 2):",
+    "            for c in range(cols - 2):",
+    "                if grid[r + 1][c + 1] != 5:  # <- [NEW] 3x3 幻方中心格必為 5，不符時直接剪枝跳過",
+    "                    continue",
+    "                vals = {grid[r + dr][c + dc] for dr in range(3) for dc in range(3)}  # <- [NEW] 收集子矩陣內所有元素以確認恰好為 1 到 9",
+    "                if vals != target:",
+    "                    continue",
+    "                rows_ok = all(sum(grid[r + dr][c : c + 3]) == 15 for dr in range(3))  # <- [NEW] 驗證三列總和是否皆為 15",
+    "                cols_ok = all(grid[r][c + dc] + grid[r + 1][c + dc] + grid[r + 2][c + dc] == 15 for dc in range(3))  # <- [NEW] 驗證三行總和是否皆為 15",
+    "                diag1_ok = grid[r][c] + grid[r + 1][c + 1] + grid[r + 2][c + 2] == 15  # <- [NEW] 驗證主對角線總和是否為 15",
+    "                diag2_ok = grid[r][c + 2] + grid[r + 1][c + 1] + grid[r + 2][c] == 15  # <- [NEW] 驗證副對角線總和是否為 15",
+    "                if rows_ok and cols_ok and diag1_ok and diag2_ok:",
+    "                    count += 1",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "class Solution:\n    def numMagicSquaresInside(self, grid: list[list[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        target = set(range(1, 10))\n        count = 0\n\n        for r in range(rows - 2):\n            for c in range(cols - 2):\n                [[new|if grid[r + 1][c + 1] != 5:|Prune immediately since the center of any 3x3 magic square using 1..9 must be 5|3x3 幻方中心格必為 5，不符時直接剪枝跳過]]\n                    continue\n                [[new|vals = {grid[r + dr][c + dc] for dr in range(3) for dc in range(3)}|Collect all 9 subgrid values to verify they form the exact set 1..9|收集子矩陣內所有元素以確認恰好為 1 到 9]]\n                if vals != target:\n                    continue\n                [[new|rows_ok = all(sum(grid[r + dr][c : c + 3]) == 15 for dr in range(3))|Verify that all three rows sum to 15|驗證三列總和是否皆為 15]]\n                [[new|cols_ok = all(grid[r][c + dc] + grid[r + 1][c + dc] + grid[r + 2][c + dc] == 15 for dc in range(3))|Verify that all three columns sum to 15|驗證三行總和是否皆為 15]]\n                [[new|diag1_ok = grid[r][c] + grid[r + 1][c + 1] + grid[r + 2][c + 2] == 15|Verify that the main diagonal sums to 15|驗證主對角線總和是否為 15]]\n                [[new|diag2_ok = grid[r][c + 2] + grid[r + 1][c + 1] + grid[r + 2][c] == 15|Verify that the anti-diagonal sums to 15|驗證副對角線總和是否為 15]]\n                if rows_ok and cols_ok and diag1_ok and diag2_ok:\n                    count += 1\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            4,
+            3,
+            8,
+            4
+          ],
+          [
+            9,
+            5,
+            1,
+            9
+          ],
+          [
+            2,
+            7,
+            6,
+            2
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            8
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            3,
+            4,
+            8
+          ],
+          [
+            10,
+            5,
+            0
+          ],
+          [
+            2,
+            6,
+            7
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            4,
+            3,
+            8,
+            4
+          ],
+          [
+            9,
+            5,
+            1,
+            9
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            4,
+            3,
+            8,
+            2,
+            7,
+            6
+          ],
+          [
+            9,
+            5,
+            1,
+            9,
+            5,
+            1
+          ],
+          [
+            2,
+            7,
+            6,
+            4,
+            3,
+            8
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            8,
+            3,
+            4
+          ],
+          [
+            1,
+            5,
+            9
+          ],
+          [
+            6,
+            7,
+            2
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

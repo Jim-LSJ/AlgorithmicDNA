@@ -1,0 +1,204 @@
+{
+  "problemId": 823,
+  "titleSlug": "binary-trees-with-factors",
+  "title": "Binary Trees With Factors",
+  "titleZh": "帶因子的二元樹",
+  "difficulty": "Medium",
+  "rating": 1899.6,
+  "contest": "Weekly Contest 81",
+  "leetcodeUrl": "https://leetcode.com/problems/binary-trees-with-factors/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "arr": "arr (輸入的不重複正整數陣列，升序排序後進行 DP 轉移)",
+    "MOD": "MOD (取模常數 10^9 + 7)",
+    "n": "n (輸入陣列 arr 的長度)",
+    "index": "index (雜湊表，將每個元素值 val 映射至排序後的索引 i，支援 O(1) 查詢右子節點)",
+    "dp": "dp (長度為 n 的一維 DP 陣列，dp[i] 表示以 arr[i] 為根節點可構成的二元樹總數，初始皆為 1)",
+    "i": "i (當前作為根節點的元素索引，範圍 0 至 n - 1)",
+    "j": "j (當前枚舉作為左子節點的因子索引，範圍 0 至 i - 1)",
+    "right": "right (當 arr[j] 為左子節點時，對應的右子節點數值 arr[i] // arr[j])",
+    "right_idx": "right_idx (右子節點數值 right 在排序後陣列中的索引 index[right])"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維線性動態規劃（dp/linear 的 linear_2 變體）搭配排序與雜湊表查詢。因每個非葉節點的值等於其左右子節點的乘積，且所有數字皆嚴格大於 1，故任一合法子節點必嚴格小於其父節點。先將 arr 升序排序並建立數值至索引的映射 index，定義 dp[i] 為以 arr[i] 為根節點可組成的二元樹總數，初始值皆為 1（僅含根節點本身）。外層由小到大枚舉根節點索引 i，內層枚舉所有較小索引 j（0 <= j < i）作為左子節點：若 arr[i] 能被 arr[j] 整除，且右子節點 right = arr[i] // arr[j] 存在於 index 中，則將左右子樹的組合數 dp[j] * dp[index[right]] 累加進 dp[i] 並對 10^9 + 7 取模；由於 j 遍歷所有小於 i 的索引，當左右因子不同時會自然各計入一次 (left, right) 與 (right, left)，相同時僅計入一次。最終回傳 sum(dp) % MOD，時間複雜度 O(n^2)，空間複雜度 O(n)。",
+  "entryPoint": "numFactoredBinaryTrees",
+  "devPreview": [
+    "class Solution:",
+    "    def numFactoredBinaryTrees(self, arr: list[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        arr.sort()  # <- [NEW] 升序排序，確保任意因子的索引皆嚴格小於根節點索引",
+    "        n = len(arr)",
+    "        index = {val: i for i, val in enumerate(arr)}  # <- [NEW] 建立數值至索引的雜湊映射，供 O(1) 查詢配對右子節點",
+    "        dp = [1] * n  # <- [MOD] 改以整數陣列記錄以 arr[i] 為根的二元樹總數，初始各為 1（單節點樹）",
+    "",
+    "        for i in range(n):",
+    "            for j in range(i):",
+    "                if arr[i] % arr[j] == 0:  # <- [MOD] 檢查 arr[j] 是否為 arr[i] 的合法左子節點因子",
+    "                    right = arr[i] // arr[j]",
+    "                    if right in index:",
+    "                        right_idx = index[right]",
+    "                        dp[i] = (dp[i] + dp[j] * dp[right_idx]) % MOD  # <- [MOD] 累加左右子樹組合數 dp[j] * dp[right_idx] 並取模",
+    "",
+    "        return sum(dp) % MOD  # <- [MOD] 加總所有根節點的合法二元樹數量並取模回傳"
+  ],
+  "annotatedCode": "class Solution:\n    def numFactoredBinaryTrees(self, arr: list[int]) -> int:\n        MOD = 10**9 + 7\n        [[new|arr.sort()|Sort ascending so every proper factor has an index strictly smaller than its parent|升序排序，確保任意因子的索引皆嚴格小於根節點索引]]\n        n = len(arr)\n        [[new|index = {val: i for i, val in enumerate(arr)}|Map each value to its sorted index for O(1) right-child lookup|建立數值至索引的雜湊映射，供 O(1) 查詢配對右子節點]]\n        [[mod|dp = [1] * n|Store tree counts rooted at arr[i] initialized to 1 for single-node trees instead of booleans|改以整數陣列記錄以 arr[i] 為根的二元樹總數，初始各為 1（單節點樹）]]\n\n        for i in range(n):\n            for j in range(i):\n                [[mod|if arr[i] % arr[j] == 0:|Check whether arr[j] divides arr[i] to form a valid left child|檢查 arr[j] 是否為 arr[i] 的合法左子節點因子]]\n                    right = arr[i] // arr[j]\n                    if right in index:\n                        right_idx = index[right]\n                        [[mod|dp[i] = (dp[i] + dp[j] * dp[right_idx]) % MOD|Accumulate left and right subtree combinations modulo 10^9 + 7|累加左右子樹組合數 dp[j] * dp[right_idx] 並取模]]\n\n        [[mod|return sum(dp) % MOD|Sum valid binary trees across all possible roots modulo 10^9 + 7|加總所有根節點的合法二元樹數量並取模回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          2,
+          4
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          4,
+          5,
+          10
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "arr": [
+          2
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          18,
+          3,
+          6,
+          2
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          3,
+          5,
+          7
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          4,
+          8,
+          16
+        ]
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "arr": [
+          45,
+          42,
+          2,
+          18,
+          23,
+          1170,
+          12,
+          41,
+          40,
+          9,
+          47,
+          24,
+          33,
+          28,
+          10,
+          32,
+          29,
+          17,
+          46,
+          11,
+          759,
+          37,
+          6,
+          26,
+          21,
+          49,
+          31,
+          14,
+          19,
+          8,
+          13,
+          7,
+          27,
+          22,
+          3,
+          36,
+          34,
+          38,
+          39,
+          30,
+          43,
+          15,
+          4,
+          16,
+          35,
+          25,
+          20,
+          44,
+          5,
+          48
+        ]
+      },
+      "expected": 777
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096,
+          8192,
+          16384,
+          32768,
+          65536,
+          131072,
+          262144,
+          524288,
+          1048576
+        ]
+      },
+      "expected": 47166081
+    }
+  ]
+}

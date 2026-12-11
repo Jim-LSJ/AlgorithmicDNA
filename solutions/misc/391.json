@@ -1,0 +1,239 @@
+{
+  "problemId": 391,
+  "titleSlug": "perfect-rectangle",
+  "title": "Perfect Rectangle",
+  "titleZh": "完美矩形",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/perfect-rectangle/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Geometry",
+    "Sweep Line"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "rectangles": "輸入的軸對齊子矩形陣列，每筆為 [x1, y1, x2, y2]",
+    "min_x": "所有子矩形左下角 X 座標的最小值（全域外框左邊界）",
+    "min_y": "所有子矩形左下角 Y 座標的最小值（全域外框下邊界）",
+    "max_x": "所有子矩形右上角 X 座標的最大值（全域外框右邊界）",
+    "max_y": "所有子矩形右上角 Y 座標的最大值（全域外框上邊界）",
+    "total_area": "所有子矩形面積的累計總和",
+    "corners": "記錄出現次數為奇數之頂點座標的集合，透過對稱差（XOR）即時抵銷成對重疊的內部頂點",
+    "expected_area": "由全域外框 (min_x, min_y) 至 (max_x, max_y) 構成之目標大矩形面積",
+    "expected_corners": "全域外框的四個外圍頂點集合"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "利用「總面積守恆」與「頂點奇偶性不變量」判斷所有子矩形是否能無縫且無重疊地拼出一個完整大矩形。單次遍歷所有子矩形時，同步更新全域最小外包矩形的四條邊界 (min_x, min_y, max_x, max_y)、累加子矩形面積總和 total_area，並以集合對稱差 corners ^= {(x1, y1), (x1, y2), (x2, y1), (x2, y2)} 翻轉每個子矩形四個頂點的出現狀態。若所有子矩形恰好完美覆蓋大矩形，則：(1) 子矩形面積總和必等於外框面積；(2) 所有內部接縫頂點必出現偶數次（2 次或 4 次）而彼此抵銷，最終 corners 集合必恰好僅剩外框的四個頂點。兩個充要條件同時成立即回傳 True，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "isRectangleCover",
+  "devPreview": [
+    "class Solution:",
+    "    def isRectangleCover(self, rectangles: list[list[int]]) -> bool:",
+    "        min_x = min_y = float(\"inf\")  # <- [NEW] 初始化全域外框左下角邊界為正無窮大",
+    "        max_x = max_y = float(\"-inf\")  # <- [NEW] 初始化全域外框右上角邊界為負無窮大",
+    "        total_area = 0  # <- [NEW] 累計所有子矩形的面積總和",
+    "        corners = set()  # <- [NEW] 使用集合追蹤出現次數為奇數的頂點",
+    "        for x1, y1, x2, y2 in rectangles:  # <- [NEW] 遍歷每一個子矩形",
+    "            min_x = min(min_x, x1)  # <- [NEW] 更新全域左邊界",
+    "            min_y = min(min_y, y1)  # <- [NEW] 更新全域下邊界",
+    "            max_x = max(max_x, x2)  # <- [NEW] 更新全域右邊界",
+    "            max_y = max(max_y, y2)  # <- [NEW] 更新全域上邊界",
+    "            total_area += (x2 - x1) * (y2 - y1)  # <- [NEW] 將當前子矩形面積加入總面積",
+    "            corners ^= {(x1, y1), (x1, y2), (x2, y1), (x2, y2)}  # <- [NEW] 透過集合對稱差翻轉四個頂點的奇偶出現狀態",
+    "        expected_area = (max_x - min_x) * (max_y - min_y)  # <- [NEW] 計算全域外包大矩形的預期面積",
+    "        expected_corners = {(min_x, min_y), (min_x, max_y), (max_x, min_y), (max_x, max_y)}  # <- [NEW] 建立全域外框的四個外圍頂點集合",
+    "        return total_area == expected_area and corners == expected_corners  # <- [NEW] 僅當面積總和相符且奇數頂點恰好為外框四角時回傳 True"
+  ],
+  "annotatedCode": "class Solution:\n    def isRectangleCover(self, rectangles: list[list[int]]) -> bool:\n        [[new|min_x = min_y = float(\"inf\")|Initialize global bottom-left bounding box coordinates to positive infinity|初始化全域外框左下角邊界為正無窮大]]\n        [[new|max_x = max_y = float(\"-inf\")|Initialize global top-right bounding box coordinates to negative infinity|初始化全域外框右上角邊界為負無窮大]]\n        [[new|total_area = 0|Accumulate the sum of areas of all sub-rectangles|累計所有子矩形的面積總和]]\n        [[new|corners = set()|Track vertices with odd occurrence counts using a set|使用集合追蹤出現次數為奇數的頂點]]\n        [[new|for x1, y1, x2, y2 in rectangles:|Iterate through each sub-rectangle|遍歷每一個子矩形]]\n            [[new|min_x = min(min_x, x1)|Update global left boundary|更新全域左邊界]]\n            [[new|min_y = min(min_y, y1)|Update global bottom boundary|更新全域下邊界]]\n            [[new|max_x = max(max_x, x2)|Update global right boundary|更新全域右邊界]]\n            [[new|max_y = max(max_y, y2)|Update global top boundary|更新全域上邊界]]\n            [[new|total_area += (x2 - x1) * (y2 - y1)|Add the area of the current sub-rectangle to total_area|將當前子矩形面積加入總面積]]\n            [[new|corners ^= {(x1, y1), (x1, y2), (x2, y1), (x2, y2)}|Toggle the parity of all four corners via symmetric difference|透過集合對稱差翻轉四個頂點的奇偶出現狀態]]\n        [[new|expected_area = (max_x - min_x) * (max_y - min_y)|Compute the area of the global bounding rectangle|計算全域外包大矩形的預期面積]]\n        [[new|expected_corners = {(min_x, min_y), (min_x, max_y), (max_x, min_y), (max_x, max_y)}|Build the set of the four outer corners of the bounding rectangle|建立全域外框的四個外圍頂點集合]]\n        [[new|return total_area == expected_area and corners == expected_corners|Valid iff total area matches and only the four outer corners remain|僅當面積總和相符且奇數頂點恰好為外框四角時回傳 True]]\n",
+  "testCases": [
+    {
+      "input": {
+        "rectangles": [
+          [
+            1,
+            1,
+            3,
+            3
+          ],
+          [
+            3,
+            1,
+            4,
+            2
+          ],
+          [
+            3,
+            2,
+            4,
+            4
+          ],
+          [
+            1,
+            3,
+            2,
+            4
+          ],
+          [
+            2,
+            3,
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            1,
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            1,
+            4,
+            2
+          ],
+          [
+            3,
+            2,
+            4,
+            4
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            1,
+            1,
+            3,
+            3
+          ],
+          [
+            3,
+            1,
+            4,
+            2
+          ],
+          [
+            1,
+            3,
+            2,
+            4
+          ],
+          [
+            2,
+            2,
+            4,
+            4
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            3,
+            2
+          ],
+          [
+            1,
+            0,
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            -2,
+            -2,
+            0,
+            0
+          ],
+          [
+            0,
+            -2,
+            2,
+            0
+          ],
+          [
+            -2,
+            0,
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": true
+    }
+  ]
+}

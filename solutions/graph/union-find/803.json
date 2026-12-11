@@ -1,0 +1,365 @@
+{
+  "problemId": 803,
+  "titleSlug": "bricks-falling-when-hit",
+  "title": "Bricks Falling When Hit",
+  "titleZh": "打磚塊",
+  "difficulty": "Hard",
+  "rating": 2765.3,
+  "contest": "Weekly Contest 76",
+  "leetcodeUrl": "https://leetcode.com/problems/bricks-falling-when-hit/",
+  "officialTags": [
+    "Array",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_2.py",
+  "variableMapping": {
+    "grid": "原始 m x n 二元網格，1 代表磚塊、0 代表空格",
+    "hits": "依序敲擊消除的座標陣列，每個元素為 [r, c]",
+    "size": "並查集節點總數（含虛擬屋頂節點 roof + 1），以及各連通分量的大小陣列 self.size",
+    "parent": "並查集的父節點陣列 self.parent，初始時每個節點各自為根節點",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "root_i": "節點 i 所屬連通分量的根節點",
+    "root_j": "節點 j 所屬連通分量的根節點",
+    "rows": "網格的總列數 m",
+    "cols": "網格的總行數 n",
+    "board": "複製自 grid 並預先清空所有 hits 位置後的最終狀態網格",
+    "r": "目前處理的列索引",
+    "c": "目前處理的行索引",
+    "roof": "代表頂部邊界的虛擬根節點編號 rows * cols，用於統一追蹤所有穩定磚塊",
+    "dsu": "維護磚塊與屋頂連通性及各連通分量大小的並查集實例",
+    "idx": "二維座標 (r, c) 壓平為一維並查集節點的索引 r * cols + c",
+    "res": "逆序收集每次敲擊導致掉落的磚塊數量，最後反轉回傳",
+    "prev_roof": "補回當前磚塊前，與虛擬屋頂 roof 連通的節點總數",
+    "dr": "四方向鄰居的列位移量",
+    "dc": "四方向鄰居的行位移量",
+    "nr": "四方向相鄰格子的列索引",
+    "nc": "四方向相鄰格子的行索引",
+    "new_roof": "補回當前磚塊並與周圍磚塊合併後，與虛擬屋頂 roof 連通的節點總數"
+  },
+  "complexity": {
+    "time": "O((m * n + H) * alpha(m * n))",
+    "space": "O(m * n)"
+  },
+  "summary": "由於並查集僅擅長合併而不易處理斷邊，採用「時光倒流」策略：先將 grid 複製為 board 並把所有 hits 位置清空為 0，建立含虛擬屋頂節點 roof = rows * cols 的按大小合併並查集，將所有殘留的頂部磚塊連向 roof 並合併相鄰殘留磚塊。接著逆序遍歷 hits：若原始 grid[r][c] == 0 則直接記錄 0；否則先記錄補回前屋頂連通分量大小 prev_roof，將 board[r][c] 還原為 1 並與屋頂（若 r == 0）及四方向相鄰磚塊合併，再取得新屋頂大小 new_roof。本次敲擊導致掉落的磚塊數即為 max(0, new_roof - prev_roof - 1)（扣掉剛補回的該顆磚塊本身），最後將結果陣列反轉回傳。",
+  "entryPoint": "hitBricks",
+  "devPreview": [
+    "class DSU:",
+    "    def __init__(self, size: int):",
+    "        self.parent = [i for i in range(size)]",
+    "        self.size = [1] * size  # <- [NEW] 維護各連通分量大小，以即時查詢屋頂穩定磚塊數並支援按大小合併",
+    "",
+    "    def find(self, i: int) -> int:",
+    "        if self.parent[i] != i:",
+    "            self.parent[i] = self.find(self.parent[i])",
+    "        return self.parent[i]",
+    "",
+    "    def union(self, i: int, j: int) -> None:",
+    "        root_i, root_j = self.find(i), self.find(j)  # <- [MOD] 先取得兩節點根節點以支援按大小合併與累加分量大小",
+    "        if root_i == root_j:",
+    "            return",
+    "        if self.size[root_i] < self.size[root_j]:",
+    "            root_i, root_j = root_j, root_i",
+    "        self.parent[root_j] = root_i",
+    "        self.size[root_i] += self.size[root_j]  # <- [NEW] 合併後將子樹大小累加至新根節點",
+    "",
+    "",
+    "class Solution:",
+    "    def hitBricks(self, grid: list[list[int]], hits: list[list[int]]) -> list[int]:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        board = [row[:] for row in grid]  # <- [NEW] 複製網格並預先套用所有敲擊，作為時光倒流的終態",
+    "        for r, c in hits:",
+    "            board[r][c] = 0",
+    "",
+    "        roof = rows * cols  # <- [NEW] 新增虛擬屋頂節點，統一代表所有與頂部相連的穩定磚塊",
+    "        dsu = DSU(roof + 1)",
+    "",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if board[r][c] == 1:",
+    "                    idx = r * cols + c",
+    "                    if r == 0:",
+    "                        dsu.union(idx, roof)",
+    "                    if r > 0 and board[r - 1][c] == 1:",
+    "                        dsu.union(idx, (r - 1) * cols + c)",
+    "                    if c > 0 and board[r][c - 1] == 1:",
+    "                        dsu.union(idx, r * cols + c - 1)",
+    "",
+    "        res: list[int] = []",
+    "        for r, c in reversed(hits):  # <- [NEW] 逆序補回被敲擊的磚塊，將刪邊問題轉化為並查集合併問題",
+    "            if grid[r][c] == 0:  # <- [NEW] 若原網格該位置本無磚塊，敲擊不會造成任何磚塊掉落",
+    "                res.append(0)",
+    "                continue",
+    "            prev_roof = dsu.size[dsu.find(roof)]  # <- [NEW] 記錄補回前與屋頂連通的節點總數",
+    "            board[r][c] = 1",
+    "            idx = r * cols + c",
+    "            if r == 0:",
+    "                dsu.union(idx, roof)",
+    "            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] == 1:",
+    "                    dsu.union(idx, nr * cols + nc)",
+    "            new_roof = dsu.size[dsu.find(roof)]",
+    "            res.append(max(0, new_roof - prev_roof - 1))  # <- [NEW] 屋頂連通數淨增量扣掉剛補回的自身即為本次掉落數",
+    "",
+    "        res.reverse()",
+    "        return res"
+  ],
+  "annotatedCode": "class DSU:\n    def __init__(self, size: int):\n        self.parent = [i for i in range(size)]\n        [[new|self.size = [1] * size|Track component sizes for union-by-size and querying roof connectivity|維護各連通分量大小，以即時查詢屋頂穩定磚塊數並支援按大小合併]]\n\n    def find(self, i: int) -> int:\n        if self.parent[i] != i:\n            self.parent[i] = self.find(self.parent[i])\n        return self.parent[i]\n\n    def union(self, i: int, j: int) -> None:\n        [[mod|root_i, root_j = self.find(i), self.find(j)|Cache roots to guard against duplicate merges and support union-by-size|先取得兩節點根節點以支援按大小合併與累加分量大小]]\n        if root_i == root_j:\n            return\n        if self.size[root_i] < self.size[root_j]:\n            root_i, root_j = root_j, root_i\n        self.parent[root_j] = root_i\n        [[new|self.size[root_i] += self.size[root_j]|Accumulate merged component size into the new root|合併後將子樹大小累加至新根節點]]\n\n\nclass Solution:\n    def hitBricks(self, grid: list[list[int]], hits: list[list[int]]) -> list[int]:\n        rows, cols = len(grid), len(grid[0])\n        [[new|board = [row[:] for row in grid]|Copy grid and pre-apply all hits to build the final state for reverse-time union|複製網格並預先套用所有敲擊，作為時光倒流的終態]]\n        for r, c in hits:\n            board[r][c] = 0\n\n        [[new|roof = rows * cols|Create a virtual roof node representing all bricks anchored to the top row|新增虛擬屋頂節點，統一代表所有與頂部相連的穩定磚塊]]\n        dsu = DSU(roof + 1)\n\n        for r in range(rows):\n            for c in range(cols):\n                if board[r][c] == 1:\n                    idx = r * cols + c\n                    if r == 0:\n                        dsu.union(idx, roof)\n                    if r > 0 and board[r - 1][c] == 1:\n                        dsu.union(idx, (r - 1) * cols + c)\n                    if c > 0 and board[r][c - 1] == 1:\n                        dsu.union(idx, r * cols + c - 1)\n\n        res: list[int] = []\n        [[new|for r, c in reversed(hits):|Restore hit bricks in reverse order to convert deletions into DSU unions|逆序補回被敲擊的磚塊，將刪邊問題轉化為並查集合併問題]]\n            [[new|if grid[r][c] == 0:|Skip if the original cell had no brick, since hitting empty space drops nothing|若原網格該位置本無磚塊，敲擊不會造成任何磚塊掉落]]\n                res.append(0)\n                continue\n            [[new|prev_roof = dsu.size[dsu.find(roof)]|Record roof component size before restoring this brick|記錄補回前與屋頂連通的節點總數]]\n            board[r][c] = 1\n            idx = r * cols + c\n            if r == 0:\n                dsu.union(idx, roof)\n            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] == 1:\n                    dsu.union(idx, nr * cols + nc)\n            new_roof = dsu.size[dsu.find(roof)]\n            [[new|res.append(max(0, new_roof - prev_roof - 1))|Net roof growth minus the restored brick itself equals the fallen count|屋頂連通數淨增量扣掉剛補回的自身即為本次掉落數]]\n\n        res.reverse()\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "hits": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        2
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0
+          ]
+        ],
+        "hits": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "hits": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "hits": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "hits": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        3
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "hits": [
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "hits": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        4
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "hits": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        0
+      ]
+    }
+  ]
+}

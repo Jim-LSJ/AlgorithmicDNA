@@ -1,0 +1,171 @@
+{
+  "problemId": 497,
+  "titleSlug": "random-point-in-non-overlapping-rectangles",
+  "title": "Random Point in Non-overlapping Rectangles",
+  "titleZh": "非重疊矩形中的隨機點",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/random-point-in-non-overlapping-rectangles/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Binary Search",
+    "Reservoir Sampling",
+    "Prefix Sum",
+    "Ordered Set",
+    "Randomized"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "nums": "self.prefix（各矩形累積整數點數的前綴和陣列，嚴格遞增作為下界二分搜尋對象）",
+    "target": "target（在 [1, self.prefix[-1]] 均勻隨機抽取的全局整數點編號）",
+    "left": "left（半開區間 [left, right) 的左邊界，收斂至首個滿足 self.prefix[i] >= target 的矩形索引）",
+    "right": "right（半開區間 [left, right) 的右邊界，初始化為 len(self.prefix)）",
+    "mid": "mid（二分搜尋中點索引 left + (right - left) // 2）",
+    "rects": "self.rects（儲存輸入的非重疊軸對齊矩形清單，每項為 [x1, y1, x2, y2]）",
+    "total": "total（初始化階段累加的整數點總數，用於建構前綴和陣列）"
+  },
+  "complexity": {
+    "time": "O(n) init, O(log n) pick",
+    "space": "O(n)"
+  },
+  "summary": "由於矩形包含邊界上的整數點，每個矩形 [x1, y1, x2, y2] 含有的整數點數為 (x2 - x1 + 1) * (y2 - y1 + 1) 而非幾何面積。初始化階段在 O(n) 時間內計算各矩形整數點數的前綴和陣列 self.prefix，將所有整數點依序映射到 [1, self.prefix[-1]]。每次呼叫 pick() 時，先在 [1, self.prefix[-1]] 均勻隨機抽取一個目標編號 target，再於嚴格遞增的 self.prefix 上套用下界二分搜尋（Lower Bound）半開區間 [0, len(self.prefix)) 模板，以 O(log n) 找出首個滿足 self.prefix[left] >= target 的矩形索引 left，最後於該矩形的閉區間 [x1, x2] 與 [y1, y2] 內各自均勻隨機抽取整數座標回傳，確保全域所有整數點被選中的機率完全相等。初始化時間複雜度 O(n)，單次 pick 時間複雜度 O(log n)，空間複雜度 O(n)。",
+  "entryPoint": "Solution",
+  "devPreview": [
+    "import random  # <- [NEW] 匯入 random 模組以執行均勻隨機抽樣",
+    "",
+    "",
+    "class Solution:",
+    "    def __init__(self, rects: list[list[int]]):",
+    "        self.rects = rects  # <- [NEW] 保存所有非重疊矩形座標清單",
+    "        self.prefix: list[int] = []  # <- [NEW] 儲存各矩形累積整數點數的前綴和陣列",
+    "        total = 0  # <- [NEW] 累加目前為止的總整數點數",
+    "        for x1, y1, x2, y2 in rects:  # <- [NEW] 遍歷每個矩形並計算其含邊界的整數點數權重",
+    "            total += (x2 - x1 + 1) * (y2 - y1 + 1)  # <- [NEW] 累加該矩形涵蓋的整數點數量 (x2 - x1 + 1) * (y2 - y1 + 1)",
+    "            self.prefix.append(total)  # <- [NEW] 將累積整數點數加入前綴和陣列",
+    "",
+    "    def pick(self) -> list[int]:",
+    "        target = random.randint(1, self.prefix[-1])  # <- [NEW] 在總整數點範圍 [1, total] 內均勻隨機抽取目標點編號",
+    "        left, right = 0, len(self.prefix)  # <- [MOD] 在前綴和陣列 self.prefix 的半開區間 [0, len(self.prefix)) 進行下界二分搜尋",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if self.prefix[mid] < target:  # <- [MOD] 尋找首個累積整數點數大於等於 target 的矩形索引",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "",
+    "        x1, y1, x2, y2 = self.rects[left]  # <- [NEW] 取出收斂索引 left 所對應矩形的邊界座標",
+    "        return [random.randint(x1, x2), random.randint(y1, y2)]  # <- [MOD] 在選中矩形的閉區間內均勻隨機抽取一個整數點回傳"
+  ],
+  "annotatedCode": "[[new|import random|Import random module for uniform integer sampling|匯入 random 模組以執行均勻隨機抽樣]]\n\n\nclass Solution:\n    def __init__(self, rects: list[list[int]]):\n        [[new|self.rects = rects|Store the list of non-overlapping rectangles|保存所有非重疊矩形座標清單]]\n        [[new|self.prefix: list[int] = []|Maintain prefix sums of integer-point counts across rectangles|儲存各矩形累積整數點數的前綴和陣列]]\n        [[new|total = 0|Accumulate the total number of integer points seen so far|累加目前為止的總整數點數]]\n        [[new|for x1, y1, x2, y2 in rects:|Iterate through each rectangle to compute its integer-point weight|遍歷每個矩形並計算其含邊界的整數點數權重]]\n            [[new|total += (x2 - x1 + 1) * (y2 - y1 + 1)|Add inclusive integer-point count for the current rectangle|累加該矩形涵蓋的整數點數量 (x2 - x1 + 1) * (y2 - y1 + 1)]]\n            [[new|self.prefix.append(total)|Append cumulative point count to the prefix sum array|將累積整數點數加入前綴和陣列]]\n\n    def pick(self) -> list[int]:\n        [[new|target = random.randint(1, self.prefix[-1])|Sample a uniform global point index in [1, total]|在總整數點範圍 [1, total] 內均勻隨機抽取目標點編號]]\n        [[mod|left, right = 0, len(self.prefix)|Initialize half-open binary search range over self.prefix|在前綴和陣列 self.prefix 的半開區間 [0, len(self.prefix)) 進行下界二分搜尋]]\n        while left < right:\n            mid = left + (right - left) // 2\n            [[mod|if self.prefix[mid] < target:|Find the first rectangle whose cumulative count is at least target|尋找首個累積整數點數大於等於 target 的矩形索引]]\n                left = mid + 1\n            else:\n                right = mid\n\n        [[new|x1, y1, x2, y2 = self.rects[left]|Unpack coordinates of the selected rectangle at index left|取出收斂索引 left 所對應矩形的邊界座標]]\n        [[mod|return [random.randint(x1, x2), random.randint(y1, y2)]|Sample a uniform integer point inside the chosen rectangle inclusive of edges|在選中矩形的閉區間內均勻隨機抽取一個整數點回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "rects": [
+          [
+            -2,
+            -2,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            4,
+            6
+          ]
+        ],
+        "trials": 4000
+      },
+      "rectPointTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "rects": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "trials": 1000
+      },
+      "rectPointTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "rects": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            3,
+            3
+          ]
+        ],
+        "trials": 5000
+      },
+      "rectPointTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "rects": [
+          [
+            -10,
+            -10,
+            -8,
+            -9
+          ],
+          [
+            -5,
+            0,
+            -2,
+            2
+          ],
+          [
+            3,
+            -4,
+            4,
+            -1
+          ]
+        ],
+        "trials": 6000
+      },
+      "rectPointTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "rects": [
+          [
+            -3,
+            0,
+            3,
+            0
+          ],
+          [
+            5,
+            -2,
+            5,
+            2
+          ]
+        ],
+        "trials": 4000
+      },
+      "rectPointTest": true,
+      "expected": true
+    }
+  ]
+}

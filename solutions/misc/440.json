@@ -1,0 +1,112 @@
+{
+  "problemId": 440,
+  "titleSlug": "k-th-smallest-in-lexicographical-order",
+  "title": "K-th Smallest in Lexicographical Order",
+  "titleZh": "字典序的第 K 小數字",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/k-th-smallest-in-lexicographical-order/",
+  "officialTags": [
+    "Trie"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "字典序搜尋範圍的上界正整數（範圍為 1 到 n）",
+    "k": "剩餘還需要往前走的字典序步數（初始先扣除起點 1 本身）",
+    "curr": "目前所在的十叉前綴樹節點數值，起始為 1",
+    "steps": "以 curr 為根且數值不超過 n 的子樹節點總數",
+    "first": "計算子樹節點數時，目前層級的最左邊界數值",
+    "last": "計算子樹節點數時，目前層級的右開區間邊界（相鄰兄弟前綴的起點）"
+  },
+  "complexity": {
+    "time": "O((log n)^2)",
+    "space": "O(1)"
+  },
+  "summary": "將區間 [1, n] 中的所有正整數視為一棵十叉前綴樹（Denary Trie），字典序即為此樹的前序走訪順序。從根節點 curr = 1 出發並先將 k 減一，每一步利用逐層展開 [first, last) 區間的方式，在 O(log n) 時間內計算以 curr 為前綴且不超過 n 的子樹節點總數 steps：若 steps <= k，代表第 k 個數字不在當前子樹中，直接橫向跳過整棵子樹（curr += 1，k -= steps）；否則代表目標就在當前子樹內，向下進入第一個子節點（curr *= 10，k -= 1）。由於每次最多橫向移動 9 次或向下一層，總計最多執行 O(log n) 輪，整體時間複雜度為 O((log n)^2)，空間複雜度為 O(1)。",
+  "entryPoint": "findKthNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def findKthNumber(self, n: int, k: int) -> int:",
+    "        def count_steps(curr: int) -> int:  # <- [NEW] 計算以 curr 為前綴且數值不超過 n 的子樹節點總數",
+    "            steps = 0  # <- [NEW] 初始化當前子樹的節點累計數量",
+    "            first, last = curr, curr + 1  # <- [NEW] 初始化當前層級的左右區間 [first, last)",
+    "            while first <= n:  # <- [NEW] 逐層向下展開十叉前綴樹，直到該層左邊界超過 n",
+    "                steps += min(n + 1, last) - first  # <- [NEW] 累加當前層級落在 [1, n] 內的合法節點數",
+    "                first *= 10  # <- [NEW] 將左邊界往下延伸一層（乘以 10）",
+    "                last *= 10  # <- [NEW] 將右開區間邊界往下延伸一層（乘以 10）",
+    "            return steps  # <- [NEW] 回傳此子樹中的合法節點總數",
+    "        curr = 1  # <- [NEW] 從字典序最小的數字 1 開始走訪",
+    "        k -= 1  # <- [NEW] 已經站在第 1 個數字上，剩餘步數減一",
+    "        while k > 0:  # <- [NEW] 持續移動直到剩餘步數歸零",
+    "            steps = count_steps(curr)  # <- [NEW] 計算以 curr 為根的子樹包含多少個合法數字",
+    "            if steps <= k:  # <- [NEW] 若整棵子樹節點數不超過剩餘步數，代表目標在右側兄弟子樹",
+    "                curr += 1  # <- [NEW] 橫向移動至下一個相鄰前綴",
+    "                k -= steps  # <- [NEW] 扣除跳過的整棵子樹節點數",
+    "            else:  # <- [NEW] 若剩餘步數小於子樹節點數，代表目標位於當前子樹內",
+    "                curr *= 10  # <- [NEW] 向下進入當前節點的第一個子節點",
+    "                k -= 1  # <- [NEW] 走進子節點消耗一步",
+    "        return curr"
+  ],
+  "annotatedCode": "class Solution:\n    def findKthNumber(self, n: int, k: int) -> int:\n        [[new|def count_steps(curr: int) -> int:|Count all nodes <= n in the 10-ary prefix subtree rooted at curr|計算以 curr 為前綴且數值不超過 n 的子樹節點總數]]\n            [[new|steps = 0|Initialize total node count for this subtree|初始化當前子樹的節點累計數量]]\n            [[new|first, last = curr, curr + 1|Set the current level interval [first, last)|初始化當前層級的左右區間 [first, last)]]\n            [[new|while first <= n:|Expand level by level while the leftmost prefix is within n|逐層向下展開十叉前綴樹，直到該層左邊界超過 n]]\n                [[new|steps += min(n + 1, last) - first|Add the number of valid nodes in [first, min(n + 1, last)) at this depth|累加當前層級落在 [1, n] 內的合法節點數]]\n                [[new|first *= 10|Advance left bound to the next digit level|將左邊界往下延伸一層（乘以 10）]]\n                [[new|last *= 10|Advance right exclusive bound to the next digit level|將右開區間邊界往下延伸一層（乘以 10）]]\n            [[new|return steps|Return the total node count in the subtree|回傳此子樹中的合法節點總數]]\n        [[new|curr = 1|Start at the lexicographically smallest number 1|從字典序最小的數字 1 開始走訪]]\n        [[new|k -= 1|Account for already standing on the 1st number|已經站在第 1 個數字上，剩餘步數減一]]\n        [[new|while k > 0:|Traverse the prefix tree until no steps remain|持續移動直到剩餘步數歸零]]\n            [[new|steps = count_steps(curr)|Count how many numbers <= n share the current prefix|計算以 curr 為根的子樹包含多少個合法數字]]\n            [[new|if steps <= k:|If the entire subtree fits within remaining steps, skip to the next sibling|若整棵子樹節點數不超過剩餘步數，代表目標在右側兄弟子樹]]\n                [[new|curr += 1|Move horizontally to the next sibling prefix|橫向移動至下一個相鄰前綴]]\n                [[new|k -= steps|Subtract all skipped nodes from remaining steps|扣除跳過的整棵子樹節點數]]\n            [[new|else:|Otherwise the target lies inside the current subtree|若剩餘步數小於子樹節點數，代表目標位於當前子樹內]]\n                [[new|curr *= 10|Descend to the first child of the current prefix|向下進入當前節點的第一個子節點]]\n                [[new|k -= 1|Consume one step for moving down to the child|走進子節點消耗一步]]\n        return curr\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 13,
+        "k": 2
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 13,
+        "k": 5
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "n": 13,
+        "k": 6
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 100,
+        "k": 10
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "n": 1000000000,
+        "k": 1000000000
+      },
+      "expected": 999999999
+    },
+    {
+      "input": {
+        "n": 10,
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 100,
+        "k": 90
+      },
+      "expected": 9
+    }
+  ]
+}

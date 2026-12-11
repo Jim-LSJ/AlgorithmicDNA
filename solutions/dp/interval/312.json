@@ -1,0 +1,121 @@
+{
+  "problemId": 312,
+  "titleSlug": "burst-balloons",
+  "title": "Burst Balloons",
+  "titleZh": "戳氣球",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/burst-balloons/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "nums": "原始氣球數值陣列",
+    "arr": "前後各補上 1 的擴充氣球陣列，方便統一處理越界邊界",
+    "dfs": "帶 @lru_cache(None) 記憶化的區間遞迴函式，回傳戳破閉區間 [left, right] 內所有氣球能獲得的最大硬幣數",
+    "left": "目前閉區間的左邊界索引（含，對應 arr 索引）",
+    "right": "目前閉區間的右邊界索引（含，對應 arr 索引）",
+    "k": "枚舉區間 [left, right] 中最後一個被戳破的氣球索引",
+    "left_res": "先戳破左側子區間 [left, k - 1] 所能獲得的最大硬幣數",
+    "right_res": "先戳破右側子區間 [k + 1, right] 所能獲得的最大硬幣數",
+    "coins": "當氣球 k 作為區間內最後一個被戳破時獲得的硬幣數 arr[left - 1] * arr[k] * arr[right + 1]",
+    "res": "目前閉區間 [left, right] 枚舉所有最後戳破點 k 後的最大總硬幣數"
+  },
+  "complexity": {
+    "time": "O(n^3)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用由上而下記憶化區間動態規劃（Interval DP with @lru_cache(None)）求解。若正向思考「先戳破哪顆氣球」，相鄰元素會不斷改變而導致左右子問題互相依賴；改以逆向思維，在前後補上數值 1 的虛擬氣球形成 arr = [1] + nums + [1]，定義 dfs(left, right) 為戳破閉區間 [left, right] 內所有氣球可得的最大硬幣數，並枚舉區間內「最後一顆」被戳破的氣球 k。因為 [left, k - 1] 與 [k + 1, right] 都已在 k 之前被戳破，左右兩個子區間完全獨立，且最後戳破 k 時其左右相鄰氣球必定是尚未戳破的 arr[left - 1] 與 arr[right + 1]，可獲得 coins = arr[left - 1] * arr[k] * arr[right + 1]。轉移式為 res = max(res, dfs(left, k - 1) + dfs(k + 1, right) + coins)，當 left > right 時回傳 0。狀態數為 O(n^2)，每個狀態枚舉 O(n) 個切分點，總時間複雜度 O(n^3)，空間複雜度 O(n^2)。",
+  "entryPoint": "maxCoins",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxCoins(self, nums: List[int]) -> int:",
+    "        arr = [1] + nums + [1]  # <- [NEW] 在陣列兩端補上數值為 1 的虛擬氣球，統一處理越界邊界",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(left: int, right: int) -> int:",
+    "            if left > right:",
+    "                return 0",
+    "",
+    "            res = 0",
+    "            for k in range(left, right + 1):",
+    "                left_res = dfs(left, k - 1)",
+    "                right_res = dfs(k + 1, right)",
+    "                coins = arr[left - 1] * arr[k] * arr[right + 1]  # <- [NEW] 當氣球 k 最後被戳破時，其相鄰氣球必為區間外的 left - 1 與 right + 1",
+    "                res = max(res, left_res + right_res + coins)  # <- [MOD] 將左右獨立子區間分數加上最後戳破 k 的硬幣數，更新最大值",
+    "            return res",
+    "",
+    "        return dfs(1, len(nums))  # <- [MOD] 查詢補齊後閉區間 [1, len(nums)] 的最大硬幣數"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def maxCoins(self, nums: List[int]) -> int:\n        [[new|arr = [1] + nums + [1]|Pad both ends with virtual balloons of value 1 to handle out-of-bounds boundaries uniformly|在陣列兩端補上數值為 1 的虛擬氣球，統一處理越界邊界]]\n\n        @lru_cache(None)\n        def dfs(left: int, right: int) -> int:\n            if left > right:\n                return 0\n\n            res = 0\n            for k in range(left, right + 1):\n                left_res = dfs(left, k - 1)\n                right_res = dfs(k + 1, right)\n                [[new|coins = arr[left - 1] * arr[k] * arr[right + 1]|When balloon k is burst last in [left, right], its neighbors are fixed at left - 1 and right + 1|當氣球 k 最後被戳破時，其相鄰氣球必為區間外的 left - 1 與 right + 1]]\n                [[mod|res = max(res, left_res + right_res + coins)|Add the coins from bursting k last to the independent left and right sub-interval scores|將左右獨立子區間分數加上最後戳破 k 的硬幣數，更新最大值]]\n            return res\n\n        [[mod|return dfs(1, len(nums))|Query the padded closed range [1, len(nums)] covering all original balloons|查詢補齊後閉區間 [1, len(nums)] 的最大硬幣數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          1,
+          5,
+          8
+        ]
+      },
+      "expected": 167
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          76,
+          64,
+          21
+        ]
+      },
+      "expected": 116718
+    }
+  ]
+}

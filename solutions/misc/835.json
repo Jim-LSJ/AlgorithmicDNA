@@ -1,0 +1,278 @@
+{
+  "problemId": 835,
+  "titleSlug": "image-overlap",
+  "title": "Image Overlap",
+  "titleZh": "圖像重疊",
+  "difficulty": "Medium",
+  "rating": 1970.0,
+  "contest": "Weekly Contest 84",
+  "leetcodeUrl": "https://leetcode.com/problems/image-overlap/",
+  "officialTags": [
+    "Array",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "img1": "第一張輸入的 n x n 二元矩陣圖像",
+    "img2": "第二張輸入的 n x n 二元矩陣圖像",
+    "n": "正方形二元矩陣的邊長",
+    "ones1": "img1 中所有值為 1 的格子座標列表",
+    "ones2": "img2 中所有值為 1 的格子座標列表",
+    "r": "掃描矩陣時當前的列索引",
+    "c": "掃描矩陣時當前的行索引",
+    "shift": "雜湊表，記錄每個平移向量 (r1 - r2, c1 - c2) 對應的重疊數量",
+    "r1": "img1 中某個 1 格子的列座標",
+    "c1": "img1 中某個 1 格子的行座標",
+    "r2": "img2 中某個 1 格子的列座標",
+    "c2": "img2 中某個 1 格子的行座標"
+  },
+  "complexity": {
+    "time": "O(n^4)",
+    "space": "O(n^2)"
+  },
+  "summary": "採用稀疏平移向量計數法求解兩張二元圖像的最大重疊數。先掃描兩張 n x n 矩陣，分別將 img1 與 img2 中所有值為 1 的格子座標收集至 ones1 與 ones2，藉此略過對重疊毫無貢獻的 0 格子。對任一組配對 (r1, c1) ∈ ones1 與 (r2, c2) ∈ ones2，欲使兩格重疊所需的唯一平移向量為 (r1 - r2, c1 - c2)；因此只需窮舉 ones1 與 ones2 的所有配對，於雜湊表 shift 中累加對應平移向量的出現次數。最後回傳 shift.values() 的最大值（若任一矩陣全為 0 則透過 default=0 回傳 0）。設兩矩陣中 1 的個數分別為 k1、k2，時間複雜度為 O(n^2 + k1 * k2)，最壞情況（全為 1）為 O(n^4)；座標列表與至多 (2n - 1)^2 種相異平移向量共需 O(n^2) 空間。",
+  "entryPoint": "largestOverlap",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def largestOverlap(self, img1: list[list[int]], img2: list[list[int]]) -> int:",
+    "        n = len(img1)",
+    "        ones1 = [(r, c) for r in range(n) for c in range(n) if img1[r][c] == 1]  # <- [NEW] 收集 img1 中所有值為 1 的座標以略過 0 格子",
+    "        ones2 = [(r, c) for r in range(n) for c in range(n) if img2[r][c] == 1]  # <- [NEW] 收集 img2 中所有值為 1 的座標以與 img1 配對",
+    "        shift: dict[tuple[int, int], int] = defaultdict(int)",
+    "        for r1, c1 in ones1:",
+    "            for r2, c2 in ones2:",
+    "                shift[(r1 - r2, c1 - c2)] += 1  # <- [NEW] 累計能使 (r1, c1) 與 (r2, c2) 重合的平移向量出現次數",
+    "        return max(shift.values(), default=0)  # <- [NEW] 回傳所有平移向量中的最大重疊數，若無任何 1 則回傳 0"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def largestOverlap(self, img1: list[list[int]], img2: list[list[int]]) -> int:\n        n = len(img1)\n        [[new|ones1 = [(r, c) for r in range(n) for c in range(n) if img1[r][c] == 1]|Collect coordinates of all 1-bits in img1 to skip zero cells|收集 img1 中所有值為 1 的座標以略過 0 格子]]\n        [[new|ones2 = [(r, c) for r in range(n) for c in range(n) if img2[r][c] == 1]|Collect coordinates of all 1-bits in img2 to pair with img1|收集 img2 中所有值為 1 的座標以與 img1 配對]]\n        shift: dict[tuple[int, int], int] = defaultdict(int)\n        for r1, c1 in ones1:\n            for r2, c2 in ones2:\n                [[new|shift[(r1 - r2, c1 - c2)] += 1|Increment the overlap count for the translation vector aligning (r1, c1) with (r2, c2)|累計能使 (r1, c1) 與 (r2, c2) 重合的平移向量出現次數]]\n        [[new|return max(shift.values(), default=0)|Return the maximum overlap across all translation vectors, or 0 if no 1-bits exist|回傳所有平移向量中的最大重疊數，若無任何 1 則回傳 0]]\n",
+  "testCases": [
+    {
+      "input": {
+        "img1": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "img2": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "img1": [
+          [
+            1
+          ]
+        ],
+        "img2": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "img1": [
+          [
+            0
+          ]
+        ],
+        "img2": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "img1": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "img2": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "img1": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "img2": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "img1": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "img2": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "img1": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "img2": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "img1": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "img2": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

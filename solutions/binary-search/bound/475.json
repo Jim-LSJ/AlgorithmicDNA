@@ -1,0 +1,181 @@
+{
+  "problemId": 475,
+  "titleSlug": "heaters",
+  "title": "Heaters",
+  "titleZh": "供暖器",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/heaters/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "nums": "heaters（升冪排序後的供暖器位置陣列，作為下界二分搜尋對象）",
+    "target": "house（目前檢查的房屋位置，欲尋找首個 >= house 的供暖器）",
+    "left": "left（半開區間 [left, right) 的左邊界，收斂至首個滿足 heaters[i] >= house 的索引）",
+    "right": "right（半開區間 [left, right) 的右邊界，初始化為 n 以涵蓋所有供暖器皆在房屋左側的情況）",
+    "mid": "mid（二分搜尋中點索引 left + (right - left) // 2）",
+    "right_dist": "right_dist（房屋右側含同位置最近供暖器的距離，若 left == n 則為無窮大）",
+    "left_dist": "left_dist（房屋左側最近供暖器的距離，若 left == 0 則為無窮大）",
+    "ans": "ans（覆蓋全部房屋所需的最小統一供暖半徑，即各房屋最近距離的最大值）"
+  },
+  "complexity": {
+    "time": "O((m + n) log n)",
+    "space": "O(1)"
+  },
+  "summary": "先將供暖器陣列 heaters 原地升冪排序，耗時 O(n log n)。接著遍歷每棟房屋 house，在已排序的 heaters 上套用下界二分搜尋（Lower Bound）半開區間 [0, n) 模板，尋找第一個滿足 heaters[left] >= house 的位置 left；該房屋最近的供暖器必為右側的 heaters[left]（若 left < n）或左側的 heaters[left - 1]（若 left > 0），取兩者距離的最小值即為覆蓋該房屋所需的最小半徑。最後對所有房屋取最大值即得全域最小供暖半徑。時間複雜度 O((m + n) log n)，不含排序內部空間的額外空間複雜度為 O(1)。",
+  "entryPoint": "findRadius",
+  "devPreview": [
+    "class Solution:",
+    "    def findRadius(self, houses: list[int], heaters: list[int]) -> int:",
+    "        heaters.sort()  # <- [NEW] 將供暖器位置升冪排序，作為下界二分搜尋的前提",
+    "        n = len(heaters)  # <- [NEW] 記錄供暖器數量作為半開區間搜尋的上界",
+    "        ans = 0  # <- [NEW] 記錄覆蓋所有房屋所需的最小供暖半徑",
+    "",
+    "        for house in houses:  # <- [NEW] 逐一計算每棟房屋到最近供暖器的距離",
+    "            left, right = 0, n",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if heaters[mid] < house:  # <- [MOD] 比較排序後的供暖器位置 heaters[mid] 與目前房屋位置 house",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "",
+    "            right_dist = heaters[left] - house if left < n else float(\"inf\")  # <- [NEW] 計算房屋右側（含同位置）最近供暖器的距離，若不存在則設為無窮大",
+    "            left_dist = house - heaters[left - 1] if left > 0 else float(\"inf\")  # <- [NEW] 計算房屋左側最近供暖器的距離，若不存在則設為無窮大",
+    "            ans = max(ans, min(right_dist, left_dist))  # <- [MOD] 取左右供暖器的較近距離，並更新所有房屋所需的最大半徑",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def findRadius(self, houses: list[int], heaters: list[int]) -> int:\n        [[new|heaters.sort()|Sort heater positions in ascending order to enable binary search|將供暖器位置升冪排序，作為下界二分搜尋的前提]]\n        [[new|n = len(heaters)|Cache the number of heaters as the upper bound of the search range|記錄供暖器數量作為半開區間搜尋的上界]]\n        [[new|ans = 0|Track the minimum required heating radius across all houses|記錄覆蓋所有房屋所需的最小供暖半徑]]\n\n        [[new|for house in houses:|Evaluate the nearest heater distance for each house|逐一計算每棟房屋到最近供暖器的距離]]\n            left, right = 0, n\n            while left < right:\n                mid = left + (right - left) // 2\n                [[mod|if heaters[mid] < house:|Compare the sorted heater position against the current house position|比較排序後的供暖器位置 heaters[mid] 與目前房屋位置 house]]\n                    left = mid + 1\n                else:\n                    right = mid\n\n            [[new|right_dist = heaters[left] - house if left < n else float(\"inf\")|Compute distance to the first heater at or to the right of the house|計算房屋右側（含同位置）最近供暖器的距離，若不存在則設為無窮大]]\n            [[new|left_dist = house - heaters[left - 1] if left > 0 else float(\"inf\")|Compute distance to the closest heater strictly to the left of the house|計算房屋左側最近供暖器的距離，若不存在則設為無窮大]]\n            [[mod|ans = max(ans, min(right_dist, left_dist))|Update the global minimum radius with the nearest heater distance for this house|取左右供暖器的較近距離，並更新所有房屋所需的最大半徑]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "houses": [
+          1,
+          2,
+          3
+        ],
+        "heaters": [
+          2
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "houses": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "heaters": [
+          1,
+          4
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "houses": [
+          1,
+          5
+        ],
+        "heaters": [
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "houses": [
+          1,
+          5
+        ],
+        "heaters": [
+          10
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "houses": [
+          1,
+          2,
+          3,
+          5,
+          15
+        ],
+        "heaters": [
+          2,
+          30
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "houses": [
+          282475249,
+          622650073,
+          984943658,
+          144108930,
+          470211272,
+          101027544,
+          457850878,
+          458777923
+        ],
+        "heaters": [
+          823564440,
+          115438165,
+          784484492,
+          74243042,
+          114807987,
+          137522503,
+          441282327,
+          16531729,
+          823378840,
+          143542612
+        ]
+      },
+      "expected": 161834419
+    },
+    {
+      "input": {
+        "houses": [
+          5,
+          1,
+          3
+        ],
+        "heaters": [
+          3,
+          1,
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "houses": [
+          10
+        ],
+        "heaters": [
+          10
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

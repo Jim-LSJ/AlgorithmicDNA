@@ -1,0 +1,129 @@
+{
+  "problemId": 95,
+  "titleSlug": "unique-binary-search-trees-ii",
+  "title": "Unique Binary Search Trees II",
+  "titleZh": "不同的二元搜尋樹 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/unique-binary-search-trees-ii/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Backtracking",
+    "Tree",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_1.py",
+  "variableMapping": {
+    "n": "n (節點總數，數值區間為 [1, n])",
+    "dp": "dp (帶 @lru_cache(None) 記憶化的區間切分遞迴函式，回傳數值區間 [left, right] 可構成的所有唯一二元搜尋樹清單)",
+    "left": "left (目前數值子區間的左邊界)",
+    "right": "right (目前數值子區間的右邊界)",
+    "root_val": "root_val (枚舉的區間切分點，代表目前子樹的根節點數值，範圍為 left 到 right)",
+    "left_trees": "left_trees (左子區間 [left, root_val - 1] 遞迴產生的所有合法左子樹清單)",
+    "right_trees": "right_trees (右子區間 [root_val + 1, right] 遞迴產生的所有合法右子樹清單)",
+    "trees": "trees (收集目前區間 [left, right] 下所有由笛卡兒積組合出的唯一 BST 根節點清單)"
+  },
+  "complexity": {
+    "time": "O(n * C_n)",
+    "space": "O(n * C_n)"
+  },
+  "summary": "本題採用由上而下記憶化區間／切分動態規劃（Interval / Split DP with @lru_cache(None)）求解。定義狀態 dp(left, right) 回傳由連續數值區間 [left, right] 所能構成的所有結構唯一二元搜尋樹（BST）根節點清單。遞迴基底為當 left > right 代表空區間時回傳 [None]，使後續單側子樹仍能順利進行笛卡兒積配對。對每個區間 [left, right]，枚舉其中每個數值 root_val 作為根節點，將區間切分為左子區間 [left, root_val - 1] 與右子區間 [root_val + 1, right]；依 BST 性質，左子樹所有節點皆小於 root_val、右子樹皆大於 root_val，因此將 left_trees 與 right_trees 兩兩做笛卡兒積配對，建立 TreeNode(root_val, left_tree, right_tree) 加入結果。透過 @lru_cache(None) 快取重複子區間結果，總結構數為第 n 個卡塔蘭數 C_n = (1 / (n + 1)) * C(2n, n)，時間與空間複雜度皆為 O(n * C_n)。",
+  "entryPoint": "generateTrees",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def generateTrees(self, n: int) -> List[Optional[TreeNode]]:",
+    "        @lru_cache(None)",
+    "        def dp(left: int, right: int) -> List[Optional[TreeNode]]:",
+    "            if left > right:",
+    "                return [None]  # <- [MOD] 空區間 [left, right] 回傳 [None]，讓後續笛卡兒積能正確處理空的左／右子樹",
+    "",
+    "            trees: List[Optional[TreeNode]] = []",
+    "            for root_val in range(left, right + 1):",
+    "                left_trees = dp(left, root_val - 1)  # <- [MOD] 以 root_val 切分左側，遞迴產生 [left, root_val - 1] 的所有合法左子樹",
+    "                right_trees = dp(root_val + 1, right)  # <- [MOD] 以 root_val 切分右側，遞迴產生 [root_val + 1, right] 的所有合法右子樹",
+    "                for left_tree in left_trees:  # <- [NEW] 將所有左子樹與右子樹做笛卡兒積配對，掛載於 root_val 之下",
+    "                    for right_tree in right_trees:",
+    "                        trees.append(TreeNode(root_val, left_tree, right_tree))  # <- [NEW] 為每組 (left_tree, right_tree) 配對建立以 root_val 為根的唯一二元搜尋樹",
+    "            return trees",
+    "",
+    "        return dp(1, n)"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List, Optional\n\n\nclass Solution:\n    def generateTrees(self, n: int) -> List[Optional[TreeNode]]:\n        @lru_cache(None)\n        def dp(left: int, right: int) -> List[Optional[TreeNode]]:\n            if left > right:\n                [[mod|return [None]|Empty interval [left, right] yields [None] so Cartesian pairing handles empty left/right subtrees|空區間 [left, right] 回傳 [None]，讓後續笛卡兒積能正確處理空的左／右子樹]]\n\n            trees: List[Optional[TreeNode]] = []\n            for root_val in range(left, right + 1):\n                [[mod|left_trees = dp(left, root_val - 1)|Split left of root_val to generate all valid BST left subtrees over [left, root_val - 1]|以 root_val 切分左側，遞迴產生 [left, root_val - 1] 的所有合法左子樹]]\n                [[mod|right_trees = dp(root_val + 1, right)|Split right of root_val to generate all valid BST right subtrees over [root_val + 1, right]|以 root_val 切分右側，遞迴產生 [root_val + 1, right] 的所有合法右子樹]]\n                [[new|for left_tree in left_trees:|Cartesian-product combine every left subtree with every right subtree under root_val|將所有左子樹與右子樹做笛卡兒積配對，掛載於 root_val 之下]]\n                    for right_tree in right_trees:\n                        [[new|trees.append(TreeNode(root_val, left_tree, right_tree))|Construct a unique BST rooted at root_val from each (left_tree, right_tree) pair|為每組 (left_tree, right_tree) 配對建立以 root_val 為根的唯一二元搜尋樹]]\n            return trees\n\n        return dp(1, n)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": [
+        [
+          1
+        ]
+      ],
+      "treeArrayOutput": true
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": [
+        [
+          1,
+          null,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "treeArrayOutput": true
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": [
+        [
+          1,
+          null,
+          2,
+          null,
+          3
+        ],
+        [
+          1,
+          null,
+          3,
+          2
+        ],
+        [
+          2,
+          1,
+          3
+        ],
+        [
+          3,
+          1,
+          null,
+          null,
+          2
+        ],
+        [
+          3,
+          2,
+          null,
+          1
+        ]
+      ],
+      "treeArrayOutput": true
+    }
+  ]
+}

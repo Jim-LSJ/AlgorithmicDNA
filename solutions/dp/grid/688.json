@@ -1,0 +1,124 @@
+{
+  "problemId": 688,
+  "titleSlug": "knight-probability-in-chessboard",
+  "title": "Knight Probability in Chessboard",
+  "titleZh": "騎士在棋盤上的機率",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/knight-probability-in-chessboard/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "n": "棋盤邊長（n × n 正方形網格）",
+    "k": "騎士需要執行的總移動步數",
+    "row": "騎士初始所在的列索引",
+    "column": "騎士初始所在的欄索引",
+    "moves": "騎士八種合法跳躍方向的座標偏移量元組",
+    "dp": "當前步數的二維 DP 表格，dp[r][c] 表示走完當前步數後停留在 (r, c) 的機率",
+    "next_dp": "下一步的滾動二維 DP 表格，用來累積從當前層往八個騎士方向推送後的格內機率",
+    "r": "當前遍歷的列索引（範圍 0..n-1）",
+    "c": "當前遍歷的欄索引（範圍 0..n-1）",
+    "prob": "當前格子 dp[r][c] 的停留機率，為 0.0 時可直接跳過以節省運算",
+    "dr": "騎士單步移動的列偏移量",
+    "dc": "騎士單步移動的欄偏移量",
+    "nr": "往騎士方向跳躍後的目標列索引",
+    "nc": "往騎士方向跳躍後的目標欄索引"
+  },
+  "complexity": {
+    "time": "O(k * n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）搭配滾動陣列求解騎士在 n × n 棋盤上走完 k 步後仍停留在棋盤內的機率。定義 dp[r][c] 為走完當前步數後停留在座標 (r, c) 的機率，初始僅起點 dp[row][column] = 1.0。每一步建立新的二維浮點數陣列 next_dp，遍歷所有具正機率 prob = dp[r][c] 的格子並向八個騎士跳躍方向 (nr, nc) 推送：若目標座標仍在棋盤範圍內，則將 prob / 8.0 累加至 next_dp[nr][nc]；步數結束後以 dp = next_dp 推進狀態。最終加總整個 dp 表格中的所有格子機率即為答案，時間複雜度為 O(k * n^2)，空間複雜度為 O(n^2)。",
+  "entryPoint": "knightProbability",
+  "devPreview": [
+    "class Solution:",
+    "    def knightProbability(self, n: int, k: int, row: int, column: int) -> float:",
+    "        moves = ((-2, -1), (-2, 1), (-1, -2), (-1, 2), (1, -2), (1, 2), (2, -1), (2, 1))  # <- [NEW] 定義騎士八個方向的跳躍偏移量",
+    "        dp = [[0.0] * n for _ in range(n)]  # <- [MOD] 改為建立 n × n 浮點數機率表格而非整數計數表格",
+    "        dp[row][column] = 1.0  # <- [MOD] 改為僅將騎士起點機率初始化為 1.0，而非第 0 列與第 0 欄全設為 1",
+    "        for _ in range(k):  # <- [NEW] 外層依步數迭代 k 次，逐層推進滾動二維 DP",
+    "            next_dp = [[0.0] * n for _ in range(n)]  # <- [NEW] 配置下一步的滾動二維 DP 機率表格",
+    "            for r in range(n):",
+    "                for c in range(n):",
+    "                    prob = dp[r][c]  # <- [NEW] 取出當前格子的停留機率，若為 0.0 則跳過",
+    "                    if prob == 0.0:",
+    "                        continue",
+    "                    for dr, dc in moves:  # <- [MOD] 由上方與左側拉取轉移改為向八個騎士方向推送機率",
+    "                        nr, nc = r + dr, c + dc",
+    "                        if 0 <= nr < n and 0 <= nc < n:  # <- [NEW] 僅保留仍在棋盤邊界內的合法落點",
+    "                            next_dp[nr][nc] += prob / 8.0  # <- [MOD] 每種跳躍等機率 1/8，將 prob / 8.0 累加至下一步目標格子",
+    "            dp = next_dp  # <- [NEW] 滾動更新 DP 表格進入下一步",
+    "        return sum(dp[r][c] for r in range(n) for c in range(n))  # <- [MOD] 回傳棋盤內所有格子的機率總和而非單一右下角終點值"
+  ],
+  "annotatedCode": "class Solution:\n    def knightProbability(self, n: int, k: int, row: int, column: int) -> float:\n        [[new|moves = ((-2, -1), (-2, 1), (-1, -2), (-1, 2), (1, -2), (1, 2), (2, -1), (2, 1))|Define the 8 knight jump direction offsets|定義騎士八個方向的跳躍偏移量]]\n        [[mod|dp = [[0.0] * n for _ in range(n)]|Initialize an n x n floating-point probability grid instead of an integer count grid|改為建立 n × n 浮點數機率表格而非整數計數表格]]\n        [[mod|dp[row][column] = 1.0|Initialize only the knight's starting cell to probability 1.0 instead of the first row and column|改為僅將騎士起點機率初始化為 1.0，而非第 0 列與第 0 欄全設為 1]]\n        [[new|for _ in range(k):|Iterate over each of the k moves for rolling 2D grid DP|外層依步數迭代 k 次，逐層推進滾動二維 DP]]\n            [[new|next_dp = [[0.0] * n for _ in range(n)]|Allocate rolling 2D DP probability table for the next move|配置下一步的滾動二維 DP 機率表格]]\n            for r in range(n):\n                for c in range(n):\n                    [[new|prob = dp[r][c]|Read current cell probability and skip unreachable cells|取出當前格子的停留機率，若為 0.0 則跳過]]\n                    if prob == 0.0:\n                        continue\n                    [[mod|for dr, dc in moves:|Push probability transitions in all 8 knight directions instead of pulling from top and left|由上方與左側拉取轉移改為向八個騎士方向推送機率]]\n                        nr, nc = r + dr, c + dc\n                        [[new|if 0 <= nr < n and 0 <= nc < n:|Keep only transitions that land inside the chessboard|僅保留仍在棋盤邊界內的合法落點]]\n                            [[mod|next_dp[nr][nc] += prob / 8.0|Accumulate uniform 1/8 transition probability into the next-step neighbor|每種跳躍等機率 1/8，將 prob / 8.0 累加至下一步目標格子]]\n            [[new|dp = next_dp|Advance rolling DP table to the next move|滾動更新 DP 表格進入下一步]]\n        [[mod|return sum(dp[r][c] for r in range(n) for c in range(n))|Return total probability across all on-board cells instead of bottom-right cell dp[m - 1][n - 1]|回傳棋盤內所有格子的機率總和而非單一右下角終點值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "k": 2,
+        "row": 0,
+        "column": 0
+      },
+      "expected": 0.0625
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 0,
+        "row": 0,
+        "column": 0
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 1,
+        "row": 0,
+        "column": 0
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 1,
+        "row": 1,
+        "column": 1
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 3,
+        "row": 0,
+        "column": 0
+      },
+      "expected": 0.015625
+    },
+    {
+      "input": {
+        "n": 8,
+        "k": 30,
+        "row": 6,
+        "column": 4
+      },
+      "expected": 0.00019052566298333653
+    },
+    {
+      "input": {
+        "n": 25,
+        "k": 100,
+        "row": 12,
+        "column": 12
+      },
+      "expected": 0.047428760693801315
+    }
+  ]
+}

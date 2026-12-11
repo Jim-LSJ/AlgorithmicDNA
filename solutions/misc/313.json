@@ -1,0 +1,121 @@
+{
+  "problemId": 313,
+  "titleSlug": "super-ugly-number",
+  "title": "Super Ugly Number",
+  "titleZh": "超級醜數",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/super-ugly-number/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "目標序號，欲求由小到大排列的第 n 個超級醜數（1-indexed）",
+    "primes": "嚴格遞增的質數陣列，定義超級醜數所有允許的質因數集合（長度為 k）",
+    "dp": "長度為 n 的整數陣列，dp[i] 儲存第 i + 1 個超級醜數，初始 dp[0] = 1",
+    "heap": "大小固定為 k 的最小堆積，元素為三元組 (候選值, 質數, 對應 dp 指標索引)",
+    "i": "當前正在填入的 dp 陣列索引，範圍從 1 至 n - 1",
+    "nxt": "當前最小堆積頂端的最小候選超級醜數，即 dp[i] 的值",
+    "prime": "從最小堆積頂端取出的候選所對應之質因數",
+    "ptr": "該質因數目前指向 dp 陣列的基底索引，推進後改為 ptr + 1"
+  },
+  "complexity": {
+    "time": "O(n log k)",
+    "space": "O(n + k)"
+  },
+  "summary": "本題為醜數 II（LC 264）的推廣版，質因數集合由固定的 {2, 3, 5} 擴充為任意 k 個質數 primes。採用多指標動態規劃結合最小堆積（Min-Heap + k-Pointer Merge DP）：維護遞增陣列 dp（初始 dp[0] = 1），並為每個質數 p 建立一個初始指向 dp[0] 的候選三元組 (p, p, 0) 放入大小固定為 k 的最小堆積 heap。每一步直接取堆頂最小值 nxt 作為 dp[i]，接著以 while heap[0][0] == nxt 迴圈將所有值等於 nxt 的候選一併透過 heapreplace 推進至 (dp[ptr + 1] * prime, prime, ptr + 1)，既避免重複值（例如 14 = 2 * 7 = 7 * 2），又維持堆積大小恆為 k 而不膨脹。由於題目保證答案在 32 位元有號整數內，每個超級醜數最多僅含 9 個相異質因數，每次迭代僅需常數次堆替換，整體時間複雜度為 O(n log k)，空間複雜度為 O(n + k)。",
+  "entryPoint": "nthSuperUglyNumber",
+  "devPreview": [
+    "import heapq",
+    "",
+    "",
+    "class Solution:",
+    "    def nthSuperUglyNumber(self, n: int, primes: list[int]) -> int:",
+    "        dp = [1] * n  # <- [NEW] dp[i] 儲存第 i + 1 個超級醜數，初始第一個超級醜數為 1",
+    "        heap = [(p, p, 0) for p in primes]  # <- [NEW] 建立大小為 k 的最小堆積，儲存各質數的 (候選值, 質數, dp 指標索引)",
+    "        heapq.heapify(heap)",
+    "",
+    "        for i in range(1, n):",
+    "            nxt = heap[0][0]  # <- [NEW] 取最小堆積頂端作為第 i + 1 個超級醜數，確保序列嚴格遞增",
+    "            dp[i] = nxt",
+    "            while heap[0][0] == nxt:  # <- [NEW] 同步推進所有產生 nxt 的質數指標，自然去除如 14 = 2*7 = 7*2 的重複項",
+    "                _, prime, ptr = heap[0]",
+    "                heapq.heapreplace(heap, (dp[ptr + 1] * prime, prime, ptr + 1))  # <- [NEW] 以 heapreplace 原地替換為該質數乘以下一個 dp 基底的新候選值，維持堆積大小恆為 k",
+    "",
+    "        return dp[-1]"
+  ],
+  "annotatedCode": "import heapq\n\n\nclass Solution:\n    def nthSuperUglyNumber(self, n: int, primes: list[int]) -> int:\n        [[new|dp = [1] * n|dp[i] stores the (i + 1)-th super ugly number, initialized with dp[0] = 1|dp[i] 儲存第 i + 1 個超級醜數，初始第一個超級醜數為 1]]\n        [[new|heap = [(p, p, 0) for p in primes]|Initialize a fixed-size k min-heap storing (candidate_val, prime, dp_pointer)|建立大小為 k 的最小堆積，儲存各質數的 (候選值, 質數, dp 指標索引)]]\n        heapq.heapify(heap)\n\n        for i in range(1, n):\n            [[new|nxt = heap[0][0]|Peek the smallest candidate across all k prime streams as the next super ugly number|取最小堆積頂端作為第 i + 1 個超級醜數，確保序列嚴格遞增]]\n            dp[i] = nxt\n            [[new|while heap[0][0] == nxt:|Advance every prime stream producing nxt to naturally deduplicate shared products|同步推進所有產生 nxt 的質數指標，自然去除如 14 = 2*7 = 7*2 的重複項]]\n                _, prime, ptr = heap[0]\n                [[new|heapq.heapreplace(heap, (dp[ptr + 1] * prime, prime, ptr + 1))|Replace the popped candidate in-place with the next multiple for this prime|以 heapreplace 原地替換為該質數乘以下一個 dp 基底的新候選值，維持堆積大小恆為 k]]\n\n        return dp[-1]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 12,
+        "primes": [
+          2,
+          7,
+          13,
+          19
+        ]
+      },
+      "expected": 32
+    },
+    {
+      "input": {
+        "n": 1,
+        "primes": [
+          2,
+          3,
+          5
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 10,
+        "primes": [
+          2,
+          3,
+          5
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "n": 6,
+        "primes": [
+          3,
+          5,
+          7
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "n": 15,
+        "primes": [
+          2,
+          3,
+          5
+        ]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "n": 5,
+        "primes": [
+          2
+        ]
+      },
+      "expected": 16
+    }
+  ]
+}

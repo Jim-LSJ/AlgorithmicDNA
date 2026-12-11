@@ -1,0 +1,148 @@
+{
+  "problemId": 713,
+  "titleSlug": "subarray-product-less-than-k",
+  "title": "Subarray Product Less Than K",
+  "titleZh": "乘積小於 K 的子陣列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/subarray-product-less-than-k/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sliding Window",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "nums": "正整數輸入陣列（每個元素 >= 1）",
+    "k": "子陣列元素乘積的嚴格上限值",
+    "left": "滑動視窗左邊界索引",
+    "right": "滑動視窗右邊界索引",
+    "prod": "目前視窗 [left, right] 內所有元素的乘積（初始值為 1）",
+    "count": "乘積嚴格小於 k 的連續子陣列總數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求計算正整數陣列 nums 中元素乘積嚴格小於 k 的連續子陣列個數，對應可變長度滑動視窗的「計算合法子陣列數量」模板（variable_1.py）。由於所有元素皆為正整數（>= 1），若 k <= 1 則不可能存在乘積嚴格小於 k 的子陣列，直接回傳 0；當 k > 1 時，視窗乘積 prod 具備單調性（右擴不減、左縮不增）。右指標 right 逐一將 nums[right] 乘入 prod，當 prod >= k 時在 while 迴圈中不斷以整除移出 nums[left] 並右移 left（因 k > 1，即使單一元素 >= k 也會在 left == right + 1 時使 prod 回到 1 < k 而安全終止）。每次收縮後，以 right 結尾的合法子陣列共有 right + 1 - left 個，累加至 count。左右指標各最多遍歷陣列一次，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "numSubarrayProductLessThanK",
+  "devPreview": [
+    "class Solution:",
+    "    def numSubarrayProductLessThanK(self, nums: list[int], k: int) -> int:",
+    "        if k <= 1:  # <- [NEW] 處理 k <= 1 的邊界情況，因元素皆為正整數，乘積不可能嚴格小於 k",
+    "            return 0  # <- [NEW] 無合法子陣列時直接回傳 0",
+    "",
+    "        left = 0",
+    "        prod = 1  # <- [MOD] 以乘積 prod（初始值為 1）取代模板中的總和 total（初始值為 0）",
+    "        count = 0",
+    "",
+    "        for right in range(len(nums)):",
+    "            # expand",
+    "            prod *= nums[right]  # <- [MOD] 擴張視窗時將右端元素乘入 prod，取代模板中的加法",
+    "",
+    "            # shrink",
+    "            while prod >= k:  # <- [MOD] 當視窗乘積大於等於 k 時持續收縮，以確保乘積嚴格小於 k",
+    "                prod //= nums[left]  # <- [MOD] 收縮視窗時將左端元素從 prod 整除移出，取代模板中的減法",
+    "                left += 1",
+    "",
+    "            # update",
+    "            count += (right + 1 - left)",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "class Solution:\n    def numSubarrayProductLessThanK(self, nums: list[int], k: int) -> int:\n        [[new|if k <= 1:|Handle edge case where k <= 1 since all nums[i] >= 1 makes product < k impossible|處理 k <= 1 的邊界情況，因元素皆為正整數，乘積不可能嚴格小於 k]]\n            [[new|return 0|Return 0 immediately when no valid subarray can exist|無合法子陣列時直接回傳 0]]\n\n        left = 0\n        [[mod|prod = 1|Maintain window product initialized to 1 instead of window sum initialized to 0|以乘積 prod（初始值為 1）取代模板中的總和 total（初始值為 0）]]\n        count = 0\n\n        for right in range(len(nums)):\n            # expand\n            [[mod|prod *= nums[right]|Multiply incoming element into window product instead of adding|擴張視窗時將右端元素乘入 prod，取代模板中的加法]]\n\n            # shrink\n            [[mod|while prod >= k:|Shrink while product is greater than or equal to k to keep product strictly less than k|當視窗乘積大於等於 k 時持續收縮，以確保乘積嚴格小於 k]]\n                [[mod|prod //= nums[left]|Divide out the outgoing left element from window product instead of subtracting|收縮視窗時將左端元素從 prod 整除移出，取代模板中的減法]]\n                left += 1\n\n            # update\n            count += (right + 1 - left)\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          10,
+          5,
+          2,
+          6
+        ],
+        "k": 100
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ],
+        "k": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          100,
+          4,
+          5
+        ],
+        "k": 10
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "k": 17
+      },
+      "expected": 10
+    }
+  ]
+}

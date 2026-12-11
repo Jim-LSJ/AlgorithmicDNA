@@ -1,0 +1,364 @@
+{
+  "problemId": 721,
+  "titleSlug": "accounts-merge",
+  "title": "Accounts Merge",
+  "titleZh": "帳戶合併",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/accounts-merge/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Sorting"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_2.py",
+  "variableMapping": {
+    "accounts": "輸入的帳戶串列，每個元素首項為姓名，其餘為該帳戶的電子信箱",
+    "size": "並查集陣列長度，等於帳戶總數 len(accounts)",
+    "parent": "並查集的父節點陣列 self.parent，初始時每個帳戶各自為根節點",
+    "i": "並查集查詢或合併時的第一個帳戶索引",
+    "j": "並查集合併時的第二個帳戶索引",
+    "dsu": "用來合併共享信箱之帳戶索引的並查集實例",
+    "email_to_id": "記錄每個電子信箱首次出現所對應的帳戶索引雜湊表",
+    "account_id": "目前遍歷或信箱所屬的帳戶索引",
+    "account": "目前正在處理的單一帳戶串列（含姓名與信箱）",
+    "email": "目前正在檢查或分組的電子信箱字串",
+    "grouped_emails": "以連通分量根節點 root_id 為鍵，彙整該人所有不重複信箱的字典",
+    "root_id": "帳戶所屬連通分量的根節點索引，用來取得該人的姓名",
+    "emails": "同一個連通分量內彙整完成的所有電子信箱串列"
+  },
+  "complexity": {
+    "time": "O(n * k * log(n * k))",
+    "space": "O(n * k)"
+  },
+  "summary": "使用類別型並查集（帶路徑壓縮）將每個帳戶索引初始化為獨立集合。遍歷所有帳戶與信箱，以 email_to_id 記錄每個信箱首次出現的帳戶索引；若信箱已出現過，則以 dsu.union 合併當前帳戶與該信箱先前對應的帳戶。接著走訪 email_to_id 中所有不重複信箱，依 dsu.find(account_id) 將信箱歸類至對應根節點 grouped_emails，最後將每組信箱排序並加上 accounts[root_id][0] 姓名回傳。",
+  "entryPoint": "accountsMerge",
+  "devPreview": [
+    "from collections import defaultdict  # <- [NEW] 引入 defaultdict 以按根節點分組彙整信箱",
+    "",
+    "",
+    "class DSU:",
+    "    def __init__(self, size):",
+    "        self.parent = [i for i in range(size)]",
+    "",
+    "    def find(self, i):",
+    "        if self.parent[i] != i:",
+    "            self.parent[i] = self.find(self.parent[i])",
+    "        return self.parent[i]",
+    "",
+    "    def union(self, i, j):",
+    "        self.parent[self.find(i)] = self.find(j)",
+    "",
+    "",
+    "class Solution:",
+    "    def accountsMerge(self, accounts: list[list[str]]) -> list[list[str]]:",
+    "        dsu = DSU(len(accounts))  # <- [NEW] 以帳戶數量建立並查集，每個帳戶索引為一個節點",
+    "        email_to_id: dict[str, int] = {}  # <- [NEW] 記錄每個信箱首次出現的帳戶索引",
+    "",
+    "        for account_id, account in enumerate(accounts):  # <- [NEW] 遍歷每個帳戶及其索引",
+    "            for email in account[1:]:  # <- [NEW] 跳過姓名，逐一處理該帳戶的所有信箱",
+    "                if email in email_to_id:  # <- [NEW] 若信箱已出現在其他帳戶，表示屬於同一人",
+    "                    dsu.union(account_id, email_to_id[email])  # <- [NEW] 合併當前帳戶與信箱先前對應的帳戶",
+    "                else:",
+    "                    email_to_id[email] = account_id  # <- [NEW] 首次見到此信箱，記錄其所屬帳戶索引",
+    "",
+    "        grouped_emails: dict[int, list[str]] = defaultdict(list)  # <- [NEW] 按並查集根節點彙整同一人的所有不重複信箱",
+    "        for email, account_id in email_to_id.items():  # <- [NEW] 遍歷所有唯一信箱及其原始帳戶索引",
+    "            root_id = dsu.find(account_id)  # <- [NEW] 查找該帳戶所屬連通分量的根節點",
+    "            grouped_emails[root_id].append(email)  # <- [NEW] 將信箱加入對應根節點的信箱串列",
+    "",
+    "        return [  # <- [NEW] 依題意組裝最終合併結果（姓名加排序後信箱）",
+    "            [accounts[root_id][0]] + sorted(emails)  # <- [NEW] 取出根帳戶姓名並將該人所有信箱按字典序排序",
+    "            for root_id, emails in grouped_emails.items()",
+    "        ]"
+  ],
+  "annotatedCode": "[[new|from collections import defaultdict|Import defaultdict to group emails by component root|引入 defaultdict 以按根節點分組彙整信箱]]\n\n\nclass DSU:\n    def __init__(self, size):\n        self.parent = [i for i in range(size)]\n\n    def find(self, i):\n        if self.parent[i] != i:\n            self.parent[i] = self.find(self.parent[i])\n        return self.parent[i]\n\n    def union(self, i, j):\n        self.parent[self.find(i)] = self.find(j)\n\n\nclass Solution:\n    def accountsMerge(self, accounts: list[list[str]]) -> list[list[str]]:\n        [[new|dsu = DSU(len(accounts))|Initialize DSU with one node per account index|以帳戶數量建立並查集，每個帳戶索引為一個節點]]\n        [[new|email_to_id: dict[str, int] = {}|Map each email to the first account index where it appears|記錄每個信箱首次出現的帳戶索引]]\n\n        [[new|for account_id, account in enumerate(accounts):|Iterate over each account and its index|遍歷每個帳戶及其索引]]\n            [[new|for email in account[1:]:|Skip the name and process all emails in this account|跳過姓名，逐一處理該帳戶的所有信箱]]\n                [[new|if email in email_to_id:|If email was seen before, both accounts belong to the same person|若信箱已出現在其他帳戶，表示屬於同一人]]\n                    [[new|dsu.union(account_id, email_to_id[email])|Union current account with the account that first owned this email|合併當前帳戶與信箱先前對應的帳戶]]\n                else:\n                    [[new|email_to_id[email] = account_id|Record the first account index owning this email|首次見到此信箱，記錄其所屬帳戶索引]]\n\n        [[new|grouped_emails: dict[int, list[str]] = defaultdict(list)|Group all unique emails by their DSU root account index|按並查集根節點彙整同一人的所有不重複信箱]]\n        [[new|for email, account_id in email_to_id.items():|Iterate over every unique email and its recorded account index|遍歷所有唯一信箱及其原始帳戶索引]]\n            [[new|root_id = dsu.find(account_id)|Find the root account representing this person's component|查找該帳戶所屬連通分量的根節點]]\n            [[new|grouped_emails[root_id].append(email)|Attach the email to its root component group|將信箱加入對應根節點的信箱串列]]\n\n        [[new|return [|Build final merged accounts list|依題意組裝最終合併結果（姓名加排序後信箱）]]\n            [[new|[accounts[root_id][0]] + sorted(emails)|Prepend owner name from root account and sort emails lexicographically|取出根帳戶姓名並將該人所有信箱按字典序排序]]\n            for root_id, emails in grouped_emails.items()\n        ]\n",
+  "testCases": [
+    {
+      "input": {
+        "accounts": [
+          [
+            "John",
+            "johnsmith@mail.com",
+            "john_newyork@mail.com"
+          ],
+          [
+            "John",
+            "johnsmith@mail.com",
+            "john00@mail.com"
+          ],
+          [
+            "Mary",
+            "mary@mail.com"
+          ],
+          [
+            "John",
+            "johnnybravo@mail.com"
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "John",
+          "john00@mail.com",
+          "john_newyork@mail.com",
+          "johnsmith@mail.com"
+        ],
+        [
+          "Mary",
+          "mary@mail.com"
+        ],
+        [
+          "John",
+          "johnnybravo@mail.com"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "accounts": [
+          [
+            "Gabe",
+            "Gabe0@m.co",
+            "Gabe3@m.co",
+            "Gabe1@m.co"
+          ],
+          [
+            "Kevin",
+            "Kevin3@m.co",
+            "Kevin5@m.co",
+            "Kevin0@m.co"
+          ],
+          [
+            "Ethan",
+            "Ethan5@m.co",
+            "Ethan4@m.co",
+            "Ethan0@m.co"
+          ],
+          [
+            "Hanzo",
+            "Hanzo3@m.co",
+            "Hanzo1@m.co",
+            "Hanzo0@m.co"
+          ],
+          [
+            "Fern",
+            "Fern5@m.co",
+            "Fern1@m.co",
+            "Fern0@m.co"
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "Ethan",
+          "Ethan0@m.co",
+          "Ethan4@m.co",
+          "Ethan5@m.co"
+        ],
+        [
+          "Gabe",
+          "Gabe0@m.co",
+          "Gabe1@m.co",
+          "Gabe3@m.co"
+        ],
+        [
+          "Hanzo",
+          "Hanzo0@m.co",
+          "Hanzo1@m.co",
+          "Hanzo3@m.co"
+        ],
+        [
+          "Kevin",
+          "Kevin0@m.co",
+          "Kevin3@m.co",
+          "Kevin5@m.co"
+        ],
+        [
+          "Fern",
+          "Fern0@m.co",
+          "Fern1@m.co",
+          "Fern5@m.co"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "accounts": [
+          [
+            "David",
+            "d0@m.co",
+            "d1@m.co"
+          ],
+          [
+            "David",
+            "d3@m.co",
+            "d4@m.co"
+          ],
+          [
+            "David",
+            "d4@m.co",
+            "d5@m.co"
+          ],
+          [
+            "David",
+            "d2@m.co",
+            "d3@m.co"
+          ],
+          [
+            "David",
+            "d1@m.co",
+            "d2@m.co"
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "David",
+          "d0@m.co",
+          "d1@m.co",
+          "d2@m.co",
+          "d3@m.co",
+          "d4@m.co",
+          "d5@m.co"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "accounts": [
+          [
+            "John",
+            "b@m.co",
+            "a@m.co"
+          ],
+          [
+            "John",
+            "d@m.co",
+            "c@m.co"
+          ],
+          [
+            "John",
+            "e@m.co"
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "John",
+          "a@m.co",
+          "b@m.co"
+        ],
+        [
+          "John",
+          "c@m.co",
+          "d@m.co"
+        ],
+        [
+          "John",
+          "e@m.co"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "accounts": [
+          [
+            "Alex",
+            "b@m.co",
+            "a@m.co",
+            "b@m.co"
+          ],
+          [
+            "Alex",
+            "a@m.co",
+            "c@m.co",
+            "a@m.co"
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "Alex",
+          "a@m.co",
+          "b@m.co",
+          "c@m.co"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "accounts": [
+          [
+            "Alice",
+            "z@m.co",
+            "m@m.co",
+            "a@m.co"
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "Alice",
+          "a@m.co",
+          "m@m.co",
+          "z@m.co"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "accounts": [
+          [
+            "Bob",
+            "b1@m.co",
+            "b2@m.co"
+          ],
+          [
+            "Bob",
+            "b3@m.co",
+            "b4@m.co"
+          ],
+          [
+            "Bob",
+            "b2@m.co",
+            "b5@m.co"
+          ],
+          [
+            "Bob",
+            "b4@m.co",
+            "b6@m.co"
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "Bob",
+          "b1@m.co",
+          "b2@m.co",
+          "b5@m.co"
+        ],
+        [
+          "Bob",
+          "b3@m.co",
+          "b4@m.co",
+          "b6@m.co"
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

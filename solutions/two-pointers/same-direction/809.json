@@ -1,0 +1,157 @@
+{
+  "problemId": 809,
+  "titleSlug": "expressive-words",
+  "title": "Expressive Words",
+  "titleZh": "情感豐富的文字",
+  "difficulty": "Medium",
+  "rating": 1605.0,
+  "contest": "Weekly Contest 78",
+  "leetcodeUrl": "https://leetcode.com/problems/expressive-words/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "String"
+  ],
+  "patternIds": [
+    "two-pointers/same-direction"
+  ],
+  "templateVariant": "patterns/two-pointers/same-direction_1.py",
+  "variableMapping": {
+    "s": "目標字串，由多個連續相同字元區段組成",
+    "words": "待檢查的查詢字串陣列",
+    "n": "目標字串 s 的長度",
+    "is_stretchy": "輔助函式，以同向雙指標判斷單一查詢字串 word 是否可擴張為 s",
+    "word": "目前正在驗證的單一查詢字串",
+    "m": "查詢字串 word 的長度",
+    "i": "掃描目標字串 s 的同向指標（對應模板中的 slow）",
+    "j": "掃描查詢字串 word 的同向指標（對應模板中的 fast）",
+    "ch": "目前正在比對的連續字元",
+    "cnt_s": "目標字串 s 中目前連續字元 ch 的區段長度",
+    "cnt_w": "查詢字串 word 中目前連續字元 ch 的區段長度"
+  },
+  "complexity": {
+    "time": "O(k * (n + m))",
+    "space": "O(1)"
+  },
+  "summary": "採用同向雙指標（Same-Direction Two Pointers）逐一驗證查詢陣列 words 中的每個字串 word 是否可透過合法擴張轉換為目標字串 s。對單一查詢字串 word，維護兩個同向指標 i 與 j 分別由左至右掃描 s 與 word：每輪先確認目前字元 s[i] == word[j]，再各自推進指標計算當前連續相同字元 ch 的區段長度 cnt_s 與 cnt_w。根據題目規則，區段只能擴張而不能縮短，且凡經過擴張後的目標區段長度至少須為 3，因此該區段合法的充要條件為 cnt_s == cnt_w 或（cnt_s > cnt_w 且 cnt_s >= 3）；一旦不滿足立即回傳 False。迴圈結束後，檢查兩指標是否同時抵達各自尾端（i == n 且 j == m），以確保兩字串沒有剩餘未比對的區段。最後統計所有合法字串的總數。設 k 為 words 長度、n 為 s 長度、m 為查詢字串最大長度，總時間複雜度為 O(k * (n + m))，空間複雜度為 O(1)。",
+  "entryPoint": "expressiveWords",
+  "devPreview": [
+    "class Solution:",
+    "    def expressiveWords(self, s: str, words: list[str]) -> int:",
+    "        n = len(s)",
+    "",
+    "        def is_stretchy(word: str) -> bool:",
+    "            m = len(word)",
+    "            i = j = 0",
+    "            while i < n and j < m:",
+    "                if s[i] != word[j]:  # <- [MOD] 目前區段的字元在 s 與 word 中必須完全相同",
+    "                    return False",
+    "                ch = s[i]",
+    "                cnt_s = 0",
+    "                while i < n and s[i] == ch:  # <- [NEW] 計算目標字串 s 中連續相同字元 ch 的區段長度",
+    "                    i += 1",
+    "                    cnt_s += 1",
+    "                cnt_w = 0",
+    "                while j < m and word[j] == ch:  # <- [NEW] 計算查詢字串 word 中連續相同字元 ch 的區段長度",
+    "                    j += 1",
+    "                    cnt_w += 1",
+    "                if cnt_s < cnt_w or (cnt_s > cnt_w and cnt_s < 3):  # <- [NEW] 區段不可縮短，且經過擴張後的目標區段長度至少必須為 3",
+    "                    return False",
+    "            return i == n and j == m  # <- [MOD] 兩個指標必須同時抵達尾端，確保兩字串皆無多餘區段",
+    "",
+    "        return sum(is_stretchy(word) for word in words)"
+  ],
+  "annotatedCode": "class Solution:\n    def expressiveWords(self, s: str, words: list[str]) -> int:\n        n = len(s)\n\n        def is_stretchy(word: str) -> bool:\n            m = len(word)\n            i = j = 0\n            while i < n and j < m:\n                [[mod|if s[i] != word[j]:|Current group characters in s and word must match|目前區段的字元在 s 與 word 中必須完全相同]]\n                    return False\n                ch = s[i]\n                cnt_s = 0\n                [[new|while i < n and s[i] == ch:|Count the consecutive run length of ch in target string s|計算目標字串 s 中連續相同字元 ch 的區段長度]]\n                    i += 1\n                    cnt_s += 1\n                cnt_w = 0\n                [[new|while j < m and word[j] == ch:|Count the consecutive run length of ch in query word|計算查詢字串 word 中連續相同字元 ch 的區段長度]]\n                    j += 1\n                    cnt_w += 1\n                [[new|if cnt_s < cnt_w or (cnt_s > cnt_w and cnt_s < 3):|A group cannot shrink and any extended group in s must have length at least 3|區段不可縮短，且經過擴張後的目標區段長度至少必須為 3]]\n                    return False\n            [[mod|return i == n and j == m|Both pointers must reach the end so neither string has leftover groups|兩個指標必須同時抵達尾端，確保兩字串皆無多餘區段]]\n\n        return sum(is_stretchy(word) for word in words)\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "heeellooo",
+        "words": [
+          "hello",
+          "hi",
+          "helo"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "zzzzzyyyyy",
+        "words": [
+          "zzyy",
+          "zy",
+          "zyy"
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abc",
+        "words": [
+          "abc",
+          "ab",
+          "abcd"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "heeelloo",
+        "words": [
+          "hello"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aaa",
+        "words": [
+          "aaaa",
+          "aaa",
+          "aa",
+          "a"
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "aaabbb",
+        "words": [
+          "a",
+          "ab",
+          "abbb",
+          "abbbc"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aaabbccc",
+        "words": [
+          "aabbc",
+          "aabbcc",
+          "aabbccc",
+          "abbc",
+          "abc"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "a",
+        "words": [
+          "a",
+          "b",
+          "aa"
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

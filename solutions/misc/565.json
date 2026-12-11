@@ -1,0 +1,129 @@
+{
+  "problemId": 565,
+  "titleSlug": "array-nesting",
+  "title": "Array Nesting",
+  "titleZh": "陣列嵌套",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/array-nesting/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的 0 到 n-1 排列陣列，就地將已拜訪位置標記為 -1 以避免重複走訪",
+    "best": "目前找到的最長嵌套集合（有向環）長度",
+    "i": "外層迴圈枚舉的起始索引",
+    "curr": "沿著置換有向環走訪時的當前索引",
+    "length": "目前正在走訪之有向環的節點數量",
+    "nxt": "暫存 nums[curr] 指向的下一個索引，以便在覆寫為 -1 後繼續前進"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "由於 nums 是 0 到 n-1 的一個排列（雙射），若將每個索引 i 連向 nums[i] 視為有向邊，則每個節點的入度與出度皆恰好為 1，整張有向圖必然分解為若干個彼此不相交的簡單有向環。從同一個環內任意起點出發所形成的集合 s[k] 都包含該環的全部元素，且環與環之間互不重疊，因此本題等價於求整張圖中最長有向環的長度。我們依序掃描每個索引 i，若 nums[i] != -1 代表該節點所屬的環尚未拜訪，便從 curr = i 出發沿著 nxt = nums[curr] 持續前進，同時就地將 nums[curr] 改寫為 -1 作為已拜訪標記並累加當前環長 length，直到回到已標記的位置為止，再以 best = max(best, length) 更新答案。每個索引至多被拜訪並標記為 -1 一次，因此時間複雜度為 O(n)，且直接原地標記不需額外陣列，額外空間複雜度為 O(1)。",
+  "entryPoint": "arrayNesting",
+  "devPreview": [
+    "class Solution:",
+    "    def arrayNesting(self, nums: list[int]) -> int:",
+    "        best = 0  # <- [NEW] 初始化最長嵌套集合（有向環）長度為 0",
+    "        for i in range(len(nums)):  # <- [NEW] 依序檢查每個索引作為有向環的起點",
+    "            if nums[i] != -1:  # <- [NEW] 若索引 i 尚未被標記，表示其所屬的環尚未統計過",
+    "                curr = i  # <- [NEW] 從索引 i 開始追蹤當前有向環",
+    "                length = 0  # <- [NEW] 重置當前有向環的長度計數器",
+    "                while nums[curr] != -1:  # <- [NEW] 持續沿著置換指標前進直到遇見已拜訪的節點",
+    "                    nxt = nums[curr]  # <- [NEW] 先取出下一個索引位置，避免原地標記後遺失",
+    "                    nums[curr] = -1  # <- [NEW] 就地將當前索引標記為 -1 表示已拜訪",
+    "                    curr = nxt  # <- [NEW] 移動至環中的下一個索引",
+    "                    length += 1  # <- [NEW] 累加當前有向環的節點數量",
+    "                best = max(best, length)  # <- [NEW] 以當前環長更新全域最大長度",
+    "        return best  # <- [NEW] 回傳所有不相交有向環中的最大長度"
+  ],
+  "annotatedCode": "class Solution:\n    def arrayNesting(self, nums: list[int]) -> int:\n        [[new|best = 0|Initialize the maximum cycle length found so far|初始化最長嵌套集合（有向環）長度為 0]]\n        [[new|for i in range(len(nums)):|Iterate over every index as a potential cycle start|依序檢查每個索引作為有向環的起點]]\n            [[new|if nums[i] != -1:|Skip indices already visited as part of a previous cycle|若索引 i 尚未被標記，表示其所屬的環尚未統計過]]\n                [[new|curr = i|Start traversing the disjoint cycle from index i|從索引 i 開始追蹤當前有向環]]\n                [[new|length = 0|Reset the length counter for the current cycle|重置當前有向環的長度計數器]]\n                [[new|while nums[curr] != -1:|Follow the permutation links until reaching a visited index|持續沿著置換指標前進直到遇見已拜訪的節點]]\n                    [[new|nxt = nums[curr]|Save the next index before overwriting the current entry|先取出下一個索引位置，避免原地標記後遺失]]\n                    [[new|nums[curr] = -1|Mark the current index as visited in place with -1|就地將當前索引標記為 -1 表示已拜訪]]\n                    [[new|curr = nxt|Advance to the next index in the cycle|移動至環中的下一個索引]]\n                    [[new|length += 1|Increment the current cycle length|累加當前有向環的節點數量]]\n                [[new|best = max(best, length)|Update the global maximum cycle length|以當前環長更新全域最大長度]]\n        [[new|return best|Return the length of the longest cycle|回傳所有不相交有向環中的最大長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          0,
+          3,
+          1,
+          6,
+          2
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          2
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          3,
+          2
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          0,
+          1,
+          4,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          1
+        ]
+      },
+      "expected": 5
+    }
+  ]
+}

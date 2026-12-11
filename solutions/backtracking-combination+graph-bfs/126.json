@@ -1,0 +1,206 @@
+{
+  "problemId": 126,
+  "titleSlug": "word-ladder-ii",
+  "title": "Word Ladder II",
+  "titleZh": "單字接龍 II",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/word-ladder-ii/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Backtracking",
+    "Breadth-First Search",
+    "Bidirectional Search"
+  ],
+  "patternIds": [
+    "backtracking/combination",
+    "graph/bfs"
+  ],
+  "templateVariant": [
+    "patterns/backtracking/combination_1.py",
+    "patterns/graph/bfs_2.py"
+  ],
+  "variableMapping": {
+    "word_set": "word_set (由 wordList 建立的未走訪單字雜湊集合，用於 O(1) 查詢並於每層結束後統一移除已擴展單字)",
+    "level": "level (當前 BFS 層的所有不重複單字集合，對應 bfs_2 的 level)",
+    "next_level": "next_level (下一層 BFS 將擴展的不重複單字集合，對應 bfs_2 的 next_level)",
+    "parents": "parents (最短路徑有向無環圖 DAG 的反向鄰接表，記錄每個單字可由上一層哪些單字一步轉換而來)",
+    "found": "found (布林旗標，標記是否已在當前最短層抵達 endWord，使 BFS 完成該層後即停止)",
+    "results": "results (所有從 beginWord 到 endWord 的最短轉換序列集合，對應 combination_1 的 results)",
+    "backtrack": "backtrack (從 endWord 沿 parents 反向回溯至 beginWord 以重建所有最短路徑的遞迴函式)",
+    "word": "word (回溯過程中當前所在的單字節點)",
+    "path": "path (回溯過程中累積的反向單字路徑，抵達 beginWord 時反轉加入 results，對應 combination_1 的 prefix)"
+  },
+  "complexity": {
+    "time": "O(N * L^2 + K * P)",
+    "space": "O(N * L + K * P)"
+  },
+  "summary": "本題為組合模板題（graph/bfs + backtracking/combination）：目標是找出所有從 beginWord 到 endWord 的最短轉換序列。第一階段採用逐層 BFS（bfs_2），先將 wordList 轉為雜湊集合 word_set 並移除 beginWord；每層枚舉當前層每個單字的各個字元位置並替換為 26 個小寫字母，若新單字仍在 word_set 中，便將當前單字記錄進 parents[neighbor] 並把 neighbor 加入 next_level。關鍵在於「整層結束後」才執行 word_set -= next_level，確保同一層的多個前驅單字都能連向同一個下一層單字而不遺漏最短路徑；一旦該層出現 endWord 便設 found = True，掃完同層後立即終止 BFS，從而建立完整的最短路徑 DAG。第二階段採用回溯模板（combination_1），從 endWord 出發沿 parents 反向遞迴搜尋至 beginWord，抵達起點時將 path[::-1] 存入 results 並於返回時 pop 恢復狀態。設字典大小為 N、單字長度為 L、最短路徑條數為 K、最短路徑長度為 P，BFS 建圖需 O(N * L^2) 時間，回溯輸出需 O(K * P) 時間，總時間複雜度為 O(N * L^2 + K * P)，空間複雜度為 O(N * L + K * P)。",
+  "entryPoint": "findLadders",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findLadders(",
+    "        self, beginWord: str, endWord: str, wordList: List[str]",
+    "    ) -> List[List[str]]:",
+    "        word_set = set(wordList)  # <- [NEW] 將字典轉為雜湊集合，支援 O(1) 查詢並以逐層移除取代 visited 陣列",
+    "        if endWord not in word_set:  # <- [NEW] 若目標字 endWord 不在字典中則無法轉換，提前回傳空串列",
+    "            return []",
+    "",
+    "        word_set.discard(beginWord)  # <- [MOD] 從 word_set 移除起點 beginWord 以標記已走訪",
+    "        level = {beginWord}  # <- [MOD] 以集合儲存當前 BFS 層節點，自動去除重複節點",
+    "        parents = defaultdict(list)  # <- [NEW] 建立前驅雜湊表 parents，記錄每個單字在最短路徑 DAG 中的所有上一層來源",
+    "        found = False  # <- [NEW] 標記是否已在當前最短層找到目標字 endWord",
+    "",
+    "        while level and not found:  # <- [MOD] 一旦在當前層找到 endWord，完成該層後即停止繼續往更深層擴展",
+    "            next_level = set()  # <- [MOD] 以集合收集下一層不重複的候選單字",
+    "            for node in level:",
+    "                for i in range(len(node)):  # <- [MOD] 枚舉每個字元位置以產生隱式圖中的相鄰單字",
+    "                    for ch in \"abcdefghijklmnopqrstuvwxyz\":",
+    "                        neighbor = node[:i] + ch + node[i + 1 :]",
+    "                        if neighbor in word_set:  # <- [MOD] 檢查轉換後的單字是否仍在未走訪字典集合中",
+    "                            parents[neighbor].append(node)  # <- [NEW] 將當前節點 node 加入 neighbor 的最短路徑前驅清單",
+    "                            next_level.add(neighbor)",
+    "                            if neighbor == endWord:  # <- [NEW] 若抵達 endWord 則標記 found，並繼續掃完同層以收集所有最短路徑",
+    "                                found = True",
+    "            word_set -= next_level  # <- [MOD] 整層結束後再統一從 word_set 移除 next_level，確保同層多個節點可指向同一鄰居",
+    "            level = next_level",
+    "",
+    "        if not found:  # <- [NEW] 若 BFS 結束仍未抵達 endWord，回傳空串列",
+    "            return []",
+    "",
+    "        results = []",
+    "",
+    "        def backtrack(word, path):  # <- [MOD] 改以當前單字 word 與反向路徑 path 沿 parents DAG 回溯",
+    "            if word == beginWord:  # <- [MOD] 終止條件：回溯至起點 beginWord 時，反轉 path 還原正向路徑並存入結果",
+    "                results.append(path[::-1])  # <- [MOD] 將由終點回推至起點的路徑反轉為正向序列",
+    "                return",
+    "            for parent in parents[word]:  # <- [MOD] 枚舉當前單字在最短路徑 DAG 中的所有前驅節點",
+    "                path.append(parent)",
+    "                backtrack(parent, path)  # <- [MOD] 遞迴往上一層前驅節點 parent 繼續回溯",
+    "                path.pop()",
+    "",
+    "        backtrack(endWord, [endWord])  # <- [MOD] 從終點 endWord 與初始路徑 [endWord] 啟動回溯",
+    "        return results"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def findLadders(\n        self, beginWord: str, endWord: str, wordList: List[str]\n    ) -> List[List[str]]:\n        [[new|word_set = set(wordList)|Convert wordList to hash set for O(1) lookup and per-level visited removal|將字典轉為雜湊集合，支援 O(1) 查詢並以逐層移除取代 visited 陣列]]\n        [[new|if endWord not in word_set:|Early exit when endWord is absent from dictionary|若目標字 endWord 不在字典中則無法轉換，提前回傳空串列]]\n            return []\n\n        [[mod|word_set.discard(beginWord)|Remove beginWord from word_set to mark start as visited|從 word_set 移除起點 beginWord 以標記已走訪]]\n        [[mod|level = {beginWord}|Use a set for the current BFS layer to deduplicate frontier nodes|以集合儲存當前 BFS 層節點，自動去除重複節點]]\n        [[new|parents = defaultdict(list)|Record shortest-path DAG parent pointers from each word to previous-level words|建立前驅雜湊表 parents，記錄每個單字在最短路徑 DAG 中的所有上一層來源]]\n        [[new|found = False|Track whether endWord is reached in the current shortest layer|標記是否已在當前最短層找到目標字 endWord]]\n\n        while level [[mod|and not found|Stop expanding deeper layers once shortest paths to endWord are found|一旦在當前層找到 endWord，完成該層後即停止繼續往更深層擴展]]:\n            [[mod|next_level = set()|Collect deduplicated nodes for the next BFS layer|以集合收集下一層不重複的候選單字]]\n            for node in level:\n                [[mod|for i in range(len(node)):|Generate implicit graph neighbors by replacing one character at each index|枚舉每個字元位置以產生隱式圖中的相鄰單字]]\n                    for ch in \"abcdefghijklmnopqrstuvwxyz\":\n                        neighbor = node[:i] + ch + node[i + 1 :]\n                        if [[mod|neighbor in word_set|Check if neighbor is unvisited and in remaining dictionary|檢查轉換後的單字是否仍在未走訪字典集合中]]:\n                            [[new|parents[neighbor].append(node)|Add current node as a shortest-path parent of neighbor|將當前節點 node 加入 neighbor 的最短路徑前驅清單]]\n                            next_level.add(neighbor)\n                            [[new|if neighbor == endWord:|Mark target reached while still finishing current layer for all shortest paths|若抵達 endWord 則標記 found，並繼續掃完同層以收集所有最短路徑]]\n                                found = True\n            [[mod|word_set -= next_level|Remove entire next_level from word_set at once so multiple same-level parents can reach a node|整層結束後再統一從 word_set 移除 next_level，確保同層多個節點可指向同一鄰居]]\n            level = next_level\n\n        [[new|if not found:|Return empty list if endWord was never reached|若 BFS 結束仍未抵達 endWord，回傳空串列]]\n            return []\n\n        results = []\n\n        def backtrack([[mod|word, path|Traverse backward from endWord to beginWord through parents DAG|改以當前單字 word 與反向路徑 path 沿 parents DAG 回溯]]):\n            if [[mod|word == beginWord|Base case: reached beginWord, reverse path to restore forward order|終止條件：回溯至起點 beginWord 時，反轉 path 還原正向路徑並存入結果]]:\n                results.append([[mod|path[::-1]|Reverse accumulated path from endWord..beginWord to beginWord..endWord|將由終點回推至起點的路徑反轉為正向序列]])\n                return\n            for [[mod|parent in parents[word]|Iterate over all shortest-path predecessors of current word|枚舉當前單字在最短路徑 DAG 中的所有前驅節點]]:\n                path.append(parent)\n                backtrack([[mod|parent, path|Recurse to predecessor parent with updated path|遞迴往上一層前驅節點 parent 繼續回溯]])\n                path.pop()\n\n        backtrack([[mod|endWord, [endWord]|Start backtracking from endWord with initial path [endWord]|從終點 endWord 與初始路徑 [endWord] 啟動回溯]])\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "beginWord": "hit",
+        "endWord": "cog",
+        "wordList": [
+          "hot",
+          "dot",
+          "dog",
+          "lot",
+          "log",
+          "cog"
+        ]
+      },
+      "expected": [
+        [
+          "hit",
+          "hot",
+          "dot",
+          "dog",
+          "cog"
+        ],
+        [
+          "hit",
+          "hot",
+          "lot",
+          "log",
+          "cog"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "beginWord": "hit",
+        "endWord": "cog",
+        "wordList": [
+          "hot",
+          "dot",
+          "dog",
+          "lot",
+          "log"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "beginWord": "a",
+        "endWord": "c",
+        "wordList": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": [
+        [
+          "a",
+          "c"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "beginWord": "red",
+        "endWord": "tax",
+        "wordList": [
+          "ted",
+          "tex",
+          "red",
+          "tax",
+          "tad",
+          "den",
+          "rex",
+          "pee"
+        ]
+      },
+      "expected": [
+        [
+          "red",
+          "ted",
+          "tad",
+          "tax"
+        ],
+        [
+          "red",
+          "ted",
+          "tex",
+          "tax"
+        ],
+        [
+          "red",
+          "rex",
+          "tex",
+          "tax"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "beginWord": "hot",
+        "endWord": "dog",
+        "wordList": [
+          "hot",
+          "dog"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    }
+  ]
+}

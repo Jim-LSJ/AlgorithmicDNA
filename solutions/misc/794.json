@@ -1,0 +1,162 @@
+{
+  "problemId": 794,
+  "titleSlug": "valid-tic-tac-toe-state",
+  "title": "Valid Tic-Tac-Toe State",
+  "titleZh": "有效的井字遊戲",
+  "difficulty": "Medium",
+  "rating": 1544.6,
+  "contest": "Weekly Contest 74",
+  "leetcodeUrl": "https://leetcode.com/problems/valid-tic-tac-toe-state/",
+  "officialTags": [
+    "Array",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "board": "3x3 井字遊戲盤面，以三個長度為 3 的字串陣列表示",
+    "x_cnt": "盤面上字元 'X' 的總數",
+    "o_cnt": "盤面上字元 'O' 的總數",
+    "win": "檢查指定玩家是否已形成任一橫列、直行或對角線連線的輔助函數",
+    "player": "待檢查是否獲勝的玩家字元（'X' 或 'O'）",
+    "target": "代表該玩家三格連線的目標字串（如 'XXX' 或 'OOO'）",
+    "row": "遍歷盤面時當前的橫列字串",
+    "c": "檢查直行連線時的欄位索引（0 至 2）"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "井字遊戲盤面大小固定為 3x3，可透過棋子數量不變量與終局連線條件在 O(1) 時間內直接判定盤面是否合法。首先統計盤面上 'X' 與 'O' 的數量 x_cnt 與 o_cnt：因先手 'X' 與後手 'O' 交替落子，合法盤面必然滿足 o_cnt <= x_cnt <= o_cnt + 1。接著定義輔助函數 win(player) 檢查該玩家是否在 3 條橫列、3 條直行或 2 條對角線中任一條達成三子連線。由於任一方連線後遊戲即刻結束、不可繼續落子，因此：(1) 若 'X' 獲勝，最後一步必由 'X' 落下，故必須滿足 x_cnt == o_cnt + 1；(2) 若 'O' 獲勝，最後一步必由 'O' 落下，故必須滿足 x_cnt == o_cnt。注意此兩項條件已自動排除雙方同時獲勝的非法情況（因 x_cnt 不可能同時等於 o_cnt + 1 與 o_cnt），同時允許最後一步同時形成兩條相交連線的合法勝局（例如填滿 9 格時由 'X' 同時完成一列與一行）。整體時間與空間複雜度皆為常數 O(1)。",
+  "entryPoint": "validTicTacToe",
+  "devPreview": [
+    "class Solution:",
+    "    def validTicTacToe(self, board: list[str]) -> bool:",
+    "        x_cnt = sum(row.count('X') for row in board)",
+    "        o_cnt = sum(row.count('O') for row in board)",
+    "        if not (o_cnt <= x_cnt <= o_cnt + 1):  # <- [NEW] 先手 X 與後手 O 輪流落子，X 數量必等於 O 或比 O 多 1",
+    "            return False",
+    "",
+    "        def win(player: str) -> bool:",
+    "            target = player * 3",
+    "            if any(row == target for row in board):  # <- [NEW] 檢查三條橫列是否出現該玩家的三子連線",
+    "                return True",
+    "            if any(board[0][c] == board[1][c] == board[2][c] == player for c in range(3)):  # <- [NEW] 檢查三條直行是否出現該玩家的三子連線",
+    "                return True",
+    "            return (  # <- [NEW] 檢查主對角線與副對角線是否出現三子連線",
+    "                board[0][0] == board[1][1] == board[2][2] == player",
+    "                or board[0][2] == board[1][1] == board[2][0] == player",
+    "            )",
+    "",
+    "        if win('X') and x_cnt != o_cnt + 1:  # <- [NEW] 若 X 獲勝，最後一手必為 X，故 X 須比 O 多一子（同時排除雙方皆勝）",
+    "            return False",
+    "        if win('O') and x_cnt != o_cnt:  # <- [NEW] 若 O 獲勝，最後一手必為 O，故 X 與 O 數量必須相等",
+    "            return False",
+    "        return True"
+  ],
+  "annotatedCode": "class Solution:\n    def validTicTacToe(self, board: list[str]) -> bool:\n        x_cnt = sum(row.count('X') for row in board)\n        o_cnt = sum(row.count('O') for row in board)\n        [[new|if not (o_cnt <= x_cnt <= o_cnt + 1):|X plays first and players alternate turns, so x_cnt must equal o_cnt or o_cnt + 1|先手 X 與後手 O 輪流落子，X 數量必等於 O 或比 O 多 1]]\n            return False\n\n        def win(player: str) -> bool:\n            target = player * 3\n            [[new|if any(row == target for row in board):|Check if player completes any of the 3 rows|檢查三條橫列是否出現該玩家的三子連線]]\n                return True\n            [[new|if any(board[0][c] == board[1][c] == board[2][c] == player for c in range(3)):|Check if player completes any of the 3 columns|檢查三條直行是否出現該玩家的三子連線]]\n                return True\n            [[new|return (|Check main and anti-diagonal winning lines|檢查主對角線與副對角線是否出現三子連線]]\n                board[0][0] == board[1][1] == board[2][2] == player\n                or board[0][2] == board[1][1] == board[2][0] == player\n            )\n\n        [[new|if win('X') and x_cnt != o_cnt + 1:|If X wins, X must have made the last move so x_cnt == o_cnt + 1 (also rejects both winning)|若 X 獲勝，最後一手必為 X，故 X 須比 O 多一子（同時排除雙方皆勝）]]\n            return False\n        [[new|if win('O') and x_cnt != o_cnt:|If O wins, O must have made the last move so x_cnt == o_cnt|若 O 獲勝，最後一手必為 O，故 X 與 O 數量必須相等]]\n            return False\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          "O  ",
+          "   ",
+          "   "
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          "XOX",
+          " X ",
+          "   "
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          "XOX",
+          "O O",
+          "XOX"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          "   ",
+          "   ",
+          "   "
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          "XXX",
+          "OOO",
+          "   "
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          "XXX",
+          "OO ",
+          "O  "
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          "OOO",
+          "XX ",
+          "XX "
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          "XXX",
+          "XOO",
+          "XOO"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          "OXX",
+          "O X",
+          "O  "
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          "O X",
+          "OX ",
+          "X  "
+        ]
+      },
+      "expected": true
+    }
+  ]
+}

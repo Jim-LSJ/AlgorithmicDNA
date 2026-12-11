@@ -1,0 +1,175 @@
+{
+  "problemId": 720,
+  "titleSlug": "longest-word-in-dictionary",
+  "title": "Longest Word in Dictionary",
+  "titleZh": "詞典中最長的單字",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/longest-word-in-dictionary/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Trie",
+    "Sorting"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含 children 子節點雜湊表與 is_end 單字結尾標記",
+    "children": "dict[str, TrieNode]，將字元映射至下一層 TrieNode",
+    "is_end": "bool，標記從根節點走到此節點是否構成字典中的完整單字",
+    "root": "字典樹的空根節點 TrieNode",
+    "insert": "沿用模板 insert(word)，將單字逐字插入字典樹並於終點標記 is_end = True",
+    "words": "輸入的英文字典字串陣列",
+    "best": "目前已找到可逐字建立的最長且字典序最小的答案字串",
+    "dfs": "取代模板 _find_node 的深度優先搜尋函式，僅沿 is_end 為 True 的子節點按字典序遞迴探索",
+    "path": "記錄目前 DFS 路徑上累積字元的字元清單，用於回溯組出候選單字"
+  },
+  "complexity": {
+    "time": "O(S + L^2), where S is the total number of characters in words and L is the maximum word length (each node has at most 26 children so sorting keys is O(1), and best is joined at most L times)",
+    "space": "O(S) for the Trie nodes plus O(L) for the DFS recursion stack and path buffer"
+  },
+  "summary": "沿用標準字典樹（trie/standard）結構，以 TrieNode 的 children 雜湊表與 is_end 單字結尾標記儲存字典中所有單字。先透過與模板相同的 insert(word) 將 words 中的每個單字逐一寫入以 root 為根的字典樹；接著以 dfs(node, path) 取代模板的單一路徑查詢，從 root 出發僅遞迴進入 child.is_end 為 True 的子節點，確保路徑上每一個非空前綴都存在於字典中。遍歷子節點時以 sorted(node.children) 依字典序從小到大走訪，使得相同長度的可建立單字必按字典序先後被拜訪，因此只需在 len(path) > len(best) 時嚴格更新 best，即可同時保證長度最長且同長度時字典序最小。總時間複雜度為 O(S + L^2)（S 為所有單字總字元數，L 為最長單字長度），空間複雜度為 O(S)。",
+  "entryPoint": "longestWord",
+  "devPreview": [
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.is_end: bool = False",
+    "",
+    "",
+    "class Solution:  # <- [MOD] 將標準字典樹建構與最長可建立單字搜尋封裝於 Solution.longestWord 中",
+    "    def longestWord(self, words: list[str]) -> str:  # <- [MOD] 依題目介面改寫為 longestWord，找出可逐字建立的最長單字",
+    "        root = TrieNode()",
+    "",
+    "        def insert(word: str) -> None:",
+    "            node = root",
+    "            for ch in word:",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "            node.is_end = True",
+    "",
+    "        for word in words:  # <- [NEW] 遍歷字典陣列將所有單字逐一插入字典樹",
+    "            insert(word)",
+    "",
+    "        best = \"\"  # <- [NEW] 記錄目前已找到的最長且字典序最小的可建立單字",
+    "",
+    "        def dfs(node: TrieNode, path: list[str]) -> None:  # <- [NEW] 取代模板線性查詢，以 DFS 僅沿 is_end 為 True 的節點向下探索",
+    "            nonlocal best",
+    "            if len(path) > len(best):  # <- [NEW] 因按字典序走訪，僅在嚴格更長時更新 best 即可自動保留同長度字典序最小者",
+    "                best = \"\".join(path)",
+    "            for ch in sorted(node.children):  # <- [NEW] 依字元字典序遞增遍歷子節點，確保同長度優先拜訪字典序較小的單字",
+    "                child = node.children[ch]",
+    "                if child.is_end:  # <- [NEW] 僅進入本身為完整單字的子節點，確保每個前綴皆存在於字典中",
+    "                    path.append(ch)",
+    "                    dfs(child, path)",
+    "                    path.pop()",
+    "",
+    "        dfs(root, [])  # <- [NEW] 從空根節點 root 啟動 DFS 搜尋所有可逐字建立的單字",
+    "        return best"
+  ],
+  "annotatedCode": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        self.is_end: bool = False\n\n\nclass [[mod|Solution|Wrap standard Trie construction and buildable-word DFS inside Solution.longestWord|將標準字典樹建構與最長可建立單字搜尋封裝於 Solution.longestWord 中]]:\n    def [[mod|longestWord(self, words: list[str]) -> str|Entry point replacing standalone Trie methods to find the longest buildable word|依題目介面改寫為 longestWord，找出可逐字建立的最長單字]]:\n        root = TrieNode()\n\n        def insert(word: str) -> None:\n            node = root\n            for ch in word:\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n            node.is_end = True\n\n        [[new|for word in words:|Insert every word from the dictionary into the Trie|遍歷字典陣列將所有單字逐一插入字典樹]]\n            insert(word)\n\n        [[new|best = \"\"|Track the longest lexicographically smallest buildable word found so far|記錄目前已找到的最長且字典序最小的可建立單字]]\n\n        [[new|def dfs(node: TrieNode, path: list[str]) -> None:|Replace linear lookup with DFS exploring only nodes marked is_end|取代模板線性查詢，以 DFS 僅沿 is_end 為 True 的節點向下探索]]\n            nonlocal best\n            [[new|if len(path) > len(best):|Update best only on strictly greater length since sorted traversal guarantees lexicographical tie-breaking|因按字典序走訪，僅在嚴格更長時更新 best 即可自動保留同長度字典序最小者]]\n                best = \"\".join(path)\n            [[new|for ch in sorted(node.children):|Iterate children in ascending character order to visit lexicographically smaller words first|依字元字典序遞增遍歷子節點，確保同長度優先拜訪字典序較小的單字]]\n                child = node.children[ch]\n                [[new|if child.is_end:|Only descend into children that end a valid word so every prefix exists in the dictionary|僅進入本身為完整單字的子節點，確保每個前綴皆存在於字典中]]\n                    path.append(ch)\n                    dfs(child, path)\n                    path.pop()\n\n        [[new|dfs(root, [])|Launch DFS from root to explore all character-by-character buildable words|從空根節點 root 啟動 DFS 搜尋所有可逐字建立的單字]]\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "w",
+          "wo",
+          "wor",
+          "worl",
+          "world"
+        ]
+      },
+      "expected": "world"
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "banana",
+          "app",
+          "appl",
+          "ap",
+          "apply",
+          "apple"
+        ]
+      },
+      "expected": "apple"
+    },
+    {
+      "input": {
+        "words": [
+          "wo",
+          "wor",
+          "worl",
+          "world"
+        ]
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "words": [
+          "b",
+          "ba",
+          "bat",
+          "a",
+          "ap",
+          "app"
+        ]
+      },
+      "expected": "app"
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "ab",
+          "abcd",
+          "abcde",
+          "x",
+          "xy",
+          "xyz"
+        ]
+      },
+      "expected": "xyz"
+    },
+    {
+      "input": {
+        "words": [
+          "w",
+          "wo",
+          "wo",
+          "wor",
+          "wor",
+          "w"
+        ]
+      },
+      "expected": "wor"
+    },
+    {
+      "input": {
+        "words": [
+          "z"
+        ]
+      },
+      "expected": "z"
+    },
+    {
+      "input": {
+        "words": [
+          "c",
+          "b",
+          "a",
+          "xy",
+          "xyz"
+        ]
+      },
+      "expected": "a"
+    }
+  ]
+}

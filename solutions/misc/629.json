@@ -1,0 +1,107 @@
+{
+  "problemId": 629,
+  "titleSlug": "k-inverse-pairs-array",
+  "title": "K Inverse Pairs Array",
+  "titleZh": "K 個逆序對陣列",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/k-inverse-pairs-array/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "排列中包含的正整數範圍 1 到 n 的長度上限",
+    "k": "目標恰好需要形成的逆序對數量",
+    "MOD": "題目指定的取模常數 10^9 + 7",
+    "dp": "一維滾動動態規劃陣列，dp[j] 表示使用前 i-1 個數字恰好構成 j 個逆序對的排列數",
+    "i": "目前正在插入的最大數字，同時代表目前排列的長度（從 2 遞增至 n）",
+    "new_dp": "新一輪的動態規劃陣列，記錄使用 1 到 i 恰好構成各逆序對數量的排列數",
+    "window": "滑動視窗總和，維護上一層 dp[max(0, j - i + 1) .. j] 的區間和（取模後）",
+    "j": "目前計算的目標逆序對數量（從 1 遞增至 k）"
+  },
+  "complexity": {
+    "time": "O(n * k)",
+    "space": "O(k)"
+  },
+  "summary": "採用滾動一維動態規劃搭配滑動視窗區間和優化。定義狀態 dp[j] 為使用數字 1 至 i-1 恰好構成 j 個逆序對的排列數。當將新數字 i 插入長度為 i-1 的排列中時，依插入位置（從最右端到最左端）可額外產生 0 到 i-1 個新逆序對，因此狀態轉移式為 new_dp[j] = sum(dp[j - t] for t in 0..min(j, i - 1))，即上一層長度至多為 i 的區間和。若直接對每個 (i, j) 枚舉 t，時間複雜度為 O(n * k^2)；透過變數 window 維護滑動視窗和，每當 j 增加 1 時僅需加上進入視窗的 dp[j] 並減去移出視窗的 dp[j - i]（當 j >= i 時），即可將每次轉移降至 O(1)。使用滾動陣列替換上一層狀態，最終回傳 dp[k]，總時間複雜度 O(n * k)，額外空間複雜度 O(k)。",
+  "entryPoint": "kInversePairs",
+  "devPreview": [
+    "class Solution:",
+    "    def kInversePairs(self, n: int, k: int) -> int:",
+    "        MOD = 10**9 + 7  # <- [NEW] 設定題目指定的取模常數 10^9 + 7",
+    "        dp = [0] * (k + 1)  # <- [NEW] 初始化一維滾動動態規劃陣列，長度為 k + 1",
+    "        dp[0] = 1  # <- [NEW] 基底條件：僅有數字 1 時恰好有 1 種方式形成 0 個逆序對",
+    "        for i in range(2, n + 1):  # <- [NEW] 依序將數字 2 至 n 插入既有排列中",
+    "            new_dp = [0] * (k + 1)  # <- [NEW] 建立新一層的動態規劃陣列",
+    "            new_dp[0] = 1  # <- [NEW] 任何長度下皆恰有 1 種升序排列（0 個逆序對）",
+    "            window = 1  # <- [NEW] 初始化滑動視窗和為 dp[0]（對應 j = 0）",
+    "            for j in range(1, k + 1):  # <- [NEW] 依序計算形成 j 個逆序對的排列數",
+    "                window = (window + dp[j] - (dp[j - i] if j >= i else 0)) % MOD  # <- [NEW] 滑動視窗右移一格：加入 dp[j] 並扣除滑出視窗的 dp[j - i] 項",
+    "                new_dp[j] = window  # <- [NEW] 將視窗總和寫入目前層的 new_dp[j] 中",
+    "            dp = new_dp  # <- [NEW] 滾動更新 dp 陣列以進入下一個數字 i + 1",
+    "        return dp[k]  # <- [NEW] 回傳使用 1 到 n 形成恰好 k 個逆序對的排列總數"
+  ],
+  "annotatedCode": "class Solution:\n    def kInversePairs(self, n: int, k: int) -> int:\n        [[new|MOD = 10**9 + 7|Define modulo constant 10^9 + 7|設定題目指定的取模常數 10^9 + 7]]\n        [[new|dp = [0] * (k + 1)|Initialize 1D rolling DP array of size k + 1|初始化一維滾動動態規劃陣列，長度為 k + 1]]\n        [[new|dp[0] = 1|Base case: 1 way to form 0 inverse pairs with a single element|基底條件：僅有數字 1 時恰好有 1 種方式形成 0 個逆序對]]\n        [[new|for i in range(2, n + 1):|Iterate through each new number i from 2 to n|依序將數字 2 至 n 插入既有排列中]]\n            [[new|new_dp = [0] * (k + 1)|Allocate DP array for permutations of length i|建立新一層的動態規劃陣列]]\n            [[new|new_dp[0] = 1|Exactly 1 sorted permutation has 0 inverse pairs|任何長度下皆恰有 1 種升序排列（0 個逆序對）]]\n            [[new|window = 1|Initialize sliding window sum with dp[0]|初始化滑動視窗和為 dp[0]（對應 j = 0）]]\n            [[new|for j in range(1, k + 1):|Compute count for each inverse pair target j from 1 to k|依序計算形成 j 個逆序對的排列數]]\n                [[new|window = (window + dp[j] - (dp[j - i] if j >= i else 0)) % MOD|Advance sliding window sum by adding dp[j] and subtracting dp[j - i] when out of range|滑動視窗右移一格：加入 dp[j] 並扣除滑出視窗的 dp[j - i] 項]]\n                [[new|new_dp[j] = window|Store window sum into new_dp[j]|將視窗總和寫入目前層的 new_dp[j] 中]]\n            [[new|dp = new_dp|Roll DP state forward to next length|滾動更新 dp 陣列以進入下一個數字 i + 1]]\n        [[new|return dp[k]|Return number of arrays with exactly k inverse pairs modulo 10^9 + 7|回傳使用 1 到 n 形成恰好 k 個逆序對的排列總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 1000,
+        "k": 1000
+      },
+      "expected": 663677020
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "problemId": 60,
+  "titleSlug": "permutation-sequence",
+  "title": "Permutation Sequence",
+  "titleZh": "排列序列",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/permutation-sequence/",
+  "officialTags": [
+    "Math",
+    "Recursion"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "digits": "尚未使用的候選數字字元列表（依升序排列 '1'..'n'）",
+    "fact": "預先計算的階乘表，fact[i] = i!，代表固定前綴後剩餘 i 個數字的排列組數",
+    "k": "轉換為 0-indexed 後的剩餘排列偏移量",
+    "rem": "決定當前位置後剩餘未排列的數字個數（從 n - 1 遞減至 0）",
+    "idx": "當前位數應選取的候選數字在 digits 中的索引（即 k // rem!）",
+    "res": "依序收集各位置選定數字字元的結果列表"
+  },
+  "complexity": {
+    "time": "O(N^2)",
+    "space": "O(N)"
+  },
+  "summary": "採用康托展開（Cantor Expansion／階乘進位制）直接定位第 k 個字典序排列，無需暴力回溯生成所有排列。首先將 1-indexed 的 k 減 1 轉為 0-indexed 偏移量，並預先計算 0! 至 (n - 1)! 的階乘表 fact 以及升序候選數字列表 digits = ['1', ..., str(n)]。由高位至低位依序決定每一位數字：當後方尚餘 rem 個位置時，每個候選數字各對應 fact[rem] = rem! 種排列，因此直接以 divmod(k, fact[rem]) 求出當前應選索引 idx 與下一輪的新偏移量 k，並將 digits.pop(idx) 加入結果。每次列表 pop 耗時 O(N)，共執行 N 輪，總時間複雜度為 O(N^2)，空間複雜度為 O(N)。",
+  "entryPoint": "getPermutation",
+  "devPreview": [
+    "class Solution:",
+    "    def getPermutation(self, n: int, k: int) -> str:",
+    "        digits = [str(i) for i in range(1, n + 1)]  # <- [NEW] 建立升序候選數字字元列表 '1'..'n'",
+    "        fact = [1] * n  # <- [NEW] 預先計算階乘表 fact[i] = i!（0 <= i < n）",
+    "        for i in range(1, n):",
+    "            fact[i] = fact[i - 1] * i",
+    "        k -= 1  # <- [NEW] 將 1-indexed 的 k 轉為 0-indexed 排列偏移量",
+    "        res: list[str] = []",
+    "        for rem in range(n - 1, -1, -1):  # <- [NEW] 由高位至低位逐一決定每位數字，rem 為後方剩餘位數",
+    "            idx, k = divmod(k, fact[rem])  # <- [NEW] 以 rem! 為區塊大小，商為候選索引 idx、餘數為下一輪偏移量",
+    "            res.append(digits.pop(idx))  # <- [NEW] 取出並移除第 idx 個候選數字加入結果",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "class Solution:\n    def getPermutation(self, n: int, k: int) -> str:\n        [[new|digits = [str(i) for i in range(1, n + 1)]|Build sorted list of available digit strings '1'..'n'|建立升序候選數字字元列表 '1'..'n']]\n        [[new|fact = [1] * n|Precompute factorials fact[i] = i! for 0 <= i < n|預先計算階乘表 fact[i] = i!（0 <= i < n）]]\n        for i in range(1, n):\n            fact[i] = fact[i - 1] * i\n        [[new|k -= 1|Convert 1-indexed k to 0-indexed permutation offset|將 1-indexed 的 k 轉為 0-indexed 排列偏移量]]\n        res: list[str] = []\n        [[new|for rem in range(n - 1, -1, -1):|Determine each position from most to least significant digit|由高位至低位逐一決定每位數字，rem 為後方剩餘位數]]\n            [[new|idx, k = divmod(k, fact[rem])|Use rem! block size to find digit index and remaining offset|以 rem! 為區塊大小，商為候選索引 idx、餘數為下一輪偏移量]]\n            [[new|res.append(digits.pop(idx))|Select and remove the idx-th remaining digit|取出並移除第 idx 個候選數字加入結果]]\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "k": 3
+      },
+      "expected": "213"
+    },
+    {
+      "input": {
+        "n": 4,
+        "k": 9
+      },
+      "expected": "2314"
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 1
+      },
+      "expected": "123"
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 1
+      },
+      "expected": "1"
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 6
+      },
+      "expected": "321"
+    },
+    {
+      "input": {
+        "n": 4,
+        "k": 24
+      },
+      "expected": "4321"
+    },
+    {
+      "input": {
+        "n": 9,
+        "k": 362880
+      },
+      "expected": "987654321"
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "problemId": 732,
+  "titleSlug": "my-calendar-iii",
+  "title": "My Calendar III",
+  "titleZh": "我的日程安排表 III",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/my-calendar-iii/",
+  "officialTags": [
+    "Binary Search",
+    "Design",
+    "Segment Tree",
+    "Prefix Sum",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "interval/max-overlap"
+  ],
+  "templateVariant": "patterns/interval/max-overlap_1.py",
+  "variableMapping": {
+    "events": "events (邊界差分字典，將時間點映射至該時刻的活躍區間淨變化量：起點 +1、終點 -1)",
+    "startTime": "start (欲預約事件的半開區間起始時間，含)",
+    "endTime": "end (欲預約事件的半開區間結束時間，不含)",
+    "count": "count (掃描線推進過程中的當前同時重疊事件數)",
+    "max_count": "max_count (所有時間點中出現過的最大同時重疊事件數 k)",
+    "val": "val (當前時間點所有區間起訖事件的淨變化量)"
+  },
+  "complexity": {
+    "time": "O(n log n) per book call (O(n^2 log n) total for n calls)",
+    "space": "O(n)"
+  },
+  "summary": "本題直接對應 interval/max-overlap 掃描線模板，並以持久化的邊界差分字典（Boundary Count）支援線上累加預約。由於每次預約都必然加入日程表且無需回滾，我們以字典 self.events 累計所有已預約半開區間 [startTime, endTime) 的起點 +1 與終點 -1 淨變化量，讓相接邊界（如 [0, 10) 與 [10, 20) 在時間點 10）自然抵銷而不誤算重疊。每次呼叫 book 時，先將起點 +1、終點 -1 寫入 self.events，再依時間戳由小到大掃描所有邊界差分，邊累加當前同時重疊事件數 count 邊更新最大重疊數 max_count，最後回傳 max_count 即為當前最大的 k-booking。單次 book 排序掃描需 O(n log n)（總計 n 次呼叫為 O(n^2 log n)，在 n <= 400 的限制下相當充裕），空間複雜度為 O(n)。",
+  "entryPoint": "MyCalendarThree",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class MyCalendarThree:",
+    "    def __init__(self):",
+    "        self.events: dict[int, int] = defaultdict(int)  # <- [MOD] 改以持久化的邊界差分字典取代單次事件陣列，支援線上動態預約並讓同時間點的 +1/-1 自動抵銷",
+    "",
+    "    def book(self, startTime: int, endTime: int) -> int:",
+    "        self.events[startTime] += 1  # <- [MOD] 在半開區間起點 startTime 累加 +1 差分事件",
+    "        self.events[endTime] -= 1  # <- [MOD] 在半開區間終點 endTime 累加 -1 差分事件",
+    "",
+    "        count, max_count = 0, 0",
+    "        for _, val in sorted(self.events.items()):  # <- [MOD] 依時間戳排序掃描所有邊界差分，計算最大同時重疊事件數",
+    "            count += val",
+    "            max_count = max(count, max_count)",
+    "",
+    "        return max_count"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass MyCalendarThree:\n    def __init__(self):\n        [[mod|self.events: dict[int, int] = defaultdict(int)|Use a persistent boundary-delta map instead of a one-shot event list so online bookings accumulate and same-timestamp +1/-1 cancel out|改以持久化的邊界差分字典取代單次事件陣列，支援線上動態預約並讓同時間點的 +1/-1 自動抵銷]]\n\n    def book(self, startTime: int, endTime: int) -> int:\n        [[mod|self.events[startTime] += 1|Apply +1 delta at startTime for the incoming half-open interval|在半開區間起點 startTime 累加 +1 差分事件]]\n        [[mod|self.events[endTime] -= 1|Apply -1 delta at endTime for the incoming half-open interval|在半開區間終點 endTime 累加 -1 差分事件]]\n\n        count, max_count = 0, 0\n        [[mod|for _, val in sorted(self.events.items()):|Sweep boundary deltas in sorted timestamp order to find the maximum active overlap count|依時間戳排序掃描所有邊界差分，計算最大同時重疊事件數]]\n            count += val\n            max_count = max(count, max_count)\n\n        return max_count\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarThree",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            20
+          ],
+          [
+            50,
+            60
+          ],
+          [
+            10,
+            40
+          ],
+          [
+            5,
+            15
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            25,
+            55
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        1,
+        2,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarThree",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            0,
+            10
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            20,
+            30
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            0,
+            30
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarThree",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            15,
+            25
+          ],
+          [
+            15,
+            25
+          ],
+          [
+            15,
+            25
+          ],
+          [
+            15,
+            25
+          ],
+          [
+            25,
+            35
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarThree",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            0,
+            1000000000
+          ],
+          [
+            100,
+            999999900
+          ],
+          [
+            500000000,
+            500000001
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            999999999,
+            1000000000
+          ],
+          [
+            500000000,
+            500000001
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarThree",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            5
+          ],
+          [
+            10,
+            15
+          ],
+          [
+            20,
+            25
+          ],
+          [
+            4,
+            21
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            0,
+            30
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        1,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "problemId": 808,
+  "titleSlug": "soup-servings",
+  "title": "Soup Servings",
+  "titleZh": "分湯",
+  "difficulty": "Medium",
+  "rating": 2396.6,
+  "contest": "Weekly Contest 78",
+  "leetcodeUrl": "https://leetcode.com/problems/soup-servings/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Probability and Statistics"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "n": "A、B 兩種湯各自的初始毫升數（mL）",
+    "m": "以 25 mL 為一單位向上取整後的初始份數，即 (n + 24) // 25",
+    "dp": "二維浮點數 DP 表格，dp[i][j] 表示 A 湯剩餘 i 份、B 湯剩餘 j 份時，A 先用盡加上兩湯同時用盡機率一半的總機率",
+    "i": "當前狀態中 A 湯剩餘的 25 mL 單位份數（範圍 1..m）",
+    "j": "當前狀態中 B 湯剩餘的 25 mL 單位份數（範圍 1..m）"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）搭配單位縮放與漸近截斷求解分湯機率。由於四種操作倒出的毫升數皆為 25 的倍數，先將 n 縮放為份數 m = (n + 24) // 25，四種操作等價於減少 (4, 0)、(3, 1)、(2, 2)、(1, 3) 份。觀察到每回合 A 湯平均消耗 2.5 份而 B 湯平均消耗 1.5 份，A 湯消耗顯著快於 B 湯，當 m >= 200（即 n >= 4976）時所求機率已超過 1 - 1e-5，可直接回傳 1.0 以應對 n <= 10^9 的輸入規模。其餘情況建立 (m + 1) × (m + 1) 的浮點數網格 dp，設定邊界 dp[0][0] = 0.5（同時用盡）、dp[0][j] = 1.0（A 先用盡）與 dp[i][0] = 0.0（B 先用盡），再由小到大以 max(0, ...) 截斷下界並對四種等機率轉移取平均計算 dp[i][j]，最後回傳 dp[m][m]。因 m 受限於常數上界 200，時間與空間複雜度皆為 O(min(m, 200)^2) = O(1)。",
+  "entryPoint": "soupServings",
+  "devPreview": [
+    "class Solution:",
+    "    def soupServings(self, n: int) -> float:",
+    "        m = (n + 24) // 25  # <- [NEW] 將毫升數以每 25 mL 為一單位向上取整以縮減狀態空間",
+    "        if m >= 200:  # <- [NEW] 套用漸近截斷，當份數達 200 以上時機率已超過 1 - 1e-5，直接回傳 1.0",
+    "            return 1.0",
+    "        dp = [[0.0] * (m + 1) for _ in range(m + 1)]  # <- [MOD] 建立 (m + 1) × (m + 1) 浮點數機率表格而非整數計數表格",
+    "        dp[0][0] = 0.5  # <- [MOD] 設定兩湯同時用盡的基底機率為 0.5，並保留 B 先用盡的 dp[i][0] = 0.0",
+    "        for j in range(1, m + 1):",
+    "            dp[0][j] = 1.0  # <- [MOD] 當 A 湯已用盡且 B 湯仍有剩餘時，機率設為 1.0",
+    "        for i in range(1, m + 1):",
+    "            for j in range(1, m + 1):",
+    "                dp[i][j] = 0.25 * (  # <- [MOD] 改為將四種分配操作（不足時截斷為 0）的目標狀態機率取平均，而非僅從上方與左側轉移",
+    "                    dp[max(0, i - 4)][j]",
+    "                    + dp[max(0, i - 3)][max(0, j - 1)]",
+    "                    + dp[max(0, i - 2)][max(0, j - 2)]",
+    "                    + dp[max(0, i - 1)][max(0, j - 3)]",
+    "                )",
+    "        return dp[m][m]"
+  ],
+  "annotatedCode": "class Solution:\n    def soupServings(self, n: int) -> float:\n        [[new|m = (n + 24) // 25|Scale mL into 25 mL ceiling units to shrink the state space|將毫升數以每 25 mL 為一單位向上取整以縮減狀態空間]]\n        [[new|if m >= 200:|Apply asymptotic cutoff since probability exceeds 1 - 1e-5 for m >= 200|套用漸近截斷，當份數達 200 以上時機率已超過 1 - 1e-5，直接回傳 1.0]]\n            return 1.0\n        [[mod|dp = [[0.0] * (m + 1) for _ in range(m + 1)]|Initialize an (m + 1) x (m + 1) float probability table instead of an integer count grid|建立 (m + 1) × (m + 1) 浮點數機率表格而非整數計數表格]]\n        [[mod|dp[0][0] = 0.5|Set base case to 0.5 when both soups empty simultaneously while keeping dp[i][0] = 0.0|設定兩湯同時用盡的基底機率為 0.5，並保留 B 先用盡的 dp[i][0] = 0.0]]\n        for j in range(1, m + 1):\n            [[mod|dp[0][j] = 1.0|Set probability to 1.0 when soup A empties while soup B remains positive|當 A 湯已用盡且 B 湯仍有剩餘時，機率設為 1.0]]\n        for i in range(1, m + 1):\n            for j in range(1, m + 1):\n                [[mod|dp[i][j] = 0.25 * (|Average probabilities across the four zero-clamped serving operations instead of top and left neighbors|改為將四種分配操作（不足時截斷為 0）的目標狀態機率取平均，而非僅從上方與左側轉移]]\n                    dp[max(0, i - 4)][j]\n                    + dp[max(0, i - 3)][max(0, j - 1)]\n                    + dp[max(0, i - 2)][max(0, j - 2)]\n                    + dp[max(0, i - 1)][max(0, j - 3)]\n                )\n        return dp[m][m]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 50
+      },
+      "expected": 0.625
+    },
+    {
+      "input": {
+        "n": 100
+      },
+      "expected": 0.71875
+    },
+    {
+      "input": {
+        "n": 0
+      },
+      "expected": 0.5
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 0.625
+    },
+    {
+      "input": {
+        "n": 25
+      },
+      "expected": 0.625
+    },
+    {
+      "input": {
+        "n": 500
+      },
+      "expected": 0.9163441658
+    },
+    {
+      "input": {
+        "n": 4800
+      },
+      "expected": 0.9999949944
+    },
+    {
+      "input": {
+        "n": 5000
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "n": 1000000000
+      },
+      "expected": 1.0
+    }
+  ]
+}

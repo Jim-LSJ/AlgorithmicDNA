@@ -1,0 +1,296 @@
+{
+  "problemId": 79,
+  "titleSlug": "word-search",
+  "title": "Word Search",
+  "titleZh": "單字搜尋",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/word-search/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Backtracking",
+    "Depth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "backtracking/grid"
+  ],
+  "templateVariant": "patterns/backtracking/grid_1.py",
+  "variableMapping": {
+    "board": "grid (輸入的 m x n 二維字元網格，在 DFS 過程中原地標記已走訪格子並於回溯時還原)",
+    "word": "target (欲在網格中依上下左右相鄰順序搜尋的目標單字)",
+    "rows": "rows (網格總列數 m)",
+    "cols": "cols (網格總行數 n)",
+    "directions": "directions (四方向位移向量 [(-1, 0), (1, 0), (0, -1), (0, 1)]，分別對應上、下、左、右)",
+    "dfs": "dfs (二維網格深度優先回溯函式，檢查從 (r, c) 起是否能匹配 word[idx:])",
+    "r": "r (目前搜尋所在的列索引)",
+    "c": "c (目前搜尋所在的行索引)",
+    "idx": "idx (目前正在比對的目標字串索引，當 idx == len(word) 代表完整匹配)",
+    "saved": "saved (暫存當前格子原始字元，以便在原地標記為 '#' 後於回溯時復原)",
+    "board_count": "網格中各字元的出現次數統計，用於頻率剪枝與端點反轉優化",
+    "word_count": "目標單字中各字元的出現次數統計，若任一字元需求量超過網格供給量則直接回傳 False"
+  },
+  "complexity": {
+    "time": "O(M * N * 3^L)",
+    "space": "O(L)"
+  },
+  "summary": "本題採用二維網格 DFS 回溯模板（2D Grid DFS Backtracking）：枚舉網格中每個與目標單字首字元相符的座標 (r, c) 作為起點，呼叫 dfs(r, c, idx) 沿四方向 (-1, 0)、(1, 0)、(0, -1)、(0, 1) 遞迴比對下一個字元。為避免同一路徑重複使用相同格子且維持 O(L) 額外空間，進入格子時先以 saved 暫存原字元並原地覆寫為 '#' 標記已訪問，四方向探索結束後無論成功或失敗皆還原為 saved 完成回溯。此外，在啟動 DFS 前先加入長度檢查、字元頻率剪枝（若單字任一字元出現次數大於網格總數則直接回傳 False）以及從較稀有端點開始搜尋的反轉優化，大幅減少最壞情況下的無效分支，時間複雜度為 O(M * N * 3^L)，遞迴呼叫堆疊空間複雜度為 O(L)（其中 L 為單字長度）。",
+  "entryPoint": "exist",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "",
+    "class Solution:",
+    "    def exist(self, board: list[list[str]], word: str) -> bool:",
+    "        rows, cols = len(board), len(board[0])",
+    "        if len(word) > rows * cols: return False  # <- [NEW] 剪枝：若單字長度大於網格總格數直接回傳 False",
+    "        board_count = Counter(ch for row in board for ch in row)  # <- [NEW] 統計網格字元頻率供剪枝使用",
+    "        word_count = Counter(word)  # <- [NEW] 統計目標單字所需字元頻率",
+    "        if any(word_count[ch] > board_count[ch] for ch in word_count): return False  # <- [NEW] 剪枝：若網格缺少足夠數量的任一字元則無解",
+    "        if board_count[word[0]] > board_count[word[-1]]: word = word[::-1]  # <- [NEW] 從較稀有的端點字元開始搜尋以降低分支係數",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "",
+    "        def dfs(r: int, c: int, idx: int) -> bool:",
+    "            if idx == len(word):",
+    "                return True",
+    "            if r < 0 or r >= rows or c < 0 or c >= cols or board[r][c] != word[idx]:",
+    "                return False",
+    "",
+    "            saved = board[r][c]",
+    "            board[r][c] = '#'",
+    "            for dr, dc in directions:",
+    "                if dfs(r + dr, c + dc, idx + 1):",
+    "                    board[r][c] = saved",
+    "                    return True",
+    "            board[r][c] = saved",
+    "            return False",
+    "",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if board[r][c] == word[0] and dfs(r, c, 0):",
+    "                    return True",
+    "        return False"
+  ],
+  "annotatedCode": "from collections import Counter\n\n\nclass Solution:\n    def exist(self, board: list[list[str]], word: str) -> bool:\n        rows, cols = len(board), len(board[0])\n        [[new|if len(word) > rows * cols: return False|Prune immediately when word is longer than total grid cells|剪枝：若單字長度大於網格總格數直接回傳 False]]\n        [[new|board_count = Counter(ch for row in board for ch in row)|Count character frequencies in board for pruning|統計網格字元頻率供剪枝使用]]\n        [[new|word_count = Counter(word)|Count required character frequencies in word|統計目標單字所需字元頻率]]\n        [[new|if any(word_count[ch] > board_count[ch] for ch in word_count): return False|Prune when board lacks enough occurrences of any required character|剪枝：若網格缺少足夠數量的任一字元則無解]]\n        [[new|if board_count[word[0]] > board_count[word[-1]]: word = word[::-1]|Start DFS from the rarer endpoint to minimize branching factor|從較稀有的端點字元開始搜尋以降低分支係數]]\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n\n        def dfs(r: int, c: int, idx: int) -> bool:\n            if idx == len(word):\n                return True\n            if r < 0 or r >= rows or c < 0 or c >= cols or board[r][c] != word[idx]:\n                return False\n\n            saved = board[r][c]\n            board[r][c] = '#'\n            for dr, dc in directions:\n                if dfs(r + dr, c + dc, idx + 1):\n                    board[r][c] = saved\n                    return True\n            board[r][c] = saved\n            return False\n\n        for r in range(rows):\n            for c in range(cols):\n                if board[r][c] == word[0] and dfs(r, c, 0):\n                    return True\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "C",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "word": "ABCCED"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "C",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "word": "SEE"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "C",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "word": "ABCB"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "a"
+          ]
+        ],
+        "word": "a"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "a"
+          ]
+        ],
+        "word": "b"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "a"
+          ]
+        ],
+        "word": "aa"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "E",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "word": "ABCESEEEFS"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "word": "abdc"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "word": "ABDC"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          [
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          [
+            "A",
+            "A",
+            "A",
+            "A"
+          ]
+        ],
+        "word": "AAAAAAAAAAAAB"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "f",
+            "e",
+            "d"
+          ],
+          [
+            "g",
+            "h",
+            "i"
+          ]
+        ],
+        "word": "abcdefghi"
+      },
+      "expected": true
+    }
+  ]
+}

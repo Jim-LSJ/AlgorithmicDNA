@@ -1,0 +1,304 @@
+{
+  "problemId": 173,
+  "titleSlug": "binary-search-tree-iterator",
+  "title": "Binary Search Tree Iterator",
+  "titleZh": "二元搜尋樹迭代器",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/binary-search-tree-iterator/",
+  "officialTags": [
+    "Stack",
+    "Tree",
+    "Design",
+    "Binary Search Tree",
+    "Binary Tree",
+    "Iterator"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_1.py",
+  "variableMapping": {
+    "root": "root (二元搜尋樹的根節點)",
+    "stack": "self.stack (維護待造訪節點的顯式堆疊，最多儲存樹高 H 個左路徑節點)",
+    "node": "node (當前沿左子樹壓入或從堆疊彈出造訪的二元樹節點)",
+    "_push_left": "self._push_left(node) (將以 node 為起點的整條左邊界節點依序壓入 self.stack 的輔助函式)"
+  },
+  "complexity": {
+    "time": "O(1) amortized per next() and O(1) per hasNext()",
+    "space": "O(H) (explicit stack stores at most tree height H nodes, O(N) worst case)"
+  },
+  "summary": "採用二元樹中序遍歷迭代模板（binary-tree/dfs_1 的 inorder_iterative）並拆分為受控惰性迭代（Controlled Recursion）設計 BSTIterator。由於二元搜尋樹的中序遍歷即為嚴格遞增序列，我們將迭代模板中的顯式堆疊保存為實體屬性 self.stack，並將「沿左子樹一路壓棧」的內層迴圈抽離為輔助函式 _push_left。初始化時呼叫 _push_left(root) 讓最小元素位於堆疊頂端；每次呼叫 next() 時彈出棧頂節點 node，接著呼叫 _push_left(node.right) 將右子樹的左邊界惰性壓入堆疊，最後回傳 node.val；hasNext() 則直接判斷 self.stack 是否非空。整棵樹的每個節點恰好入棧與出棧各一次，因此 next() 均攤時間複雜度為 O(1)、hasNext() 為 O(1)，空間複雜度為 O(H)（樹高），滿足題目進階要求。",
+  "entryPoint": "BSTIterator",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class BSTIterator:",
+    "    def __init__(self, root: Optional[TreeNode]):",
+    "        self.stack: list[TreeNode] = []  # <- [MOD] 將迭代中序遍歷的堆疊保存為物件屬性以跨呼叫維持狀態",
+    "        self._push_left(root)  # <- [NEW] 初始化時先壓入最左側路徑，使最小值位於堆疊頂端",
+    "",
+    "    def _push_left(self, node: Optional[TreeNode]) -> None:  # <- [NEW] 將沿左子樹一路壓棧的內層迴圈抽離為可重用輔助函式以支援惰性迭代",
+    "        while node:",
+    "            self.stack.append(node)",
+    "            node = node.left",
+    "",
+    "    def next(self) -> int:",
+    "        node = self.stack.pop()",
+    "        self._push_left(node.right)  # <- [MOD] 惰性將右子樹的整條左路徑壓入堆疊，供後續 next() 依序取出",
+    "        return node.val  # <- [MOD] 回傳彈出節點的值而非直接印出",
+    "",
+    "    def hasNext(self) -> bool:",
+    "        return bool(self.stack)  # <- [MOD] 直接檢查堆疊是否非空以取代原迴圈的 while stack or node 條件"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass BSTIterator:\n    def __init__(self, root: Optional[TreeNode]):\n        [[mod|self.stack: list[TreeNode] = []|Persist the iterative inorder stack across method calls|將迭代中序遍歷的堆疊保存為物件屬性以跨呼叫維持狀態]]\n        [[new|self._push_left(root)|Preload the initial left spine so the smallest element is on top|初始化時先壓入最左側路徑，使最小值位於堆疊頂端]]\n\n    [[new|def _push_left(self, node: Optional[TreeNode]) -> None:|Extract the left-spine push loop into a reusable helper for lazy iteration|將沿左子樹一路壓棧的內層迴圈抽離為可重用輔助函式以支援惰性迭代]]\n        while node:\n            self.stack.append(node)\n            node = node.left\n\n    def next(self) -> int:\n        node = self.stack.pop()\n        [[mod|self._push_left(node.right)|Lazily push the right subtree's left spine onto the stack|惰性將右子樹的整條左路徑壓入堆疊，供後續 next() 依序取出]]\n        [[mod|return node.val|Return the popped node's value instead of printing|回傳彈出節點的值而非直接印出]]\n\n    def hasNext(self) -> bool:\n        [[mod|return bool(self.stack)|Check whether any unvisited nodes remain on the stack|直接檢查堆疊是否非空以取代原迴圈的 while stack or node 條件]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "constructorTreeArgs": [
+        0
+      ],
+      "input": {
+        "commands": [
+          "BSTIterator",
+          "next",
+          "next",
+          "hasNext",
+          "next",
+          "hasNext",
+          "next",
+          "hasNext",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            [
+              7,
+              3,
+              15,
+              null,
+              null,
+              9,
+              20
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        3,
+        7,
+        true,
+        9,
+        true,
+        15,
+        true,
+        20,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorTreeArgs": [
+        0
+      ],
+      "input": {
+        "commands": [
+          "BSTIterator",
+          "hasNext",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            [
+              1
+            ]
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        1,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorTreeArgs": [
+        0
+      ],
+      "input": {
+        "commands": [
+          "BSTIterator",
+          "hasNext",
+          "next",
+          "next",
+          "hasNext",
+          "next",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            [
+              4,
+              3,
+              null,
+              2,
+              null,
+              1
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        1,
+        2,
+        true,
+        3,
+        4,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorTreeArgs": [
+        0
+      ],
+      "input": {
+        "commands": [
+          "BSTIterator",
+          "next",
+          "hasNext",
+          "next",
+          "next",
+          "hasNext",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            [
+              1,
+              null,
+              2,
+              null,
+              3,
+              null,
+              4
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        true,
+        2,
+        3,
+        true,
+        4,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorTreeArgs": [
+        0
+      ],
+      "input": {
+        "commands": [
+          "BSTIterator",
+          "hasNext",
+          "next",
+          "next",
+          "next",
+          "next",
+          "next",
+          "hasNext",
+          "next",
+          "next",
+          "next",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            [
+              5,
+              2,
+              8,
+              0,
+              3,
+              6,
+              9,
+              null,
+              1,
+              null,
+              4
+            ]
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        0,
+        1,
+        2,
+        3,
+        4,
+        true,
+        5,
+        6,
+        8,
+        9,
+        false
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "problemId": 801,
+  "titleSlug": "minimum-swaps-to-make-sequences-increasing",
+  "title": "Minimum Swaps To Make Sequences Increasing",
+  "titleZh": "使序列遞增的最小交換次數",
+  "difficulty": "Hard",
+  "rating": 2066.1,
+  "contest": "Weekly Contest 76",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-swaps-to-make-sequences-increasing/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/state-machine"
+  ],
+  "templateVariant": "patterns/dp/state-machine_1.py",
+  "variableMapping": {
+    "nums1": "nums1 (第一個整數序列，長度 2 <= n <= 10^5)",
+    "nums2": "nums2 (第二個等長整數序列，可於相同索引與 nums1 交換元素)",
+    "keep": "keep (處理至當前索引且「不交換」該位置元素時，使兩前綴皆嚴格遞增的最小交換次數，初始為 0)",
+    "swap": "swap (處理至當前索引且「交換」該位置元素時，使兩前綴皆嚴格遞增的最小交換次數，初始為 1)",
+    "i": "i (當前遍歷的索引位置，從 1 至 len(nums1) - 1)",
+    "new_keep": "new_keep (暫存索引 i 不交換狀態的最小操作次數，初始為 math.inf)",
+    "new_swap": "new_swap (暫存索引 i 交換狀態的最小操作次數，初始為 math.inf)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "套用雙狀態滾動狀態機動態規劃（state-machine_1.py）模板，維護處理至當前索引 i 時「不交換」keep 與「交換」swap 兩種狀態所需的最小操作次數（索引 0 初始為 keep = 0、swap = 1）。每次由索引 i - 1 轉移至 i 時，依相鄰元素是否滿足嚴格遞增條件獨立檢查兩種合法轉移：若 nums1[i - 1] < nums1[i] 且 nums2[i - 1] < nums2[i]，代表前後兩位置可維持相同動作（皆不換或皆換），以 keep 更新 new_keep、以 swap + 1 更新 new_swap；若 nums1[i - 1] < nums2[i] 且 nums2[i - 1] < nums1[i]，代表前後兩位置可交替動作（前換後不換或前不換後換），以 swap 更新 new_keep、以 keep + 1 更新 new_swap。當兩條件同時成立時，取最小值的滾動更新會自動保留最佳轉移路徑。遍歷結束後回傳 min(keep, swap)，時間複雜度 O(n)，空間複雜度 O(1)。",
+  "entryPoint": "minSwap",
+  "devPreview": [
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def minSwap(self, nums1: list[int], nums2: list[int]) -> int:",
+    "        keep = 0",
+    "        swap = 1  # <- [MOD] 初始化索引 0 執行交換的狀態成本為 1",
+    "",
+    "        for i in range(1, len(nums1)):",
+    "            new_keep = math.inf",
+    "            new_swap = math.inf",
+    "            if nums1[i - 1] < nums1[i] and nums2[i - 1] < nums2[i]:  # <- [NEW] 相鄰位置維持同向（同不換或同換）即可嚴格遞增時的狀態轉移",
+    "                new_keep = min(new_keep, keep)",
+    "                new_swap = min(new_swap, swap + 1)",
+    "            if nums1[i - 1] < nums2[i] and nums2[i - 1] < nums1[i]:  # <- [NEW] 相鄰位置交替交換（前換後不換或前不換後換）即可嚴格遞增時的狀態轉移",
+    "                new_keep = min(new_keep, swap)",
+    "                new_swap = min(new_swap, keep + 1)",
+    "            keep, swap = new_keep, new_swap",
+    "",
+    "        return min(keep, swap)  # <- [MOD] 回傳結尾不交換與交換兩種狀態中的最小操作次數"
+  ],
+  "annotatedCode": "import math\n\n\nclass Solution:\n    def minSwap(self, nums1: list[int], nums2: list[int]) -> int:\n        keep = 0\n        [[mod|swap = 1|Initialize swap state at index 0 with cost 1|初始化索引 0 執行交換的狀態成本為 1]]\n\n        for i in range(1, len(nums1)):\n            new_keep = math.inf\n            new_swap = math.inf\n            [[new|if nums1[i - 1] < nums1[i] and nums2[i - 1] < nums2[i]:|Transition when adjacent elements preserve order without relative swap|相鄰位置維持同向（同不換或同換）即可嚴格遞增時的狀態轉移]]\n                new_keep = min(new_keep, keep)\n                new_swap = min(new_swap, swap + 1)\n            [[new|if nums1[i - 1] < nums2[i] and nums2[i - 1] < nums1[i]:|Transition when adjacent elements cross-order via alternating swap|相鄰位置交替交換（前換後不換或前不換後換）即可嚴格遞增時的狀態轉移]]\n                new_keep = min(new_keep, swap)\n                new_swap = min(new_swap, keep + 1)\n            keep, swap = new_keep, new_swap\n\n        [[mod|return min(keep, swap)|Return minimum swaps across both final states|回傳結尾不交換與交換兩種狀態中的最小操作次數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          1,
+          3,
+          5,
+          4
+        ],
+        "nums2": [
+          1,
+          2,
+          3,
+          7
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [
+          0,
+          3,
+          5,
+          8,
+          9
+        ],
+        "nums2": [
+          2,
+          1,
+          4,
+          6,
+          9
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "nums2": [
+          2,
+          4,
+          6,
+          8
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          3,
+          2
+        ],
+        "nums2": [
+          1,
+          4
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [
+          0,
+          4,
+          4,
+          5,
+          9
+        ],
+        "nums2": [
+          0,
+          1,
+          6,
+          8,
+          10
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          5,
+          3,
+          7,
+          5
+        ],
+        "nums2": [
+          2,
+          2,
+          6,
+          4,
+          8
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums1": [
+          4,
+          2,
+          4,
+          6,
+          8
+        ],
+        "nums2": [
+          1,
+          5,
+          7,
+          9,
+          11
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

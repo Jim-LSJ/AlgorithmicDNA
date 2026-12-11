@@ -1,0 +1,217 @@
+{
+  "problemId": 826,
+  "titleSlug": "most-profit-assigning-work",
+  "title": "Most Profit Assigning Work",
+  "titleZh": "安排工作以達到最大收益",
+  "difficulty": "Medium",
+  "rating": 1708.8,
+  "contest": "Weekly Contest 82",
+  "leetcodeUrl": "https://leetcode.com/problems/most-profit-assigning-work/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "two-pointers/same-direction"
+  ],
+  "templateVariant": "patterns/two-pointers/same-direction_1.py",
+  "variableMapping": {
+    "difficulty": "各項工作的難度陣列",
+    "profit": "各項工作的收益陣列",
+    "worker": "每位工人的能力上限陣列，排序後依序掃描（對應模板中的 nums）",
+    "jobs": "將難度與收益配對並依難度遞增排序後的工作列表",
+    "j": "掃描已排序工作列表 jobs 的同向指標（對應模板中的 slow）",
+    "best_profit": "目前已解鎖可勝任工作中的前綴最大收益",
+    "total": "所有工人分派工作後累計的最大總收益",
+    "cap": "當前工人的能力上限（對應模板中的 fast 掃描位置）"
+  },
+  "complexity": {
+    "time": "O(n log n + m log m)",
+    "space": "O(n + m)"
+  },
+  "summary": "採用排序搭配同向雙指標（Same-Direction Two Pointers）與貪心策略求解最大總收益。先將各項工作的難度與收益配對組成 jobs 並依難度由小到大排序，同時將工人能力陣列 worker 由小到大排序。由於每項工作可重複指派且工人能力呈單調遞增，當我們依序遍歷每位工人的能力上限 cap 時，能勝任的工作集合只會不斷擴張而不會縮小；因此可維護單調推進的指標 j 掃描 jobs，在 jobs[j][0] <= cap 時持續更新前綴最高收益 best_profit = max(best_profit, jobs[j][1])，並直接將 best_profit 累加至總收益 total。設 n 為工作數、m 為工人數，排序耗時 O(n log n + m log m)，雙指標掃描僅需 O(n + m)，總時間複雜度為 O(n log n + m log m)，儲存配對陣列與排序所需空間複雜度為 O(n + m)。",
+  "entryPoint": "maxProfitAssignment",
+  "devPreview": [
+    "class Solution:",
+    "    def maxProfitAssignment(self, difficulty: list[int], profit: list[int], worker: list[int]) -> int:",
+    "        jobs = sorted(zip(difficulty, profit))  # <- [NEW] 將工作的難度與收益配對，並依難度由小到大排序",
+    "        worker.sort()  # <- [NEW] 將工人能力由小到大排序，使雙指標可同向單調推進",
+    "        j = 0",
+    "        best_profit = 0",
+    "        total = 0",
+    "        for cap in worker:",
+    "            while j < len(jobs) and jobs[j][0] <= cap:  # <- [MOD] 在工作難度不超過當前工人能力 cap 時，單調推進指標 j",
+    "                best_profit = max(best_profit, jobs[j][1])  # <- [NEW] 維護目前已解鎖可勝任工作中的前綴最大收益",
+    "                j += 1",
+    "            total += best_profit  # <- [MOD] 為當前工人指派可勝任工作中收益最高者並累加至總收益",
+    "        return total"
+  ],
+  "annotatedCode": "class Solution:\n    def maxProfitAssignment(self, difficulty: list[int], profit: list[int], worker: list[int]) -> int:\n        [[new|jobs = sorted(zip(difficulty, profit))|Pair each job's difficulty with its profit and sort by difficulty ascending|將工作的難度與收益配對，並依難度由小到大排序]]\n        [[new|worker.sort()|Sort worker abilities ascending so both pointers advance monotonically|將工人能力由小到大排序，使雙指標可同向單調推進]]\n        j = 0\n        best_profit = 0\n        total = 0\n        for cap in worker:\n            [[mod|while j < len(jobs) and jobs[j][0] <= cap:|Advance pointer j across all jobs whose difficulty fits current worker ability|在工作難度不超過當前工人能力 cap 時，單調推進指標 j]]\n                [[new|best_profit = max(best_profit, jobs[j][1])|Track the running maximum profit among all doable jobs seen so far|維護目前已解鎖可勝任工作中的前綴最大收益]]\n                j += 1\n            [[mod|total += best_profit|Assign the most profitable doable job to the current worker|為當前工人指派可勝任工作中收益最高者並累加至總收益]]\n        return total\n",
+  "testCases": [
+    {
+      "input": {
+        "difficulty": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "profit": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "worker": [
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "difficulty": [
+          85,
+          47,
+          57
+        ],
+        "profit": [
+          24,
+          66,
+          99
+        ],
+        "worker": [
+          40,
+          25,
+          25
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "difficulty": [
+          2,
+          5,
+          10
+        ],
+        "profit": [
+          100,
+          30,
+          50
+        ],
+        "worker": [
+          2,
+          6,
+          10
+        ]
+      },
+      "expected": 300
+    },
+    {
+      "input": {
+        "difficulty": [
+          5,
+          5,
+          5,
+          10,
+          10
+        ],
+        "profit": [
+          10,
+          50,
+          20,
+          40,
+          80
+        ],
+        "worker": [
+          5,
+          8,
+          10,
+          10
+        ]
+      },
+      "expected": 260
+    },
+    {
+      "input": {
+        "difficulty": [
+          5
+        ],
+        "profit": [
+          42
+        ],
+        "worker": [
+          5
+        ]
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "difficulty": [
+          6
+        ],
+        "profit": [
+          42
+        ],
+        "worker": [
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "difficulty": [
+          10,
+          3,
+          7,
+          2
+        ],
+        "profit": [
+          50,
+          40,
+          20,
+          10
+        ],
+        "worker": [
+          8,
+          2,
+          12,
+          1,
+          5
+        ]
+      },
+      "expected": 140
+    },
+    {
+      "input": {
+        "difficulty": [
+          3,
+          1,
+          2
+        ],
+        "profit": [
+          15,
+          30,
+          25
+        ],
+        "worker": [
+          10,
+          20,
+          30
+        ]
+      },
+      "expected": 90
+    }
+  ]
+}

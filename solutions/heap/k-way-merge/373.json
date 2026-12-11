@@ -1,0 +1,213 @@
+{
+  "problemId": 373,
+  "titleSlug": "find-k-pairs-with-smallest-sums",
+  "title": "Find K Pairs with Smallest Sums",
+  "titleZh": "尋找和最小的 K 對數字",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/",
+  "officialTags": [
+    "Array",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "heap/k-way-merge"
+  ],
+  "templateVariant": "patterns/heap/k-way-merge_1.py",
+  "variableMapping": {
+    "nums1": "第一個非遞減整數陣列（每個元素 nums1[i] 對應一條虛擬升序串列的列索引）",
+    "nums2": "第二個非遞減整數陣列（提供每條虛擬升序串列內的欄元素）",
+    "k": "需要回傳的和最小數對個數上限",
+    "heap": "最小堆，存放 (nums1[i] + nums2[j], i, j) 元組，維護各條虛擬串列當前的最小候選數對",
+    "i": "當前候選數對在 nums1 中的索引（對應多路歸併的串列編號）",
+    "j": "當前候選數對在 nums2 中的索引（對應串列內的推進指標）",
+    "ans": "結果陣列，依數對和由小到大收集最多 k 個數對 [nums1[i], nums2[j]]"
+  },
+  "complexity": {
+    "time": "O(k log min(m, k))",
+    "space": "O(min(m, k))"
+  },
+  "summary": "將每個固定的 nums1[i] 與整個 nums2 配對所形成的序列 (nums1[i] + nums2[0], nums1[i] + nums2[1], ...) 視為一條已排序的虛擬升序串列，本題即可直接套用最小堆多路歸併（Heap K-Way Merge）模板。由於只需取前 k 小的數對，初始化時僅需將前 min(len(nums1), k) 條虛擬串列的首元素 (nums1[i] + nums2[0], i, 0) 推入最小堆。每次從堆中彈出數對和最小的 (s, i, j)，將 [nums1[i], nums2[j]] 加入結果陣列 ans；若 j + 1 < len(nums2)，再將同列下一個候選 (nums1[i] + nums2[j + 1], i, j + 1) 推入堆中，直到收集滿 k 個數對或堆清空為止。設 m = len(nums1)，堆的大小不超過 min(m, k)，最多執行 k 次彈出與推入，時間複雜度 O(k log min(m, k))，空間複雜度 O(min(m, k))。",
+  "entryPoint": "kSmallestPairs",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def kSmallestPairs(self, nums1: List[int], nums2: List[int], k: int) -> List[List[int]]:",
+    "        heap = []",
+    "        for i in range(min(len(nums1), k)):  # <- [MOD] 最多只需將 nums1 的前 k 列首元素推入最小堆",
+    "            heapq.heappush(heap, (nums1[i] + nums2[0], i, 0))  # <- [MOD] 推入各列首個數對和與索引 (i, 0)",
+    "",
+    "        ans = []",
+    "        while heap and len(ans) < k:  # <- [MOD] 收集滿 k 個最小數對即停止",
+    "            _, i, j = heapq.heappop(heap)",
+    "            ans.append([nums1[i], nums2[j]])",
+    "            if j + 1 < len(nums2):  # <- [MOD] 若該列尚有下一個元素則推進欄索引",
+    "                heapq.heappush(heap, (nums1[i] + nums2[j + 1], i, j + 1))",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def kSmallestPairs(self, nums1: List[int], nums2: List[int], k: int) -> List[List[int]]:\n        heap = []\n        for i in [[mod|range(min(len(nums1), k))|Seed at most k virtual sorted rows from nums1|最多只需將 nums1 的前 k 列首元素推入最小堆]]:\n            [[mod|heapq.heappush(heap, (nums1[i] + nums2[0], i, 0))|Push initial pair sum with (i, 0) indices|推入各列首個數對和與索引 (i, 0)]]\n\n        ans = []\n        while heap and [[mod|len(ans) < k|Stop once k smallest pairs are collected|收集滿 k 個最小數對即停止]]:\n            _, i, j = heapq.heappop(heap)\n            ans.append([nums1[i], nums2[j]])\n            if [[mod|j + 1 < len(nums2)|Advance to next column in the same row|若該列尚有下一個元素則推進欄索引]]:\n                heapq.heappush(heap, (nums1[i] + nums2[j + 1], i, j + 1))\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          1,
+          7,
+          11
+        ],
+        "nums2": [
+          2,
+          4,
+          6
+        ],
+        "k": 3
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          6
+        ]
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          1,
+          2
+        ],
+        "nums2": [
+          1,
+          2,
+          3
+        ],
+        "k": 2
+      },
+      "expected": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2
+        ],
+        "nums2": [
+          3
+        ],
+        "k": 3
+      },
+      "expected": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          1
+        ],
+        "nums2": [
+          1
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "nums2": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "k": 3
+      },
+      "expected": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          -10,
+          -4,
+          0
+        ],
+        "nums2": [
+          -5,
+          2,
+          10
+        ],
+        "k": 4
+      },
+      "expected": [
+        [
+          -10,
+          -5
+        ],
+        [
+          -4,
+          -5
+        ],
+        [
+          -10,
+          2
+        ],
+        [
+          0,
+          -5
+        ]
+      ]
+    }
+  ]
+}

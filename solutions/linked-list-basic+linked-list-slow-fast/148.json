@@ -1,0 +1,211 @@
+{
+  "problemId": 148,
+  "titleSlug": "sort-list",
+  "title": "Sort List",
+  "titleZh": "排序鏈結串列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/sort-list/",
+  "officialTags": [
+    "Linked List",
+    "Two Pointers",
+    "Divide and Conquer",
+    "Sorting",
+    "Merge Sort"
+  ],
+  "patternIds": [
+    "linked-list/basic",
+    "linked-list/slow-fast"
+  ],
+  "templateVariant": [
+    "patterns/linked-list/basic_2.py",
+    "patterns/linked-list/slow-fast_1.py"
+  ],
+  "variableMapping": {
+    "head": "head (輸入的單向鏈結串列頭節點)",
+    "slow": "slow (慢指標，每次走一步；迴圈結束時停在左半段尾節點，用於切分串列)",
+    "fast": "fast (快指標，初始為 head.next 每次走兩步，確保偶數長度時 slow 停在左半尾端)",
+    "mid": "mid (切分後的右半段鏈結串列頭節點，即 slow.next)",
+    "left": "left (遞迴排序完成後的左半段有序串列頭節點)",
+    "right": "right (遞迴排序完成後的右半段有序串列頭節點)",
+    "head1": "head1 (merge 輔助函數中指向第一條有序串列當前節點的指標)",
+    "head2": "head2 (merge 輔助函數中指向第二條有序串列當前節點的指標)",
+    "dummy": "dummy (合併兩條有序串列時使用的虛擬頭節點，簡化頭節點處理)",
+    "node": "node (合併過程中指向已建構有序串列尾端的游標指標)"
+  },
+  "complexity": {
+    "time": "O(N log N)",
+    "space": "O(log N)"
+  },
+  "summary": "本題為組合模板題（linked-list/basic + linked-list/slow-fast），採用由上而下的合併排序（Top-Down Merge Sort）將鏈結串列依遞增順序排列。當串列為空或僅含單一節點時直接回傳；否則套用快慢指標模板（slow-fast_1）尋找中點，並將初始條件微調為 slow, fast = head, head.next，使偶數長度串列（特別是兩節點串列）的 slow 停在左半段尾節點，避免切分後左半仍包含全部節點而導致無限遞迴。接著以 mid = slow.next 記錄右半起點並令 slow.next = None 斷開兩半，分別遞迴排序 left 與 right，最後直接套用合併兩條有序串列模板（basic_2）的 merge(head1, head2) 以 dummy 與 node 指標在 O(N) 時間內將兩段有序串列合併。遞迴深度為 O(log N)，每層切分與合併合計走訪 O(N) 個節點，總時間複雜度為 O(N log N)，空間複雜度為遞迴堆疊深度 O(log N)。",
+  "entryPoint": "sortList",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def sortList(self, head: Optional[ListNode]) -> Optional[ListNode]:",
+    "        if not head or not head.next:  # <- [NEW] 遞迴終止條件：空串列或單一節點已是有序狀態，直接回傳",
+    "            return head",
+    "",
+    "        slow, fast = head, head.next  # <- [MOD] 讓 fast 先領先一步，確保 slow 停在左半段尾節點，避免兩節點串列切分時無限遞迴",
+    "        while fast and fast.next:",
+    "            slow = slow.next",
+    "            fast = fast.next.next",
+    "",
+    "        mid = slow.next  # <- [NEW] 記錄切分點後的右半段串列頭節點",
+    "        slow.next = None  # <- [NEW] 斷開左右兩半串列的連結，形成兩條獨立子串列",
+    "",
+    "        left = self.sortList(head)  # <- [NEW] 遞迴對左半段串列執行合併排序",
+    "        right = self.sortList(mid)  # <- [NEW] 遞迴對右半段串列執行合併排序",
+    "        return self.merge(left, right)  # <- [NEW] 呼叫 basic_2 模板將兩條已排序的子串列合併回傳",
+    "",
+    "    def merge(self, head1: Optional[ListNode], head2: Optional[ListNode]) -> Optional[ListNode]:",
+    "        dummy = ListNode()",
+    "        node = dummy",
+    "        while head1 and head2:",
+    "            if head1.val < head2.val:",
+    "                node.next = head1",
+    "                head1 = head1.next",
+    "            else:",
+    "                node.next = head2",
+    "                head2 = head2.next",
+    "            node = node.next",
+    "",
+    "        node.next = head1 if head1 else head2",
+    "        return dummy.next"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def sortList(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        [[new|if not head or not head.next:|Base case: empty or single-node list is already sorted|遞迴終止條件：空串列或單一節點已是有序狀態，直接回傳]]\n            return head\n\n        [[mod|slow, fast = head, head.next|Start fast one step ahead so slow stops at the end of the left half (prevents infinite recursion on 2-node lists)|讓 fast 先領先一步，確保 slow 停在左半段尾節點，避免兩節點串列切分時無限遞迴]]\n        while fast and fast.next:\n            slow = slow.next\n            fast = fast.next.next\n\n        [[new|mid = slow.next|Save the head of the right half after the split point|記錄切分點後的右半段串列頭節點]]\n        [[new|slow.next = None|Disconnect left half from right half to form two independent lists|斷開左右兩半串列的連結，形成兩條獨立子串列]]\n\n        [[new|left = self.sortList(head)|Recursively sort the left half via merge sort|遞迴對左半段串列執行合併排序]]\n        [[new|right = self.sortList(mid)|Recursively sort the right half via merge sort|遞迴對右半段串列執行合併排序]]\n        [[new|return self.merge(left, right)|Merge the two sorted halves using the basic_2 template|呼叫 basic_2 模板將兩條已排序的子串列合併回傳]]\n\n    def merge(self, head1: Optional[ListNode], head2: Optional[ListNode]) -> Optional[ListNode]:\n        dummy = ListNode()\n        node = dummy\n        while head1 and head2:\n            if head1.val < head2.val:\n                node.next = head1\n                head1 = head1.next\n            else:\n                node.next = head2\n                head2 = head2.next\n            node = node.next\n\n        node.next = head1 if head1 else head2\n        return dummy.next\n",
+  "testCases": [
+    {
+      "input": {
+        "head": [
+          4,
+          2,
+          1,
+          3
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          -1,
+          5,
+          3,
+          4,
+          0
+        ]
+      },
+      "expected": [
+        -1,
+        0,
+        3,
+        4,
+        5
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": []
+      },
+      "expected": [],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1
+        ]
+      },
+      "expected": [
+        1
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          3,
+          1,
+          2,
+          3,
+          -5,
+          0,
+          -5
+        ]
+      },
+      "expected": [
+        -5,
+        -5,
+        0,
+        1,
+        2,
+        3,
+        3
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "problemId": 528,
+  "titleSlug": "random-pick-with-weight",
+  "title": "Random Pick with Weight",
+  "titleZh": "按權重隨機選擇",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/random-pick-with-weight/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Binary Search",
+    "Prefix Sum",
+    "Randomized"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "nums": "self.prefix（各索引權重累積的前綴和陣列，因所有權重皆為正整數故嚴格遞增，作為下界二分搜尋對象）",
+    "target": "target（在 [1, self.prefix[-1]] 區間內均勻隨機抽取的目標整數，對應各索引所佔的權重區段）",
+    "left": "left（半開區間 [left, right) 的左邊界，最終收斂至首個滿足 self.prefix[i] >= target 的索引）",
+    "right": "right（半開區間 [left, right) 的右邊界，初始化為 len(self.prefix)）",
+    "mid": "mid（二分搜尋中點索引 left + (right - left) // 2）",
+    "w": "w（輸入的正整數權重陣列，第 i 項代表選擇索引 i 的權重）",
+    "total": "total（初始化階段累加的權重總和，用於建構前綴和陣列 self.prefix）"
+  },
+  "complexity": {
+    "time": "O(n) init, O(log n) pickIndex",
+    "space": "O(n)"
+  },
+  "summary": "在初始化階段以 O(n) 時間走訪權重陣列 w，建構嚴格遞增的前綴和陣列 self.prefix，將索引 i 的權重對應至區間 (prefix[i-1], prefix[i]]（索引 0 對應 [1, prefix[0]]），使每個索引擁有的整數個數恰好等於 w[i]。每次呼叫 pickIndex() 時，先在 [1, self.prefix[-1]] 均勻隨機抽取目標值 target，接著在 self.prefix 上套用下界二分搜尋（Lower Bound）半開區間 [0, len(self.prefix)) 模板，以 O(log n) 找出第一個滿足 self.prefix[left] >= target 的索引 left 並回傳，確保每個索引被選中的機率嚴格等於 w[i] / sum(w)。初始化時間複雜度 O(n)，單次 pickIndex 時間複雜度 O(log n)，空間複雜度 O(n)。",
+  "entryPoint": "Solution",
+  "devPreview": [
+    "import random  # <- [NEW] 匯入 random 模組以執行均勻隨機整數抽樣",
+    "",
+    "",
+    "class Solution:",
+    "    def __init__(self, w: list[int]):",
+    "        self.prefix: list[int] = []  # <- [NEW] 建立前綴和陣列儲存各索引累積權重",
+    "        total = 0  # <- [NEW] 累加目前為止的總權重",
+    "        for weight in w:  # <- [NEW] 遍歷權重陣列 w 建構嚴格遞增的前綴和",
+    "            total += weight  # <- [NEW] 將目前索引的權重加入總和",
+    "            self.prefix.append(total)  # <- [NEW] 記錄當前累積權重至前綴和陣列",
+    "",
+    "    def pickIndex(self) -> int:",
+    "        target = random.randint(1, self.prefix[-1])  # <- [NEW] 在總權重範圍 [1, total] 內均勻隨機抽取目標值",
+    "        left, right = 0, len(self.prefix)  # <- [MOD] 在前綴和陣列 self.prefix 的半開區間 [0, len(self.prefix)) 執行下界二分搜尋",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if self.prefix[mid] < target:  # <- [MOD] 尋找首個累積權重大於等於 target 的索引位置",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "",
+    "        return left"
+  ],
+  "annotatedCode": "[[new|import random|Import random module for uniform integer sampling|匯入 random 模組以執行均勻隨機整數抽樣]]\n\n\nclass Solution:\n    def __init__(self, w: list[int]):\n        [[new|self.prefix: list[int] = []|Initialize prefix sum array to store cumulative weights|建立前綴和陣列儲存各索引累積權重]]\n        [[new|total = 0|Accumulate running sum of weights|累加目前為止的總權重]]\n        [[new|for weight in w:|Iterate through weights to build strictly increasing prefix sums|遍歷權重陣列 w 建構嚴格遞增的前綴和]]\n            [[new|total += weight|Add current weight to the running total|將目前索引的權重加入總和]]\n            [[new|self.prefix.append(total)|Append cumulative weight to prefix sum array|記錄當前累積權重至前綴和陣列]]\n\n    def pickIndex(self) -> int:\n        [[new|target = random.randint(1, self.prefix[-1])|Sample a uniform integer target in [1, total]|在總權重範圍 [1, total] 內均勻隨機抽取目標值]]\n        [[mod|left, right = 0, len(self.prefix)|Initialize half-open binary search range over self.prefix|在前綴和陣列 self.prefix 的半開區間 [0, len(self.prefix)) 執行下界二分搜尋]]\n        while left < right:\n            mid = left + (right - left) // 2\n            [[mod|if self.prefix[mid] < target:|Find the first index whose cumulative weight is at least target|尋找首個累積權重大於等於 target 的索引位置]]\n                left = mid + 1\n            else:\n                right = mid\n\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "w": [
+          1
+        ],
+        "trials": 1000
+      },
+      "weightedPickTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "w": [
+          1,
+          3
+        ],
+        "trials": 5000
+      },
+      "weightedPickTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "w": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "trials": 6000
+      },
+      "weightedPickTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "w": [
+          10,
+          1,
+          1,
+          1
+        ],
+        "trials": 6000
+      },
+      "weightedPickTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "w": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "trials": 5000
+      },
+      "weightedPickTest": true,
+      "expected": true
+    }
+  ]
+}

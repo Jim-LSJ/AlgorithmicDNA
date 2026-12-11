@@ -1,0 +1,132 @@
+{
+  "problemId": 767,
+  "titleSlug": "reorganize-string",
+  "title": "Reorganize String",
+  "titleZh": "重構字串",
+  "difficulty": "Medium",
+  "rating": 1681.3,
+  "contest": "Weekly Contest 68",
+  "leetcodeUrl": "https://leetcode.com/problems/reorganize-string/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "counts": "統計每個字元出現次數的雜湊表",
+    "heap": "以負頻率建構的最大堆積，優先取出剩餘次數最多的字元",
+    "freq": "當前從堆積取出的字元負頻率",
+    "ch": "當前從堆積取出的字元",
+    "res": "依序收集重排後字元的結果陣列",
+    "prev_freq": "上一步剛放置字元的剩餘負頻率（暫存冷卻以避免相鄰重複）",
+    "prev_ch": "上一步剛放置的字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用貪婪策略搭配最大堆積（Greedy Max-Heap）解決相鄰字元不可重複的重排問題。首先以雜湊表 counts 統計各字元頻率，並依據鴿籠原理進行可行性剪枝：若出現次數最多的字元頻率超過 (len(s) + 1) // 2，必然無法避免相鄰重複，直接回傳空字串。接著將所有 (-freq, ch) 放入最大堆積 heap 中，每一步皆貪婪取出目前剩餘次數最多的字元加入結果陣列 res，並將上一步暫存冷卻且仍有剩餘次數的字元 (prev_freq, prev_ch) 重新推回堆積，再把當前字元次數減一後設為新的暫存冷卻字元。由於冷卻機制保證剛放入的字元不會在下一步立刻被再次選中，且合法條件確保每步都存在可選的其他字元，最終必能構造出合法重排。因字母表大小最多為 26，每次堆積操作為 O(log 26) = O(1)，總時間複雜度為 O(n)；結果陣列佔用 O(n) 空間（堆積與計數表為 O(1)）。",
+  "entryPoint": "reorganizeString",
+  "devPreview": [
+    "from collections import Counter",
+    "import heapq",
+    "",
+    "class Solution:",
+    "    def reorganizeString(self, s: str) -> str:",
+    "        counts = Counter(s)",
+    "        if max(counts.values()) > (len(s) + 1) // 2:  # <- [NEW] 鴿籠原理剪枝：最高頻率超過總長度一半（無條件進位）時無解",
+    "            return \"\"",
+    "        heap = [(-freq, ch) for ch, freq in counts.items()]  # <- [NEW] 以負頻率建立最大堆積，使剩餘次數最多的字元優先出堆",
+    "        heapq.heapify(heap)",
+    "        res = []",
+    "        prev_freq, prev_ch = 0, \"\"  # <- [NEW] 暫存上一步剛放置的字元作為冷卻狀態，防止相鄰重複",
+    "        while heap:",
+    "            freq, ch = heapq.heappop(heap)  # <- [NEW] 貪婪取出當前可用且剩餘頻率最高的字元",
+    "            res.append(ch)",
+    "            if prev_freq < 0:  # <- [NEW] 若上一步暫存的字元仍有剩餘次數，結束冷卻並重新推回堆積",
+    "                heapq.heappush(heap, (prev_freq, prev_ch))",
+    "            prev_freq, prev_ch = freq + 1, ch  # <- [NEW] 將當前字元剩餘次數減一（負值加一）並置入冷卻槽",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "from collections import Counter\nimport heapq\n\nclass Solution:\n    def reorganizeString(self, s: str) -> str:\n        counts = Counter(s)\n        [[new|if max(counts.values()) > (len(s) + 1) // 2:|Pigeonhole check: impossible if the most frequent character exceeds half the length rounded up|鴿籠原理剪枝：最高頻率超過總長度一半（無條件進位）時無解]]\n            return \"\"\n        [[new|heap = [(-freq, ch) for ch, freq in counts.items()]|Build a max-heap using negated frequencies so the most frequent character is popped first|以負頻率建立最大堆積，使剩餘次數最多的字元優先出堆]]\n        heapq.heapify(heap)\n        res = []\n        [[new|prev_freq, prev_ch = 0, \"\"|Hold the previously placed character in cooldown to prevent adjacent duplicates|暫存上一步剛放置的字元作為冷卻狀態，防止相鄰重複]]\n        while heap:\n            [[new|freq, ch = heapq.heappop(heap)|Greedily pop the available character with the highest remaining frequency|貪婪取出當前可用且剩餘頻率最高的字元]]\n            res.append(ch)\n            [[new|if prev_freq < 0:|Re-insert the cooled-down character into the heap if it still has remaining count|若上一步暫存的字元仍有剩餘次數，結束冷卻並重新推回堆積]]\n                heapq.heappush(heap, (prev_freq, prev_ch))\n            [[new|prev_freq, prev_ch = freq + 1, ch|Decrement the current character's remaining count and move it into cooldown|將當前字元剩餘次數減一（負值加一）並置入冷卻槽]]\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aab"
+      },
+      "expected": "valid",
+      "reorganizeStringTest": true
+    },
+    {
+      "input": {
+        "s": "aaab"
+      },
+      "expected": "",
+      "reorganizeStringTest": true
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": "valid",
+      "reorganizeStringTest": true
+    },
+    {
+      "input": {
+        "s": "aaabb"
+      },
+      "expected": "valid",
+      "reorganizeStringTest": true
+    },
+    {
+      "input": {
+        "s": "aaaabb"
+      },
+      "expected": "",
+      "reorganizeStringTest": true
+    },
+    {
+      "input": {
+        "s": "vvvlo"
+      },
+      "expected": "valid",
+      "reorganizeStringTest": true
+    },
+    {
+      "input": {
+        "s": "abcdef"
+      },
+      "expected": "valid",
+      "reorganizeStringTest": true
+    },
+    {
+      "input": {
+        "s": "aa"
+      },
+      "expected": "",
+      "reorganizeStringTest": true
+    },
+    {
+      "input": {
+        "s": "aabbcc"
+      },
+      "expected": "valid",
+      "reorganizeStringTest": true
+    },
+    {
+      "input": {
+        "s": "baaba"
+      },
+      "expected": "valid",
+      "reorganizeStringTest": true
+    }
+  ]
+}

@@ -1,0 +1,403 @@
+{
+  "problemId": 460,
+  "titleSlug": "lfu-cache",
+  "title": "LFU Cache",
+  "titleZh": "LFU 快取",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/lfu-cache/",
+  "officialTags": [
+    "Hash Table",
+    "Linked List",
+    "Design",
+    "Doubly-Linked List"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "capacity": "快取的最大容量上限，若小於等於 0 則不儲存任何鍵值對",
+    "min_freq": "目前快取中所有存活鍵的最小使用頻率，用於 O(1) 定位淘汰桶",
+    "key_to_freq": "雜湊表，記錄每個鍵目前對應的使用頻率",
+    "freq_to_kv": "頻率分桶字典，將每個頻率映射至一個 OrderedDict 以維護同頻率內的 LRU 順序",
+    "freq": "目標鍵在更新前的舊使用頻率",
+    "evict_key": "快取滿載時從 min_freq 桶最前端彈出的最久未使用淘汰鍵"
+  },
+  "complexity": {
+    "time": "O(1) per get and put",
+    "space": "O(capacity)"
+  },
+  "summary": "使用雙層雜湊結構達成 get 與 put 皆為 O(1) 時間複雜度：key_to_freq 記錄每個鍵的使用頻率，freq_to_kv 將每個頻率映射至一個 OrderedDict（底層為雜湊表加雙向鏈結串列），以 O(1) 維護同頻率鍵的 LRU 順序，並以 min_freq 追蹤當前最小頻率。呼叫 get(key) 或更新已存在的鍵時，透過 _touch 將鍵從舊頻率桶移至 freq + 1 桶尾端；若舊頻率桶變空且恰好等於 min_freq，則刪除該空桶並將 min_freq 遞增 1。呼叫 put(key, value) 插入新鍵時，若 capacity <= 0 直接返回；若快取已滿，透過 freq_to_kv[min_freq].popitem(last=False) 淘汰最小頻率中最久未使用的鍵，再將新鍵插入頻率 1 的桶並重設 min_freq = 1。",
+  "entryPoint": "LFUCache",
+  "devPreview": [
+    "from collections import OrderedDict, defaultdict",
+    "",
+    "",
+    "class LFUCache:",
+    "    def __init__(self, capacity: int):",
+    "        self.capacity = capacity",
+    "        self.min_freq = 0  # <- [NEW] 追蹤當前最小使用頻率，以 O(1) 定位待淘汰的頻率桶",
+    "        self.key_to_freq: dict[int, int] = {}  # <- [NEW] 雜湊表，映射每個鍵至其目前的使用頻率",
+    "        self.freq_to_kv: defaultdict[int, OrderedDict[int, int]] = defaultdict(OrderedDict)  # <- [NEW] 每個頻率對應一個 OrderedDict，維持同頻率內的 LRU 順序",
+    "",
+    "    def _touch(self, key: int) -> int:",
+    "        freq = self.key_to_freq[key]",
+    "        val = self.freq_to_kv[freq].pop(key)  # <- [NEW] 從舊頻率桶移除該鍵並取得對應值",
+    "        if not self.freq_to_kv[freq]:",
+    "            del self.freq_to_kv[freq]",
+    "            if freq == self.min_freq:",
+    "                self.min_freq += 1  # <- [NEW] 若最小頻率桶已清空，將 min_freq 遞增 1",
+    "        self.key_to_freq[key] = freq + 1",
+    "        self.freq_to_kv[freq + 1][key] = val  # <- [NEW] 插入至 freq + 1 桶尾端作為最近使用元素",
+    "        return val",
+    "",
+    "    def get(self, key: int) -> int:",
+    "        if key not in self.key_to_freq:",
+    "            return -1",
+    "        return self._touch(key)  # <- [NEW] 命中快取時遞增使用頻率並回傳對應值",
+    "",
+    "    def put(self, key: int, value: int) -> None:",
+    "        if self.capacity <= 0:  # <- [NEW] 處理容量小於等於 0 的邊界情況，直接返回",
+    "            return",
+    "        if key in self.key_to_freq:",
+    "            self._touch(key)",
+    "            self.freq_to_kv[self.key_to_freq[key]][key] = value  # <- [NEW] 鍵已存在時僅更新數值與頻率，不觸發淘汰",
+    "            return",
+    "        if len(self.key_to_freq) >= self.capacity:",
+    "            evict_key, _ = self.freq_to_kv[self.min_freq].popitem(last=False)  # <- [NEW] 快取已滿時淘汰 min_freq 桶中最久未使用的鍵",
+    "            del self.key_to_freq[evict_key]",
+    "            if not self.freq_to_kv[self.min_freq]:",
+    "                del self.freq_to_kv[self.min_freq]",
+    "        self.key_to_freq[key] = 1",
+    "        self.freq_to_kv[1][key] = value",
+    "        self.min_freq = 1  # <- [NEW] 新插入鍵的頻率必為 1，同步將 min_freq 重設為 1"
+  ],
+  "annotatedCode": "from collections import OrderedDict, defaultdict\n\n\nclass LFUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        [[new|self.min_freq = 0|Track current minimum frequency for O(1) eviction lookup|追蹤當前最小使用頻率，以 O(1) 定位待淘汰的頻率桶]]\n        [[new|self.key_to_freq: dict[int, int] = {}|Map each key to its current usage frequency|雜湊表，映射每個鍵至其目前的使用頻率]]\n        [[new|self.freq_to_kv: defaultdict[int, OrderedDict[int, int]] = defaultdict(OrderedDict)|Map each frequency to an OrderedDict preserving LRU order|每個頻率對應一個 OrderedDict，維持同頻率內的 LRU 順序]]\n\n    def _touch(self, key: int) -> int:\n        freq = self.key_to_freq[key]\n        [[new|val = self.freq_to_kv[freq].pop(key)|Remove key from its old frequency bucket and fetch its value|從舊頻率桶移除該鍵並取得對應值]]\n        if not self.freq_to_kv[freq]:\n            del self.freq_to_kv[freq]\n            if freq == self.min_freq:\n                [[new|self.min_freq += 1|Advance min_freq when the minimum frequency bucket becomes empty|若最小頻率桶已清空，將 min_freq 遞增 1]]\n        self.key_to_freq[key] = freq + 1\n        [[new|self.freq_to_kv[freq + 1][key] = val|Insert key at the most-recent end of bucket freq + 1|插入至 freq + 1 桶尾端作為最近使用元素]]\n        return val\n\n    def get(self, key: int) -> int:\n        if key not in self.key_to_freq:\n            return -1\n        [[new|return self._touch(key)|Increment frequency on cache hit and return value|命中快取時遞增使用頻率並回傳對應值]]\n\n    def put(self, key: int, value: int) -> None:\n        [[new|if self.capacity <= 0:|Guard against non-positive capacity edge case|處理容量小於等於 0 的邊界情況，直接返回]]\n            return\n        if key in self.key_to_freq:\n            self._touch(key)\n            [[new|self.freq_to_kv[self.key_to_freq[key]][key] = value|Update value and frequency in-place without eviction|鍵已存在時僅更新數值與頻率，不觸發淘汰]]\n            return\n        if len(self.key_to_freq) >= self.capacity:\n            [[new|evict_key, _ = self.freq_to_kv[self.min_freq].popitem(last=False)|Evict the least recently used key from the min_freq bucket|快取已滿時淘汰 min_freq 桶中最久未使用的鍵]]\n            del self.key_to_freq[evict_key]\n            if not self.freq_to_kv[self.min_freq]:\n                del self.freq_to_kv[self.min_freq]\n        self.key_to_freq[key] = 1\n        self.freq_to_kv[1][key] = value\n        [[new|self.min_freq = 1|Reset min_freq to 1 for the newly inserted key|新插入鍵的頻率必為 1，同步將 min_freq 重設為 1]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "LFUCache",
+          "put",
+          "put",
+          "get",
+          "put",
+          "get",
+          "get",
+          "put",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        -1,
+        3,
+        null,
+        -1,
+        3,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "LFUCache",
+          "put",
+          "put",
+          "put",
+          "get",
+          "get",
+          "put",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [
+            2
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            20
+          ],
+          [
+            1,
+            100
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3,
+            30
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        100,
+        20,
+        null,
+        -1,
+        100,
+        30
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "LFUCache",
+          "put",
+          "get",
+          "put",
+          "get"
+        ],
+        "args": [
+          [
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        -1,
+        null,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "LFUCache",
+          "put",
+          "put",
+          "put",
+          "get",
+          "get",
+          "get",
+          "put",
+          "put",
+          "get",
+          "get",
+          "get",
+          "get",
+          "put",
+          "get",
+          "get"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            1,
+            11
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1,
+        2,
+        3,
+        null,
+        null,
+        -1,
+        3,
+        11,
+        4,
+        null,
+        -1,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "LFUCache",
+          "put",
+          "get",
+          "put",
+          "get",
+          "put",
+          "get",
+          "get"
+        ],
+        "args": [
+          [
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        1,
+        null,
+        2,
+        null,
+        -1,
+        3
+      ]
+    }
+  ]
+}

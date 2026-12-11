@@ -1,0 +1,221 @@
+{
+  "problemId": 143,
+  "titleSlug": "reorder-list",
+  "title": "Reorder List",
+  "titleZh": "重排鏈結串列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/reorder-list/",
+  "officialTags": [
+    "Linked List",
+    "Two Pointers",
+    "Stack",
+    "Recursion"
+  ],
+  "patternIds": [
+    "linked-list/reverse",
+    "linked-list/slow-fast"
+  ],
+  "templateVariant": [
+    "patterns/linked-list/reverse_1.py",
+    "patterns/linked-list/slow-fast_1.py"
+  ],
+  "variableMapping": {
+    "head": "head (輸入的單向鏈結串列頭節點，原地修改不回傳)",
+    "slow": "slow (慢指標，每次走一步；迴圈結束時指向串列中點，作為前半段的尾節點)",
+    "fast": "fast (快指標，每次走兩步，抵達串列尾端時停止)",
+    "second": "second (切出的後半段鏈結串列指標，先用於反轉，再用於交替合併)",
+    "prev": "prev (反轉後半段串列時的前驅節點指標，反轉結束後指向後半段新頭節點)",
+    "next_node": "next_node (反轉串列時暫存的下一個節點)",
+    "first": "first (交替合併階段指向前半段當前節點的指標)",
+    "tmp1": "tmp1 (合併階段暫存前半段下一個節點 first.next)",
+    "tmp2": "tmp2 (合併階段暫存後半段下一個節點 second.next)"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "本題為組合模板題（linked-list/reverse + linked-list/slow-fast），要求在不修改節點數值的前提下，以 O(1) 額外空間將鏈結串列 L0→L1→…→Ln 重排為 L0→Ln→L1→Ln-1→…。整體拆分為三個線性步驟：第一步套用快慢指標模板（slow-fast_1），以 slow = fast = head 同步推進找到中點 slow，將後半段切出為 second = slow.next，並令 slow.next = None 斷開前後兩半以避免合併時產生環；第二步套用反轉串列模板（reverse_1），原地將後半段 second 反轉，反轉完成後的頭節點為 prev；第三步以雙指標 first = head 與 second = prev 原地交替穿插合併，每次暫存 tmp1 = first.next 與 tmp2 = second.next 後改寫指標為 first.next = second 與 second.next = tmp1，直到較短或等長的後半段耗盡為止。三階段皆僅線性走訪一次且只使用常數個指標，時間複雜度為 O(N)，空間複雜度為 O(1)。",
+  "entryPoint": "reorderList",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def reorderList(self, head: Optional[ListNode]) -> None:",
+    "        if not head or not head.next:  # <- [NEW] 串列為空或僅有單一節點時無須重排，直接返回",
+    "            return",
+    "",
+    "        slow = fast = head",
+    "        while fast and fast.next:",
+    "            slow = slow.next",
+    "            fast = fast.next.next",
+    "",
+    "        second = slow.next  # <- [NEW] 從中間節點 slow 之後切出後半段串列",
+    "        slow.next = None  # <- [NEW] 斷開前半段尾端連結，避免合併時產生環",
+    "",
+    "        prev = None",
+    "        while second:  # <- [MOD] 改為反轉切出的後半段串列 second 而非整條 head",
+    "            next_node = second.next",
+    "            second.next = prev",
+    "            prev = second",
+    "            second = next_node",
+    "",
+    "        first, second = head, prev  # <- [NEW] 設定雙指標分別指向前半段頭節點與反轉後的後半段頭節點",
+    "        while second:  # <- [NEW] 交替穿插合併，直到較短或等長的後半段耗盡",
+    "            tmp1, tmp2 = first.next, second.next  # <- [NEW] 先暫存兩段串列的下一個節點，避免改寫指標後遺失",
+    "            first.next = second  # <- [NEW] 將前半段當前節點指向後半段當前節點",
+    "            second.next = tmp1  # <- [NEW] 將後半段當前節點接回前半段的下一個節點",
+    "            first, second = tmp1, tmp2  # <- [NEW] 同步推進兩段串列的指標至下一組節點"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def reorderList(self, head: Optional[ListNode]) -> None:\n        [[new|if not head or not head.next:|Early return for empty or single-node list|串列為空或僅有單一節點時無須重排，直接返回]]\n            return\n\n        slow = fast = head\n        while fast and fast.next:\n            slow = slow.next\n            fast = fast.next.next\n\n        [[new|second = slow.next|Detach second half starting after middle node slow|從中間節點 slow 之後切出後半段串列]]\n        [[new|slow.next = None|Terminate first half to prevent cycles during merge|斷開前半段尾端連結，避免合併時產生環]]\n\n        prev = None\n        while [[mod|second|Reverse the detached second half instead of head|改為反轉切出的後半段串列 second 而非整條 head]]:\n            next_node = second.next\n            second.next = prev\n            prev = second\n            second = next_node\n\n        [[new|first, second = head, prev|Prepare pointers to interleave first half and reversed second half|設定雙指標分別指向前半段頭節點與反轉後的後半段頭節點]]\n        [[new|while second:|Interleave until the shorter or equal second half is exhausted|交替穿插合併，直到較短或等長的後半段耗盡]]\n            [[new|tmp1, tmp2 = first.next, second.next|Save next pointers before rewiring links in-place|先暫存兩段串列的下一個節點，避免改寫指標後遺失]]\n            [[new|first.next = second|Link current first-half node to current second-half node|將前半段當前節點指向後半段當前節點]]\n            [[new|second.next = tmp1|Link second-half node back to the saved next first-half node|將後半段當前節點接回前半段的下一個節點]]\n            [[new|first, second = tmp1, tmp2|Advance both pointers to the next pair of nodes|同步推進兩段串列的指標至下一組節點]]\n",
+  "testCases": [
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": [
+        1,
+        4,
+        2,
+        3
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "inPlaceArg": "head",
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": [
+        1,
+        5,
+        2,
+        4,
+        3
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "inPlaceArg": "head",
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1
+        ]
+      },
+      "expected": [
+        1
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "inPlaceArg": "head",
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "inPlaceArg": "head",
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": [
+        1,
+        3,
+        2
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "inPlaceArg": "head",
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60
+        ]
+      },
+      "expected": [
+        10,
+        60,
+        20,
+        50,
+        30,
+        40
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "inPlaceArg": "head",
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "expected": [
+        1,
+        7,
+        2,
+        6,
+        3,
+        5,
+        4
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "inPlaceArg": "head",
+      "linkedListOutput": true
+    }
+  ]
+}

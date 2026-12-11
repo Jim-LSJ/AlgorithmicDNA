@@ -1,0 +1,184 @@
+{
+  "problemId": 687,
+  "titleSlug": "longest-univalue-path",
+  "title": "Longest Univalue Path",
+  "titleZh": "最長同值路徑",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/longest-univalue-path/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "ans": "全域最長同值路徑的邊數，初始化為 0",
+    "postorder": "後序遞迴函式（對應模板的 postorder），回傳以 node 為起點向下延伸的最長單邊同值路徑邊數",
+    "node": "當前進行後序走訪的二元樹節點（對應模板的 node）",
+    "left": "左子節點向下延伸的最長單邊同值路徑邊數",
+    "right": "右子節點向下延伸的最長單邊同值路徑邊數",
+    "left_arrow": "從當前節點往左子樹可延續的同值路徑邊數（若左子節點值相同則為 left + 1，否則為 0）",
+    "right_arrow": "從當前節點往右子樹可延續的同值路徑邊數（若右子節點值相同則為 right + 1，否則為 0）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h) (recursion stack, where h is the height of the tree, O(n) worst case for skewed trees)"
+  },
+  "summary": "任意一條同值路徑必然在某個最高節點處轉折，由該節點向左、右子樹各自向下延伸的同值單邊路徑拼接而成。我們沿用二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)），讓 postorder(node) 回傳以 node 為起點向下延伸的最長單邊同值路徑邊數：先遞迴求得左右子樹結果 left 與 right；若左子節點存在且其值等於 node.val，則向左延續的邊數 left_arrow = left + 1，否則歸零；右子樹同理計算 right_arrow。接著以經過 node 的完整同值路徑邊數 left_arrow + right_arrow 更新全域最大值 ans，最後回傳 max(left_arrow, right_arrow) 供父節點向上拼接。每個節點僅拜訪一次，時間複雜度為 O(n)，遞迴堆疊空間複雜度為 O(h)。",
+  "entryPoint": "longestUnivaluePath",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def longestUnivaluePath(self, root: Optional[TreeNode]) -> int:",
+    "        ans = 0  # <- [NEW] 維護目前已找到的最長同值路徑邊數",
+    "",
+    "        def postorder(node: Optional[TreeNode]) -> int:",
+    "            nonlocal ans  # <- [NEW] 宣告 nonlocal 以於遞迴中更新全域最長路徑 ans",
+    "            if not node:",
+    "                return 0  # <- [MOD] 終止條件：空節點回傳 0（取代原模板的空 return）",
+    "            left = postorder(node.left)  # <- [MOD] 遞迴取得左子節點向下的最長單邊同值路徑邊數",
+    "            right = postorder(node.right)  # <- [MOD] 遞迴取得右子節點向下的最長單邊同值路徑邊數",
+    "            left_arrow = left + 1 if node.left and node.left.val == node.val else 0  # <- [NEW] 若左子節點與當前節點同值則延伸左路徑，否則歸零",
+    "            right_arrow = right + 1 if node.right and node.right.val == node.val else 0  # <- [NEW] 若右子節點與當前節點同值則延伸右路徑，否則歸零",
+    "            ans = max(ans, left_arrow + right_arrow)  # <- [MOD] 後序處理：以經過 node 轉折的同值路徑邊數更新全域最大值（取代 print(node.val)）",
+    "            return max(left_arrow, right_arrow)  # <- [NEW] 回傳以 node 為起點向下延伸的最長單邊同值路徑邊數給父節點",
+    "",
+    "        postorder(root)",
+    "        return ans  # <- [NEW] 回傳整棵樹的最長同值路徑邊數"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def longestUnivaluePath(self, root: Optional[TreeNode]) -> int:\n        [[new|ans = 0|Track the global maximum univalue path length in edges|維護目前已找到的最長同值路徑邊數]]\n\n        def postorder(node: Optional[TreeNode]) -> int:\n            [[new|nonlocal ans|Allow nested postorder helper to update outer ans|宣告 nonlocal 以於遞迴中更新全域最長路徑 ans]]\n            if not node:\n                [[mod|return 0|Base case: empty node contributes 0 edges instead of returning None|終止條件：空節點回傳 0（取代原模板的空 return）]]\n            [[mod|left = postorder(node.left)|Capture longest downward univalue path from left child|遞迴取得左子節點向下的最長單邊同值路徑邊數]]\n            [[mod|right = postorder(node.right)|Capture longest downward univalue path from right child|遞迴取得右子節點向下的最長單邊同值路徑邊數]]\n            [[new|left_arrow = left + 1 if node.left and node.left.val == node.val else 0|Extend left univalue path by 1 edge if left child matches node.val, else reset to 0|若左子節點與當前節點同值則延伸左路徑，否則歸零]]\n            [[new|right_arrow = right + 1 if node.right and node.right.val == node.val else 0|Extend right univalue path by 1 edge if right child matches node.val, else reset to 0|若右子節點與當前節點同值則延伸右路徑，否則歸零]]\n            [[mod|ans = max(ans, left_arrow + right_arrow)|Postorder step: update global answer with the path turning at node instead of printing|後序處理：以經過 node 轉折的同值路徑邊數更新全域最大值（取代 print(node.val)）]]\n            [[new|return max(left_arrow, right_arrow)|Return the longer single-branch downward univalue path to parent|回傳以 node 為起點向下延伸的最長單邊同值路徑邊數給父節點]]\n\n        postorder(root)\n        [[new|return ans|Return the longest univalue path length in the tree|回傳整棵樹的最長同值路徑邊數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          5,
+          4,
+          5,
+          1,
+          1,
+          null,
+          5
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          4,
+          5,
+          4,
+          4,
+          null,
+          5
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": []
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 4
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          2,
+          2,
+          null,
+          null,
+          2,
+          null,
+          null,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 4
+    },
+    {
+      "input": {
+        "root": [
+          -1,
+          -1,
+          -1,
+          -2,
+          -1,
+          null,
+          -1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 4
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    }
+  ]
+}

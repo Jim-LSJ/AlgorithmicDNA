@@ -1,0 +1,175 @@
+{
+  "problemId": 502,
+  "titleSlug": "ipo",
+  "title": "IPO",
+  "titleZh": "IPO",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/ipo/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "k": "最多可執行的相異專案數量上限",
+    "w": "當前擁有的總資本，完成專案後會累加對應的純利潤",
+    "profits": "每個專案完成後可獲得的純利潤陣列",
+    "capital": "每個專案啟動所需的最低資本陣列",
+    "projects": "將專案依 (所需資本, 純利潤) 配對並按所需資本遞增排序的串列",
+    "n": "專案總數量",
+    "idx": "指向下一個尚未解鎖專案的單調遞增索引指標",
+    "max_heap": "以負數利潤模擬的最大堆積，存放目前資本足以啟動的候選專案利潤"
+  },
+  "complexity": {
+    "time": "O(n log n + k log n)",
+    "space": "O(n)"
+  },
+  "summary": "由於完成專案後只會增加總資本而不會消耗資本，每一輪都應貪心地從所有「所需資本 ≤ 當前資本 w」的候選專案中挑選純利潤最高者。先將專案以 (capital[i], profits[i]) 配對並依所需資本遞增排序，搭配單調遞增指標 idx 與最大堆積 max_heap（Python 中以負值存入 heapq 模擬）。最多重複 k 輪：每輪先將所有 projects[idx][0] <= w 的專案利潤推入 max_heap，若堆積為空代表已無可啟動專案則提前結束，否則彈出最大利潤並累加至 w。每個專案最多入堆與出堆各一次，整體時間複雜度為 O(n log n + k log n)，空間複雜度為 O(n)。",
+  "entryPoint": "findMaximizedCapital",
+  "devPreview": [
+    "import heapq  # <- [NEW] 匯入 heapq 模組以維護候選專案利潤的最大堆積",
+    "",
+    "class Solution:",
+    "    def findMaximizedCapital(self, k: int, w: int, profits: list[int], capital: list[int]) -> int:",
+    "        projects = sorted(zip(capital, profits))  # <- [NEW] 將專案配對並依所需最低資本由小到大排序",
+    "        n = len(projects)  # <- [NEW] 記錄專案總數作為指標掃描邊界",
+    "        idx = 0  # <- [NEW] 初始化指向尚未解鎖專案的單調指標",
+    "        max_heap: list[int] = []  # <- [NEW] 初始化最大堆積（以負數存放利潤）以追蹤可啟動專案",
+    "        for _ in range(k):  # <- [NEW] 最多依序選擇並完成 k 個相異專案",
+    "            while idx < n and projects[idx][0] <= w:  # <- [NEW] 將所有目前資本足以啟動的專案加入候選堆積",
+    "                heapq.heappush(max_heap, -projects[idx][1])  # <- [NEW] 將解鎖專案的純利潤取負號後推入最大堆積",
+    "                idx += 1  # <- [NEW] 推進單調指標，確保每個專案最多僅入堆一次",
+    "            if not max_heap:  # <- [NEW] 若目前無任何可啟動的專案則無法繼續擴張資本，提前跳出",
+    "                break  # <- [NEW] 結束選取迴圈",
+    "            w += -heapq.heappop(max_heap)  # <- [NEW] 貪心彈出候選中利潤最高者並將純利潤累加至當前資本",
+    "        return w"
+  ],
+  "annotatedCode": "[[new|import heapq|Import heapq to maintain a max-heap of available project profits|匯入 heapq 模組以維護候選專案利潤的最大堆積]]\n\nclass Solution:\n    def findMaximizedCapital(self, k: int, w: int, profits: list[int], capital: list[int]) -> int:\n        [[new|projects = sorted(zip(capital, profits))|Pair each project's required capital with its profit and sort by capital ascending|將專案配對並依所需最低資本由小到大排序]]\n        [[new|n = len(projects)|Store the total number of projects|記錄專案總數作為指標掃描邊界]]\n        [[new|idx = 0|Initialize a monotonic pointer for unlocked projects|初始化指向尚未解鎖專案的單調指標]]\n        [[new|max_heap: list[int] = []|Initialize a max-heap using negated profits for affordable projects|初始化最大堆積（以負數存放利潤）以追蹤可啟動專案]]\n        [[new|for _ in range(k):|Select and complete up to k distinct projects|最多依序選擇並完成 k 個相異專案]]\n            [[new|while idx < n and projects[idx][0] <= w:|Push all projects whose required capital is within current capital w|將所有目前資本足以啟動的專案加入候選堆積]]\n                [[new|heapq.heappush(max_heap, -projects[idx][1])|Push negated profit into the max-heap|將解鎖專案的純利潤取負號後推入最大堆積]]\n                [[new|idx += 1|Advance the pointer so each project is pushed at most once|推進單調指標，確保每個專案最多僅入堆一次]]\n            [[new|if not max_heap:|Stop early if no affordable project is available|若目前無任何可啟動的專案則無法繼續擴張資本，提前跳出]]\n                [[new|break|Exit the selection loop|結束選取迴圈]]\n            [[new|w += -heapq.heappop(max_heap)|Greedily pick the highest-profit project and add its profit to w|貪心彈出候選中利潤最高者並將純利潤累加至當前資本]]\n        return w\n",
+  "testCases": [
+    {
+      "input": {
+        "k": 2,
+        "w": 0,
+        "profits": [
+          1,
+          2,
+          3
+        ],
+        "capital": [
+          0,
+          1,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "k": 3,
+        "w": 0,
+        "profits": [
+          1,
+          2,
+          3
+        ],
+        "capital": [
+          0,
+          1,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "k": 1,
+        "w": 0,
+        "profits": [
+          1,
+          2,
+          3
+        ],
+        "capital": [
+          1,
+          1,
+          2
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "k": 10,
+        "w": 0,
+        "profits": [
+          1,
+          2,
+          3
+        ],
+        "capital": [
+          0,
+          1,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "k": 0,
+        "w": 5,
+        "profits": [
+          1,
+          2
+        ],
+        "capital": [
+          0,
+          0
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "k": 2,
+        "w": 1,
+        "profits": [
+          5,
+          2,
+          3
+        ],
+        "capital": [
+          2,
+          0,
+          1
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "k": 3,
+        "w": 10,
+        "profits": [
+          0,
+          5,
+          0,
+          10
+        ],
+        "capital": [
+          0,
+          10,
+          5,
+          20
+        ]
+      },
+      "expected": 15
+    }
+  ]
+}

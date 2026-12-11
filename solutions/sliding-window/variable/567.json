@@ -1,0 +1,121 @@
+{
+  "problemId": 567,
+  "titleSlug": "permutation-in-string",
+  "title": "Permutation in String",
+  "titleZh": "字串的排列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/permutation-in-string/",
+  "officialTags": [
+    "Hash Table",
+    "Two Pointers",
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "s1": "目標字串（僅含小寫英文字母），用來檢查其排列是否出現於 s2 中",
+    "s2": "主字串（僅含小寫英文字母），滑動視窗在其上掃描",
+    "left": "滑動視窗左邊界索引",
+    "right": "滑動視窗右邊界索引",
+    "window_count": "目前視窗內各字元的出現次數（defaultdict(int)，最多 26 個小寫字母）",
+    "need": "目標字串 s1 中各字元所需的出現次數（Counter(s1)）",
+    "valid": "目前視窗內已達到目標需求頻率的不同字元種類數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "使用滑動視窗 [left, right] 搭配字元頻率表 window_count、目標頻率表 need 與已達標字元種類數 valid：先以 Counter(s1) 統計目標字元需求 need，右指標擴張時更新 window_count，若新加入字元剛好達到需求次數則 valid 加一；當視窗長度達到 len(s1) 時，若 valid == len(need) 代表目前長度為 len(s1) 的視窗即為 s1 的一個排列，直接回傳 True，否則從左側移出 s2[left] 並於其原本剛好達標時將 valid 減一，同時右移 left。左右指標各遍歷 s2 一次，時間複雜度為 O(n)；因僅含 26 個小寫英文字母，額外空間複雜度為 O(1)。",
+  "entryPoint": "checkInclusion",
+  "devPreview": [
+    "from collections import Counter, defaultdict  # <- [MOD] 引入 Counter 與 defaultdict，同時統計目標字串 s1 與視窗內的字元頻率",
+    "",
+    "",
+    "class Solution:",
+    "    def checkInclusion(self, s1: str, s2: str) -> bool:",
+    "        left = 0",
+    "        window_count = defaultdict(int)",
+    "        need = Counter(s1)  # <- [NEW] 統計目標字串 s1 中各字元所需的出現次數",
+    "        valid = 0  # <- [NEW] 記錄目前已有幾種目標字元達到需求頻率",
+    "",
+    "        for right in range(len(s2)):",
+    "            # expand",
+    "            window_count[s2[right]] += 1",
+    "            if s2[right] in need and window_count[s2[right]] == need[s2[right]]:  # <- [NEW] 檢查新加入的字元是否剛好達到 s1 中的需求次數",
+    "                valid += 1  # <- [NEW] 已滿足需求的字元種類數加一",
+    "",
+    "            # shrink when window reaches len(s1)",
+    "            while right + 1 - left >= len(s1):  # <- [MOD] 當視窗長度達到 len(s1) 時檢查是否匹配並從左側收縮",
+    "                if valid == len(need):  # <- [NEW] 若所有目標字元皆滿足需求頻率，代表找到 s1 的排列",
+    "                    return True  # <- [NEW] 立即回傳 True",
+    "                if s2[left] in need and window_count[s2[left]] == need[s2[left]]:  # <- [NEW] 檢查移出 s2[left] 後是否不再滿足該字元的需求次數",
+    "                    valid -= 1  # <- [NEW] 已滿足需求的字元種類數減一",
+    "                window_count[s2[left]] -= 1",
+    "                left += 1",
+    "",
+    "        return False  # <- [MOD] 遍歷完畢仍未找到排列則回傳 False，取代回傳 max_len"
+  ],
+  "annotatedCode": "[[mod|from collections import Counter, defaultdict|Import Counter alongside defaultdict to count target character frequencies in s1|引入 Counter 與 defaultdict，同時統計目標字串 s1 與視窗內的字元頻率]]\n\n\nclass Solution:\n    def checkInclusion(self, s1: str, s2: str) -> bool:\n        left = 0\n        window_count = defaultdict(int)\n        [[new|need = Counter(s1)|Count required frequency of each character in s1|統計目標字串 s1 中各字元所需的出現次數]]\n        [[new|valid = 0|Track how many distinct characters in need have met their required frequency|記錄目前已有幾種目標字元達到需求頻率]]\n\n        for right in range(len(s2)):\n            # expand\n            window_count[s2[right]] += 1\n            [[new|if s2[right] in need and window_count[s2[right]] == need[s2[right]]:|Check if the incoming character just reached its required frequency in s1|檢查新加入的字元是否剛好達到 s1 中的需求次數]]\n                [[new|valid += 1|Increment count of satisfied distinct characters|已滿足需求的字元種類數加一]]\n\n            # shrink when window reaches len(s1)\n            [[mod|while right + 1 - left >= len(s1):|Check for a match and shrink from the left once window size reaches len(s1)|當視窗長度達到 len(s1) 時檢查是否匹配並從左側收縮]]\n                [[new|if valid == len(need):|All required characters match within the len(s1) window, so a permutation is found|若所有目標字元皆滿足需求頻率，代表找到 s1 的排列]]\n                    [[new|return True|Return True immediately upon finding a valid permutation|立即回傳 True]]\n                [[new|if s2[left] in need and window_count[s2[left]] == need[s2[left]]:|Check if removing s2[left] drops it below its required frequency|檢查移出 s2[left] 後是否不再滿足該字元的需求次數]]\n                    [[new|valid -= 1|Decrement count of satisfied distinct characters|已滿足需求的字元種類數減一]]\n                window_count[s2[left]] -= 1\n                left += 1\n\n        [[mod|return False|Return False if no permutation of s1 is found in s2 instead of returning max_len|遍歷完畢仍未找到排列則回傳 False，取代回傳 max_len]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s1": "ab",
+        "s2": "eidbaooo"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "ab",
+        "s2": "eidboaoo"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "adc",
+        "s2": "dcda"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "abc",
+        "s2": "ab"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "a",
+        "s2": "a"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "hello",
+        "s2": "ooolleoooleh"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "aab",
+        "s2": "cbabaa"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "z",
+        "s2": "abcde"
+      },
+      "expected": false
+    }
+  ]
+}

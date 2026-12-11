@@ -1,0 +1,289 @@
+{
+  "problemId": 855,
+  "titleSlug": "exam-room",
+  "title": "Exam Room",
+  "titleZh": "考场就座",
+  "difficulty": "Medium",
+  "rating": 2067.1,
+  "contest": "Weekly Contest 89",
+  "leetcodeUrl": "https://leetcode.com/problems/exam-room/",
+  "officialTags": [
+    "Design",
+    "Heap (Priority Queue)",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "考場座位總數，編號範圍為 0 到 n - 1",
+    "seats": "按編號遞增排序的已入座座位索引列表",
+    "best_dist": "目前找到的最大最近鄰距離",
+    "best_seat": "對應最大最近鄰距離且編號最小的候選座位",
+    "a": "相鄰已入座區間的左端點座位編號",
+    "b": "相鄰已入座區間的右端點座位編號",
+    "dist": "坐於相鄰已入座座位 a 與 b 中點時與最近鄰的距離",
+    "p": "準備離開考場的學生座位編號",
+    "idx": "二分搜尋 bisect_left 定位到的座位 p 在 seats 中的索引"
+  },
+  "complexity": {
+    "time": "O(m) per seat and leave call where m is the number of currently seated students (O(log m) binary search + O(m) linear scan or list shift); O(k^2) total for k calls",
+    "space": "O(m) to store the sorted list of occupied seats"
+  },
+  "summary": "以遞增有序列表 self.seats 維護目前已入座的座位編號。呼叫 seat() 時，若考場無人則直接選擇 0 號座；否則先以左端點 0 號座（距離為 self.seats[0]）作為初始最佳解，接著線性掃描每對相鄰已佔用座位 (a, b)，計算其中點距離 (b - a) // 2，並以嚴格大於（>）更新最佳距離與座位，確保距離相同時自動保留編號較小的座位；最後再檢查右端點 n - 1（距離為 (n - 1) - self.seats[-1]），同樣以嚴格大於比較後透過 bisect.insort 插入列表。呼叫 leave(p) 時則以 bisect_left 定位 p 並移除。整體不需配置長度為 n 的陣列，能直接支援 n <= 10^9 且最多 10^4 次操作的限制。",
+  "entryPoint": "ExamRoom",
+  "devPreview": [
+    "from bisect import bisect_left, insort",
+    "",
+    "",
+    "class ExamRoom:",
+    "    def __init__(self, n: int):",
+    "        self.n = n",
+    "        self.seats: list[int] = []  # <- [NEW] 維護按編號遞增排序的已入座座位列表",
+    "",
+    "    def seat(self) -> int:",
+    "        if not self.seats:",
+    "            best_seat = 0",
+    "        else:",
+    "            best_dist = self.seats[0]  # <- [NEW] 先將左端點 0 號座設為初始最佳候選",
+    "            best_seat = 0",
+    "            for i in range(len(self.seats) - 1):",
+    "                a, b = self.seats[i], self.seats[i + 1]",
+    "                dist = (b - a) // 2",
+    "                if dist > best_dist:  # <- [NEW] 嚴格大於更新，確保平手時優先選取較小座位編號",
+    "                    best_dist = dist",
+    "                    best_seat = a + dist",
+    "            if (self.n - 1) - self.seats[-1] > best_dist:  # <- [NEW] 檢查右端點 n - 1 是否能提供更遠距離",
+    "                best_seat = self.n - 1",
+    "        insort(self.seats, best_seat)  # <- [NEW] 以有序插入維持 seats 的遞增順序",
+    "        return best_seat",
+    "",
+    "    def leave(self, p: int) -> None:",
+    "        idx = bisect_left(self.seats, p)  # <- [NEW] 二分搜尋定位離座學生並從有序列表移除",
+    "        self.seats.pop(idx)"
+  ],
+  "annotatedCode": "from bisect import bisect_left, insort\n\n\nclass ExamRoom:\n    def __init__(self, n: int):\n        self.n = n\n        [[new|self.seats: list[int] = []|Maintain a sorted list of occupied seat indices|維護按編號遞增排序的已入座座位列表]]\n\n    def seat(self) -> int:\n        if not self.seats:\n            best_seat = 0\n        else:\n            [[new|best_dist = self.seats[0]|Initialize the left boundary seat 0 as the baseline best candidate|先將左端點 0 號座設為初始最佳候選]]\n            best_seat = 0\n            for i in range(len(self.seats) - 1):\n                a, b = self.seats[i], self.seats[i + 1]\n                dist = (b - a) // 2\n                [[new|if dist > best_dist:|Strict comparison preserves the smallest seat index on ties|嚴格大於更新，確保平手時優先選取較小座位編號]]\n                    best_dist = dist\n                    best_seat = a + dist\n            [[new|if (self.n - 1) - self.seats[-1] > best_dist:|Check whether the right boundary seat n - 1 yields a strictly larger distance|檢查右端點 n - 1 是否能提供更遠距離]]\n                best_seat = self.n - 1\n        [[new|insort(self.seats, best_seat)|Insert the chosen seat in sorted order|以有序插入維持 seats 的遞增順序]]\n        return best_seat\n\n    def leave(self, p: int) -> None:\n        [[new|idx = bisect_left(self.seats, p)|Locate the leaving student via binary search to remove from the sorted list|二分搜尋定位離座學生並從有序列表移除]]\n        self.seats.pop(idx)\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ExamRoom",
+          "seat",
+          "seat",
+          "seat",
+          "seat",
+          "leave",
+          "seat"
+        ],
+        "args": [
+          [
+            10
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            4
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        9,
+        4,
+        2,
+        null,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ExamRoom",
+          "seat",
+          "leave",
+          "seat"
+        ],
+        "args": [
+          [
+            1
+          ],
+          [],
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        null,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ExamRoom",
+          "seat",
+          "seat",
+          "leave",
+          "seat",
+          "seat",
+          "leave",
+          "seat"
+        ],
+        "args": [
+          [
+            10
+          ],
+          [],
+          [],
+          [
+            0
+          ],
+          [],
+          [],
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        9,
+        null,
+        0,
+        4,
+        null,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ExamRoom",
+          "seat",
+          "seat",
+          "seat",
+          "leave",
+          "seat"
+        ],
+        "args": [
+          [
+            10
+          ],
+          [],
+          [],
+          [],
+          [
+            9
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        9,
+        4,
+        null,
+        9
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ExamRoom",
+          "seat",
+          "seat",
+          "seat",
+          "leave",
+          "leave",
+          "seat",
+          "seat",
+          "seat",
+          "seat"
+        ],
+        "args": [
+          [
+            5
+          ],
+          [],
+          [],
+          [],
+          [
+            0
+          ],
+          [
+            4
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        4,
+        2,
+        null,
+        null,
+        0,
+        4,
+        1,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ExamRoom",
+          "seat",
+          "seat",
+          "seat",
+          "seat",
+          "leave",
+          "seat"
+        ],
+        "args": [
+          [
+            1000000000
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            499999999
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        999999999,
+        499999999,
+        749999999,
+        null,
+        374999999
+      ]
+    }
+  ]
+}

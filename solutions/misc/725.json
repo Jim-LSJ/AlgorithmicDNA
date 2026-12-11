@@ -1,0 +1,279 @@
+{
+  "problemId": 725,
+  "titleSlug": "split-linked-list-in-parts",
+  "title": "Split Linked List in Parts",
+  "titleZh": "分割鏈結串列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/split-linked-list-in-parts/",
+  "officialTags": [
+    "Linked List"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "head": "輸入單向鏈結串列的頭節點",
+    "k": "目標分割的子鏈結串列份數",
+    "n": "原始鏈結串列的總節點數",
+    "curr": "走訪與切分鏈結串列的當前節點指標",
+    "base": "每份子鏈結串列的基礎長度（n // k）",
+    "extra": "需要多分配 1 個節點的前段份數（n % k）",
+    "parts": "存放 k 份子鏈結串列頭節點的結果陣列",
+    "i": "目前正在建構的第 i 份子鏈結串列索引（0 <= i < k）",
+    "part_head": "當前子鏈結串列的頭節點（可能為 None）",
+    "part_size": "當前子鏈結串列應包含的節點數（前 extra 份為 base + 1，其餘為 base）",
+    "next_head": "暫存下一份子鏈結串列的頭節點，避免斷鏈後遺失後續節點"
+  },
+  "complexity": {
+    "time": "O(n + k)",
+    "space": "O(1)"
+  },
+  "summary": "採用兩次線性走訪搭配原地斷鏈（Two-Pass Length Calculation & In-Place Splitting）將單向鏈結串列均勻切分為 k 份。第一次走訪計算鏈結串列的總節點數 n，並以 base, extra = divmod(n, k) 求得每份的基礎長度 base 與餘數 extra；依據題意，前 extra 份各分配 base + 1 個節點，其餘 k - extra 份各分配 base 個節點，藉此確保任意兩份長度差不超過 1 且較長的區段皆位於前方。第二次走訪依序建立 k 份子串列：記錄當前區段頭節點 part_head，將指標 curr 前進 part_size - 1 步抵達區段尾端，暫存 next_head = curr.next 後執行 curr.next = None 原地切斷連結，再將 curr 推進至 next_head 並將 part_head 加入結果陣列。當 n < k 時，剩餘空區段會自然填入 None。時間複雜度為 O(n + k)，不計回傳陣列之額外空間複雜度為 O(1)。",
+  "entryPoint": "splitListToParts",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def splitListToParts(self, head: Optional[ListNode], k: int) -> list[Optional[ListNode]]:",
+    "        n = 0  # <- [NEW] 統計鏈結串列的總節點數",
+    "        curr = head",
+    "        while curr:",
+    "            n += 1",
+    "            curr = curr.next",
+    "",
+    "        base, extra = divmod(n, k)  # <- [NEW] 計算每份基礎長度 base 與需多分配 1 個節點的前 extra 份",
+    "        parts: list[Optional[ListNode]] = []  # <- [NEW] 初始化結果陣列以存放 k 份子串列的頭節點",
+    "        curr = head",
+    "        for i in range(k):  # <- [NEW] 依序切分出 k 份連續子鏈結串列",
+    "            part_head = curr  # <- [NEW] 記錄當前子串列的頭節點（節點耗盡時為 None）",
+    "            part_size = base + (1 if i < extra else 0)  # <- [NEW] 前 extra 份長度為 base + 1，其餘為 base",
+    "            for _ in range(part_size - 1):  # <- [NEW] 前進 part_size - 1 步以定位至當前子串列的尾節點",
+    "                if curr:",
+    "                    curr = curr.next",
+    "            if curr:",
+    "                next_head = curr.next  # <- [NEW] 暫存下一份子串列的起始節點",
+    "                curr.next = None  # <- [NEW] 原地切斷當前子串列尾端連結",
+    "                curr = next_head",
+    "            parts.append(part_head)",
+    "",
+    "        return parts"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def splitListToParts(self, head: Optional[ListNode], k: int) -> list[Optional[ListNode]]:\n        [[new|n = 0|Count total number of nodes in the linked list|統計鏈結串列的總節點數]]\n        curr = head\n        while curr:\n            n += 1\n            curr = curr.next\n\n        [[new|base, extra = divmod(n, k)|Compute base part length and how many leading parts receive one extra node|計算每份基礎長度 base 與需多分配 1 個節點的前 extra 份]]\n        [[new|parts: list[Optional[ListNode]] = []|Initialize result list to store the head of each of the k parts|初始化結果陣列以存放 k 份子串列的頭節點]]\n        curr = head\n        [[new|for i in range(k):|Split the list into k consecutive parts in order|依序切分出 k 份連續子鏈結串列]]\n            [[new|part_head = curr|Record head of the current part (None once nodes are exhausted)|記錄當前子串列的頭節點（節點耗盡時為 None）]]\n            [[new|part_size = base + (1 if i < extra else 0)|Assign size base + 1 to the first extra parts and base to the rest|前 extra 份長度為 base + 1，其餘為 base]]\n            [[new|for _ in range(part_size - 1):|Advance part_size - 1 steps to reach the tail of the current part|前進 part_size - 1 步以定位至當前子串列的尾節點]]\n                if curr:\n                    curr = curr.next\n            if curr:\n                [[new|next_head = curr.next|Save the starting node of the next part before detaching|暫存下一份子串列的起始節點]]\n                [[new|curr.next = None|Detach the current part tail in-place|原地切斷當前子串列尾端連結]]\n                curr = next_head\n            parts.append(part_head)\n\n        return parts\n",
+  "testCases": [
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3
+        ],
+        "k": 5
+      },
+      "expected": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [],
+        []
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListArrayOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "k": 3
+      },
+      "expected": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7
+        ],
+        [
+          8,
+          9,
+          10
+        ]
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListArrayOutput": true
+    },
+    {
+      "input": {
+        "head": [],
+        "k": 3
+      },
+      "expected": [
+        [],
+        [],
+        []
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListArrayOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListArrayOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 4
+      },
+      "expected": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ]
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListArrayOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "k": 3
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListArrayOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          7
+        ],
+        "k": 3
+      },
+      "expected": [
+        [
+          7
+        ],
+        [],
+        []
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListArrayOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 3
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListArrayOutput": true
+    }
+  ]
+}

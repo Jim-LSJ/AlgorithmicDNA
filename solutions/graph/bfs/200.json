@@ -1,0 +1,184 @@
+{
+  "problemId": 200,
+  "titleSlug": "number-of-islands",
+  "title": "Number of Islands",
+  "titleZh": "島嶼數量",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-islands/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "m, n（二維網格 grid 的列數與行數）",
+    "graph": "grid（m × n 隱式四方向網格圖）",
+    "src": "每個尚未造訪的陸地座標 (r, c)（grid[r][c] == '1'）",
+    "visited": "原地將 grid[r][c] 沉沒為 '0'，取代額外 visited 集合",
+    "queue": "queue（存放當前島嶼待展開座標 (row, col) 的雙端佇列）",
+    "node": "(row, col)（從佇列彈出的當前陸地座標）",
+    "neighbor": "(nr, nc)（四方向相鄰網格座標）"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "套用佇列型 BFS 模板（bfs_1.py）計算二維網格中的連通分量個數：雙層迴圈掃描整個網格，每遇到尚未拜訪的陸地 '1' 便將島嶼計數器 islands 加 1，並立即原地改為 '0' 標記已拜訪（取代額外的 visited 陣列），接著以佇列進行四方向 BFS 擴散，將同一座島嶼相連的所有 '1' 全部沉沒為 '0'，同時避免遞迴 DFS 在大網格中可能發生的遞迴深度溢位問題。",
+  "entryPoint": "numIslands",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class Solution:",
+    "    def numIslands(self, grid: list[list[str]]) -> int:",
+    "        m, n = len(grid), len(grid[0])  # <- [NEW] 取得網格列數 m 與行數 n",
+    "        islands = 0  # <- [NEW] 初始化島嶼（連通分量）計數器",
+    "",
+    "        for r in range(m):  # <- [NEW] 掃描每一列尋找尚未拜訪的陸地格",
+    "            for c in range(n):  # <- [NEW] 掃描當前列的每一行",
+    "                if grid[r][c] == \"1\":  # <- [NEW] 發現一座尚未拜訪的新島嶼起點 (r, c)",
+    "                    islands += 1  # <- [NEW] 為此連通分量將島嶼數加 1",
+    "                    grid[r][c] = \"0\"  # <- [MOD] 原地將起點陸地改為 '0' 標記為已拜訪，取代額外 visited 陣列",
+    "                    queue = deque([(r, c)])  # <- [MOD] 以起點座標 (r, c) 初始化 BFS 佇列",
+    "",
+    "                    while queue:",
+    "                        row, col = queue.popleft()",
+    "                        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # <- [MOD] 改為遍歷上下左右四方向網格鄰居",
+    "                            nr, nc = row + dr, col + dc  # <- [NEW] 計算相鄰格座標",
+    "                            if 0 <= nr < m and 0 <= nc < n and grid[nr][nc] == \"1\":  # <- [MOD] 檢查座標未越界且為尚未拜訪的陸地 '1'",
+    "                                grid[nr][nc] = \"0\"  # <- [MOD] 原地將相鄰陸地改為 '0' 標記為已拜訪",
+    "                                queue.append((nr, nc))",
+    "",
+    "        return islands  # <- [NEW] 回傳島嶼總數"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass Solution:\n    def numIslands(self, grid: list[list[str]]) -> int:\n        [[new|m, n = len(grid), len(grid[0])|Get grid dimensions m and n|取得網格列數 m 與行數 n]]\n        [[new|islands = 0|Initialize island connected-component counter|初始化島嶼（連通分量）計數器]]\n\n        [[new|for r in range(m):|Scan each row to find unvisited land cells|掃描每一列尋找尚未拜訪的陸地格]]\n            [[new|for c in range(n):|Scan each column in the current row|掃描當前列的每一行]]\n                [[new|if grid[r][c] == \"1\":|Found a new unvisited island starting at (r, c)|發現一座尚未拜訪的新島嶼起點 (r, c)]]\n                    [[new|islands += 1|Increment island count for this connected component|為此連通分量將島嶼數加 1]]\n                    [[mod|grid[r][c] = \"0\"|Mark starting land cell in-place as visited by sinking it to '0'|原地將起點陸地改為 '0' 標記為已拜訪，取代額外 visited 陣列]]\n                    [[mod|queue = deque([(r, c)])|Initialize BFS queue with starting cell coordinate (r, c)|以起點座標 (r, c) 初始化 BFS 佇列]]\n\n                    while queue:\n                        row, col = queue.popleft()\n                        [[mod|for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):|Explore 4-directional grid neighbors instead of adjacency list|改為遍歷上下左右四方向網格鄰居]]\n                            [[new|nr, nc = row + dr, col + dc|Compute adjacent cell coordinates|計算相鄰格座標]]\n                            [[mod|if 0 <= nr < m and 0 <= nc < n and grid[nr][nc] == \"1\":|Check grid bounds and unvisited land cell|檢查座標未越界且為尚未拜訪的陸地 '1']]\n                                [[mod|grid[nr][nc] = \"0\"|Mark neighbor land in-place as visited by sinking it to '0'|原地將相鄰陸地改為 '0' 標記為已拜訪]]\n                                queue.append((nr, nc))\n\n        [[new|return islands|Return total number of islands|回傳島嶼總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            "1",
+            "1",
+            "1",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "1",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "1",
+            "1"
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "1"
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "0"
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

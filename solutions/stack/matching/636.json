@@ -1,0 +1,153 @@
+{
+  "problemId": 636,
+  "titleSlug": "exclusive-time-of-functions",
+  "title": "Exclusive Time of Functions",
+  "titleZh": "函式的獨佔時間",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/exclusive-time-of-functions/",
+  "officialTags": [
+    "Array",
+    "Stack"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "n": "n (函式總數，編號範圍為 0 到 n - 1)",
+    "logs": "logs (依時間排序的函式開始與結束日誌清單，對應模板的 s)",
+    "stack": "stack (模擬單執行緒呼叫堆疊的 LIFO 堆疊，保存目前執行中與被暫停的函式編號)",
+    "ans": "ans (長度為 n 的陣列，累計各函式的獨佔執行時間)",
+    "prev_time": "prev_time (上一段時間區間的起點，用來結算目前堆疊頂端函式的經過時間)",
+    "log": "log (當前遍歷的單筆日誌字串，對應模板的 ch)",
+    "fid": "fid (從日誌解析出的函式編號)",
+    "action": "action (日誌事件類型，為 'start' 或 'end')",
+    "ts": "ts (從日誌解析出的整數時間戳記)"
+  },
+  "complexity": {
+    "time": "O(len(logs))",
+    "space": "O(len(logs))"
+  },
+  "summary": "採用堆疊配對（Stack Pair Matching）模擬單執行緒 CPU 的函式呼叫堆疊。以 stack 維護目前尚未結束的函式編號，ans 記錄各函式的獨佔執行時間，prev_time 追蹤上一個結算後的時間起點。依序解析每筆日誌為 (fid, action, ts)：若為 'start' 事件，表示函式於 ts 起始處開始執行，若 stack 非空則先將 [prev_time, ts) 共 ts - prev_time 單位時間結算給原本正在執行的堆疊頂端函式 stack[-1]，再將 fid 推入堆疊並更新 prev_time = ts；若為 'end' 事件，表示堆疊頂端函式於 ts 結束處終止，彈出 stack[-1] 並將 [prev_time, ts] 共 ts - prev_time + 1 單位時間結算給 ans[fid]，同時更新 prev_time = ts + 1（下一個時間單位起點）。由於每筆日誌僅進出堆疊至多一次，時間與空間複雜度皆為 O(len(logs))（不含輸出陣列空間或合併計為 O(n + len(logs))）。",
+  "entryPoint": "exclusiveTime",
+  "devPreview": [
+    "class Solution:",
+    "    def exclusiveTime(self, n: int, logs: list[str]) -> list[int]:",
+    "        stack = []",
+    "        ans = [0] * n  # <- [NEW] 初始化長度為 n 的陣列以累計各函式的獨佔執行時間",
+    "        prev_time = 0  # <- [NEW] 記錄上一段已結算時間區間的起點",
+    "        for log in logs:  # <- [MOD] 遍歷日誌清單以模擬呼叫堆疊，取代模板的逐字元遍歷",
+    "            fid_str, action, ts_str = log.split(\":\")  # <- [NEW] 依冒號分割日誌取得函式編號、事件類型與時間戳記",
+    "            fid, ts = int(fid_str), int(ts_str)",
+    "            if action == \"start\":  # <- [MOD] 遇見 start 事件時先結算前一個執行中函式的經過時間再推入堆疊",
+    "                if stack:",
+    "                    ans[stack[-1]] += ts - prev_time",
+    "                stack.append(fid)",
+    "                prev_time = ts",
+    "            else:  # <- [MOD] 遇見 end 事件時彈出頂端函式並結算含端點時間 ts - prev_time + 1，再將 prev_time 推進至 ts + 1",
+    "                fid = stack.pop()",
+    "                ans[fid] += ts - prev_time + 1",
+    "                prev_time = ts + 1",
+    "        return ans  # <- [MOD] 回傳各函式的獨佔時間陣列，取代模板的空堆疊布林判斷"
+  ],
+  "annotatedCode": "class Solution:\n    def exclusiveTime(self, n: int, logs: list[str]) -> list[int]:\n        stack = []\n        [[new|ans = [0] * n|Initialize exclusive time accumulator array for n functions|初始化長度為 n 的陣列以累計各函式的獨佔執行時間]]\n        [[new|prev_time = 0|Track start timestamp of the current active execution segment|記錄上一段已結算時間區間的起點]]\n        [[mod|for log in logs:|Iterate over call logs instead of characters in a string|遍歷日誌清單以模擬呼叫堆疊，取代模板的逐字元遍歷]]\n            [[new|fid_str, action, ts_str = log.split(\":\")|Parse function id, event action, and timestamp from colon-delimited log|依冒號分割日誌取得函式編號、事件類型與時間戳記]]\n            fid, ts = int(fid_str), int(ts_str)\n            [[mod|if action == \"start\":|Credit elapsed time to current stack top before pushing new call onto stack|遇見 start 事件時先結算前一個執行中函式的經過時間再推入堆疊]]\n                if stack:\n                    ans[stack[-1]] += ts - prev_time\n                stack.append(fid)\n                prev_time = ts\n            [[mod|else:|Pop finished call, credit inclusive duration ts - prev_time + 1, and advance prev_time to ts + 1|遇見 end 事件時彈出頂端函式並結算含端點時間 ts - prev_time + 1，再將 prev_time 推進至 ts + 1]]\n                fid = stack.pop()\n                ans[fid] += ts - prev_time + 1\n                prev_time = ts + 1\n        [[mod|return ans|Return accumulated exclusive times instead of boolean empty-stack check|回傳各函式的獨佔時間陣列，取代模板的空堆疊布林判斷]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "logs": [
+          "0:start:0",
+          "1:start:2",
+          "1:end:5",
+          "0:end:6"
+        ]
+      },
+      "expected": [
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "n": 1,
+        "logs": [
+          "0:start:0",
+          "0:start:2",
+          "0:end:5",
+          "0:start:6",
+          "0:end:6",
+          "0:end:7"
+        ]
+      },
+      "expected": [
+        8
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "logs": [
+          "0:start:0",
+          "0:start:2",
+          "0:end:5",
+          "1:start:6",
+          "1:end:6",
+          "0:end:7"
+        ]
+      },
+      "expected": [
+        7,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "logs": [
+          "0:start:0",
+          "0:end:2",
+          "1:start:5",
+          "1:end:7",
+          "2:start:8",
+          "2:end:10"
+        ]
+      },
+      "expected": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "input": {
+        "n": 1,
+        "logs": [
+          "0:start:0",
+          "0:end:0"
+        ]
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "logs": [
+          "0:start:0",
+          "1:start:1",
+          "2:start:3",
+          "2:end:4",
+          "1:end:6",
+          "0:end:9"
+        ]
+      },
+      "expected": [
+        4,
+        4,
+        2
+      ]
+    }
+  ]
+}

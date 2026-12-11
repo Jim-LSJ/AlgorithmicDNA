@@ -1,0 +1,287 @@
+{
+  "problemId": 741,
+  "titleSlug": "cherry-pickup",
+  "title": "Cherry Pickup",
+  "titleZh": "摘櫻桃",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/cherry-pickup/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "grid": "輸入的 n × n 網格，0 為空地、1 為櫻桃、-1 為不可通過的荊棘",
+    "n": "正方形網格的邊長",
+    "dp": "當前步數的二維 DP 表格，dp[r1][r2] 表示兩人各走完當前步數分別位於 (r1, c1) 與 (r2, c2) 時最多可採收的櫻桃數（-1 表示不可達）",
+    "k": "兩人同步移動的總步數（滿足 k = r1 + c1 = r2 + c2，範圍 1..2n-2）",
+    "next_dp": "下一步的滾動二維 DP 表格，用於儲存步數 k 的狀態轉移結果",
+    "low": "在總步數 k 下合法列索引的下界 max(0, k - (n - 1))",
+    "high": "在總步數 k 下合法列索引的上界 min(n - 1, k)",
+    "r1": "第一位行走者在第 k 步所在的列索引",
+    "c1": "第一位行走者在第 k 步所在的欄索引（k - r1）",
+    "r2": "第二位行走者在第 k 步所在的列索引",
+    "c2": "第二位行走者在第 k 步所在的欄索引（k - r2）",
+    "best": "從第 k - 1 步四種合法前驅移動組合（右/下 × 右/下）中取得的最大累計櫻桃數",
+    "cherries": "第 k 步兩人在當前座標所新採收的櫻桃數（重合於同格時只計一次）"
+  },
+  "complexity": {
+    "time": "O(n^3)",
+    "space": "O(n^2)"
+  },
+  "summary": "將來回路徑 (0, 0) -> (n - 1, n - 1) -> (0, 0) 等價轉化為兩人同時從 (0, 0) 出發、每步僅能向右或向下走到 (n - 1, n - 1) 的同步網格動態規劃（2D Grid DP 搭配滾動陣列）。以總步數 k = r1 + c1 = r2 + c2 為外層階段，定義 dp[r1][r2] 為走完當前步數後兩人分別位於 (r1, k - r1) 與 (r2, k - r2) 時能採收的最大櫻桃數，並以 -1 標記不可達狀態。每步配置新的滾動表 next_dp，對所有合法且非荊棘的座標對 (r1, r2)，從上一層四種移動組合 (r1, r2)、(r1 - 1, r2)、(r1, r2 - 1)、(r1 - 1, r2 - 1) 取最大值 best；若兩人重合（r1 == r2）則該格櫻桃僅計一次，否則加總兩格櫻桃。最終回傳 max(0, dp[n - 1][n - 1]) 以處理無合法路徑的情況，時間複雜度為 O(n^3)，空間複雜度為 O(n^2)。",
+  "entryPoint": "cherryPickup",
+  "devPreview": [
+    "class Solution:",
+    "    def cherryPickup(self, grid: list[list[int]]) -> int:",
+    "        n = len(grid)",
+    "        dp = [[-1] * n for _ in range(n)]  # <- [MOD] 以 -1 標記不可達的雙人同步狀態",
+    "        dp[0][0] = grid[0][0]  # <- [MOD] 初始化兩人同時從 (0, 0) 出發所採收的櫻桃數",
+    "        for k in range(1, 2 * n - 1):  # <- [NEW] 依總步數 k = r1 + c1 = r2 + c2 逐層推進滾動二維 DP",
+    "            next_dp = [[-1] * n for _ in range(n)]",
+    "            low = max(0, k - (n - 1))",
+    "            high = min(n - 1, k)",
+    "            for r1 in range(low, high + 1):",
+    "                c1 = k - r1",
+    "                if grid[r1][c1] == -1:  # <- [NEW] 跳過阻擋第一人的荊棘格子",
+    "                    continue",
+    "                for r2 in range(low, high + 1):",
+    "                    c2 = k - r2",
+    "                    if grid[r2][c2] == -1:",
+    "                        continue",
+    "                    best = dp[r1][r2]  # <- [MOD] 從上一層四種移動組合（右/下 × 右/下）拉取最大櫻桃數",
+    "                    if r1 > 0:",
+    "                        best = max(best, dp[r1 - 1][r2])",
+    "                    if r2 > 0:",
+    "                        best = max(best, dp[r1][r2 - 1])",
+    "                    if r1 > 0 and r2 > 0:",
+    "                        best = max(best, dp[r1 - 1][r2 - 1])",
+    "                    if best < 0:",
+    "                        continue",
+    "                    cherries = grid[r1][c1] if r1 == r2 else grid[r1][c1] + grid[r2][c2]  # <- [NEW] 兩人位於同一格時只計算一次櫻桃，避免重複採收",
+    "                    next_dp[r1][r2] = best + cherries",
+    "            dp = next_dp",
+    "        return max(0, dp[n - 1][n - 1])  # <- [MOD] 若終點不可達則將負值哨兵夾限為 0 回傳"
+  ],
+  "annotatedCode": "class Solution:\n    def cherryPickup(self, grid: list[list[int]]) -> int:\n        n = len(grid)\n        [[mod|dp = [[-1] * n for _ in range(n)]|Use -1 sentinel for unreachable two-person DP states|以 -1 標記不可達的雙人同步狀態]]\n        [[mod|dp[0][0] = grid[0][0]|Initialize both walkers starting together at (0, 0)|初始化兩人同時從 (0, 0) 出發所採收的櫻桃數]]\n        [[new|for k in range(1, 2 * n - 1):|Iterate total step count k = r1 + c1 = r2 + c2 from 1 to 2n - 2|依總步數 k = r1 + c1 = r2 + c2 逐層推進滾動二維 DP]]\n            next_dp = [[-1] * n for _ in range(n)]\n            low = max(0, k - (n - 1))\n            high = min(n - 1, k)\n            for r1 in range(low, high + 1):\n                c1 = k - r1\n                [[new|if grid[r1][c1] == -1:|Skip thorn cells that block the first walker|跳過阻擋第一人的荊棘格子]]\n                    continue\n                for r2 in range(low, high + 1):\n                    c2 = k - r2\n                    if grid[r2][c2] == -1:\n                        continue\n                    [[mod|best = dp[r1][r2]|Pull maximum from 4 prior two-person move combinations (R/D x R/D)|從上一層四種移動組合（右/下 × 右/下）拉取最大櫻桃數]]\n                    if r1 > 0:\n                        best = max(best, dp[r1 - 1][r2])\n                    if r2 > 0:\n                        best = max(best, dp[r1][r2 - 1])\n                    if r1 > 0 and r2 > 0:\n                        best = max(best, dp[r1 - 1][r2 - 1])\n                    if best < 0:\n                        continue\n                    [[new|cherries = grid[r1][c1] if r1 == r2 else grid[r1][c1] + grid[r2][c2]|Count shared cell once when both walkers meet at the same coordinate|兩人位於同一格時只計算一次櫻桃，避免重複採收]]\n                    next_dp[r1][r2] = best + cherries\n            dp = next_dp\n        [[mod|return max(0, dp[n - 1][n - 1])|Clamp unreachable negative sentinel to 0 if no valid path exists|若終點不可達則將負值哨兵夾限為 0 回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            -1
+          ],
+          [
+            1,
+            0,
+            -1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            -1
+          ],
+          [
+            1,
+            -1,
+            1
+          ],
+          [
+            -1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            -1
+          ],
+          [
+            -1,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 15
+    }
+  ]
+}

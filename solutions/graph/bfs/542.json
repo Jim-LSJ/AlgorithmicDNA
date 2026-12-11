@@ -1,0 +1,299 @@
+{
+  "problemId": 542,
+  "titleSlug": "01-matrix",
+  "title": "01 Matrix",
+  "titleZh": "01 矩陣",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/01-matrix/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "m, n（二維矩陣 mat 的列數與行數）",
+    "graph": "mat（m × n 隱式四方向網格圖）",
+    "src": "所有 mat[r][c] == 0 的多源起點座標 (r, c)",
+    "visited": "dist（二維距離表，-1 表示尚未拜訪，非負整數表示已拜訪且記錄到最近 0 的最短距離）",
+    "queue": "queue（存放待展開網格座標 (r, c) 的雙端佇列）",
+    "node": "(r, c)（從佇列彈出的當前網格座標）",
+    "neighbor": "(nr, nc)（四方向相鄰網格座標）"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "套用佇列型 BFS 模板（bfs_1.py）並擴充為多源廣度優先搜尋（Multi-Source BFS）：建立與矩陣同尺寸的距離表 dist 並初始化為 -1（兼作尚未拜訪的標記，取代布林陣列 visited），先掃描整個矩陣將所有 mat[r][c] == 0 的格子設為 dist[r][c] = 0 並一次全部加入佇列作為多源起點。接著從佇列依序彈出 (r, c) 並向四個方向擴散，每當相鄰格 (nr, nc) 在邊界內且 dist[nr][nc] == -1 時，更新 dist[nr][nc] = dist[r][c] + 1 並入隊。由於無權圖中 BFS 按距離由近而遠展開，每個 1 首次被造訪時即保證獲得至最近 0 的最短距離，整體時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "updateMatrix",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class Solution:",
+    "    def updateMatrix(self, mat: list[list[int]]) -> list[list[int]]:",
+    "        m, n = len(mat), len(mat[0])  # <- [NEW] 取得矩陣列數 m 與行數 n",
+    "        dist = [[-1] * n for _ in range(m)]  # <- [MOD] 以距離表 dist（-1 表示未拜訪）取代布林陣列 visited",
+    "        queue = deque()  # <- [MOD] 初始化空佇列以容納所有多源起點",
+    "",
+    "        for r in range(m):  # <- [NEW] 掃描所有列以尋找值為 0 的起點格",
+    "            for c in range(n):  # <- [NEW] 掃描當前列的每一行",
+    "                if mat[r][c] == 0:  # <- [NEW] 若該格為 0，則為距離 0 的多源起點",
+    "                    dist[r][c] = 0  # <- [MOD] 將起點距離設為 0 並同時標記為已拜訪",
+    "                    queue.append((r, c))  # <- [MOD] 將所有值為 0 的起點座標一次加入 BFS 佇列",
+    "",
+    "        while queue:",
+    "            r, c = queue.popleft()",
+    "            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # <- [MOD] 改為遍歷上下左右四方向網格鄰居",
+    "                nr, nc = r + dr, c + dc  # <- [NEW] 計算相鄰格座標",
+    "                if 0 <= nr < m and 0 <= nc < n and dist[nr][nc] == -1:  # <- [MOD] 檢查座標未越界且尚未拜訪（dist 為 -1）",
+    "                    dist[nr][nc] = dist[r][c] + 1  # <- [MOD] 記錄最短距離並同時標記該鄰居為已拜訪",
+    "                    queue.append((nr, nc))",
+    "",
+    "        return dist  # <- [NEW] 回傳每個格子至最近 0 的距離矩陣"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass Solution:\n    def updateMatrix(self, mat: list[list[int]]) -> list[list[int]]:\n        [[new|m, n = len(mat), len(mat[0])|Get matrix dimensions m and n|取得矩陣列數 m 與行數 n]]\n        [[mod|dist = [[-1] * n for _ in range(m)]|Use distance matrix dist with -1 as unvisited instead of boolean visited array|以距離表 dist（-1 表示未拜訪）取代布林陣列 visited]]\n        [[mod|queue = deque()|Initialize empty queue to hold all multi-source starting cells|初始化空佇列以容納所有多源起點]]\n\n        [[new|for r in range(m):|Scan all rows to locate zero cells|掃描所有列以尋找值為 0 的起點格]]\n            [[new|for c in range(n):|Scan each column in the current row|掃描當前列的每一行]]\n                [[new|if mat[r][c] == 0:|Identify zero cell as a multi-source BFS origin|若該格為 0，則為距離 0 的多源起點]]\n                    [[mod|dist[r][c] = 0|Set source distance to 0 and mark cell as visited|將起點距離設為 0 並同時標記為已拜訪]]\n                    [[mod|queue.append((r, c))|Enqueue all zero cells simultaneously as BFS sources|將所有值為 0 的起點座標一次加入 BFS 佇列]]\n\n        while queue:\n            r, c = queue.popleft()\n            [[mod|for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):|Explore 4-directional grid neighbors instead of adjacency list|改為遍歷上下左右四方向網格鄰居]]\n                [[new|nr, nc = r + dr, c + dc|Compute adjacent cell coordinates|計算相鄰格座標]]\n                [[mod|if 0 <= nr < m and 0 <= nc < n and dist[nr][nc] == -1:|Check grid bounds and unvisited status (dist == -1)|檢查座標未越界且尚未拜訪（dist 為 -1）]]\n                    [[mod|dist[nr][nc] = dist[r][c] + 1|Record shortest distance and mark neighbor as visited|記錄最短距離並同時標記該鄰居為已拜訪]]\n                    queue.append((nr, nc))\n\n        [[new|return dist|Return distance matrix to nearest zero for every cell|回傳每個格子至最近 0 的距離矩陣]]\n",
+  "testCases": [
+    {
+      "input": {
+        "mat": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            0,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        [
+          4,
+          3,
+          2
+        ],
+        [
+          3,
+          2,
+          1
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          2
+        ],
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ]
+      ]
+    }
+  ]
+}

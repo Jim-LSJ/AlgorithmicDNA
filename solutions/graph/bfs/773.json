@@ -1,0 +1,215 @@
+{
+  "problemId": 773,
+  "titleSlug": "sliding-puzzle",
+  "title": "Sliding Puzzle",
+  "titleZh": "滑動謎題",
+  "difficulty": "Hard",
+  "rating": 1815.1,
+  "contest": "Weekly Contest 69",
+  "leetcodeUrl": "https://leetcode.com/problems/sliding-puzzle/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Breadth-First Search",
+    "Memoization",
+    "Matrix",
+    "Heuristic Search",
+    "Bidirectional Search",
+    "A* Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "board": "輸入的 2x3 滑動謎題盤面，包含數字 1 至 5 與代表空格的 0",
+    "start": "將初始 2x3 盤面攤平序列化後的 6 字元起始狀態字串",
+    "target": "目標還原狀態字串 \"123450\"",
+    "neighbors": "預先建立的 2x3 盤面四向相鄰索引對照表",
+    "visited": "visited（雜湊集合，記錄已造訪的盤面狀態字串以防止重複搜尋）",
+    "queue": "queue（雙端佇列，儲存待逐層展開的盤面狀態字串）",
+    "steps": "從初始盤面移動到當前層級狀態所需的最少交換步數",
+    "node": "node（當前從佇列前端彈出的 6 字元盤面狀態字串）",
+    "zero": "當前盤面狀態 node 中空格字元 '0' 的索引位置",
+    "nxt": "與空格 0 進行四向交換的相鄰索引位置",
+    "chars": "將當前狀態字串轉為字元串列以便執行兩格互換",
+    "neighbor": "neighbor（將空格 0 與相鄰位置 nxt 交換後產生的新盤面狀態字串）"
+  },
+  "complexity": {
+    "time": "O(N! * N) where N = m * n = 6 (at most N! / 2 = 360 reachable board states visited, each generating at most 3 neighbors with O(N) string construction and hashing)",
+    "space": "O(N! * N) where N = m * n = 6 (visited set and BFS queue hold at most N! / 2 = 360 state strings of length N)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 visited、queue 與 deque 的無權最短路徑核心架構。將每個 2x3 盤面狀態攤平序列化為 6 字元字串作為圖中節點，將空格 0 與四向相鄰數字交換一次視為無權無向邊，從初始狀態 start 出發進行逐層 BFS，首次生成目標狀態 \"123450\" 即保證為最少移動步數。相較於原模板的關鍵調整包括：開頭先將二維盤面序列化為 start 並特判已還原時直接回傳 0；預先建表 neighbors 記錄 2x3 盤面 6 個索引各自的四向可交換位置；以雜湊集合 visited 取代布林陣列記錄已造訪盤面；外層以 steps 搭配逐層迴圈展開佇列，動態尋找 '0' 的位置並互換字元生成隱式圖鄰居 neighbor，首次抵達 target 即回傳 steps，若所有可達狀態（奇偶性相符的 360 種排列）皆搜尋完畢仍無法還原則回傳 -1。時間複雜度為 O(N! * N)，空間複雜度為 O(N! * N)（其中 N = 6，實務上為常數級別）。",
+  "entryPoint": "slidingPuzzle",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def slidingPuzzle(self, board: List[List[int]]) -> int:",
+    "        start = \"\".join(str(cell) for row in board for cell in row)  # <- [NEW] 將 2x3 盤面攤平序列化為 6 字元狀態字串，方便雜湊與比對",
+    "        target = \"123450\"",
+    "        if start == target: return 0  # <- [NEW] 若初始盤面已為還原狀態，無需移動直接回傳 0",
+    "",
+    "        neighbors = ((1, 3), (0, 2, 4), (1, 5), (0, 4), (1, 3, 5), (2, 4))  # <- [NEW] 預先定義 2x3 盤面每個索引可與 0 交換的四向相鄰位置",
+    "        visited = {start}  # <- [MOD] 改以雜湊集合記錄已造訪的盤面狀態，取代原模板的布林陣列",
+    "        queue = deque([start])",
+    "        steps = 0",
+    "",
+    "        while queue:",
+    "            steps += 1",
+    "            for _ in range(len(queue)):  # <- [NEW] 逐層展開目前佇列中的所有狀態，使 steps 精確對應最少移動步數",
+    "                node = queue.popleft()",
+    "                zero = node.index(\"0\")  # <- [NEW] 找出空格 0 所在索引，以決定可交換的相鄰位置",
+    "                for nxt in neighbors[zero]:  # <- [MOD] 枚舉空格 0 的相鄰索引動態生成下一個盤面狀態，取代遍歷靜態鄰接表",
+    "                    chars = list(node)",
+    "                    chars[zero], chars[nxt] = chars[nxt], chars[zero]",
+    "                    neighbor = \"\".join(chars)",
+    "                    if neighbor not in visited:",
+    "                        if neighbor == target: return steps  # <- [NEW] 首次生成目標盤面狀態時立即回傳最少移動步數",
+    "                        visited.add(neighbor)",
+    "                        queue.append(neighbor)",
+    "        return -1  # <- [NEW] 若所有可達狀態皆搜尋完畢仍無法還原，回傳 -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def slidingPuzzle(self, board: List[List[int]]) -> int:\n        [[new|start = \"\".join(str(cell) for row in board for cell in row)|Serialize the 2x3 board into a 6-character state string for hashing and comparison|將 2x3 盤面攤平序列化為 6 字元狀態字串，方便雜湊與比對]]\n        target = \"123450\"\n        [[new|if start == target: return 0|Return 0 immediately if the board is already in the solved state|若初始盤面已為還原狀態，無需移動直接回傳 0]]\n\n        [[new|neighbors = ((1, 3), (0, 2, 4), (1, 5), (0, 4), (1, 3, 5), (2, 4))|Precompute 4-directional swap indices for each cell in the 2x3 grid|預先定義 2x3 盤面每個索引可與 0 交換的四向相鄰位置]]\n        [[mod|visited = {start}|Use a hash set to track visited board states instead of a boolean array|改以雜湊集合記錄已造訪的盤面狀態，取代原模板的布林陣列]]\n        queue = deque([start])\n        steps = 0\n\n        while queue:\n            steps += 1\n            [[new|for _ in range(len(queue)):|Expand BFS level by level so steps tracks the minimum number of moves|逐層展開目前佇列中的所有狀態，使 steps 精確對應最少移動步數]]\n                node = queue.popleft()\n                [[new|zero = node.index(\"0\")|Locate the empty tile 0 to determine valid adjacent swaps|找出空格 0 所在索引，以決定可交換的相鄰位置]]\n                [[mod|for nxt in neighbors[zero]:|Iterate over precomputed adjacent indices of 0 to generate implicit graph neighbors|枚舉空格 0 的相鄰索引動態生成下一個盤面狀態，取代遍歷靜態鄰接表]]\n                    chars = list(node)\n                    chars[zero], chars[nxt] = chars[nxt], chars[zero]\n                    neighbor = \"\".join(chars)\n                    if neighbor not in visited:\n                        [[new|if neighbor == target: return steps|Return minimum moves immediately upon first reaching the solved board|首次生成目標盤面狀態時立即回傳最少移動步數]]\n                        visited.add(neighbor)\n                        queue.append(neighbor)\n        [[new|return -1|Return -1 if BFS exhausts all reachable board states without solving|若所有可達狀態皆搜尋完畢仍無法還原，回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            0,
+            5
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            5,
+            4,
+            0
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            4,
+            1,
+            2
+          ],
+          [
+            5,
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "board": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "board": [
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            1,
+            5,
+            0
+          ]
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "board": [
+          [
+            4,
+            5,
+            0
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "board": [
+          [
+            2,
+            1,
+            3
+          ],
+          [
+            4,
+            5,
+            0
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            0,
+            5,
+            4
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": 15
+    }
+  ]
+}

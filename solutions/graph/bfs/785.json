@@ -1,0 +1,238 @@
+{
+  "problemId": 785,
+  "titleSlug": "is-graph-bipartite",
+  "title": "Is Graph Bipartite?",
+  "titleZh": "判斷二分圖",
+  "difficulty": "Medium",
+  "rating": 1625.0,
+  "contest": "Weekly Contest 72",
+  "leetcodeUrl": "https://leetcode.com/problems/is-graph-bipartite/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory",
+    "Graph Coloring",
+    "Bipartite Graph"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "graph": "輸入的無向圖鄰接表，graph[u] 為節點 u 的所有相鄰節點清單",
+    "n": "無向圖中的節點總數 len(graph)",
+    "color": "取代原模板 visited，三態染色陣列（0 表未造訪，1 與 -1 分別代表二分圖的兩個獨立集合）",
+    "start": "對應原模板 src，目前外層迴圈選取的連通分量 BFS 起始節點",
+    "queue": "queue（雙端佇列，儲存當前連通分量中待展開檢查鄰居的節點）",
+    "node": "node（當前從佇列前端彈出並進行鄰居染色檢查的節點）",
+    "neighbor": "neighbor（當前節點 node 在鄰接表 graph[node] 中的相鄰節點）"
+  },
+  "complexity": {
+    "time": "O(V + E) where V = len(graph) is the number of nodes and E is the number of edges (each node is colored and enqueued at most once, and each undirected edge is inspected twice)",
+    "space": "O(V) (the color array and BFS queue store at most V entries)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 deque、queue、node 與 neighbor 的鄰接表展開骨架，並將其延伸為二分圖二染色判定。由於無向圖可被劃分為兩個獨立集合若且唯若圖中不存在奇數長度的環，我們改以三態陣列 color（0 代表未造訪，1 與 -1 代表兩種相反顏色）取代原模板的布林陣列 visited；同時因題目不保證圖為連通圖，外層需枚舉所有節點 start，對每個尚未染色的節點先標記為顏色 1 再啟動 BFS。展開節點 node 的每個相鄰節點 neighbor 時，若尚未染色則賦予相反顏色 -color[node] 並加入佇列；若已染色且與 color[node] 同色，即代表出現衝突（存在奇數環），立即回傳 False。若所有連通分量皆無衝突地完成染色，則回傳 True。時間複雜度為 O(V + E)，空間複雜度為 O(V)。",
+  "entryPoint": "isBipartite",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def isBipartite(self, graph: List[List[int]]) -> bool:",
+    "        n = len(graph)",
+    "        color = [0] * n  # <- [MOD] 以三態染色陣列 color（0 表未造訪，1 與 -1 表兩個集合）取代原模板的布林陣列 visited",
+    "",
+    "        for start in range(n):  # <- [NEW] 枚舉所有節點作為起點，確保不連通圖的每個連通分量都被檢查",
+    "            if color[start] != 0:",
+    "                continue",
+    "            color[start] = 1",
+    "            queue = deque([start])",
+    "",
+    "            while queue:",
+    "                node = queue.popleft()",
+    "                for neighbor in graph[node]:",
+    "                    if color[neighbor] == 0:",
+    "                        color[neighbor] = -color[node]  # <- [MOD] 將未染色鄰居染成相反顏色以劃分至另一集合",
+    "                        queue.append(neighbor)",
+    "                    elif color[neighbor] == color[node]:  # <- [NEW] 若相鄰節點與當前節點同色，代表存在奇數環而無法二分",
+    "                        return False",
+    "",
+    "        return True  # <- [NEW] 若所有連通分量皆完成合法二染色且無衝突，回傳 True"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def isBipartite(self, graph: List[List[int]]) -> bool:\n        n = len(graph)\n        [[mod|color = [0] * n|Replace boolean visited array with a 3-state color array (0: unvisited, 1/-1: two partitions)|以三態染色陣列 color（0 表未造訪，1 與 -1 表兩個集合）取代原模板的布林陣列 visited]]\n\n        [[new|for start in range(n):|Iterate over all nodes as BFS starts to cover every disconnected component|枚舉所有節點作為起點，確保不連通圖的每個連通分量都被檢查]]\n            if color[start] != 0:\n                continue\n            color[start] = 1\n            queue = deque([start])\n\n            while queue:\n                node = queue.popleft()\n                for neighbor in graph[node]:\n                    if color[neighbor] == 0:\n                        [[mod|color[neighbor] = -color[node]|Assign the opposite color to an unvisited neighbor to place it in the other partition|將未染色鄰居染成相反顏色以劃分至另一集合]]\n                        queue.append(neighbor)\n                    [[new|elif color[neighbor] == color[node]:|Detect a same-color conflict along an edge, proving an odd cycle exists|若相鄰節點與當前節點同色，代表存在奇數環而無法二分]]\n                        return False\n\n        [[new|return True|Return True if all connected components are validly 2-colored without conflict|若所有連通分量皆完成合法二染色且無衝突，回傳 True]]\n",
+  "testCases": [
+    {
+      "input": {
+        "graph": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "graph": [
+          [],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [],
+          [
+            5
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "graph": [
+          []
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

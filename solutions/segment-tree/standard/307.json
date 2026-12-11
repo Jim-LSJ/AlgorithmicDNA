@@ -1,0 +1,308 @@
+{
+  "problemId": 307,
+  "titleSlug": "range-sum-query-mutable",
+  "title": "Range Sum Query - Mutable",
+  "titleZh": "區域和檢索 - 陣列可修改",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/range-sum-query-mutable/",
+  "officialTags": [
+    "Array",
+    "Divide and Conquer",
+    "Design",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Sqrt Decomposition"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "self.n": "原始輸入陣列 nums 的長度，用於定義線段樹根節點涵蓋的區間 [0, self.n - 1]",
+    "self.tree": "以 1-indexed 陣列儲存的線段樹（長度 4 * self.n），self.tree[node] 儲存該節點對應區間的總和",
+    "data": "_build 建樹過程中傳入的原始陣列 nums",
+    "node": "線段樹當前節點編號（根節點為 1，左子節點為 node * 2，右子節點為 node * 2 + 1）",
+    "l": "_update 與 _query 遞迴過程中，當前節點 node 代表區間 [l, r] 的左端點",
+    "r": "_update 與 _query 遞迴過程中，當前節點 node 代表區間 [l, r] 的右端點",
+    "left": "在 _build 中為建樹區間左端點；在 sumRange / _query 中為目標查詢區間的左端點",
+    "right": "在 _build 中為建樹區間右端點；在 sumRange / _query 中為目標查詢區間的右端點",
+    "mid": "當前節點區間的中點，將區間切分為左半 [l, mid] 與右半 [mid + 1, r]",
+    "idx": "單點更新的目標陣列索引 index",
+    "value": "單點更新的新數值 val"
+  },
+  "complexity": {
+    "time": "O(n) init, O(log n) update & sumRange",
+    "space": "O(n)"
+  },
+  "summary": "採用標準陣列實作的遞迴線段樹（segment-tree/standard 模板）支援動態單點更新與區間總和查詢。初始化時配置長度為 4 * n 的 1-indexed 陣列 self.tree，並透過 _build 自底向上遞迴建立每個節點的區間和（時間 O(n)）。執行 update(index, val) 時，_update 沿著包含 index 的路徑從根節點走訪至葉節點修改數值，回溯時同步更新沿途父節點的區間和（時間 O(log n)）。執行 sumRange(left, right) 時，_query 若遇完全不重疊區間回傳 0、完全包含於查詢區間則直接回傳 self.tree[node]，否則分治查詢左右子樹並加總（時間 O(log n)）。整體空間複雜度為 O(n)。",
+  "entryPoint": "NumArray",
+  "devPreview": [
+    "class NumArray:  # <- [MOD] 將模板類別名稱 SegmentTree 調整為題目指定的 NumArray",
+    "    def __init__(self, nums: list[int]):",
+    "        self.n = len(nums)",
+    "        self.tree = [0] * (4 * self.n)",
+    "        self._build(nums, 1, 0, self.n - 1)",
+    "",
+    "    def _build(self, data: list[int], node: int, left: int, right: int) -> None:",
+    "        if left == right:",
+    "            self.tree[node] = data[left]",
+    "        else:",
+    "            mid = left + (right - left) // 2",
+    "            self._build(data, node * 2, left, mid)",
+    "            self._build(data, node * 2 + 1, mid + 1, right)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "",
+    "    def update(self, index: int, val: int) -> None:  # <- [MOD] 將公開更新介面參數由 (idx, value) 調整為題目要求的 (index, val)",
+    "        self._update(1, 0, self.n - 1, index, val)",
+    "",
+    "    def _update(self, node: int, l: int, r: int, idx: int, value: int) -> None:",
+    "        if l == r:",
+    "            self.tree[node] = value",
+    "        else:",
+    "            mid = (l + r) // 2",
+    "            if idx <= mid:",
+    "                self._update(node * 2, l, mid, idx, value)",
+    "            else:",
+    "                self._update(node * 2 + 1, mid + 1, r, idx, value)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "",
+    "    def sumRange(self, left: int, right: int) -> int:  # <- [MOD] 將模板公開查詢方法 query 改名為題目要求的 sumRange",
+    "        return self._query(1, 0, self.n - 1, left, right)",
+    "",
+    "    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:",
+    "        if right < l or left > r:",
+    "            return 0",
+    "        if left <= l and r <= right:",
+    "            return self.tree[node]",
+    "",
+    "        mid = (l + r) // 2",
+    "        return (",
+    "            self._query(node * 2, l, mid, left, right)",
+    "            + self._query(node * 2 + 1, mid + 1, r, left, right)",
+    "        )"
+  ],
+  "annotatedCode": "[[mod|class NumArray:|Rename SegmentTree class to LeetCode's required NumArray entry point|將模板類別名稱 SegmentTree 調整為題目指定的 NumArray]]\n    def __init__(self, nums: list[int]):\n        self.n = len(nums)\n        self.tree = [0] * (4 * self.n)\n        self._build(nums, 1, 0, self.n - 1)\n\n    def _build(self, data: list[int], node: int, left: int, right: int) -> None:\n        if left == right:\n            self.tree[node] = data[left]\n        else:\n            mid = left + (right - left) // 2\n            self._build(data, node * 2, left, mid)\n            self._build(data, node * 2 + 1, mid + 1, right)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n\n    [[mod|def update(self, index: int, val: int) -> None:|Adapt public update signature from (idx, value) to LeetCode's (index, val)|將公開更新介面參數由 (idx, value) 調整為題目要求的 (index, val)]]\n        self._update(1, 0, self.n - 1, index, val)\n\n    def _update(self, node: int, l: int, r: int, idx: int, value: int) -> None:\n        if l == r:\n            self.tree[node] = value\n        else:\n            mid = (l + r) // 2\n            if idx <= mid:\n                self._update(node * 2, l, mid, idx, value)\n            else:\n                self._update(node * 2 + 1, mid + 1, r, idx, value)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n\n    [[mod|def sumRange(self, left: int, right: int) -> int:|Rename public query(left, right) method to LeetCode's sumRange(left, right)|將模板公開查詢方法 query 改名為題目要求的 sumRange]]\n        return self._query(1, 0, self.n - 1, left, right)\n\n    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:\n        if right < l or left > r:\n            return 0\n        if left <= l and r <= right:\n            return self.tree[node]\n\n        mid = (l + r) // 2\n        return (\n            self._query(node * 2, l, mid, left, right)\n            + self._query(node * 2 + 1, mid + 1, r, left, right)\n        )\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumArray",
+          "sumRange",
+          "update",
+          "sumRange"
+        ],
+        "args": [
+          [
+            [
+              1,
+              3,
+              5
+            ]
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        9,
+        null,
+        8
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumArray",
+          "sumRange",
+          "sumRange",
+          "update",
+          "update",
+          "sumRange",
+          "sumRange",
+          "update",
+          "sumRange",
+          "sumRange"
+        ],
+        "args": [
+          [
+            [
+              -2,
+              0,
+              3,
+              -5,
+              2,
+              -1
+            ]
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            -100
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        -1,
+        null,
+        null,
+        19,
+        13,
+        null,
+        -100,
+        -91
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumArray",
+          "sumRange",
+          "update",
+          "sumRange",
+          "update",
+          "sumRange"
+        ],
+        "args": [
+          [
+            [
+              7
+            ]
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -4
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        7,
+        null,
+        -4,
+        null,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumArray",
+          "sumRange",
+          "update",
+          "update",
+          "sumRange",
+          "sumRange",
+          "sumRange"
+        ],
+        "args": [
+          [
+            [
+              10,
+              20,
+              30,
+              40
+            ]
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            -10
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        100,
+        null,
+        null,
+        10,
+        30,
+        40
+      ]
+    }
+  ]
+}

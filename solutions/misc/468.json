@@ -1,0 +1,133 @@
+{
+  "problemId": 468,
+  "titleSlug": "validate-ip-address",
+  "title": "Validate IP Address",
+  "titleZh": "驗證 IP 位址",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/validate-ip-address/",
+  "officialTags": [
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "queryIP": "待驗證的輸入 IP 位址字串",
+    "parts": "依分隔符號 '.' 或 ':' 切分後的各個位址區段列表",
+    "part": "目前正在檢驗的單一區段字串",
+    "hex_digits": "IPv6 合法的十六進位字元集合（0-9、a-f、A-F）"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "屬於字串解析與格式驗證（Ad-hoc String Validation）題型。先分別以分隔符號數量與長度上限過濾候選格式：IPv4 必恰有 3 個 '.' 且總長不超過 15，切分為 4 段後逐段檢查非空、長度不超過 3、無前導零（長度大於 1 時首字不可為 '0'）、全為 ASCII 數字且數值介於 0 到 255；IPv6 必恰有 7 個 ':' 且總長不超過 39，切分為 8 段後逐段檢查長度介於 1 到 4 且所有字元皆屬於十六進位字元集 '0123456789abcdefABCDEF'（允許前導零）。皆不符合則回傳 'Neither'。由於切分前已限制合法長度上界，時間複雜度為 O(N)，額外空間複雜度為 O(1)。",
+  "entryPoint": "validIPAddress",
+  "devPreview": [
+    "class Solution:",
+    "    def validIPAddress(self, queryIP: str) -> str:",
+    "        def is_ipv4(ip: str) -> bool:",
+    "            parts = ip.split(\".\")  # <- [NEW] 以 '.' 切分並驗證是否為 4 個 IPv4 區段",
+    "            if len(parts) != 4:",
+    "                return False",
+    "            for part in parts:",
+    "                if not part or len(part) > 3:  # <- [NEW] 檢查區段非空且長度不超過 3",
+    "                    return False",
+    "                if len(part) > 1 and part[0] == \"0\":  # <- [NEW] 禁止多於一位數的區段出現前導零",
+    "                    return False",
+    "                if not all(\"0\" <= ch <= \"9\" for ch in part):  # <- [NEW] 嚴格檢查區段僅包含 ASCII 數字 0-9",
+    "                    return False",
+    "                if int(part) > 255:  # <- [NEW] 檢查區段數值不可超過 255",
+    "                    return False",
+    "            return True",
+    "",
+    "        def is_ipv6(ip: str) -> bool:",
+    "            hex_digits = \"0123456789abcdefABCDEF\"",
+    "            parts = ip.split(\":\")  # <- [NEW] 以 ':' 切分並驗證是否為 8 個 IPv6 區段",
+    "            if len(parts) != 8:",
+    "                return False",
+    "            for part in parts:",
+    "                if not (1 <= len(part) <= 4):  # <- [NEW] 檢查每個 IPv6 區段長度介於 1 到 4",
+    "                    return False",
+    "                if not all(ch in hex_digits for ch in part):  # <- [NEW] 檢查每個字元皆為合法十六進位字元（允許大小寫與前導零）",
+    "                    return False",
+    "            return True",
+    "",
+    "        if queryIP.count(\".\") == 3 and len(queryIP) <= 15 and is_ipv4(queryIP):  # <- [NEW] 依 '.' 數量與長度上界分流並驗證 IPv4",
+    "            return \"IPv4\"",
+    "        if queryIP.count(\":\") == 7 and len(queryIP) <= 39 and is_ipv6(queryIP):  # <- [NEW] 依 ':' 數量與長度上界分流並驗證 IPv6",
+    "            return \"IPv6\"",
+    "        return \"Neither\""
+  ],
+  "annotatedCode": "class Solution:\n    def validIPAddress(self, queryIP: str) -> str:\n        def is_ipv4(ip: str) -> bool:\n            [[new|parts = ip.split(\".\")|Split by dot to validate 4 IPv4 octets|以 '.' 切分並驗證是否為 4 個 IPv4 區段]]\n            if len(parts) != 4:\n                return False\n            for part in parts:\n                [[new|if not part or len(part) > 3:|Ensure each IPv4 part is non-empty and at most 3 chars|檢查區段非空且長度不超過 3]]\n                    return False\n                [[new|if len(part) > 1 and part[0] == \"0\":|Reject leading zeros in multi-digit IPv4 parts|禁止多於一位數的區段出現前導零]]\n                    return False\n                [[new|if not all(\"0\" <= ch <= \"9\" for ch in part):|Ensure all characters are strict ASCII digits|嚴格檢查區段僅包含 ASCII 數字 0-9]]\n                    return False\n                [[new|if int(part) > 255:|Ensure numeric value is within [0, 255]|檢查區段數值不可超過 255]]\n                    return False\n            return True\n\n        def is_ipv6(ip: str) -> bool:\n            hex_digits = \"0123456789abcdefABCDEF\"\n            [[new|parts = ip.split(\":\")|Split by colon to validate 8 IPv6 hextets|以 ':' 切分並驗證是否為 8 個 IPv6 區段]]\n            if len(parts) != 8:\n                return False\n            for part in parts:\n                [[new|if not (1 <= len(part) <= 4):|Ensure each IPv6 part has length between 1 and 4|檢查每個 IPv6 區段長度介於 1 到 4]]\n                    return False\n                [[new|if not all(ch in hex_digits for ch in part):|Ensure every character is a valid hexadecimal digit|檢查每個字元皆為合法十六進位字元（允許大小寫與前導零）]]\n                    return False\n            return True\n\n        [[new|if queryIP.count(\".\") == 3 and len(queryIP) <= 15 and is_ipv4(queryIP):|Route to IPv4 check when dot count is 3 and length fits O(1) bound|依 '.' 數量與長度上界分流並驗證 IPv4]]\n            return \"IPv4\"\n        [[new|if queryIP.count(\":\") == 7 and len(queryIP) <= 39 and is_ipv6(queryIP):|Route to IPv6 check when colon count is 7 and length fits O(1) bound|依 ':' 數量與長度上界分流並驗證 IPv6]]\n            return \"IPv6\"\n        return \"Neither\"\n",
+  "testCases": [
+    {
+      "input": {
+        "queryIP": "172.16.254.1"
+      },
+      "expected": "IPv4"
+    },
+    {
+      "input": {
+        "queryIP": "2001:0db8:85a3:0:0:8A2E:0370:7334"
+      },
+      "expected": "IPv6"
+    },
+    {
+      "input": {
+        "queryIP": "256.256.256.256"
+      },
+      "expected": "Neither"
+    },
+    {
+      "input": {
+        "queryIP": "192.168.01.1"
+      },
+      "expected": "Neither"
+    },
+    {
+      "input": {
+        "queryIP": "2001:0db8:85a3::8A2E:037j:7334"
+      },
+      "expected": "Neither"
+    },
+    {
+      "input": {
+        "queryIP": "0.0.0.0"
+      },
+      "expected": "IPv4"
+    },
+    {
+      "input": {
+        "queryIP": "1e1.4.5.6"
+      },
+      "expected": "Neither"
+    },
+    {
+      "input": {
+        "queryIP": "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
+      },
+      "expected": "IPv6"
+    },
+    {
+      "input": {
+        "queryIP": "02001:0db8:85a3:0000:0000:8a2e:0370:7334"
+      },
+      "expected": "Neither"
+    },
+    {
+      "input": {
+        "queryIP": "192.168.1.00"
+      },
+      "expected": "Neither"
+    },
+    {
+      "input": {
+        "queryIP": ""
+      },
+      "expected": "Neither"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "problemId": 864,
+  "titleSlug": "shortest-path-to-get-all-keys",
+  "title": "Shortest Path to Get All Keys",
+  "titleZh": "獲取所有鑰匙的最短路徑",
+  "difficulty": "Hard",
+  "rating": 2258.6,
+  "contest": "Weekly Contest 92",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-path-to-get-all-keys/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 字元網格，包含空地 '.'、牆壁 '#'、起點 '@'、鑰匙 'a'..'f' 與鎖 'A'..'F'",
+    "m": "網格的列數（高度）",
+    "n": "網格的行數（寬度）",
+    "sr": "起點 '@' 所在的列索引",
+    "sc": "起點 '@' 所在的行索引",
+    "all_keys": "蒐集齊全所有鑰匙的目標位元遮罩",
+    "visited": "visited（雜湊集合，記錄已造訪的 (r, c, mask) 狀態以避免重複展開）",
+    "queue": "queue（雙端佇列，儲存待逐層展開的 (r, c, mask) 狀態元組）",
+    "steps": "當前 BFS 層級所對應的已移動步數",
+    "dirs": "四方向移動偏移量元組（下、上、右、左）",
+    "r": "當前所在格子的列索引",
+    "c": "當前所在格子的行索引",
+    "mask": "抵達當前格子時已持有鑰匙集合的位元遮罩",
+    "nr": "相鄰格子的列索引",
+    "nc": "相鄰格子的行索引",
+    "ch": "格子的字元內容",
+    "next_mask": "踏入相鄰格子 (nr, nc) 後更新的鑰匙位元遮罩"
+  },
+  "complexity": {
+    "time": "O(m * n * 2^k) (at most m * n * 2^k states (r, c, mask) where k <= 6 is the number of keys, each checking 4 directions in O(1))",
+    "space": "O(m * n * 2^k) (visited set and BFS queue hold at most m * n * 2^k states)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 visited、queue、deque 與無權圖逐層最短路徑的核心架構。由於取得新鑰匙後可能需要回頭經過先前走過的格子或起點，且鑰匙總數 k <= 6，將搜尋狀態擴展為 (r, c, mask)，其中 mask 以位元遮罩記錄目前已持有的鑰匙集合。預先掃描網格找出起點 (sr, sc) 並累計目標鑰匙遮罩 all_keys；接著從 (sr, sc, 0) 出發進行逐層四方向 BFS，遇到牆壁 '#' 或尚未持有對應鑰匙的鎖 'A'..'F' 時跳過，踏上鑰匙 'a'..'f' 時更新 next_mask，一旦 next_mask == all_keys 即回傳最短步數 steps + 1；若佇列清空仍無法集齊所有鑰匙則回傳 -1。時間複雜度為 O(m * n * 2^k)，空間複雜度為 O(m * n * 2^k)。",
+  "entryPoint": "shortestPathAllKeys",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def shortestPathAllKeys(self, grid: List[str]) -> int:",
+    "        m, n = len(grid), len(grid[0])",
+    "        sr = sc = 0",
+    "        all_keys = 0",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                ch = grid[r][c]",
+    "                if ch == \"@\":",
+    "                    sr, sc = r, c",
+    "                elif \"a\" <= ch <= \"f\":",
+    "                    all_keys |= 1 << (ord(ch) - ord(\"a\"))",
+    "",
+    "        visited = {(sr, sc, 0)}  # <- [MOD] 改以雜湊集合記錄 (r, c, mask) 鑰匙狀態取代原模板布林陣列，允許取得新鑰匙後重訪格子",
+    "        queue = deque([(sr, sc, 0)])  # <- [MOD] 將起點座標與初始空鑰匙遮罩 0 放入雙端佇列",
+    "        steps = 0",
+    "        dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))",
+    "",
+    "        while queue:",
+    "            for _ in range(len(queue)):  # <- [NEW] 逐層展開佇列中的所有狀態，使 steps 精確對應最短移動步數",
+    "                r, c, mask = queue.popleft()",
+    "                for dr, dc in dirs:",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if not (0 <= nr < m and 0 <= nc < n):",
+    "                        continue",
+    "                    ch = grid[nr][nc]",
+    "                    if ch == \"#\":",
+    "                        continue",
+    "                    if \"A\" <= ch <= \"F\" and not (mask & (1 << (ord(ch) - ord(\"A\")))):  # <- [NEW] 遇到鎖時檢查對應鑰匙位元是否已持有，若尚未取得鑰匙則無法通過",
+    "                        continue",
+    "                    next_mask = mask",
+    "                    if \"a\" <= ch <= \"f\":",
+    "                        next_mask = mask | (1 << (ord(ch) - ord(\"a\")))",
+    "                        if next_mask == all_keys: return steps + 1  # <- [NEW] 一旦蒐集完所有鑰匙（遮罩等於 all_keys），立即回傳最短步數 steps + 1",
+    "                    if (nr, nc, next_mask) not in visited:",
+    "                        visited.add((nr, nc, next_mask))",
+    "                        queue.append((nr, nc, next_mask))",
+    "            steps += 1",
+    "        return -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def shortestPathAllKeys(self, grid: List[str]) -> int:\n        m, n = len(grid), len(grid[0])\n        sr = sc = 0\n        all_keys = 0\n        for r in range(m):\n            for c in range(n):\n                ch = grid[r][c]\n                if ch == \"@\":\n                    sr, sc = r, c\n                elif \"a\" <= ch <= \"f\":\n                    all_keys |= 1 << (ord(ch) - ord(\"a\"))\n\n        [[mod|visited = {(sr, sc, 0)}|Track visited (r, c, mask) bitmask states in a hash set instead of a boolean array|改以雜湊集合記錄 (r, c, mask) 鑰匙狀態取代原模板布林陣列，允許取得新鑰匙後重訪格子]]\n        [[mod|queue = deque([(sr, sc, 0)])|Initialize BFS queue with starting position and empty key bitmask|將起點座標與初始空鑰匙遮罩 0 放入雙端佇列]]\n        steps = 0\n        dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))\n\n        while queue:\n            [[new|for _ in range(len(queue)):|Expand BFS level by level so steps tracks the shortest move count|逐層展開佇列中的所有狀態，使 steps 精確對應最短移動步數]]\n                r, c, mask = queue.popleft()\n                for dr, dc in dirs:\n                    nr, nc = r + dr, c + dc\n                    if not (0 <= nr < m and 0 <= nc < n):\n                        continue\n                    ch = grid[nr][nc]\n                    if ch == \"#\":\n                        continue\n                    [[new|if \"A\" <= ch <= \"F\" and not (mask & (1 << (ord(ch) - ord(\"A\")))):|Block passage through a lock if its matching key bit is not set in mask|遇到鎖時檢查對應鑰匙位元是否已持有，若尚未取得鑰匙則無法通過]]\n                        continue\n                    next_mask = mask\n                    if \"a\" <= ch <= \"f\":\n                        next_mask = mask | (1 << (ord(ch) - ord(\"a\")))\n                        [[new|if next_mask == all_keys: return steps + 1|Return shortest path length immediately once all keys are collected|一旦蒐集完所有鑰匙（遮罩等於 all_keys），立即回傳最短步數 steps + 1]]\n                    if (nr, nc, next_mask) not in visited:\n                        visited.add((nr, nc, next_mask))\n                        queue.append((nr, nc, next_mask))\n            steps += 1\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          "@.a..",
+          "###.#",
+          "b.A.B"
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "grid": [
+          "@..aA",
+          "..B#.",
+          "....b"
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "grid": [
+          "@Aa"
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          "@a"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          "@...a",
+          ".###A",
+          "b.BCc"
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "grid": [
+          "a.@.A.b"
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "grid": [
+          "@.#a"
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          "@a#A",
+          "..b."
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

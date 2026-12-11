@@ -1,0 +1,221 @@
+{
+  "problemId": 54,
+  "titleSlug": "spiral-matrix",
+  "title": "Spiral Matrix",
+  "titleZh": "螺旋矩陣",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/spiral-matrix/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "top": "目前尚未遍歷區域的上邊界列索引（閉區間 [top, bottom]）",
+    "bottom": "目前尚未遍歷區域的下邊界列索引（閉區間 [top, bottom]）",
+    "left": "目前尚未遍歷區域的左邊界行索引（閉區間 [left, right]）",
+    "right": "目前尚未遍歷區域的右邊界行索引（閉區間 [left, right]）",
+    "res": "依順時針螺旋順序收集矩陣元素的結果列表"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(1)"
+  },
+  "summary": "採用四邊界收縮模擬（4-Boundary Simulation）以順時針由外而內剝層遍歷矩陣。維護尚未訪問區域的四個閉區間邊界 top、bottom、left、right，當 top <= bottom 且 left <= right 時，依序完成四個方向：由左至右掃描 top 列並將 top 下移、由上至下掃描 right 行並將 right 左移；接著先檢查 top <= bottom 再由右至左掃描 bottom 列並將 bottom 上移，最後檢查 left <= right 再由下至上掃描 left 行並將 left 右移，以避免單列（1xN）或單行（Nx1）剩餘時重複遍歷。每個元素僅訪問一次，時間複雜度 O(M * N)，除輸出陣列外額外空間複雜度為 O(1)。",
+  "entryPoint": "spiralOrder",
+  "devPreview": [
+    "class Solution:",
+    "    def spiralOrder(self, matrix: list[list[int]]) -> list[int]:",
+    "        res: list[int] = []",
+    "        top, bottom = 0, len(matrix) - 1  # <- [NEW] 初始化尚未遍歷區域的上下邊界列索引（閉區間）",
+    "        left, right = 0, len(matrix[0]) - 1  # <- [NEW] 初始化尚未遍歷區域的左右邊界行索引（閉區間）",
+    "        while top <= bottom and left <= right:  # <- [NEW] 當上下與左右邊界尚未交錯時，持續由外而內順時針剝層",
+    "            for col in range(left, right + 1):  # <- [NEW] 由左至右遍歷當前上邊界列",
+    "                res.append(matrix[top][col])",
+    "            top += 1  # <- [NEW] 上邊界遍歷完成，將 top 向下收縮一列",
+    "            for row in range(top, bottom + 1):  # <- [NEW] 由上至下遍歷當前右邊界行",
+    "                res.append(matrix[row][right])",
+    "            right -= 1  # <- [NEW] 右邊界遍歷完成，將 right 向左收縮一行",
+    "            if top <= bottom:  # <- [NEW] 檢查是否仍有剩餘列，避免單列矩陣重複回掃",
+    "                for col in range(right, left - 1, -1):",
+    "                    res.append(matrix[bottom][col])",
+    "                bottom -= 1  # <- [NEW] 下邊界遍歷完成，將 bottom 向上收縮一列",
+    "            if left <= right:  # <- [NEW] 檢查是否仍有剩餘行，避免單行矩陣重複回掃",
+    "                for row in range(bottom, top - 1, -1):",
+    "                    res.append(matrix[row][left])",
+    "                left += 1  # <- [NEW] 左邊界遍歷完成，將 left 向右收縮一行",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def spiralOrder(self, matrix: list[list[int]]) -> list[int]:\n        res: list[int] = []\n        [[new|top, bottom = 0, len(matrix) - 1|Initialize inclusive top and bottom row boundaries|初始化尚未遍歷區域的上下邊界列索引（閉區間）]]\n        [[new|left, right = 0, len(matrix[0]) - 1|Initialize inclusive left and right column boundaries|初始化尚未遍歷區域的左右邊界行索引（閉區間）]]\n        [[new|while top <= bottom and left <= right:|Peel one clockwise layer while a valid submatrix remains|當上下與左右邊界尚未交錯時，持續由外而內順時針剝層]]\n            [[new|for col in range(left, right + 1):|Traverse the top boundary from left to right|由左至右遍歷當前上邊界列]]\n                res.append(matrix[top][col])\n            [[new|top += 1|Shrink the top boundary downward after finishing the top row|上邊界遍歷完成，將 top 向下收縮一列]]\n            [[new|for row in range(top, bottom + 1):|Traverse the right boundary from top to bottom|由上至下遍歷當前右邊界行]]\n                res.append(matrix[row][right])\n            [[new|right -= 1|Shrink the right boundary leftward after finishing the right column|右邊界遍歷完成，將 right 向左收縮一行]]\n            [[new|if top <= bottom:|Guard against re-traversing when only a single row remained|檢查是否仍有剩餘列，避免單列矩陣重複回掃]]\n                for col in range(right, left - 1, -1):\n                    res.append(matrix[bottom][col])\n                [[new|bottom -= 1|Shrink the bottom boundary upward|下邊界遍歷完成，將 bottom 向上收縮一列]]\n            [[new|if left <= right:|Guard against re-traversing when only a single column remained|檢查是否仍有剩餘行，避免單行矩陣重複回掃]]\n                for row in range(bottom, top - 1, -1):\n                    res.append(matrix[row][left])\n                [[new|left += 1|Shrink the left boundary rightward|左邊界遍歷完成，將 left 向右收縮一行]]\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        6,
+        9,
+        8,
+        7,
+        4,
+        5
+      ]
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7,
+            8
+          ],
+          [
+            9,
+            10,
+            11,
+            12
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        12,
+        11,
+        10,
+        9,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            42
+          ]
+        ]
+      },
+      "expected": [
+        42
+      ]
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            -1,
+            2,
+            3
+          ],
+          [
+            4,
+            -5,
+            6
+          ],
+          [
+            7,
+            8,
+            -9
+          ],
+          [
+            10,
+            11,
+            12
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        2,
+        3,
+        6,
+        -9,
+        12,
+        11,
+        10,
+        7,
+        4,
+        -5,
+        8
+      ]
+    }
+  ]
+}

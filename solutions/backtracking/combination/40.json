@@ -1,0 +1,204 @@
+{
+  "problemId": 40,
+  "titleSlug": "combination-sum-ii",
+  "title": "Combination Sum II",
+  "titleZh": "組合總和 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/combination-sum-ii/",
+  "officialTags": [
+    "Array",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_2.py",
+  "variableMapping": {
+    "nums": "candidates（可能包含重複元素的候選整數輸入陣列）",
+    "k": "改為 remaining（尚須湊足的剩餘目標總和，初始為 target）",
+    "results": "results（收集所有總和等於 target 之不重複合法組合的串列）",
+    "backtrack": "backtrack（遞迴 DFS 輔助函式，從索引 start 探索目前路徑 prefix 與剩餘總和）",
+    "start": "start（在已排序 candidates 中的起始搜尋索引，確保每個元素最多使用一次）",
+    "prefix": "prefix（目前正在建構的組合路徑）"
+  },
+  "complexity": {
+    "time": "O(2^N * N)",
+    "space": "O(N)"
+  },
+  "summary": "套用含重複元素去重的組合回溯模板（backtracking/combination_2）。先將 candidates 由小到大排序，使相同元素相鄰並支援提前剪枝；在 backtrack 中新增 remaining 參數追蹤距離 target 還差的總和，當 remaining == 0 時記錄當前組合 prefix[:]。迴圈內保留模板的同層去重條件 if i > start and candidates[i] == candidates[i - 1]: continue 以避免產生重複組合，並新增剪枝條件 if candidates[i] > remaining: break（因陣列已排序，後續元素必大於 remaining）。每次選取後遞迴呼叫 backtrack(i + 1, prefix, remaining - candidates[i]) 確保每個元素最多使用一次。時間複雜度 O(2^N * N)，空間複雜度 O(N)（不含輸出空間）。",
+  "entryPoint": "combinationSum2",
+  "devPreview": [
+    "class Solution:",
+    "    def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:",
+    "        results = []",
+    "        candidates.sort()",
+    "",
+    "        def backtrack(start, prefix, remaining):  # <- [MOD] 新增 remaining 參數以追蹤距離目標值 target 還差的總和",
+    "            if remaining == 0:  # <- [MOD] 當剩餘目標值 remaining 歸零時記錄組合（取代原本檢查 len(prefix) == k）",
+    "                results.append(prefix[:])",
+    "                return",
+    "            for i in range(start, len(candidates)):",
+    "                if i > start and candidates[i] == candidates[i - 1]:",
+    "                    continue",
+    "                if candidates[i] > remaining:  # <- [NEW] 因 candidates 已排序，若當前候選值大於 remaining 則後續元素皆會超過目標，提前剪枝跳出迴圈",
+    "                    break  # <- [NEW] 提前終止當前層迴圈",
+    "                prefix.append(candidates[i])",
+    "                backtrack(i + 1, prefix, remaining - candidates[i])  # <- [MOD] 遞迴前往 i + 1（每個元素最多使用一次），並從 remaining 減去 candidates[i] 的值",
+    "                prefix.pop()",
+    "",
+    "        backtrack(0, [], target)  # <- [MOD] 從索引 0 開始回溯，並將初始剩餘目標值設為 target",
+    "        return results"
+  ],
+  "annotatedCode": "class Solution:\n    def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:\n        results = []\n        candidates.sort()\n\n        [[mod|def backtrack(start, prefix, remaining):|Add remaining parameter to track the leftover sum needed to reach target|新增 remaining 參數以追蹤距離目標值 target 還差的總和]]\n            [[mod|if remaining == 0:|Base case triggers when remaining reaches 0 instead of checking len(prefix) == k|當剩餘目標值 remaining 歸零時記錄組合（取代原本檢查 len(prefix) == k）]]\n                results.append(prefix[:])\n                return\n            for i in range(start, len(candidates)):\n                if i > start and candidates[i] == candidates[i - 1]:\n                    continue\n                [[new|if candidates[i] > remaining:|Prune remaining branches early since candidates is sorted and all subsequent values also exceed remaining|因 candidates 已排序，若當前候選值大於 remaining 則後續元素皆會超過目標，提前剪枝跳出迴圈]]\n                    [[new|break|Exit the loop immediately once candidates[i] exceeds remaining|提前終止當前層迴圈]]\n                prefix.append(candidates[i])\n                [[mod|backtrack(i + 1, prefix, remaining - candidates[i])|Advance to i + 1 (each element used at most once) while subtracting candidates[i] from remaining|遞迴前往 i + 1（每個元素最多使用一次），並從 remaining 減去 candidates[i] 的值]]\n                prefix.pop()\n\n        [[mod|backtrack(0, [], target)|Start backtracking from index 0 with initial remaining sum equal to target|從索引 0 開始回溯，並將初始剩餘目標值設為 target]]\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "candidates": [
+          10,
+          1,
+          2,
+          7,
+          6,
+          1,
+          5
+        ],
+        "target": 8
+      },
+      "expected": [
+        [
+          1,
+          1,
+          6
+        ],
+        [
+          1,
+          2,
+          5
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "candidates": [
+          2,
+          5,
+          2,
+          1,
+          2
+        ],
+        "target": 5
+      },
+      "expected": [
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          5
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "candidates": [
+          3,
+          4,
+          5
+        ],
+        "target": 2
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "candidates": [
+          5
+        ],
+        "target": 5
+      },
+      "expected": [
+        [
+          5
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "candidates": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "target": 2
+      },
+      "expected": [
+        [
+          1,
+          1
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "candidates": [
+          1,
+          2,
+          3
+        ],
+        "target": 6
+      },
+      "expected": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "candidates": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "target": 4
+      },
+      "expected": [
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

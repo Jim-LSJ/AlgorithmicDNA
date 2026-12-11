@@ -1,0 +1,274 @@
+{
+  "problemId": 677,
+  "titleSlug": "map-sum-pairs",
+  "title": "Map Sum Pairs",
+  "titleZh": "鍵值對映射",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/map-sum-pairs/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Design",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含 children 子節點雜湊表與 total 累計前綴總和",
+    "children": "dict[str, TrieNode]，將字元映射至下一層 TrieNode",
+    "total": "int，記錄所有經過此節點的鍵值總和",
+    "root": "字典樹的空根節點 TrieNode",
+    "key_val": "dict[str, int]，記錄每個已插入鍵的最新數值，供覆寫時計算差值 delta",
+    "delta": "本次插入值與該鍵舊值的差額（val - 舊值），用於增量更新路徑上的 total",
+    "_find_node": "沿 prefix 逐字向下走訪並回傳終點節點；若路徑中斷則回傳 None",
+    "key": "insert 方法欲插入或覆寫的字串鍵",
+    "val": "insert 方法對應鍵的整數值",
+    "prefix": "sum 與 _find_node 方法的查詢前綴字串"
+  },
+  "complexity": {
+    "time": "O(L) for both insert and sum, where L is the length of key or prefix",
+    "space": "O(total characters inserted)"
+  },
+  "summary": "沿用標準字典樹（trie/standard）結構，將 TrieNode 中的 is_end 標記替換為整數欄位 total，用以維護所有經過該節點的鍵值總和；同時在 MapSum 內額外維護雜湊表 self.key_val 記錄每個已插入鍵的當前數值。呼叫 insert(key, val) 時，先計算差值 delta = val - self.key_val.get(key, 0) 並更新 self.key_val[key] = val，接著從 self.root 沿 key 逐字走訪（必要時建立新節點），將沿途每個節點的 node.total 加上 delta，即可正確處理新增與覆寫既有鍵的情境。呼叫 sum(prefix) 時，透過共用的 _find_node(prefix) 定位前綴終點節點，若存在則直接回傳 node.total，否則回傳 0。單次 insert 與 sum 時間複雜度皆為 O(L)（L 為字串長度），總空間複雜度為 O(總插入字元數)。",
+  "entryPoint": "MapSum",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.total: int = 0  # <- [MOD] 以累計前綴總和 total 取代單字結尾標記 is_end",
+    "",
+    "",
+    "class MapSum:  # <- [MOD] 依題目介面將類別名稱由 Trie 改為 MapSum",
+    "    def __init__(self):",
+    "        self.root = TrieNode()",
+    "        self.key_val: dict[str, int] = {}  # <- [NEW] 記錄每個鍵的最新數值，以便覆寫時計算差值 delta",
+    "",
+    "    def insert(self, key: str, val: int) -> None:  # <- [MOD] 依題目 API 將參數改為鍵值對 (key, val)",
+    "        delta = val - self.key_val.get(key, 0)  # <- [NEW] 計算新舊數值差額，支援覆寫既有鍵時正確修正前綴總和",
+    "        self.key_val[key] = val  # <- [NEW] 更新雜湊表中該鍵對應的最新數值",
+    "        node = self.root",
+    "        for ch in key:",
+    "            if ch not in node.children:",
+    "                node.children[ch] = TrieNode()",
+    "            node = node.children[ch]",
+    "            node.total += delta  # <- [MOD] 沿途每個節點累加差值 delta，取代原本只在終點標記 is_end",
+    "",
+    "    def _find_node(self, prefix: str) -> Optional[TrieNode]:",
+    "        node = self.root",
+    "        for ch in prefix:",
+    "            if ch not in node.children:",
+    "                return None",
+    "            node = node.children[ch]",
+    "        return node",
+    "",
+    "    def sum(self, prefix: str) -> int:  # <- [MOD] 以 sum(prefix) 取代原本的 search 與 startsWith",
+    "        node = self._find_node(prefix)",
+    "        return node.total if node is not None else 0  # <- [MOD] 若前綴節點存在則回傳累計總和 total，否則回傳 0"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        [[mod|self.total: int = 0|Replace is_end flag with cumulative prefix sum total|以累計前綴總和 total 取代單字結尾標記 is_end]]\n\n\nclass [[mod|MapSum|Rename class from Trie to MapSum per problem interface|依題目介面將類別名稱由 Trie 改為 MapSum]]:\n    def __init__(self):\n        self.root = TrieNode()\n        [[new|self.key_val: dict[str, int] = {}|Track latest value per key to compute delta on overwrite|記錄每個鍵的最新數值，以便覆寫時計算差值 delta]]\n\n    def insert(self, [[mod|key: str, val: int|Accept key-value pair instead of word per MapSum API|依題目 API 將參數改為鍵值對 (key, val)]]) -> None:\n        [[new|delta = val - self.key_val.get(key, 0)|Compute difference from previous value to handle key overwrites|計算新舊數值差額，支援覆寫既有鍵時正確修正前綴總和]]\n        [[new|self.key_val[key] = val|Record the latest value for key in the hash map|更新雜湊表中該鍵對應的最新數值]]\n        node = self.root\n        for ch in key:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n            node = node.children[ch]\n            [[mod|node.total += delta|Add delta to each node along the key path instead of marking is_end|沿途每個節點累加差值 delta，取代原本只在終點標記 is_end]]\n\n    def _find_node(self, prefix: str) -> Optional[TrieNode]:\n        node = self.root\n        for ch in prefix:\n            if ch not in node.children:\n                return None\n            node = node.children[ch]\n        return node\n\n    def [[mod|sum|Replace search and startsWith with prefix sum query|以 sum(prefix) 取代原本的 search 與 startsWith]](self, prefix: str) -> int:\n        node = self._find_node(prefix)\n        [[mod|return node.total if node is not None else 0|Return accumulated total at prefix node or 0 if absent|若前綴節點存在則回傳累計總和 total，否則回傳 0]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MapSum",
+          "insert",
+          "sum",
+          "insert",
+          "sum"
+        ],
+        "args": [
+          [],
+          [
+            "apple",
+            3
+          ],
+          [
+            "ap"
+          ],
+          [
+            "app",
+            2
+          ],
+          [
+            "ap"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        3,
+        null,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MapSum",
+          "insert",
+          "sum",
+          "insert",
+          "insert",
+          "sum",
+          "insert",
+          "sum"
+        ],
+        "args": [
+          [],
+          [
+            "apple",
+            3
+          ],
+          [
+            "ap"
+          ],
+          [
+            "app",
+            2
+          ],
+          [
+            "apple",
+            5
+          ],
+          [
+            "ap"
+          ],
+          [
+            "apple",
+            1
+          ],
+          [
+            "apple"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        3,
+        null,
+        null,
+        7,
+        null,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MapSum",
+          "sum",
+          "insert",
+          "sum",
+          "sum",
+          "sum"
+        ],
+        "args": [
+          [],
+          [
+            "a"
+          ],
+          [
+            "app",
+            4
+          ],
+          [
+            "b"
+          ],
+          [
+            "apple"
+          ],
+          [
+            "app"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        null,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MapSum",
+          "insert",
+          "insert",
+          "insert",
+          "sum",
+          "sum",
+          "sum",
+          "insert",
+          "sum",
+          "sum",
+          "sum"
+        ],
+        "args": [
+          [],
+          [
+            "a",
+            1
+          ],
+          [
+            "aa",
+            2
+          ],
+          [
+            "aaa",
+            3
+          ],
+          [
+            "a"
+          ],
+          [
+            "aa"
+          ],
+          [
+            "aaa"
+          ],
+          [
+            "aa",
+            10
+          ],
+          [
+            "a"
+          ],
+          [
+            "aa"
+          ],
+          [
+            "aaa"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        6,
+        5,
+        3,
+        null,
+        14,
+        13,
+        3
+      ]
+    }
+  ]
+}

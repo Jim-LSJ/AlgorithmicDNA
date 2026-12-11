@@ -1,0 +1,191 @@
+{
+  "problemId": 630,
+  "titleSlug": "course-schedule-iii",
+  "title": "Course Schedule III",
+  "titleZh": "課程表 III",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/course-schedule-iii/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "courses": "輸入的課程清單，每個元素為 [duration, lastDay]，分別代表修課所需天數與最晚結課日",
+    "total_time": "目前已選修課程累積消耗的總天數",
+    "max_heap": "以負值模擬的最大堆，存放目前已選修課程的修課天數，便於在超時時快速淘汰耗時最長的課程",
+    "duration": "目前正在考慮的課程所需修課天數",
+    "last_day": "目前正在考慮的課程最晚必須完成的截止日"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用「依截止日升序排序＋反悔貪心（最大堆）」策略。首先將所有課程依最晚結課日 last_day 由小到大排序，優先處理截止日較緊迫的課程。走訪每門課程 [duration, last_day] 時，先樂觀地將其加入排程：累加修課總天數 total_time += duration，並將 -duration 推入最大堆 max_heap。若此時總天數 total_time 超過目前課程的截止日 last_day，代表無法同時完成目前已選的所有課程；此時從 max_heap 中彈出耗時最長的一門課（可能是先前已選的課，也可能是剛加入的目前這門課）並從 total_time 中扣除其天數。由於在維持選課總數不變的前提下，捨棄最耗時的課程能使剩餘總天數最小化，從而為後續截止日更晚的課程騰出最多時間，因此此反悔替換策略嚴格保證全局最優。最終堆中的元素個數即為最多可修讀的課程數。排序與每次堆操作皆為 O(log n)，整體時間複雜度為 O(n log n)，最大堆所需額外空間複雜度為 O(n)。",
+  "entryPoint": "scheduleCourse",
+  "devPreview": [
+    "import heapq  # <- [NEW] 匯入 heapq 模組並透過取負值模擬最大堆",
+    "",
+    "class Solution:",
+    "    def scheduleCourse(self, courses: list[list[int]]) -> int:",
+    "        courses.sort(key=lambda c: c[1])  # <- [NEW] 依最晚結課日 last_day 升序排序，優先考慮截止日較早的課程",
+    "        total_time = 0  # <- [NEW] 初始化目前已選課程累積耗時",
+    "        max_heap = []  # <- [NEW] 初始化最大堆（存 -duration），追蹤已選課程中最長的修課天數",
+    "        for duration, last_day in courses:  # <- [NEW] 依截止日順序逐一檢視每門課程",
+    "            total_time += duration  # <- [NEW] 先將目前課程納入排程並累加總耗時",
+    "            heapq.heappush(max_heap, -duration)  # <- [NEW] 將目前課程耗時取負值推入最大堆",
+    "            if total_time > last_day:  # <- [NEW] 若總耗時超過目前課程的截止日，執行反悔替換",
+    "                total_time += heapq.heappop(max_heap)  # <- [NEW] 彈出耗時最長的課程並從總耗時扣除（負值相加即減去最大耗時）",
+    "        return len(max_heap)  # <- [NEW] 堆中剩餘課程數即為最多可修讀的課程總數"
+  ],
+  "annotatedCode": "[[new|import heapq|Import heapq to simulate a max-heap using negated durations|匯入 heapq 模組並透過取負值模擬最大堆]]\n\nclass Solution:\n    def scheduleCourse(self, courses: list[list[int]]) -> int:\n        [[new|courses.sort(key=lambda c: c[1])|Sort courses by deadline last_day ascending to process tighter deadlines first|依最晚結課日 last_day 升序排序，優先考慮截止日較早的課程]]\n        [[new|total_time = 0|Initialize total elapsed days of currently selected courses|初始化目前已選課程累積耗時]]\n        [[new|max_heap = []|Initialize a max-heap storing negated durations of taken courses|初始化最大堆（存 -duration），追蹤已選課程中最長的修課天數]]\n        [[new|for duration, last_day in courses:|Iterate through each course in ascending deadline order|依截止日順序逐一檢視每門課程]]\n            [[new|total_time += duration|Optimistically take the current course and add its duration|先將目前課程納入排程並累加總耗時]]\n            [[new|heapq.heappush(max_heap, -duration)|Push negated duration into the max-heap|將目前課程耗時取負值推入最大堆]]\n            [[new|if total_time > last_day:|Check whether total elapsed time exceeds the current deadline|若總耗時超過目前課程的截止日，執行反悔替換]]\n                [[new|total_time += heapq.heappop(max_heap)|Evict the longest taken course to minimize total time for future courses|彈出耗時最長的課程並從總耗時扣除（負值相加即減去最大耗時）]]\n        [[new|return len(max_heap)|Return the maximum number of courses that can be completed|堆中剩餘課程數即為最多可修讀的課程總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "courses": [
+          [
+            100,
+            200
+          ],
+          [
+            200,
+            1300
+          ],
+          [
+            1000,
+            1250
+          ],
+          [
+            2000,
+            3200
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "courses": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "courses": [
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "courses": [
+          [
+            5,
+            5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "courses": [
+          [
+            5,
+            15
+          ],
+          [
+            3,
+            19
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            5,
+            16
+          ],
+          [
+            8,
+            14
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            2,
+            19
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "courses": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "courses": [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            5,
+            15
+          ]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

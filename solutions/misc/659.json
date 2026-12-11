@@ -1,0 +1,161 @@
+{
+  "problemId": 659,
+  "titleSlug": "split-array-into-consecutive-subsequences",
+  "title": "Split Array into Consecutive Subsequences",
+  "titleZh": "分割陣列為連續子序列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/split-array-into-consecutive-subsequences/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "remain": "記錄每個整數尚未分配給任何子序列的剩餘次數",
+    "tails": "記錄以特定數值結尾且長度至少為 3 的合法連續子序列個數",
+    "num": "當前依非遞減順序掃描的陣列元素"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用雙雜湊表貪婪策略（Greedy with Frequency & Tail Maps）。先以 remain 統計每個數字的剩餘可用次數，並以 tails 記錄目前以某數值結尾且長度至少為 3 的合法子序列數量。由小到大遍歷 nums，若當前數字 num 的剩餘次數為 0 表示已被先前新建的長度 3 子序列消耗，直接跳過；否則優先嘗試將 num 接在以 num - 1 結尾的既有合法子序列後方（使該子序列尾端推進至 num），因為延長既有子序列絕不會比開啟新子序列消耗更多未來元素。若無可接續的子序列，則檢查 num + 1 與 num + 2 是否皆有剩餘次數，若有則消耗三者並建立一條以 num + 2 結尾的新子序列；若兩者皆無法滿足，代表無法完成合法分割，立即回傳 False。整體只需線性掃描一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "isPossible",
+  "devPreview": [
+    "from collections import Counter, defaultdict",
+    "",
+    "class Solution:",
+    "    def isPossible(self, nums: list[int]) -> bool:",
+    "        remain = Counter(nums)  # <- [NEW] 統計每個整數尚未被分配的剩餘次數",
+    "        tails: defaultdict[int, int] = defaultdict(int)  # <- [NEW] 記錄以各數值結尾的合法連續子序列個數",
+    "        for num in nums:",
+    "            if remain[num] == 0:  # <- [NEW] 若該數字已被先前的長度 3 子序列消耗完畢則跳過",
+    "                continue",
+    "            if tails[num - 1] > 0:  # <- [NEW] 優先將 num 接在以 num - 1 結尾的既有合法子序列後方",
+    "                tails[num - 1] -= 1",
+    "                tails[num] += 1",
+    "                remain[num] -= 1",
+    "            elif remain[num + 1] > 0 and remain[num + 2] > 0:  # <- [NEW] 否則嘗試以 num, num+1, num+2 建立新的長度 3 子序列",
+    "                remain[num] -= 1",
+    "                remain[num + 1] -= 1",
+    "                remain[num + 2] -= 1",
+    "                tails[num + 2] += 1",
+    "            else:  # <- [NEW] 既無法延續既有子序列也無法開新子序列，回傳 False",
+    "                return False",
+    "        return True"
+  ],
+  "annotatedCode": "from collections import Counter, defaultdict\n\nclass Solution:\n    def isPossible(self, nums: list[int]) -> bool:\n        [[new|remain = Counter(nums)|Count remaining unused occurrences of each integer|統計每個整數尚未被分配的剩餘次數]]\n        [[new|tails: defaultdict[int, int] = defaultdict(int)|Track count of valid subsequences ending at each value|記錄以各數值結尾的合法連續子序列個數]]\n        for num in nums:\n            [[new|if remain[num] == 0:|Skip num if all occurrences were already consumed|若該數字已被先前的長度 3 子序列消耗完畢則跳過]]\n                continue\n            [[new|if tails[num - 1] > 0:|Greedily extend an existing valid subsequence ending at num - 1|優先將 num 接在以 num - 1 結尾的既有合法子序列後方]]\n                tails[num - 1] -= 1\n                tails[num] += 1\n                remain[num] -= 1\n            [[new|elif remain[num + 1] > 0 and remain[num + 2] > 0:|Start a new length-3 consecutive subsequence num, num + 1, num + 2|否則嘗試以 num, num+1, num+2 建立新的長度 3 子序列]]\n                remain[num] -= 1\n                remain[num + 1] -= 1\n                remain[num + 2] -= 1\n                tails[num + 2] += 1\n            [[new|else:|Return False when num can neither extend nor start a valid subsequence|既無法延續既有子序列也無法開新子序列，回傳 False]]\n                return False\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          4,
+          5
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          -3,
+          -2,
+          -1,
+          -1,
+          0,
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": true
+    }
+  ]
+}

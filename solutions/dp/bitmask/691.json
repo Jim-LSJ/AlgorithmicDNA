@@ -1,0 +1,197 @@
+{
+  "problemId": 691,
+  "titleSlug": "stickers-to-spell-word",
+  "title": "Stickers to Spell Word",
+  "titleZh": "貼紙拼詞",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/stickers-to-spell-word/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Memoization",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "stickers": "可用貼紙的字串陣列，每張貼紙可無限次使用",
+    "target": "欲拼湊出來的目標字串（長度不超過 15）",
+    "n": "目標字串 target 的長度，同時為位元遮罩的位元數",
+    "target_chars": "目標字串中出現過的所有不重複字元集合，用於過濾無關字母",
+    "filtered": "過濾無關字元並剪除被其他貼紙完全支配後的有效貼紙計數列表",
+    "cnt": "單張貼紙中屬於 target 的各字元出現次數 Counter",
+    "dp": "帶 @lru_cache(None) 記憶化的位元遮罩遞迴函式，回傳從 used_mask 拼出剩餘字元所需的最少貼紙數",
+    "used_mask": "位元遮罩，第 i 個位元為 1 表示 target[i] 已被拼湊覆蓋",
+    "first_idx": "目前尚未被覆蓋的第一個目標字元索引，用於固定覆蓋順序以大幅剪枝",
+    "need_char": "target[first_idx]，當前遞迴必須優先覆蓋的關鍵字元",
+    "min_cost": "從當前狀態出發拼完所有剩餘字元所需的最少貼紙數量",
+    "rem": "當前嘗試使用的貼紙剩餘可用字元計數副本",
+    "next_mask": "套用當前貼紙後更新得到的下一個覆蓋狀態位元遮罩",
+    "ans": "從空遮罩 dp(0) 算出的最少貼紙數，若為無窮大則回傳 -1"
+  },
+  "complexity": {
+    "time": "O(2^n * m * n)",
+    "space": "O(2^n + m * L)"
+  },
+  "summary": "本題採用由上而下記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）求解拼出目標字串所需的最少貼紙數。由於 target 長度 n <= 15，可用一個 n 位元的整數 used_mask 表示 target 中每個位置是否已被覆蓋，當 used_mask == (1 << n) - 1 時代表拼湊完成，回傳 0。在進入遞迴前，先將每張貼紙僅保留存在於 target 中的字元計數，並移除被其他貼紙完全支配（各字元數量皆小於等於另一張貼紙）的冗餘貼紙。在每個狀態 dp(used_mask) 中，先找出第一個尚未覆蓋的位置 first_idx 及其字元 need_char = target[first_idx]，並僅枚舉包含 need_char 的貼紙；此剪枝保證每次轉移必覆蓋 first_idx，大幅消除貼紙選取順序的重複搜尋。對每張候選貼紙，從 first_idx 起貪心匹配並消耗對應字元計數以更新 next_mask，取 1 + dp(next_mask) 的最小值。最後若 dp(0) 為 math.inf 代表無法拼出，回傳 -1。設 m 為貼紙數、L 為貼紙最大長度，最壞時間複雜度為 O(2^n * m * n)，空間複雜度為 O(2^n + m * L)。",
+  "entryPoint": "minStickers",
+  "devPreview": [
+    "from collections import Counter",
+    "from functools import lru_cache",
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def minStickers(self, stickers: list[str], target: str) -> int:",
+    "        n = len(target)",
+    "        target_chars = set(target)  # <- [NEW] 記錄目標字串包含的字元集合，用於過濾貼紙中的無關字母",
+    "        filtered = []  # <- [NEW] 儲存過濾與剪枝後的有效貼紙字元計數",
+    "        for s in stickers:",
+    "            cnt = Counter(ch for ch in s if ch in target_chars)  # <- [NEW] 僅統計貼紙中出現在 target 內的字元次數",
+    "            if not cnt or any(all(cnt[c] <= other[c] for c in cnt) for other in filtered):  # <- [NEW] 略過空貼紙或已被現有貼紙完全支配的貼紙",
+    "                continue",
+    "            filtered = [other for other in filtered if not all(other[c] <= cnt[c] for c in other)]  # <- [NEW] 移除被新貼紙完全支配的既有貼紙",
+    "            filtered.append(cnt)",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int) -> int:  # <- [MOD] 僅以位元遮罩 used_mask 作為狀態，因貼紙可無限次重複使用",
+    "            if used_mask == ((1 << n) - 1):",
+    "                return 0",
+    "",
+    "            first_idx = 0  # <- [NEW] 尋找第一個尚未被覆蓋的目標字元位置，強制優先覆蓋以消除排列冗餘",
+    "            while used_mask & (1 << first_idx):",
+    "                first_idx += 1",
+    "            need_char = target[first_idx]",
+    "",
+    "            min_cost = math.inf",
+    "            for cnt in filtered:  # <- [MOD] 改為枚舉所有有效貼紙，且只考慮能覆蓋 need_char 的貼紙",
+    "                if cnt[need_char] == 0:",
+    "                    continue",
+    "                rem = cnt.copy()  # <- [NEW] 複製該貼紙的字元計數，模擬一次貼紙對未覆蓋位置的消耗",
+    "                next_mask = used_mask",
+    "                for i in range(first_idx, n):  # <- [MOD] 從 first_idx 起掃描尚未覆蓋的目標位置，盡可能套用此貼紙字元",
+    "                    if used_mask & (1 << i) == 0 and rem[target[i]] > 0:  # <- [MOD] 確認位置 i 未覆蓋且貼紙尚有對應字元可用",
+    "                        rem[target[i]] -= 1",
+    "                        next_mask += 1 << i",
+    "                min_cost = min(min_cost, 1 + dp(next_mask))  # <- [MOD] 每套用一張貼紙成本加 1，取所有轉移中的最小值",
+    "            return min_cost  # <- [MOD] 直接回傳從當前遮罩出發所需的最少貼紙數",
+    "",
+    "        ans = dp(0)  # <- [MOD] 從尚未覆蓋任何字元的空遮罩狀態開始遞迴",
+    "        return -1 if ans == math.inf else ans  # <- [NEW] 若無法拼湊出目標字串則回傳 -1"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom functools import lru_cache\nimport math\n\n\nclass Solution:\n    def minStickers(self, stickers: list[str], target: str) -> int:\n        n = len(target)\n        [[new|target_chars = set(target)|Record unique characters in target to filter irrelevant letters from stickers|記錄目標字串包含的字元集合，用於過濾貼紙中的無關字母]]\n        [[new|filtered = []|Store filtered and pruned sticker character counters|儲存過濾與剪枝後的有效貼紙字元計數]]\n        for s in stickers:\n            [[new|cnt = Counter(ch for ch in s if ch in target_chars)|Count only sticker characters that appear in target|僅統計貼紙中出現在 target 內的字元次數]]\n            [[new|if not cnt or any(all(cnt[c] <= other[c] for c in cnt) for other in filtered):|Skip empty stickers or stickers dominated by an existing sticker|略過空貼紙或已被現有貼紙完全支配的貼紙]]\n                continue\n            [[new|filtered = [other for other in filtered if not all(other[c] <= cnt[c] for c in other)]|Remove previously kept stickers dominated by the new sticker|移除被新貼紙完全支配的既有貼紙]]\n            filtered.append(cnt)\n\n        @lru_cache(None)\n        [[mod|def dp(used_mask: int) -> int:|Use only used_mask as DP state since stickers can be reused infinitely|僅以位元遮罩 used_mask 作為狀態，因貼紙可無限次重複使用]]\n            if used_mask == ((1 << n) - 1):\n                return 0\n\n            [[new|first_idx = 0|Find the first uncovered target index to prune permutation duplicates|尋找第一個尚未被覆蓋的目標字元位置，強制優先覆蓋以消除排列冗餘]]\n            while used_mask & (1 << first_idx):\n                first_idx += 1\n            need_char = target[first_idx]\n\n            min_cost = math.inf\n            [[mod|for cnt in filtered:|Try each pruned sticker that contains need_char|改為枚舉所有有效貼紙，且只考慮能覆蓋 need_char 的貼紙]]\n                if cnt[need_char] == 0:\n                    continue\n                [[new|rem = cnt.copy()|Copy sticker counts to simulate applying one sticker to uncovered positions|複製該貼紙的字元計數，模擬一次貼紙對未覆蓋位置的消耗]]\n                next_mask = used_mask\n                [[mod|for i in range(first_idx, n):|Scan uncovered positions from first_idx to apply this sticker greedily|從 first_idx 起掃描尚未覆蓋的目標位置，盡可能套用此貼紙字元]]\n                    [[mod|if used_mask & (1 << i) == 0 and rem[target[i]] > 0:|Check position i is uncovered and the sticker still has target[i] available|確認位置 i 未覆蓋且貼紙尚有對應字元可用]]\n                        rem[target[i]] -= 1\n                        next_mask += 1 << i\n                [[mod|min_cost = min(min_cost, 1 + dp(next_mask))|Each sticker adds cost 1; take the minimum across all transitions|每套用一張貼紙成本加 1，取所有轉移中的最小值]]\n            [[mod|return min_cost|Return minimum stickers needed from the current bitmask state|直接回傳從當前遮罩出發所需的最少貼紙數]]\n\n        [[mod|ans = dp(0)|Start from an empty bitmask with no target characters covered|從尚未覆蓋任何字元的空遮罩狀態開始遞迴]]\n        [[new|return -1 if ans == math.inf else ans|Return -1 if target cannot be formed from the given stickers|若無法拼湊出目標字串則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "stickers": [
+          "with",
+          "example",
+          "science"
+        ],
+        "target": "thehat"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "stickers": [
+          "notice",
+          "possible"
+        ],
+        "target": "basicbasic"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "stickers": [
+          "ab"
+        ],
+        "target": "aaabbb"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "stickers": [
+          "aa",
+          "bb",
+          "ab"
+        ],
+        "target": "aaab"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "stickers": [
+          "xyz",
+          "a",
+          "ab",
+          "abc"
+        ],
+        "target": "aabbcc"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "stickers": [
+          "these",
+          "guess",
+          "about",
+          "garden",
+          "him"
+        ],
+        "target": "atomher"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "stickers": [
+          "with",
+          "example",
+          "science",
+          "the",
+          "hat",
+          "cat",
+          "dog",
+          "apple",
+          "banana"
+        ],
+        "target": "thehatscience"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "stickers": [
+          "control",
+          "heart",
+          "interest",
+          "stream",
+          "sentence",
+          "soil",
+          "wonder",
+          "them",
+          "month",
+          "slip",
+          "table",
+          "miss",
+          "boat",
+          "speak"
+        ],
+        "target": "controlinterest"
+      },
+      "expected": 2
+    }
+  ]
+}

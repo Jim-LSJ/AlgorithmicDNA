@@ -1,0 +1,136 @@
+{
+  "problemId": 309,
+  "titleSlug": "best-time-to-buy-and-sell-stock-with-cooldown",
+  "title": "Best Time to Buy and Sell Stock with Cooldown",
+  "titleZh": "買賣股票的最佳時機含冷凍期",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/state-machine"
+  ],
+  "templateVariant": "patterns/dp/state-machine_1.py",
+  "variableMapping": {
+    "prices": "prices (每日股價整數陣列)",
+    "prev_no_stock": "prev_no_stock (前兩日結束時未持有股票的最大利潤，代表已完成一日冷凍期且今日可買入的狀態，初始為 0)",
+    "no_stock": "no_stock (當日結束時未持有股票的最大利潤，初始為 0)",
+    "have_stock": "have_stock (當日結束時持有股票的最大利潤，初始為 -math.inf)",
+    "price": "price (當日股價)",
+    "next_no_stock": "next_no_stock (暫存當日更新後的未持股最大利潤，供滾動更新 prev_no_stock 與 no_stock)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "套用股票交易狀態機動態規劃（state-machine_1.py）模板，並針對「賣出後隔日冷凍一天」的限制，額外維護前兩日的未持股最大利潤 prev_no_stock。逐日遍歷股價 price 時，當日未持股狀態 next_no_stock = max(no_stock, have_stock + price) 可由昨日未持股或今日賣出轉移而來；而當日持股狀態 have_stock = max(have_stock, prev_no_stock - price) 只能延續昨日持股，或從已完成一日冷凍期的 prev_no_stock 買入，確保不會在賣出的隔天立即買回。最後將昨日的 no_stock 滾動為 prev_no_stock 並更新 no_stock = next_no_stock，遍歷結束回傳 no_stock。時間複雜度 O(n)，空間複雜度 O(1)。",
+  "entryPoint": "maxProfit",
+  "devPreview": [
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def maxProfit(self, prices: list[int]) -> int:",
+    "        prev_no_stock = 0  # <- [NEW] 追蹤前兩日未持股的最大利潤（已完成冷凍期，可供今日買入）",
+    "        no_stock = 0",
+    "        have_stock = -math.inf",
+    "",
+    "        for price in prices:",
+    "            next_no_stock = max(no_stock, have_stock + price)  # <- [MOD] 先以暫存變數計算今日未持股利潤，避免覆蓋昨日的 no_stock",
+    "            have_stock = max(have_stock, prev_no_stock - price)",
+    "            prev_no_stock, no_stock = no_stock, next_no_stock  # <- [MOD] 將昨日未持股利潤滾動為 prev_no_stock（強制隔日冷凍期），並更新今日 no_stock",
+    "",
+    "        return no_stock"
+  ],
+  "annotatedCode": "import math\n\n\nclass Solution:\n    def maxProfit(self, prices: list[int]) -> int:\n        [[new|prev_no_stock = 0|Track max profit with no stock from two days ago (cooldown cleared)|追蹤前兩日未持股的最大利潤（已完成冷凍期，可供今日買入）]]\n        no_stock = 0\n        have_stock = -math.inf\n\n        for price in prices:\n            [[mod|next_no_stock = max(no_stock, have_stock + price)|Compute today's no_stock into a temp variable before shifting yesterday's no_stock to prev_no_stock|先以暫存變數計算今日未持股利潤，避免覆蓋昨日的 no_stock]]\n            have_stock = max(have_stock, prev_no_stock - price)\n            [[mod|prev_no_stock, no_stock = no_stock, next_no_stock|Shift yesterday's no_stock into prev_no_stock (1-day cooldown) and advance no_stock to today|將昨日未持股利潤滾動為 prev_no_stock（強制隔日冷凍期），並更新今日 no_stock]]\n\n        return no_stock\n",
+  "testCases": [
+    {
+      "input": {
+        "prices": [
+          1,
+          2,
+          3,
+          0,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "prices": [
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "prices": [
+          1,
+          2,
+          4
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "prices": [
+          2,
+          1,
+          4
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "prices": [
+          6,
+          1,
+          3,
+          2,
+          4,
+          7
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "prices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "prices": [
+          1,
+          2
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "prices": [
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

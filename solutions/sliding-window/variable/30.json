@@ -1,0 +1,192 @@
+{
+  "problemId": 30,
+  "titleSlug": "substring-with-concatenation-of-all-words",
+  "title": "Substring with Concatenation of All Words",
+  "titleZh": "串聯所有單字的子字串",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/substring-with-concatenation-of-all-words/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "seq": "s (依起始偏移量 offset 以 word_len 為步長切分的單字序列)",
+    "left": "left (目前滑動視窗在 s 中的左端起始索引)",
+    "right": "right (目前滑動視窗在 s 中新讀入單字的起始索引)",
+    "window_count": "window_count (記錄目前視窗內各目標單字出現次數的雜湊表)",
+    "is_valid": "window_count[word] <= target_count[word] (視窗內每個單字的出現次數均不超過 words 目標頻率)",
+    "max_len": "result / matched_words (追蹤視窗內已匹配單字數 matched_words，達 total_words 時將 left 加入 result)"
+  },
+  "complexity": {
+    "time": "O((N + M) * L)",
+    "space": "O(M * L)"
+  },
+  "summary": "採用可變長度滑動視窗搭配頻率表（patterns/sliding-window/variable_2.py）求解。由於 words 中所有單字長度皆為 word_len，只需枚舉起始偏移量 offset ∈ [0, word_len - 1]，對每個偏移量以 word_len 為步長執行一次滑動視窗，即可不遺漏地覆蓋 s 中所有可能的單字對齊切分。視窗向右擴張時取出長度為 word_len 的 word：若 word 不在 target_count 中，任何包含該片段的子字串皆不合法，直接清空 window_count、歸零 matched_words 並將 left 重設至 right + word_len；否則累加 window_count[word] 與 matched_words。當 window_count[word] > target_count[word] 時，從左側以 word_len 為步長持續移除單字並遞減計數，直到視窗恢復合法。由於視窗內所有單字皆屬目標集合且次數皆不超標，一旦 matched_words == total_words 即保證視窗恰好為 words 的一個排列串聯，記錄起始索引 left。設 N = len(s)、M = len(words)、L = len(words[0])，建立 target_count 耗時 O(M * L)，L 個偏移量合計掃描約 N / L 個單字且每次切片與雜湊耗時 O(L)，總時間複雜度 O((N + M) * L)，頻率表空間複雜度 O(M * L)。",
+  "entryPoint": "findSubstring",
+  "devPreview": [
+    "from collections import Counter, defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findSubstring(self, s: str, words: List[str]) -> List[int]:",
+    "        if not s or not words:",
+    "            return []",
+    "",
+    "        word_len = len(words[0])  # <- [NEW] 所有單字長度相同，後續以 word_len 為單位切分字串",
+    "        total_words = len(words)",
+    "        target_count = Counter(words)  # <- [NEW] 預先統計 words 中每個單字的目標出現次數",
+    "        result = []",
+    "",
+    "        for offset in range(word_len):  # <- [NEW] 枚舉 0 到 word_len - 1 的起始偏移量，確保涵蓋所有對齊方式",
+    "            left = offset  # <- [MOD] 將左指標初始化為當前偏移量 offset，而非固定從 0 開始",
+    "            window_count = defaultdict(int)",
+    "            matched_words = 0  # <- [MOD] 改為追蹤視窗內有效單字數量 matched_words，取代 max_len",
+    "",
+    "            for right in range(offset, len(s) - word_len + 1, word_len):  # <- [MOD] 右指標每次遞增 word_len，以完整單字為步長向右擴張",
+    "                word = s[right:right + word_len]",
+    "                if word not in target_count:  # <- [NEW] 遇到不在目標集合中的單字時，清空視窗並直接從下一單字重新開始",
+    "                    window_count.clear()",
+    "                    matched_words = 0",
+    "                    left = right + word_len",
+    "                    continue",
+    "",
+    "                # expand",
+    "                window_count[word] += 1",
+    "                matched_words += 1",
+    "",
+    "                # shrink",
+    "                while window_count[word] > target_count[word]:  # <- [MOD] 當新加入單字的次數超過目標配額時，持續從左側移出單字",
+    "                    left_word = s[left:left + word_len]",
+    "                    window_count[left_word] -= 1",
+    "                    if window_count[left_word] == 0:",
+    "                        del window_count[left_word]",
+    "                    matched_words -= 1",
+    "                    left += word_len  # <- [MOD] 左指標每次右移一個單字長度 word_len，而非 1",
+    "",
+    "                # update",
+    "                if matched_words == total_words:  # <- [MOD] 當視窗內單字總數等於 total_words 且各字頻率皆未超標時，記錄起始索引 left",
+    "                    result.append(left)",
+    "",
+    "        return result"
+  ],
+  "annotatedCode": "from collections import Counter, defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def findSubstring(self, s: str, words: List[str]) -> List[int]:\n        if not s or not words:\n            return []\n\n        [[new|word_len = len(words[0])|All words share a fixed length; slice s in word-sized chunks|所有單字長度相同，後續以 word_len 為單位切分字串]]\n        total_words = len(words)\n        [[new|target_count = Counter(words)|Precompute required frequency of each word in words|預先統計 words 中每個單字的目標出現次數]]\n        result = []\n\n        [[new|for offset in range(word_len):|Run word-aligned sliding windows for each starting remainder mod word_len|枚舉 0 到 word_len - 1 的起始偏移量，確保涵蓋所有對齊方式]]\n            [[mod|left = offset|Initialize left pointer at the current offset instead of 0|將左指標初始化為當前偏移量 offset，而非固定從 0 開始]]\n            window_count = defaultdict(int)\n            [[mod|matched_words = 0|Track matched word count in the window instead of max_len|改為追蹤視窗內有效單字數量 matched_words，取代 max_len]]\n\n            [[mod|for right in range(offset, len(s) - word_len + 1, word_len):|Advance right pointer by word_len steps to read full words|右指標每次遞增 word_len，以完整單字為步長向右擴張]]\n                word = s[right:right + word_len]\n                [[new|if word not in target_count:|Reset the window when encountering a word outside words|遇到不在目標集合中的單字時，清空視窗並直接從下一單字重新開始]]\n                    window_count.clear()\n                    matched_words = 0\n                    left = right + word_len\n                    continue\n\n                # expand\n                window_count[word] += 1\n                matched_words += 1\n\n                # shrink\n                [[mod|while window_count[word] > target_count[word]:|Shrink from the left while the incoming word exceeds its target quota|當新加入單字的次數超過目標配額時，持續從左側移出單字]]\n                    left_word = s[left:left + word_len]\n                    window_count[left_word] -= 1\n                    if window_count[left_word] == 0:\n                        del window_count[left_word]\n                    matched_words -= 1\n                    [[mod|left += word_len|Advance left pointer by one word length instead of 1|左指標每次右移一個單字長度 word_len，而非 1]]\n\n                # update\n                [[mod|if matched_words == total_words:|Record starting index left when window matches all words exactly|當視窗內單字總數等於 total_words 且各字頻率皆未超標時，記錄起始索引 left]]\n                    result.append(left)\n\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "barfoothefoobarman",
+        "words": [
+          "foo",
+          "bar"
+        ]
+      },
+      "expected": [
+        0,
+        9
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "wordgoodgoodgoodbestword",
+        "words": [
+          "word",
+          "good",
+          "best",
+          "word"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "barfoofoobarthefoobarman",
+        "words": [
+          "bar",
+          "foo",
+          "the"
+        ]
+      },
+      "expected": [
+        6,
+        9,
+        12
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "lingmindraboofooowingdingbarrwingmonkeypoundcake",
+        "words": [
+          "fooo",
+          "barr",
+          "wing",
+          "ding",
+          "wing"
+        ]
+      },
+      "expected": [
+        13
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "aaaaaa",
+        "words": [
+          "aa",
+          "aa"
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "ab",
+        "words": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "abababab",
+        "words": [
+          "ab",
+          "ba"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "xfoobar",
+        "words": [
+          "foo",
+          "bar"
+        ]
+      },
+      "expected": [
+        1
+      ],
+      "unordered": true
+    }
+  ]
+}

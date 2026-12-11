@@ -1,0 +1,174 @@
+{
+  "problemId": 546,
+  "titleSlug": "remove-boxes",
+  "title": "Remove Boxes",
+  "titleZh": "移除盒子",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/remove-boxes/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Memoization"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "boxes": "原始盒子顏色陣列，每個正整數代表一種顏色",
+    "dp": "帶 @lru_cache(None) 記憶化的三維區間遞迴函式，回傳處理閉區間 [left, right] 且其右側附帶 k 個與 boxes[right] 同色盒子時可獲得的最大分數",
+    "left": "目前處理閉區間的左邊界索引（含）",
+    "right": "目前處理閉區間的右邊界索引（含），在函式內會先向左合併連續同色盒子",
+    "k": "緊接在 right 右側且與 boxes[right] 同色的額外盒子數量",
+    "best": "目前狀態 (left, right, k) 下枚舉直接移除與延後合併策略後的最大總得分",
+    "mid": "枚舉閉區間 [left, right - 1] 中與 boxes[right] 同色的切分索引，用於將 boxes[mid] 與右側 k + 1 個同色盒子合併"
+  },
+  "complexity": {
+    "time": "O(n^4)",
+    "space": "O(n^3)"
+  },
+  "summary": "本題採用由上而下記憶化三維區間動態規劃（3D Interval DP with @lru_cache(None)）求解。若僅記錄閉區間 [left, right]，移除中間異色盒子後左右兩側同色盒子會拼在一起，導致子問題不獨立；因此多加一維狀態 k，定義 dp(left, right, k) 為處理閉區間 boxes[left..right] 且緊接在 right 右側已累積 k 個與 boxes[right] 同色盒子時能獲得的最大分數。進入狀態後先將右端連續與 boxes[right] 同色的盒子向左合併進 k 以剪枝重複狀態。接著比較兩種決策：選項一是立刻移除 boxes[right] 與右側 k 個同色盒子，獲得 dp(left, right - 1, 0) + (k + 1)^2 分；選項二是枚舉區間內與 boxes[right] 同色的索引 mid（left <= mid < right），先移除中間區間 [mid + 1, right - 1] 使 boxes[mid] 與右側 k + 1 個同色盒子合併，獲得 dp(left, mid, k + 1) + dp(mid + 1, right - 1, 0) 分。狀態總數為 O(n^3)，每個狀態最多枚舉 O(n) 個切分點 mid，總時間複雜度 O(n^4)，空間複雜度 O(n^3)。",
+  "entryPoint": "removeBoxes",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def removeBoxes(self, boxes: List[int]) -> int:",
+    "        @lru_cache(None)",
+    "        def dp(left: int, right: int, k: int) -> int:  # <- [MOD] 在區間 DP 狀態中新增參數 k，表示緊接在 right 右側且與 boxes[right] 同色的盒子數",
+    "            if left > right:",
+    "                return 0",
+    "",
+    "            while right > left and boxes[right - 1] == boxes[right]:  # <- [NEW] 將右端連續與 boxes[right] 同色的盒子合併進 k，減少重複狀態",
+    "                right -= 1",
+    "                k += 1",
+    "",
+    "            best = dp(left, right - 1, 0) + (k + 1) * (k + 1)  # <- [MOD] 選項一：直接移除 boxes[right] 與其右側 k 個同色盒子，獲得 (k + 1)^2 分",
+    "            for mid in range(left, right):  # <- [MOD] 枚舉切分點 mid，尋找左側與 boxes[right] 同色的盒子",
+    "                if boxes[mid] == boxes[right]:  # <- [NEW] 僅當 boxes[mid] 與 boxes[right] 同色時才嘗試合併",
+    "                    best = max(best, dp(left, mid, k + 1) + dp(mid + 1, right - 1, 0))  # <- [MOD] 選項二：先移除中間區間 [mid + 1, right - 1]，讓 boxes[mid] 與右側 k + 1 個同色盒子合併",
+    "            return best",
+    "",
+    "        return dp(0, len(boxes) - 1, 0)  # <- [MOD] 求解完整區間 [0, len(boxes) - 1] 且初始右側無同色附帶盒子的最大得分"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def removeBoxes(self, boxes: List[int]) -> int:\n        @lru_cache(None)\n        [[mod|def dp(left: int, right: int, k: int) -> int:|Extend interval DP state with k trailing boxes of the same color as boxes[right]|在區間 DP 狀態中新增參數 k，表示緊接在 right 右側且與 boxes[right] 同色的盒子數]]\n            if left > right:\n                return 0\n\n            [[new|while right > left and boxes[right - 1] == boxes[right]:|Coalesce contiguous boxes matching boxes[right] at the right end to prune redundant states|將右端連續與 boxes[right] 同色的盒子合併進 k，減少重複狀態]]\n                right -= 1\n                k += 1\n\n            [[mod|best = dp(left, right - 1, 0) + (k + 1) * (k + 1)|Option 1: remove boxes[right] together with the k trailing same-color boxes immediately|選項一：直接移除 boxes[right] 與其右側 k 個同色盒子，獲得 (k + 1)^2 分]]\n            [[mod|for mid in range(left, right):|Iterate over split index mid in [left, right - 1] to find earlier boxes matching boxes[right]|枚舉切分點 mid，尋找左側與 boxes[right] 同色的盒子]]\n                [[new|if boxes[mid] == boxes[right]:|Only split at mid when boxes[mid] has the same color as boxes[right] so they can merge|僅當 boxes[mid] 與 boxes[right] 同色時才嘗試合併]]\n                    [[mod|best = max(best, dp(left, mid, k + 1) + dp(mid + 1, right - 1, 0))|Option 2: remove the middle segment [mid + 1, right - 1] first so boxes[mid] merges with the k + 1 trailing boxes|選項二：先移除中間區間 [mid + 1, right - 1]，讓 boxes[mid] 與右側 k + 1 個同色盒子合併]]\n            return best\n\n        [[mod|return dp(0, len(boxes) - 1, 0)|Solve for the entire array [0, len(boxes) - 1] with 0 trailing boxes initially|求解完整區間 [0, len(boxes) - 1] 且初始右側無同色附帶盒子的最大得分]]\n",
+  "testCases": [
+    {
+      "input": {
+        "boxes": [
+          1,
+          3,
+          2,
+          2,
+          2,
+          3,
+          4,
+          3,
+          1
+        ]
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "boxes": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "boxes": [
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "boxes": [
+          1,
+          2,
+          1,
+          2,
+          1
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "boxes": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "boxes": [
+          3,
+          8,
+          8,
+          5,
+          5,
+          3,
+          9,
+          2,
+          4,
+          4,
+          6,
+          5,
+          8,
+          4,
+          8,
+          6,
+          9,
+          6,
+          2,
+          8,
+          6,
+          4,
+          1,
+          9,
+          5,
+          3,
+          10,
+          5,
+          3,
+          3,
+          9,
+          8,
+          8,
+          6,
+          5,
+          3,
+          7,
+          4,
+          9,
+          6,
+          3,
+          9,
+          4,
+          3,
+          5,
+          10,
+          7,
+          6,
+          10,
+          7
+        ]
+      },
+      "expected": 136
+    }
+  ]
+}

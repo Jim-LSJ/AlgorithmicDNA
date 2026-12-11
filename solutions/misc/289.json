@@ -1,0 +1,139 @@
+{
+  "problemId": 289,
+  "titleSlug": "game-of-life",
+  "title": "Game of Life",
+  "titleZh": "生命遊戲",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/game-of-life/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "board": "m x n 二維整數矩陣，初始值 0/1 表示細胞死/活，第一輪掃描以第 0 位元保留當前狀態、第 1 位元編碼下一世代狀態",
+    "m": "矩陣列數 len(board)",
+    "n": "矩陣行數 len(board[0])",
+    "r": "當前遍歷的細胞列索引",
+    "c": "當前遍歷的細胞行索引",
+    "live": "當前細胞 (r, c) 周圍八個鄰居中，當前世代為存活狀態的鄰居總數",
+    "dr": "列方向偏移量，取值於 (-1, 0, 1)",
+    "dc": "行方向偏移量，取值於 (-1, 0, 1)",
+    "nr": "相鄰細胞的列索引 r + dr",
+    "nc": "相鄰細胞的行索引 c + dc"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(1)"
+  },
+  "summary": "利用原地 2-bit 狀態編碼在 O(1) 額外空間內同步更新生命遊戲棋盤。由於每個細胞原本只使用最低位元（bit 0）儲存當前狀態（0 死、1 活），我們可以在第一輪掃描時將下一世代的存活狀態寫入次低位元（bit 1）：統計八個鄰居時透過 board[nr][nc] & 1 讀取其原始狀態，不受先前已更新細胞的影響；若活細胞有 2 或 3 個活鄰居，或死細胞恰好有 3 個活鄰居，便執行 board[r][c] += 2 將 bit 1 設為 1。待所有細胞完成判定後，第二輪掃描將每個元素右移一位（board[r][c] >>= 1），即可將新狀態同步覆寫回棋盤。",
+  "entryPoint": "gameOfLife",
+  "devPreview": [
+    "class Solution:",
+    "    def gameOfLife(self, board: list[list[int]]) -> None:",
+    "        m, n = len(board), len(board[0])",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                live = 0",
+    "                for dr in (-1, 0, 1):",
+    "                    for dc in (-1, 0, 1):",
+    "                        if dr == 0 and dc == 0:",
+    "                            continue",
+    "                        nr, nc = r + dr, c + dc",
+    "                        if 0 <= nr < m and 0 <= nc < n and (board[nr][nc] & 1):  # <- [NEW] 以 bit 0 讀取鄰居的原始存活狀態，避免受同一輪已寫入 bit 1 的影響",
+    "                            live += 1",
+    "                if live == 3 or (board[r][c] == 1 and live == 2):  # <- [NEW] 符合存活或繁殖條件時，透過加 2 將下一世代狀態寫入 bit 1",
+    "                    board[r][c] += 2",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                board[r][c] >>= 1  # <- [NEW] 第二輪掃描統一右移 1 位元，將 bit 1 的下一世代狀態轉為最終棋盤狀態"
+  ],
+  "annotatedCode": "class Solution:\n    def gameOfLife(self, board: list[list[int]]) -> None:\n        m, n = len(board), len(board[0])\n        for r in range(m):\n            for c in range(n):\n                live = 0\n                for dr in (-1, 0, 1):\n                    for dc in (-1, 0, 1):\n                        if dr == 0 and dc == 0:\n                            continue\n                        nr, nc = r + dr, c + dc\n                        [[new|if 0 <= nr < m and 0 <= nc < n and (board[nr][nc] & 1):|Read neighbor's original live state from bit 0 so updates to bit 1 do not interfere|以 bit 0 讀取鄰居的原始存活狀態，避免受同一輪已寫入 bit 1 的影響]]\n                            live += 1\n                [[new|if live == 3 or (board[r][c] == 1 and live == 2):|Mark next state as alive in bit 1 (+2) when survival or reproduction rules hold|符合存活或繁殖條件時，透過加 2 將下一世代狀態寫入 bit 1]]\n                    board[r][c] += 2\n        for r in range(m):\n            for c in range(n):\n                [[new|board[r][c] >>= 1|Shift right by 1 in the second pass to promote bit 1 (next state) to the final board|第二輪掃描統一右移 1 位元，將 bit 1 的下一世代狀態轉為最終棋盤狀態]]\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [0, 1, 0],
+          [0, 0, 1],
+          [1, 1, 1],
+          [0, 0, 0]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [0, 0, 0],
+        [1, 0, 1],
+        [0, 1, 1],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [1, 1],
+          [1, 0]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [1, 1],
+        [1, 1]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [1]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [0]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [0, 1, 0],
+          [0, 1, 0],
+          [0, 1, 0]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [0, 0, 0],
+        [1, 1, 1],
+        [0, 0, 0]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [0]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [0]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [1, 1],
+          [1, 1]
+        ]
+      },
+      "inPlaceArg": "board",
+      "expected": [
+        [1, 1],
+        [1, 1]
+      ]
+    }
+  ]
+}

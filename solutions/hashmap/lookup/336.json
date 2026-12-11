@@ -1,0 +1,184 @@
+{
+  "problemId": 336,
+  "titleSlug": "palindrome-pairs",
+  "title": "Palindrome Pairs",
+  "titleZh": "回文對",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/palindrome-pairs/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Trie",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_1.py",
+  "variableMapping": {
+    "words": "輸入的不重複字串陣列",
+    "word_to_idx": "雜湊表，將每個字串映射至其原始索引 {word: index} 以供 O(1) 查詢",
+    "res": "結果陣列，收集所有能拼接成回文的索引對 [i, j]",
+    "k": "當前字串的切割位置（0 至 len(w)），將字串分為前綴與後綴",
+    "prefix": "當前字串的前綴 w[:k]",
+    "suffix": "當前字串的後綴 w[k:]",
+    "back": "後綴反轉後的互補字串 suffix[::-1]，接在當前字串左側可形成回文",
+    "front": "前綴反轉後的互補字串 prefix[::-1]，接在當前字串右側可形成回文"
+  },
+  "complexity": {
+    "time": "O(n * L^2)",
+    "space": "O(n * L)"
+  },
+  "summary": "先將所有字串與對應索引預先存入雜湊表 word_to_idx，接著遍歷每個字串 w 並枚舉所有切割點 k（0 到 len(w)），將其拆為 prefix = w[:k] 與 suffix = w[k:]。若 prefix 本身是回文，只需在雜湊表中尋找是否存在反轉後的後綴 back = suffix[::-1]（且索引非 i），即可組成合法回文對 [word_to_idx[back], i]；若 suffix 是回文且 k < len(w)（避免在空字串或整字反轉時重複計算），則尋找反轉後的前綴 front = prefix[::-1] 組成 [i, word_to_idx[front]]。此方法天然處理空字串並避免重複配對，時間複雜度為 O(n * L^2)，空間複雜度為 O(n * L)。",
+  "entryPoint": "palindromePairs",
+  "devPreview": [
+    "class Solution:",
+    "    def palindromePairs(self, words: list[str]) -> list[list[int]]:",
+    "        word_to_idx = {w: i for i, w in enumerate(words)}  # <- [MOD] 預先將所有字串與索引存入雜湊表以供 O(1) 互補查詢",
+    "        res = []  # <- [NEW] 收集所有合法的回文配對索引",
+    "        for i, w in enumerate(words):",
+    "            for k in range(len(w) + 1):  # <- [NEW] 枚舉所有切割點 k（0 至 len(w)）將字串分為前綴與後綴",
+    "                prefix, suffix = w[:k], w[k:]",
+    "                if prefix == prefix[::-1]:  # <- [NEW] 若前綴為回文，則在左側接上反轉後的後綴可構成回文",
+    "                    back = suffix[::-1]  # <- [MOD] 計算反轉後的後綴作為左側互補字串",
+    "                    if back in word_to_idx and word_to_idx[back] != i:  # <- [MOD] 確認互補字串存在且非當前字串本身",
+    "                        res.append([word_to_idx[back], i])  # <- [MOD] 記錄配對 [left_idx, i] 而非找到第一組即回傳",
+    "                if k < len(w) and suffix == suffix[::-1]:  # <- [NEW] 若後綴為回文（k < len(w) 避免整字反轉重複計算），則在右側接上反轉後的前綴可構成回文",
+    "                    front = prefix[::-1]",
+    "                    if front in word_to_idx and word_to_idx[front] != i:",
+    "                        res.append([i, word_to_idx[front]])",
+    "        return res  # <- [MOD] 回傳所有收集到的回文配對"
+  ],
+  "annotatedCode": "class Solution:\n    def palindromePairs(self, words: list[str]) -> list[list[int]]:\n        word_to_idx = [[mod|{w: i for i, w in enumerate(words)}|Preload all words and their indices into a hash map for O(1) complement lookup|預先將所有字串與索引存入雜湊表以供 O(1) 互補查詢]]\n        [[new|res = []|Collect all valid palindrome index pairs|收集所有合法的回文配對索引]]\n        for i, w in enumerate(words):\n            [[new|for k in range(len(w) + 1):|Try every split position k from 0 to len(w) inclusive|枚舉所有切割點 k（0 至 len(w)）將字串分為前綴與後綴]]\n                prefix, suffix = w[:k], w[k:]\n                [[new|if prefix == prefix[::-1]:|If prefix is a palindrome, prepending reversed suffix forms a palindrome|若前綴為回文，則在左側接上反轉後的後綴可構成回文]]\n                    back = [[mod|suffix[::-1]|Compute reversed suffix as the left complement to look up|計算反轉後的後綴作為左側互補字串]]\n                    if [[mod|back in word_to_idx and word_to_idx[back] != i|Ensure complement exists and is not the word itself|確認互補字串存在且非當前字串本身]]:\n                        [[mod|res.append([word_to_idx[back], i])|Record pair [left_idx, i] instead of returning on first match|記錄配對 [left_idx, i] 而非找到第一組即回傳]]\n                [[new|if k < len(w) and suffix == suffix[::-1]:|If suffix is a palindrome (k < len(w) avoids duplicating full-word reverse), appending reversed prefix forms a palindrome|若後綴為回文（k < len(w) 避免整字反轉重複計算），則在右側接上反轉後的前綴可構成回文]]\n                    front = prefix[::-1]\n                    if front in word_to_idx and word_to_idx[front] != i:\n                        res.append([i, word_to_idx[front]])\n        return [[mod|res|Return all collected palindrome pairs|回傳所有收集到的回文配對]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "abcd",
+          "dcba",
+          "lls",
+          "s",
+          "sssll"
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "bat",
+          "tab",
+          "cat"
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          ""
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "abc",
+          "aba",
+          ""
+        ]
+      },
+      "expected": [
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "def"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "aa",
+          "a"
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

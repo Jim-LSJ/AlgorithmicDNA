@@ -1,0 +1,195 @@
+{
+  "problemId": 147,
+  "titleSlug": "insertion-sort-list",
+  "title": "Insertion Sort List",
+  "titleZh": "對鏈結串列進行插入排序",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/insertion-sort-list/",
+  "officialTags": [
+    "Linked List",
+    "Sorting"
+  ],
+  "patternIds": [
+    "linked-list/basic"
+  ],
+  "templateVariant": "patterns/linked-list/basic_1.py",
+  "variableMapping": {
+    "head": "head（輸入單向鏈結串列的頭節點）",
+    "dummy": "dummy（指向已排序前綴頭節點的哨兵節點）",
+    "last_sorted": "新增：已排序前綴的尾節點指標，用於 O(1) 快速路徑檢查與拆離待插節點",
+    "node": "node（目前待插入已排序前綴的未排序節點，起始於 head.next）",
+    "prev": "prev（掃描已排序前綴尋找插入位置的前驅指標，每輪重設為 dummy）"
+  },
+  "complexity": {
+    "time": "O(N^2)",
+    "space": "O(1)"
+  },
+  "summary": "套用帶哨兵節點 dummy 的鏈結串列模板（linked-list/basic_1），維護以 dummy.next 為首、last_sorted 為尾的已排序前綴，並以 node 依序走訪未排序區段。若 node.val >= last_sorted.val，代表當前節點已有序，直接將 last_sorted 往前推進一格（O(1) 快速路徑）；否則將 prev 重設為 dummy，從頭線性掃描找到第一個 prev.next.val > node.val 的插入位置，將 node 從 last_sorted.next 拆下並插入 prev 之後。每輪結束將 node 更新為 last_sorted.next，走訪完畢回傳 dummy.next。最壞時間複雜度 O(N^2)（已排序時最佳 O(N)），額外空間複雜度 O(1)。",
+  "entryPoint": "insertionSortList",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def insertionSortList(self, head: Optional[ListNode]) -> Optional[ListNode]:",
+    "        if not head:  # <- [NEW] 空串列直接回傳，避免後續存取 head.next",
+    "            return head  # <- [NEW] 回傳空串列",
+    "",
+    "        dummy = ListNode(0, next=head)",
+    "        last_sorted = head  # <- [NEW] 維護已排序區段的尾端指標，用於 O(1) 快速路徑判斷與拆下待插節點",
+    "        node = head.next  # <- [MOD] 單一頭節點視為已有序，從 head.next 開始走訪未排序節點（取代從 head 開始）",
+    "        while node:",
+    "            if node.val >= last_sorted.val:  # <- [MOD] 快速路徑：若當前節點不小於已排序尾端，直接納入有序區段（取代原本相等刪除判斷）",
+    "                last_sorted = last_sorted.next  # <- [MOD] 推進已排序尾指標，無需從頭掃描插入",
+    "            else:",
+    "                prev = dummy  # <- [MOD] 每次需插入時將 prev 重設回 dummy，從已排序前綴起點尋找插入位置",
+    "                while prev.next.val <= node.val:  # <- [NEW] 尋找第一個值嚴格大於 node.val 的節點前驅（保持穩定排序）",
+    "                    prev = prev.next  # <- [NEW] 推進前驅指標",
+    "                last_sorted.next = node.next  # <- [MOD] 將 node 從未排序區段拆下並接回剩餘串列",
+    "                node.next = prev.next  # <- [NEW] 將 node 接上插入位置的後繼節點",
+    "                prev.next = node  # <- [NEW] 將 prev.next 指向 node 完成插入",
+    "            node = last_sorted.next  # <- [MOD] 將 node 推進至已排序尾端後的下一個待排序節點",
+    "",
+    "        return dummy.next"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def insertionSortList(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        [[new|if not head:|Guard against empty list before accessing head.next|空串列直接回傳，避免後續存取 head.next]]\n            [[new|return head|Return empty list directly|回傳空串列]]\n\n        dummy = ListNode(0, next=head)\n        [[new|last_sorted = head|Track the tail of the sorted prefix for O(1) fast-path checks and node detachment|維護已排序區段的尾端指標，用於 O(1) 快速路徑判斷與拆下待插節點]]\n        [[mod|node = head.next|Start from head.next since the single-node prefix head is trivially sorted|單一頭節點視為已有序，從 head.next 開始走訪未排序節點（取代從 head 開始）]]\n        while node:\n            [[mod|if node.val >= last_sorted.val:|Fast-path: node is already in sorted order relative to last_sorted|快速路徑：若當前節點不小於已排序尾端，直接納入有序區段（取代原本相等刪除判斷）]]\n                [[mod|last_sorted = last_sorted.next|Extend the sorted prefix tail in O(1) without scanning from dummy|推進已排序尾指標，無需從頭掃描插入]]\n            else:\n                [[mod|prev = dummy|Reset prev to dummy to scan from the start of the sorted prefix|每次需插入時將 prev 重設回 dummy，從已排序前綴起點尋找插入位置]]\n                [[new|while prev.next.val <= node.val:|Locate the predecessor of the first node strictly greater than node.val (stable sort)|尋找第一個值嚴格大於 node.val 的節點前驅（保持穩定排序）]]\n                    [[new|prev = prev.next|Advance predecessor pointer|推進前驅指標]]\n                [[mod|last_sorted.next = node.next|Detach node from the unsorted remainder by linking last_sorted to node.next|將 node 從未排序區段拆下並接回剩餘串列]]\n                [[new|node.next = prev.next|Link node to its new successor in the sorted prefix|將 node 接上插入位置的後繼節點]]\n                [[new|prev.next = node|Insert node immediately after prev|將 prev.next 指向 node 完成插入]]\n            [[mod|node = last_sorted.next|Advance node to the next unsorted node following last_sorted|將 node 推進至已排序尾端後的下一個待排序節點]]\n\n        return dummy.next\n",
+  "testCases": [
+    {
+      "input": {
+        "head": [
+          4,
+          2,
+          1,
+          3
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          -1,
+          5,
+          3,
+          4,
+          0
+        ]
+      },
+      "expected": [
+        -1,
+        0,
+        3,
+        4,
+        5
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1
+        ]
+      },
+      "expected": [
+        1
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          3,
+          2,
+          2,
+          1,
+          -5000,
+          5000,
+          2
+        ]
+      },
+      "expected": [
+        -5000,
+        1,
+        2,
+        2,
+        2,
+        3,
+        5000
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": []
+      },
+      "expected": [],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    }
+  ]
+}

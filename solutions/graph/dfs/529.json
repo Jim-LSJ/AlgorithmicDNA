@@ -1,0 +1,327 @@
+{
+  "problemId": 529,
+  "titleSlug": "minesweeper",
+  "title": "Minesweeper",
+  "titleZh": "掃雷遊戲",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/minesweeper/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_3.py",
+  "variableMapping": {
+    "board": "代表掃雷遊戲棋盤的 m x n 二維字元矩陣",
+    "click": "玩家本次點擊的目標座標 [r, c]",
+    "rows": "棋盤的列數 m",
+    "cols": "棋盤的行數 n",
+    "directions": "包含上下左右與四個對角線的八個相鄰方向偏移量",
+    "r": "目前處理或點擊格子的列索引",
+    "c": "目前處理或點擊格子的行索引",
+    "mines": "目前格子周圍八個相鄰位置中未揭露地雷 M 的數量",
+    "dr": "八方向偏移量的列位移",
+    "dc": "八方向偏移量的行位移",
+    "nr": "相鄰格子的列索引",
+    "nc": "相鄰格子的行索引"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "先檢查點擊位置是否為未揭露地雷 M，若是則直接改為 X 並結束；否則從點擊座標啟動八方向網格 DFS 洪水填充，先統計周圍八格的地雷數 mines，若大於 0 則標記為數字字元並停止擴散，若為 0 則就地標記為 B 作為已造訪狀態並遞迴展開所有相鄰的未揭露空白格 E。",
+  "entryPoint": "updateBoard",
+  "devPreview": [
+    "class Solution:",
+    "    def updateBoard(self, board: list[list[str]], click: list[int]) -> list[list[str]]:",
+    "        rows, cols = len(board), len(board[0])",
+    "        directions = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]  # <- [MOD] 擴展為包含四個對角線的八個相鄰方向",
+    "",
+    "        r, c = click  # <- [NEW] 解包點擊座標",
+    "        if board[r][c] == \"M\":  # <- [NEW] 處理直接點到地雷的情況",
+    "            board[r][c] = \"X\"  # <- [NEW] 將已揭露的地雷標記為 X",
+    "            return board  # <- [NEW] 遊戲結束，立即回傳更新後的棋盤",
+    "",
+    "        def dfs(r: int, c: int) -> None:",
+    "            mines = 0  # <- [NEW] 統計周圍八方向未揭露的地雷數量",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] == \"M\":  # <- [MOD] 檢查相鄰格是否為未揭露的地雷",
+    "                    mines += 1  # <- [NEW] 累加相鄰地雷計數",
+    "            if mines > 0:  # <- [NEW] 周圍存在地雷時停止向外擴散",
+    "                board[r][c] = str(mines)  # <- [NEW] 將該格標記為相鄰地雷數字",
+    "                return",
+    "            board[r][c] = \"B\"  # <- [MOD] 就地標記為已揭露空白格 B 取代額外 visited 集合",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] == \"E\":  # <- [MOD] 僅遞迴展開尚未揭露的空白格 E",
+    "                    dfs(nr, nc)",
+    "",
+    "        dfs(r, c)",
+    "        return board"
+  ],
+  "annotatedCode": "class Solution:\n    def updateBoard(self, board: list[list[str]], click: list[int]) -> list[list[str]]:\n        rows, cols = len(board), len(board[0])\n        directions = [[mod|[(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]|Expand to 8 directions including diagonals|擴展為包含四個對角線的八個相鄰方向]]\n\n        [[new|r, c = click|Unpack clicked coordinates|解包點擊座標]]\n        [[new|if board[r][c] == \"M\":|Handle direct mine hit|處理直接點到地雷的情況]]\n            [[new|board[r][c] = \"X\"|Mark revealed mine as X|將已揭露的地雷標記為 X]]\n            [[new|return board|Game over, return updated board immediately|遊戲結束，立即回傳更新後的棋盤]]\n\n        def dfs(r: int, c: int) -> None:\n            [[new|mines = 0|Count adjacent unrevealed mines|統計周圍八方向未揭露的地雷數量]]\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols and [[mod|board[nr][nc] == \"M\"|Check if neighbor is an unrevealed mine|檢查相鄰格是否為未揭露的地雷]]:\n                    [[new|mines += 1|Increment adjacent mine count|累加相鄰地雷計數]]\n            [[new|if mines > 0:|Stop expanding when adjacent mines exist|周圍存在地雷時停止向外擴散]]\n                [[new|board[r][c] = str(mines)|Reveal adjacent mine count digit|將該格標記為相鄰地雷數字]]\n                return\n            [[mod|board[r][c] = \"B\"|Mark empty cell as revealed blank in-place instead of visited set|就地標記為已揭露空白格 B 取代額外 visited 集合]]\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols and [[mod|board[nr][nc] == \"E\"|Only recurse into unrevealed empty squares|僅遞迴展開尚未揭露的空白格 E]]:\n                    dfs(nr, nc)\n\n        dfs(r, c)\n        return board\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [
+            "E",
+            "E",
+            "E",
+            "E",
+            "E"
+          ],
+          [
+            "E",
+            "E",
+            "M",
+            "E",
+            "E"
+          ],
+          [
+            "E",
+            "E",
+            "E",
+            "E",
+            "E"
+          ],
+          [
+            "E",
+            "E",
+            "E",
+            "E",
+            "E"
+          ]
+        ],
+        "click": [
+          3,
+          0
+        ]
+      },
+      "expected": [
+        [
+          "B",
+          "1",
+          "E",
+          "1",
+          "B"
+        ],
+        [
+          "B",
+          "1",
+          "M",
+          "1",
+          "B"
+        ],
+        [
+          "B",
+          "1",
+          "1",
+          "1",
+          "B"
+        ],
+        [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "B",
+            "1",
+            "E",
+            "1",
+            "B"
+          ],
+          [
+            "B",
+            "1",
+            "M",
+            "1",
+            "B"
+          ],
+          [
+            "B",
+            "1",
+            "1",
+            "1",
+            "B"
+          ],
+          [
+            "B",
+            "B",
+            "B",
+            "B",
+            "B"
+          ]
+        ],
+        "click": [
+          1,
+          2
+        ]
+      },
+      "expected": [
+        [
+          "B",
+          "1",
+          "E",
+          "1",
+          "B"
+        ],
+        [
+          "B",
+          "1",
+          "X",
+          "1",
+          "B"
+        ],
+        [
+          "B",
+          "1",
+          "1",
+          "1",
+          "B"
+        ],
+        [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "M"
+          ]
+        ],
+        "click": [
+          0,
+          0
+        ]
+      },
+      "expected": [
+        [
+          "X"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "E"
+          ]
+        ],
+        "click": [
+          0,
+          0
+        ]
+      },
+      "expected": [
+        [
+          "B"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "M",
+            "E",
+            "M"
+          ],
+          [
+            "E",
+            "E",
+            "E"
+          ],
+          [
+            "E",
+            "E",
+            "E"
+          ]
+        ],
+        "click": [
+          0,
+          1
+        ]
+      },
+      "expected": [
+        [
+          "M",
+          "2",
+          "M"
+        ],
+        [
+          "E",
+          "E",
+          "E"
+        ],
+        [
+          "E",
+          "E",
+          "E"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "M",
+            "E",
+            "E"
+          ],
+          [
+            "E",
+            "E",
+            "E"
+          ],
+          [
+            "E",
+            "E",
+            "E"
+          ]
+        ],
+        "click": [
+          2,
+          2
+        ]
+      },
+      "expected": [
+        [
+          "M",
+          "1",
+          "B"
+        ],
+        [
+          "1",
+          "1",
+          "B"
+        ],
+        [
+          "B",
+          "B",
+          "B"
+        ]
+      ]
+    }
+  ]
+}

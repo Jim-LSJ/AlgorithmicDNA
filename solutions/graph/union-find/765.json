@@ -1,0 +1,165 @@
+{
+  "problemId": 765,
+  "titleSlug": "couples-holding-hands",
+  "title": "Couples Holding Hands",
+  "titleZh": "情侶牽手",
+  "difficulty": "Hard",
+  "rating": 1999.1,
+  "contest": "Weekly Contest 67",
+  "leetcodeUrl": "https://leetcode.com/problems/couples-holding-hands/",
+  "officialTags": [
+    "Greedy",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "row": "輸入的座位陣列，row[i] 代表第 i 個座位上的人員編號",
+    "n": "情侶總對數，等於 len(row) // 2，同時作為並查集的節點數量",
+    "parent": "並查集的父節點陣列，初始時每對情侶各自為獨立連通分量的根節點",
+    "i": "並查集查詢或合併時的第一個情侶編號",
+    "j": "並查集合併時的第二個情侶編號",
+    "seat": "每次遍歷一組雙人座位時的起始座位索引（步長為 2）",
+    "unique_root": "儲存所有情侶所屬連通分量之不重複根節點的集合",
+    "p": "遍歷 parent 陣列時用來查找最終根節點的暫存值"
+  },
+  "complexity": {
+    "time": "O(n * alpha(n))",
+    "space": "O(n)"
+  },
+  "summary": "將每對情侶 (2k, 2k+1) 視為編號為 k = x // 2 的圖節點，共 n = len(row) // 2 個節點。逐一掃描每組相鄰的雙人座位 (row[seat], row[seat + 1])，並以函式型並查集（帶路徑壓縮）將兩位乘客所屬的情侶編號合併。每個大小為 k 的連通分量恰好需要 k - 1 次交換即可讓該分量內所有情侶牽手，因此對所有連通分量加總即得最少交換次數 n - len(unique_root)。",
+  "entryPoint": "minSwapsCouples",
+  "devPreview": [
+    "class Solution:",
+    "    def minSwapsCouples(self, row: list[int]) -> int:",
+    "        n = len(row) // 2  # <- [NEW] 計算情侶總對數作為並查集節點數量",
+    "        parent = [i for i in range(n)]",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for seat in range(0, len(row), 2):  # <- [MOD] 每次跳兩格遍歷每組雙人座位而非邊串列",
+    "            union(row[seat] // 2, row[seat + 1] // 2)  # <- [MOD] 將同座兩人以 // 2 映射至情侶編號後合併",
+    "",
+    "        unique_root = set()",
+    "        for p in parent:",
+    "            unique_root.add(find(p))",
+    "",
+    "        return n - len(unique_root)  # <- [MOD] 每個大小為 k 的連通分量需 k - 1 次交換，總計 n - 連通分量數"
+  ],
+  "annotatedCode": "class Solution:\n    def minSwapsCouples(self, row: list[int]) -> int:\n        [[new|n = len(row) // 2|Compute total number of couples as DSU node count|計算情侶總對數作為並查集節點數量]]\n        parent = [i for i in range(n)]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        [[mod|for seat in range(0, len(row), 2):|Iterate over each adjacent couch pair instead of an explicit edge list|每次跳兩格遍歷每組雙人座位而非邊串列]]\n            [[mod|union(row[seat] // 2, row[seat + 1] // 2)|Map seated people to couple IDs via integer division by 2 and union them|將同座兩人以 // 2 映射至情侶編號後合併]]\n\n        unique_root = set()\n        for p in parent:\n            unique_root.add(find(p))\n\n        [[mod|return n - len(unique_root)|Each component of k couples requires k - 1 swaps, totaling n minus component count|每個大小為 k 的連通分量需 k - 1 次交換，總計 n - 連通分量數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "row": [
+          0,
+          2,
+          1,
+          3
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "row": [
+          3,
+          2,
+          0,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "row": [
+          0,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "row": [
+          1,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "row": [
+          0,
+          2,
+          4,
+          1,
+          3,
+          5
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "row": [
+          0,
+          2,
+          1,
+          3,
+          4,
+          6,
+          5,
+          7
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "row": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "row": [
+          1,
+          0,
+          2,
+          4,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          7
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

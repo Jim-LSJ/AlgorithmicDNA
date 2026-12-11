@@ -1,0 +1,138 @@
+{
+  "problemId": 87,
+  "titleSlug": "scramble-string",
+  "title": "Scramble String",
+  "titleZh": "擾亂字串",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/scramble-string/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_1.py",
+  "variableMapping": {
+    "s1": "s1 (原始輸入字串)",
+    "s2": "s2 (目標比對字串，檢查是否可由 s1 遞迴切分並選擇性交換子字串得到)",
+    "dp": "dp (帶 @lru_cache(None) 記憶化的區間切分遞迴函式，判斷 s1[i1:i1+length] 與 s2[i2:i2+length] 是否互為擾亂字串)",
+    "i1": "i1 (目前子區間在 s1 中的起始索引)",
+    "i2": "i2 (目前子區間在 s2 中的起始索引)",
+    "length": "length (目前比對的子字串區間長度)",
+    "k": "k (區間切分點長度，枚舉範圍為 1 到 length - 1，將區間分成前段長度 k 與後段長度 length - k)"
+  },
+  "complexity": {
+    "time": "O(N^4)",
+    "space": "O(N^3)"
+  },
+  "summary": "本題採用由上而下記憶化區間／切分動態規劃（Interval / Split DP with @lru_cache(None)）求解。定義狀態 dp(i1, i2, length) 表示 s1[i1 : i1 + length] 與 s2[i2 : i2 + length] 是否互為擾亂字串。遞迴基底為兩子字串完全相等時直接回傳 True；若兩子字串的字元頻率統計 Counter 不一致，代表無法透過任何切分與交換互相轉換，立即剪枝回傳 False。接著枚舉所有非空切分點 k（1 <= k < length），分別檢查兩種轉移：(1) 不交換：前段對前段 dp(i1, i2, k) 且後段對後段 dp(i1 + k, i2 + k, length - k)；(2) 交換：s1 前段對 s2 後段 dp(i1, i2 + length - k, k) 且 s1 後段對 s2 前段 dp(i1 + k, i2, length - k)，只要任一切分成立即回傳 True。狀態總數為 O(N^3)，每個狀態枚舉 O(N) 個切分點並進行 O(N) 字元頻率比對，總時間複雜度為 O(N^4)，記憶化空間複雜度為 O(N^3)。",
+  "entryPoint": "isScramble",
+  "devPreview": [
+    "from collections import Counter",
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def isScramble(self, s1: str, s2: str) -> bool:",
+    "        if len(s1) != len(s2):",
+    "            return False",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(i1: int, i2: int, length: int) -> bool:",
+    "            if s1[i1 : i1 + length] == s2[i2 : i2 + length]:",
+    "                return True",
+    "            if Counter(s1[i1 : i1 + length]) != Counter(s2[i2 : i2 + length]):",
+    "                return False",
+    "",
+    "            for k in range(1, length):",
+    "                if dp(i1, i2, k) and dp(i1 + k, i2 + k, length - k):",
+    "                    return True",
+    "                if dp(i1, i2 + length - k, k) and dp(i1 + k, i2, length - k):",
+    "                    return True",
+    "            return False",
+    "",
+    "        return dp(0, 0, len(s1))"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom functools import lru_cache\n\n\nclass Solution:\n    def isScramble(self, s1: str, s2: str) -> bool:\n        if len(s1) != len(s2):\n            return False\n\n        @lru_cache(None)\n        def dp(i1: int, i2: int, length: int) -> bool:\n            if s1[i1 : i1 + length] == s2[i2 : i2 + length]:\n                return True\n            if Counter(s1[i1 : i1 + length]) != Counter(s2[i2 : i2 + length]):\n                return False\n\n            for k in range(1, length):\n                if dp(i1, i2, k) and dp(i1 + k, i2 + k, length - k):\n                    return True\n                if dp(i1, i2 + length - k, k) and dp(i1 + k, i2, length - k):\n                    return True\n            return False\n\n        return dp(0, 0, len(s1))\n",
+  "testCases": [
+    {
+      "input": {
+        "s1": "great",
+        "s2": "rgeat"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "abcde",
+        "s2": "caebd"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "a",
+        "s2": "a"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "a",
+        "s2": "b"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "ab",
+        "s2": "ba"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "abcd",
+        "s2": "bdac"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "abcd",
+        "s2": "cadb"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "abb",
+        "s2": "bba"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "aab",
+        "s2": "abb"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "great",
+        "s2": "ategr"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "eebaacbcbcadaaedceaaacadccd",
+        "s2": "eadcaacabaddaceacbceaabeccd"
+      },
+      "expected": false
+    }
+  ]
+}

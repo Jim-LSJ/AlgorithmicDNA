@@ -1,0 +1,136 @@
+{
+  "problemId": 395,
+  "titleSlug": "longest-substring-with-at-least-k-repeating-characters",
+  "title": "Longest Substring with At Least K Repeating Characters",
+  "titleZh": "至少有 K 個重複字元的最長子字串",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/longest-substring-with-at-least-k-repeating-characters/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Divide and Conquer",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "s": "輸入字串（僅含小寫英文字母）",
+    "k": "每個字元在子字串中至少需出現的次數",
+    "max_len": "目前找到符合條件的最長子字串長度",
+    "max_unique": "字串 s 中相異字元的總數（最多 26）",
+    "target_unique": "目前枚舉的視窗目標相異字元數",
+    "left": "滑動視窗左邊界索引",
+    "right": "滑動視窗右邊界索引",
+    "counts": "目前視窗內各字元的出現次數（defaultdict(int)）",
+    "unique": "目前視窗內的相異字元種類數",
+    "at_least_k": "目前視窗內出現次數至少為 k 的字元種類數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "原題缺乏滑動視窗收縮的單調性，因此外層枚舉視窗目標相異字元數 target_unique（1 到 len(set(s))，最多 26 種）；內層使用可變長度滑動視窗維護 counts、unique 與 at_least_k，當 unique > target_unique 時從左側收縮，並在 unique == target_unique 且 at_least_k == target_unique 時更新最長長度 max_len。",
+  "entryPoint": "longestSubstring",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def longestSubstring(self, s: str, k: int) -> int:",
+    "        max_len = 0",
+    "        max_unique = len(set(s))  # <- [NEW] 計算字串 s 中相異字元總數作為枚舉上限",
+    "",
+    "        for target_unique in range(1, max_unique + 1):  # <- [NEW] 枚舉視窗內目標相異字元數以恢復滑動視窗單調性",
+    "            left = 0",
+    "            counts = defaultdict(int)  # <- [MOD] 針對每個目標相異字元數重置視窗頻率表",
+    "            unique = 0  # <- [NEW] 記錄目前視窗內的相異字元種類數",
+    "            at_least_k = 0  # <- [NEW] 記錄視窗內出現次數至少為 k 的字元種類數",
+    "",
+    "            for right in range(len(s)):",
+    "                # expand",
+    "                ch = s[right]",
+    "                if counts[ch] == 0:  # <- [NEW] 字元首次進入視窗時遞增相異字元數",
+    "                    unique += 1",
+    "                counts[ch] += 1",
+    "                if counts[ch] == k:  # <- [NEW] 字元頻率剛好達到 k 時遞增達標字元數",
+    "                    at_least_k += 1",
+    "",
+    "                # shrink while invalid",
+    "                while unique > target_unique:  # <- [MOD] 當視窗相異字元數超過目標上限時從左側收縮",
+    "                    left_ch = s[left]",
+    "                    if counts[left_ch] == k:  # <- [NEW] 移出字元頻率將低於 k 時遞減達標字元數",
+    "                        at_least_k -= 1",
+    "                    counts[left_ch] -= 1",
+    "                    if counts[left_ch] == 0:  # <- [NEW] 字元完全移出視窗時遞減相異字元數",
+    "                        unique -= 1",
+    "                    left += 1",
+    "",
+    "                # update",
+    "                if unique == target_unique and at_least_k == target_unique:  # <- [MOD] 僅在視窗內所有相異字元出現次數皆至少為 k 時更新最長長度",
+    "                    max_len = max(max_len, right + 1 - left)",
+    "",
+    "        return max_len"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def longestSubstring(self, s: str, k: int) -> int:\n        max_len = 0\n        [[new|max_unique = len(set(s))|Upper bound on distinct characters available in s|計算字串 s 中相異字元總數作為枚舉上限]]\n\n        [[new|for target_unique in range(1, max_unique + 1):|Enumerate the target distinct character count to restore sliding-window monotonicity|枚舉視窗內目標相異字元數以恢復滑動視窗單調性]]\n            left = 0\n            [[mod|counts = defaultdict(int)|Reset window character frequency map for each target_unique pass|針對每個目標相異字元數重置視窗頻率表]]\n            [[new|unique = 0|Track distinct character count currently in the window|記錄目前視窗內的相異字元種類數]]\n            [[new|at_least_k = 0|Track how many distinct characters in the window appear at least k times|記錄視窗內出現次數至少為 k 的字元種類數]]\n\n            for right in range(len(s)):\n                # expand\n                ch = s[right]\n                [[new|if counts[ch] == 0:|Increment unique when ch first enters the window|字元首次進入視窗時遞增相異字元數]]\n                    unique += 1\n                counts[ch] += 1\n                [[new|if counts[ch] == k:|Increment at_least_k when ch frequency reaches k|字元頻率剛好達到 k 時遞增達標字元數]]\n                    at_least_k += 1\n\n                # shrink while invalid\n                [[mod|while unique > target_unique:|Shrink from left while distinct characters exceed target_unique|當視窗相異字元數超過目標上限時從左側收縮]]\n                    left_ch = s[left]\n                    [[new|if counts[left_ch] == k:|Decrement at_least_k before left_ch drops below k|移出字元頻率將低於 k 時遞減達標字元數]]\n                        at_least_k -= 1\n                    counts[left_ch] -= 1\n                    [[new|if counts[left_ch] == 0:|Decrement unique when left_ch leaves the window completely|字元完全移出視窗時遞減相異字元數]]\n                        unique -= 1\n                    left += 1\n\n                # update\n                [[mod|if unique == target_unique and at_least_k == target_unique:|Update max_len only when all target_unique characters appear at least k times|僅在視窗內所有相異字元出現次數皆至少為 k 時更新最長長度]]\n                    max_len = max(max_len, right + 1 - left)\n\n        return max_len\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aaabb",
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "ababbc",
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "aaabbb",
+        "k": 3
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "ababacb",
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "weitong",
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "bbaaacbd",
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abc",
+        "k": 5
+      },
+      "expected": 0
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "problemId": 662,
+  "titleSlug": "maximum-width-of-binary-tree",
+  "title": "Maximum Width of Binary Tree",
+  "titleZh": "二元樹最大寬度",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-width-of-binary-tree/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/bfs"
+  ],
+  "templateVariant": "patterns/binary-tree/bfs_2.py",
+  "variableMapping": {
+    "root": "root (二元樹根節點)",
+    "max_width": "max_width (目前所有層中記錄到的最大寬度)",
+    "level": "level (當前層的 (節點, 索引) 配對列表)",
+    "base": "base (當前層最左節點的索引，用於歸一化防止索引溢位)",
+    "next_level": "next_level (下一層的 (子節點, 歸一化索引) 配對列表)",
+    "node": "node (當前層正在展開的節點)",
+    "idx": "idx (當前節點在該層的完全二元樹位置索引)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(w) (at most O(w) <= O(n) nodes held in level and next_level)"
+  },
+  "summary": "沿用二元樹層序 BFS 模板（binary-tree/bfs_2 的 tree_bfs_levels），保留 level、next_level 與 node 的雙層迭代結構，並在佇列中為每個節點附加完全二元樹的位置索引。每進入新的一層時，取最左節點索引 base = level[0][1] 作為偏移基準，以 level[-1][1] - base + 1 更新最大寬度 max_width；展開下一層時將左右子節點分別編號為 2 * (idx - base) 與 2 * (idx - base) + 1，既能精確計入兩端節點間的空節點寬度，也能透過每層歸一化避免深樹導致索引呈指數膨脹。每個節點僅造訪一次，時間複雜度為 O(n)，空間複雜度為 O(w)（w 為二元樹最大節點層寬度）。",
+  "entryPoint": "widthOfBinaryTree",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def widthOfBinaryTree(self, root: Optional[TreeNode]) -> int:",
+    "        if not root: return 0  # <- [NEW] 空樹防呆處理，避免將 None 放入初始層級",
+    "",
+    "        max_width = 0  # <- [MOD] 改以整數變數記錄最大寬度，而非儲存所有層的節點列表",
+    "        level = [(root, 0)]  # <- [MOD] 將節點與其在完全二元樹中的索引成對存入 level",
+    "        while level:",
+    "            base = level[0][1]  # <- [NEW] 記錄當前層最左節點索引作為基準，用以歸一化子節點索引並避免數值膨脹",
+    "            max_width = max(max_width, level[-1][1] - base + 1)  # <- [MOD] 以當前層最右與最左索引差加一更新最大寬度，取代模板的 levels.append(level)",
+    "            next_level = []",
+    "            for node, idx in level:  # <- [MOD] 解包當前層的節點與其完全二元樹索引",
+    "                if node.left:",
+    "                    next_level.append((node.left, 2 * (idx - base)))  # <- [MOD] 將左子節點與歸一化後的索引 2 * (idx - base) 加入下一層",
+    "                if node.right:",
+    "                    next_level.append((node.right, 2 * (idx - base) + 1))  # <- [MOD] 將右子節點與歸一化後的索引 2 * (idx - base) + 1 加入下一層",
+    "            level = next_level",
+    "",
+    "        return max_width  # <- [MOD] 回傳所有層中的最大寬度"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def widthOfBinaryTree(self, root: Optional[TreeNode]) -> int:\n        [[new|if not root: return 0|Guard against empty tree before starting level-order traversal|空樹防呆處理，避免將 None 放入初始層級]]\n\n        [[mod|max_width = 0|Track maximum level width instead of storing all levels|改以整數變數記錄最大寬度，而非儲存所有層的節點列表]]\n        [[mod|level = [(root, 0)]|Store each node paired with its complete-binary-tree index|將節點與其在完全二元樹中的索引成對存入 level]]\n        while level:\n            [[new|base = level[0][1]|Record leftmost index of the current level to normalize child indices and prevent unbounded growth|記錄當前層最左節點索引作為基準，用以歸一化子節點索引並避免數值膨脹]]\n            [[mod|max_width = max(max_width, level[-1][1] - base + 1)|Update maximum width using rightmost minus leftmost index plus one|以當前層最右與最左索引差加一更新最大寬度，取代模板的 levels.append(level)]]\n            next_level = []\n            [[mod|for node, idx in level:|Unpack both the node and its position index in the current level|解包當前層的節點與其完全二元樹索引]]\n                if node.left:\n                    [[mod|next_level.append((node.left, 2 * (idx - base)))|Enqueue left child with normalized complete-binary-tree index 2 * (idx - base)|將左子節點與歸一化後的索引 2 * (idx - base) 加入下一層]]\n                if node.right:\n                    [[mod|next_level.append((node.right, 2 * (idx - base) + 1))|Enqueue right child with normalized complete-binary-tree index 2 * (idx - base) + 1|將右子節點與歸一化後的索引 2 * (idx - base) + 1 加入下一層]]\n            level = next_level\n\n        [[mod|return max_width|Return the maximum width across all levels|回傳所有層中的最大寬度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          3,
+          2,
+          5,
+          3,
+          null,
+          9
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 4
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          3,
+          2,
+          5,
+          null,
+          null,
+          9,
+          6,
+          null,
+          7
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 7
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          3,
+          2,
+          5
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          null,
+          3,
+          null,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          1,
+          1,
+          1,
+          null,
+          1,
+          null,
+          1,
+          null,
+          1,
+          null,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 5
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          2,
+          null,
+          3,
+          null,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    }
+  ]
+}

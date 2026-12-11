@@ -1,0 +1,111 @@
+{
+  "problemId": 166,
+  "titleSlug": "fraction-to-recurring-decimal",
+  "title": "Fraction to Recurring Decimal",
+  "titleZh": "分數到小數",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/fraction-to-recurring-decimal/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "String"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_1.py",
+  "variableMapping": {
+    "numerator": "輸入分子整數",
+    "denominator": "輸入分母整數（非零）",
+    "res": "組裝結果字串的字元/片段串列",
+    "num": "取絕對值後的分子",
+    "den": "取絕對值後的分母",
+    "q": "長除法每一步所得的商",
+    "rem": "長除法當前的餘數",
+    "seen": "雜湊表，記錄已出現過的餘數及其對應小數位在 res 中的起始索引 {rem: index}"
+  },
+  "complexity": {
+    "time": "O(D)",
+    "space": "O(D)"
+  },
+  "summary": "模擬直式長除法並搭配 HashMap（雜湊表）偵測循環節。先特判分子為 0 回傳 \"0\"，再利用 numerator * denominator < 0 決定負號並轉為正數做整數除法；若整除則直接回傳整數部分。進入小數部分後，於迴圈中以雜湊表 seen 記錄每個非零餘數 rem 對應結果串列 res 的位置 len(res)；一旦同一餘數再次出現，即代表循環開始，於 seen[rem] 處插入 \"(\" 並在尾端加上 \")\" 結束迴圈。由鴿籠原理可知不同非零餘數至多 D = |denominator| 個，時間與空間複雜度皆為 O(D)。",
+  "entryPoint": "fractionToDecimal",
+  "devPreview": [
+    "class Solution:",
+    "    def fractionToDecimal(self, numerator: int, denominator: int) -> str:",
+    "        if numerator == 0:  # <- [NEW] 分子為 0 時直接回傳 \"0\"，避免產生 \"-0\"",
+    "            return \"0\"  # <- [NEW] 回傳字串 \"0\"",
+    "        res = []  # <- [NEW] 使用串列收集結果片段以避免字串重複串接",
+    "        if numerator * denominator < 0:  # <- [NEW] 異號時結果為負數",
+    "            res.append(\"-\")  # <- [NEW] 加上負號前綴",
+    "        num, den = abs(numerator), abs(denominator)  # <- [NEW] 轉為非負整數以進行標準長除法",
+    "        q, rem = divmod(num, den)  # <- [NEW] 計算整數商與初始餘數",
+    "        res.append(str(q))  # <- [NEW] 加入整數部分",
+    "        if rem == 0:  # <- [NEW] 若無餘數代表整除，直接回傳整數結果",
+    "            return \"\".join(res)  # <- [NEW] 回傳純整數結果字串",
+    "        res.append(\".\")  # <- [NEW] 尚有餘數，補上小數點進入小數長除法",
+    "        seen = {}",
+    "        while rem:  # <- [MOD] 改以 while 迴圈執行長除法直到餘數歸零或偵測到循環",
+    "            if rem in seen:  # <- [MOD] 查詢當前餘數是否已出現過，若是則找到循環起點",
+    "                res.insert(seen[rem], \"(\")  # <- [MOD] 在該餘數首次出現的位置插入左括號",
+    "                res.append(\")\")  # <- [NEW] 在循環節尾端補上右括號",
+    "                break  # <- [NEW] 循環節已標記完成，跳出迴圈",
+    "            seen[rem] = len(res)  # <- [MOD] 記錄當前餘數對應至結果串列中的起始位置索引",
+    "            q, rem = divmod(rem * 10, den)  # <- [NEW] 餘數補零（乘以 10）後除以分母取得下一位小數與新餘數",
+    "            res.append(str(q))  # <- [NEW] 將當前算出的小數位加入結果串列",
+    "        return \"\".join(res)  # <- [MOD] 合併所有片段並回傳最終小數字串"
+  ],
+  "annotatedCode": "class Solution:\n    def fractionToDecimal(self, numerator: int, denominator: int) -> str:\n        [[new|if numerator == 0:|Handle zero numerator early to avoid \"-0\"|分子為 0 時直接回傳 \"0\"，避免產生 \"-0\"]]\n            [[new|return \"0\"|Return \"0\" immediately|回傳字串 \"0\"]]\n        [[new|res = []|Accumulate result characters/parts in a list|使用串列收集結果片段以避免字串重複串接]]\n        [[new|if numerator * denominator < 0:|Determine whether the fraction is negative|異號時結果為負數]]\n            [[new|res.append(\"-\")|Append negative sign prefix|加上負號前綴]]\n        [[new|num, den = abs(numerator), abs(denominator)|Use absolute values for clean long division|轉為非負整數以進行標準長除法]]\n        [[new|q, rem = divmod(num, den)|Compute integer quotient and initial remainder|計算整數商與初始餘數]]\n        [[new|res.append(str(q))|Append integer part|加入整數部分]]\n        [[new|if rem == 0:|Return early when division is exact|若無餘數代表整除，直接回傳整數結果]]\n            [[new|return \"\".join(res)|Return integer-only result string|回傳純整數結果字串]]\n        [[new|res.append(\".\")|Append decimal point before fractional digits|尚有餘數，補上小數點進入小數長除法]]\n        seen = {}\n        [[mod|while rem:|Iterate long division steps while remainder is non-zero|改以 while 迴圈執行長除法直到餘數歸零或偵測到循環]]\n            if [[mod|rem in seen|Check whether current remainder was seen before to detect a repeating cycle|查詢當前餘數是否已出現過，若是則找到循環起點]]:\n                [[mod|res.insert(seen[rem], \"(\")|Insert opening parenthesis at the index where this remainder first appeared|在該餘數首次出現的位置插入左括號]]\n                [[new|res.append(\")\")|Append closing parenthesis at the end of the cycle|在循環節尾端補上右括號]]\n                [[new|break|Stop long division once repeating cycle is enclosed|循環節已標記完成，跳出迴圈]]\n            [[mod|seen[rem] = len(res)|Record remainder to result index mapping for cycle insertion|記錄當前餘數對應至結果串列中的起始位置索引]]\n            [[new|q, rem = divmod(rem * 10, den)|Multiply remainder by 10 and divide to get next digit and remainder|餘數補零（乘以 10）後除以分母取得下一位小數與新餘數]]\n            [[new|res.append(str(q))|Append the computed fractional digit|將當前算出的小數位加入結果串列]]\n        return [[mod|\"\".join(res)|Join accumulated parts into the final decimal string|合併所有片段並回傳最終小數字串]]\n",
+  "testCases": [
+    {
+      "input": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "expected": "0.5"
+    },
+    {
+      "input": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "expected": "2"
+    },
+    {
+      "input": {
+        "numerator": 4,
+        "denominator": 333
+      },
+      "expected": "0.(012)"
+    },
+    {
+      "input": {
+        "numerator": 0,
+        "denominator": -5
+      },
+      "expected": "0"
+    },
+    {
+      "input": {
+        "numerator": -50,
+        "denominator": 8
+      },
+      "expected": "-6.25"
+    },
+    {
+      "input": {
+        "numerator": -2147483648,
+        "denominator": -1
+      },
+      "expected": "2147483648"
+    },
+    {
+      "input": {
+        "numerator": 1,
+        "denominator": 6
+      },
+      "expected": "0.1(6)"
+    }
+  ]
+}

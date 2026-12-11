@@ -1,0 +1,185 @@
+{
+  "problemId": 718,
+  "titleSlug": "maximum-length-of-repeated-subarray",
+  "title": "Maximum Length of Repeated Subarray",
+  "titleZh": "最長重複子陣列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-length-of-repeated-subarray/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Dynamic Programming",
+    "Sliding Window",
+    "Rolling Hash",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "dp/lcs"
+  ],
+  "templateVariant": "patterns/dp/lcs_2.py",
+  "variableMapping": {
+    "s1": "nums1 (較長的整數陣列，若長度較短則與 nums2 交換以縮減空間)",
+    "s2": "nums2 (較短的整數陣列，決定一維滾動 DP 陣列長度)",
+    "dp": "dp (一維滾動 DP 陣列，dp[j] 表示以 nums1[i - 1] 與 nums2[j - 1] 結尾的最長公共連續子陣列長度)",
+    "pre_dp": "pre_dp (上一列 DP 狀態的快照副本，用來讀取左上角狀態 pre_dp[j - 1])",
+    "i": "i (nums1 的前綴長度，範圍 1..len(nums1))",
+    "j": "j (nums2 的前綴長度，範圍 1..len(nums2))",
+    "max_len": "max_len (全域追蹤的最長公共連續子陣列長度)"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(min(M, N))"
+  },
+  "summary": "套用一維空間優化 LCS 動態規劃（lcs_2.py）模板求解兩陣列的最長重複子陣列長度（即最長公共子字串問題）。與標準 LCS 的關鍵差異在於子陣列必須連續：令 dp[j] 表示以 nums1[i - 1] 與 nums2[j - 1] 作為結尾的最長公共子陣列長度。先確保 nums2 為較短陣列以將空間壓縮至 O(min(M, N))，再逐列保存上一列快照 pre_dp：若 nums1[i - 1] == nums2[j - 1] 則延續左上角狀態 dp[j] = pre_dp[j - 1] + 1 並即時更新全域最大值 max_len；若元素不同則直接令 dp[j] = 0 重置（不可繼承先前長度）。最後回傳 max_len。時間複雜度 O(M * N)，空間複雜度 O(min(M, N))。",
+  "entryPoint": "findLength",
+  "devPreview": [
+    "class Solution:",
+    "    def findLength(self, nums1: list[int], nums2: list[int]) -> int:",
+    "        if len(nums1) < len(nums2):",
+    "            nums1, nums2 = nums2, nums1",
+    "",
+    "        dp = [0 for j in range(len(nums2) + 1)]",
+    "        max_len = 0  # <- [NEW] 追蹤所有結尾位置中最長的公共連續子陣列長度",
+    "        for i in range(1, len(nums1) + 1):",
+    "            pre_dp = dp[:]",
+    "            for j in range(1, len(nums2) + 1):",
+    "                if nums1[i - 1] == nums2[j - 1]:",
+    "                    dp[j] = pre_dp[j - 1] + 1",
+    "                    max_len = max(max_len, dp[j])  # <- [NEW] 每當元素相符並延伸連續子陣列時，更新全域最大長度 max_len",
+    "                else:",
+    "                    dp[j] = 0  # <- [MOD] 元素不同時歸零，因為子陣列必須連續（不同於子序列可跳過元素取 max）",
+    "",
+    "        return max_len  # <- [MOD] 回傳全域最大長度 max_len 而非 dp[len(nums2)]，因為最長重複子陣列可能結束於任意位置"
+  ],
+  "annotatedCode": "class Solution:\n    def findLength(self, nums1: list[int], nums2: list[int]) -> int:\n        if len(nums1) < len(nums2):\n            nums1, nums2 = nums2, nums1\n\n        dp = [0 for j in range(len(nums2) + 1)]\n        [[new|max_len = 0|Track the global maximum length of a common contiguous subarray across all ending positions|追蹤所有結尾位置中最長的公共連續子陣列長度]]\n        for i in range(1, len(nums1) + 1):\n            pre_dp = dp[:]\n            for j in range(1, len(nums2) + 1):\n                if nums1[i - 1] == nums2[j - 1]:\n                    dp[j] = pre_dp[j - 1] + 1\n                    [[new|max_len = max(max_len, dp[j])|Update the global maximum repeated subarray length whenever a match extends a subarray|每當元素相符並延伸連續子陣列時，更新全域最大長度 max_len]]\n                else:\n                    [[mod|dp[j] = 0|Reset to 0 on mismatch because subarrays must be contiguous, unlike subsequences|元素不同時歸零，因為子陣列必須連續（不同於子序列可跳過元素取 max）]]\n\n        [[mod|return max_len|Return the global maximum length instead of dp[len(nums2)], as the longest subarray can end anywhere|回傳全域最大長度 max_len 而非 dp[len(nums2)]，因為最長重複子陣列可能結束於任意位置]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          3,
+          2,
+          1
+        ],
+        "nums2": [
+          3,
+          2,
+          1,
+          4,
+          7
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums1": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nums2": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          3
+        ],
+        "nums2": [
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          7
+        ],
+        "nums2": [
+          7
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [
+          7
+        ],
+        "nums2": [
+          8
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          3
+        ],
+        "nums2": [
+          1,
+          9,
+          2,
+          3
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums1": [
+          5,
+          6,
+          7
+        ],
+        "nums2": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums1": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "nums2": [
+          10,
+          20,
+          30,
+          40
+        ]
+      },
+      "expected": 4
+    }
+  ]
+}

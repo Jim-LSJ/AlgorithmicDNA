@@ -1,0 +1,148 @@
+{
+  "problemId": 753,
+  "titleSlug": "cracking-the-safe",
+  "title": "Cracking the Safe",
+  "titleZh": "破解保險箱",
+  "difficulty": "Hard",
+  "rating": 2273.8,
+  "contest": "Weekly Contest 64",
+  "leetcodeUrl": "https://leetcode.com/problems/cracking-the-safe/",
+  "officialTags": [
+    "String",
+    "Depth-First Search",
+    "Graph Theory",
+    "Eulerian Circuit",
+    "Eulerian Path",
+    "Eulerian Graph"
+  ],
+  "patternIds": [
+    "graph/hierholzer"
+  ],
+  "templateVariant": "patterns/graph/hierholzer_1.py",
+  "variableMapping": {
+    "n": "密碼長度，每個合法密碼由 n 個數字組成",
+    "k": "每個位置可選的數字種類數（範圍 0 到 k - 1）",
+    "graph": "De Bruijn 圖的延遲初始化鄰接表，鍵為長度 n - 1 的前綴節點，值為尚未使用的出邊數字清單（對應模板中的 graph）",
+    "start_node": "歐拉迴路的起始節點，固定為長度 n - 1 的全 0 字串（對應模板中的 start_node）",
+    "reverse_order": "節點無剩餘出邊時依序彈出記錄的逆序歐拉迴路節點序列（對應模板中的 reverse_order）",
+    "stack": "迭代式 Hierholzer 演算法使用的模擬堆疊，追蹤當前行經的節點路徑（對應模板中的 stack）",
+    "node": "當前堆疊頂端所在的長度 n - 1 前綴節點（對應模板中的 node）",
+    "digit": "從當前節點鄰接表彈出的未使用出邊數字字元",
+    "next_node": "將當前節點左移一位並接上 digit 後抵達的下一個狀態節點（對應模板中的 next_node）",
+    "order": "將 reverse_order 反轉後得到的正向歐拉迴路節點序列（對應模板中的 order）"
+  },
+  "complexity": {
+    "time": "O(n * k^n)",
+    "space": "O(n * k^n)"
+  },
+  "summary": "將所有 k^n 組長度為 n 的密碼建模為 De Bruijn 有向圖：以長度 n - 1 的字串作為節點（共 k^(n-1) 個），每個節點在尾端接上數字 0..k-1 形成 k 條有向邊（對應長度 n 的密碼），並轉移至左移一位後的新節點。由於每個節點的入度與出度皆為 k，圖中必定存在歐拉迴路，且對應長度為 k^n + n - 1 的最短覆蓋序列。套用迭代式 Hierholzer 演算法模板（hierholzer_1.py），當 n = 1 時直接回傳所有數字的串接；否則以全 0 前綴為起點，透過堆疊不斷消耗未使用出邊、於無路可走時彈出記錄逆序路徑，最後反轉並拼接起始前綴與各步新增字元即得答案（迭代寫法同時避免 k^n = 4096 時的遞迴深度溢位）。時間與空間複雜度皆為 O(n * k^n)。",
+  "entryPoint": "crackSafe",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def crackSafe(self, n: int, k: int) -> str:",
+    "        if n == 1:  # <- [NEW] 密碼長度為 1 時的邊界特例：直接串接所有 k 個數字即可",
+    "            return \"\".join(str(d) for d in range(k))",
+    "",
+    "        graph = defaultdict(lambda: [str(d) for d in range(k)])  # <- [MOD] 以 De Bruijn 圖建模，延遲初始化每個長度 n-1 節點的所有 k 條出邊數字",
+    "        start_node = \"0\" * (n - 1)  # <- [MOD] De Bruijn 圖每個節點出入度皆為 k 必存在歐拉迴路，直接從全 0 前綴出發",
+    "        reverse_order = []",
+    "        stack = [start_node]",
+    "        while stack:",
+    "            node = stack[-1]",
+    "            if graph[node]:",
+    "                digit = graph[node].pop()  # <- [MOD] 從當前節點彈出一個尚未使用的出邊數字",
+    "                next_node = node[1:] + digit  # <- [NEW] 將前綴滑動一位並接上新數字，轉移至下一個長度 n-1 的狀態節點",
+    "                stack.append(next_node)",
+    "            else:",
+    "                reverse_order.append(stack.pop())",
+    "",
+    "        order = reverse_order[::-1]",
+    "        return order[0] + \"\".join(node[-1] for node in order[1:])  # <- [MOD] 將起始前綴與後續每個節點的最後一位字元拼接，還原最短 De Bruijn 序列"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def crackSafe(self, n: int, k: int) -> str:\n        [[new|if n == 1:|Base case when password length is 1: simply concatenate all k digits|密碼長度為 1 時的邊界特例：直接串接所有 k 個數字即可]]\n            return \"\".join(str(d) for d in range(k))\n\n        [[mod|graph = defaultdict(lambda: [str(d) for d in range(k)])|Lazily initialize each (n-1)-digit state with all k outgoing digit edges of the De Bruijn graph|以 De Bruijn 圖建模，延遲初始化每個長度 n-1 節點的所有 k 條出邊數字]]\n        [[mod|start_node = \"0\" * (n - 1)|Start Eulerian circuit from the all-zero (n-1)-digit prefix instead of computing in/out-degree|De Bruijn 圖每個節點出入度皆為 k 必存在歐拉迴路，直接從全 0 前綴出發]]\n        reverse_order = []\n        stack = [start_node]\n        while stack:\n            node = stack[-1]\n            if graph[node]:\n                [[mod|digit = graph[node].pop()|Consume one unused outgoing digit edge from the current (n-1)-digit state|從當前節點彈出一個尚未使用的出邊數字]]\n                [[new|next_node = node[1:] + digit|Slide window by dropping the oldest digit and appending the new digit to form the next node|將前綴滑動一位並接上新數字，轉移至下一個長度 n-1 的狀態節點]]\n                stack.append(next_node)\n            else:\n                reverse_order.append(stack.pop())\n\n        order = reverse_order[::-1]\n        [[mod|return order[0] + \"\".join(node[-1] for node in order[1:])|Reconstruct the minimum De Bruijn sequence by concatenating the start prefix and each transition's last digit|將起始前綴與後續每個節點的最後一位字元拼接，還原最短 De Bruijn 序列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1,
+        "k": 2
+      },
+      "expected": null,
+      "deBruijnTest": true
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 2
+      },
+      "expected": null,
+      "deBruijnTest": true
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 1
+      },
+      "expected": null,
+      "deBruijnTest": true
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 5
+      },
+      "expected": null,
+      "deBruijnTest": true
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 2
+      },
+      "expected": null,
+      "deBruijnTest": true
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 3
+      },
+      "expected": null,
+      "deBruijnTest": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "k": 2
+      },
+      "expected": null,
+      "deBruijnTest": true
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 10
+      },
+      "expected": null,
+      "deBruijnTest": true
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 4
+      },
+      "expected": null,
+      "deBruijnTest": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "k": 8
+      },
+      "expected": null,
+      "deBruijnTest": true
+    }
+  ]
+}

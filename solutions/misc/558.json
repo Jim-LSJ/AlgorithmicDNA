@@ -1,0 +1,453 @@
+{
+  "problemId": 558,
+  "titleSlug": "logical-or-of-two-binary-grids-represented-as-quad-trees",
+  "title": "Logical OR of Two Binary Grids Represented as Quad-Trees",
+  "titleZh": "四叉樹交集",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/logical-or-of-two-binary-grids-represented-as-quad-trees/",
+  "officialTags": [
+    "Divide and Conquer",
+    "Tree"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "quadTree1": "第一棵四叉樹的當前子樹根節點",
+    "quadTree2": "第二棵四叉樹的當前子樹根節點",
+    "tl": "兩棵子樹左上象限執行邏輯 OR 後的結果節點",
+    "tr": "兩棵子樹右上象限執行邏輯 OR 後的結果節點",
+    "bl": "兩棵子樹左下象限執行邏輯 OR 後的結果節點",
+    "br": "兩棵子樹右下象限執行邏輯 OR 後的結果節點"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(log n)"
+  },
+  "summary": "利用四叉樹的分治遞迴結構直接對兩棵樹進行邏輯 OR（位元聯集）運算：若其中一棵子樹已是葉節點，依布林代數吸收律，當其值為 1 時整塊區域的 OR 結果必為全 1，直接回傳 Node(1, True)；若其值為 0，則 0 OR X = X，直接回傳另一棵子樹即可，完全不必再展開另一棵子樹。當兩者皆為內部節點時，分別對四個象限（tl、tr、bl、br）遞迴求 OR；回溯時若四個子結果皆為葉節點且值相同，須合併壓縮為單一葉節點 Node(tl.val, True) 以維持合法四叉樹的最簡表示，否則建立內部節點 Node(0, False, tl, tr, bl, br)。設兩棵樹總節點數為 N、原矩陣邊長為 n，每個節點至多訪問一次，時間複雜度為 O(N)，遞迴堆疊空間複雜度為 O(log n)。",
+  "entryPoint": "intersect",
+  "devPreview": [
+    "class Solution:",
+    "    def intersect(self, quadTree1: \"Node\", quadTree2: \"Node\") -> \"Node\":",
+    "        if quadTree1.isLeaf:  # <- [NEW] 若 quadTree1 為葉節點，值為 1 直接回傳全 1 葉節點，否則回傳 quadTree2",
+    "            return Node(1, True) if quadTree1.val else quadTree2",
+    "        if quadTree2.isLeaf:  # <- [NEW] 若 quadTree2 為葉節點，值為 1 直接回傳全 1 葉節點，否則回傳 quadTree1",
+    "            return Node(1, True) if quadTree2.val else quadTree1",
+    "",
+    "        tl = self.intersect(quadTree1.topLeft, quadTree2.topLeft)  # <- [NEW] 遞迴計算左上象限的邏輯 OR 結果",
+    "        tr = self.intersect(quadTree1.topRight, quadTree2.topRight)  # <- [NEW] 遞迴計算右上象限的邏輯 OR 結果",
+    "        bl = self.intersect(quadTree1.bottomLeft, quadTree2.bottomLeft)  # <- [NEW] 遞迴計算左下象限的邏輯 OR 結果",
+    "        br = self.intersect(quadTree1.bottomRight, quadTree2.bottomRight)  # <- [NEW] 遞迴計算右下象限的邏輯 OR 結果",
+    "",
+    "        if tl.isLeaf and tr.isLeaf and bl.isLeaf and br.isLeaf and tl.val == tr.val == bl.val == br.val:  # <- [NEW] 若四個象限皆為同值葉節點，合併壓縮為單一葉節點",
+    "            return Node(tl.val, True)",
+    "",
+    "        return Node(0, False, tl, tr, bl, br)  # <- [NEW] 否則建立內部節點並連接四個象限子樹"
+  ],
+  "annotatedCode": "class Solution:\n    def intersect(self, quadTree1: \"Node\", quadTree2: \"Node\") -> \"Node\":\n        [[new|if quadTree1.isLeaf:|Base case: if quadTree1 is a leaf, 1 OR X = 1 and 0 OR X = X|若 quadTree1 為葉節點，值為 1 直接回傳全 1 葉節點，否則回傳 quadTree2]]\n            return Node(1, True) if quadTree1.val else quadTree2\n        [[new|if quadTree2.isLeaf:|Symmetric base case when quadTree2 is a leaf|若 quadTree2 為葉節點，值為 1 直接回傳全 1 葉節點，否則回傳 quadTree1]]\n            return Node(1, True) if quadTree2.val else quadTree1\n\n        [[new|tl = self.intersect(quadTree1.topLeft, quadTree2.topLeft)|Recursively compute logical OR for the top-left quadrant|遞迴計算左上象限的邏輯 OR 結果]]\n        [[new|tr = self.intersect(quadTree1.topRight, quadTree2.topRight)|Recursively compute logical OR for the top-right quadrant|遞迴計算右上象限的邏輯 OR 結果]]\n        [[new|bl = self.intersect(quadTree1.bottomLeft, quadTree2.bottomLeft)|Recursively compute logical OR for the bottom-left quadrant|遞迴計算左下象限的邏輯 OR 結果]]\n        [[new|br = self.intersect(quadTree1.bottomRight, quadTree2.bottomRight)|Recursively compute logical OR for the bottom-right quadrant|遞迴計算右下象限的邏輯 OR 結果]]\n\n        [[new|if tl.isLeaf and tr.isLeaf and bl.isLeaf and br.isLeaf and tl.val == tr.val == bl.val == br.val:|Merge four uniform leaf quadrants into a single leaf node|若四個象限皆為同值葉節點，合併壓縮為單一葉節點]]\n            return Node(tl.val, True)\n\n        [[new|return Node(0, False, tl, tr, bl, br)|Otherwise return an internal node linking the four quadrants|否則建立內部節點並連接四個象限子樹]]\n",
+  "testCases": [
+    {
+      "input": {
+        "quadTree1": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "quadTree2": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          null,
+          null,
+          null,
+          null,
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "quadTreeInputs": [
+        "quadTree1",
+        "quadTree2"
+      ],
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "quadTree1": [
+          [
+            1,
+            0
+          ]
+        ],
+        "quadTree2": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "quadTreeInputs": [
+        "quadTree1",
+        "quadTree2"
+      ],
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "quadTree1": [
+          [
+            1,
+            0
+          ]
+        ],
+        "quadTree2": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "quadTreeInputs": [
+        "quadTree1",
+        "quadTree2"
+      ],
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "quadTree1": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "quadTree2": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "quadTreeInputs": [
+        "quadTree1",
+        "quadTree2"
+      ],
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "quadTree1": [
+          [
+            1,
+            0
+          ]
+        ],
+        "quadTree2": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "quadTreeInputs": [
+        "quadTree1",
+        "quadTree2"
+      ],
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "quadTree1": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "quadTree2": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "quadTreeInputs": [
+        "quadTree1",
+        "quadTree2"
+      ],
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "quadTree1": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "quadTree2": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "quadTreeInputs": [
+        "quadTree1",
+        "quadTree2"
+      ],
+      "quadTreeOutput": true,
+      "expected": [
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  ]
+}

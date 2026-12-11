@@ -1,0 +1,100 @@
+{
+  "problemId": 761,
+  "titleSlug": "special-binary-string",
+  "title": "Special Binary String",
+  "titleZh": "特殊的二進位序列",
+  "difficulty": "Hard",
+  "rating": 2292.1,
+  "contest": "Weekly Contest 66",
+  "leetcodeUrl": "https://leetcode.com/problems/special-binary-string/",
+  "officialTags": [
+    "String",
+    "Divide and Conquer",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的特殊二進位字串（將 '1' 視為左括號、'0' 視為右括號）",
+    "parts": "儲存當前層級各個不可再拆分的頂層特殊子字串最大化後的結果串列",
+    "balance": "掃描過程中的平衡計數器（遇 '1' 加 1、遇 '0' 減 1，歸零代表找到一段頂層特殊子字串）",
+    "start": "當前頂層特殊子字串的起始索引",
+    "i": "掃描字串 s 的當前字元索引",
+    "ch": "當前掃描到的字元（'1' 或 '0'）",
+    "inner": "剝離外層 '1' 與 '0' 後，對內部特殊子字串遞迴求得字典序最大的結果"
+  },
+  "complexity": {
+    "time": "O(N^2)",
+    "space": "O(N^2)"
+  },
+  "summary": "將字元 '1' 視為左括號 '('、'0' 視為右括號 ')'，任何特殊二進位字串皆等價於一組有效的平衡括號序列，可唯一分解為若干個相鄰且不可再拆分的頂層特殊子字串（相當於有序森林中的各棵子樹）。每個不可再拆分的特殊子字串必以 '1' 開頭、'0' 結尾，且剝離首尾後的內部區間 s[start + 1 : i] 本身仍是合法的特殊二進位字串，因此可獨立遞迴將其最大化。另一方面，題目允許任意交換兩個相鄰的特殊子字串，等同於對頂層各區塊進行任意重排；又因為不可再拆分的特殊子字串只在最末位首次使平衡值歸零，彼此互不為真前綴，直接依字典序由大到小排序（parts.sort(reverse=True)）再拼接即可保證得到全域字典序最大的結果。實作上透過平衡計數器 balance 掃描切分頂層區塊，對每段內部遞迴呼叫 makeLargestSpecial 後包回外層 '1' 與 '0'，最後降冪排序並合併回傳。在最壞深層嵌套情況下遞迴深度為 O(N)，每層切片與字串建構耗費 O(N)，整體時間與空間複雜度皆為 O(N^2)。",
+  "entryPoint": "makeLargestSpecial",
+  "devPreview": [
+    "class Solution:",
+    "    def makeLargestSpecial(self, s: str) -> str:",
+    "        parts: list[str] = []",
+    "        balance = 0",
+    "        start = 0",
+    "        for i, ch in enumerate(s):",
+    "            balance += 1 if ch == \"1\" else -1  # <- [NEW] 將 '1' 視為左括號、'0' 視為右括號以追蹤括號平衡深度",
+    "            if balance == 0:  # <- [NEW] 平衡歸零表示找到一段不可再拆分的頂層特殊子字串",
+    "                inner = self.makeLargestSpecial(s[start + 1 : i])  # <- [NEW] 剝離外層 '1' 與 '0' 後遞迴最大化內部特殊子字串",
+    "                parts.append(\"1\" + inner + \"0\")  # <- [NEW] 重新包上外層 '1' 與 '0' 並收集該頂層區塊",
+    "                start = i + 1",
+    "        parts.sort(reverse=True)  # <- [NEW] 相鄰交換可實現任意排列，依字典序降冪排序頂層區塊以最大化結果",
+    "        return \"\".join(parts)"
+  ],
+  "annotatedCode": "class Solution:\n    def makeLargestSpecial(self, s: str) -> str:\n        parts: list[str] = []\n        balance = 0\n        start = 0\n        for i, ch in enumerate(s):\n            [[new|balance += 1 if ch == \"1\" else -1|Treat '1' as '(' and '0' as ')' to track nesting balance|將 '1' 視為左括號、'0' 視為右括號以追蹤括號平衡深度]]\n            [[new|if balance == 0:|Zero balance marks the end of an irreducible top-level special substring|平衡歸零表示找到一段不可再拆分的頂層特殊子字串]]\n                [[new|inner = self.makeLargestSpecial(s[start + 1 : i])|Strip outer '1' and '0' and recursively maximize the inner special substring|剝離外層 '1' 與 '0' 後遞迴最大化內部特殊子字串]]\n                [[new|parts.append(\"1\" + inner + \"0\")|Re-wrap the maximized interior with outer '1' and '0' and record the block|重新包上外層 '1' 與 '0' 並收集該頂層區塊]]\n                start = i + 1\n        [[new|parts.sort(reverse=True)|Adjacent swaps allow any permutation, so sort top-level blocks in descending order|相鄰交換可實現任意排列，依字典序降冪排序頂層區塊以最大化結果]]\n        return \"\".join(parts)\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "11011000"
+      },
+      "expected": "11100100"
+    },
+    {
+      "input": {
+        "s": "10"
+      },
+      "expected": "10"
+    },
+    {
+      "input": {
+        "s": "101100"
+      },
+      "expected": "110010"
+    },
+    {
+      "input": {
+        "s": "101010"
+      },
+      "expected": "101010"
+    },
+    {
+      "input": {
+        "s": "1101001100"
+      },
+      "expected": "1101001100"
+    },
+    {
+      "input": {
+        "s": "1101101000"
+      },
+      "expected": "1110100100"
+    },
+    {
+      "input": {
+        "s": "101110001100"
+      },
+      "expected": "111000110010"
+    },
+    {
+      "input": {
+        "s": "1011011000"
+      },
+      "expected": "1110010010"
+    }
+  ]
+}

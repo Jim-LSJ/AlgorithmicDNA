@@ -1,0 +1,121 @@
+{
+  "problemId": 165,
+  "titleSlug": "compare-version-numbers",
+  "title": "Compare Version Numbers",
+  "titleZh": "比較版本號",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/compare-version-numbers/",
+  "officialTags": [
+    "Two Pointers",
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "i": "掃描 version1 的字元指標",
+    "j": "掃描 version2 的字元指標",
+    "m": "version1 的字串長度",
+    "n": "version2 的字串長度",
+    "v1": "當前從 version1 解析出的修訂號整數值（若已達結尾則預設為 0）",
+    "v2": "當前從 version2 解析出的修訂號整數值（若已達結尾則預設為 0）"
+  },
+  "complexity": {
+    "time": "O(M + N)",
+    "space": "O(1)"
+  },
+  "summary": "屬於字串解析與雙指標同步比較（Ad-hoc Version String Parsing）題型。為了避免使用 split('.') 產生額外陣列空間，直接以雙指標 i、j 同步掃描 version1 與 version2。外層迴圈持續執行直到兩個字串皆掃描完畢（i < m or j < n）；每輪各自以內層迴圈累加至下一個點號 '.' 或字串結尾，透過 v = v * 10 + (ord(ch) - ord('0')) 即時將修訂號轉為整數，自然忽略前導零，且當其中一方已越界時內層迴圈不會執行，直接以預設值 0 補足缺失的修訂號。每解析完一組對應的修訂號後立即比較 v1 與 v2，若不相等即提前回傳 -1 或 1；若全部修訂號皆相等則回傳 0。設 M、N 分別為兩字串長度，時間複雜度為 O(M + N)，額外空間複雜度為 O(1)。",
+  "entryPoint": "compareVersion",
+  "devPreview": [
+    "class Solution:",
+    "    def compareVersion(self, version1: str, version2: str) -> int:",
+    "        i, j = 0, 0",
+    "        m, n = len(version1), len(version2)",
+    "        while i < m or j < n:  # <- [NEW] 雙指標同步掃描直到兩個版本字串皆處理完畢，較短者缺失區段自動補 0",
+    "            v1 = 0",
+    "            while i < m and version1[i] != \".\":  # <- [NEW] 逐字元累加 version1 當前修訂號數值，自然忽略前導零",
+    "                v1 = v1 * 10 + (ord(version1[i]) - ord(\"0\"))",
+    "                i += 1",
+    "            i += 1  # <- [NEW] 跳過點號分隔符，準備解析下一段修訂號",
+    "",
+    "            v2 = 0",
+    "            while j < n and version2[j] != \".\":  # <- [NEW] 逐字元累加 version2 當前修訂號數值，自然忽略前導零",
+    "                v2 = v2 * 10 + (ord(version2[j]) - ord(\"0\"))",
+    "                j += 1",
+    "            j += 1  # <- [NEW] 跳過點號分隔符，準備解析下一段修訂號",
+    "",
+    "            if v1 < v2:  # <- [NEW] 當前修訂號已有高低之分時立即提前回傳結果",
+    "                return -1",
+    "            if v1 > v2:",
+    "                return 1",
+    "        return 0"
+  ],
+  "annotatedCode": "class Solution:\n    def compareVersion(self, version1: str, version2: str) -> int:\n        i, j = 0, 0\n        m, n = len(version1), len(version2)\n        [[new|while i < m or j < n:|Scan both version strings in lockstep; missing trailing revisions default to 0|雙指標同步掃描直到兩個版本字串皆處理完畢，較短者缺失區段自動補 0]]\n            v1 = 0\n            [[new|while i < m and version1[i] != \".\":|Parse the next revision integer in version1 on the fly, naturally ignoring leading zeros|逐字元累加 version1 當前修訂號數值，自然忽略前導零]]\n                v1 = v1 * 10 + (ord(version1[i]) - ord(\"0\"))\n                i += 1\n            [[new|i += 1|Skip the dot separator to advance to the next revision|跳過點號分隔符，準備解析下一段修訂號]]\n\n            v2 = 0\n            [[new|while j < n and version2[j] != \".\":|Parse the next revision integer in version2 on the fly, naturally ignoring leading zeros|逐字元累加 version2 當前修訂號數值，自然忽略前導零]]\n                v2 = v2 * 10 + (ord(version2[j]) - ord(\"0\"))\n                j += 1\n            [[new|j += 1|Skip the dot separator to advance to the next revision|跳過點號分隔符，準備解析下一段修訂號]]\n\n            [[new|if v1 < v2:|Return early as soon as corresponding revisions differ|當前修訂號已有高低之分時立即提前回傳結果]]\n                return -1\n            if v1 > v2:\n                return 1\n        return 0\n",
+  "testCases": [
+    {
+      "input": {
+        "version1": "1.2",
+        "version2": "1.10"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "version1": "1.01",
+        "version2": "1.001"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "version1": "1.0",
+        "version2": "1.0.0.0"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "version1": "1.0.1",
+        "version2": "1"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "version1": "0.1",
+        "version2": "1.1"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "version1": "7.5.2.4",
+        "version2": "7.5.3"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "version1": "0",
+        "version2": "0.0.0"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "version1": "2147483647.0",
+        "version2": "2147483647"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "version1": "1.0002",
+        "version2": "1.00010"
+      },
+      "expected": -1
+    }
+  ]
+}

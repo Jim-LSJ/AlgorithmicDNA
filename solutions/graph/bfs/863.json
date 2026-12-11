@@ -1,0 +1,299 @@
+{
+  "problemId": 863,
+  "titleSlug": "all-nodes-distance-k-in-binary-tree",
+  "title": "All Nodes Distance K in Binary Tree",
+  "titleZh": "二元樹中所有距離為 K 的節點",
+  "difficulty": "Medium",
+  "rating": 1663.2,
+  "contest": "Weekly Contest 91",
+  "leetcodeUrl": "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/",
+  "officialTags": [
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "root": "二元樹根節點",
+    "target": "起始目標節點（對應模板的 src）",
+    "k": "目標距離步數",
+    "parent": "雜湊表，記錄每個節點對應的父節點以支援向上遍歷",
+    "curr": "建立父節點映射時當前遞迴造訪的節點",
+    "par": "當前節點 curr 的父節點",
+    "visited": "visited（雜湊集合，記錄已造訪的樹節點以防止重複展開）",
+    "queue": "queue（雙端佇列，儲存當前層待展開的樹節點，停止時內容即為距離 k 的所有節點）",
+    "dist": "目前 BFS 已展開的層數（即佇列中節點與 target 的距離）",
+    "node": "node（當前從佇列前端彈出的樹節點）",
+    "neighbor": "neighbor（與 node 相鄰的左子節點、右子節點或父節點）"
+  },
+  "complexity": {
+    "time": "O(n) where n is the number of nodes in the binary tree (one DFS pass to record parent pointers and one BFS pass visiting each node at most once)",
+    "space": "O(n) (parent map, recursion stack, visited set, and BFS queue each store at most n nodes)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 deque、queue、visited、node 與 neighbor 的核心架構。由於二元樹節點原本僅能向下存取左右子節點，本題先以一次 DFS 建立 parent 雜湊表記錄每個節點的父節點，將二元樹轉化為無向圖；接著以 target 為起點，改用雜湊集合 visited 去重並進行逐層 BFS，每次展開 node 的左子節點、右子節點與 parent.get(node) 三個鄰居，每推進一層將 dist 加一。當 dist 達到 k（或佇列提前清空）時停止迴圈，此時佇列中留存的節點即為所有距離恰好為 k 的節點，回傳其節點值即可。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "distanceK",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def distanceK(self, root: 'TreeNode', target: 'TreeNode', k: int) -> List[int]:",
+    "        parent = {}  # <- [NEW] 建立節點到父節點的映射，將二元樹轉為可向上遍歷的無向圖",
+    "",
+    "        def build_parent(curr, par):",
+    "            if not curr:",
+    "                return",
+    "            parent[curr] = par",
+    "            build_parent(curr.left, curr)",
+    "            build_parent(curr.right, curr)",
+    "",
+    "        build_parent(root, None)",
+    "",
+    "        visited = {target}  # <- [MOD] 改以雜湊集合記錄已造訪的節點參考，取代原模板布林陣列",
+    "        queue = deque([target])",
+    "        dist = 0",
+    "",
+    "        while queue and dist < k:  # <- [MOD] 當層數推進至距離 k 時即停止展開，佇列內即為所有答案節點",
+    "            for _ in range(len(queue)):  # <- [NEW] 逐層展開目前佇列中的所有節點，使 dist 精確對應與 target 的距離",
+    "                node = queue.popleft()",
+    "                for neighbor in (node.left, node.right, parent.get(node)):  # <- [MOD] 以左子節點、右子節點與父節點作為無向圖鄰居進行展開",
+    "                    if neighbor and neighbor not in visited:",
+    "                        visited.add(neighbor)",
+    "                        queue.append(neighbor)",
+    "            dist += 1",
+    "",
+    "        return [node.val for node in queue]  # <- [NEW] 回傳佇列中所有距離剛好為 k 的節點值"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def distanceK(self, root: 'TreeNode', target: 'TreeNode', k: int) -> List[int]:\n        [[new|parent = {}|Map each node to its parent to convert the binary tree into an undirected graph|建立節點到父節點的映射，將二元樹轉為可向上遍歷的無向圖]]\n\n        def build_parent(curr, par):\n            if not curr:\n                return\n            parent[curr] = par\n            build_parent(curr.left, curr)\n            build_parent(curr.right, curr)\n\n        build_parent(root, None)\n\n        [[mod|visited = {target}|Use a hash set of TreeNode references instead of a boolean array|改以雜湊集合記錄已造訪的節點參考，取代原模板布林陣列]]\n        queue = deque([target])\n        dist = 0\n\n        [[mod|while queue and dist < k:|Stop BFS expansion once the current wave reaches distance k|當層數推進至距離 k 時即停止展開，佇列內即為所有答案節點]]\n            [[new|for _ in range(len(queue)):|Expand BFS level by level so dist tracks the exact distance from target|逐層展開目前佇列中的所有節點，使 dist 精確對應與 target 的距離]]\n                node = queue.popleft()\n                [[mod|for neighbor in (node.left, node.right, parent.get(node)):|Explore left child, right child, and parent as undirected graph neighbors|以左子節點、右子節點與父節點作為無向圖鄰居進行展開]]\n                    if neighbor and neighbor not in visited:\n                        visited.add(neighbor)\n                        queue.append(neighbor)\n            dist += 1\n\n        [[new|return [node.val for node in queue]|Collect values of all nodes remaining in the queue at distance k|回傳佇列中所有距離剛好為 k 的節點值]]\n",
+  "testCases": [
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "treeNodeLookupArgs": [
+        "target"
+      ],
+      "unordered": true,
+      "input": {
+        "root": [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        "target": 5,
+        "k": 2
+      },
+      "expected": [
+        7,
+        4,
+        1
+      ]
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "treeNodeLookupArgs": [
+        "target"
+      ],
+      "unordered": true,
+      "input": {
+        "root": [
+          1
+        ],
+        "target": 1,
+        "k": 3
+      },
+      "expected": []
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "treeNodeLookupArgs": [
+        "target"
+      ],
+      "unordered": true,
+      "input": {
+        "root": [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        "target": 5,
+        "k": 0
+      },
+      "expected": [
+        5
+      ]
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "treeNodeLookupArgs": [
+        "target"
+      ],
+      "unordered": true,
+      "input": {
+        "root": [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        "target": 3,
+        "k": 2
+      },
+      "expected": [
+        6,
+        2,
+        0,
+        8
+      ]
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "treeNodeLookupArgs": [
+        "target"
+      ],
+      "unordered": true,
+      "input": {
+        "root": [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        "target": 5,
+        "k": 5
+      },
+      "expected": []
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "treeNodeLookupArgs": [
+        "target"
+      ],
+      "unordered": true,
+      "input": {
+        "root": [
+          1,
+          2,
+          null,
+          3,
+          null,
+          4,
+          null,
+          5
+        ],
+        "target": 3,
+        "k": 2
+      },
+      "expected": [
+        1,
+        5
+      ]
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "treeNodeLookupArgs": [
+        "target"
+      ],
+      "unordered": true,
+      "input": {
+        "root": [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        "target": 7,
+        "k": 4
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "treeNodeLookupArgs": [
+        "target"
+      ],
+      "unordered": true,
+      "input": {
+        "root": [
+          3,
+          5,
+          1,
+          6,
+          2,
+          0,
+          8,
+          null,
+          null,
+          7,
+          4
+        ],
+        "target": 6,
+        "k": 3
+      },
+      "expected": [
+        7,
+        4,
+        1
+      ]
+    }
+  ]
+}

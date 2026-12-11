@@ -1,0 +1,249 @@
+{
+  "problemId": 676,
+  "titleSlug": "implement-magic-dictionary",
+  "title": "Implement Magic Dictionary",
+  "titleZh": "實作一個魔法字典",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/implement-magic-dictionary/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Depth-First Search",
+    "Design",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含 children 子節點雜湊表與 is_end 單字結尾標記",
+    "children": "dict[str, TrieNode]，將字元映射至下一層 TrieNode",
+    "is_end": "bool，標記從根節點走到此節點是否構成字典中的完整單字",
+    "root": "字典樹的空根節點 TrieNode",
+    "buildDict": "對應模板 insert(word)，批次將 dictionary 中所有單字插入字典樹",
+    "searchWord": "search 方法欲比對的目標查詢字串",
+    "dfs": "替代模板 _find_node 的遞迴搜尋函式，支援恰好修改一個字元的分支比對",
+    "idx": "目前在 searchWord 中比對到的字元索引位置",
+    "modified": "bool，記錄目前路徑是否已經使用過唯一一次字元替換機會"
+  },
+  "complexity": {
+    "time": "O(N * L) for buildDict; O(26 * L^2) worst-case for search, where N is dictionary size and L is word length",
+    "space": "O(N * L) for Trie nodes plus O(L) recursion stack"
+  },
+  "summary": "沿用標準字典樹（trie/standard）結構，以 TrieNode 的 children 雜湊表與 is_end 結尾標記儲存字典中所有單字。buildDict(dictionary) 逐一對每個單字執行與模板 insert 相同的插入流程。由於 search(searchWord) 要求恰好替換一個字元才能匹配成功，將線性 _find_node 改寫為遞迴函式 dfs(node, idx, modified)：當 idx == len(searchWord) 時必須同時滿足 modified 為 True 且 node.is_end 為 True 才回傳 True；比對過程先嘗試沿原字元 ch 繼續不修改往下走，若尚未修改過（not modified），則進一步遍歷所有其他子節點 c != ch 並將 modified 設為 True 進行遞迴。建樹時間複雜度為 O(N * L)，單次查詢在每個位置最多觸發 25 條無分支的線性驗證路徑，最壞時間複雜度為 O(26 * L^2)。",
+  "entryPoint": "MagicDictionary",
+  "devPreview": [
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.is_end: bool = False",
+    "",
+    "",
+    "class MagicDictionary:  # <- [MOD] 依題目介面將類別名稱由 Trie 改為 MagicDictionary",
+    "    def __init__(self):",
+    "        self.root = TrieNode()",
+    "",
+    "    def buildDict(self, dictionary: list[str]) -> None:  # <- [MOD] 以批次建樹方法 buildDict 取代單字 insert",
+    "        for word in dictionary:  # <- [NEW] 遍歷字典陣列將每個單字逐一寫入 Trie",
+    "            node = self.root",
+    "            for ch in word:",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "            node.is_end = True",
+    "",
+    "    def search(self, searchWord: str) -> bool:  # <- [MOD] 依題目簽章將參數名稱改為 searchWord",
+    "        def dfs(node: TrieNode, idx: int, modified: bool) -> bool:  # <- [NEW] 以帶 modified 狀態的 DFS 取代線性 _find_node，追蹤唯一一次替換機會",
+    "            if idx == len(searchWord):  # <- [NEW] 遞迴終止條件：已走完整個 searchWord",
+    "                return modified and node.is_end  # <- [NEW] 必須恰好修改過一次且停在完整單字結尾才算匹配",
+    "            ch = searchWord[idx]",
+    "            if ch in node.children and dfs(node.children[ch], idx + 1, modified):  # <- [MOD] 優先嘗試不修改字元，沿對應子節點繼續遞迴",
+    "                return True",
+    "            if not modified:  # <- [NEW] 若尚未用掉修改機會，嘗試將目前字元替換為其他子節點字元",
+    "                for c, child in node.children.items():  # <- [NEW] 遍歷所有子節點以尋找可替換的字元分支",
+    "                    if c != ch and dfs(child, idx + 1, True):  # <- [NEW] 選擇不同字元 c 並標記 modified=True 繼續比對",
+    "                        return True",
+    "            return False",
+    "",
+    "        return dfs(self.root, 0, False)  # <- [MOD] 從根節點 self.root、索引 0 與尚未修改狀態啟動 DFS"
+  ],
+  "annotatedCode": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        self.is_end: bool = False\n\n\nclass [[mod|MagicDictionary|Rename class from Trie to MagicDictionary per problem interface|依題目介面將類別名稱由 Trie 改為 MagicDictionary]]:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def [[mod|buildDict(self, dictionary: list[str]) -> None:|Replace single-word insert with batch buildDict method|以批次建樹方法 buildDict 取代單字 insert]]\n        [[new|for word in dictionary:|Iterate over dictionary words to insert each into the Trie|遍歷字典陣列將每個單字逐一寫入 Trie]]\n            node = self.root\n            for ch in word:\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n            node.is_end = True\n\n    def search(self, [[mod|searchWord|Rename parameter from word to searchWord per problem signature|依題目簽章將參數名稱改為 searchWord]]: str) -> bool:\n        [[new|def dfs(node: TrieNode, idx: int, modified: bool) -> bool:|Replace linear _find_node with DFS tracking the single-character modification state|以帶 modified 狀態的 DFS 取代線性 _find_node，追蹤唯一一次替換機會]]\n            [[new|if idx == len(searchWord):|Base case: reached the end of searchWord|遞迴終止條件：已走完整個 searchWord]]\n                [[new|return modified and node.is_end|Succeed only if exactly one character was modified and node ends a word|必須恰好修改過一次且停在完整單字結尾才算匹配]]\n            ch = searchWord[idx]\n            [[mod|if ch in node.children and dfs(node.children[ch], idx + 1, modified):|First try matching ch without modifying and recurse into its child|優先嘗試不修改字元，沿對應子節點繼續遞迴]]\n                return True\n            [[new|if not modified:|If modification has not been used yet, try substituting with another child|若尚未用掉修改機會，嘗試將目前字元替換為其他子節點字元]]\n                [[new|for c, child in node.children.items():|Iterate over all children to explore substitution branches|遍歷所有子節點以尋找可替換的字元分支]]\n                    [[new|if c != ch and dfs(child, idx + 1, True):|Substitute ch with a different character c and mark modified as True|選擇不同字元 c 並標記 modified=True 繼續比對]]\n                        return True\n            return False\n\n        [[mod|return dfs(self.root, 0, False)|Start DFS from self.root at index 0 with modified=False|從根節點 self.root、索引 0 與尚未修改狀態啟動 DFS]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MagicDictionary",
+          "buildDict",
+          "search",
+          "search",
+          "search",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            [
+              "hello",
+              "leetcode"
+            ]
+          ],
+          [
+            "hello"
+          ],
+          [
+            "hhllo"
+          ],
+          [
+            "hell"
+          ],
+          [
+            "leetcoded"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MagicDictionary",
+          "buildDict",
+          "search",
+          "search",
+          "search",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            [
+              "hello",
+              "hallo"
+            ]
+          ],
+          [
+            "hello"
+          ],
+          [
+            "hallo"
+          ],
+          [
+            "hxllo"
+          ],
+          [
+            "hxxxo"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MagicDictionary",
+          "buildDict",
+          "search",
+          "search",
+          "search",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            [
+              "a",
+              "b"
+            ]
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "ab"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MagicDictionary",
+          "buildDict",
+          "search",
+          "search",
+          "search",
+          "search",
+          "search"
+        ],
+        "args": [
+          [],
+          [
+            [
+              "a",
+              "abc",
+              "abcd"
+            ]
+          ],
+          [
+            "a"
+          ],
+          [
+            "z"
+          ],
+          [
+            "ab"
+          ],
+          [
+            "abx"
+          ],
+          [
+            "abcde"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        false,
+        true,
+        false,
+        true,
+        false
+      ]
+    }
+  ]
+}

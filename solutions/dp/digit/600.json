@@ -1,0 +1,101 @@
+{
+  "problemId": 600,
+  "titleSlug": "non-negative-integers-without-consecutive-ones",
+  "title": "Non-negative Integers without Consecutive Ones",
+  "titleZh": "不含連續 1 的非負整數",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/non-negative-integers-without-consecutive-ones/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/digit"
+  ],
+  "templateVariant": "patterns/dp/digit_1.py",
+  "variableMapping": {
+    "n": "輸入的正整數上限，統計區間 [0, n] 內二進位表示不含連續 1 的整數個數",
+    "digits": "整數 n 的二進位字串表示（不含 0b 前綴），用於從高位至低位逐位決策",
+    "dp": "記憶化遞迴函數，計算從目前狀態出發能構造出的合法二進位整數總數",
+    "pos": "目前正在填寫的二進位位元索引（由最高位 0 往最低位遞增）",
+    "prev_one": "布林旗標，表示前一個已填寫的位元是否為 1，用於禁止相鄰兩個 1",
+    "tight": "布林旗標，表示目前前綴是否貼齊 n 的二進位前綴（為 True 時本位受限於 digits[pos]，否則可填 0 或 1）",
+    "limit": "本位可填寫的最大二進位數字（若 tight 為 True 則為 int(digits[pos])，否則為 1）",
+    "d": "目前位元嘗試填入的二進位數字（0 或 1）",
+    "total": "從目前狀態出發，累計所有合法後綴填法的有效整數個數"
+  },
+  "complexity": {
+    "time": "O(log n)",
+    "space": "O(log n)"
+  },
+  "summary": "採用二進位數位動態規劃（Digit DP）搭配由上而下記憶化遞迴（@lru_cache），先將整數 n 轉為二進位字串 digits，由最高位往最低位逐位填寫 0 或 1。狀態定義為 dp(pos, prev_one, tight)，分別記錄目前位元索引 pos、前一位元是否為 1（prev_one）以及是否仍貼齊 n 的上界限制（tight）。若 tight 為 True 則本位上限 limit 為 int(digits[pos])，否則為 1；枚舉 d ∈ [0, limit] 時，若 prev_one 且 d == 1 則直接跳過以排除連續 1，其餘合法選擇累加 dp(pos + 1, d == 1, tight and d == limit)。因為前導零不影響連續 1 的判定，無須額外維護前導零旗標，最後回傳 dp(0, False, True)。二進位長度為 L = O(log n)，狀態數為 L × 2 × 2 = O(log n)，每個狀態僅枚舉至多 2 種位元值，故時間與空間複雜度皆為 O(log n)。",
+  "entryPoint": "findIntegers",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def findIntegers(self, n: int) -> int:",
+    "        digits = bin(n)[2:]  # <- [MOD] 將整數 n 轉為二進位字串，以逐位進行二進位數位 DP",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(pos: int, prev_one: bool, tight: bool) -> int:  # <- [MOD] 將狀態參數改為 prev_one，記錄前一位元是否為 1 以避免出現連續 1",
+    "            if pos == len(digits):",
+    "                return 1  # <- [MOD] 終止條件：所有二進位位元皆合法填完，計為 1 個有效非負整數",
+    "",
+    "            limit = int(digits[pos]) if tight else 1  # <- [MOD] 在二進位下，若未貼齊上界則本位上限為 1 而非 9",
+    "            total = 0",
+    "            for d in range(limit + 1):",
+    "                if prev_one and d == 1:  # <- [NEW] 剪枝：若前一位已為 1 且本位欲填 1，跳過以避免連續 1",
+    "                    continue",
+    "                total += dp(pos + 1, d == 1, tight and d == limit)  # <- [MOD] 狀態轉移至下一位元，更新前一位是否為 1 及是否仍貼齊上界",
+    "            return total",
+    "",
+    "        return dp(0, False, True)"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def findIntegers(self, n: int) -> int:\n        [[mod|digits = bin(n)[2:]|Convert n to its binary string representation for bit-by-bit Digit DP|將整數 n 轉為二進位字串，以逐位進行二進位數位 DP]]\n\n        @lru_cache(None)\n        [[mod|def dp(pos: int, prev_one: bool, tight: bool) -> int:|Track whether the previous bit was 1 instead of counting occurrences|將狀態參數改為 prev_one，記錄前一位元是否為 1 以避免出現連續 1]]\n            if pos == len(digits):\n                [[mod|return 1|Base case: all binary bits placed validly, count as 1 valid integer|終止條件：所有二進位位元皆合法填完，計為 1 個有效非負整數]]\n\n            [[mod|limit = int(digits[pos]) if tight else 1|Upper bound for the current binary bit is 1 when not tight|在二進位下，若未貼齊上界則本位上限為 1 而非 9]]\n            total = 0\n            for d in range(limit + 1):\n                [[new|if prev_one and d == 1:|Prune transitions that would place two consecutive 1s|剪枝：若前一位已為 1 且本位欲填 1，跳過以避免連續 1]]\n                    continue\n                [[mod|total += dp(pos + 1, d == 1, tight and d == limit)|Transition to next bit updating prev_one and tight bound|狀態轉移至下一位元，更新前一位是否為 1 及是否仍貼齊上界]]\n            return total\n\n        return dp(0, False, True)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 15
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 1000000000
+      },
+      "expected": 2178309
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "problemId": 241,
+  "titleSlug": "different-ways-to-add-parentheses",
+  "title": "Different Ways to Add Parentheses",
+  "titleZh": "為運算表達式設計優先級",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/different-ways-to-add-parentheses/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Dynamic Programming",
+    "Recursion",
+    "Memoization",
+    "Bracket Sequences"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "expression": "輸入的算術表達式字串，僅包含非負整數與運算子 '+'、'-'、'*'",
+    "dfs": "帶 @lru_cache(None) 記憶化的區間切分遞迴函式，回傳子區間 expression[left..right] 所有加括號方式能產生的計算結果清單",
+    "left": "目前子表達式區間的左邊界索引（含）",
+    "right": "目前子表達式區間的右邊界索引（含）",
+    "k": "枚舉的區間切分點索引，當 expression[k] 為運算子時作為最後執行的運算",
+    "op": "位於切分點 k 的運算子字元（'+'、'-' 或 '*'）",
+    "left_vals": "左側子區間 [left, k - 1] 遞迴求得的所有可能計算結果清單",
+    "right_vals": "右側子區間 [k + 1, right] 遞迴求得的所有可能計算結果清單",
+    "res": "收集目前區間 [left, right] 透過各運算子切分並笛卡兒積合併後的所有結果清單"
+  },
+  "complexity": {
+    "time": "O(n * C_m)",
+    "space": "O(n * C_m)"
+  },
+  "summary": "本題採用由上而下記憶化區間切分動態規劃（Interval / Split DP with @lru_cache(None)）求解。定義狀態 dfs(left, right) 回傳子字串 expression[left..right] 在所有合法加括號方式下可產生的全部計算結果清單。對每個區間枚舉所有切分點 k，僅當 expression[k] 為運算子 '+'、'-' 或 '*' 時，將其視為該區間最後執行的運算，把原區間拆分為左子區間 [left, k - 1] 與右子區間 [k + 1, right]，遞迴取得兩側所有可能值 left_vals 與 right_vals 後做笛卡兒積運算並收集至 res。若整個區間內沒有任何運算子（res 為空），即為遞迴基底，直接將 expression[left : right + 1] 解析為單一整數回傳。透過 @lru_cache(None) 避免重複計算相同子區間，設字串長度為 n、運算子個數為 m，總結果數為第 m 個卡塔蘭數 C_m，時間與空間複雜度皆為 O(n * C_m)。",
+  "entryPoint": "diffWaysToCompute",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def diffWaysToCompute(self, expression: str) -> List[int]:",
+    "        @lru_cache(None)",
+    "        def dfs(left: int, right: int) -> List[int]:",
+    "            res: List[int] = []",
+    "            for k in range(left, right + 1):",
+    "                if expression[k] in \"+-*\":  # <- [NEW] 僅在運算子位置 k 進行區間切分，確保左右兩側皆為合法子表達式",
+    "                    left_vals = dfs(left, k - 1)",
+    "                    right_vals = dfs(k + 1, right)",
+    "                    op = expression[k]",
+    "                    for l in left_vals:  # <- [MOD] 將左右子區間的所有計算結果做笛卡兒積，並依運算子 op 合併",
+    "                        for r in right_vals:",
+    "                            if op == \"+\":",
+    "                                res.append(l + r)",
+    "                            elif op == \"-\":",
+    "                                res.append(l - r)",
+    "                            else:",
+    "                                res.append(l * r)",
+    "            if not res:  # <- [MOD] 基底條件：區間 [left, right] 內無運算子，直接解析為單一整數",
+    "                return [int(expression[left : right + 1])]",
+    "            return res",
+    "",
+    "        return dfs(0, len(expression) - 1)"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def diffWaysToCompute(self, expression: str) -> List[int]:\n        @lru_cache(None)\n        def dfs(left: int, right: int) -> List[int]:\n            res: List[int] = []\n            for k in range(left, right + 1):\n                [[new|if expression[k] in \"+-*\":|Only split at operator positions k so left and right form valid sub-expressions|僅在運算子位置 k 進行區間切分，確保左右兩側皆為合法子表達式]]\n                    left_vals = dfs(left, k - 1)\n                    right_vals = dfs(k + 1, right)\n                    op = expression[k]\n                    [[mod|for l in left_vals:|Cartesian-product combine every left and right sub-expression result using operator op|將左右子區間的所有計算結果做笛卡兒積，並依運算子 op 合併]]\n                        for r in right_vals:\n                            if op == \"+\":\n                                res.append(l + r)\n                            elif op == \"-\":\n                                res.append(l - r)\n                            else:\n                                res.append(l * r)\n            [[mod|if not res:|Base case: no operator in [left, right], so the substring is a single integer|基底條件：區間 [left, right] 內無運算子，直接解析為單一整數]]\n                return [int(expression[left : right + 1])]\n            return res\n\n        return dfs(0, len(expression) - 1)\n",
+  "testCases": [
+    {
+      "input": {
+        "expression": "2-1-1"
+      },
+      "expected": [
+        0,
+        2
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "expression": "2*3-4*5"
+      },
+      "expected": [
+        -34,
+        -14,
+        -10,
+        -10,
+        10
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "expression": "11"
+      },
+      "expected": [
+        11
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "expression": "0+1"
+      },
+      "expected": [
+        1
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "expression": "2*3+4"
+      },
+      "expected": [
+        10,
+        14
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "expression": "10-2*3"
+      },
+      "expected": [
+        4,
+        24
+      ],
+      "unordered": true
+    }
+  ]
+}

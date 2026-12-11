@@ -1,0 +1,160 @@
+{
+  "problemId": 813,
+  "titleSlug": "largest-sum-of-averages",
+  "title": "Largest Sum of Averages",
+  "titleZh": "最大平均值和的分組",
+  "difficulty": "Medium",
+  "rating": 1936.7,
+  "contest": "Weekly Contest 79",
+  "leetcodeUrl": "https://leetcode.com/problems/largest-sum-of-averages/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "nums": "nums (輸入的正整數陣列，長度為 n)",
+    "k": "k (最多可切分的非空相鄰子陣列組數)",
+    "n": "n (輸入陣列 nums 的長度)",
+    "prefix": "prefix (長度為 n + 1 的 1-indexed 前綴和陣列，prefix[i] 為 nums[:i] 的總和)",
+    "num": "num (建構前綴和時當前遍歷到的陣列元素)",
+    "dp": "dp (長度為 n + 1 的滾動一維 DP 陣列，dp[i] 表示將前綴 nums[:i] 切分為至多當前組數的最大平均值和)",
+    "group": "group (當前外層枚舉的切分組數，範圍 2 至 k)",
+    "i": "i (當前考慮的前綴長度 / 右端點索引，倒序從 n 枚舉至 group)",
+    "j": "j (最後一組子陣列 nums[j:i] 的起始切分點，範圍 group - 1 至 i - 1)",
+    "cand": "cand (以 j 為最後切分點時所得的候選平均值總和)"
+  },
+  "complexity": {
+    "time": "O(k * n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維前綴動態規劃（dp/linear 的 linear_2 變體）搭配前綴和與倒序滾動壓縮空間。先建立 1-indexed 前綴和陣列 prefix，使任意子陣列 nums[j:i] 的平均值可在 O(1) 時間內計算為 (prefix[i] - prefix[j]) / (i - j)。定義 dp[i] 為將前綴 nums[:i] 切分為至多 group 組時的最大平均值總和：初始化 group = 1 時 dp[i] = prefix[i] / i；接著外層枚舉組數 group 從 2 至 k，中層倒序遍歷前綴長度 i 從 n 降至 group，確保狀態轉移時所讀取的 dp[j]（j < i）仍保有上一層 group - 1 的結果，內層枚舉最後一段起點 j ∈ [group - 1, i - 1]，以 dp[i] = max(dp[i], dp[j] + (prefix[i] - prefix[j]) / (i - j)) 更新最佳值（保留原 dp[i] 也自然涵蓋至多 k 組的語意）。最終回傳 dp[n]，時間複雜度 O(k * n^2)，空間複雜度 O(n)。",
+  "entryPoint": "largestSumOfAverages",
+  "devPreview": [
+    "class Solution:",
+    "    def largestSumOfAverages(self, nums: list[int], k: int) -> float:",
+    "        n = len(nums)",
+    "        prefix = [0] * (n + 1)  # <- [NEW] 建立 1-indexed 前綴和陣列，以 O(1) 時間計算任意子陣列平均值",
+    "        for i, num in enumerate(nums):",
+    "            prefix[i + 1] = prefix[i] + num",
+    "",
+    "        dp = [0.0] * (n + 1)  # <- [MOD] 改以浮點數陣列儲存前綴 nums[:i] 的最大平均值總和，取代布林值狀態",
+    "        for i in range(1, n + 1):",
+    "            dp[i] = prefix[i] / i  # <- [MOD] 初始化切分為 1 組的基底狀態為前綴 nums[:i] 的整體平均值",
+    "",
+    "        for group in range(2, k + 1):  # <- [NEW] 外層依序枚舉分組數 2 至 k，以滾動一維陣列壓縮空間至 O(n)",
+    "            for i in range(n, group - 1, -1):  # <- [MOD] 由大到小倒序枚舉前綴右端點 i，確保讀取到的 dp[j]（j < i）仍為上一層分組狀態",
+    "                for j in range(group - 1, i):",
+    "                    cand = dp[j] + (prefix[i] - prefix[j]) / (i - j)  # <- [MOD] 嘗試將 nums[j:i] 作為最後一組，利用前綴和 O(1) 計算該段平均值並累加先前狀態",
+    "                    if cand > dp[i]:",
+    "                        dp[i] = cand",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "class Solution:\n    def largestSumOfAverages(self, nums: list[int], k: int) -> float:\n        n = len(nums)\n        [[new|prefix = [0] * (n + 1)|Build 1-indexed prefix sums to compute any subarray average in O(1) time|建立 1-indexed 前綴和陣列，以 O(1) 時間計算任意子陣列平均值]]\n        for i, num in enumerate(nums):\n            prefix[i + 1] = prefix[i] + num\n\n        [[mod|dp = [0.0] * (n + 1)|Store floating-point maximum sum of averages for prefix nums[:i] instead of booleans|改以浮點數陣列儲存前綴 nums[:i] 的最大平均值總和，取代布林值狀態]]\n        for i in range(1, n + 1):\n            [[mod|dp[i] = prefix[i] / i|Initialize base case for 1 partition as the whole prefix average|初始化切分為 1 組的基底狀態為前綴 nums[:i] 的整體平均值]]\n\n        [[new|for group in range(2, k + 1):|Iterate partition count from 2 to k to layer DP transitions in O(n) rolling space|外層依序枚舉分組數 2 至 k，以滾動一維陣列壓縮空間至 O(n)]]\n            [[mod|for i in range(n, group - 1, -1):|Traverse prefix end i backwards so dp[j] (j < i) retains the previous group-1 state|由大到小倒序枚舉前綴右端點 i，確保讀取到的 dp[j]（j < i）仍為上一層分組狀態]]\n                for j in range(group - 1, i):\n                    [[mod|cand = dp[j] + (prefix[i] - prefix[j]) / (i - j)|Evaluate splitting the last subarray nums[j:i] using O(1) prefix-sum average|嘗試將 nums[j:i] 作為最後一組，利用前綴和 O(1) 計算該段平均值並累加先前狀態]]\n                    if cand > dp[i]:\n                        dp[i] = cand\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          9,
+          1,
+          2,
+          3,
+          9
+        ],
+        "k": 3
+      },
+      "expected": 20.0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "k": 4
+      },
+      "expected": 20.5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 1
+      },
+      "expected": 2.5
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          5,
+          2,
+          8
+        ],
+        "k": 4
+      },
+      "expected": 18.0
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 1
+      },
+      "expected": 5.0
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "k": 3
+      },
+      "expected": 12.0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          100,
+          1
+        ],
+        "k": 2
+      },
+      "expected": 51.5
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          1,
+          7,
+          5,
+          6,
+          2,
+          3
+        ],
+        "k": 4
+      },
+      "expected": 18.166666666666668
+    }
+  ]
+}

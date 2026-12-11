@@ -1,0 +1,307 @@
+{
+  "problemId": 587,
+  "titleSlug": "erect-the-fence",
+  "title": "Erect the Fence",
+  "titleZh": "安裝柵欄",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/erect-the-fence/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Geometry",
+    "Convex Hull",
+    "Polygons"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "trees": "所有樹的二維座標列表 [x, y]",
+    "cross": "計算向量 oa 與 ob 的二維外積輔助函數，正值表示逆時針左轉、零表示共線、負值表示順時針右轉",
+    "o": "外積計算的基準起點座標",
+    "a": "外積計算的第一個終點座標",
+    "b": "外積計算的第二個終點座標",
+    "lower": "儲存凸包下殼（從左到右建構）的頂點堆疊",
+    "upper": "儲存凸包上殼（從右到左建構）的頂點堆疊",
+    "p": "目前正在掃描並嘗試加入凸包的樹座標"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用 Andrew 單調鏈（Monotone Chain）演算法求解二維凸包，並保留所有位於凸包邊界上的共線點。首先將所有樹的座標依字典序 (x, y) 遞增排序，接著從左到右掃描建構下殼（lower hull），再從右到左掃描建構上殼（upper hull）。每次加入新點 p 時，利用二維向量外積 cross(o, a, b) 判斷最後兩個頂點與 p 的轉向：僅當外積嚴格小於 0（順時針右轉）時才彈出棧頂，外積等於 0 的共線點則予以保留，以符合題目要求輸出所有落在柵欄邊界上的樹。最後將下殼與上殼合併並透過集合去重（處理端點重複及所有點皆共線的退化情況），即可得到完整的邊界點集合。排序耗時 O(n log n)，單調鏈掃描每個點最多進出堆疊兩次耗時 O(n)，總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "outerTrees",
+  "devPreview": [
+    "class Solution:",
+    "    def outerTrees(self, trees: list[list[int]]) -> list[list[int]]:",
+    "        def cross(o: list[int], a: list[int], b: list[int]) -> int:  # <- [NEW] 定義向量外積函數以判斷三點轉向",
+    "            return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])  # <- [NEW] 計算 oa × ob，負值代表順時針右轉",
+    "",
+    "        trees.sort()  # <- [NEW] 依字典序 (x, y) 排序所有樹的座標",
+    "",
+    "        lower: list[list[int]] = []  # <- [NEW] 初始化下凸殼頂點堆疊",
+    "        for p in trees:  # <- [NEW] 由左至右掃描各點以建構下凸殼",
+    "            while len(lower) >= 2 and cross(lower[-2], lower[-1], p) < 0:  # <- [NEW] 僅在嚴格右轉時彈出棧頂，保留共線邊界點",
+    "                lower.pop()  # <- [NEW] 移除不在下凸殼邊界上的點",
+    "            lower.append(p)  # <- [NEW] 將目前點加入下凸殼",
+    "",
+    "        upper: list[list[int]] = []  # <- [NEW] 初始化上凸殼頂點堆疊",
+    "        for p in reversed(trees):  # <- [NEW] 由右至左掃描各點以建構上凸殼",
+    "            while len(upper) >= 2 and cross(upper[-2], upper[-1], p) < 0:  # <- [NEW] 僅在嚴格右轉時彈出棧頂，保留共線邊界點",
+    "                upper.pop()  # <- [NEW] 移除不在上凸殼邊界上的點",
+    "            upper.append(p)  # <- [NEW] 將目前點加入上凸殼",
+    "",
+    "        return [list(p) for p in set(map(tuple, lower + upper))]  # <- [NEW] 合併上下凸殼並去重後轉回二維列表"
+  ],
+  "annotatedCode": "class Solution:\n    def outerTrees(self, trees: list[list[int]]) -> list[list[int]]:\n        [[new|def cross(o: list[int], a: list[int], b: list[int]) -> int:|Define 2D cross product helper to determine turn orientation|定義向量外積函數以判斷三點轉向]]\n            [[new|return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])|Compute cross product of vectors oa and ob (negative means clockwise right turn)|計算 oa × ob，負值代表順時針右轉]]\n\n        [[new|trees.sort()|Sort all tree coordinates lexicographically by (x, y)|依字典序 (x, y) 排序所有樹的座標]]\n\n        [[new|lower: list[list[int]] = []|Initialize stack for the lower convex hull|初始化下凸殼頂點堆疊]]\n        [[new|for p in trees:|Scan points left-to-right to build the lower hull|由左至右掃描各點以建構下凸殼]]\n            [[new|while len(lower) >= 2 and cross(lower[-2], lower[-1], p) < 0:|Pop only on strict clockwise turn (< 0) so collinear perimeter points are kept|僅在嚴格右轉時彈出棧頂，保留共線邊界點]]\n                [[new|lower.pop()|Remove point that falls strictly inside the lower hull|移除不在下凸殼邊界上的點]]\n            [[new|lower.append(p)|Append current point to the lower hull|將目前點加入下凸殼]]\n\n        [[new|upper: list[list[int]] = []|Initialize stack for the upper convex hull|初始化上凸殼頂點堆疊]]\n        [[new|for p in reversed(trees):|Scan points right-to-left to build the upper hull|由右至左掃描各點以建構上凸殼]]\n            [[new|while len(upper) >= 2 and cross(upper[-2], upper[-1], p) < 0:|Pop only on strict clockwise turn (< 0) so collinear perimeter points are kept|僅在嚴格右轉時彈出棧頂，保留共線邊界點]]\n                [[new|upper.pop()|Remove point that falls strictly inside the upper hull|移除不在上凸殼邊界上的點]]\n            [[new|upper.append(p)|Append current point to the upper hull|將目前點加入上凸殼]]\n\n        [[new|return [list(p) for p in set(map(tuple, lower + upper))]|Merge lower and upper hulls, deduplicate shared vertices, and return as lists|合併上下凸殼並去重後轉回二維列表]]\n",
+  "testCases": [
+    {
+      "input": {
+        "trees": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "trees": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "trees": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "trees": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "trees": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "trees": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

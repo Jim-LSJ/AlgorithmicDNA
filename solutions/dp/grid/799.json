@@ -1,0 +1,114 @@
+{
+  "problemId": 799,
+  "titleSlug": "champagne-tower",
+  "title": "Champagne Tower",
+  "titleZh": "香檳塔",
+  "difficulty": "Medium",
+  "rating": 1855.6,
+  "contest": "Weekly Contest 75",
+  "leetcodeUrl": "https://leetcode.com/problems/champagne-tower/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "poured": "倒入頂層第 0 個酒杯的總香檳杯數",
+    "query_row": "欲查詢酒杯所在的列索引（0-indexed）",
+    "query_glass": "欲查詢酒杯在該列中的欄索引（0-indexed）",
+    "dp": "當前層的一維滾動 DP 陣列，dp[c] 表示流經第 r 列第 c 個酒杯的總香檳量",
+    "r": "當前模擬溢出的列索引（範圍 0 到 query_row - 1）",
+    "next_dp": "下一層（第 r + 1 列）的一維滾動 DP 陣列，長度為 r + 2，用於累計由上一層溢出的香檳量",
+    "c": "當前層內遍歷的酒杯欄索引（範圍 0 到 r）",
+    "overflow": "單一酒杯超過容量 1.0 後平分流向左下與右下酒杯的溢出量"
+  },
+  "complexity": {
+    "time": "O(query_row^2)",
+    "space": "O(query_row)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）搭配一維滾動陣列，逐層模擬金字塔形香檳塔的液體溢出過程。由於每個酒杯的溢出液體只會流向下一層的相鄰兩個酒杯（(r + 1, c) 與 (r + 1, c + 1)），我們以一維浮點數陣列 dp 記錄當前層每個酒杯接收到的總流量，初始為 [float(poured)]。對每一列 r 從 0 遞推至 query_row - 1，建立長度為 r + 2 的新陣列 next_dp；若當前酒杯流量 dp[c] > 1.0，則將多餘液體平分為 overflow = (dp[c] - 1.0) / 2.0，分別累加至 next_dp[c] 與 next_dp[c + 1]，完成該層後以 dp = next_dp 推進至下一層。最終回傳 min(1.0, dp[query_glass]) 作為目標酒杯實際盛裝的香檳比例。時間複雜度為 O(query_row^2)，空間複雜度為 O(query_row)。",
+  "entryPoint": "champagneTower",
+  "devPreview": [
+    "class Solution:",
+    "    def champagneTower(self, poured: int, query_row: int, query_glass: int) -> float:",
+    "        dp = [float(poured)]  # <- [MOD] 將二維網格壓縮為一維滾動列，初始將全部倒入的香檳量置於頂層第 0 個酒杯",
+    "        for r in range(query_row):",
+    "            next_dp = [0.0] * (r + 2)  # <- [NEW] 配置下一層包含 r + 2 個酒杯的三角形滾動列",
+    "            for c in range(r + 1):",
+    "                if dp[c] > 1.0:  # <- [NEW] 僅在當前酒杯流量超過容量上限 1.0 時向下溢出",
+    "                    overflow = (dp[c] - 1.0) / 2.0  # <- [MOD] 將超過 1.0 的多餘香檳平分給下一層相鄰的左右兩個酒杯",
+    "                    next_dp[c] += overflow",
+    "                    next_dp[c + 1] += overflow",
+    "            dp = next_dp",
+    "        return min(1.0, dp[query_glass])  # <- [MOD] 將目標酒杯累積流量限制於最大容量 1.0 後回傳，而非直接回傳原始 DP 值"
+  ],
+  "annotatedCode": "class Solution:\n    def champagneTower(self, poured: int, query_row: int, query_glass: int) -> float:\n        [[mod|dp = [float(poured)]|Compress 2D grid into a 1D rolling row initialized with all poured champagne at the top glass|將二維網格壓縮為一維滾動列，初始將全部倒入的香檳量置於頂層第 0 個酒杯]]\n        for r in range(query_row):\n            [[new|next_dp = [0.0] * (r + 2)|Allocate the next triangular row with r + 2 glasses|配置下一層包含 r + 2 個酒杯的三角形滾動列]]\n            for c in range(r + 1):\n                [[new|if dp[c] > 1.0:|Only overflow champagne when the current glass exceeds capacity 1.0|僅在當前酒杯流量超過容量上限 1.0 時向下溢出]]\n                    [[mod|overflow = (dp[c] - 1.0) / 2.0|Split excess liquid above 1.0 equally to the two glasses below|將超過 1.0 的多餘香檳平分給下一層相鄰的左右兩個酒杯]]\n                    next_dp[c] += overflow\n                    next_dp[c + 1] += overflow\n            dp = next_dp\n        [[mod|return min(1.0, dp[query_glass])|Cap the target glass amount at full capacity 1.0 instead of returning raw DP value|將目標酒杯累積流量限制於最大容量 1.0 後回傳，而非直接回傳原始 DP 值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "poured": 1,
+        "query_row": 1,
+        "query_glass": 1
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "poured": 2,
+        "query_row": 1,
+        "query_glass": 1
+      },
+      "expected": 0.5
+    },
+    {
+      "input": {
+        "poured": 100000009,
+        "query_row": 33,
+        "query_glass": 17
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "poured": 0,
+        "query_row": 0,
+        "query_glass": 0
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "poured": 1,
+        "query_row": 0,
+        "query_glass": 0
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "poured": 4,
+        "query_row": 2,
+        "query_glass": 1
+      },
+      "expected": 0.5
+    },
+    {
+      "input": {
+        "poured": 25,
+        "query_row": 6,
+        "query_glass": 1
+      },
+      "expected": 0.1875
+    },
+    {
+      "input": {
+        "poured": 4,
+        "query_row": 2,
+        "query_glass": 0
+      },
+      "expected": 0.25
+    }
+  ]
+}

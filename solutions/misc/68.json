@@ -1,0 +1,153 @@
+{
+  "problemId": 68,
+  "titleSlug": "text-justification",
+  "title": "Text Justification",
+  "titleZh": "文本左右對齊",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/text-justification/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "res": "儲存所有已完成排版與對齊的文字行列表",
+    "line": "當前正在貪婪裝填的單字列表",
+    "line_len": "當前 line 中所有單字的純字元總長度（不含空白）",
+    "total_spaces": "當前行需要補齊的總空白數（maxWidth - line_len）",
+    "base": "每個單字間隙至少分配到的基礎空白數",
+    "extra": "多出的餘數空白數，依序補在最左側的 extra 個間隙各加 1 個空白"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "採用貪婪裝行（Greedy Line Packing）與空白均分模擬。逐一掃描單字，若當前行純字元長度 line_len 加上既有單字數（作為最少單一空白數）再加上新單字長度不超過 maxWidth，就將單字加入當前行 line；否則代表該行已滿，進行左右對齊排版：若該行僅有一個單字則直接靠左對齊並於右側補滿空白，否則將總空白數 total_spaces = maxWidth - line_len 透過 divmod 平均分配到 len(line) - 1 個間隙，並將餘數 extra 依序各加 1 個空白給最左側的間隙。迴圈結束後，將最後一行以單一空白連接並靠左補齊至 maxWidth。設 N 為輸出結果的總字元數（行數 × maxWidth），時間與空間複雜度皆為 O(N)。",
+  "entryPoint": "fullJustify",
+  "devPreview": [
+    "class Solution:",
+    "    def fullJustify(self, words: list[str], maxWidth: int) -> list[str]:",
+    "        res: list[str] = []",
+    "        line: list[str] = []",
+    "        line_len = 0  # <- [NEW] 記錄當前行所有單字的純字元總長度",
+    "        for word in words:",
+    "            if line and line_len + len(line) + len(word) > maxWidth:  # <- [NEW] 若加入新單字與最少間隙空白會超出 maxWidth，先結算當前行",
+    "                total_spaces = maxWidth - line_len",
+    "                if len(line) == 1:  # <- [NEW] 單一單字行須靠左對齊並在右側補滿空白",
+    "                    res.append(line[0].ljust(maxWidth))",
+    "                else:",
+    "                    base, extra = divmod(total_spaces, len(line) - 1)  # <- [NEW] 均分空白數並取得須額外加 1 空白的左側間隙數",
+    "                    for idx in range(extra):  # <- [NEW] 將餘數空白依序分配給最左側的 extra 個間隙",
+    "                        line[idx] += \" \"",
+    "                    res.append((\" \" * base).join(line))  # <- [NEW] 以基礎空白連接所有單字完成左右對齊",
+    "                line = []",
+    "                line_len = 0",
+    "            line.append(word)",
+    "            line_len += len(word)",
+    "        res.append(\" \".join(line).ljust(maxWidth))  # <- [NEW] 最後一行採靠左對齊，單字間僅保留單一空白並補齊右側空白",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def fullJustify(self, words: list[str], maxWidth: int) -> list[str]:\n        res: list[str] = []\n        line: list[str] = []\n        [[new|line_len = 0|Track the total character length of words in the current line|記錄當前行所有單字的純字元總長度]]\n        for word in words:\n            [[new|if line and line_len + len(line) + len(word) > maxWidth:|Flush the current line when adding word plus minimum single spaces exceeds maxWidth|若加入新單字與最少間隙空白會超出 maxWidth，先結算當前行]]\n                total_spaces = maxWidth - line_len\n                [[new|if len(line) == 1:|Left-justify a single-word line by padding trailing spaces|單一單字行須靠左對齊並在右側補滿空白]]\n                    res.append(line[0].ljust(maxWidth))\n                else:\n                    [[new|base, extra = divmod(total_spaces, len(line) - 1)|Compute base spaces per gap and leftmost gaps needing one extra space|均分空白數並取得須額外加 1 空白的左側間隙數]]\n                    [[new|for idx in range(extra):|Distribute the remainder spaces one by one to the leftmost gaps|將餘數空白依序分配給最左側的 extra 個間隙]]\n                        line[idx] += \" \"\n                    [[new|res.append((\" \" * base).join(line))|Join words with base spaces to produce the fully justified line|以基礎空白連接所有單字完成左右對齊]]\n                line = []\n                line_len = 0\n            line.append(word)\n            line_len += len(word)\n        [[new|res.append(\" \".join(line).ljust(maxWidth))|Left-justify the last line with single spaces between words and trailing padding|最後一行採靠左對齊，單字間僅保留單一空白並補齊右側空白]]\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "This",
+          "is",
+          "an",
+          "example",
+          "of",
+          "text",
+          "justification."
+        ],
+        "maxWidth": 16
+      },
+      "expected": [
+        "This    is    an",
+        "example  of text",
+        "justification.  "
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "What",
+          "must",
+          "be",
+          "acknowledgment",
+          "shall",
+          "be"
+        ],
+        "maxWidth": 16
+      },
+      "expected": [
+        "What   must   be",
+        "acknowledgment  ",
+        "shall be        "
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "Science",
+          "is",
+          "what",
+          "we",
+          "understand",
+          "well",
+          "enough",
+          "to",
+          "explain",
+          "to",
+          "a",
+          "computer.",
+          "Art",
+          "is",
+          "everything",
+          "else",
+          "we",
+          "do"
+        ],
+        "maxWidth": 20
+      },
+      "expected": [
+        "Science  is  what we",
+        "understand      well",
+        "enough to explain to",
+        "a  computer.  Art is",
+        "everything  else  we",
+        "do                  "
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "hello"
+        ],
+        "maxWidth": 10
+      },
+      "expected": [
+        "hello     "
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "defg",
+          "exactfit"
+        ],
+        "maxWidth": 8
+      },
+      "expected": [
+        "abc defg",
+        "exactfit"
+      ]
+    }
+  ]
+}

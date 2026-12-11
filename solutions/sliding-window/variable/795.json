@@ -1,0 +1,169 @@
+{
+  "problemId": 795,
+  "titleSlug": "number-of-subarrays-with-bounded-maximum",
+  "title": "Number of Subarrays with Bounded Maximum",
+  "titleZh": "區間子陣列個數",
+  "difficulty": "Medium",
+  "rating": 1817.1,
+  "contest": "Weekly Contest 74",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-subarrays-with-bounded-maximum/",
+  "officialTags": [
+    "Array",
+    "Two Pointers"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "nums": "非負整數輸入陣列",
+    "left": "題目給定的最大值下界；在輔助函式 count_at_most 內亦作為滑動視窗左邊界索引",
+    "right": "題目給定的最大值上界；在輔助函式 count_at_most 內亦作為滑動視窗右邊界索引",
+    "bound": "輔助函式 count_at_most 的元素最大值上限",
+    "count": "最大值不超過 bound 的連續子陣列總數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求計算連續非空子陣列中，最大值落於區間 [left, right] 內的子陣列總數，對應可變長度滑動視窗的「計算合法子陣列數量」模板（variable_1.py）。由於直接維護區間上下界較繁瑣，可透過排容原理將問題拆解為：最大值不超過 right 的子陣列數減去最大值不超過 left - 1 的子陣列數，即 count_at_most(right) - count_at_most(left - 1)。在輔助函式 count_at_most(bound) 中，一個子陣列最大值不超過 bound 等價於其中所有元素皆不超過 bound：右指標 right 掃描陣列時，一旦遇到 nums[right] > bound，任何跨越 right 的子陣列都不合法，因此直接將左指標重置為 left = right + 1（取代模板中的 while 迴圈逐步收縮）；否則以 right 結尾的合法子陣列數為 right + 1 - left，累加至 count。即使 left == 0 使 left - 1 == -1，因所有 nums[i] >= 0，count_at_most(-1) 也會自然回傳 0。整體僅需兩次線性掃描，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "numSubarrayBoundedMax",
+  "devPreview": [
+    "class Solution:",
+    "    def numSubarrayBoundedMax(self, nums: list[int], left: int, right: int) -> int:",
+    "        def count_at_most(bound: int) -> int:  # <- [NEW] 定義輔助函式，計算最大值不超過 bound 的連續子陣列總數",
+    "            left = 0",
+    "            count = 0",
+    "",
+    "            for right in range(len(nums)):",
+    "                # shrink",
+    "                if nums[right] > bound:  # <- [MOD] 當目前元素超過上限 bound 時直接重置視窗，取代模板中的 while 逐步收縮",
+    "                    left = right + 1  # <- [MOD] 將左指標跳至違規元素之後，因任何跨越該元素的子陣列最大值必大於 bound",
+    "",
+    "                # update",
+    "                count += (right + 1 - left)",
+    "",
+    "            return count",
+    "",
+    "        return count_at_most(right) - count_at_most(left - 1)  # <- [NEW] 透過排容原理相減：最大值落於 [left, right] 的子陣列數等於 max <= right 減去 max <= left - 1"
+  ],
+  "annotatedCode": "class Solution:\n    def numSubarrayBoundedMax(self, nums: list[int], left: int, right: int) -> int:\n        [[new|def count_at_most(bound: int) -> int:|Define helper counting subarrays whose maximum element is at most bound|定義輔助函式，計算最大值不超過 bound 的連續子陣列總數]]\n            left = 0\n            count = 0\n\n            for right in range(len(nums)):\n                # shrink\n                [[mod|if nums[right] > bound:|Reset window whenever current element exceeds bound instead of shrinking with a while loop|當目前元素超過上限 bound 時直接重置視窗，取代模板中的 while 逐步收縮]]\n                    [[mod|left = right + 1|Jump left pointer past the invalid element since no subarray crossing it can have max <= bound|將左指標跳至違規元素之後，因任何跨越該元素的子陣列最大值必大於 bound]]\n\n                # update\n                count += (right + 1 - left)\n\n            return count\n\n        [[new|return count_at_most(right) - count_at_most(left - 1)|Use inclusion-exclusion: subarrays with max in [left, right] equal max <= right minus max <= left - 1|透過排容原理相減：最大值落於 [left, right] 的子陣列數等於 max <= right 減去 max <= left - 1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          4,
+          3
+        ],
+        "left": 2,
+        "right": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          9,
+          2,
+          5,
+          6
+        ],
+        "left": 2,
+        "right": 8
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1
+        ],
+        "left": 3,
+        "right": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          7,
+          8
+        ],
+        "left": 2,
+        "right": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          2,
+          3,
+          2
+        ],
+        "left": 2,
+        "right": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "left": 0,
+        "right": 0
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "left": 5,
+        "right": 10
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          11
+        ],
+        "left": 5,
+        "right": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          73,
+          55,
+          36,
+          5,
+          55,
+          14,
+          9,
+          7,
+          72,
+          52
+        ],
+        "left": 32,
+        "right": 69
+      },
+      "expected": 22
+    }
+  ]
+}

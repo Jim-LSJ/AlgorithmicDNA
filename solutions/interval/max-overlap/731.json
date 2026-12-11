@@ -1,0 +1,369 @@
+{
+  "problemId": 731,
+  "titleSlug": "my-calendar-ii",
+  "title": "My Calendar II",
+  "titleZh": "我的日程安排表 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/my-calendar-ii/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Design",
+    "Segment Tree",
+    "Prefix Sum",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "interval/max-overlap"
+  ],
+  "templateVariant": "patterns/interval/max-overlap_1.py",
+  "variableMapping": {
+    "events": "events (邊界差分字典，將時間點映射至該時刻的活躍區間淨變化量：起點 +1、終點 -1)",
+    "startTime": "start (欲預約事件的半開區間起始時間，含)",
+    "endTime": "end (欲預約事件的半開區間結束時間，不含)",
+    "count": "count (掃描線推進過程中的當前同時重疊事件數，達 3 即觸發三重預約回滾)",
+    "val": "val (當前時間點所有區間起訖事件的淨變化量)"
+  },
+  "complexity": {
+    "time": "O(n log n) per book call (O(n^2 log n) total for n calls)",
+    "space": "O(n)"
+  },
+  "summary": "本題直接對應 interval/max-overlap 掃描線模板，並將其改寫為支援線上預約與失敗回滾的邊界差分（Boundary Count）結構。以字典 self.events 累計所有已預約半開區間 [startTime, endTime) 的起點 +1 與終點 -1 淨變化量，使相接邊界（如 [10, 20) 與 [20, 30) 在時間點 20）能自動抵銷而不誤判重疊。每次呼叫 book 時，先嘗試寫入起點 +1 與終點 -1，再依時間戳由小到大掃描 self.events 並累加當前活躍區間數 count；一旦 count >= 3 代表造成三重預約，立即將起終點差分回滾並刪除淨值歸零的鍵值後回傳 False，確保無效預約不會污染後續狀態；若全程重疊數皆不超過 2 則保留變更並回傳 True。單次 book 排序掃描需 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "MyCalendarTwo",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class MyCalendarTwo:",
+    "    def __init__(self):",
+    "        self.events: dict[int, int] = defaultdict(int)  # <- [MOD] 改以持久化的邊界差分字典取代單次事件陣列，支援線上動態預約並讓同時間點的 +1/-1 自動抵銷",
+    "",
+    "    def book(self, startTime: int, endTime: int) -> bool:",
+    "        self.events[startTime] += 1  # <- [MOD] 嘗試在半開區間起點 startTime 加上 +1 差分事件",
+    "        self.events[endTime] -= 1  # <- [MOD] 嘗試在半開區間終點 endTime 加上 -1 差分事件",
+    "",
+    "        count = 0",
+    "        for _, val in sorted(self.events.items()):  # <- [MOD] 依時間戳排序掃描所有邊界差分，計算各區段的同時重疊事件數",
+    "            count += val",
+    "            if count >= 3:  # <- [MOD] 將追蹤全域最大重疊數改為偵測三重預約（同時重疊數達到 3）",
+    "                self.events[startTime] -= 1  # <- [NEW] 發生三重預約時回滾起終點差分，確保被拒絕的事件不影響後續預約",
+    "                self.events[endTime] += 1",
+    "                if self.events[startTime] == 0:  # <- [NEW] 回滾後移除淨值歸零的時間點鍵值，避免無效鍵值拖慢後續排序掃描",
+    "                    del self.events[startTime]",
+    "                if self.events[endTime] == 0:",
+    "                    del self.events[endTime]",
+    "                return False",
+    "",
+    "        return True"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass MyCalendarTwo:\n    def __init__(self):\n        [[mod|self.events: dict[int, int] = defaultdict(int)|Use a persistent boundary-delta map instead of a one-shot event list so online bookings accumulate and same-timestamp +1/-1 cancel out|改以持久化的邊界差分字典取代單次事件陣列，支援線上動態預約並讓同時間點的 +1/-1 自動抵銷]]\n\n    def book(self, startTime: int, endTime: int) -> bool:\n        [[mod|self.events[startTime] += 1|Tentatively apply +1 delta at startTime for the incoming half-open interval|嘗試在半開區間起點 startTime 加上 +1 差分事件]]\n        [[mod|self.events[endTime] -= 1|Tentatively apply -1 delta at endTime for the incoming half-open interval|嘗試在半開區間終點 endTime 加上 -1 差分事件]]\n\n        count = 0\n        [[mod|for _, val in sorted(self.events.items()):|Sweep boundary deltas in sorted timestamp order to compute active overlap counts|依時間戳排序掃描所有邊界差分，計算各區段的同時重疊事件數]]\n            count += val\n            [[mod|if count >= 3:|Detect triple booking when active overlaps reach 3 instead of tracking global max_count|將追蹤全域最大重疊數改為偵測三重預約（同時重疊數達到 3）]]\n                [[new|self.events[startTime] -= 1|Roll back startTime and endTime deltas on triple booking so rejected events leave no trace|發生三重預約時回滾起終點差分，確保被拒絕的事件不影響後續預約]]\n                self.events[endTime] += 1\n                [[new|if self.events[startTime] == 0:|Prune zero-delta keys after rollback to keep subsequent sorted sweeps compact|回滾後移除淨值歸零的時間點鍵值，避免無效鍵值拖慢後續排序掃描]]\n                    del self.events[startTime]\n                if self.events[endTime] == 0:\n                    del self.events[endTime]\n                return False\n\n        return True\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarTwo",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            20
+          ],
+          [
+            50,
+            60
+          ],
+          [
+            10,
+            40
+          ],
+          [
+            5,
+            15
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            25,
+            55
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarTwo",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            20
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            20,
+            30
+          ],
+          [
+            20,
+            30
+          ],
+          [
+            15,
+            25
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarTwo",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            30
+          ],
+          [
+            20,
+            40
+          ],
+          [
+            25,
+            100
+          ],
+          [
+            50,
+            80
+          ],
+          [
+            50,
+            80
+          ],
+          [
+            30,
+            40
+          ],
+          [
+            20,
+            30
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarTwo",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            0,
+            1000000000
+          ],
+          [
+            0,
+            1000000000
+          ],
+          [
+            0,
+            1000000000
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            999999999,
+            1000000000
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarTwo",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            20
+          ],
+          [
+            15,
+            25
+          ],
+          [
+            30,
+            40
+          ],
+          [
+            35,
+            45
+          ],
+          [
+            0,
+            50
+          ],
+          [
+            20,
+            35
+          ],
+          [
+            25,
+            30
+          ],
+          [
+            25,
+            30
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendarTwo",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            50
+          ],
+          [
+            20,
+            40
+          ],
+          [
+            30,
+            35
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            40,
+            50
+          ],
+          [
+            19,
+            21
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ]
+    }
+  ]
+}

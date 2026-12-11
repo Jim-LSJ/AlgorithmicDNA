@@ -1,0 +1,195 @@
+{
+  "problemId": 501,
+  "titleSlug": "find-mode-in-binary-search-tree",
+  "title": "Find Mode in Binary Search Tree",
+  "titleZh": "二元搜尋樹中的眾數",
+  "difficulty": "Easy",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/find-mode-in-binary-search-tree/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_1.py",
+  "variableMapping": {
+    "root": "root (二元搜尋樹的根節點)",
+    "node": "node (當前中序遞迴造訪的節點)",
+    "prev": "prev (中序遍歷中前一個造訪節點的值，初始為 None)",
+    "count": "count (當前節點值的連續出現次數)",
+    "max_count": "max_count (目前為止記錄到的最大出現次數)",
+    "modes": "modes (儲存所有出現次數等於 max_count 的眾數列表)"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(H) (recursion stack, O(N) worst case for skewed tree)"
+  },
+  "summary": "利用二元搜尋樹（BST）的中序遍歷會產生非遞減有序序列的性質，相同數值的節點必定連續出現。直接套用二元樹中序遞迴模板（binary-tree/dfs_1 的 inorder），無須額外雜湊表，僅以 prev 與 count 統計當前值的連續出現次數，並與 max_count 比較以動態更新眾數列表 modes：若 count > max_count 則更新 max_count 並將 modes 重置為 [node.val]；若 count == max_count 則將 node.val 加入 modes。時間複雜度為 O(N)，遞迴堆疊空間複雜度為 O(H)。",
+  "entryPoint": "findMode",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def findMode(self, root: Optional[TreeNode]) -> list[int]:",
+    "        prev = None  # <- [NEW] 記錄中序遍歷中前一個造訪的節點值",
+    "        count = 0  # <- [NEW] 記錄當前節點值的連續出現次數",
+    "        max_count = 0  # <- [NEW] 記錄目前為止觀察到的最大出現次數",
+    "        modes = []  # <- [NEW] 儲存所有符合目前最大出現次數的眾數",
+    "",
+    "        def inorder(node):",
+    "            nonlocal prev, count, max_count, modes",
+    "            if not node:",
+    "                return",
+    "            inorder(node.left)",
+    "            if node.val == prev:  # <- [MOD] 將原模板的 print(node.val) 改為統計中序有序序列中相同值的連續次數",
+    "                count += 1",
+    "            else:",
+    "                count = 1",
+    "                prev = node.val",
+    "            if count > max_count:  # <- [NEW] 當發現嚴格更高的出現次數時，重置眾數列表",
+    "                max_count = count",
+    "                modes = [node.val]",
+    "            elif count == max_count:  # <- [NEW] 當出現次數與最大次數相同時，將當前值加入眾數列表",
+    "                modes.append(node.val)",
+    "            inorder(node.right)",
+    "",
+    "        inorder(root)",
+    "        return modes"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def findMode(self, root: Optional[TreeNode]) -> list[int]:\n        [[new|prev = None|Track the previous node value seen in inorder traversal|記錄中序遍歷中前一個造訪的節點值]]\n        [[new|count = 0|Track consecutive occurrences of the current value|記錄當前節點值的連續出現次數]]\n        [[new|max_count = 0|Track the highest frequency observed so far|記錄目前為止觀察到的最大出現次數]]\n        [[new|modes = []|Store all values matching the current maximum frequency|儲存所有符合目前最大出現次數的眾數]]\n\n        def inorder(node):\n            nonlocal prev, count, max_count, modes\n            if not node:\n                return\n            inorder(node.left)\n            [[mod|if node.val == prev:|Replace print(node.val) by counting consecutive equal values in sorted inorder sequence|將原模板的 print(node.val) 改為統計中序有序序列中相同值的連續次數]]\n                count += 1\n            else:\n                count = 1\n                prev = node.val\n            [[new|if count > max_count:|Reset modes list when a new strictly higher frequency is found|當發現嚴格更高的出現次數時，重置眾數列表]]\n                max_count = count\n                modes = [node.val]\n            [[new|elif count == max_count:|Append current value when it ties the maximum frequency|當出現次數與最大次數相同時，將當前值加入眾數列表]]\n                modes.append(node.val)\n            inorder(node.right)\n\n        inorder(root)\n        return modes\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          2,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "unordered": true,
+      "expected": [
+        2
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "unordered": true,
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          1,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "unordered": true,
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          1,
+          2,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "unordered": true,
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          5,
+          3,
+          7,
+          2,
+          4,
+          6,
+          8
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "unordered": true,
+      "expected": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          2,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "unordered": true,
+      "expected": [
+        2
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          -2,
+          -2,
+          0,
+          null,
+          null,
+          -1,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "unordered": true,
+      "expected": [
+        -2,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "problemId": 449,
+  "titleSlug": "serialize-and-deserialize-bst",
+  "title": "Serialize and Deserialize BST",
+  "titleZh": "序列化與反序列化二元搜尋樹",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/serialize-and-deserialize-bst/",
+  "officialTags": [
+    "String",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Design",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/preorder-bst"
+  ],
+  "templateVariant": "patterns/binary-tree/preorder-bst_1.py",
+  "variableMapping": {
+    "root": "root (待序列化的二元搜尋樹根節點)",
+    "vals": "vals (序列化時依前序收集的節點值字串列表，不需記錄空標記)",
+    "data": "data (以逗號分隔的前序序列化字串)",
+    "preorder": "preorder (反序列化時解析出的前序節點值整數列表，對應模板 preorder)",
+    "idx": "idx (指向 preorder 中下一個待建立節點值的單調遞增指標)",
+    "low": "low (當前子樹允許的節點值嚴格下界)",
+    "high": "high (當前子樹允許的節點值嚴格上界)",
+    "node": "node (前序遍歷或遞迴重建中的當前樹節點，對應模板 node)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "利用二元搜尋樹（BST）前序遍歷即可唯一決定樹結構的性質，搭配 binary-tree/preorder-bst_1 模板完成精簡的序列化與反序列化。序列化時僅進行前序遍歷收集節點值並以逗號串接（不需輸出任何空節點標記），使編碼字串盡可能精簡。反序列化時將字串轉回前序整數列表 preorder，並將模板原本以 bisect_right 切分索引區間 [left, right) 的做法優化為值域上下界 (low, high) 搭配遞增指標 idx：若 idx 越界或 preorder[idx] 不在 (low, high) 內即回傳 None，否則建立 node = TreeNode(preorder[idx])、遞增 idx，並以 (low, node.val) 與 (node.val, high) 遞迴重建左右子樹。每個節點在序列化與反序列化中各處理一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "Codec",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "class Codec:",
+    "    def serialize(self, root: Optional[TreeNode]) -> str:  # <- [NEW] 以無空標記的前序遍歷將 BST 編碼為精簡字串",
+    "        vals: list[str] = []",
+    "",
+    "        def preorder_encode(node: Optional[TreeNode]) -> None:",
+    "            if not node:",
+    "                return",
+    "            vals.append(str(node.val))",
+    "            preorder_encode(node.left)",
+    "            preorder_encode(node.right)",
+    "",
+    "        preorder_encode(root)",
+    "        return \",\".join(vals)",
+    "",
+    "    def deserialize(self, data: str) -> Optional[TreeNode]:",
+    "        if not data:  # <- [NEW] 空字串對應空樹，直接回傳 None",
+    "            return None",
+    "",
+    "        preorder = [int(x) for x in data.split(\",\")]  # <- [NEW] 將逗號分隔字串解析為前序節點值整數列表",
+    "        idx = 0  # <- [NEW] 以單調遞增指標 idx 追蹤目前消耗的前序位置",
+    "",
+    "        def dfs(low: float, high: float) -> Optional[TreeNode]:  # <- [MOD] 改用值域上下界 (low, high) 取代模板索引區間 (left, right)",
+    "            nonlocal idx",
+    "            if idx == len(preorder) or not (low < preorder[idx] < high):  # <- [MOD] 指標耗盡或值超出當前子樹值域即終止（取代 left == right）",
+    "                return None",
+    "",
+    "            node = TreeNode(preorder[idx])  # <- [MOD] 依 idx 取出當前節點值（取代 preorder[left]）",
+    "            idx += 1  # <- [NEW] 建立節點後推進前序指標 idx",
+    "            node.left = dfs(low, node.val)  # <- [MOD] 左子樹值域縮限為 (low, node.val)，免去 bisect_right 切分",
+    "            node.right = dfs(node.val, high)  # <- [MOD] 右子樹值域縮限為 (node.val, high)",
+    "            return node",
+    "",
+    "        return dfs(float(\"-inf\"), float(\"inf\"))  # <- [MOD] 以 (-inf, inf) 值域啟動重建（取代索引區間 0, len(preorder)）"
+  ],
+  "annotatedCode": "from typing import Optional\n\nclass Codec:\n    [[new|def serialize(self, root: Optional[TreeNode]) -> str:|Encode BST compactly via preorder traversal without null markers|以無空標記的前序遍歷將 BST 編碼為精簡字串]]\n        vals: list[str] = []\n\n        def preorder_encode(node: Optional[TreeNode]) -> None:\n            if not node:\n                return\n            vals.append(str(node.val))\n            preorder_encode(node.left)\n            preorder_encode(node.right)\n\n        preorder_encode(root)\n        return \",\".join(vals)\n\n    def deserialize(self, data: str) -> Optional[TreeNode]:\n        [[new|if not data:|Return None immediately when serialized string is empty|空字串對應空樹，直接回傳 None]]\n            return None\n\n        [[new|preorder = [int(x) for x in data.split(\",\")]|Parse comma-separated values into preorder integer list|將逗號分隔字串解析為前序節點值整數列表]]\n        [[new|idx = 0|Track current preorder index in O(n) single-pass build|以單調遞增指標 idx 追蹤目前消耗的前序位置]]\n\n        [[mod|def dfs(low: float, high: float) -> Optional[TreeNode]:|Use BST value bounds (low, high) instead of index range (left, right)|改用值域上下界 (low, high) 取代模板索引區間 (left, right)]]\n            nonlocal idx\n            [[mod|if idx == len(preorder) or not (low < preorder[idx] < high):|Stop when preorder is exhausted or value violates BST bounds instead of left == right|指標耗盡或值超出當前子樹值域即終止（取代 left == right）]]\n                return None\n\n            [[mod|node = TreeNode(preorder[idx])|Consume next value at idx instead of preorder[left]|依 idx 取出當前節點值（取代 preorder[left]）]]\n            [[new|idx += 1|Advance preorder cursor once per created node|建立節點後推進前序指標 idx]]\n            [[mod|node.left = dfs(low, node.val)|Recurse left with upper bound node.val without bisect_right|左子樹值域縮限為 (low, node.val)，免去 bisect_right 切分]]\n            [[mod|node.right = dfs(node.val, high)|Recurse right with lower bound node.val|右子樹值域縮限為 (node.val, high)]]\n            return node\n\n        [[mod|return dfs(float(\"-inf\"), float(\"inf\"))|Start DFS with unbounded value range instead of index range (0, len(preorder))|以 (-inf, inf) 值域啟動重建（取代索引區間 0, len(preorder)）]]\n",
+  "testCases": [
+    {
+      "codecTreeRoundTrip": true,
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "input": {
+        "root": [
+          2,
+          1,
+          3
+        ]
+      },
+      "expected": [
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "codecTreeRoundTrip": true,
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "input": {
+        "root": []
+      },
+      "expected": []
+    },
+    {
+      "codecTreeRoundTrip": true,
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "codecTreeRoundTrip": true,
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "input": {
+        "root": [
+          5,
+          3,
+          6,
+          2,
+          4,
+          null,
+          7
+        ]
+      },
+      "expected": [
+        5,
+        3,
+        6,
+        2,
+        4,
+        null,
+        7
+      ]
+    },
+    {
+      "codecTreeRoundTrip": true,
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "input": {
+        "root": [
+          3,
+          2,
+          null,
+          1
+        ]
+      },
+      "expected": [
+        3,
+        2,
+        null,
+        1
+      ]
+    },
+    {
+      "codecTreeRoundTrip": true,
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "input": {
+        "root": [
+          1,
+          null,
+          2,
+          null,
+          3
+        ]
+      },
+      "expected": [
+        1,
+        null,
+        2,
+        null,
+        3
+      ]
+    },
+    {
+      "codecTreeRoundTrip": true,
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "input": {
+        "root": [
+          0,
+          null,
+          10000
+        ]
+      },
+      "expected": [
+        0,
+        null,
+        10000
+      ]
+    }
+  ]
+}

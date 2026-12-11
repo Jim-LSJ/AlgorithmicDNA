@@ -1,0 +1,228 @@
+{
+  "problemId": 407,
+  "titleSlug": "trapping-rain-water-ii",
+  "title": "Trapping Rain Water II",
+  "titleZh": "接雨水 II",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/trapping-rain-water-ii/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Heap (Priority Queue)",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "heightMap": "輸入的 m x n 高度矩陣，表示每個網格單元的地形高度",
+    "m": "高度矩陣的列數",
+    "n": "高度矩陣的行數",
+    "visited": "二維布林矩陣，記錄已納入圍牆邊界的網格，取代模板中的 min_dist",
+    "heap": "最小堆，儲存 (水位瓶頸高度, 列, 行)，對應模板中的 heap",
+    "water": "累計可接住的總雨水量",
+    "level": "當前從最小堆彈出的最低圍牆水位瓶頸，對應模板中的 prev_dist",
+    "r": "當前處理網格的列索引",
+    "c": "當前處理網格的行索引",
+    "nr": "相鄰網格的列索引",
+    "nc": "相鄰網格的行索引"
+  },
+  "complexity": {
+    "time": "O(m * n * log(m * n))",
+    "space": "O(m * n)"
+  },
+  "summary": "將二維接雨水問題建模為由外向內的多源極小極大 Dijkstra 最短路徑問題：將矩陣最外圍所有邊界格子作為初始多源起點放入最小堆，每次彈出目前圍牆中最矮的格子 (level, r, c)，該高度即為決定其未拜訪相鄰格子積水上限的最小瓶頸水位。對每個尚未拜訪的四方向鄰居 (nr, nc)，若其地形低於 level 則可接住 level - heightMap[nr][nc] 的水量，隨後將其以新的有效圍牆高度 max(level, heightMap[nr][nc]) 推入最小堆。每個網格僅進出堆一次，時間複雜度為 O(m * n * log(m * n))，空間複雜度為 O(m * n)。",
+  "entryPoint": "trapRainWater",
+  "devPreview": [
+    "import heapq",
+    "",
+    "",
+    "class Solution:",
+    "    def trapRainWater(self, heightMap: list[list[int]]) -> int:",
+    "        m, n = len(heightMap), len(heightMap[0])",
+    "        if m < 3 or n < 3:  # <- [NEW] 列數或行數小於 3 時沒有內部格子，無法積水",
+    "            return 0",
+    "",
+    "        visited = [[False] * n for _ in range(m)]  # <- [MOD] 以二維 visited 矩陣取代 min_dist，因最小堆首次彈出即為最小瓶頸水位",
+    "        heap: list[tuple[int, int, int]] = []",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                if r in (0, m - 1) or c in (0, n - 1):  # <- [MOD] 多源起點：將所有最外圍邊界格子作為初始源點加入最小堆",
+    "                    visited[r][c] = True",
+    "                    heapq.heappush(heap, (heightMap[r][c], r, c))",
+    "",
+    "        water = 0",
+    "        while heap:",
+    "            level, r, c = heapq.heappop(heap)  # <- [MOD] 彈出當前最低邊界水位及其網格座標",
+    "            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):  # <- [MOD] 遍歷上下左右四個相鄰網格，取代鄰接表走訪",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < m and 0 <= nc < n and not visited[nr][nc]:",
+    "                    visited[nr][nc] = True",
+    "                    water += max(0, level - heightMap[nr][nc])  # <- [NEW] 當相鄰格子低於當前瓶頸水位時，累加該格可接住的水量",
+    "                    heapq.heappush(heap, (max(level, heightMap[nr][nc]), nr, nc))  # <- [MOD] 以極小極大瓶頸高度 max(level, height) 鬆弛並推入最小堆",
+    "",
+    "        return water"
+  ],
+  "annotatedCode": "import heapq\n\n\nclass Solution:\n    def trapRainWater(self, heightMap: list[list[int]]) -> int:\n        m, n = len(heightMap), len(heightMap[0])\n        [[new|if m < 3 or n < 3:|Grids with fewer than 3 rows or columns have no interior cells|列數或行數小於 3 時沒有內部格子，無法積水]]\n            return 0\n\n        [[mod|visited = [[False] * n for _ in range(m)]|Use a 2D visited matrix instead of min_dist since first pop via min-heap is optimal|以二維 visited 矩陣取代 min_dist，因最小堆首次彈出即為最小瓶頸水位]]\n        heap: list[tuple[int, int, int]] = []\n        for r in range(m):\n            for c in range(n):\n                [[mod|if r in (0, m - 1) or c in (0, n - 1):|Multi-source seed: push all outer boundary cells as initial sources|多源起點：將所有最外圍邊界格子作為初始源點加入最小堆]]\n                    visited[r][c] = True\n                    heapq.heappush(heap, (heightMap[r][c], r, c))\n\n        water = 0\n        while heap:\n            [[mod|level, r, c = heapq.heappop(heap)|Pop the lowest boundary water level and its grid coordinates|彈出當前最低邊界水位及其網格座標]]\n            [[mod|for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):|Traverse 4-directional grid neighbors instead of an adjacency list|遍歷上下左右四個相鄰網格，取代鄰接表走訪]]\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < m and 0 <= nc < n and not visited[nr][nc]:\n                    visited[nr][nc] = True\n                    [[new|water += max(0, level - heightMap[nr][nc])|Accumulate trapped water when neighbor is lower than current bottleneck level|當相鄰格子低於當前瓶頸水位時，累加該格可接住的水量]]\n                    [[mod|heapq.heappush(heap, (max(level, heightMap[nr][nc]), nr, nc))|Relax neighbor with minimax bottleneck height max(level, height)|以極小極大瓶頸高度 max(level, height) 鬆弛並推入最小堆]]\n\n        return water\n",
+  "testCases": [
+    {
+      "input": {
+        "heightMap": [
+          [
+            1,
+            4,
+            3,
+            1,
+            3,
+            2
+          ],
+          [
+            3,
+            2,
+            1,
+            3,
+            2,
+            4
+          ],
+          [
+            2,
+            3,
+            3,
+            2,
+            3,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "heightMap": [
+          [
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          [
+            3,
+            2,
+            2,
+            2,
+            3
+          ],
+          [
+            3,
+            2,
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            2,
+            2,
+            2,
+            3
+          ],
+          [
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "heightMap": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "heightMap": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            5,
+            1,
+            5
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "heightMap": [
+          [
+            12,
+            13,
+            1,
+            12
+          ],
+          [
+            13,
+            4,
+            13,
+            12
+          ],
+          [
+            13,
+            8,
+            10,
+            12
+          ],
+          [
+            12,
+            13,
+            12,
+            12
+          ],
+          [
+            13,
+            13,
+            13,
+            13
+          ]
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "heightMap": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

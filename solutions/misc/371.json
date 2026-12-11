@@ -1,0 +1,114 @@
+{
+  "problemId": 371,
+  "titleSlug": "sum-of-two-integers",
+  "title": "Sum of Two Integers",
+  "titleZh": "兩整數之和",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-two-integers/",
+  "officialTags": [
+    "Math",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "a": "輸入整數之一，迭代過程中同時充當當前不含進位的 32 位元無號二進位累加和",
+    "b": "輸入整數之二，迭代過程中代表尚未加總的 32 位元進位值，直到歸零為止",
+    "MASK": "32 位元無號整數遮罩 0xFFFFFFFF，用來截斷 Python 任意精度整數的高位，避免負數運算產生無窮迴圈",
+    "MAX_INT": "32 位元有號整數最大值 0x7FFFFFFF，用來判斷最終 32 位元結果是否為負數並還原為 Python 負整數",
+    "carry": "每輪計算出的進位值 ((a & b) << 1) & MASK，將於下一輪迭代繼續累加"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "利用位元運算模擬 32 位元二補數加法器，在不使用 + 與 - 運算子的前提下計算兩整數之和。核心拆解為兩步：a ^ b 計算不含進位的各位元相加結果，(a & b) << 1 計算產生的進位，接著將進位指派給 b 並重複此流程直到進位 b 為 0。由於 Python 的整數採任意精度表示（負數在概念上擁有無限多個前導位元 1），若直接做左移進位會導致負數相加時陷入無窮迴圈，因此必須在每輪以 32 位元遮罩 MASK = 0xFFFFFFFF 截斷結果。迴圈結束後，若 a <= MAX_INT (0x7FFFFFFF) 代表非負數直接回傳；否則代表 32 位元二補數負數，透過 ~(a ^ MASK) 將高位補回 1 以還原為正確的 Python 負整數。最多迭代 32 次，時間與空間複雜度皆為 O(1)。",
+  "entryPoint": "getSum",
+  "devPreview": [
+    "class Solution:",
+    "    def getSum(self, a: int, b: int) -> int:",
+    "        MASK = 0xFFFFFFFF  # <- [NEW] 32 位元無號遮罩，截斷 Python 任意精度整數以模擬 32 位元二補數",
+    "        MAX_INT = 0x7FFFFFFF  # <- [NEW] 32 位元有號整數上限，用以辨識結果的符號位",
+    "        while b != 0:  # <- [NEW] 持續將無進位和與進位分開累加，直到不再產生進位",
+    "            carry = ((a & b) << 1) & MASK  # <- [NEW] 計算進位並以 MASK 截斷至 32 位元，防止負數無窮進位",
+    "            a = (a ^ b) & MASK  # <- [NEW] 以 XOR 計算不含進位的和並保留低 32 位元",
+    "            b = carry  # <- [NEW] 將本輪進位指派給 b 進入下一輪加總",
+    "        return a if a <= MAX_INT else ~(a ^ MASK)  # <- [NEW] 若超過 32 位元正數上限，透過翻轉低 32 位元再取反還原為 Python 負數"
+  ],
+  "annotatedCode": "class Solution:\n    def getSum(self, a: int, b: int) -> int:\n        [[new|MASK = 0xFFFFFFFF|32-bit unsigned mask to truncate Python arbitrary-precision integers into 32-bit two's complement|32 位元無號遮罩，截斷 Python 任意精度整數以模擬 32 位元二補數]]\n        [[new|MAX_INT = 0x7FFFFFFF|32-bit signed integer maximum used to detect negative results|32 位元有號整數上限，用以辨識結果的符號位]]\n        [[new|while b != 0:|Repeat until no carry remains|持續將無進位和與進位分開累加，直到不再產生進位]]\n            [[new|carry = ((a & b) << 1) & MASK|Compute carry bits and mask to 32 bits to prevent infinite carry loops on negative numbers|計算進位並以 MASK 截斷至 32 位元，防止負數無窮進位]]\n            [[new|a = (a ^ b) & MASK|Compute sum without carry via XOR and keep lower 32 bits|以 XOR 計算不含進位的和並保留低 32 位元]]\n            [[new|b = carry|Assign carry to b for the next iteration|將本輪進位指派給 b 進入下一輪加總]]\n        [[new|return a if a <= MAX_INT else ~(a ^ MASK)|Convert 32-bit two's complement negative value back to Python negative integer when a > MAX_INT|若超過 32 位元正數上限，透過翻轉低 32 位元再取反還原為 Python 負數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "a": 1,
+        "b": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "a": 2,
+        "b": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "a": -1,
+        "b": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "a": -2,
+        "b": -3
+      },
+      "expected": -5
+    },
+    {
+      "input": {
+        "a": -1000,
+        "b": 1000
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "a": -12,
+        "b": 8
+      },
+      "expected": -4
+    },
+    {
+      "input": {
+        "a": 0,
+        "b": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "a": -5,
+        "b": 0
+      },
+      "expected": -5
+    },
+    {
+      "input": {
+        "a": 1000,
+        "b": 1000
+      },
+      "expected": 2000
+    },
+    {
+      "input": {
+        "a": -1000,
+        "b": -1000
+      },
+      "expected": -2000
+    }
+  ]
+}

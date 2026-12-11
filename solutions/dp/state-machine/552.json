@@ -1,0 +1,100 @@
+{
+  "problemId": 552,
+  "titleSlug": "student-attendance-record-ii",
+  "title": "Student Attendance Record II",
+  "titleZh": "學生出勤紀錄 II",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/student-attendance-record-ii/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/state-machine"
+  ],
+  "templateVariant": "patterns/dp/state-machine_1.py",
+  "variableMapping": {
+    "n": "n (出勤紀錄的總天數)",
+    "MOD": "MOD (取模常數 10**9 + 7)",
+    "a0l0": "a0l0 (累計 0 次缺席且結尾連續 0 次遲到的合法紀錄數，初始為 1 代表空紀錄)",
+    "a0l1": "a0l1 (累計 0 次缺席且結尾連續 1 次遲到的合法紀錄數，初始為 0)",
+    "a0l2": "a0l2 (累計 0 次缺席且結尾連續 2 次遲到的合法紀錄數，初始為 0)",
+    "a1l0": "a1l0 (累計 1 次缺席且結尾連續 0 次遲到的合法紀錄數，初始為 0)",
+    "a1l1": "a1l1 (累計 1 次缺席且結尾連續 1 次遲到的合法紀錄數，初始為 0)",
+    "a1l2": "a1l2 (累計 1 次缺席且結尾連續 2 次遲到的合法紀錄數，初始為 0)",
+    "new_a0l0": "new_a0l0 (暫存當日更新後的 a0l0 狀態數，避免滾動更新時覆蓋前一日數值)",
+    "new_a0l1": "new_a0l1 (暫存當日更新後的 a0l1 狀態數)",
+    "new_a0l2": "new_a0l2 (暫存當日更新後的 a0l2 狀態數)",
+    "new_a1l0": "new_a1l0 (暫存當日更新後的 a1l0 狀態數)",
+    "new_a1l1": "new_a1l1 (暫存當日更新後的 a1l1 狀態數)",
+    "new_a1l2": "new_a1l2 (暫存當日更新後的 a1l2 狀態數)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "套用狀態機動態規劃（state-machine_1.py）的純量滾動狀態思維，將合法出勤紀錄依「累計缺席次數 A ∈ {0, 1}」與「結尾連續遲到天數 L ∈ {0, 1, 2}」拆分為 6 個狀態：a0l0、a0l1、a0l2、a1l0、a1l1、a1l2，初始為長度 0 的空紀錄（a0l0 = 1，其餘為 0）。逐日推進 n 天時，每日可填入 'P'、'A' 或 'L'：對 A=0 狀態加上 'P' 會匯入 new_a0l0，加上 'L' 則依序由 a0l0 轉移至 new_a0l1、由 a0l1 轉移至 new_a0l2（a0l2 不可再加 'L'）；對所有 A=0 狀態加上 'A' 或對所有 A=1 狀態加上 'P' 皆會匯入 new_a1l0，而 A=1 狀態加上 'L' 則由 a1l0 轉移至 new_a1l1、由 a1l1 轉移至 new_a1l2。透過暫存變數同步完成 6 個狀態的滾動更新並對 MOD = 10**9 + 7 取模，迴圈結束後將 6 個合法結尾狀態加總取模即為答案。時間複雜度 O(n)，空間複雜度 O(1)。",
+  "entryPoint": "checkRecord",
+  "devPreview": [
+    "class Solution:",
+    "    def checkRecord(self, n: int) -> int:",
+    "        MOD = 10**9 + 7  # <- [NEW] 定義取模常數 10^9 + 7 以避免整數溢位",
+    "        a0l0, a0l1, a0l2, a1l0, a1l1, a1l2 = 1, 0, 0, 0, 0, 0  # <- [MOD] 將原本的 2 個純量狀態擴展為 6 個滾動狀態，分別追蹤缺席次數（0 或 1）與結尾連續遲到天數（0、1 或 2）",
+    "",
+    "        for _ in range(n):  # <- [MOD] 改為依序推進 n 天，而非遍歷輸入陣列",
+    "            new_a0l0 = (a0l0 + a0l1 + a0l2) % MOD  # <- [MOD] 在 A=0 的任意狀態後加上 'P'，將連續遲到天數歸零",
+    "            new_a0l1 = a0l0  # <- [MOD] 在 A=0、L=0 狀態後加上 'L'，轉移為連續遲到 1 天",
+    "            new_a0l2 = a0l1  # <- [MOD] 在 A=0、L=1 狀態後加上 'L'，轉移為連續遲到 2 天",
+    "            new_a1l0 = (a0l0 + a0l1 + a0l2 + a1l0 + a1l1 + a1l2) % MOD  # <- [MOD] 由 A=0 狀態加上 'A'，或由 A=1 狀態加上 'P'，皆轉移至 A=1 且連續遲到歸零",
+    "            new_a1l1 = a1l0  # <- [MOD] 在 A=1、L=0 狀態後加上 'L'，轉移為連續遲到 1 天",
+    "            new_a1l2 = a1l1  # <- [MOD] 在 A=1、L=1 狀態後加上 'L'，轉移為連續遲到 2 天",
+    "            a0l0, a0l1, a0l2, a1l0, a1l1, a1l2 = new_a0l0, new_a0l1, new_a0l2, new_a1l0, new_a1l1, new_a1l2",
+    "",
+    "        return (a0l0 + a0l1 + a0l2 + a1l0 + a1l1 + a1l2) % MOD  # <- [MOD] 將所有 6 種合法結尾狀態加總取模回傳，而非僅回傳單一終止狀態"
+  ],
+  "annotatedCode": "class Solution:\n    def checkRecord(self, n: int) -> int:\n        [[new|MOD = 10**9 + 7|Define modulus 10^9 + 7 to keep counts within modulo bounds|定義取模常數 10^9 + 7 以避免整數溢位]]\n        [[mod|a0l0, a0l1, a0l2, a1l0, a1l1, a1l2 = 1, 0, 0, 0, 0, 0|Expand the 2 scalar states into 6 rolling states tracking absence count (0 or 1) and trailing late count (0, 1, or 2)|將原本的 2 個純量狀態擴展為 6 個滾動狀態，分別追蹤缺席次數（0 或 1）與結尾連續遲到天數（0、1 或 2）]]\n\n        [[mod|for _ in range(n):|Iterate over n days instead of iterating over an input array|改為依序推進 n 天，而非遍歷輸入陣列]]\n            [[mod|new_a0l0 = (a0l0 + a0l1 + a0l2) % MOD|Append 'P' to any A=0 state to reset trailing 'L' count to 0|在 A=0 的任意狀態後加上 'P'，將連續遲到天數歸零]]\n            [[mod|new_a0l1 = a0l0|Append 'L' to A=0, L=0 state to reach 1 trailing 'L'|在 A=0、L=0 狀態後加上 'L'，轉移為連續遲到 1 天]]\n            [[mod|new_a0l2 = a0l1|Append 'L' to A=0, L=1 state to reach 2 trailing 'L's|在 A=0、L=1 狀態後加上 'L'，轉移為連續遲到 2 天]]\n            [[mod|new_a1l0 = (a0l0 + a0l1 + a0l2 + a1l0 + a1l1 + a1l2) % MOD|Append 'A' from any A=0 state or 'P' from any A=1 state to reach A=1 with 0 trailing 'L'|由 A=0 狀態加上 'A'，或由 A=1 狀態加上 'P'，皆轉移至 A=1 且連續遲到歸零]]\n            [[mod|new_a1l1 = a1l0|Append 'L' to A=1, L=0 state to reach 1 trailing 'L'|在 A=1、L=0 狀態後加上 'L'，轉移為連續遲到 1 天]]\n            [[mod|new_a1l2 = a1l1|Append 'L' to A=1, L=1 state to reach 2 trailing 'L's|在 A=1、L=1 狀態後加上 'L'，轉移為連續遲到 2 天]]\n            a0l0, a0l1, a0l2, a1l0, a1l1, a1l2 = new_a0l0, new_a0l1, new_a0l2, new_a1l0, new_a1l1, new_a1l2\n\n        [[mod|return (a0l0 + a0l1 + a0l2 + a1l0 + a1l1 + a1l2) % MOD|Sum all 6 valid end states modulo MOD instead of returning a single terminal state|將所有 6 種合法結尾狀態加總取模回傳，而非僅回傳單一終止狀態]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": 43
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": 94
+    },
+    {
+      "input": {
+        "n": 100
+      },
+      "expected": 985598218
+    },
+    {
+      "input": {
+        "n": 10101
+      },
+      "expected": 183236316
+    }
+  ]
+}

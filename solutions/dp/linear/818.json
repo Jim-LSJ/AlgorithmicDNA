@@ -1,0 +1,119 @@
+{
+  "problemId": 818,
+  "titleSlug": "race-car",
+  "title": "Race Car",
+  "titleZh": "賽車",
+  "difficulty": "Hard",
+  "rating": 2391.8,
+  "contest": "Weekly Contest 80",
+  "leetcodeUrl": "https://leetcode.com/problems/race-car/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Heuristic Search",
+    "A* Search"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "target": "target (目標位置，正整數，範圍 1 至 10000)",
+    "dp": "dp (長度為 target + 1 的一維 DP 陣列，dp[t] 表示從位置 0、初速 +1 出發抵達距離 t 的最少指令數)",
+    "t": "t (當前求解的子問題目標距離，由 1 枚舉至 target)",
+    "k": "k (t 的二進位位元長度，即滿足 2^k - 1 >= t 的最小連續加速次數)",
+    "full": "full (連續加速 k 次可到達的位置 2^k - 1)",
+    "dist": "dist (在目標前提前停下時，連續加速 k - 1 次可到達的位置 2^(k - 1) - 1)",
+    "j": "j (提前停下反轉後，往反方向加速倒退的次數，範圍 0 至 k - 2)",
+    "cand": "cand (枚舉倒退 j 次時所得的候選總指令數)"
+  },
+  "complexity": {
+    "time": "O(target * log(target))",
+    "space": "O(target)"
+  },
+  "summary": "本題採用一維前綴動態規劃（dp/linear 的 linear_2 變體），利用速度倍增與對稱性將最短指令序列問題化簡為 O(target * log(target)) 的一維狀態轉移。定義 dp[t] 為從位置 0、初速 +1 出發抵達距離 t 所需的最少指令數，對每個距離 t 計算其二進位長度 k = t.bit_length() 與連續加速 k 次的位移 full = 2^k - 1，最優策略必落於以下三種情況之一：(1) 精準抵達：若 full == t，直接連續加速 k 次即可，dp[t] = k；(2) 超越折返：先連續加速 k 次到達 full，執行一次 'R' 反轉方向（此時初速重置為 -1，與從原點初速 +1 出發完全對稱），再走剩餘距離 full - t，總步數為 k + 1 + dp[full - t]；(3) 提前折返：先加速 k - 1 次到達 dist = 2^(k - 1) - 1，反轉一次後往回加速 j 次（0 <= j < k - 1，倒退距離 2^j - 1），再反轉一次使速度重設為 +1，最後補完剩餘距離 t - dist + (2^j - 1)，總步數為 (k - 1) + 1 + j + 1 + dp[t - dist + (2^j - 1)]。因上述所有轉移索引皆嚴格小於 t，由小到大遞推即可在 O(target * log(target)) 時間與 O(target) 空間求得 dp[target]。",
+  "entryPoint": "racecar",
+  "devPreview": [
+    "class Solution:",
+    "    def racecar(self, target: int) -> int:",
+    "        dp = [0] * (target + 1)  # <- [MOD] 改以整數陣列儲存從原點、初速 +1 抵達距離 t 的最少指令數，取代布林值狀態",
+    "",
+    "        for t in range(1, target + 1):",
+    "            k = t.bit_length()  # <- [NEW] 計算滿足 2^k - 1 >= t 的最小連續加速次數 k",
+    "            full = (1 << k) - 1",
+    "            if full == t:",
+    "                dp[t] = k  # <- [MOD] 若目標恰好等於 2^k - 1，直接連續加速 k 次即可精準抵達",
+    "                continue",
+    "",
+    "            dp[t] = k + 1 + dp[full - t]  # <- [MOD] 情況二：先連續加速 k 次超越目標至 2^k - 1，反轉一次後遞迴處理對稱剩餘距離 full - t",
+    "            dist = (1 << (k - 1)) - 1",
+    "            for j in range(k - 1):",
+    "                cand = (k - 1) + 1 + j + 1 + dp[t - dist + ((1 << j) - 1)]  # <- [MOD] 情況三：先加速 k - 1 次停在目標前，反轉後倒退 j 步再反轉，最後補完剩餘距離",
+    "                if cand < dp[t]:",
+    "                    dp[t] = cand",
+    "",
+    "        return dp[target]"
+  ],
+  "annotatedCode": "class Solution:\n    def racecar(self, target: int) -> int:\n        [[mod|dp = [0] * (target + 1)|Store minimum instruction count to reach distance t with initial speed +1 instead of booleans|改以整數陣列儲存從原點、初速 +1 抵達距離 t 的最少指令數，取代布林值狀態]]\n\n        for t in range(1, target + 1):\n            [[new|k = t.bit_length()|Find minimal acceleration count k where 2^k - 1 >= t|計算滿足 2^k - 1 >= t 的最小連續加速次數 k]]\n            full = (1 << k) - 1\n            if full == t:\n                [[mod|dp[t] = k|Exact hit at 2^k - 1 requires exactly k consecutive A instructions|若目標恰好等於 2^k - 1，直接連續加速 k 次即可精準抵達]]\n                continue\n\n            [[mod|dp[t] = k + 1 + dp[full - t]|Case 2: overshoot to 2^k - 1, reverse once, and solve symmetric remaining distance full - t|情況二：先連續加速 k 次超越目標至 2^k - 1，反轉一次後遞迴處理對稱剩餘距離 full - t]]\n            dist = (1 << (k - 1)) - 1\n            for j in range(k - 1):\n                [[mod|cand = (k - 1) + 1 + j + 1 + dp[t - dist + ((1 << j) - 1)]|Case 3: accelerate k - 1 times, reverse, back up j steps, reverse again, then cover remaining distance|情況三：先加速 k - 1 次停在目標前，反轉後倒退 j 步再反轉，最後補完剩餘距離]]\n                if cand < dp[t]:\n                    dp[t] = cand\n\n        return dp[target]\n",
+  "testCases": [
+    {
+      "input": {
+        "target": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "target": 6
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "target": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "target": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "target": 4
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "target": 5
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "target": 7
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "target": 10
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "target": 100
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "target": 10000
+      },
+      "expected": 45
+    }
+  ]
+}

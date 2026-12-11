@@ -1,0 +1,166 @@
+{
+  "problemId": 679,
+  "titleSlug": "24-game",
+  "title": "24 Game",
+  "titleZh": "24 點遊戲",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/24-game/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "cards": "輸入的 4 張數字牌整數陣列，每張牌數值介於 1 至 9",
+    "EPS": "浮點數比較容許誤差（1e-6），用於判斷實數除法結果是否等於 24 以及避免除以 0",
+    "nums": "目前遞迴層尚未合併的浮點數清單，每層遞迴長度減 1",
+    "n": "目前清單 nums 的長度",
+    "i": "第一張被選中進行二元運算的數字索引",
+    "j": "第二張被選中進行二元運算的數字索引（j > i，避免交換律重複列舉同一組配對）",
+    "rest": "移除 nums[i] 與 nums[j] 後剩下的浮點數清單，用於加入運算結果並遞迴",
+    "a": "本次選取配對中的第一個運算元 nums[i]",
+    "b": "本次選取配對中的第二個運算元 nums[j]",
+    "candidates": "由 a 與 b 透過四則運算產生的所有合法候選結果（利用交換律將加法與乘法各算一次）",
+    "val": "目前嘗試放回 rest 並繼續遞迴的單一運算結果"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "採用「兩兩合併降維回溯（Pair-Reduction Backtracking）」搭配浮點數容許誤差 EPS = 1e-6 求解 24 點遊戲。由於任何合法的加括號四則運算式，本質上皆等價於反覆從目前清單中任選兩個數字進行一次二元運算，並以運算結果取代這兩個數字，直到清單只剩 1 個數為止。在遞迴函式 dfs(nums) 中：當清單長度為 1 時，檢查 abs(nums[0] - 24.0) < EPS 即可判定是否成功；否則枚舉所有無序索引對 (i, j)（滿足 i < j），取出剩餘元素 rest 並針對 a = nums[i]、b = nums[j] 產生所有合法二元運算結果。利用加法與乘法的交換律僅計算 a + b 與 a * b 各一次，減法計算 a - b 與 b - a，除法僅在分母絕對值大於 EPS 時計算 a / b 與 b / a（確保支援如 8 / (3 - 8 / 3) = 24 等實數分數運算且避免除以零）。接著將每個候選值 val 加入 rest 後遞迴，若找到可行解即立即短路回傳 True，否則 pop 還原繼續嘗試。由於牌數固定為 4，總搜尋狀態數不超過 C(4,2) * 6 * C(3,2) * 6 * C(2,2) * 6 = 3888，遞迴深度最多為 4，故時間與空間複雜度皆為常數級 O(1)。",
+  "entryPoint": "judgePoint24",
+  "devPreview": [
+    "class Solution:",
+    "    def judgePoint24(self, cards: list[int]) -> bool:",
+    "        EPS = 1e-6  # <- [NEW] 設定浮點數比較誤差門檻，處理實數除法精度與防除以零",
+    "",
+    "        def dfs(nums: list[float]) -> bool:  # <- [NEW] 定義回溯搜尋函式，嘗試將目前浮點數清單逐步兩兩合併至 24",
+    "            n = len(nums)",
+    "            if n == 1:  # <- [NEW] 終止條件：只剩最後一個數時檢查是否於誤差範圍內等於 24",
+    "                return abs(nums[0] - 24.0) < EPS",
+    "            for i in range(n):  # <- [NEW] 枚舉無序索引對 (i, j) 選取兩個待合併的數字",
+    "                for j in range(i + 1, n):",
+    "                    rest = [nums[k] for k in range(n) if k != i and k != j]  # <- [NEW] 建立移除 nums[i] 與 nums[j] 後的剩餘數字清單",
+    "                    a, b = nums[i], nums[j]",
+    "                    candidates = [a + b, a * b, a - b, b - a]  # <- [NEW] 利用加減乘交換律產生候選值（加與乘各算一次，減法算雙向）",
+    "                    if abs(b) > EPS:  # <- [NEW] 分母 b 非零時加入實數除法結果 a / b",
+    "                        candidates.append(a / b)",
+    "                    if abs(a) > EPS:  # <- [NEW] 分母 a 非零時加入實數除法結果 b / a",
+    "                        candidates.append(b / a)",
+    "                    for val in candidates:  # <- [NEW] 逐一嘗試將運算結果放回清單並遞迴降維求解",
+    "                        rest.append(val)",
+    "                        if dfs(rest):  # <- [NEW] 找到可行組合立即短路回傳 True",
+    "                            return True",
+    "                        rest.pop()  # <- [NEW] 回溯移除本次嘗試的運算結果",
+    "            return False",
+    "",
+    "        return dfs([float(c) for c in cards])  # <- [NEW] 將輸入整數牌轉為浮點數清單後啟動回溯搜尋"
+  ],
+  "annotatedCode": "class Solution:\n    def judgePoint24(self, cards: list[int]) -> bool:\n        [[new|EPS = 1e-6|Set floating-point tolerance for real division precision and zero-division guard|設定浮點數比較誤差門檻，處理實數除法精度與防除以零]]\n\n        [[new|def dfs(nums: list[float]) -> bool:|Define backtracking DFS that recursively merges pairs of numbers toward 24|定義回溯搜尋函式，嘗試將目前浮點數清單逐步兩兩合併至 24]]\n            n = len(nums)\n            [[new|if n == 1:|Base case: check if the single remaining number equals 24 within tolerance|終止條件：只剩最後一個數時檢查是否於誤差範圍內等於 24]]\n                return abs(nums[0] - 24.0) < EPS\n            [[new|for i in range(n):|Enumerate all unordered index pairs (i, j) to pick two operands|枚舉無序索引對 (i, j) 選取兩個待合併的數字]]\n                for j in range(i + 1, n):\n                    [[new|rest = [nums[k] for k in range(n) if k != i and k != j]|Collect all remaining numbers excluding the selected pair|建立移除 nums[i] 與 nums[j] 後的剩餘數字清單]]\n                    a, b = nums[i], nums[j]\n                    [[new|candidates = [a + b, a * b, a - b, b - a]|Generate addition, multiplication once via commutativity, and both subtractions|利用加減乘交換律產生候選值（加與乘各算一次，減法算雙向）]]\n                    [[new|if abs(b) > EPS:|Include real division a / b when b is non-zero|分母 b 非零時加入實數除法結果 a / b]]\n                        candidates.append(a / b)\n                    [[new|if abs(a) > EPS:|Include real division b / a when a is non-zero|分母 a 非零時加入實數除法結果 b / a]]\n                        candidates.append(b / a)\n                    [[new|for val in candidates:|Try placing each binary operation result back into the reduced list|逐一嘗試將運算結果放回清單並遞迴降維求解]]\n                        rest.append(val)\n                        [[new|if dfs(rest):|Short-circuit and return True immediately once a valid expression is found|找到可行組合立即短路回傳 True]]\n                            return True\n                        [[new|rest.pop()|Backtrack by removing the candidate result before trying the next|回溯移除本次嘗試的運算結果]]\n            return False\n\n        [[new|return dfs([float(c) for c in cards])|Convert input integer cards to floats and start backtracking search|將輸入整數牌轉為浮點數清單後啟動回溯搜尋]]\n",
+  "testCases": [
+    {
+      "input": {
+        "cards": [
+          4,
+          1,
+          8,
+          7
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "cards": [
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "cards": [
+          3,
+          3,
+          8,
+          8
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "cards": [
+          1,
+          3,
+          4,
+          6
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "cards": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "cards": [
+          1,
+          9,
+          1,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "cards": [
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "cards": [
+          3,
+          3,
+          7,
+          7
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "cards": [
+          1,
+          1,
+          7,
+          7
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

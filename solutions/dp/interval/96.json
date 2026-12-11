@@ -1,0 +1,90 @@
+{
+  "problemId": 96,
+  "titleSlug": "unique-binary-search-trees",
+  "title": "Unique Binary Search Trees",
+  "titleZh": "不同的二元搜尋樹",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/unique-binary-search-trees/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Tree",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_1.py",
+  "variableMapping": {
+    "n": "n (節點總數，數值為 1 到 n 的相異整數)",
+    "dp": "dp (帶 @lru_cache(None) 記憶化的區間切分遞迴函式，回傳由 length 個連續相異節點可構成的唯一 BST 總數)",
+    "length": "length (目前子區間所包含的節點數，因結構數僅取決於區間長度而與起始值無關)",
+    "k": "k (枚舉的根節點排名，範圍為 1 到 length，將區間切分為左子樹 k - 1 個節點與右子樹 length - k 個節點)",
+    "total": "total (累加所有根節點切分點 k 所對應的左右子樹結構組合乘積總和)"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用由上而下記憶化區間／切分動態規劃（Interval / Split DP with @lru_cache(None)）求解。由於任意 length 個連續相異整數所能構成的結構唯一二元搜尋樹（BST）數量完全相同、與實際數值起點無關，因此可將區間狀態壓縮為一維節點數 dp(length)。遞迴基底為 length <= 1 時回傳 1（空樹或單節點樹皆恰有 1 種結構）。對每個長度 length，枚舉第 k 個節點（k 從 1 到 length）作為根節點，依 BST 性質將區間切分為包含 k - 1 個節點的左子樹與包含 length - k 個節點的右子樹；因左右子樹的結構選擇彼此獨立，將 dp(k - 1) * dp(length - k) 累加至 total（即第 n 個卡塔蘭數的遞迴關係）。透過 @lru_cache(None) 記憶化 n + 1 個子問題，每個狀態耗時 O(length)，總時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "numTrees",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def numTrees(self, n: int) -> int:",
+    "        @lru_cache(None)",
+    "        def dp(length: int) -> int:  # <- [MOD] 將區間狀態簡化為節點數 length，因任意 length 個連續相異數值構成的 BST 結構數皆相同",
+    "            if length <= 1:",
+    "                return 1  # <- [MOD] 空樹（0 個節點）或單節點樹（1 個節點）皆恰有 1 種唯一 BST 結構",
+    "",
+    "            total = 0",
+    "            for k in range(1, length + 1):  # <- [MOD] 枚舉第 k 個節點（1..length）作為根節點，將區間切分為左子樹（k - 1 個節點）與右子樹（length - k 個節點）",
+    "                total += dp(k - 1) * dp(length - k)  # <- [NEW] 將左右子樹的合法結構數相乘，並累加所有根節點選擇的組合數（卡塔蘭數遞迴關係）",
+    "            return total",
+    "",
+    "        return dp(n)"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def numTrees(self, n: int) -> int:\n        @lru_cache(None)\n        [[mod|def dp(length: int) -> int:|Compress interval state to node count length since BST structure count depends only on interval size|將區間狀態簡化為節點數 length，因任意 length 個連續相異數值構成的 BST 結構數皆相同]]\n            if length <= 1:\n                [[mod|return 1|An empty tree (0 nodes) or single-node tree (1 node) has exactly 1 unique BST structure|空樹（0 個節點）或單節點樹（1 個節點）皆恰有 1 種唯一 BST 結構]]\n\n            total = 0\n            [[mod|for k in range(1, length + 1):|Enumerate every node k (1..length) as the root splitting the interval into left (k - 1) and right (length - k) subtrees|枚舉第 k 個節點（1..length）作為根節點，將區間切分為左子樹（k - 1 個節點）與右子樹（length - k 個節點）]]\n                [[new|total += dp(k - 1) * dp(length - k)|Multiply independent left and right subtree counts and accumulate across all root choices (Catalan recurrence)|將左右子樹的合法結構數相乘，並累加所有根節點選擇的組合數（卡塔蘭數遞迴關係）]]\n            return total\n\n        return dp(n)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "n": 19
+      },
+      "expected": 1767263190
+    }
+  ]
+}

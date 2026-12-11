@@ -1,0 +1,155 @@
+{
+  "problemId": 752,
+  "titleSlug": "open-the-lock",
+  "title": "Open the Lock",
+  "titleZh": "打開轉盤鎖",
+  "difficulty": "Medium",
+  "rating": 1877.6,
+  "contest": "Weekly Contest 64",
+  "leetcodeUrl": "https://leetcode.com/problems/open-the-lock/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Breadth-First Search",
+    "Bidirectional Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "deadends": "禁止經過的死鎖密碼清單",
+    "target": "欲解鎖的目標 4 位數密碼",
+    "visited": "visited（雜湊集合，預先放入死鎖密碼並記錄已造訪的鎖狀態以防重複展開）",
+    "queue": "queue（雙端佇列，儲存 (node, steps) 元組以執行無權最短路徑 BFS）",
+    "node": "node（當前從佇列彈出的 4 位數鎖狀態字串）",
+    "steps": "從初始狀態 \"0000\" 轉動到當前狀態 node 所需的步數",
+    "i": "目前嘗試旋轉的轉輪索引（0 到 3）",
+    "digit": "第 i 個轉輪目前的數字（0 到 9）",
+    "delta": "單次轉輪旋轉方向（-1 往回轉、+1 往前轉）",
+    "neighbor": "neighbor（將第 i 個轉輪旋轉一格後產生的相鄰鎖狀態）"
+  },
+  "complexity": {
+    "time": "O(A^D * D^2 + M) where A = 10, D = 4, and M = len(deadends) (at most 10^4 states visited, each generating 2 * D neighbors with O(D) string slicing and hashing)",
+    "space": "O(A^D * D + M) (visited set and BFS queue hold at most 10^4 strings of length D)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 visited、queue 與 deque 的無權最短路徑核心架構。將每個 4 位數密碼視為圖中節點、單一轉輪前後轉動一格視為無權無向邊，從 \"0000\" 出發進行 BFS，首次展開至 target 即保證為最少旋轉次數。相較於原模板的關鍵調整包括：以雜湊集合 visited = set(deadends) 取代布林陣列，同時承擔 O(1) 死鎖過濾與已造訪去重；開頭先防呆檢查 \"0000\" 是否為死鎖（回傳 -1）或已等於 target（回傳 0）；佇列改存 (node, steps) 元組以追蹤步數；展開節點時改為枚舉 4 個轉輪與 ±1 方向並以模 10 運算處理 0 與 9 的循環旋轉來產生隱式圖鄰居 neighbor，一旦等於 target 立即回傳 steps + 1，若佇列耗盡仍未抵達則回傳 -1。時間複雜度為 O(A^D * D^2 + M)，空間複雜度為 O(A^D * D + M)。",
+  "entryPoint": "openLock",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def openLock(self, deadends: List[str], target: str) -> int:",
+    "        visited = set(deadends)  # <- [MOD] 將死鎖狀態預先加入 visited 集合，以 O(1) 同時過濾死鎖與已造訪狀態",
+    "        if \"0000\" in visited: return -1  # <- [NEW] 若初始狀態 \"0000\" 本身即為死鎖，無法轉動直接回傳 -1",
+    "        if target == \"0000\": return 0  # <- [NEW] 若目標密碼即為初始狀態 \"0000\"，無需旋轉直接回傳 0",
+    "        visited.add(\"0000\")",
+    "        queue = deque([(\"0000\", 0)])  # <- [MOD] 在佇列中存放 (狀態, 步數) 元組以追蹤最少旋轉次數",
+    "",
+    "        while queue:",
+    "            node, steps = queue.popleft()",
+    "            for i in range(4):  # <- [MOD] 改為枚舉 4 個轉輪位置動態產生隱式圖鄰居，取代原模板遍歷鄰接表",
+    "                digit = int(node[i])",
+    "                for delta in (-1, 1):",
+    "                    neighbor = node[:i] + str((digit + delta) % 10) + node[i + 1:]  # <- [NEW] 利用模 10 運算處理 0 與 9 的循環旋轉，組合出相鄰鎖狀態",
+    "                    if neighbor not in visited:",
+    "                        if neighbor == target: return steps + 1  # <- [NEW] 首次展開至目標密碼時立即回傳最少旋轉次數 steps + 1",
+    "                        visited.add(neighbor)",
+    "                        queue.append((neighbor, steps + 1))",
+    "        return -1  # <- [NEW] 若所有可達狀態皆搜尋完畢仍無法解鎖，回傳 -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def openLock(self, deadends: List[str], target: str) -> int:\n        [[mod|visited = set(deadends)|Pre-populate visited set with deadends to block invalid states in O(1)|將死鎖狀態預先加入 visited 集合，以 O(1) 同時過濾死鎖與已造訪狀態]]\n        [[new|if \"0000\" in visited: return -1|Return -1 immediately if the initial state \"0000\" is a deadend|若初始狀態 \"0000\" 本身即為死鎖，無法轉動直接回傳 -1]]\n        [[new|if target == \"0000\": return 0|Return 0 immediately if the lock already starts at target|若目標密碼即為初始狀態 \"0000\"，無需旋轉直接回傳 0]]\n        visited.add(\"0000\")\n        [[mod|queue = deque([(\"0000\", 0)])|Store (state, steps) tuples in the deque to track minimum turns|在佇列中存放 (狀態, 步數) 元組以追蹤最少旋轉次數]]\n\n        while queue:\n            node, steps = queue.popleft()\n            [[mod|for i in range(4):|Generate implicit graph neighbors by turning each of the 4 wheels instead of iterating graph[node]|改為枚舉 4 個轉輪位置動態產生隱式圖鄰居，取代原模板遍歷鄰接表]]\n                digit = int(node[i])\n                for delta in (-1, 1):\n                    [[new|neighbor = node[:i] + str((digit + delta) % 10) + node[i + 1:]|Wrap digit around 0-9 modulo 10 to form the adjacent lock state|利用模 10 運算處理 0 與 9 的循環旋轉，組合出相鄰鎖狀態]]\n                    if neighbor not in visited:\n                        [[new|if neighbor == target: return steps + 1|Return minimum turns immediately upon first reaching target|首次展開至目標密碼時立即回傳最少旋轉次數 steps + 1]]\n                        visited.add(neighbor)\n                        queue.append((neighbor, steps + 1))\n        [[new|return -1|Return -1 if BFS exhausts all reachable states without reaching target|若所有可達狀態皆搜尋完畢仍無法解鎖，回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "deadends": [
+          "0201",
+          "0101",
+          "0102",
+          "1212",
+          "2002"
+        ],
+        "target": "0202"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "deadends": [
+          "8888"
+        ],
+        "target": "0009"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "deadends": [
+          "8887",
+          "8889",
+          "8878",
+          "8898",
+          "8788",
+          "8988",
+          "7888",
+          "9888"
+        ],
+        "target": "8888"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "deadends": [
+          "0000"
+        ],
+        "target": "8888"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "deadends": [
+          "8888"
+        ],
+        "target": "0000"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "deadends": [
+          "8888"
+        ],
+        "target": "9999"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "deadends": [],
+        "target": "5555"
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "deadends": [
+          "1000",
+          "9000",
+          "0100",
+          "0900",
+          "0010",
+          "0090",
+          "0001",
+          "0009"
+        ],
+        "target": "0002"
+      },
+      "expected": -1
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "problemId": 556,
+  "titleSlug": "next-greater-element-iii",
+  "title": "Next Greater Element III",
+  "titleZh": "下一個更大元素 III",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/next-greater-element-iii/",
+  "officialTags": [
+    "Math",
+    "Two Pointers",
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "輸入的正整數",
+    "digits": "將整數 n 轉換而成的十進位字元陣列，用於就地計算下一個字典序排列",
+    "i": "由右往左掃描找到的第一個樞軸索引，滿足 digits[i] < digits[i + 1]",
+    "j": "在樞軸右側由右往左找到的第一個嚴格大於 digits[i] 的最小替換字元索引",
+    "res": "將排列後的字元陣列重新轉回的整數，用於檢查是否超出 32 位元有號整數上限"
+  },
+  "complexity": {
+    "time": "O(d)",
+    "space": "O(d)"
+  },
+  "summary": "本題等價於對正整數 n 的十進位數位序列求「下一個字典序排列」（Next Permutation），並額外檢查結果是否超過 32 位元有號整數上限 2^31 - 1。我們先將 n 轉為字元陣列 digits，接著由右往左尋找第一個滿足 digits[i] < digits[i + 1] 的樞軸位置 i；若不存在（整個序列呈非遞增排列），代表已是最大排列，直接回傳 -1。找到樞軸 i 後，其右側子陣列必為非遞增排序，因此由右往左找到的第一個滿足 digits[j] > digits[i] 的元素即為右側大於 digits[i] 的最小值。交換 digits[i] 與 digits[j] 後，右側子陣列仍保持非遞增順序，只需將 digits[i + 1:] 反轉為非遞減順序即可得到嚴格大於原數且最小的下一個排列。最後將結果轉回整數 res，若 res <= 2^31 - 1 則回傳 res，否則回傳 -1。設 d 為 n 的位數（最多 10 位），時間與空間複雜度皆為 O(d)。",
+  "entryPoint": "nextGreaterElement",
+  "devPreview": [
+    "class Solution:",
+    "    def nextGreaterElement(self, n: int) -> int:",
+    "        digits = list(str(n))  # <- [NEW] 將輸入整數轉換為十進位字元陣列以進行排列操作",
+    "        i = len(digits) - 2  # <- [NEW] 從倒數第二位開始向左尋找樞軸位置",
+    "        while i >= 0 and digits[i] >= digits[i + 1]:  # <- [NEW] 跳過尾部所有非遞增區段，定位最右側的嚴格遞增對",
+    "            i -= 1  # <- [NEW] 將樞軸指標向左移動一格",
+    "        if i < 0:  # <- [NEW] 若整個數字序列已為非遞增排列，則不存在更大的排列",
+    "            return -1  # <- [NEW] 無解時直接回傳 -1",
+    "        j = len(digits) - 1  # <- [NEW] 從最右端開始尋找大於樞軸的最小替換數位",
+    "        while digits[j] <= digits[i]:  # <- [NEW] 在非遞增尾部向左掃描直到找到第一個嚴格大於 digits[i] 的數位",
+    "            j -= 1  # <- [NEW] 將替換指標向左移動一格",
+    "        digits[i], digits[j] = digits[j], digits[i]  # <- [NEW] 交換樞軸與右側最小的大於樞軸數位，使數值略微增大",
+    "        digits[i + 1:] = reversed(digits[i + 1:])  # <- [NEW] 反轉樞軸右側原本非遞增的尾部為非遞減順序，以最小化後續數位",
+    "        res = int(\"\".join(digits))  # <- [NEW] 將重排後的字元陣列組回整數結果",
+    "        return res if res <= 2 ** 31 - 1 else -1  # <- [NEW] 檢查結果是否在 32 位元有號整數範圍內，溢位則回傳 -1"
+  ],
+  "annotatedCode": "class Solution:\n    def nextGreaterElement(self, n: int) -> int:\n        [[new|digits = list(str(n))|Convert the integer into a list of decimal digit characters for permutation|將輸入整數轉換為十進位字元陣列以進行排列操作]]\n        [[new|i = len(digits) - 2|Start scanning from the second-to-last digit to find the pivot|從倒數第二位開始向左尋找樞軸位置]]\n        [[new|while i >= 0 and digits[i] >= digits[i + 1]:|Skip the non-increasing suffix to locate the rightmost ascending pair|跳過尾部所有非遞增區段，定位最右側的嚴格遞增對]]\n            [[new|i -= 1|Move the pivot pointer one step to the left|將樞軸指標向左移動一格]]\n        [[new|if i < 0:|If no ascending pair exists, the digits are already in descending order|若整個數字序列已為非遞增排列，則不存在更大的排列]]\n            [[new|return -1|Return -1 when no greater permutation exists|無解時直接回傳 -1]]\n        [[new|j = len(digits) - 1|Start from the rightmost digit to find the smallest successor greater than the pivot|從最右端開始尋找大於樞軸的最小替換數位]]\n        [[new|while digits[j] <= digits[i]:|Scan left across the non-increasing suffix until finding a digit strictly greater than digits[i]|在非遞增尾部向左掃描直到找到第一個嚴格大於 digits[i] 的數位]]\n            [[new|j -= 1|Move the successor pointer one step to the left|將替換指標向左移動一格]]\n        [[new|digits[i], digits[j] = digits[j], digits[i]|Swap the pivot with its smallest greater digit on the right|交換樞軸與右側最小的大於樞軸數位，使數值略微增大]]\n        [[new|digits[i + 1:] = reversed(digits[i + 1:])|Reverse the non-increasing suffix after the pivot into ascending order to minimize the result|反轉樞軸右側原本非遞增的尾部為非遞減順序，以最小化後續數位]]\n        [[new|res = int(\"\".join(digits))|Reconstruct the integer from the rearranged digit characters|將重排後的字元陣列組回整數結果]]\n        [[new|return res if res <= 2 ** 31 - 1 else -1|Ensure the result fits within a signed 32-bit integer, returning -1 on overflow|檢查結果是否在 32 位元有號整數範圍內，溢位則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 12
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "n": 21
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 1234
+      },
+      "expected": 1243
+    },
+    {
+      "input": {
+        "n": 230241
+      },
+      "expected": 230412
+    },
+    {
+      "input": {
+        "n": 2147483486
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 1999999999
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 2147483476
+      },
+      "expected": 2147483647
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": -1
+    }
+  ]
+}

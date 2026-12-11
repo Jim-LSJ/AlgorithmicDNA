@@ -1,0 +1,128 @@
+{
+  "problemId": 730,
+  "titleSlug": "count-different-palindromic-subsequences",
+  "title": "Count Different Palindromic Subsequences",
+  "titleZh": "統計不同迴文子序列",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/count-different-palindromic-subsequences/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "palindrome/standard"
+  ],
+  "templateVariant": "patterns/palindrome/standard_3.py",
+  "variableMapping": {
+    "s": "s（輸入字串，僅包含 'a'、'b'、'c'、'd'）",
+    "MOD": "MOD（模數常數 10**9 + 7，用於所有計數轉移取模）",
+    "n": "n（輸入字串長度 len(s)）",
+    "dp": "dp（二維區間 DP 表，dp[i][j] 表示子字串 s[i..j] 內相異非空迴文子序列個數）",
+    "next_pos": "next_pos（預處理陣列，記錄每個索引向右最近相同字元的位置，不存在時為 n）",
+    "prev_pos": "prev_pos（預處理陣列，記錄每個索引向左最近相同字元的位置，不存在時為 -1）",
+    "last": "last（掃描字串時記錄各字元最後出現索引的雜湊表）",
+    "i": "i（區間左端點索引，由右向左枚舉 n - 2 到 0）",
+    "ch": "ch（預處理掃描過程中的當前字元）",
+    "j": "j（區間右端點索引，由 i + 1 向右枚舉至 n - 1）",
+    "low": "low（s[i] 向右最近的相同字元索引 next_pos[i]）",
+    "high": "high（s[j] 向左最近的相同字元索引 prev_pos[j]）"
+  },
+  "complexity": {
+    "time": "O(N^2)",
+    "space": "O(N^2)"
+  },
+  "summary": "延伸迴文子序列模板（standard_3.py）的動態規劃思維，因本題需統計『相異』非空迴文子序列個數並對 10^9 + 7 取模，改採二維區間 DP（dp[i][j]）搭配預處理的 next_pos 與 prev_pos 陣列進行去重。當 s[i] != s[j] 時以排容原理 dp[i+1][j] + dp[i][j-1] - dp[i+1][j-1] 轉移；當 s[i] == s[j] 時依區間內部相同字元個數（0 個、1 個或 >=2 個）分三種情況倍增並扣除重複包夾的 dp[low+1][high-1]，以 O(N^2) 時間與空間求得解答。",
+  "entryPoint": "countPalindromicSubsequences",
+  "devPreview": [
+    "class Solution:",
+    "    def countPalindromicSubsequences(self, s: str) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(s)",
+    "        dp = [[0] * n for _ in range(n)]  # <- [MOD] 改以二維區間 DP 表 dp[i][j] 統計子字串 s[i..j] 內相異非空迴文子序列數量，取代原模板的一維滾動陣列",
+    "        for i in range(n):",
+    "            dp[i][i] = 1",
+    "",
+    "        next_pos = [n] * n  # <- [NEW] 預先記錄每個索引向右與向左最近的相同字元位置 next_pos / prev_pos，以 O(1) 判斷區間內重複字元",
+    "        prev_pos = [-1] * n",
+    "        last = {}",
+    "        for i, ch in enumerate(s):",
+    "            if ch in last:",
+    "                prev_pos[i] = last[ch]",
+    "                next_pos[last[ch]] = i",
+    "            last[ch] = i",
+    "",
+    "        for i in range(n - 2, -1, -1):",
+    "            for j in range(i + 1, n):",
+    "                if s[i] == s[j]:",
+    "                    low = next_pos[i]",
+    "                    high = prev_pos[j]",
+    "                    if low > high:  # <- [NEW] 區間 (i, j) 內無相同字元，首尾包夾後新增單字元與雙字元迴文，轉移為 2 * dp[i + 1][j - 1] + 2",
+    "                        dp[i][j] = (2 * dp[i + 1][j - 1] + 2) % MOD",
+    "                    elif low == high:  # <- [NEW] 區間 (i, j) 內恰有一個相同字元，單字元已計入故僅新增雙字元迴文，轉移為 2 * dp[i + 1][j - 1] + 1",
+    "                        dp[i][j] = (2 * dp[i + 1][j - 1] + 1) % MOD",
+    "                    else:",
+    "                        dp[i][j] = (2 * dp[i + 1][j - 1] - dp[low + 1][high - 1]) % MOD  # <- [NEW] 區間 (i, j) 內至少有兩個相同字元，扣除 (low, high) 內部已被重複包夾的 dp[low + 1][high - 1] 數量",
+    "                else:",
+    "                    dp[i][j] = (dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]) % MOD  # <- [MOD] 首尾字元不同時，由原模板取 max 改為排容原理相加並扣除重疊區間 dp[i + 1][j - 1] 再取模",
+    "",
+    "        return dp[0][n - 1]"
+  ],
+  "annotatedCode": "class Solution:\n    def countPalindromicSubsequences(self, s: str) -> int:\n        MOD = 10**9 + 7\n        n = len(s)\n        [[mod|dp = [[0] * n for _ in range(n)]|2D interval DP table|改以二維區間 DP 表 dp[i][j] 統計子字串 s[i..j] 內相異非空迴文子序列數量，取代原模板的一維滾動陣列]]\n        for i in range(n):\n            dp[i][i] = 1\n\n        [[new|next_pos = [n] * n|Precompute nearest same char|預先記錄每個索引向右與向左最近的相同字元位置 next_pos / prev_pos，以 O(1) 判斷區間內重複字元]]\n        prev_pos = [-1] * n\n        last = {}\n        for i, ch in enumerate(s):\n            if ch in last:\n                prev_pos[i] = last[ch]\n                next_pos[last[ch]] = i\n            last[ch] = i\n\n        for i in range(n - 2, -1, -1):\n            for j in range(i + 1, n):\n                if s[i] == s[j]:\n                    low = next_pos[i]\n                    high = prev_pos[j]\n                    [[new|if low > high:|Case 1: no inner match|區間 (i, j) 內無相同字元，首尾包夾後新增單字元與雙字元迴文，轉移為 2 * dp[i + 1][j - 1] + 2]]\n                        dp[i][j] = (2 * dp[i + 1][j - 1] + 2) % MOD\n                    [[new|elif low == high:|Case 2: one inner match|區間 (i, j) 內恰有一個相同字元，單字元已計入故僅新增雙字元迴文，轉移為 2 * dp[i + 1][j - 1] + 1]]\n                        dp[i][j] = (2 * dp[i + 1][j - 1] + 1) % MOD\n                    else:\n                        [[new|dp[i][j] = (2 * dp[i + 1][j - 1] - dp[low + 1][high - 1]) % MOD|Case 3: dedup inner matches|區間 (i, j) 內至少有兩個相同字元，扣除 (low, high) 內部已被重複包夾的 dp[low + 1][high - 1] 數量]]\n                else:\n                    [[mod|dp[i][j] = (dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1]) % MOD|Inclusion-exclusion transition|首尾字元不同時，由原模板取 max 改為排容原理相加並扣除重疊區間 dp[i + 1][j - 1] 再取模]]\n\n        return dp[0][n - 1]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "bccb"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "abcdabcdabcdabcdabcdabcdabcdabcddcbadcbadcbadcbadcbadcbadcbadcba"
+      },
+      "expected": 104860361
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aaaa"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "abcd"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "aba"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "ababa"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "s": "aabaa"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "s": "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
+      },
+      "expected": 999989733
+    }
+  ]
+}

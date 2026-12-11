@@ -1,0 +1,305 @@
+{
+  "problemId": 843,
+  "titleSlug": "guess-the-word",
+  "title": "Guess the Word",
+  "titleZh": "猜猜這個單字",
+  "difficulty": "Hard",
+  "rating": 2077.5,
+  "contest": "Weekly Contest 86",
+  "leetcodeUrl": "https://leetcode.com/problems/guess-the-word/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "String",
+    "Minimax",
+    "Interactive",
+    "Game Theory"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "words": "輸入的所有相異 6 字母候選單字列表",
+    "master": "互動評測物件，提供 guess(word) 回傳與秘密單字的精確匹配字元數",
+    "match_count": "輔助函式，計算兩個 6 字母單字在相同位置上字元相符的個數",
+    "w1": "match_count 中欲比較的第一個單字",
+    "w2": "match_count 中欲比較的第二個單字",
+    "a": "w1 對應位置的字元",
+    "b": "w2 對應位置的字元",
+    "candidates": "目前仍可能為秘密單字的剩餘候選單字列表",
+    "best_word": "本輪依 Minimax 策略選出的最佳猜測單字",
+    "w": "遍歷候選列表時的當前單字",
+    "other": "計算分桶大小時與 w 比對的另一候選單字",
+    "matches": "呼叫 master.guess(best_word) 回傳的精確匹配字元數"
+  },
+  "complexity": {
+    "time": "O(g * n^2)",
+    "space": "O(n)"
+  },
+  "summary": "採用確定性的極小化極大候選刪除法（Minimax Candidate Elimination）求解互動式猜字問題。維護仍可能為秘密單字的候選集合 candidates，每一輪針對候選集合中的每個單字 w，計算它與其他所有候選單字的精確匹配數（範圍 0 至 6）並分桶計數；若本輪猜測 w，最壞情況下剩餘的候選數量即為該分桶的最大值。因此挑選使最大桶最小化的 best_word 呼叫 master.guess(best_word)：若回傳 6 即已猜中秘密單字可直接結束；否則僅保留與 best_word 精確匹配數恰好等於 matches 的候選單字，迅速縮小搜尋空間且完全不依賴隨機性。設單字總數為 n、實際猜測次數為 g（g <= allowedGuesses <= 30），因單字長度固定為 6 且分桶至多 7 個，每輪挑選最佳猜測需 O(n^2) 時間，總時間複雜度為 O(g * n^2)，候選列表空間複雜度為 O(n)。",
+  "entryPoint": "findSecretWord",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "",
+    "class Solution:",
+    "    def findSecretWord(self, words: list[str], master: \"Master\") -> None:",
+    "        def match_count(w1: str, w2: str) -> int:",
+    "            return sum(a == b for a, b in zip(w1, w2))  # <- [NEW] 計算兩個 6 字母單字在相同位置上字元完全相符的個數",
+    "",
+    "        candidates = list(words)",
+    "        while candidates:",
+    "            best_word = min(candidates, key=lambda w: max(Counter(match_count(w, other) for other in candidates).values()))  # <- [NEW] 依極小化極大策略挑選最壞情況剩餘候選桶最小的單字進行猜測",
+    "            matches = master.guess(best_word)",
+    "            if matches == 6:",
+    "                return",
+    "            candidates = [w for w in candidates if match_count(best_word, w) == matches]  # <- [NEW] 僅保留與猜測單字相符字元數等於回傳值 matches 的候選單字"
+  ],
+  "annotatedCode": "from collections import Counter\n\n\nclass Solution:\n    def findSecretWord(self, words: list[str], master: \"Master\") -> None:\n        def match_count(w1: str, w2: str) -> int:\n            [[new|return sum(a == b for a, b in zip(w1, w2))|Count exact position-and-character matches between two 6-letter words|計算兩個 6 字母單字在相同位置上字元完全相符的個數]]\n\n        candidates = list(words)\n        while candidates:\n            [[new|best_word = min(candidates, key=lambda w: max(Counter(match_count(w, other) for other in candidates).values()))|Pick the candidate minimizing the worst-case remaining bucket size (minimax)|依極小化極大策略挑選最壞情況剩餘候選桶最小的單字進行猜測]]\n            matches = master.guess(best_word)\n            if matches == 6:\n                return\n            [[new|candidates = [w for w in candidates if match_count(best_word, w) == matches]|Eliminate all candidates inconsistent with the returned match count|僅保留與猜測單字相符字元數等於回傳值 matches 的候選單字]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "acckzz",
+          "ccbazz",
+          "eiowzz",
+          "abcczz"
+        ]
+      },
+      "expected": true,
+      "guessWordTest": {
+        "secret": "acckzz",
+        "allowedGuesses": 10
+      }
+    },
+    {
+      "input": {
+        "words": [
+          "hamada",
+          "khaled"
+        ]
+      },
+      "expected": true,
+      "guessWordTest": {
+        "secret": "hamada",
+        "allowedGuesses": 10
+      }
+    },
+    {
+      "input": {
+        "words": [
+          "abcdef"
+        ]
+      },
+      "expected": true,
+      "guessWordTest": {
+        "secret": "abcdef",
+        "allowedGuesses": 1
+      }
+    },
+    {
+      "input": {
+        "words": [
+          "aaaaaa",
+          "aaaaab",
+          "aaaaac",
+          "aaaaad",
+          "aaaaae",
+          "aaaaba",
+          "aaaabb",
+          "aaaabc",
+          "aaaabd",
+          "aaaabe",
+          "aaaaca",
+          "aaaacb",
+          "aaaacc",
+          "aaaacd",
+          "aaaace",
+          "aaaada",
+          "aaaadb",
+          "aaaadc",
+          "aaaadd",
+          "aaaade"
+        ]
+      },
+      "expected": true,
+      "guessWordTest": {
+        "secret": "aaaade",
+        "allowedGuesses": 10
+      }
+    },
+    {
+      "input": {
+        "words": [
+          "udaxih",
+          "hexdvx",
+          "rcsnba",
+          "cghqta",
+          "rgwuwr",
+          "nhosiz",
+          "ayzfwn",
+          "kiegyk",
+          "dcmdll",
+          "tizbxo",
+          "rdmcrj",
+          "utlsgw",
+          "cbvhyj",
+          "chdmio",
+          "ulfllg",
+          "viwvuc",
+          "tufrxh",
+          "fomiuw",
+          "rhvkyy",
+          "bhbzkm",
+          "icgswk",
+          "gupmuo",
+          "eiehxr",
+          "rixsns",
+          "mlheqp",
+          "cybdeu",
+          "fzvntc",
+          "mmtoqi",
+          "ravxdv",
+          "ryiyuk",
+          "djnfoa",
+          "xxiqyf",
+          "qdujuq",
+          "tgelyf",
+          "ryqatk",
+          "padlzj",
+          "hbhscc",
+          "xpcyry",
+          "eevprf",
+          "iqtngr",
+          "yxwgwj",
+          "mvuloq",
+          "odhhck",
+          "asrhsh",
+          "acwubh",
+          "cbkcqh",
+          "ivpgre",
+          "xssphz",
+          "pzngdd",
+          "vnlnno"
+        ]
+      },
+      "expected": true,
+      "guessWordTest": {
+        "secret": "pzngdd",
+        "allowedGuesses": 10
+      }
+    },
+    {
+      "input": {
+        "words": [
+          "vqqawy",
+          "wzynrr",
+          "keojjm",
+          "eegcpg",
+          "hvzxdu",
+          "knvpok",
+          "rlqiwc",
+          "ahnbou",
+          "ksxsku",
+          "lruzqd",
+          "wracsr",
+          "cqonni",
+          "mawejf",
+          "aalqug",
+          "ogfkkq",
+          "jhccwb",
+          "pezgfb",
+          "dcmcas",
+          "vxwubr",
+          "ouhfzj",
+          "tqibgb",
+          "cqzvoh",
+          "cbbvmu",
+          "ipndwj",
+          "bvxxbr",
+          "jdtqap",
+          "yasxff",
+          "qnoccr",
+          "fyvpuk",
+          "bggxhw",
+          "lhugrj",
+          "pgyxoq",
+          "akbrfg",
+          "cwxsje",
+          "uahnrt",
+          "lkoyli",
+          "zvjdzy",
+          "xqtdhw",
+          "vkurbm",
+          "yewzjs",
+          "wizepc",
+          "pgydtl",
+          "tnhdhu",
+          "xwzmnn",
+          "eficoj",
+          "gsqkwg",
+          "jbduza",
+          "emcaty",
+          "ygoswl",
+          "jvhraw",
+          "ltofdt",
+          "ymkrnh",
+          "fwelux",
+          "daxngh",
+          "lpxggo",
+          "vljcbs",
+          "jzgjbs",
+          "ndhfbh",
+          "xuehps",
+          "jqvyez",
+          "rcckcc",
+          "sulxeh",
+          "dsnnza",
+          "kllmak",
+          "oembor",
+          "gyhfxh",
+          "jkyszj",
+          "ufimce",
+          "jmhiru",
+          "jiwise",
+          "hmbzty",
+          "csupms",
+          "ayasow",
+          "ggyzsi",
+          "qihicu",
+          "bbplbl",
+          "whwqli",
+          "jiobor",
+          "dapzsv",
+          "tmhhiz",
+          "fiwzby",
+          "nipzus",
+          "spacze",
+          "frdxmu",
+          "xodefe",
+          "mcnjfv",
+          "qhlxnz",
+          "ruyxao",
+          "alplcr",
+          "mfdsyn",
+          "fxepoo",
+          "prqrfj",
+          "egztjz",
+          "cuvahb",
+          "ejtajf",
+          "rbpnwg",
+          "odxkqb",
+          "oulyrm",
+          "gwyuuf",
+          "kbucyv"
+        ]
+      },
+      "expected": true,
+      "guessWordTest": {
+        "secret": "pgydtl",
+        "allowedGuesses": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "problemId": 25,
+  "titleSlug": "reverse-nodes-in-k-group",
+  "title": "Reverse Nodes in k-Group",
+  "titleZh": "K 個一組反轉鏈結串列",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+  "officialTags": [
+    "Linked List",
+    "Recursion"
+  ],
+  "patternIds": [
+    "linked-list/reverse"
+  ],
+  "templateVariant": "patterns/linked-list/reverse_2.py",
+  "variableMapping": {
+    "head": "head（輸入單向鏈結串列的頭節點）",
+    "k": "取代模板的 m、n；每組反轉的節點數，每組透過 k - 1 次頭插法完成反轉",
+    "dummy": "dummy（頭節點前的哨兵節點，統一處理第一組的反轉）",
+    "prev": "prev（當前 k 個節點分組的前驅節點，每組反轉後前進至 curr）",
+    "curr": "curr（當前分組原本的第一個節點，反轉後成為該組尾節點）",
+    "next_node": "next_node（位於 curr 之後、反覆前移至分組開頭的節點）",
+    "check": "新增：從 prev 向前探勘 k 步的指標，確認剩餘節點數是否足夠一組"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "套用區段反轉鏈結串列的原地頭插法模板（linked-list/reverse_2），以 O(1) 額外空間分組反轉每 k 個節點。維護指向當前組別前驅的 prev（起始於 dummy），每輪先透過前探指標 check 從 prev 往前走 k 步，若不足 k 個節點則直接回傳 dummy.next 以保留尾端原順序；否則令 curr = prev.next，執行 k - 1 次頭插操作（將 next_node 搬移至 prev.next）完成該組反轉。反轉後 curr 恰好位於該組尾端，令 prev = curr 即可無縫銜接下一組。每個節點最多被前探與反轉各走訪一次，時間複雜度 O(N)，空間複雜度 O(1)。",
+  "entryPoint": "reverseKGroup",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def reverseKGroup(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:",
+    "        dummy = ListNode(0, next=head)",
+    "        prev = dummy",
+    "",
+    "        while True:  # <- [NEW] 持續對整個鏈結串列進行每組 k 個節點的反轉，直到剩餘不足 k 個節點",
+    "            check = prev  # <- [NEW] 從 prev 派出前探指標 check，檢查後方是否仍有至少 k 個節點",
+    "            for _ in range(k):  # <- [NEW] 將 check 前進 k 步以確認存在完整的一組 k 個節點",
+    "                check = check.next  # <- [NEW] 將前探指標移至下一個節點",
+    "                if not check:  # <- [NEW] 剩餘節點不足 k 個，保持尾端節點原順序不反轉並結束",
+    "                    return dummy.next",
+    "",
+    "            curr = prev.next",
+    "            for _ in range(k - 1):  # <- [MOD] 執行 k - 1 次頭插操作反轉長度為 k 的區段（取代模板中反轉 [m, n] 的 n - m 次）",
+    "                next_node = curr.next",
+    "                curr.next = next_node.next",
+    "                next_node.next = prev.next",
+    "                prev.next = next_node",
+    "",
+    "            prev = curr  # <- [NEW] 將 prev 推進至剛反轉完區段的尾節點 curr，作為下一組的前驅節點"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def reverseKGroup(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:\n        dummy = ListNode(0, next=head)\n        prev = dummy\n\n        [[new|while True:|Repeat k-group reversal across the list until fewer than k nodes remain|持續對整個鏈結串列進行每組 k 個節點的反轉，直到剩餘不足 k 個節點]]\n            [[new|check = prev|Start a lookahead probe from prev to verify at least k nodes remain ahead|從 prev 派出前探指標 check，檢查後方是否仍有至少 k 個節點]]\n            [[new|for _ in range(k):|Advance check k steps to confirm a complete group of k nodes exists|將 check 前進 k 步以確認存在完整的一組 k 個節點]]\n                [[new|check = check.next|Move probe to the next node|將前探指標移至下一個節點]]\n                [[new|if not check:|Fewer than k nodes remain; leave trailing nodes untouched and finish|剩餘節點不足 k 個，保持尾端節點原順序不反轉並結束]]\n                    return dummy.next\n\n            curr = prev.next\n            [[mod|for _ in range(k - 1):|Perform k - 1 head-insertions to reverse a group of size k (instead of n - m for [m, n])|執行 k - 1 次頭插操作反轉長度為 k 的區段（取代模板中反轉 [m, n] 的 n - m 次）]]\n                next_node = curr.next\n                curr.next = next_node.next\n                next_node.next = prev.next\n                prev.next = next_node\n\n            [[new|prev = curr|Advance prev to the tail of the reversed group (curr) as the predecessor of the next group|將 prev 推進至剛反轉完區段的尾節點 curr，作為下一組的前驅節點]]\n",
+  "testCases": [
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 2
+      },
+      "expected": [
+        2,
+        1,
+        4,
+        3,
+        5
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 3
+      },
+      "expected": [
+        3,
+        2,
+        1,
+        4,
+        5
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 2
+      },
+      "expected": [
+        2,
+        1,
+        4,
+        3
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 4
+      },
+      "expected": [
+        4,
+        3,
+        2,
+        1
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3
+        ],
+        "k": 1
+      },
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1
+        ],
+        "k": 1
+      },
+      "expected": [
+        1
+      ],
+      "linkedListInputs": [
+        "head"
+      ],
+      "linkedListOutput": true
+    }
+  ]
+}

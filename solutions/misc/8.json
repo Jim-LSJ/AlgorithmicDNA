@@ -1,0 +1,152 @@
+{
+  "problemId": 8,
+  "titleSlug": "string-to-integer-atoi",
+  "title": "String to Integer (atoi)",
+  "titleZh": "字串轉換整數 (atoi)",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/string-to-integer-atoi/",
+  "officialTags": [
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "i": "線性掃描指標，依序通過空白、正負號與數字區段",
+    "sign": "結果正負號（1 代表正數，-1 代表負數）",
+    "res": "目前累積轉換出的非負整數數值",
+    "limit": "32 位元整數溢位前哨值 INT_MAX // 10 (214748364)，用於累加前偵測溢位"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "屬於字串解析與狀態模擬（Ad-hoc String Parsing）題型，使用單一指標線性掃描四個階段：先跳過前導空白字元，接著判斷單一正負號（預設為正），再逐字元透過 ord(ch) - ord('0') 手動累加數字直到遇見非數字或字串結尾。為了嚴格遵守 32 位元有號整數範圍 [-2^31, 2^31 - 1] 且不依賴 64 位元運算，每次乘 10 累加前先檢查 res > INT_MAX // 10 或 (res == INT_MAX // 10 且 digit > 7)，一旦觸發即直接截斷回傳 INT_MAX 或 INT_MIN（負數恰為 -2147483648 時亦正確回傳 INT_MIN）。",
+  "entryPoint": "myAtoi",
+  "devPreview": [
+    "class Solution:",
+    "    def myAtoi(self, s: str) -> int:",
+    "        INT_MAX = 2**31 - 1",
+    "        INT_MIN = -(2**31)",
+    "        limit = INT_MAX // 10",
+    "",
+    "        n = len(s)",
+    "        i = 0",
+    "        while i < n and s[i] == \" \":  # <- [NEW] 階段一：跳過所有前導空白字元",
+    "            i += 1",
+    "",
+    "        if i == n:",
+    "            return 0",
+    "",
+    "        sign = 1",
+    "        if s[i] == \"+\" or s[i] == \"-\":  # <- [NEW] 階段二：讀取至多一個正負號",
+    "            if s[i] == \"-\":",
+    "                sign = -1",
+    "            i += 1",
+    "",
+    "        res = 0",
+    "        while i < n and \"0\" <= s[i] <= \"9\":  # <- [NEW] 階段三：逐字元手動解析連續數字，遇非數字即停止",
+    "            digit = ord(s[i]) - ord(\"0\")",
+    "            if res > limit or (res == limit and digit > 7):  # <- [NEW] 階段四：累加前預先檢查 32 位元溢位，超過邊界直接截斷回傳",
+    "                return INT_MAX if sign == 1 else INT_MIN",
+    "            res = res * 10 + digit",
+    "            i += 1",
+    "",
+    "        return sign * res"
+  ],
+  "annotatedCode": "class Solution:\n    def myAtoi(self, s: str) -> int:\n        INT_MAX = 2**31 - 1\n        INT_MIN = -(2**31)\n        limit = INT_MAX // 10\n\n        n = len(s)\n        i = 0\n        [[new|while i < n and s[i] == \" \":|Skip all leading space characters|階段一：跳過所有前導空白字元]]\n            i += 1\n\n        if i == n:\n            return 0\n\n        sign = 1\n        [[new|if s[i] == \"+\" or s[i] == \"-\":|Read optional single sign character|階段二：讀取至多一個正負號]]\n            if s[i] == \"-\":\n                sign = -1\n            i += 1\n\n        res = 0\n        [[new|while i < n and \"0\" <= s[i] <= \"9\":|Parse consecutive ASCII digits manually without int()|階段三：逐字元手動解析連續數字，遇非數字即停止]]\n            digit = ord(s[i]) - ord(\"0\")\n            [[new|if res > limit or (res == limit and digit > 7):|Pre-overflow check before multiplying by 10 to stay within 32-bit signed range|階段四：累加前預先檢查 32 位元溢位，超過邊界直接截斷回傳]]\n                return INT_MAX if sign == 1 else INT_MIN\n            res = res * 10 + digit\n            i += 1\n\n        return sign * res\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "42"
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "s": "   -042"
+      },
+      "expected": -42
+    },
+    {
+      "input": {
+        "s": "1337c0d3"
+      },
+      "expected": 1337
+    },
+    {
+      "input": {
+        "s": "0-1"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "words and 987"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": ""
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "    "
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "+00123"
+      },
+      "expected": 123
+    },
+    {
+      "input": {
+        "s": "+-12"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "2147483647"
+      },
+      "expected": 2147483647
+    },
+    {
+      "input": {
+        "s": "2147483648"
+      },
+      "expected": 2147483647
+    },
+    {
+      "input": {
+        "s": "-2147483648"
+      },
+      "expected": -2147483648
+    },
+    {
+      "input": {
+        "s": "-2147483649"
+      },
+      "expected": -2147483648
+    },
+    {
+      "input": {
+        "s": "-91283472332"
+      },
+      "expected": -2147483648
+    },
+    {
+      "input": {
+        "s": "91283472332"
+      },
+      "expected": 2147483647
+    }
+  ]
+}

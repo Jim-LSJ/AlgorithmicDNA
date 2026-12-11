@@ -1,0 +1,132 @@
+{
+  "problemId": 640,
+  "titleSlug": "solve-the-equation",
+  "title": "Solve the Equation",
+  "titleZh": "求解方程式",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/solve-the-equation/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Simulation",
+    "Linear Algebra"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "x_coeff": "單側表達式中變數 x 的總係數",
+    "const": "單側表達式中的常數項總和",
+    "sign": "當前項的正負號（1 代表正，-1 代表負）",
+    "num": "當前項解析出的非負整數數值",
+    "has_num": "布林旗標，區分顯式係數如 0x（係數為 0）與省略係數如 x（係數為 1）",
+    "coeff": "移項化簡後左側 x 的淨係數（lx - rx）",
+    "val": "移項化簡後右側的淨常數值（rc - lc）"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "屬於字串解析與線性代數化簡（Ad-hoc String Parsing）題型。將方程式以等號拆分為左右兩側表達式，分別透過線性掃描函式 parse 逐項解析正負號、可選數字與變數 x，彙整出各自的 (x_coeff, const)。解析時使用 has_num 旗標精確區分「0x」（係數為 0）與省略係數的「x」（預設係數為 1）。最後將所有 x 項移至左側得 coeff = lx - rx、常數項移至右側得 val = rc - lc：若 coeff == 0，則依 val == 0 回傳 Infinite solutions 或 No solution；否則回傳整數解 x={val // coeff}。",
+  "entryPoint": "solveEquation",
+  "devPreview": [
+    "class Solution:",
+    "    def solveEquation(self, equation: str) -> str:",
+    "        def parse(expr: str) -> tuple[int, int]:  # <- [NEW] 線性解析單側表達式，回傳 (x 係數總和, 常數項總和)",
+    "            x_coeff = 0",
+    "            const = 0",
+    "            i = 0",
+    "            n = len(expr)",
+    "            while i < n:",
+    "                sign = 1",
+    "                if expr[i] == \"+\":",
+    "                    i += 1",
+    "                elif expr[i] == \"-\":",
+    "                    sign = -1",
+    "                    i += 1",
+    "",
+    "                num = 0",
+    "                has_num = False",
+    "                while i < n and expr[i].isdigit():  # <- [NEW] 累加連續數字並以 has_num 區分 0x 與省略係數的 x",
+    "                    num = num * 10 + int(expr[i])",
+    "                    has_num = True",
+    "                    i += 1",
+    "",
+    "                if i < n and expr[i] == \"x\":  # <- [NEW] 若緊接字元為 x 則計入 x 係數，否則計入常數項",
+    "                    x_coeff += sign * (num if has_num else 1)",
+    "                    i += 1",
+    "                else:",
+    "                    const += sign * num",
+    "            return x_coeff, const",
+    "",
+    "        left_expr, right_expr = equation.split(\"=\")  # <- [NEW] 依等號拆分左右兩側並分別解析合併同類項",
+    "        lx, lc = parse(left_expr)",
+    "        rx, rc = parse(right_expr)",
+    "",
+    "        coeff = lx - rx  # <- [NEW] 移項化簡為 coeff * x = val",
+    "        val = rc - lc",
+    "",
+    "        if coeff == 0:  # <- [NEW] 係數為 0 時依常數是否為 0 判斷無限多解或無解",
+    "            return \"Infinite solutions\" if val == 0 else \"No solution\"",
+    "        return f\"x={val // coeff}\""
+  ],
+  "annotatedCode": "class Solution:\n    def solveEquation(self, equation: str) -> str:\n        [[new|def parse(expr: str) -> tuple[int, int]:|Linear parser for one side returning (x_coeff, const)|線性解析單側表達式，回傳 (x 係數總和, 常數項總和)]]\n            x_coeff = 0\n            const = 0\n            i = 0\n            n = len(expr)\n            while i < n:\n                sign = 1\n                if expr[i] == \"+\":\n                    i += 1\n                elif expr[i] == \"-\":\n                    sign = -1\n                    i += 1\n\n                num = 0\n                has_num = False\n                [[new|while i < n and expr[i].isdigit():|Accumulate digits and track has_num to distinguish 0x from implicit 1x|累加連續數字並以 has_num 區分 0x 與省略係數的 x]]\n                    num = num * 10 + int(expr[i])\n                    has_num = True\n                    i += 1\n\n                [[new|if i < n and expr[i] == \"x\":|Attribute term to x_coeff if followed by x, else to const|若緊接字元為 x 則計入 x 係數，否則計入常數項]]\n                    x_coeff += sign * (num if has_num else 1)\n                    i += 1\n                else:\n                    const += sign * num\n            return x_coeff, const\n\n        [[new|left_expr, right_expr = equation.split(\"=\")|Split equation at '=' and parse both sides|依等號拆分左右兩側並分別解析合併同類項]]\n        lx, lc = parse(left_expr)\n        rx, rc = parse(right_expr)\n\n        [[new|coeff = lx - rx|Move x terms to left and constants to right: coeff * x = val|移項化簡為 coeff * x = val]]\n        val = rc - lc\n\n        [[new|if coeff == 0:|Handle degenerate cases when x coefficient cancels out|係數為 0 時依常數是否為 0 判斷無限多解或無解]]\n            return \"Infinite solutions\" if val == 0 else \"No solution\"\n        return f\"x={val // coeff}\"\n",
+  "testCases": [
+    {
+      "input": {
+        "equation": "x+5-3+x=6+x-2"
+      },
+      "expected": "x=2"
+    },
+    {
+      "input": {
+        "equation": "x=x"
+      },
+      "expected": "Infinite solutions"
+    },
+    {
+      "input": {
+        "equation": "2x=x"
+      },
+      "expected": "x=0"
+    },
+    {
+      "input": {
+        "equation": "2x+3x-6x=x+2"
+      },
+      "expected": "x=-1"
+    },
+    {
+      "input": {
+        "equation": "x=x+2"
+      },
+      "expected": "No solution"
+    },
+    {
+      "input": {
+        "equation": "0x=0"
+      },
+      "expected": "Infinite solutions"
+    },
+    {
+      "input": {
+        "equation": "-x=-1"
+      },
+      "expected": "x=1"
+    },
+    {
+      "input": {
+        "equation": "-0x+3=3"
+      },
+      "expected": "Infinite solutions"
+    },
+    {
+      "input": {
+        "equation": "-x+5=-3x-1"
+      },
+      "expected": "x=-3"
+    }
+  ]
+}

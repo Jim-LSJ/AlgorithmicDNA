@@ -1,0 +1,162 @@
+{
+  "problemId": 127,
+  "titleSlug": "word-ladder",
+  "title": "Word Ladder",
+  "titleZh": "單字接龍",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/word-ladder/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Breadth-First Search",
+    "Bidirectional Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "word_set": "visited (以雜湊集合儲存尚未造訪的字典單字，兼作 O(1) 查詢與已造訪移除)",
+    "beginWord": "src (BFS 起始單字節點)",
+    "endWord": "target (欲抵達的目標單字)",
+    "level": "level (當前 BFS 層級的單字列表)",
+    "next_level": "next_level (下一層可轉換的單字列表)",
+    "node": "node (當前層正在展開的單字)",
+    "neighbor": "neighbor (將 node 替換單一字元後產生的候選鄰居單字)",
+    "steps": "steps (當前層級對應的轉換序列長度，起始為 1)"
+  },
+  "complexity": {
+    "time": "O(N * L^2) where N = len(wordList) and L = len(beginWord) (each word is expanded at most once across L positions x 26 letters with O(L) string construction/hashing)",
+    "space": "O(N * L) (word_set, level, and next_level store at most N words of length L)"
+  },
+  "summary": "套用分層圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），完整保留 level、next_level、node 與 neighbor 的逐層展開結構。將每個單字視為圖中節點、僅差一個字元的單字間視為無權無向邊，BFS 首次觸及 endWord 時即保證為最短轉換序列。相較於原模板的關鍵調整包括：以 word_set = set(wordList) 取代布林陣列 visited，兼具 O(1) 合法單字查詢與透過 remove/discard 標記已造訪的功能；開頭若 endWord 不在 word_set 中立即回傳 0；展開每個 node 時改以枚舉字元位置與 26 個小寫字母動態產生隱式圖鄰居 neighbor；以 steps = 1 紀錄序列長度，每完成一層遞增 steps，一旦 neighbor == endWord 即提前回傳 steps + 1，若搜尋耗盡仍未抵達則回傳 0。時間複雜度為 O(N * L^2)，空間複雜度為 O(N * L)。",
+  "entryPoint": "ladderLength",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:",
+    "        word_set = set(wordList)  # <- [MOD] 改以雜湊集合 word_set 儲存尚未造訪的單字，兼作 O(1) 查詢與已造訪標記，取代布林陣列 visited",
+    "        if endWord not in word_set: return 0  # <- [NEW] 若目標字 endWord 不在字典中，直接提前回傳 0",
+    "        word_set.discard(beginWord)  # <- [MOD] 從 word_set 移除 beginWord 標記為已造訪（等同模板的 visited[src] = True）",
+    "        level = [beginWord]",
+    "        steps = 1  # <- [NEW] 新增 steps 紀錄當前轉換序列長度（起點 beginWord 計為 1）",
+    "",
+    "        while level:",
+    "            next_level = []",
+    "            for node in level:",
+    "                for i in range(len(node)):  # <- [MOD] 枚舉每個字元位置以動態產生隱式圖鄰居，取代原模板遍歷鄰接表（graph[node]）",
+    "                    prefix, suffix = node[:i], node[i + 1:]  # <- [NEW] 切出位置 i 的前後綴以快速組裝單字元變換",
+    "                    for ch in \"abcdefghijklmnopqrstuvwxyz\":  # <- [NEW] 嘗試將第 i 個字元替換為 26 個小寫英文字母",
+    "                        neighbor = prefix + ch + suffix  # <- [NEW] 組合出僅差一個字元的候選鄰居單字 neighbor",
+    "                        if neighbor in word_set:  # <- [MOD] 以 O(1) 檢查候選鄰居是否存在且尚未造訪（等同模板的 if not visited[neighbor]）",
+    "                            if neighbor == endWord: return steps + 1  # <- [NEW] 一旦找到目標字 endWord，立即回傳最短序列長度 steps + 1",
+    "                            word_set.remove(neighbor)  # <- [MOD] 將 neighbor 自 word_set 移除標記為已造訪（等同模板的 visited[neighbor] = True）",
+    "                            next_level.append(neighbor)",
+    "            level = next_level",
+    "            steps += 1  # <- [NEW] 完成當前層展開後，將轉換長度 steps 加 1",
+    "        return 0  # <- [NEW] 若所有可達單字皆搜尋完畢仍未抵達 endWord，回傳 0"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:\n        [[mod|word_set = set(wordList)|Use a hash set of remaining unvisited words for O(1) lookup and visited tracking instead of a boolean array|改以雜湊集合 word_set 儲存尚未造訪的單字，兼作 O(1) 查詢與已造訪標記，取代布林陣列 visited]]\n        [[new|if endWord not in word_set: return 0|Early exit if endWord is absent from the dictionary|若目標字 endWord 不在字典中，直接提前回傳 0]]\n        [[mod|word_set.discard(beginWord)|Mark beginWord as visited by discarding it from word_set|從 word_set 移除 beginWord 標記為已造訪（等同模板的 visited[src] = True）]]\n        level = [beginWord]\n        [[new|steps = 1|Track current transformation sequence length starting at 1 (beginWord itself)|新增 steps 紀錄當前轉換序列長度（起點 beginWord 計為 1）]]\n\n        while level:\n            next_level = []\n            for node in level:\n                [[mod|for i in range(len(node)):|Generate implicit graph neighbors by mutating each character position instead of iterating an adjacency list|枚舉每個字元位置以動態產生隱式圖鄰居，取代原模板遍歷鄰接表（graph[node]）]]\n                    [[new|prefix, suffix = node[:i], node[i + 1:]|Slice prefix and suffix once per position to build single-letter mutations|切出位置 i 的前後綴以快速組裝單字元變換]]\n                    [[new|for ch in \"abcdefghijklmnopqrstuvwxyz\":|Try all 26 lowercase English letters at position i|嘗試將第 i 個字元替換為 26 個小寫英文字母]]\n                        [[new|neighbor = prefix + ch + suffix|Construct candidate neighbor word differing by one character|組合出僅差一個字元的候選鄰居單字 neighbor]]\n                        [[mod|if neighbor in word_set:|Check if candidate neighbor is a valid unvisited word in O(1)|以 O(1) 檢查候選鄰居是否存在且尚未造訪（等同模板的 if not visited[neighbor]）]]\n                            [[new|if neighbor == endWord: return steps + 1|Return shortest sequence length immediately upon reaching endWord|一旦找到目標字 endWord，立即回傳最短序列長度 steps + 1]]\n                            [[mod|word_set.remove(neighbor)|Mark neighbor visited by removing it from word_set to prevent cycles and duplicate work|將 neighbor 自 word_set 移除標記為已造訪（等同模板的 visited[neighbor] = True）]]\n                            next_level.append(neighbor)\n            level = next_level\n            [[new|steps += 1|Increment transformation length after finishing the current BFS level|完成當前層展開後，將轉換長度 steps 加 1]]\n        [[new|return 0|Return 0 if BFS exhausts all reachable words without finding endWord|若所有可達單字皆搜尋完畢仍未抵達 endWord，回傳 0]]\n",
+  "testCases": [
+    {
+      "input": {
+        "beginWord": "hit",
+        "endWord": "cog",
+        "wordList": [
+          "hot",
+          "dot",
+          "dog",
+          "lot",
+          "log",
+          "cog"
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "beginWord": "hit",
+        "endWord": "cog",
+        "wordList": [
+          "hot",
+          "dot",
+          "dog",
+          "lot",
+          "log"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "beginWord": "a",
+        "endWord": "c",
+        "wordList": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "beginWord": "hot",
+        "endWord": "dog",
+        "wordList": [
+          "hot",
+          "dog",
+          "dot"
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "beginWord": "hot",
+        "endWord": "dog",
+        "wordList": [
+          "hot",
+          "dog"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "beginWord": "red",
+        "endWord": "tax",
+        "wordList": [
+          "ted",
+          "tex",
+          "red",
+          "tax",
+          "tad",
+          "den",
+          "rex",
+          "pee"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "beginWord": "leet",
+        "endWord": "code",
+        "wordList": [
+          "lest",
+          "leet",
+          "lose",
+          "code",
+          "lode",
+          "robe",
+          "lost"
+        ]
+      },
+      "expected": 6
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "problemId": 76,
+  "titleSlug": "minimum-window-substring",
+  "title": "Minimum Window Substring",
+  "titleZh": "最小覆蓋子字串",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-window-substring/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_3.py",
+  "variableMapping": {
+    "nums": "s (輸入主字串，視窗在其上向右擴張與向左收縮)",
+    "target": "t / need, required (目標字串 t 轉成的需求頻率表 need 與需滿足的不同字元種類數 required)",
+    "left": "left (滑動視窗左邊界索引)",
+    "right": "right (滑動視窗右邊界索引)",
+    "total": "window, formed (目前視窗字元頻率表 window 與已達成目標頻率的字元種類數 formed)",
+    "min_len": "min_len, best_start (最短有效視窗長度 min_len 與其起點索引 best_start)"
+  },
+  "complexity": {
+    "time": "O(m + n)",
+    "space": "O(k)"
+  },
+  "summary": "本題求字串 s 中包含目標字串 t 所有字元（含重複次數）的最短子字串，對應可變長度滑動視窗的「最短有效視窗」模板（variable_3.py）。先以 Counter(t) 建立目標頻率表 need 並記錄需滿足的不同字元種類數 required = len(need)，再用 window 與 formed 追蹤目前視窗狀態。右指標 right 逐一擴張視窗，每當字元頻率剛好達到 need[ch] 時將 formed 加一；一旦 formed == required（視窗已完全覆蓋 t），便在 while 迴圈內先更新最短長度 min_len 與起點 best_start，再將左指標字元移出視窗並同步維護 formed，直到視窗不再合法。左右指標各最多遍歷 s 一次，時間複雜度 O(m + n)，空間複雜度 O(k)（k 為字元集大小，英文字母最多 52 種）。",
+  "entryPoint": "minWindow",
+  "devPreview": [
+    "from collections import Counter, defaultdict  # <- [NEW] 引入 Counter 與 defaultdict 來記錄目標字串與目前視窗的字元頻率",
+    "",
+    "",
+    "class Solution:",
+    "    def minWindow(self, s: str, t: str) -> str:",
+    "        need = Counter(t)  # <- [NEW] 統計目標字串 t 中每個字元所需的出現次數",
+    "        window = defaultdict(int)  # <- [MOD] 改用字元頻率表追蹤視窗狀態，取代原本的純量總和 total",
+    "        required = len(need)  # <- [NEW] 需要滿足頻率條件的不同字元種類總數",
+    "        formed = 0  # <- [NEW] 目前已滿足目標頻率條件的不同字元種類數",
+    "",
+    "        left = 0",
+    "        min_len = float(\"inf\")",
+    "        best_start = 0  # <- [NEW] 記錄最短有效視窗的起始索引，供最後切出子字串",
+    "",
+    "        for right in range(len(s)):",
+    "            # expand",
+    "            ch = s[right]  # <- [MOD] 取出右指標新加入視窗的字元 s[right",
+    "            window[ch] += 1  # <- [MOD] 遞增該字元在視窗內的出現次數",
+    "            if ch in need and window[ch] == need[ch]:  # <- [NEW] 檢查該字元是否剛好達到目標字串 t 的需求次數",
+    "                formed += 1  # <- [NEW] 已滿足需求的字元種類數加一",
+    "",
+    "            # shrink while valid & update",
+    "            while formed == required:  # <- [MOD] 當所有目標字元種類都滿足需求頻率時，視窗合法並嘗試收縮",
+    "                if right + 1 - left < min_len:  # <- [MOD] 找到更短的合法視窗時，更新 min_len 並記錄起點 best_start",
+    "                    min_len = right + 1 - left",
+    "                    best_start = left  # <- [NEW] 記錄新最短視窗的左邊界索引",
+    "                left_ch = s[left]  # <- [MOD] 取出即將移出視窗的左指標字元 s[left",
+    "                if left_ch in need and window[left_ch] == need[left_ch]:  # <- [NEW] 檢查移出該字元後是否會使其不再滿足需求次數",
+    "                    formed -= 1  # <- [NEW] 已滿足需求的字元種類數減一",
+    "                window[left_ch] -= 1  # <- [MOD] 遞減移出字元在視窗內的出現次數",
+    "                left += 1",
+    "",
+    "        return \"\" if min_len == float(\"inf\") else s[best_start : best_start + min_len]  # <- [MOD] 回傳最短有效子字串（若無則回傳空字串），取代原本回傳長度"
+  ],
+  "annotatedCode": "[[new|from collections import Counter, defaultdict|Import Counter and defaultdict to track required and current window character frequencies|引入 Counter 與 defaultdict 來記錄目標字串與目前視窗的字元頻率]]\n\n\nclass Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        [[new|need = Counter(t)|Count required frequency of each character in t|統計目標字串 t 中每個字元所需的出現次數]]\n        [[mod|window = defaultdict(int)|Use a character frequency map instead of a scalar running total|改用字元頻率表追蹤視窗狀態，取代原本的純量總和 total]]\n        [[new|required = len(need)|Number of distinct target characters whose required count must be met|需要滿足頻率條件的不同字元種類總數]]\n        [[new|formed = 0|Count of distinct target characters currently meeting their required frequency|目前已滿足目標頻率條件的不同字元種類數]]\n\n        left = 0\n        min_len = float(\"inf\")\n        [[new|best_start = 0|Track the starting index of the shortest valid window to slice the substring|記錄最短有效視窗的起始索引，供最後切出子字串]]\n\n        for right in range(len(s)):\n            # expand\n            [[mod|ch = s[right]|Read the incoming character s[right] into the window|取出右指標新加入視窗的字元 s[right]]\n            [[mod|window[ch] += 1|Increment the incoming character's frequency in the window|遞增該字元在視窗內的出現次數]]\n            [[new|if ch in need and window[ch] == need[ch]:|Check if ch just reached its required frequency in t|檢查該字元是否剛好達到目標字串 t 的需求次數]]\n                [[new|formed += 1|Increment formed distinct character count|已滿足需求的字元種類數加一]]\n\n            # shrink while valid & update\n            [[mod|while formed == required:|Window is valid when all required character frequencies are met|當所有目標字元種類都滿足需求頻率時，視窗合法並嘗試收縮]]\n                [[mod|if right + 1 - left < min_len:|Update shortest window length and record best_start when a shorter window is found|找到更短的合法視窗時，更新 min_len 並記錄起點 best_start]]\n                    min_len = right + 1 - left\n                    [[new|best_start = left|Save the left boundary of the new shortest valid window|記錄新最短視窗的左邊界索引]]\n                [[mod|left_ch = s[left]|Read the outgoing character s[left] before shrinking|取出即將移出視窗的左指標字元 s[left]]\n                [[new|if left_ch in need and window[left_ch] == need[left_ch]:|Check if removing left_ch breaks its required frequency|檢查移出該字元後是否會使其不再滿足需求次數]]\n                    [[new|formed -= 1|Decrement formed distinct character count|已滿足需求的字元種類數減一]]\n                [[mod|window[left_ch] -= 1|Decrement the outgoing character's frequency in the window|遞減移出字元在視窗內的出現次數]]\n                left += 1\n\n        [[mod|return \"\" if min_len == float(\"inf\") else s[best_start : best_start + min_len]|Return the shortest valid substring (or empty string if none exists) instead of its length|回傳最短有效子字串（若無則回傳空字串），取代原本回傳長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "ADOBECODEBANC",
+        "t": "ABC"
+      },
+      "expected": "BANC"
+    },
+    {
+      "input": {
+        "s": "a",
+        "t": "a"
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s": "a",
+        "t": "aa"
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "s": "a",
+        "t": "b"
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "s": "aaflslflsldkalskaaa",
+        "t": "aaa"
+      },
+      "expected": "aaa"
+    },
+    {
+      "input": {
+        "s": "aAbBcC",
+        "t": "Ab"
+      },
+      "expected": "Ab"
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "t": "ab"
+      },
+      "expected": "ab"
+    },
+    {
+      "input": {
+        "s": "xyzabc",
+        "t": "abc"
+      },
+      "expected": "abc"
+    },
+    {
+      "input": {
+        "s": "abbbac",
+        "t": "ac"
+      },
+      "expected": "ac"
+    },
+    {
+      "input": {
+        "s": "cabwefgewcwaefgcf",
+        "t": "cae"
+      },
+      "expected": "cwae"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "problemId": 438,
+  "titleSlug": "find-all-anagrams-in-a-string",
+  "title": "Find All Anagrams in a String",
+  "titleZh": "找到字串中所有字母異位詞",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "s": "輸入主字串（僅含小寫英文字母），視窗在其上滑動",
+    "p": "目標字串（僅含小寫英文字母），用來比對異位詞",
+    "left": "滑動視窗左邊界索引",
+    "right": "滑動視窗右邊界索引",
+    "window_count": "目前視窗內各字元的出現次數（defaultdict(int)，最多 26 個小寫字母）",
+    "need": "目標字串 p 中各字元所需的出現次數（Counter(p)）",
+    "valid": "目前視窗內已達到目標需求頻率的不同字元種類數",
+    "result": "收集所有異位詞起始索引的結果串列"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "使用滑動視窗 [left, right] 搭配字元頻率表 window_count、目標頻率表 need 與已達標字元種類數 valid：先統計 p 的字元需求 need，右指標擴張時更新 window_count，若字元剛好達到需求次數則 valid 加一；當視窗長度超過 len(p) 時從左側收縮，若移出字元原本剛好達標則 valid 減一；每步檢查 valid == len(need) 即可確認長度為 len(p) 的視窗為 p 的異位詞並記錄起點 left。左右指標各遍歷 s 一次，時間複雜度為 O(n)，因僅含 26 個小寫英文字母，額外空間複雜度為 O(1)。",
+  "entryPoint": "findAnagrams",
+  "devPreview": [
+    "from collections import Counter, defaultdict  # <- [MOD] 引入 Counter 與 defaultdict，同時統計目標字串 p 與視窗內的字元頻率",
+    "",
+    "",
+    "class Solution:",
+    "    def findAnagrams(self, s: str, p: str) -> list[int]:",
+    "        left = 0",
+    "        window_count = defaultdict(int)",
+    "        need = Counter(p)  # <- [NEW] 統計目標字串 p 中各字元所需的出現次數",
+    "        valid = 0  # <- [NEW] 記錄目前已有幾種目標字元達到需求頻率",
+    "        result = []  # <- [MOD] 改以串列 result 收集所有異位詞起點索引，取代原本的 max_len",
+    "",
+    "        for right in range(len(s)):",
+    "            # expand",
+    "            window_count[s[right]] += 1",
+    "            if s[right] in need and window_count[s[right]] == need[s[right]]:  # <- [NEW] 檢查新加入的字元是否剛好達到 p 中的需求次數",
+    "                valid += 1  # <- [NEW] 已滿足需求的字元種類數加一",
+    "",
+    "            # shrink while invalid",
+    "            while right + 1 - left > len(p):  # <- [MOD] 當視窗長度超過 len(p) 時從左側收縮",
+    "                if s[left] in need and window_count[s[left]] == need[s[left]]:  # <- [NEW] 檢查移出 s[left] 後是否不再滿足該字元的需求次數",
+    "                    valid -= 1  # <- [NEW] 已滿足需求的字元種類數減一",
+    "                window_count[s[left]] -= 1",
+    "                left += 1",
+    "",
+    "            # update",
+    "            if valid == len(need):  # <- [MOD] 當視窗內所有目標字元都滿足需求頻率時，代表找到異位詞",
+    "                result.append(left)  # <- [NEW] 將目前視窗起點索引 left 加入結果串列",
+    "",
+    "        return result  # <- [MOD] 回傳所有異位詞起點索引串列，取代回傳 max_len"
+  ],
+  "annotatedCode": "[[mod|from collections import Counter, defaultdict|Import Counter alongside defaultdict to count target character frequencies in p|引入 Counter 與 defaultdict，同時統計目標字串 p 與視窗內的字元頻率]]\n\n\nclass Solution:\n    def findAnagrams(self, s: str, p: str) -> list[int]:\n        left = 0\n        window_count = defaultdict(int)\n        [[new|need = Counter(p)|Count required frequency of each character in p|統計目標字串 p 中各字元所需的出現次數]]\n        [[new|valid = 0|Track how many distinct characters in need have met their required frequency|記錄目前已有幾種目標字元達到需求頻率]]\n        [[mod|result = []|Collect all starting indices of anagrams instead of tracking max_len|改以串列 result 收集所有異位詞起點索引，取代原本的 max_len]]\n\n        for right in range(len(s)):\n            # expand\n            window_count[s[right]] += 1\n            [[new|if s[right] in need and window_count[s[right]] == need[s[right]]:|Check if the incoming character just reached its required frequency in p|檢查新加入的字元是否剛好達到 p 中的需求次數]]\n                [[new|valid += 1|Increment count of satisfied distinct characters|已滿足需求的字元種類數加一]]\n\n            # shrink while invalid\n            [[mod|while right + 1 - left > len(p):|Shrink from the left whenever window size exceeds len(p)|當視窗長度超過 len(p) 時從左側收縮]]\n                [[new|if s[left] in need and window_count[s[left]] == need[s[left]]:|Check if removing s[left] drops it below its required frequency|檢查移出 s[left] 後是否不再滿足該字元的需求次數]]\n                    [[new|valid -= 1|Decrement count of satisfied distinct characters|已滿足需求的字元種類數減一]]\n                window_count[s[left]] -= 1\n                left += 1\n\n            # update\n            [[mod|if valid == len(need):|When all required characters match within the len(p) window, record left|當視窗內所有目標字元都滿足需求頻率時，代表找到異位詞]]\n                [[new|result.append(left)|Append the current window start index left to result|將目前視窗起點索引 left 加入結果串列]]\n\n        [[mod|return result|Return all anagram start indices instead of max_len|回傳所有異位詞起點索引串列，取代回傳 max_len]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "cbaebabacd",
+        "p": "abc"
+      },
+      "expected": [
+        0,
+        6
+      ]
+    },
+    {
+      "input": {
+        "s": "abab",
+        "p": "ab"
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "s": "a",
+        "p": "ab"
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "s": "aaaa",
+        "p": "aa"
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "s": "af",
+        "p": "be"
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "s": "baa",
+        "p": "aa"
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "s": "a",
+        "p": "a"
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "s": "abacbabc",
+        "p": "abc"
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        5
+      ]
+    }
+  ]
+}

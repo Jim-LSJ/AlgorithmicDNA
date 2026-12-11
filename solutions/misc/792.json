@@ -1,0 +1,160 @@
+{
+  "problemId": 792,
+  "titleSlug": "number-of-matching-subsequences",
+  "title": "Number of Matching Subsequences",
+  "titleZh": "匹配子序列的單字數",
+  "difficulty": "Medium",
+  "rating": 1695.3,
+  "contest": "Weekly Contest 74",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-matching-subsequences/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Binary Search",
+    "Dynamic Programming",
+    "Trie",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的主字串",
+    "words": "待檢查是否為子序列的單字陣列",
+    "buckets": "等待桶雜湊表，以字元為鍵存放正在等待該字元的單字迭代器列表",
+    "word": "初始化階段正在處理的單字",
+    "it": "指向單字剩餘待匹配字元的迭代器",
+    "count": "確認為 s 子序列的單字總數",
+    "ch": "目前掃描到主字串 s 中的字元",
+    "waiting": "從等待桶取出、正在等待當前字元 ch 的所有單字迭代器列表",
+    "nxt": "推進迭代器後該單字下一個需要匹配的字元（若已耗盡則為 None）"
+  },
+  "complexity": {
+    "time": "O(|s| + sum(|w|))",
+    "space": "O(|words|)"
+  },
+  "summary": "採用「下一個字元等待桶（Next-Letter Waiting Buckets）」搭配迭代器狀態機，在單次掃描主字串 s 的過程中同步推進所有候選單字的匹配進度。首先為 words 中每個單字建立迭代器 iter(word)，並依其首字元放入對應的等待桶 buckets[next(it)]。接著線性遍歷主字串 s 的每個字元 ch，透過 buckets.pop(ch, ()) 一次性取出並清空所有正在等待 ch 的迭代器列表（避免當某單字下一個所需字元仍為 ch 時在同一次掃描中被重複推進）。對取出的每個迭代器呼叫 next(it, None) 取得下一個待匹配字元 nxt：若 nxt 為 None 代表該單字所有字元已依序匹配完成，將計數 count 加一；否則將該迭代器重新放回 buckets[nxt] 等待後續掃描。由於主字串 s 僅掃描一次，且每個單字的每個字元最多被推進與分桶一次，整體時間複雜度為 O(|s| + sum(|w|))，空間複雜度為 O(|words|)。",
+  "entryPoint": "numMatchingSubseq",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "class Solution:",
+    "    def numMatchingSubseq(self, s: str, words: list[str]) -> int:",
+    "        buckets = defaultdict(list)  # <- [NEW] 建立等待桶，依每個單字目前等待的字元分組存放迭代器",
+    "        for word in words:",
+    "            it = iter(word)",
+    "            buckets[next(it)].append(it)  # <- [NEW] 取出單字首字元，將對應迭代器放入該字元的等待桶",
+    "",
+    "        count = 0",
+    "        for ch in s:",
+    "            waiting = buckets.pop(ch, ())  # <- [NEW] 取出並清空當前字元 ch 的等待桶，避免連續相同字元在同回合被重複推進",
+    "            for it in waiting:",
+    "                nxt = next(it, None)  # <- [NEW] 推進迭代器以取得該單字下一個待匹配的字元",
+    "                if nxt is None:",
+    "                    count += 1  # <- [NEW] 迭代器已耗盡表示整個單字成功匹配為子序列，累加計數",
+    "                else:",
+    "                    buckets[nxt].append(it)  # <- [NEW] 尚未結束則將迭代器重新歸入下一個待匹配字元的等待桶",
+    "        return count"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\nclass Solution:\n    def numMatchingSubseq(self, s: str, words: list[str]) -> int:\n        [[new|buckets = defaultdict(list)|Map each needed next character to the list of word iterators waiting for it|建立等待桶，依每個單字目前等待的字元分組存放迭代器]]\n        for word in words:\n            it = iter(word)\n            [[new|buckets[next(it)].append(it)|Place each word iterator into the bucket for its first character|取出單字首字元，將對應迭代器放入該字元的等待桶]]\n\n        count = 0\n        for ch in s:\n            [[new|waiting = buckets.pop(ch, ())|Drain the bucket for ch first so repeated characters do not advance twice on the same ch|取出並清空當前字元 ch 的等待桶，避免連續相同字元在同回合被重複推進]]\n            for it in waiting:\n                [[new|nxt = next(it, None)|Advance the iterator to obtain the next required character for this word|推進迭代器以取得該單字下一個待匹配的字元]]\n                if nxt is None:\n                    [[new|count += 1|Iterator exhausted means the entire word matched as a subsequence|迭代器已耗盡表示整個單字成功匹配為子序列，累加計數]]\n                else:\n                    [[new|buckets[nxt].append(it)|Re-bucket the iterator under its next required character|尚未結束則將迭代器重新歸入下一個待匹配字元的等待桶]]\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcde",
+        "words": [
+          "a",
+          "bb",
+          "acd",
+          "ace"
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "dsahjpjauf",
+        "words": [
+          "ahjpjau",
+          "ja",
+          "ahbwzgqnuk",
+          "tnmlanowax"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "words": [
+          "ace",
+          "ace",
+          "bd",
+          "bd",
+          "ba"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "a",
+        "words": [
+          "aa",
+          "aaa"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aa",
+        "words": [
+          "aa",
+          "aaa"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abc",
+        "words": [
+          "d",
+          "ef",
+          "cb",
+          "ba"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abacabad",
+        "words": [
+          "a",
+          "aa",
+          "aaa",
+          "ab",
+          "abad",
+          "cad",
+          "bd"
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "s": "z",
+        "words": [
+          "z",
+          "zz",
+          "a",
+          "z"
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

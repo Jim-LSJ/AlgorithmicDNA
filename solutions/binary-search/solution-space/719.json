@@ -1,0 +1,152 @@
+{
+  "problemId": 719,
+  "titleSlug": "find-k-th-smallest-pair-distance",
+  "title": "Find K-th Smallest Pair Distance",
+  "titleZh": "找出第 K 小的數對距離",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/find-k-th-smallest-pair-distance/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "entryPoint": "smallestDistancePair",
+  "variableMapping": {
+    "low": "搜尋下界 0（相同元素的最小可能數對距離）",
+    "high": "搜尋上界 nums[-1] - nums[0]（排序後最大與最小元素的距離）",
+    "is_feasible": "單調驗算函式，以雙指標滑動視窗統計距離不超過 mid 的數對總數是否至少為 k",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於第 k 小的數對距離",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分測試的候選數對距離上限"
+  },
+  "complexity": {
+    "time": "O(n log n + n log(max - min))",
+    "space": "O(n)"
+  },
+  "summary": "先將陣列排序，再於數對距離值域 [0, nums[-1] - nums[0]] 上套用最小可行解二分搜尋（solution-space_1）。每次驗算候選距離 mid 時，利用排序後的單調性以同向雙指標滑動視窗在 O(n) 時間內累加每個右端點 j 對應的合法左端點數量 j - i，統計所有距離不超過 mid 的數對總數；由於總數對 mid 具單調遞增性，最小使總數 >= k 的 mid 必為實際存在的第 k 小數對距離，整體時間複雜度為 O(n log n + n log(max - min))，排序輔助空間為 O(n)。",
+  "devPreview": [
+    "class Solution:",
+    "    def smallestDistancePair(self, nums: list[int], k: int) -> int:",
+    "        nums.sort()  # <- [NEW] 先將陣列排序，使數對距離能以雙指標單調統計",
+    "",
+    "        def is_feasible(mid: int) -> bool:  # <- [NEW] 可行性檢查：以 O(n) 滑動視窗統計距離不超過 mid 的數對總數是否至少為 k",
+    "            count = 0",
+    "            i = 0",
+    "            for j in range(len(nums)):",
+    "                while nums[j] - nums[i] > mid:",
+    "                    i += 1",
+    "                count += j - i  # <- [NEW] 區間 [i, j - 1] 中所有元素與 nums[j] 皆構成距離不超過 mid 的合法數對",
+    "            return count >= k",
+    "",
+    "        low, high = 0, nums[-1] - nums[0]  # <- [MOD] 設定答案值域上下界 [0, 最大值 - 最小值]，涵蓋所有可能的數對距離",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "class Solution:\n    def smallestDistancePair(self, nums: list[int], k: int) -> int:\n        [[new|nums.sort()|Sort array so pair distances can be counted monotonically with two pointers|先將陣列排序，使數對距離能以雙指標單調統計]]\n\n        [[new|def is_feasible(mid: int) -> bool:|Feasibility check: count pairs with distance <= mid using O(n) sliding window|可行性檢查：以 O(n) 滑動視窗統計距離不超過 mid 的數對總數是否至少為 k]]\n            count = 0\n            i = 0\n            for j in range(len(nums)):\n                while nums[j] - nums[i] > mid:\n                    i += 1\n                [[new|count += j - i|All elements in [i, j - 1] form valid pairs with nums[j]|區間 [i, j - 1] 中所有元素與 nums[j] 皆構成距離不超過 mid 的合法數對]]\n            return count >= k\n\n        [[mod|low, high = 0, nums[-1] - nums[0]|Set answer search bounds [0, max - min] over all possible pair distances|設定答案值域上下界 [0, 最大值 - 最小值]，涵蓋所有可能的數對距離]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          1
+        ],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          6,
+          1
+        ],
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          1,
+          5,
+          3
+        ],
+        "k": 4
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "k": 6
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          10,
+          1,
+          7
+        ],
+        "k": 6
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          3,
+          7,
+          1
+        ],
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1000000,
+          1
+        ],
+        "k": 2
+      },
+      "expected": 999999
+    }
+  ]
+}

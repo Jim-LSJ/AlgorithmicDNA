@@ -1,0 +1,177 @@
+{
+  "problemId": 131,
+  "titleSlug": "palindrome-partitioning",
+  "title": "Palindrome Partitioning",
+  "titleZh": "分割回文串",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/palindrome-partitioning/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/combination",
+    "palindrome/standard"
+  ],
+  "templateVariant": [
+    "patterns/backtracking/combination_1.py",
+    "patterns/palindrome/standard_1.py"
+  ],
+  "variableMapping": {
+    "s": "輸入字串，欲將其切分為若干連續的回文子字串",
+    "n": "輸入字串 s 的長度，作為切分範圍與回溯終止條件的邊界",
+    "results": "儲存所有合法回文切分方案的二維結果串列（對應 combination_1 的 results）",
+    "is_palindrome": "雙指標原地回文判斷函式，檢查閉區間 s[left..right] 是否為回文（對應 palindrome/standard_1 的 is_palindrome）",
+    "left": "回文檢查的左指標索引，從區間起點向右收斂（對應 standard_1 的 left）",
+    "right": "回文檢查的右指標索引，從區間終點向左收斂（對應 standard_1 的 right）",
+    "backtrack": "組合回溯遞迴函式，由索引 start 起嘗試每個合法回文前綴並遞迴切分剩餘後綴（對應 combination_1 的 backtrack）",
+    "start": "當前待切分後綴的起始索引（對應 combination_1 的 start）",
+    "prefix": "目前已選取並切分出的回文子字串路徑串列（對應 combination_1 的 prefix）"
+  },
+  "complexity": {
+    "time": "O(N * 2^N)",
+    "space": "O(N)"
+  },
+  "summary": "本題為組合模板題（backtracking/combination + palindrome/standard）：目標是將字串 s 切分為若干連續子字串，使每個子字串皆為回文並回傳所有可能切分。主架構沿用組合回溯模板（combination_1），以 start 表示尚未切分的起始索引、prefix 記錄已切出的回文子字串序列；當 start == n 時代表整個字串已合法切分完畢，將 prefix[:] 複製加入 results。在每層迴圈中枚舉結束索引 i ∈ [start, n - 1]，並透過雙指標回文模板（standard_1）的 is_palindrome(start, i) 原地檢查 s[start..i] 是否為回文以進行剪枝：僅當該區間為回文時，才將切片 s[start : i + 1] 加入 prefix，遞迴呼叫 backtrack(i + 1, prefix) 繼續切分剩餘字串，返回後執行 prefix.pop() 恢復狀態。設字串長度為 N，最多有 2^(N-1) 種切分方案，每種方案檢查與複製子字串需 O(N) 時間，總時間複雜度為 O(N * 2^N)；不計輸出空間時，遞迴堆疊與 prefix 路徑深度最多為 N，輔助空間複雜度為 O(N)。",
+  "entryPoint": "partition",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def partition(self, s: str) -> List[List[str]]:",
+    "        n = len(s)  # <- [NEW] 記錄字串長度 n 作為切分與遞迴終止的邊界",
+    "        results = []",
+    "",
+    "        def is_palindrome(left: int, right: int) -> bool:  # <- [MOD] 改以索引邊界 left, right 直接原地檢查 s[left..right]，避免額外切片開銷",
+    "            while left < right:",
+    "                if s[left] != s[right]:",
+    "                    return False",
+    "                left += 1",
+    "                right -= 1",
+    "            return True",
+    "",
+    "        def backtrack(start, prefix):",
+    "            if start == n:  # <- [MOD] 終止條件：起始索引抵達字串尾端 n，將當前完整回文切分加入結果",
+    "                results.append(prefix[:])",
+    "                return",
+    "            for i in range(start, n):  # <- [MOD] 枚舉當前子字串的結束索引 i（範圍 [start, n - 1]）",
+    "                if is_palindrome(start, i):  # <- [NEW] 剪枝：僅當子字串 s[start..i] 為回文時才繼續切分",
+    "                    prefix.append(s[start : i + 1])  # <- [MOD] 將回文子字串 s[start..i] 加入當前切分路徑",
+    "                    backtrack(i + 1, prefix)",
+    "                    prefix.pop()",
+    "",
+    "        backtrack(0, [])  # <- [MOD] 從字串起始索引 0 開始進行切分回溯",
+    "        return results"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def partition(self, s: str) -> List[List[str]]:\n        [[new|n = len(s)|Cache string length n as the backtracking end boundary|記錄字串長度 n 作為切分與遞迴終止的邊界]]\n        results = []\n\n        def is_palindrome([[mod|left: int, right: int|Accept index bounds [left, right] directly to check s[left..right] in-place without slicing|改以索引邊界 left, right 直接原地檢查 s[left..right]，避免額外切片開銷]]) -> bool:\n            while left < right:\n                if s[left] != s[right]:\n                    return False\n                left += 1\n                right -= 1\n            return True\n\n        def backtrack(start, prefix):\n            if [[mod|start == n|Base case: reached end of string s, record current palindrome partition|終止條件：起始索引抵達字串尾端 n，將當前完整回文切分加入結果]]:\n                results.append(prefix[:])\n                return\n            for i in range(start, [[mod|n|Try every valid substring end index i in [start, n - 1]|枚舉當前子字串的結束索引 i（範圍 [start, n - 1]）]]):\n                [[new|if is_palindrome(start, i):|Prune branch unless substring s[start..i] is a palindrome|剪枝：僅當子字串 s[start..i] 為回文時才繼續切分]]\n                    prefix.append([[mod|s[start : i + 1]|Append the palindromic substring s[start..i] instead of integer i|將回文子字串 s[start..i] 加入當前切分路徑]])\n                    backtrack(i + 1, prefix)\n                    prefix.pop()\n\n        backtrack([[mod|0|Start partitioning from index 0 of string s instead of 1|從字串起始索引 0 開始進行切分回溯]], [])\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aab"
+      },
+      "expected": [
+        [
+          "a",
+          "a",
+          "b"
+        ],
+        [
+          "aa",
+          "b"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": [
+        [
+          "a"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "aaa"
+      },
+      "expected": [
+        [
+          "a",
+          "a",
+          "a"
+        ],
+        [
+          "a",
+          "aa"
+        ],
+        [
+          "aa",
+          "a"
+        ],
+        [
+          "aaa"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "abac"
+      },
+      "expected": [
+        [
+          "a",
+          "b",
+          "a",
+          "c"
+        ],
+        [
+          "aba",
+          "c"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "abba"
+      },
+      "expected": [
+        [
+          "a",
+          "b",
+          "b",
+          "a"
+        ],
+        [
+          "a",
+          "bb",
+          "a"
+        ],
+        [
+          "abba"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "abc"
+      },
+      "expected": [
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

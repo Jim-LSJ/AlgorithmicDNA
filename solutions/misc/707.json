@@ -1,0 +1,412 @@
+{
+  "problemId": 707,
+  "titleSlug": "design-linked-list",
+  "title": "Design Linked List",
+  "titleZh": "設計鏈結串列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/design-linked-list/",
+  "officialTags": [
+    "Linked List",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "head": "虛擬頭哨兵節點（Dummy Head），其 next 指向第一個實際節點，簡化頭部插入與刪除的邊界判斷",
+    "tail": "虛擬尾哨兵節點（Dummy Tail），其 prev 指向最後一個實際節點，支援 O(1) 尾部操作與反向遍歷",
+    "size": "鏈結串列目前的實際節點總數，用於索引合法性驗證與判斷從頭或從尾遍歷",
+    "curr": "於 _get_node 中沿著 next 或 prev 指標移動以定位目標節點的游標",
+    "target": "於 addAtIndex 或 deleteAtIndex 中定位出的第 index 個實際節點",
+    "prev_node": "呼叫 _insert_between 時新節點的前驅節點",
+    "next_node": "呼叫 _insert_between 時新節點的後繼節點"
+  },
+  "complexity": {
+    "time": "O(1) for addAtHead and addAtTail; O(min(index, size - index)) for get, addAtIndex, and deleteAtIndex",
+    "space": "O(n) where n is the number of nodes currently stored in the linked list"
+  },
+  "summary": "使用帶有虛擬頭尾哨兵節點（head、tail）的雙向鏈結串列與長度計數器 self.size 實作 MyLinkedList。透過頭尾哨兵消除空串列、頭節點與尾節點的特殊指標判斷，使 addAtHead 與 addAtTail 皆能在 O(1) 時間內呼叫 _insert_between 完成插入。定位任意索引時，_get_node 依據 index 與 size // 2 的比較決定從 head.next 往後或從 tail.prev 往前走，將 get、addAtIndex 與 deleteAtIndex 的遍歷步數縮減為 O(min(index, size - index))；同時嚴格檢查無效索引，並在 addAtIndex(size, val) 時直接附加至尾端。",
+  "entryPoint": "MyLinkedList",
+  "devPreview": [
+    "class _Node:",
+    "    def __init__(self, val: int = 0) -> None:",
+    "        self.val = val",
+    "        self.prev = None",
+    "        self.next = None",
+    "",
+    "",
+    "class MyLinkedList:",
+    "    def __init__(self) -> None:",
+    "        self.head = _Node()  # <- [NEW] 建立虛擬頭尾哨兵節點以統一所有插入與刪除的指標操作",
+    "        self.tail = _Node()",
+    "        self.head.next = self.tail",
+    "        self.tail.prev = self.head",
+    "        self.size = 0",
+    "",
+    "    def _get_node(self, index: int) -> _Node:",
+    "        if index < self.size // 2:  # <- [NEW] 依據索引靠近頭或尾端選擇較短路徑進行雙向遍歷",
+    "            curr = self.head.next",
+    "            for _ in range(index):",
+    "                curr = curr.next",
+    "        else:",
+    "            curr = self.tail.prev",
+    "            for _ in range(self.size - 1 - index):",
+    "                curr = curr.prev",
+    "        return curr",
+    "",
+    "    def _insert_between(self, prev_node: _Node, next_node: _Node, val: int) -> None:",
+    "        node = _Node(val)",
+    "        node.prev = prev_node  # <- [NEW] 將新節點雙向連結至 prev_node 與 next_node 之間並遞增 size",
+    "        node.next = next_node",
+    "        prev_node.next = node",
+    "        next_node.prev = node",
+    "        self.size += 1",
+    "",
+    "    def get(self, index: int) -> int:",
+    "        if index < 0 or index >= self.size:  # <- [NEW] 索引超出 [0, size - 1] 範圍時回傳 -1",
+    "            return -1",
+    "        return self._get_node(index).val",
+    "",
+    "    def addAtHead(self, val: int) -> None:",
+    "        self._insert_between(self.head, self.head.next, val)  # <- [NEW] 於頭哨兵與首節點之間 O(1) 插入新節點",
+    "",
+    "    def addAtTail(self, val: int) -> None:",
+    "        self._insert_between(self.tail.prev, self.tail, val)  # <- [NEW] 於末節點與尾哨兵之間 O(1) 插入新節點",
+    "",
+    "    def addAtIndex(self, index: int, val: int) -> None:",
+    "        if index < 0 or index > self.size:  # <- [NEW] 索引小於 0 或大於目前長度時不執行插入",
+    "            return",
+    "        if index == self.size:  # <- [NEW] 索引等於目前長度時直接附加至串列尾端",
+    "            self.addAtTail(val)",
+    "            return",
+    "        target = self._get_node(index)",
+    "        self._insert_between(target.prev, target, val)",
+    "",
+    "    def deleteAtIndex(self, index: int) -> None:",
+    "        if index < 0 or index >= self.size:  # <- [NEW] 索引無效時忽略刪除請求",
+    "            return",
+    "        target = self._get_node(index)",
+    "        target.prev.next = target.next  # <- [NEW] 繞過目標節點以重新連結前後節點並遞減 size",
+    "        target.next.prev = target.prev",
+    "        self.size -= 1"
+  ],
+  "annotatedCode": "class _Node:\n    def __init__(self, val: int = 0) -> None:\n        self.val = val\n        self.prev = None\n        self.next = None\n\n\nclass MyLinkedList:\n    def __init__(self) -> None:\n        [[new|self.head = _Node()|Create dummy head and tail sentinels to unify boundary pointer updates|建立虛擬頭尾哨兵節點以統一所有插入與刪除的指標操作]]\n        self.tail = _Node()\n        self.head.next = self.tail\n        self.tail.prev = self.head\n        self.size = 0\n\n    def _get_node(self, index: int) -> _Node:\n        [[new|if index < self.size // 2:|Traverse from whichever sentinel is closer to index for O(min(index, size - index)) lookup|依據索引靠近頭或尾端選擇較短路徑進行雙向遍歷]]\n            curr = self.head.next\n            for _ in range(index):\n                curr = curr.next\n        else:\n            curr = self.tail.prev\n            for _ in range(self.size - 1 - index):\n                curr = curr.prev\n        return curr\n\n    def _insert_between(self, prev_node: _Node, next_node: _Node, val: int) -> None:\n        node = _Node(val)\n        [[new|node.prev = prev_node|Link the new node between prev_node and next_node and increment size|將新節點雙向連結至 prev_node 與 next_node 之間並遞增 size]]\n        node.next = next_node\n        prev_node.next = node\n        next_node.prev = node\n        self.size += 1\n\n    def get(self, index: int) -> int:\n        [[new|if index < 0 or index >= self.size:|Return -1 when index is outside the valid range [0, size - 1]|索引超出 [0, size - 1] 範圍時回傳 -1]]\n            return -1\n        return self._get_node(index).val\n\n    def addAtHead(self, val: int) -> None:\n        [[new|self._insert_between(self.head, self.head.next, val)|Insert new node right after dummy head in O(1) time|於頭哨兵與首節點之間 O(1) 插入新節點]]\n\n    def addAtTail(self, val: int) -> None:\n        [[new|self._insert_between(self.tail.prev, self.tail, val)|Insert new node right before dummy tail in O(1) time|於末節點與尾哨兵之間 O(1) 插入新節點]]\n\n    def addAtIndex(self, index: int, val: int) -> None:\n        [[new|if index < 0 or index > self.size:|Ignore insertion when index is negative or exceeds current length|索引小於 0 或大於目前長度時不執行插入]]\n            return\n        [[new|if index == self.size:|Append to tail when index equals current length|索引等於目前長度時直接附加至串列尾端]]\n            self.addAtTail(val)\n            return\n        target = self._get_node(index)\n        self._insert_between(target.prev, target, val)\n\n    def deleteAtIndex(self, index: int) -> None:\n        [[new|if index < 0 or index >= self.size:|Ignore deletion when index is out of bounds|索引無效時忽略刪除請求]]\n            return\n        target = self._get_node(index)\n        [[new|target.prev.next = target.next|Unlink target node by connecting its neighbors directly and decrement size|繞過目標節點以重新連結前後節點並遞減 size]]\n        target.next.prev = target.prev\n        self.size -= 1\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyLinkedList",
+          "addAtHead",
+          "addAtTail",
+          "addAtIndex",
+          "get",
+          "deleteAtIndex",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        2,
+        null,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyLinkedList",
+          "get",
+          "get",
+          "deleteAtIndex",
+          "addAtIndex",
+          "addAtHead",
+          "get",
+          "get",
+          "addAtIndex",
+          "deleteAtIndex",
+          "deleteAtIndex",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            0
+          ],
+          [
+            -1
+          ],
+          [
+            0
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            5
+          ],
+          [
+            -1
+          ],
+          [
+            1
+          ],
+          [
+            2,
+            20
+          ],
+          [
+            1
+          ],
+          [
+            -1
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        -1,
+        null,
+        null,
+        null,
+        -1,
+        -1,
+        null,
+        null,
+        null,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyLinkedList",
+          "addAtIndex",
+          "addAtIndex",
+          "addAtIndex",
+          "addAtIndex",
+          "addAtIndex",
+          "get",
+          "get",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            0,
+            10
+          ],
+          [
+            1,
+            30
+          ],
+          [
+            1,
+            20
+          ],
+          [
+            3,
+            40
+          ],
+          [
+            4,
+            50
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        10,
+        20,
+        30,
+        40,
+        50
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyLinkedList",
+          "addAtHead",
+          "addAtTail",
+          "addAtTail",
+          "deleteAtIndex",
+          "get",
+          "deleteAtIndex",
+          "get",
+          "deleteAtIndex",
+          "get",
+          "addAtTail",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            99
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        2,
+        null,
+        2,
+        null,
+        -1,
+        null,
+        99
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyLinkedList",
+          "addAtHead",
+          "addAtTail",
+          "addAtIndex",
+          "get",
+          "get",
+          "get",
+          "deleteAtIndex",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            0
+          ],
+          [
+            -5
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        0,
+        -1,
+        -5,
+        null,
+        -5,
+        -1
+      ]
+    }
+  ]
+}

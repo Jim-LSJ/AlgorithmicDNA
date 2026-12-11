@@ -1,0 +1,113 @@
+{
+  "problemId": 793,
+  "titleSlug": "preimage-size-of-factorial-zeroes-function",
+  "title": "Preimage Size of Factorial Zeroes Function",
+  "titleZh": "階乘函式後 K 個零",
+  "difficulty": "Hard",
+  "rating": 2100.3,
+  "contest": "Weekly Contest 74",
+  "leetcodeUrl": "https://leetcode.com/problems/preimage-size-of-factorial-zeroes-function/",
+  "officialTags": [
+    "Math",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "entryPoint": "preimageSizeFZF",
+  "variableMapping": {
+    "zeta": "計算 x! 尾隨零個數的單調非遞減函式（Legendre 公式累加 x // 5^i）",
+    "low": "搜尋下界 0（最小非負整數 x）",
+    "high": "搜尋上界 5 * (k + 1)，確保區間內必存在尾隨零數至少為 k 的解",
+    "is_feasible": "單調驗算函式，判斷候選整數 mid 的階乘尾隨零個數 zeta(mid) 是否至少為 k",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於最小滿足 zeta(x) >= k 的非負整數",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分測試的候選非負整數 x"
+  },
+  "complexity": {
+    "time": "O((log k)^2)",
+    "space": "O(1)"
+  },
+  "summary": "x! 的尾隨零個數 zeta(x) 等於質因數 5 的冪次總和 x // 5 + x // 25 + ...，對 x 呈單調非遞減，且僅在 x 為 5 的倍數時增加；因此每個可達到的尾隨零個數都恰由連續 5 個整數 5m..5m+4 達成，被跨過的數值則對應 0 個解。在值域 [0, 5 * (k + 1)] 上套用最小可行解二分搜尋（solution-space_1），尋找最小滿足 zeta(x) >= k 的左邊界 left；若 zeta(left) == k 則回傳 5，否則回傳 0。每次二分步數為 O(log k)，每次計算 zeta(mid) 需 O(log k)，整體時間複雜度 O((log k)^2)、空間複雜度 O(1)。",
+  "devPreview": [
+    "class Solution:",
+    "    def preimageSizeFZF(self, k: int) -> int:",
+    "        def zeta(x: int) -> int:  # <- [NEW] 計算 x! 尾隨零的個數：累加 x 除以 5 的各次方商數（Legendre 公式）",
+    "            count = 0",
+    "            while x:",
+    "                x //= 5",
+    "                count += x",
+    "            return count",
+    "",
+    "        def is_feasible(mid: int) -> bool:  # <- [NEW] 可行性檢查：判斷 mid! 的尾隨零個數是否至少為 k",
+    "            return zeta(mid) >= k",
+    "",
+    "        low, high = 0, 5 * (k + 1)  # <- [MOD] 設定搜尋上下界 [0, 5 * (k + 1)]，因 zeta(5 * (k + 1)) 必大於 k",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return 5 if zeta(left) == k else 0  # <- [MOD] 每個可達到的尾隨零數量恰對應連續 5 個整數，否則無解回傳 0"
+  ],
+  "annotatedCode": "class Solution:\n    def preimageSizeFZF(self, k: int) -> int:\n        [[new|def zeta(x: int) -> int:|Count trailing zeroes in x! by summing powers of 5 (Legendre's formula)|計算 x! 尾隨零的個數：累加 x 除以 5 的各次方商數（Legendre 公式）]]\n            count = 0\n            while x:\n                x //= 5\n                count += x\n            return count\n\n        [[new|def is_feasible(mid: int) -> bool:|Feasibility check: whether mid! has at least k trailing zeroes|可行性檢查：判斷 mid! 的尾隨零個數是否至少為 k]]\n            return zeta(mid) >= k\n\n        [[mod|low, high = 0, 5 * (k + 1)|Set search bounds [0, 5 * (k + 1)] since zeta(5 * (k + 1)) > k|設定搜尋上下界 [0, 5 * (k + 1)]，因 zeta(5 * (k + 1)) 必大於 k]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        [[mod|return 5 if zeta(left) == k else 0|Every attainable trailing-zero count occurs for 5 consecutive integers; otherwise 0|每個可達到的尾隨零數量恰對應連續 5 個整數，否則無解回傳 0]]\n",
+  "testCases": [
+    {
+      "input": {
+        "k": 0
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "k": 6
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "k": 11
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "k": 29
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "k": 30
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "k": 31
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "k": 1000000000
+      },
+      "expected": 5
+    }
+  ]
+}

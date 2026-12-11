@@ -1,0 +1,104 @@
+{
+  "problemId": 519,
+  "titleSlug": "random-flip-matrix",
+  "title": "Random Flip Matrix",
+  "titleZh": "隨機翻轉矩陣",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/random-flip-matrix/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "Reservoir Sampling",
+    "Randomized"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.m": "矩陣的列數（高度），用於 reset() 時重設總格子數",
+    "self.n": "矩陣的行數（寬度），用於將一維扁平索引還原為二維座標 [actual // n, actual % n]",
+    "self.total": "目前尚未被翻轉的剩餘格子數，同時代表虛擬一維陣列的有效尾端邊界",
+    "self.mapping": "稀疏雜湊表，記錄已被選取的虛擬索引與尾端可用索引之間的重新映射關係",
+    "idx": "在 [0, self.total - 1] 範圍內均勻隨機抽樣的虛擬一維索引",
+    "actual": "透過 self.mapping 解析後實際對應到的原始一維格子編號"
+  },
+  "complexity": {
+    "time": "O(1) per flip/reset",
+    "space": "O(K) where K is the number of flips"
+  },
+  "summary": "將 m × n 二維矩陣概念上扁平化為長度 m × n 的一維陣列，但因 m, n 最大可達 10^4（總格數 10^8），不可實際配置整個陣列。改採稀疏 Fisher-Yates 虛擬交換法：維護剩餘未翻轉格子數 self.total 與稀疏雜湊表 self.mapping。每次 flip() 僅呼叫一次 random.randint(0, self.total - 1) 抽出虛擬索引 idx，將 self.total 減 1 作為尾端位置；查表取得 idx 實際對應的原始編號 actual = self.mapping.get(idx, idx)，再將尾端位置 self.total 目前代表的實際編號填補至 self.mapping[idx]，使剩餘有效區間 [0, self.total - 1] 始終包含所有未翻轉格子且彼此等機率。最後將 actual 轉回二維座標 [actual // self.n, actual % self.n]。reset() 只需重設 self.total 並清空雜湊表，單次 flip 與 reset 皆為 O(1) 時間，空間僅與翻轉次數 K 成正比（O(K)）。",
+  "entryPoint": "Solution",
+  "devPreview": [
+    "import random",
+    "",
+    "",
+    "class Solution:",
+    "    def __init__(self, m: int, n: int):",
+    "        self.m = m  # <- [NEW] 記錄矩陣列數 m",
+    "        self.n = n  # <- [NEW] 記錄矩陣行數 n，供一維轉二維座標使用",
+    "        self.total = m * n  # <- [NEW] 維護尚未翻轉的剩餘格子總數",
+    "        self.mapping: dict[int, int] = {}  # <- [NEW] 以稀疏雜湊表模擬 Fisher-Yates 尾端交換，避免配置 O(m*n) 空間",
+    "",
+    "    def flip(self) -> list[int]:",
+    "        idx = random.randint(0, self.total - 1)  # <- [NEW] 在剩餘有效區間 [0, total - 1] 均勻隨機抽取一個虛擬索引",
+    "        self.total -= 1  # <- [NEW] 縮小有效區間，self.total 即為本次要移入填補的尾端索引",
+    "        actual = self.mapping.get(idx, idx)  # <- [NEW] 查詢 idx 實際對應的一維格子編號（若未映射則為自身）",
+    "        self.mapping[idx] = self.mapping.get(self.total, self.total)  # <- [NEW] 將尾端索引目前代表的實際格子編號移至 idx 位置完成虛擬交換",
+    "        return [actual // self.n, actual % self.n]  # <- [NEW] 將一維實際編號還原為二維矩陣座標 (row, col)",
+    "",
+    "    def reset(self) -> None:",
+    "        self.total = self.m * self.n  # <- [NEW] 將剩餘可用格子數恢復為 m * n",
+    "        self.mapping.clear()  # <- [NEW] 清空稀疏映射表，讓所有格子回到初始未翻轉狀態"
+  ],
+  "annotatedCode": "import random\n\n\nclass Solution:\n    def __init__(self, m: int, n: int):\n        [[new|self.m = m|Store matrix row count m|記錄矩陣列數 m]]\n        [[new|self.n = n|Store matrix column count n for 1D-to-2D decoding|記錄矩陣行數 n，供一維轉二維座標使用]]\n        [[new|self.total = m * n|Track remaining unflipped cells as the active range size|維護尚未翻轉的剩餘格子總數]]\n        [[new|self.mapping: dict[int, int] = {}|Sparse hash map for virtual Fisher-Yates swaps without O(m*n) memory|以稀疏雜湊表模擬 Fisher-Yates 尾端交換，避免配置 O(m*n) 空間]]\n\n    def flip(self) -> list[int]:\n        [[new|idx = random.randint(0, self.total - 1)|Uniformly sample a virtual index in [0, total - 1] with a single RNG call|在剩餘有效區間 [0, total - 1] 均勻隨機抽取一個虛擬索引]]\n        [[new|self.total -= 1|Shrink active range so self.total points to the tail slot|縮小有效區間，self.total 即為本次要移入填補的尾端索引]]\n        [[new|actual = self.mapping.get(idx, idx)|Resolve the true 1D cell index mapped at idx (defaults to idx itself)|查詢 idx 實際對應的一維格子編號（若未映射則為自身）]]\n        [[new|self.mapping[idx] = self.mapping.get(self.total, self.total)|Virtually swap the tail slot's true cell into position idx|將尾端索引目前代表的實際格子編號移至 idx 位置完成虛擬交換]]\n        [[new|return [actual // self.n, actual % self.n]|Decode the 1D cell index back into 2D coordinates (row, col)|將一維實際編號還原為二維矩陣座標 (row, col)]]\n\n    def reset(self) -> None:\n        [[new|self.total = self.m * self.n|Restore total remaining cells to m * n|將剩餘可用格子數恢復為 m * n]]\n        [[new|self.mapping.clear()|Clear sparse swap mapping to reset all cells to 0|清空稀疏映射表，讓所有格子回到初始未翻轉狀態]]\n",
+  "testCases": [
+    {
+      "input": {
+        "m": 3,
+        "n": 1,
+        "rounds": 3
+      },
+      "randomFlipTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 2,
+        "rounds": 3
+      },
+      "randomFlipTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 1,
+        "rounds": 5
+      },
+      "randomFlipTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 4,
+        "rounds": 3
+      },
+      "randomFlipTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "m": 10000,
+        "n": 10000,
+        "flips": 200,
+        "rounds": 2
+      },
+      "randomFlipTest": true,
+      "expected": true
+    }
+  ]
+}

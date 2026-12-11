@@ -1,0 +1,135 @@
+{
+  "problemId": 740,
+  "titleSlug": "delete-and-earn",
+  "title": "Delete and Earn",
+  "titleZh": "刪除並獲得點數",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/delete-and-earn/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "nums": "nums (輸入的整數陣列，1 <= len(nums) <= 2 * 10^4，1 <= nums[i] <= 10^4)",
+    "points": "points (值域桶陣列，points[v] 累計所有值為 v 的元素總點數，長度為 max(nums) + 1)",
+    "num": "num (遍歷 nums 時當前的整數元素值)",
+    "prev2": "prev2 (滾動狀態 dp[v - 2]，表示考慮值域至 v - 2 時可獲得的最大點數)",
+    "prev1": "prev1 (滾動狀態 dp[v - 1]，表示考慮值域至 v - 1 時可獲得的最大點數)",
+    "point": "point (當前數值 v 對應的桶內總點數 points[v])",
+    "curr": "curr (當前狀態 dp[v]，取不選當前數值 prev1 與選取當前數值 prev2 + point 兩者之最大值)"
+  },
+  "complexity": {
+    "time": "O(N + M)",
+    "space": "O(M)"
+  },
+  "summary": "將刪除並獲得點數問題歸約為值域上的一維線性動態規劃（1D Linear DP，同打家劫舍 House Robber）。由於選擇某數值 v 後會刪除所有 v - 1 與 v + 1，且不再影響其他 v，因此一旦決定選擇 v，必定將陣列中所有值為 v 的元素全數選取以最大化收益。先建立長度為 M + 1（M = max(nums)）的值域桶陣列 points，將每個元素 num 累加至 points[num]，此時相鄰索引不可同時選取的限制即與打家劫舍完全等價。接著以滾動狀態 prev2, prev1 = 0, 0 遍歷 points，每步依狀態轉移方程式 curr = max(prev1, prev2 + point) 決定跳過或選取當前數值，並滾動更新 prev2, prev1 = prev1, curr，最終回傳 prev1。時間複雜度 O(N + M)，空間複雜度 O(M)（其中 N 為 nums 長度，M 為 nums 中的最大值）。",
+  "entryPoint": "deleteAndEarn",
+  "devPreview": [
+    "class Solution:",
+    "    def deleteAndEarn(self, nums: list[int]) -> int:",
+    "        points = [0] * (max(nums) + 1)  # <- [NEW] 建立值域桶陣列，將問題歸約為相鄰索引不可同時選取的打家劫舍問題",
+    "        for num in nums:  # <- [NEW] 累計每個相同數值出現時可獲得的總點數",
+    "            points[num] += num  # <- [NEW] 若選擇數值 num 則必全選所有 num，總收益為 num * count(num)",
+    "",
+    "        prev2, prev1 = 0, 0  # <- [MOD] 以 0 初始化空前綴滾動狀態，統一處理任意值域長度的基底條件",
+    "        for point in points:  # <- [MOD] 依值域順序遍歷各數值的累計總點數 point，取代固定步數迴圈",
+    "            curr = max(prev1, prev2 + point)  # <- [MOD] 狀態轉移改為取「不選當前數值 (prev1)」與「選取當前數值 (prev2 + point)」的最大值",
+    "            prev2, prev1 = prev1, curr",
+    "        return prev1"
+  ],
+  "annotatedCode": "class Solution:\n    def deleteAndEarn(self, nums: list[int]) -> int:\n        [[new|points = [0] * (max(nums) + 1)|Build value-sum buckets up to max(nums) to reduce the problem to House Robber on indices|建立值域桶陣列，將問題歸約為相鄰索引不可同時選取的打家劫舍問題]]\n        [[new|for num in nums:|Accumulate total points earned by taking all occurrences of each value|累計每個相同數值出現時可獲得的總點數]]\n            [[new|points[num] += num|Add num to its bucket since picking a value allows taking all copies of it|若選擇數值 num 則必全選所有 num，總收益為 num * count(num)]]\n\n        [[mod|prev2, prev1 = 0, 0|Initialize rolling states to 0 for empty prefixes, unifying base cases for any value range|以 0 初始化空前綴滾動狀態，統一處理任意值域長度的基底條件]]\n        [[mod|for point in points:|Iterate over bucketed total points in value order instead of step range(3, n + 1)|依值域順序遍歷各數值的累計總點數 point，取代固定步數迴圈]]\n            [[mod|curr = max(prev1, prev2 + point)|Take the max of skipping current value (prev1) or taking it (prev2 + point)|狀態轉移改為取「不選當前數值 (prev1)」與「選取當前數值 (prev2 + point)」的最大值]]\n            prev2, prev1 = prev1, curr\n        return prev1\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          4,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          3,
+          3,
+          3,
+          4
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          5,
+          7
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          10000
+        ]
+      },
+      "expected": 10001
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          2,
+          4,
+          5,
+          5,
+          5,
+          6
+        ]
+      },
+      "expected": 18
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "problemId": 315,
+  "titleSlug": "count-of-smaller-numbers-after-self",
+  "title": "Count of Smaller Numbers After Self",
+  "titleZh": "計算右側小於當前元素的個數",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/count-of-smaller-numbers-after-self/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Divide and Conquer",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Merge Sort",
+    "Ordered Set",
+    "Treap"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "sorted_nums": "將 nums 去重並由小到大排序後的離散化數值陣列，長度為 m",
+    "rank": "將每個數值映射至離散化 0-based 排名 [0, m - 1] 的雜湊表",
+    "seg": "維護各離散化排名出現頻率的線段樹（SegmentTree），支援單點累加與前綴區間和查詢",
+    "self.n": "線段樹涵蓋的離散化排名總數 m",
+    "self.tree": "以 1-indexed 陣列儲存的線段樹（長度 4 * m），節點儲存對應排名區間的頻率總和",
+    "counts": "輸出陣列，counts[i] 紀錄 nums[i] 右側嚴格小於它的元素個數",
+    "r": "當前元素 nums[i] 對應的離散化排名 rank[nums[i]]"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用離散化（Coordinate Compression）搭配標準陣列線段樹（segment-tree/standard 模板），由右向左掃描計算每個元素右側更小元素的個數。先將 nums 中不重複數值排序並映射至 0 到 m - 1 的離散化排名，再建立初始全為 0 的頻率線段樹（將模板 _update 葉節點改為累加頻率 += value）。由右向左走訪 nums[i] 時，線段樹僅包含位於 i 右側的元素頻率，因此查詢排名區間 [0, r - 1] 的區間和即為右側嚴格小於 nums[i] 的元素數量（r == 0 時區間無效自動回傳 0），接著將排名 r 的頻率加 1。離散化排序與 n 次線段樹查詢／更新總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "countSmaller",
+  "devPreview": [
+    "class SegmentTree:",
+    "    def __init__(self, data):",
+    "        self.n = len(data)",
+    "        self.tree = [0] * (4 * self.n)",
+    "        self._build(data, 1, 0, self.n - 1)",
+    "",
+    "    def _build(self, data, node, left, right):",
+    "        if left == right:",
+    "            self.tree[node] = data[left]",
+    "        else:",
+    "            mid = left + (right - left) // 2",
+    "            self._build(data, node * 2, left, mid)",
+    "            self._build(data, node * 2 + 1, mid + 1, right)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "",
+    "    def query(self, left, right):",
+    "        return self._query(1, 0, self.n - 1, left, right)",
+    "",
+    "    def _query(self, node, l, r, left, right):",
+    "        if right < l or left > r:",
+    "            return 0",
+    "        if left <= l and r <= right:",
+    "            return self.tree[node]",
+    "",
+    "        mid = (l + r) // 2",
+    "        return (",
+    "            self._query(node * 2, l, mid, left, right)",
+    "            + self._query(node * 2 + 1, mid + 1, r, left, right)",
+    "        )",
+    "",
+    "    def update(self, idx, value):",
+    "        self._update(1, 0, self.n - 1, idx, value)",
+    "",
+    "    def _update(self, node, l, r, idx, value):",
+    "        if l == r:",
+    "            self.tree[node] += value  # <- [MOD] 將葉節點改為累加出現次數而非直接覆寫數值",
+    "        else:",
+    "            mid = (l + r) // 2",
+    "            if idx <= mid:",
+    "                self._update(node * 2, l, mid, idx, value)",
+    "            else:",
+    "                self._update(node * 2 + 1, mid + 1, r, idx, value)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "",
+    "",
+    "class Solution:",
+    "    def countSmaller(self, nums: list[int]) -> list[int]:",
+    "        sorted_nums = sorted(set(nums))  # <- [NEW] 對不重複數值進行離散化排序以壓縮值域",
+    "        rank = {val: idx for idx, val in enumerate(sorted_nums)}  # <- [NEW] 建立數值到離散化 0-based 排名的對應表",
+    "        seg = SegmentTree([0] * len(sorted_nums))  # <- [NEW] 建立離散化排名區間的頻率線段樹",
+    "        counts = [0] * len(nums)  # <- [NEW] 配置結果陣列紀錄每個元素右側更小元素的個數",
+    "",
+    "        for i in range(len(nums) - 1, -1, -1):  # <- [NEW] 由右向左掃描，使線段樹僅維護當前元素右側已出現的數值頻率",
+    "            r = rank[nums[i]]",
+    "            counts[i] = seg.query(0, r - 1)  # <- [NEW] 查詢排名區間 0 到 r - 1 的頻率總和即為右側更小元素數量",
+    "            seg.update(r, 1)  # <- [NEW] 將當前元素對應排名的出現次數加 1",
+    "",
+    "        return counts"
+  ],
+  "annotatedCode": "class SegmentTree:\n    def __init__(self, data):\n        self.n = len(data)\n        self.tree = [0] * (4 * self.n)\n        self._build(data, 1, 0, self.n - 1)\n\n    def _build(self, data, node, left, right):\n        if left == right:\n            self.tree[node] = data[left]\n        else:\n            mid = left + (right - left) // 2\n            self._build(data, node * 2, left, mid)\n            self._build(data, node * 2 + 1, mid + 1, right)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n\n    def query(self, left, right):\n        return self._query(1, 0, self.n - 1, left, right)\n\n    def _query(self, node, l, r, left, right):\n        if right < l or left > r:\n            return 0\n        if left <= l and r <= right:\n            return self.tree[node]\n\n        mid = (l + r) // 2\n        return (\n            self._query(node * 2, l, mid, left, right)\n            + self._query(node * 2 + 1, mid + 1, r, left, right)\n        )\n\n    def update(self, idx, value):\n        self._update(1, 0, self.n - 1, idx, value)\n\n    def _update(self, node, l, r, idx, value):\n        if l == r:\n            [[mod|self.tree[node] += value|Accumulate frequency delta instead of overwriting leaf value|將葉節點改為累加出現次數而非直接覆寫數值]]\n        else:\n            mid = (l + r) // 2\n            if idx <= mid:\n                self._update(node * 2, l, mid, idx, value)\n            else:\n                self._update(node * 2 + 1, mid + 1, r, idx, value)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n\n\nclass Solution:\n    def countSmaller(self, nums: list[int]) -> list[int]:\n        [[new|sorted_nums = sorted(set(nums))|Coordinate-compress distinct values to sorted unique ranks|對不重複數值進行離散化排序以壓縮值域]]\n        [[new|rank = {val: idx for idx, val in enumerate(sorted_nums)}|Map each distinct value to its 0-based compressed rank|建立數值到離散化 0-based 排名的對應表]]\n        [[new|seg = SegmentTree([0] * len(sorted_nums))|Initialize frequency Segment Tree over compressed ranks|建立離散化排名區間的頻率線段樹]]\n        [[new|counts = [0] * len(nums)|Allocate result array for right-side smaller counts|配置結果陣列紀錄每個元素右側更小元素的個數]]\n\n        [[new|for i in range(len(nums) - 1, -1, -1):|Scan right-to-left so the tree holds only right-side elements|由右向左掃描，使線段樹僅維護當前元素右側已出現的數值頻率]]\n            r = rank[nums[i]]\n            [[new|counts[i] = seg.query(0, r - 1)|Query sum of frequencies for all ranks strictly smaller than r|查詢排名區間 0 到 r - 1 的頻率總和即為右側更小元素數量]]\n            [[new|seg.update(r, 1)|Increment frequency of current element's rank by 1|將當前元素對應排名的出現次數加 1]]\n\n        return counts\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          5,
+          2,
+          6,
+          1
+        ]
+      },
+      "expected": [
+        2,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          -1
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -1
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          0,
+          1
+        ]
+      },
+      "expected": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": [
+        4,
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          -1,
+          2,
+          -1,
+          0
+        ]
+      },
+      "expected": [
+        2,
+        0,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          10000,
+          -10000,
+          10000,
+          -10000
+        ]
+      },
+      "expected": [
+        2,
+        0,
+        1,
+        0
+      ]
+    }
+  ]
+}

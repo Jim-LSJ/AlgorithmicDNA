@@ -1,0 +1,93 @@
+{
+  "problemId": 341,
+  "titleSlug": "flatten-nested-list-iterator",
+  "title": "Flatten Nested List Iterator",
+  "titleZh": "扁平化巢狀串列迭代器",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/flatten-nested-list-iterator/",
+  "officialTags": [
+    "Stack",
+    "Tree",
+    "Depth-First Search",
+    "Design",
+    "Queue",
+    "Iterator"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.stack": "顯式堆疊（反序儲存尚未展開的 NestedInteger 物件），使堆疊頂端始終對應下一個待處理元素",
+    "nestedList": "輸入的巢狀串列（由 NestedInteger 物件組成），初始化時反序壓入堆疊",
+    "top": "在 hasNext() 中展開巢狀結構時，從堆疊頂端彈出的子串列 NestedInteger 物件"
+  },
+  "complexity": {
+    "time": "O(1) amortized per next/hasNext",
+    "space": "O(N + D)"
+  },
+  "summary": "採用惰性求值堆疊迭代器（Lazy Stack Iterator），不於初始化時預先遞迴扁平化整個結構，而是將 nestedList 反序壓入 self.stack，使串列最前端的元素位於堆疊頂端。所有展開動作皆集中於 hasNext()：透過迴圈檢查堆疊頂端，若已是單一整數（isInteger()）則立即回傳 True；若為巢狀串列則彈出並將其子元素反序壓回堆疊，藉此自然跳過任意深度的空串列（如 [[]]）並確保 hasNext() 回傳值精準無誤。呼叫 next() 時堆疊頂端必為下一個整數，直接彈出並回傳 getInteger() 即可。每個整數與子串列至多只會進棧與出棧各一次，故單次 next() / hasNext() 的均攤時間複雜度為 O(1)，最壞空間複雜度為 O(N + D)（N 為元素總數、D 為最大巢狀深度）。",
+  "entryPoint": "NestedIterator",
+  "devPreview": [
+    "class NestedIterator:",
+    "    def __init__(self, nestedList: list[NestedInteger]):",
+    "        self.stack = list(reversed(nestedList))  # <- [NEW] 將初始巢狀串列反序壓入堆疊，讓最前面的元素位於堆疊頂端",
+    "",
+    "    def next(self) -> int:",
+    "        return self.stack.pop().getInteger()  # <- [NEW] hasNext() 已確保堆疊頂端為整數，直接彈出並回傳其值",
+    "",
+    "    def hasNext(self) -> bool:",
+    "        while self.stack:  # <- [NEW] 按需惰性展開堆疊頂端的巢狀串列，直到找到下一個整數或堆疊為空",
+    "            if self.stack[-1].isInteger():  # <- [NEW] 若頂端元素已是整數，代表仍有下一個元素可消費",
+    "                return True",
+    "            top = self.stack.pop()  # <- [NEW] 彈出巢狀子串列並反序壓回其子元素，保持原始由左至右順序",
+    "            self.stack.extend(reversed(top.getList()))",
+    "        return False"
+  ],
+  "annotatedCode": "class NestedIterator:\n    def __init__(self, nestedList: list[NestedInteger]):\n        [[new|self.stack = list(reversed(nestedList))|Push initial elements in reverse order so the first element sits on top of the stack|將初始巢狀串列反序壓入堆疊，讓最前面的元素位於堆疊頂端]]\n\n    def next(self) -> int:\n        [[new|return self.stack.pop().getInteger()|Pop and return the integer prepared at the top of the stack by hasNext()|hasNext() 已確保堆疊頂端為整數，直接彈出並回傳其值]]\n\n    def hasNext(self) -> bool:\n        [[new|while self.stack:|Lazily unfold nested lists on top of the stack until an integer is exposed or the stack is empty|按需惰性展開堆疊頂端的巢狀串列，直到找到下一個整數或堆疊為空]]\n            [[new|if self.stack[-1].isInteger():|Stop unfolding once the top element is a single integer|若頂端元素已是整數，代表仍有下一個元素可消費]]\n                return True\n            [[new|top = self.stack.pop()|Pop the nested list at the top to expand its children|彈出巢狀子串列並反序壓回其子元素，保持原始由左至右順序]]\n            self.stack.extend(reversed(top.getList()))\n        return False\n",
+  "testCases": [
+    {
+      "nestedIteratorTest": true,
+      "input": {
+        "nestedList": [[1, 1], 2, [1, 1]]
+      },
+      "expected": [1, 1, 2, 1, 1]
+    },
+    {
+      "nestedIteratorTest": true,
+      "input": {
+        "nestedList": [1, [4, [6]]]
+      },
+      "expected": [1, 4, 6]
+    },
+    {
+      "nestedIteratorTest": true,
+      "input": {
+        "nestedList": [[]]
+      },
+      "expected": []
+    },
+    {
+      "nestedIteratorTest": true,
+      "input": {
+        "nestedList": [[], [[]], [[], 1, []]]
+      },
+      "expected": [1]
+    },
+    {
+      "nestedIteratorTest": true,
+      "input": {
+        "nestedList": []
+      },
+      "expected": []
+    },
+    {
+      "nestedIteratorTest": true,
+      "input": {
+        "nestedList": [[-1], [0, [[2, -3], []]], 4]
+      },
+      "expected": [-1, 0, 2, -3, 4]
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "problemId": 352,
+  "titleSlug": "data-stream-as-disjoint-intervals",
+  "title": "Data Stream as Disjoint Intervals",
+  "titleZh": "將資料流變為多個不相交區間",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/data-stream-as-disjoint-intervals/",
+  "officialTags": [
+    "Hash Table",
+    "Binary Search",
+    "Union-Find",
+    "Design",
+    "Data Stream",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.intervals": "依起點遞增排序且互不重疊、互不相鄰的區間列表，每個元素為 [start, end]",
+    "value": "資料流新加入的非負整數",
+    "idx": "使用 bisect_left 定位 [value, value] 在 self.intervals 中的插入索引",
+    "merge_left": "布林值，判斷 value 是否恰好接在左側區間 self.intervals[idx - 1] 的右端點之後",
+    "merge_right": "布林值，判斷 value 是否恰好接在右側區間 self.intervals[idx] 的左端點之前"
+  },
+  "complexity": {
+    "time": "addNum: O(log N) search + O(N) list update; getIntervals: O(N)",
+    "space": "O(N)"
+  },
+  "summary": "維護一個依起點遞增排序且互不重疊、互不相鄰的區間列表 self.intervals。每次呼叫 addNum(value) 時，先以 bisect_left 在 O(log N) 時間內找到 [value, value] 的插入位置 idx，並檢查 value 是否已落入左鄰區間 self.intervals[idx - 1] 或右鄰區間 self.intervals[idx] 的起點；若未涵蓋，再依序判斷能否與左鄰、右鄰相接：若左右皆可相接則合併兩區間並移除右鄰；若僅接左或僅接右則直接擴展對應端點；若皆不相接則於 idx 插入新區間 [value, value]。呼叫 getIntervals() 時回傳各區間的淺拷貝列表，確保後續 addNum 原地修改端點不會污染先前快照。",
+  "entryPoint": "SummaryRanges",
+  "devPreview": [
+    "from bisect import bisect_left",
+    "",
+    "",
+    "class SummaryRanges:",
+    "    def __init__(self):",
+    "        self.intervals = []",
+    "",
+    "    def addNum(self, value: int) -> None:",
+    "        idx = bisect_left(self.intervals, [value, value])  # <- [NEW] 以二分搜尋定位 [value, value] 在已排序不相交區間中的插入位置",
+    "        if idx > 0 and self.intervals[idx - 1][1] >= value:  # <- [NEW] 若 value 已落於左側區間範圍內則直接略過",
+    "            return",
+    "        if idx < len(self.intervals) and self.intervals[idx][0] == value:",
+    "            return",
+    "",
+    "        merge_left = idx > 0 and self.intervals[idx - 1][1] + 1 == value",
+    "        merge_right = idx < len(self.intervals) and self.intervals[idx][0] - 1 == value",
+    "",
+    "        if merge_left and merge_right:  # <- [NEW] 同時銜接左右兩區間時，擴展左區間終點並移除右區間",
+    "            self.intervals[idx - 1][1] = self.intervals[idx][1]",
+    "            self.intervals.pop(idx)",
+    "        elif merge_left:",
+    "            self.intervals[idx - 1][1] = value",
+    "        elif merge_right:",
+    "            self.intervals[idx][0] = value",
+    "        else:",
+    "            self.intervals.insert(idx, [value, value])  # <- [NEW] 與左右鄰居皆不相接時，於 idx 插入新的獨立區間",
+    "",
+    "    def getIntervals(self) -> list[list[int]]:",
+    "        return [iv[:] for iv in self.intervals]  # <- [NEW] 回傳區間副本，避免後續 addNum 原地更新影響歷史快照"
+  ],
+  "annotatedCode": "from bisect import bisect_left\n\n\nclass SummaryRanges:\n    def __init__(self):\n        self.intervals = []\n\n    def addNum(self, value: int) -> None:\n        [[new|idx = bisect_left(self.intervals, [value, value])|Binary search insertion position in sorted disjoint intervals|以二分搜尋定位 [value, value] 在已排序不相交區間中的插入位置]]\n        [[new|if idx > 0 and self.intervals[idx - 1][1] >= value:|Skip if value is already covered by the left interval|若 value 已落於左側區間範圍內則直接略過]]\n            return\n        if idx < len(self.intervals) and self.intervals[idx][0] == value:\n            return\n\n        merge_left = idx > 0 and self.intervals[idx - 1][1] + 1 == value\n        merge_right = idx < len(self.intervals) and self.intervals[idx][0] - 1 == value\n\n        [[new|if merge_left and merge_right:|Bridge left and right intervals into one and remove the right interval|同時銜接左右兩區間時，擴展左區間終點並移除右區間]]\n            self.intervals[idx - 1][1] = self.intervals[idx][1]\n            self.intervals.pop(idx)\n        elif merge_left:\n            self.intervals[idx - 1][1] = value\n        elif merge_right:\n            self.intervals[idx][0] = value\n        else:\n            [[new|self.intervals.insert(idx, [value, value])|Insert standalone interval when disjoint from both neighbors|與左右鄰居皆不相接時，於 idx 插入新的獨立區間]]\n\n    def getIntervals(self) -> list[list[int]]:\n        [[new|return [iv[:] for iv in self.intervals]|Return fresh copies so future addNum mutations do not alter past snapshots|回傳區間副本，避免後續 addNum 原地更新影響歷史快照]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SummaryRanges",
+          "addNum",
+          "getIntervals",
+          "addNum",
+          "getIntervals",
+          "addNum",
+          "getIntervals",
+          "addNum",
+          "getIntervals",
+          "addNum",
+          "getIntervals"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [],
+          [
+            3
+          ],
+          [],
+          [
+            7
+          ],
+          [],
+          [
+            2
+          ],
+          [],
+          [
+            6
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        [
+          [
+            1,
+            1
+          ]
+        ],
+        null,
+        [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        null,
+        [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            7,
+            7
+          ]
+        ],
+        null,
+        [
+          [
+            1,
+            3
+          ],
+          [
+            7,
+            7
+          ]
+        ],
+        null,
+        [
+          [
+            1,
+            3
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SummaryRanges",
+          "getIntervals",
+          "addNum",
+          "addNum",
+          "getIntervals",
+          "addNum",
+          "addNum",
+          "addNum",
+          "getIntervals",
+          "addNum",
+          "addNum",
+          "getIntervals"
+        ],
+        "args": [
+          [],
+          [],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        [],
+        null,
+        null,
+        [
+          [
+            0,
+            0
+          ]
+        ],
+        null,
+        null,
+        null,
+        [
+          [
+            0,
+            1
+          ]
+        ],
+        null,
+        null,
+        [
+          [
+            0,
+            2
+          ]
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SummaryRanges",
+          "addNum",
+          "addNum",
+          "addNum",
+          "getIntervals",
+          "addNum",
+          "getIntervals",
+          "addNum",
+          "getIntervals",
+          "addNum",
+          "addNum",
+          "getIntervals"
+        ],
+        "args": [
+          [],
+          [
+            10
+          ],
+          [
+            8
+          ],
+          [
+            6
+          ],
+          [],
+          [
+            9
+          ],
+          [],
+          [
+            7
+          ],
+          [],
+          [
+            5
+          ],
+          [
+            11
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        [
+          [
+            6,
+            6
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            10,
+            10
+          ]
+        ],
+        null,
+        [
+          [
+            6,
+            6
+          ],
+          [
+            8,
+            10
+          ]
+        ],
+        null,
+        [
+          [
+            6,
+            10
+          ]
+        ],
+        null,
+        null,
+        [
+          [
+            5,
+            11
+          ]
+        ]
+      ]
+    }
+  ]
+}

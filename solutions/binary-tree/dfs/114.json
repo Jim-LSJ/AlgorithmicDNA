@@ -1,0 +1,234 @@
+{
+  "problemId": 114,
+  "titleSlug": "flatten-binary-tree-to-linked-list",
+  "title": "Flatten Binary Tree to Linked List",
+  "titleZh": "二元樹展開為鏈結串列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/flatten-binary-tree-to-linked-list/",
+  "officialTags": [
+    "Linked List",
+    "Stack",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "root (待原地展開的二元樹根節點)",
+    "node": "node (當前反後序遞迴造訪的節點)",
+    "prev": "prev (目前已完成展開的鏈結串列頭節點，即當前節點在前序順序中的下一個節點)",
+    "postorder": "postorder (反後序遞迴函式，依右→左→中順序自尾端向前串接節點)"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(H) (recursion stack, O(N) worst case for skewed tree)"
+  },
+  "summary": "沿用二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)），將遍歷順序反轉為「右子樹 → 左子樹 → 根節點」的反後序（reverse postorder，正好是前序遍歷的逆序）。以外層變數 prev 追蹤已經展開完成之鏈結串列的頭節點：當遞迴回到當前節點 node 時，其右子樹與左子樹都已處理完畢，因此可以安全地改寫指標 node.right = prev、node.left = None，並更新 prev = node 成為新的鏈結頭。如此即可在不遺失原本右子樹參考的情況下，於單次 DFS 中原地將整棵二元樹展開為符合前序順序的右斜鏈結串列，時間複雜度為 O(N)，遞迴堆疊空間複雜度為 O(H)。",
+  "entryPoint": "flatten",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def flatten(self, root: Optional[TreeNode]) -> None:",
+    "        prev = None  # <- [NEW] 追蹤已完成展開的鏈結串列頭節點（前序順序的下一個節點）",
+    "",
+    "        def postorder(node):",
+    "            nonlocal prev  # <- [NEW] 允許在遞迴內更新外層的鏈結頭指標",
+    "            if not node:",
+    "                return",
+    "            postorder(node.right)  # <- [MOD] 改為先走訪右子樹（反後序＝前序的逆序）",
+    "            postorder(node.left)  # <- [MOD] 再走訪左子樹，確保左子樹先接上右子樹的鏈結頭",
+    "            node.right = prev  # <- [MOD] 將當前節點的右指標指向已展開的鏈結頭（取代 print(node.val)）",
+    "            node.left = None  # <- [NEW] 依題意清空左指標",
+    "            prev = node  # <- [NEW] 更新當前節點為新的鏈結頭",
+    "",
+    "        postorder(root)"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def flatten(self, root: Optional[TreeNode]) -> None:\n        [[new|prev = None|Track the head of the already-flattened list (next node in preorder)|追蹤已完成展開的鏈結串列頭節點（前序順序的下一個節點）]]\n\n        def postorder(node):\n            [[new|nonlocal prev|Allow updating outer head pointer inside recursion|允許在遞迴內更新外層的鏈結頭指標]]\n            if not node:\n                return\n            [[mod|postorder(node.right)|Traverse right subtree first (reverse postorder = reverse preorder)|改為先走訪右子樹（反後序＝前序的逆序）]]\n            [[mod|postorder(node.left)|Traverse left subtree second so left links ahead of right|再走訪左子樹，確保左子樹先接上右子樹的鏈結頭]]\n            [[mod|node.right = prev|Rewire right pointer to the flattened head instead of printing node.val|將當前節點的右指標指向已展開的鏈結頭（取代 print(node.val)）]]\n            [[new|node.left = None|Clear left pointer as required by flattened linked list|依題意清空左指標]]\n            [[new|prev = node|Advance flattened list head to the current node|更新當前節點為新的鏈結頭]]\n\n        postorder(root)\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          5,
+          3,
+          4,
+          null,
+          6
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        1,
+        null,
+        2,
+        null,
+        3,
+        null,
+        4,
+        null,
+        5,
+        null,
+        6
+      ]
+    },
+    {
+      "input": {
+        "root": []
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          null,
+          3,
+          null,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        1,
+        null,
+        2,
+        null,
+        3,
+        null,
+        4
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          2,
+          null,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        1,
+        null,
+        2,
+        null,
+        3
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        1,
+        null,
+        2,
+        null,
+        3
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          -100,
+          100,
+          0,
+          -50,
+          50
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        -100,
+        null,
+        100,
+        null,
+        -50,
+        null,
+        50,
+        null,
+        0
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          null,
+          3,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        1,
+        null,
+        2,
+        null,
+        3,
+        null,
+        4
+      ]
+    }
+  ]
+}

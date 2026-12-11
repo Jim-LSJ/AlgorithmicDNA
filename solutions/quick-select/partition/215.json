@@ -1,0 +1,135 @@
+{
+  "problemId": 215,
+  "titleSlug": "kth-largest-element-in-an-array",
+  "title": "Kth Largest Element in an Array",
+  "titleZh": "陣列中的第 K 個最大元素",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+  "officialTags": [
+    "Array",
+    "Divide and Conquer",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Quickselect"
+  ],
+  "patternIds": [
+    "quick-select/partition"
+  ],
+  "templateVariant": "patterns/quick-select/partition_2.py",
+  "variableMapping": {
+    "nums": "nums (輸入整數陣列，可能包含重複元素與負數)",
+    "k": "k (要尋找的第 k 大元素，1-indexed，1 <= k <= len(nums))",
+    "target": "target (第 k 大元素在升序排序後對應的 0-indexed 索引 len(nums) - k)",
+    "left": "left (當前 Quick Select 搜尋區間的左邊界)",
+    "right": "right (當前 Quick Select 搜尋區間的右邊界)",
+    "random_idx": "random_idx (隨機選取的樞軸索引，避免最壞情況退化)",
+    "pivot_value": "pivot_value (當前三路分區的樞軸值)",
+    "lt_idx": "lt_idx (等於 pivot_value 區間的左邊界，[left, lt_idx - 1] 皆嚴格小於 pivot_value)",
+    "i": "i (三路分區的當前掃描指標)",
+    "gt_idx": "gt_idx (等於 pivot_value 區間的右邊界，[gt_idx + 1, right] 皆嚴格大於 pivot_value)"
+  },
+  "complexity": {
+    "time": "O(n) average, O(n^2) worst",
+    "space": "O(1)"
+  },
+  "summary": "採用隨機化三路分區快速選擇（Quick Select with Dutch National Flag 3-way partition，對應 partition_2.py）求解陣列中的第 k 大元素。將第 k 大問題轉換為尋找升序排列後索引 target = len(nums) - k 的元素。每次在 [left, right] 內隨機挑選樞軸值 pivot_value 並進行原地三路分區，將區間劃分為小於樞軸 [left, lt_idx - 1]、等於樞軸 [lt_idx, gt_idx]、大於樞軸 [gt_idx + 1, right] 三段。若 target < lt_idx 則縮小右邊界至 lt_idx - 1；若 target > gt_idx 則縮小左邊界至 gt_idx + 1；否則 target 落在等於樞軸的區間內，直接回傳 nums[lt_idx]。相較兩路 Lomuto 分區，三路分區可一次跳過所有與樞軸相等的重複元素，避免大量重複值時退化為 O(n^2)。期望時間複雜度為 O(n)，原地疊代寫法空間複雜度為 O(1)。",
+  "entryPoint": "findKthLargest",
+  "devPreview": [
+    "import random",
+    "",
+    "",
+    "class Solution:",
+    "    def findKthLargest(self, nums: list[int], k: int) -> int:",
+    "        def swap(i, j):",
+    "            nums[i], nums[j] = nums[j], nums[i]",
+    "",
+    "        def partition(left, right):",
+    "            random_idx = random.randint(left, right)",
+    "            swap(random_idx, right)",
+    "",
+    "            pivot_value = nums[right]",
+    "            lt_idx, i, gt_idx = left, left, right",
+    "            while i <= gt_idx:",
+    "                if nums[i] < pivot_value:",
+    "                    swap(i, lt_idx)",
+    "                    i, lt_idx = i + 1, lt_idx + 1",
+    "                elif nums[i] > pivot_value:",
+    "                    swap(i, gt_idx)",
+    "                    gt_idx -= 1",
+    "                else:",
+    "                    i += 1",
+    "",
+    "            return lt_idx, gt_idx",
+    "",
+    "        target = len(nums) - k  # <- [MOD] 將第 k 大元素轉換為升序排列中的 0-indexed 目標索引 len(nums) - k（原模板為第 k 小的 k - 1）",
+    "        left, right = 0, len(nums) - 1",
+    "        while left <= right:",
+    "            lt_idx, gt_idx = partition(left, right)",
+    "            if lt_idx > target:",
+    "                right = lt_idx - 1",
+    "            elif gt_idx < target:",
+    "                left = gt_idx + 1",
+    "            else:",
+    "                return nums[lt_idx]"
+  ],
+  "annotatedCode": "import random\n\n\nclass Solution:\n    def findKthLargest(self, nums: list[int], k: int) -> int:\n        def swap(i, j):\n            nums[i], nums[j] = nums[j], nums[i]\n\n        def partition(left, right):\n            random_idx = random.randint(left, right)\n            swap(random_idx, right)\n\n            pivot_value = nums[right]\n            lt_idx, i, gt_idx = left, left, right\n            while i <= gt_idx:\n                if nums[i] < pivot_value:\n                    swap(i, lt_idx)\n                    i, lt_idx = i + 1, lt_idx + 1\n                elif nums[i] > pivot_value:\n                    swap(i, gt_idx)\n                    gt_idx -= 1\n                else:\n                    i += 1\n\n            return lt_idx, gt_idx\n\n        [[mod|target = len(nums) - k|Convert 1-indexed kth largest to 0-indexed target index len(nums) - k in ascending order (template uses k - 1 for kth smallest)|將第 k 大元素轉換為升序排列中的 0-indexed 目標索引 len(nums) - k（原模板為第 k 小的 k - 1）]]\n        left, right = 0, len(nums) - 1\n        while left <= right:\n            lt_idx, gt_idx = partition(left, right)\n            if lt_idx > target:\n                right = lt_idx - 1\n            elif gt_idx < target:\n                left = gt_idx + 1\n            else:\n                return nums[lt_idx]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [3, 2, 1, 5, 6, 4],
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [3, 2, 3, 1, 2, 4, 5, 5, 6],
+        "k": 4
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [1],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [-1, -1],
+        "k": 2
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [7, 6, 5, 4, 3, 2, 1],
+        "k": 5
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [2, 2, 2, 2, 2],
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [-10, -3, 0, 5, -3, 8],
+        "k": 1
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [-10, -3, 0, 5, -3, 8],
+        "k": 6
+      },
+      "expected": -10
+    }
+  ]
+}

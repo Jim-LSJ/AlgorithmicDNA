@@ -1,0 +1,146 @@
+{
+  "problemId": 581,
+  "titleSlug": "shortest-unsorted-continuous-subarray",
+  "title": "Shortest Unsorted Continuous Subarray",
+  "titleZh": "最短無序連續子陣列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-unsorted-continuous-subarray/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Stack",
+    "Greedy",
+    "Sorting",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "n": "輸入陣列 nums 的長度",
+    "left": "最短待排序子陣列的左邊界索引，初始化為 n 表示尚未找到無序位置",
+    "right": "最短待排序子陣列的右邊界索引，初始化為 -1 表示尚未找到無序位置",
+    "max_seen": "從左到右掃描時目前遇過的最大值",
+    "min_seen": "從右到左掃描時目前遇過的最小值",
+    "i": "掃描陣列時使用的索引變數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求找出最短的連續子陣列，使得僅將該子陣列升冪排序後整個陣列即呈非遞減有序。採用雙向邊界掃描（Two-Direction Boundary Scan）：若某元素在最終排序結果中位置正確，它必須大於等於其左側所有元素（即左側最大值），且小於等於其右側所有元素（即右側最小值）。因此先從左到右維護目前最大值 max_seen，每當 nums[i] < max_seen 代表位置 i 必然位於無序區間內，持續更新右邊界 right = i，掃描完畢後 right 即為最右側的失序位置；再從右到左維護目前最小值 min_seen，每當 nums[i] > min_seen 代表位置 i 必然位於無序區間內，持續更新左邊界 left = i，掃描完畢後 left 即為最左側的失序位置。若 right > left 則回傳 right - left + 1，否則原陣列已完全有序回傳 0。時間複雜度為 O(n)，僅使用常數個變數，空間複雜度為 O(1)。",
+  "entryPoint": "findUnsortedSubarray",
+  "devPreview": [
+    "class Solution:",
+    "    def findUnsortedSubarray(self, nums: list[int]) -> int:",
+    "        n = len(nums)  # <- [NEW] 取得陣列長度",
+    "        left, right = n, -1  # <- [NEW] 初始化待排序子陣列的左右邊界（預設代表已有序）",
+    "        max_seen = float('-inf')  # <- [NEW] 記錄從左到右掃描至今的最大值",
+    "        for i in range(n):  # <- [NEW] 由左至右掃描尋找最右側的失序位置",
+    "            if nums[i] < max_seen:  # <- [NEW] 若當前元素小於左側最大值，代表必須納入排序區間",
+    "                right = i  # <- [NEW] 推進待排序子陣列的右邊界",
+    "            else:",
+    "                max_seen = nums[i]  # <- [NEW] 更新目前遇過的最大值",
+    "        min_seen = float('inf')  # <- [NEW] 記錄從右到左掃描至今的最小值",
+    "        for i in range(n - 1, -1, -1):  # <- [NEW] 由右至左掃描尋找最左側的失序位置",
+    "            if nums[i] > min_seen:  # <- [NEW] 若當前元素大於右側最小值，代表必須納入排序區間",
+    "                left = i  # <- [NEW] 往左更新待排序子陣列的左邊界",
+    "            else:",
+    "                min_seen = nums[i]  # <- [NEW] 更新目前遇過的最小值",
+    "        return right - left + 1 if right > left else 0  # <- [NEW] 若存在失序區間回傳其長度，否則回傳 0"
+  ],
+  "annotatedCode": "class Solution:\n    def findUnsortedSubarray(self, nums: list[int]) -> int:\n        [[new|n = len(nums)|Get the length of nums|取得陣列長度]]\n        [[new|left, right = n, -1|Initialize unsorted subarray boundaries indicating already sorted|初始化待排序子陣列的左右邊界（預設代表已有序）]]\n        [[new|max_seen = float('-inf')|Track the running maximum during left-to-right scan|記錄從左到右掃描至今的最大值]]\n        [[new|for i in range(n):|Scan left to right to locate the rightmost out-of-order index|由左至右掃描尋找最右側的失序位置]]\n            [[new|if nums[i] < max_seen:|Element is smaller than a previous maximum so it is out of order|若當前元素小於左側最大值，代表必須納入排序區間]]\n                [[new|right = i|Advance the right boundary of the unsorted subarray|推進待排序子陣列的右邊界]]\n            else:\n                [[new|max_seen = nums[i]|Update the running maximum seen so far|更新目前遇過的最大值]]\n        [[new|min_seen = float('inf')|Track the running minimum during right-to-left scan|記錄從右到左掃描至今的最小值]]\n        [[new|for i in range(n - 1, -1, -1):|Scan right to left to locate the leftmost out-of-order index|由右至左掃描尋找最左側的失序位置]]\n            [[new|if nums[i] > min_seen:|Element is larger than a later minimum so it is out of order|若當前元素大於右側最小值，代表必須納入排序區間]]\n                [[new|left = i|Move the left boundary of the unsorted subarray leftward|往左更新待排序子陣列的左邊界]]\n            else:\n                [[new|min_seen = nums[i]|Update the running minimum seen so far|更新目前遇過的最小值]]\n        [[new|return right - left + 1 if right > left else 0|Return the unsorted subarray length or 0 if already sorted|若存在失序區間回傳其長度，否則回傳 0]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          6,
+          4,
+          8,
+          10,
+          9,
+          15
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          3,
+          2,
+          4
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

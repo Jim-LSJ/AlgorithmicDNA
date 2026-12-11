@@ -1,0 +1,217 @@
+{
+  "problemId": 827,
+  "titleSlug": "making-a-large-island",
+  "title": "Making A Large Island",
+  "titleZh": "最大人工島",
+  "difficulty": "Hard",
+  "rating": 1934.0,
+  "contest": "Weekly Contest 82",
+  "leetcodeUrl": "https://leetcode.com/problems/making-a-large-island/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_3.py",
+  "variableMapping": {
+    "grid": "代表海域與陸地的 n x n 二維二元矩陣（1 為陸地，0 為水域，第一階段會原地寫入 >= 2 的島嶼編號）",
+    "rows": "網格的列數 n",
+    "cols": "網格的行數 n",
+    "directions": "上下左右四個相鄰方向的座標偏移量",
+    "island_area": "記錄各島嶼編號對應總面積的雜湊表",
+    "island_id": "下一個要指派給新發現島嶼的唯一編號（從 2 開始遞增）",
+    "r": "目前掃描或起始格子的列索引",
+    "c": "目前掃描或起始格子的行索引",
+    "label": "本次洪水填充要寫入的島嶼編號",
+    "stack": "迭代式 DFS 使用的座標堆疊，避免大網格遞迴溢位",
+    "area": "目前連通島嶼累積計算出的陸地格數",
+    "cr": "從堆疊彈出之目前格子的列索引",
+    "cc": "從堆疊彈出之目前格子的行索引",
+    "dr": "四方向偏移量的列位移",
+    "dc": "四方向偏移量的行位移",
+    "nr": "相鄰格子的列索引",
+    "nc": "相鄰格子的行索引",
+    "max_area": "最多翻轉一個 0 後可得到的最大島嶼面積",
+    "seen": "記錄候選 0 格子四方向相鄰之不重複島嶼編號的集合",
+    "i": "遍歷 seen 集合時的島嶼編號"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "採兩階段四方向網格 DFS 洪水填充：第一階段掃描整個 n x n 矩陣，以迭代式 DFS 將每個連通的 1 島嶼原地標記為唯一編號 island_id（從 2 開始，避免與 0、1 衝突並防止 500x500 網格遞迴溢位），同時在 island_area 記錄各編號對應的總面積；第二階段先以現有島嶼的最大面積初始化 max_area（處理全為 1 的邊界情況），再枚舉每個 0 格子，用集合 seen 收集四方向相鄰的不同島嶼編號以防重複加總，計算 1 + sum(island_area[i]) 並更新最大人工島面積。",
+  "entryPoint": "largestIsland",
+  "devPreview": [
+    "class Solution:",
+    "    def largestIsland(self, grid: list[list[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "        island_area: dict[int, int] = {}  # <- [NEW] 記錄每個島嶼編號（從 2 開始）對應的總面積",
+    "        island_id = 2  # <- [NEW] 島嶼編號從 2 開始，避免與原本的 0 與 1 混淆",
+    "",
+    "        def dfs(r: int, c: int, label: int) -> int:  # <- [MOD] 以迭代式洪水填充 DFS 原地標記島嶼編號並回傳面積，避免 500x500 網格遞迴溢位",
+    "            grid[r][c] = label  # <- [MOD] 原地將格子標記為島嶼編號，取代額外的 visited 集合",
+    "            stack = [(r, c)]",
+    "            area = 0",
+    "            while stack:",
+    "                cr, cc = stack.pop()",
+    "                area += 1",
+    "                for dr, dc in directions:",
+    "                    nr, nc = cr + dr, cc + dc",
+    "                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:",
+    "                        grid[nr][nc] = label",
+    "                        stack.append((nr, nc))",
+    "            return area",
+    "",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if grid[r][c] == 1:",
+    "                    island_area[island_id] = dfs(r, c, island_id)  # <- [MOD] 第一階段：洪水填充每個陸地連通塊並記錄其面積",
+    "                    island_id += 1",
+    "",
+    "        max_area = max(island_area.values(), default=0)  # <- [NEW] 初始化最大面積，處理全為 1 而無法翻轉 0 的情況",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if grid[r][c] == 0:",
+    "                    seen: set[int] = set()  # <- [NEW] 以集合去重，避免同一座島嶼從不同方向被重複加總",
+    "                    for dr, dc in directions:",
+    "                        nr, nc = r + dr, c + dc",
+    "                        if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] > 1:  # <- [NEW] 收集此 0 格子四個相鄰方向上的不同島嶼編號",
+    "                            seen.add(grid[nr][nc])",
+    "                    max_area = max(max_area, 1 + sum(island_area[i] for i in seen))  # <- [NEW] 將此 0 翻轉為 1 並合併周圍所有不重複的相鄰島嶼面積",
+    "",
+    "        return max_area"
+  ],
+  "annotatedCode": "class Solution:\n    def largestIsland(self, grid: list[list[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n        [[new|island_area: dict[int, int] = {}|Map each island ID (>= 2) to its total area|記錄每個島嶼編號（從 2 開始）對應的總面積]]\n        [[new|island_id = 2|Start island labels from 2 to avoid colliding with 0 and 1|島嶼編號從 2 開始，避免與原本的 0 與 1 混淆]]\n\n        [[mod|def dfs(r: int, c: int, label: int) -> int:|Iterative flood-fill DFS labeling an island in-place and returning its area|以迭代式洪水填充 DFS 原地標記島嶼編號並回傳面積，避免 500x500 網格遞迴溢位]]\n            [[mod|grid[r][c] = label|Mark cell in-place with island ID instead of using a visited set|原地將格子標記為島嶼編號，取代額外的 visited 集合]]\n            stack = [(r, c)]\n            area = 0\n            while stack:\n                cr, cc = stack.pop()\n                area += 1\n                for dr, dc in directions:\n                    nr, nc = cr + dr, cc + dc\n                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:\n                        grid[nr][nc] = label\n                        stack.append((nr, nc))\n            return area\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 1:\n                    [[mod|island_area[island_id] = dfs(r, c, island_id)|Pass 1: flood-fill each unvisited island and record its area|第一階段：洪水填充每個陸地連通塊並記錄其面積]]\n                    island_id += 1\n\n        [[new|max_area = max(island_area.values(), default=0)|Handle all-1s grid where no 0 cell exists to flip|初始化最大面積，處理全為 1 而無法翻轉 0 的情況]]\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 0:\n                    [[new|seen: set[int] = set()|Deduplicate adjacent island IDs around the candidate 0 cell|以集合去重，避免同一座島嶼從不同方向被重複加總]]\n                    for dr, dc in directions:\n                        nr, nc = r + dr, c + dc\n                        [[new|if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] > 1:|Collect distinct neighboring island IDs adjacent to this 0 cell|收集此 0 格子四個相鄰方向上的不同島嶼編號]]\n                            seen.add(grid[nr][nc])\n                    [[new|max_area = max(max_area, 1 + sum(island_area[i] for i in seen))|Flip this 0 to 1 and merge all distinct adjacent islands|將此 0 翻轉為 1 並合併周圍所有不重複的相鄰島嶼面積]]\n\n        return max_area\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "problemId": 264,
+  "titleSlug": "ugly-number-ii",
+  "title": "Ugly Number II",
+  "titleZh": "醜數 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/ugly-number-ii/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "Dynamic Programming",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "目標序號，欲求由小到大排列的第 n 個醜數（1-indexed）",
+    "dp": "長度為 n 的整數陣列，dp[i] 儲存第 i + 1 個醜數，初始 dp[0] = 1",
+    "p2": "指向 dp 中下一個待乘以 2 的醜數索引指標",
+    "p3": "指向 dp 中下一個待乘以 3 的醜數索引指標",
+    "p5": "指向 dp 中下一個待乘以 5 的醜數索引指標",
+    "i": "當前正在填入的 dp 陣列索引，範圍從 1 至 n - 1",
+    "next2": "由指標 p2 產生的下一個 2 倍數候選醜數 dp[p2] * 2",
+    "next3": "由指標 p3 產生的下一個 3 倍數候選醜數 dp[p3] * 3",
+    "next5": "由指標 p5 產生的下一個 5 倍數候選醜數 dp[p5] * 5"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用三指標動態規劃（Three-Pointer Merge DP），以線性時間與空間依序生成前 n 個醜數。由於除了 1 以外的每個醜數必可由先前某個醜數乘以 2、3 或 5 而得，我們維護遞增陣列 dp（初始化 dp[0] = 1）與三個單調指標 p2、p3、p5，分別指向下一個待乘以 2、3、5 的既有醜數位置。每一步計算三個候選值 next2 = dp[p2] * 2、next3 = dp[p3] * 3、next5 = dp[p5] * 5，取三者最小值作為 dp[i]。關鍵在於使用三個獨立的 if 判斷而非 if-elif：凡是與 dp[i] 相等的候選指標皆須同步前進一格，藉此自然去除重複值（例如 6 = 2 * 3 = 3 * 2 會同時推進 p2 與 p3）。迴圈結束後回傳 dp[-1]，時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "nthUglyNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def nthUglyNumber(self, n: int) -> int:",
+    "        dp = [1] * n  # <- [NEW] dp[i] 儲存第 i + 1 個醜數，初始第一個醜數為 1",
+    "        p2 = p3 = p5 = 0  # <- [NEW] 三個單調指標分別指向下一個待乘以 2、3、5 的醜數索引",
+    "",
+    "        for i in range(1, n):",
+    "            next2, next3, next5 = dp[p2] * 2, dp[p3] * 3, dp[p5] * 5  # <- [NEW] 產生三個質因數對應的下一個候選醜數",
+    "            dp[i] = min(next2, next3, next5)  # <- [NEW] 取三者最小值作為第 i + 1 個醜數，確保序列嚴格遞增",
+    "            if dp[i] == next2:  # <- [NEW] 使用獨立 if 同步推進所有命中的指標，自然去除如 6 = 2*3 = 3*2 的重複項",
+    "                p2 += 1",
+    "            if dp[i] == next3:",
+    "                p3 += 1",
+    "            if dp[i] == next5:",
+    "                p5 += 1",
+    "",
+    "        return dp[-1]"
+  ],
+  "annotatedCode": "class Solution:\n    def nthUglyNumber(self, n: int) -> int:\n        [[new|dp = [1] * n|dp[i] stores the (i + 1)-th ugly number, initialized with dp[0] = 1|dp[i] 儲存第 i + 1 個醜數，初始第一個醜數為 1]]\n        [[new|p2 = p3 = p5 = 0|Three monotone pointers tracking the next base ugly number to multiply by 2, 3, and 5|三個單調指標分別指向下一個待乘以 2、3、5 的醜數索引]]\n\n        for i in range(1, n):\n            [[new|next2, next3, next5 = dp[p2] * 2, dp[p3] * 3, dp[p5] * 5|Generate the next candidate ugly numbers for factors 2, 3, and 5|產生三個質因數對應的下一個候選醜數]]\n            [[new|dp[i] = min(next2, next3, next5)|Pick the smallest candidate to maintain strictly increasing order|取三者最小值作為第 i + 1 個醜數，確保序列嚴格遞增]]\n            [[new|if dp[i] == next2:|Use independent if checks to advance every matching pointer and naturally deduplicate values like 6 = 2*3 = 3*2|使用獨立 if 同步推進所有命中的指標，自然去除如 6 = 2*3 = 3*2 的重複項]]\n                p2 += 1\n            if dp[i] == next3:\n                p3 += 1\n            if dp[i] == next5:\n                p5 += 1\n\n        return dp[-1]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 6
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 7
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 15
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "n": 1690
+      },
+      "expected": 2123366400
+    }
+  ]
+}

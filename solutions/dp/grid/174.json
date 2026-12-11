@@ -1,0 +1,163 @@
+{
+  "problemId": 174,
+  "titleSlug": "dungeon-game",
+  "title": "Dungeon Game",
+  "titleZh": "地下城遊戲",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/dungeon-game/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "dungeon": "dungeon (輸入的 m × n 地下城網格，負數為扣血惡魔、正數為補血球、0 為空房)",
+    "m": "m (網格列數 len(dungeon))",
+    "n": "n (網格欄數 len(dungeon[0]))",
+    "dp": "dp (大小為 (m + 1) × (n + 1) 的二維 DP 表格，dp[i][j] 表示進入座標 (i, j) 前所需的最低生命值)",
+    "i": "i (列索引，由下往上從 m - 1 遞減至 0)",
+    "j": "j (欄索引，由右往左從 n - 1 遞減至 0)"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(M * N)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）模板，但因正向遍歷需同時追蹤當前血量與歷史最低血量而不滿足無後效性，故改採由右下角終點往左上角起點的反向 DP。定義狀態 dp[i][j] 為騎士進入房間 (i, j) 前所需保有的最低生命值：建立 (m + 1) × (n + 1) 的 DP 表並以正無窮大哨兵填滿，再將終點右方與下方的兩個虛擬哨兵格 dp[m][n - 1] 與 dp[m - 1][n] 設為 1（代表抵達公主房間後至少須存活且血量 >= 1），即可統一處理最後一列與最後一欄而無需額外邊界判斷。反向遍歷每個格子 (i, j) 時，先取下方 dp[i + 1][j] 與右方 dp[i][j + 1] 的較小需求值，減去當前房間血量變化 dungeon[i][j]，並與 1 取最大值以確保進入前騎士仍存活，即 dp[i][j] = max(1, min(dp[i + 1][j], dp[i][j + 1]) - dungeon[i][j])。最終回傳起點 dp[0][0]，時間與空間複雜度皆為 O(M * N)。",
+  "entryPoint": "calculateMinimumHP",
+  "devPreview": [
+    "class Solution:",
+    "    def calculateMinimumHP(self, dungeon: list[list[int]]) -> int:",
+    "        m, n = len(dungeon), len(dungeon[0])",
+    "        dp = [[float(\"inf\")] * (n + 1) for _ in range(m + 1)]  # <- [MOD] 擴充 DP 表至 (m + 1) × (n + 1) 並以正無窮大哨兵初始化，省去反向遍歷時的邊界特判",
+    "        dp[m][n - 1] = dp[m - 1][n] = 1  # <- [NEW] 將終點右方與下方的兩個虛擬哨兵格設為 1，代表抵達公主所在房間後至少需保有 1 點生命值",
+    "        for i in range(m - 1, -1, -1):  # <- [MOD] 改為由下往上反向遍歷列，因當前所需生命值取決於後續路徑的需求",
+    "            for j in range(n - 1, -1, -1):  # <- [MOD] 改為由右往左反向遍歷欄",
+    "                dp[i][j] = max(1, min(dp[i + 1][j], dp[i][j + 1]) - dungeon[i][j])  # <- [MOD] 取下方與右方所需最小生命值，扣除當前房間血量變化，並確保進入該格前至少保有 1 點生命值",
+    "        return dp[0][0]  # <- [MOD] 回傳起點左上角 (0, 0) 所需的最低初始生命值"
+  ],
+  "annotatedCode": "class Solution:\n    def calculateMinimumHP(self, dungeon: list[list[int]]) -> int:\n        m, n = len(dungeon), len(dungeon[0])\n        [[mod|dp = [[float(\"inf\")] * (n + 1) for _ in range(m + 1)]|Pad DP table to (m + 1) x (n + 1) with +inf sentinels to avoid out-of-bounds checks during reverse traversal|擴充 DP 表至 (m + 1) × (n + 1) 並以正無窮大哨兵初始化，省去反向遍歷時的邊界特判]]\n        [[new|dp[m][n - 1] = dp[m - 1][n] = 1|Set the two virtual cells adjacent to the princess room to 1 (minimum survival HP after finishing)|將終點右方與下方的兩個虛擬哨兵格設為 1，代表抵達公主所在房間後至少需保有 1 點生命值]]\n        [[mod|for i in range(m - 1, -1, -1):|Traverse rows in reverse from bottom to top because future health needs depend on subsequent rooms|改為由下往上反向遍歷列，因當前所需生命值取決於後續路徑的需求]]\n            [[mod|for j in range(n - 1, -1, -1):|Traverse columns in reverse from right to left|改為由右往左反向遍歷欄]]\n                [[mod|dp[i][j] = max(1, min(dp[i + 1][j], dp[i][j + 1]) - dungeon[i][j])|Take the smaller HP requirement from below or right, subtract current room value, and clamp to at least 1|取下方與右方所需最小生命值，扣除當前房間血量變化，並確保進入該格前至少保有 1 點生命值]]\n        [[mod|return dp[0][0]|Return minimum initial HP required at the top-left starting room (0, 0)|回傳起點左上角 (0, 0) 所需的最低初始生命值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "dungeon": [
+          [
+            -2,
+            -3,
+            3
+          ],
+          [
+            -5,
+            -10,
+            1
+          ],
+          [
+            10,
+            30,
+            -5
+          ]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "dungeon": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "dungeon": [
+          [
+            -5
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "dungeon": [
+          [
+            100
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "dungeon": [
+          [
+            1,
+            -3,
+            3
+          ],
+          [
+            0,
+            -2,
+            0
+          ],
+          [
+            -3,
+            -3,
+            -3
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "dungeon": [
+          [
+            0,
+            -3
+          ],
+          [
+            -10,
+            0
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "dungeon": [
+          [
+            -1,
+            -2,
+            -3
+          ]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "dungeon": [
+          [
+            -1
+          ],
+          [
+            5
+          ],
+          [
+            -10
+          ]
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}

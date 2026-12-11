@@ -1,0 +1,266 @@
+{
+  "problemId": 133,
+  "titleSlug": "clone-graph",
+  "title": "Clone Graph",
+  "titleZh": "複製無向圖",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/clone-graph/",
+  "officialTags": [
+    "Hash Table",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "src": "node (BFS 起始原圖節點)",
+    "visited": "cloned (以雜湊表 {orig_node: cloned_node} 取代布林陣列，同時追蹤已造訪節點並儲存對應深拷貝)",
+    "queue": "queue (BFS 佇列，存放待展開鄰居連線的原圖節點)",
+    "node": "curr (從佇列彈出的當前原圖節點)",
+    "curr.neighbors": "對應模板的 graph[node]，當前節點的無向圖鄰居節點列表",
+    "neighbor": "neighbor (正在遍歷的相鄰原圖節點)"
+  },
+  "complexity": {
+    "time": "O(V + E) where V is the number of nodes and E is the number of edges (each node is enqueued once and each directed adjacency entry is processed once)",
+    "space": "O(V) (the cloned hash map and BFS queue store at most V nodes)"
+  },
+  "summary": "直接套用佇列型圖廣度優先搜尋模板（patterns/graph/bfs_1.py），完整保留 queue = deque([node])、while queue、curr = queue.popleft() 與 for neighbor in curr.neighbors 的骨架。核心調整在於將原本的布林陣列 visited 替換為雜湊表 cloned = {node: Node(node.val)}，讓它同時負責「避免重複造訪與無窮迴圈」以及「維護原節點到深拷貝節點的一對一映射」。遍歷 curr.neighbors 時，若 neighbor 尚未在 cloned 中，就建立其深拷貝並加入佇列；無論鄰居是初次造訪或先前已建立，都必須把 cloned[neighbor] 加入 cloned[curr].neighbors 以完整重建所有無向邊，最後回傳 cloned[node]。時間複雜度為 O(V + E)，空間複雜度為 O(V)。",
+  "entryPoint": "cloneGraph",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def cloneGraph(self, node: Optional['Node']) -> Optional['Node']:",
+    "        if not node:  # <- [NEW] 處理空圖邊界情況，若起始節點為空則直接回傳 None",
+    "            return None  # <- [NEW] 空圖直接回傳 None",
+    "        cloned = {node: Node(node.val)}  # <- [MOD] 以雜湊表 cloned 取代布林陣列 visited，同時記錄已造訪狀態與原節點到複製節點的映射，並預先建立起點複本",
+    "        queue = deque([node])",
+    "",
+    "        while queue:",
+    "            curr = queue.popleft()",
+    "            for neighbor in curr.neighbors:",
+    "                if neighbor not in cloned:  # <- [MOD] 改以雜湊表成員檢查判斷鄰居是否尚未造訪與複製，取代原模板的 not visited[neighbor] 檢查",
+    "                    cloned[neighbor] = Node(neighbor.val)  # <- [MOD] 建立鄰居節點的深拷貝並存入 cloned，兼作已造訪標記",
+    "                    queue.append(neighbor)",
+    "                cloned[curr].neighbors.append(cloned[neighbor])  # <- [NEW] 無論鄰居是否已造訪，皆將複製後的鄰居節點加入 cloned[curr].neighbors 以重建無向邊",
+    "",
+    "        return cloned[node]  # <- [NEW] 回傳起始節點對應的深拷貝節點"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import Optional\n\n\nclass Solution:\n    def cloneGraph(self, node: Optional['Node']) -> Optional['Node']:\n        [[new|if not node:|Handle empty graph edge case when starting node is None|處理空圖邊界情況，若起始節點為空則直接回傳 None]]\n            [[new|return None|Return None for an empty graph|空圖直接回傳 None]]\n        [[mod|cloned = {node: Node(node.val)}|Replace boolean visited array with a hash map from original node to its deep copy, seeding the start node|以雜湊表 cloned 取代布林陣列 visited，同時記錄已造訪狀態與原節點到複製節點的映射，並預先建立起點複本]]\n        queue = deque([node])\n\n        while queue:\n            curr = queue.popleft()\n            for neighbor in curr.neighbors:\n                [[mod|if neighbor not in cloned:|Check whether neighbor has not been visited/cloned yet via hash map lookup instead of not visited[neighbor]|改以雜湊表成員檢查判斷鄰居是否尚未造訪與複製，取代原模板的 not visited[neighbor] 檢查]]\n                    [[mod|cloned[neighbor] = Node(neighbor.val)|Create the cloned neighbor node and record it in cloned to mark it visited|建立鄰居節點的深拷貝並存入 cloned，兼作已造訪標記]]\n                    queue.append(neighbor)\n                [[new|cloned[curr].neighbors.append(cloned[neighbor])|Wire the cloned edge from cloned[curr] to cloned[neighbor] regardless of whether neighbor was newly or previously visited|無論鄰居是否已造訪，皆將複製後的鄰居節點加入 cloned[curr].neighbors 以重建無向邊]]\n\n        [[new|return cloned[node]|Return the deep-copied reference corresponding to the starting node|回傳起始節點對應的深拷貝節點]]\n",
+  "testCases": [
+    {
+      "input": {
+        "node": [
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "graphInputs": [
+        "node"
+      ],
+      "graphOutput": true,
+      "expected": [
+        [
+          2,
+          4
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "input": {
+        "node": [
+          []
+        ]
+      },
+      "graphInputs": [
+        "node"
+      ],
+      "graphOutput": true,
+      "expected": [
+        []
+      ]
+    },
+    {
+      "input": {
+        "node": []
+      },
+      "graphInputs": [
+        "node"
+      ],
+      "graphOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "node": [
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "graphInputs": [
+        "node"
+      ],
+      "graphOutput": true,
+      "expected": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "node": [
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "graphInputs": [
+        "node"
+      ],
+      "graphOutput": true,
+      "expected": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "input": {
+        "node": [
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "graphInputs": [
+        "node"
+      ],
+      "graphOutput": true,
+      "expected": [
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "node": [
+          [
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "graphInputs": [
+        "node"
+      ],
+      "graphOutput": true,
+      "expected": [
+        [
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3
+        ]
+      ]
+    }
+  ]
+}

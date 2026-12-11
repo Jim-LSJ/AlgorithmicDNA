@@ -1,0 +1,162 @@
+{
+  "problemId": 29,
+  "titleSlug": "divide-two-integers",
+  "title": "Divide Two Integers",
+  "titleZh": "兩數相除",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/divide-two-integers/",
+  "officialTags": [
+    "Math",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "a": "轉換至負數域的被除數（避免 -2^31 取絕對值時超出 32 位元有號整數上限）",
+    "b": "轉換至負數域的除數（與 a 同在負數域進行減法與位移運算）",
+    "shifted_divisor": "目前以位元左移倍增後的除數值（b * 2^k），先倍增至最大不超過 a 的倍數，再逐步右移減半",
+    "multiple": "對應 shifted_divisor 的負倍率（-2^k），同樣保持在負數域以防 -2^31 / 1 溢位",
+    "quotient": "在負數域中累積的商，最後依 negative 旗標決定是否取反回傳"
+  },
+  "complexity": {
+    "time": "O(log |dividend|)",
+    "space": "O(1)"
+  },
+  "summary": "不使用乘、除與取餘運算子，改以位元左移倍增與右移減半實作二進位長除法。先特判唯一會超出 32 位元有號整數範圍的溢位案例 INT_MIN / -1，直接回傳 INT_MAX。接著將被除數、除數與倍率全部轉至負數域（因負數範圍 [-2^31, 0] 比正數多 1，可安全容納 -2^31），先將除數與倍率同步左移至不超過被除數的最大 2 的冪次倍，再由高位向低位逐次右移試減並累加商，全程僅用位元位移與加減法即可在 O(log |dividend|) 時間與 O(1) 空間完成。",
+  "entryPoint": "divide",
+  "devPreview": [
+    "class Solution:",
+    "    def divide(self, dividend: int, divisor: int) -> int:",
+    "        INT_MAX = (1 << 31) - 1  # <- [NEW] 以位元位移建構有號 32 位元整數上限（2147483647）",
+    "        INT_MIN = -(1 << 31)  # <- [NEW] 有號 32 位元整數下限（-2147483648）",
+    "        HALF_INT_MIN = -(1 << 30)  # <- [NEW] 倍增前防溢位門檻（-2^30），確保左移一位不超出 INT_MIN",
+    "",
+    "        if dividend == INT_MIN and divisor == -1:  # <- [NEW] 特判唯一會導致 32 位元溢位的案例（-2^31 / -1）",
+    "            return INT_MAX",
+    "",
+    "        negative = (dividend < 0) ^ (divisor < 0)  # <- [NEW] 以互斥或判斷商的正負號",
+    "",
+    "        a = dividend if dividend < 0 else -dividend  # <- [NEW] 將被除數轉至負數域以安全處理 INT_MIN",
+    "        b = divisor if divisor < 0 else -divisor  # <- [NEW] 將除數轉至負數域",
+    "",
+    "        shifted_divisor = b",
+    "        multiple = -1",
+    "        while shifted_divisor >= HALF_INT_MIN and a <= (shifted_divisor << 1):  # <- [NEW] 透過位元左移將除數與倍率同步倍增至不超過被除數的最大值",
+    "            shifted_divisor <<= 1",
+    "            multiple <<= 1",
+    "",
+    "        quotient = 0",
+    "        while a <= b:  # <- [NEW] 由高位向低位逐次試減除數倍數（二進位長除法）",
+    "            if a <= shifted_divisor:",
+    "                a -= shifted_divisor",
+    "                quotient += multiple",
+    "            shifted_divisor >>= 1  # <- [NEW] 將倍增除數右移減半以測試下一位元",
+    "            multiple >>= 1",
+    "",
+    "        return quotient if negative else -quotient  # <- [NEW] 還原最終正負號（商於負數域中累積）"
+  ],
+  "annotatedCode": "class Solution:\n    def divide(self, dividend: int, divisor: int) -> int:\n        [[new|INT_MAX = (1 << 31) - 1|Upper bound of signed 32-bit integer (2147483647) via bit shift|以位元位移建構有號 32 位元整數上限（2147483647）]]\n        [[new|INT_MIN = -(1 << 31)|Lower bound of signed 32-bit integer (-2147483648)|有號 32 位元整數下限（-2147483648）]]\n        [[new|HALF_INT_MIN = -(1 << 30)|Threshold (-2^30) to prevent 32-bit overflow before left-shifting|倍增前防溢位門檻（-2^30），確保左移一位不超出 INT_MIN]]\n\n        [[new|if dividend == INT_MIN and divisor == -1:|Handle the only 32-bit signed division overflow case|特判唯一會導致 32 位元溢位的案例（-2^31 / -1）]]\n            return INT_MAX\n\n        [[new|negative = (dividend < 0) ^ (divisor < 0)|Determine result sign using XOR of operand signs|以互斥或判斷商的正負號]]\n\n        [[new|a = dividend if dividend < 0 else -dividend|Convert dividend to negative space to safely handle INT_MIN|將被除數轉至負數域以安全處理 INT_MIN]]\n        [[new|b = divisor if divisor < 0 else -divisor|Convert divisor to negative space|將除數轉至負數域]]\n\n        shifted_divisor = b\n        multiple = -1\n        [[new|while shifted_divisor >= HALF_INT_MIN and a <= (shifted_divisor << 1):|Exponentially double divisor and multiple via left shift until largest <= dividend|透過位元左移將除數與倍率同步倍增至不超過被除數的最大值]]\n            shifted_divisor <<= 1\n            multiple <<= 1\n\n        quotient = 0\n        [[new|while a <= b:|Subtract shifted multiples from highest bit down to lowest (binary long division)|由高位向低位逐次試減除數倍數（二進位長除法）]]\n            if a <= shifted_divisor:\n                a -= shifted_divisor\n                quotient += multiple\n            [[new|shifted_divisor >>= 1|Halve shifted divisor for the next lower bit|將倍增除數右移減半以測試下一位元]]\n            multiple >>= 1\n\n        [[new|return quotient if negative else -quotient|Restore final sign (quotient was accumulated in negative space)|還原最終正負號（商於負數域中累積）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "dividend": 10,
+        "divisor": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "dividend": 7,
+        "divisor": -3
+      },
+      "expected": -2
+    },
+    {
+      "input": {
+        "dividend": -7,
+        "divisor": 3
+      },
+      "expected": -2
+    },
+    {
+      "input": {
+        "dividend": -7,
+        "divisor": -3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "dividend": 0,
+        "divisor": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "dividend": 0,
+        "divisor": -5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "dividend": -2147483648,
+        "divisor": -1
+      },
+      "expected": 2147483647
+    },
+    {
+      "input": {
+        "dividend": -2147483648,
+        "divisor": 1
+      },
+      "expected": -2147483648
+    },
+    {
+      "input": {
+        "dividend": -2147483648,
+        "divisor": 2
+      },
+      "expected": -1073741824
+    },
+    {
+      "input": {
+        "dividend": -2147483648,
+        "divisor": -2147483648
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "dividend": 2147483647,
+        "divisor": -2147483648
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "dividend": 2147483647,
+        "divisor": 1
+      },
+      "expected": 2147483647
+    },
+    {
+      "input": {
+        "dividend": 2147483647,
+        "divisor": -1
+      },
+      "expected": -2147483647
+    },
+    {
+      "input": {
+        "dividend": 2147483647,
+        "divisor": 3
+      },
+      "expected": 715827882
+    }
+  ]
+}

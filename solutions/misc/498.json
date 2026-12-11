@@ -1,0 +1,219 @@
+{
+  "problemId": 498,
+  "titleSlug": "diagonal-traverse",
+  "title": "Diagonal Traverse",
+  "titleZh": "對角線走訪",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/diagonal-traverse/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "mat": "輸入的 m x n 二維整數矩陣",
+    "rows": "矩陣的列數 m",
+    "cols": "矩陣的行數 n",
+    "res": "依對角線順序收集的結果陣列",
+    "r": "目前走訪位置的列索引",
+    "c": "目前走訪位置的行索引",
+    "up": "方向旗標：True 表示向右上移動，False 表示向左下移動"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(1)"
+  },
+  "summary": "採用方向邊界反射模擬（Directional Boundary-Reflection Simulation）依序走訪矩陣中的每個元素。從座標 (0, 0) 出發並以布林旗標 up 追蹤目前對角線方向（True 為向右上、False 為向左下），總共執行 m * n 步。每步先記錄 mat[r][c]，再依方向與邊界轉向：向右上時優先判斷是否觸及右邊界 c == cols - 1（下移一列並反轉方向），其次判斷上邊界 r == 0（右移一行並反轉方向），否則正常向右上 (r - 1, c + 1)；向左下時優先判斷是否觸及下邊界 r == rows - 1（右移一行並反轉方向），其次判斷左邊界 c == 0（下移一列並反轉方向），否則正常向左下 (r + 1, c - 1)。優先檢查右／下邊界可正確處理右上角與左下角的角落轉向。每個元素僅走訪一次，時間複雜度為 O(m * n)，不含輸出陣列的額外空間複雜度為 O(1)。",
+  "entryPoint": "findDiagonalOrder",
+  "devPreview": [
+    "class Solution:",
+    "    def findDiagonalOrder(self, mat: list[list[int]]) -> list[int]:",
+    "        rows, cols = len(mat), len(mat[0])  # <- [NEW] 取得矩陣的列數與行數",
+    "        res = []  # <- [NEW] 初始化結果陣列以儲存對角線走訪元素",
+    "        r, c = 0, 0  # <- [NEW] 從矩陣左上角座標 (0, 0) 開始走訪",
+    "        up = True  # <- [NEW] 初始化方向旗標為 True，表示先向右上走訪",
+    "        for _ in range(rows * cols):  # <- [NEW] 恰好走訪矩陣中所有 m * n 個元素",
+    "            res.append(mat[r][c])  # <- [NEW] 將目前座標的元素加入結果陣列",
+    "            if up:  # <- [NEW] 目前為向右上移動方向",
+    "                if c == cols - 1:  # <- [NEW] 若觸及右邊界（含右上角），優先下移一列並改為向左下",
+    "                    r += 1  # <- [NEW] 列索引加 1 移至下一列",
+    "                    up = False  # <- [NEW] 反轉方向為向左下",
+    "                elif r == 0:  # <- [NEW] 若觸及上邊界，右移一行並改為向左下",
+    "                    c += 1  # <- [NEW] 行索引加 1 移至右方相鄰行",
+    "                    up = False  # <- [NEW] 反轉方向為向左下",
+    "                else:  # <- [NEW] 未觸及邊界時沿對角線向右上推進",
+    "                    r -= 1  # <- [NEW] 列索引減 1（向上）",
+    "                    c += 1  # <- [NEW] 行索引加 1（向右）",
+    "            else:  # <- [NEW] 目前為向左下移動方向",
+    "                if r == rows - 1:  # <- [NEW] 若觸及下邊界（含左下角），優先右移一行並改為向右上",
+    "                    c += 1  # <- [NEW] 行索引加 1 移至右方相鄰行",
+    "                    up = True  # <- [NEW] 反轉方向為向右上",
+    "                elif c == 0:  # <- [NEW] 若觸及左邊界，下移一列並改為向右上",
+    "                    r += 1  # <- [NEW] 列索引加 1 移至下一列",
+    "                    up = True  # <- [NEW] 反轉方向為向右上",
+    "                else:  # <- [NEW] 未觸及邊界時沿對角線向左下推進",
+    "                    r += 1  # <- [NEW] 列索引加 1（向下）",
+    "                    c -= 1  # <- [NEW] 行索引減 1（向左）",
+    "        return res  # <- [NEW] 回傳完整的對角線走訪結果陣列"
+  ],
+  "annotatedCode": "class Solution:\n    def findDiagonalOrder(self, mat: list[list[int]]) -> list[int]:\n        [[new|rows, cols = len(mat), len(mat[0])|Read matrix dimensions (rows and columns)|取得矩陣的列數與行數]]\n        [[new|res = []|Initialize result list for diagonal traversal order|初始化結果陣列以儲存對角線走訪元素]]\n        [[new|r, c = 0, 0|Start traversal at top-left cell (0, 0)|從矩陣左上角座標 (0, 0) 開始走訪]]\n        [[new|up = True|Initialize direction flag to move up-right first|初始化方向旗標為 True，表示先向右上走訪]]\n        [[new|for _ in range(rows * cols):|Visit every cell in the matrix exactly once|恰好走訪矩陣中所有 m * n 個元素]]\n            [[new|res.append(mat[r][c])|Append current cell value to the result|將目前座標的元素加入結果陣列]]\n            [[new|if up:|Handle up-right diagonal movement|目前為向右上移動方向]]\n                [[new|if c == cols - 1:|Hit right boundary (check before top boundary for top-right corner): move down and flip direction|若觸及右邊界（含右上角），優先下移一列並改為向左下]]\n                    [[new|r += 1|Step down one row|列索引加 1 移至下一列]]\n                    [[new|up = False|Flip direction to down-left|反轉方向為向左下]]\n                [[new|elif r == 0:|Hit top boundary: move right and flip direction|若觸及上邊界，右移一行並改為向左下]]\n                    [[new|c += 1|Step right one column|行索引加 1 移至右方相鄰行]]\n                    [[new|up = False|Flip direction to down-left|反轉方向為向左下]]\n                [[new|else:|Continue moving diagonally up-right|未觸及邊界時沿對角線向右上推進]]\n                    [[new|r -= 1|Move up one row|列索引減 1（向上）]]\n                    [[new|c += 1|Move right one column|行索引加 1（向右）]]\n            [[new|else:|Handle down-left diagonal movement|目前為向左下移動方向]]\n                [[new|if r == rows - 1:|Hit bottom boundary (check before left boundary for bottom-left corner): move right and flip direction|若觸及下邊界（含左下角），優先右移一行並改為向右上]]\n                    [[new|c += 1|Step right one column|行索引加 1 移至右方相鄰行]]\n                    [[new|up = True|Flip direction to up-right|反轉方向為向右上]]\n                [[new|elif c == 0:|Hit left boundary: move down and flip direction|若觸及左邊界，下移一列並改為向右上]]\n                    [[new|r += 1|Step down one row|列索引加 1 移至下一列]]\n                    [[new|up = True|Flip direction to up-right|反轉方向為向右上]]\n                [[new|else:|Continue moving diagonally down-left|未觸及邊界時沿對角線向左下推進]]\n                    [[new|r += 1|Move down one row|列索引加 1（向下）]]\n                    [[new|c -= 1|Move left one column|行索引減 1（向左）]]\n        [[new|return res|Return all elements in diagonal order|回傳完整的對角線走訪結果陣列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        4,
+        7,
+        5,
+        3,
+        6,
+        8,
+        9
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        4,
+        5,
+        3,
+        6
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            -1,
+            2
+          ],
+          [
+            3,
+            -4
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        2,
+        3,
+        5,
+        -4,
+        6
+      ]
+    }
+  ]
+}

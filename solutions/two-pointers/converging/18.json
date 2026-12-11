@@ -1,0 +1,261 @@
+{
+  "problemId": 18,
+  "titleSlug": "4sum",
+  "title": "4Sum",
+  "titleZh": "四數之和",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/4sum/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Sorting"
+  ],
+  "patternIds": [
+    "two-pointers/converging"
+  ],
+  "templateVariant": "patterns/two-pointers/converging_2.py",
+  "variableMapping": {
+    "nums": "排序後的輸入整數陣列",
+    "target": "四數之和的目標值",
+    "i": "第一層迴圈固定的第一個元素索引",
+    "j": "第二層迴圈固定的第二個元素索引",
+    "left": "左指標，從 j + 1 向右收斂",
+    "right": "右指標，從 len(nums) - 1 向左收斂",
+    "total": "當前四數之和 nums[i] + nums[j] + nums[left] + nums[right]",
+    "res": "儲存所有不重複四元組的結果陣列"
+  },
+  "complexity": {
+    "time": "O(N^3)",
+    "space": "O(1)"
+  },
+  "summary": "先將陣列由小到大排序，接著使用兩層外層迴圈依序固定前兩個元素 nums[i] 與 nums[j]（各自在同層跳過重複值以避免產生重複四元組），將問題降維為在區間 [j + 1, len(nums) - 1] 上執行雙端收斂雙指標（Converging Two Pointers）。依四數之和 total 與 target 的大小關係向中間夾擠，當 total == target 時收集四元組並同步跳過相鄰重複的 left 與 right，確保回傳所有不重複的合法四元組。",
+  "entryPoint": "fourSum",
+  "devPreview": [
+    "class Solution:",
+    "    def fourSum(self, nums: list[int], target: int) -> list[list[int]]:",
+    "        nums.sort()",
+    "        res = []",
+    "        for i in range(len(nums) - 3):  # <- [NEW] 第一層迴圈固定第一個元素 nums[i]，將四數之和降維為右側區間的三數之和",
+    "            if i > 0 and nums[i] == nums[i - 1]:  # <- [NEW] 跳過重複的第一個固定元素 nums[i]，避免產生重複四元組",
+    "                continue  # <- [NEW] 略過重複值，前往下一個相異元素",
+    "            for j in range(i + 1, len(nums) - 2):  # <- [NEW] 第二層迴圈固定第二個元素 nums[j]，將問題進一步降維為右側區間的排序兩數之和",
+    "                if j > i + 1 and nums[j] == nums[j - 1]:  # <- [NEW] 在同一輪 i 中跳過重複的第二個固定元素 nums[j]，避免重複四元組",
+    "                    continue  # <- [NEW] 略過重複值，前往下一個相異元素",
+    "                left, right = j + 1, len(nums) - 1  # <- [MOD] 左指標改由 j + 1 出發（而非 0），僅在兩個固定元素的右側區間收斂搜尋",
+    "                while left < right:",
+    "                    total = nums[i] + nums[j] + nums[left] + nums[right]  # <- [MOD] 改為計算包含兩個固定元素在內的四數總和",
+    "                    if total < target:",
+    "                        left += 1",
+    "                    elif total > target:",
+    "                        right -= 1",
+    "                    else:",
+    "                        res.append([nums[i], nums[j], nums[left], nums[right]])  # <- [MOD] 收集包含固定元素 nums[i] 與 nums[j] 的完整四元組",
+    "                        left += 1",
+    "                        right -= 1",
+    "                        while left < right and nums[left] == nums[left - 1]:",
+    "                            left += 1",
+    "                        while left < right and nums[right] == nums[right + 1]:",
+    "                            right -= 1",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def fourSum(self, nums: list[int], target: int) -> list[list[int]]:\n        nums.sort()\n        res = []\n        [[new|for i in range(len(nums) - 3):|Fix the first element nums[i] in the outer loop to reduce 4Sum to 3Sum on the suffix|第一層迴圈固定第一個元素 nums[i]，將四數之和降維為右側區間的三數之和]]\n            [[new|if i > 0 and nums[i] == nums[i - 1]:|Skip duplicate values of the first fixed element to avoid duplicate quadruplets|跳過重複的第一個固定元素 nums[i]，避免產生重複四元組]]\n                [[new|continue|Advance to the next distinct first element|略過重複值，前往下一個相異元素]]\n            [[new|for j in range(i + 1, len(nums) - 2):|Fix the second element nums[j] to reduce the remaining subproblem to sorted 2Sum|第二層迴圈固定第二個元素 nums[j]，將問題進一步降維為右側區間的排序兩數之和]]\n                [[new|if j > i + 1 and nums[j] == nums[j - 1]:|Skip duplicate values of the second fixed element within the same i|在同一輪 i 中跳過重複的第二個固定元素 nums[j]，避免重複四元組]]\n                    [[new|continue|Advance to the next distinct second element|略過重複值，前往下一個相異元素]]\n                [[mod|left, right = j + 1, len(nums) - 1|Start left at j + 1 instead of 0 to search strictly after both fixed elements|左指標改由 j + 1 出發（而非 0），僅在兩個固定元素的右側區間收斂搜尋]]\n                while left < right:\n                    [[mod|total = nums[i] + nums[j] + nums[left] + nums[right]|Sum all four elements instead of only the two pointer values|改為計算包含兩個固定元素在內的四數總和]]\n                    if total < target:\n                        left += 1\n                    elif total > target:\n                        right -= 1\n                    else:\n                        [[mod|res.append([nums[i], nums[j], nums[left], nums[right]])|Collect the full quadruplet including both fixed elements nums[i] and nums[j]|收集包含固定元素 nums[i] 與 nums[j] 的完整四元組]]\n                        left += 1\n                        right -= 1\n                        while left < right and nums[left] == nums[left - 1]:\n                            left += 1\n                        while left < right and nums[right] == nums[right + 1]:\n                            right -= 1\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          -1,
+          0,
+          -2,
+          2
+        ],
+        "target": 0
+      },
+      "expected": [
+        [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        [
+          -2,
+          0,
+          0,
+          2
+        ],
+        [
+          -1,
+          0,
+          0,
+          1
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "target": 8
+      },
+      "expected": [
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "target": 6
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          -2,
+          -1,
+          -1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "target": 0
+      },
+      "expected": [
+        [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        [
+          -1,
+          -1,
+          1,
+          1
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -4,
+          -3,
+          -2,
+          -1
+        ],
+        "target": -10
+      },
+      "expected": [
+        [
+          -4,
+          -3,
+          -2,
+          -1
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1000000000,
+          1000000000,
+          1000000000
+        ],
+        "target": -294967296
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          -3,
+          -2,
+          -1,
+          0,
+          0,
+          1,
+          2,
+          3
+        ],
+        "target": 0
+      },
+      "expected": [
+        [
+          -3,
+          -2,
+          2,
+          3
+        ],
+        [
+          -3,
+          -1,
+          1,
+          3
+        ],
+        [
+          -3,
+          0,
+          0,
+          3
+        ],
+        [
+          -3,
+          0,
+          1,
+          2
+        ],
+        [
+          -2,
+          -1,
+          0,
+          3
+        ],
+        [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        [
+          -2,
+          0,
+          0,
+          2
+        ],
+        [
+          -1,
+          0,
+          0,
+          1
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

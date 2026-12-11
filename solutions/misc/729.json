@@ -1,0 +1,364 @@
+{
+  "problemId": 729,
+  "titleSlug": "my-calendar-i",
+  "title": "My Calendar I",
+  "titleZh": "我的日程安排表 I",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/my-calendar-i/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Design",
+    "Segment Tree",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "booked": "按起點遞增排序且互不重疊的已預訂半開區間列表，每個元素為 (startTime, endTime)",
+    "startTime": "欲預訂事件的起始時間（含）",
+    "endTime": "欲預訂事件的結束時間（不含）",
+    "idx": "二分搜尋 bisect_right 定位新區間在 booked 中的有序插入索引"
+  },
+  "complexity": {
+    "time": "O(n) worst-case per book call due to list insertion (O(log n) for binary search lookup), O(n^2) total for n calls",
+    "space": "O(n) to store up to n non-overlapping booked intervals"
+  },
+  "summary": "以有序列表 self.booked 維護所有已預訂且互不重疊的半開區間 [startTime, endTime)。每次呼叫 book(startTime, endTime) 時，利用 bisect_right(self.booked, (startTime, endTime)) 在 O(log n) 時間內定位新區間的插入索引 idx；由於現有區間皆有序且不相交，僅需檢查相鄰的左右兩個區間是否衝突——若前一個區間的終點 self.booked[idx - 1][1] > startTime，或後一個區間的起點 self.booked[idx][0] < endTime，代表發生雙重預訂而回傳 False；否則在 idx 處插入新區間並回傳 True，半開區間端點恰好相接（例如 [10, 20) 與 [20, 30)）則不視為重疊。",
+  "entryPoint": "MyCalendar",
+  "devPreview": [
+    "from bisect import bisect_right",
+    "",
+    "",
+    "class MyCalendar:",
+    "    def __init__(self):",
+    "        self.booked: list[tuple[int, int]] = []  # <- [NEW] 維護按起點排序且互不重疊的半開區間 [start, end) 列表",
+    "",
+    "    def book(self, startTime: int, endTime: int) -> bool:",
+    "        idx = bisect_right(self.booked, (startTime, endTime))  # <- [NEW] 以 bisect_right 在 O(log n) 時間定位新區間的有序插入位置",
+    "        if idx > 0 and self.booked[idx - 1][1] > startTime:  # <- [NEW] 若前一個區間的終點嚴格大於 startTime，代表與前區間重疊",
+    "            return False",
+    "        if idx < len(self.booked) and self.booked[idx][0] < endTime:  # <- [NEW] 若後一個區間的起點嚴格小於 endTime，代表與後區間重疊",
+    "            return False",
+    "        self.booked.insert(idx, (startTime, endTime))  # <- [NEW] 將不重疊的新區間插入 idx 位置以維持有序不變性",
+    "        return True"
+  ],
+  "annotatedCode": "from bisect import bisect_right\n\n\nclass MyCalendar:\n    def __init__(self):\n        [[new|self.booked: list[tuple[int, int]] = []|Maintain a sorted list of non-overlapping half-open intervals [start, end)|維護按起點排序且互不重疊的半開區間 [start, end) 列表]]\n\n    def book(self, startTime: int, endTime: int) -> bool:\n        [[new|idx = bisect_right(self.booked, (startTime, endTime))|Binary search the sorted insertion position for the new interval in O(log n) time|以 bisect_right 在 O(log n) 時間定位新區間的有序插入位置]]\n        [[new|if idx > 0 and self.booked[idx - 1][1] > startTime:|Overlap with the preceding interval if its end strictly exceeds startTime|若前一個區間的終點嚴格大於 startTime，代表與前區間重疊]]\n            return False\n        [[new|if idx < len(self.booked) and self.booked[idx][0] < endTime:|Overlap with the following interval if its start is strictly less than endTime|若後一個區間的起點嚴格小於 endTime，代表與後區間重疊]]\n            return False\n        [[new|self.booked.insert(idx, (startTime, endTime))|Insert the non-overlapping interval at idx to preserve sorted order|將不重疊的新區間插入 idx 位置以維持有序不變性]]\n        return True\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendar",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            20
+          ],
+          [
+            15,
+            25
+          ],
+          [
+            20,
+            30
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendar",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            20
+          ],
+          [
+            20,
+            30
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            30,
+            40
+          ],
+          [
+            19,
+            21
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendar",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            20
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            10,
+            15
+          ],
+          [
+            10,
+            25
+          ],
+          [
+            15,
+            20
+          ],
+          [
+            5,
+            20
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendar",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            20,
+            40
+          ],
+          [
+            25,
+            35
+          ],
+          [
+            10,
+            50
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            40,
+            50
+          ],
+          [
+            15,
+            45
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendar",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            500000000,
+            1000000000
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            100,
+            200
+          ],
+          [
+            1,
+            100
+          ],
+          [
+            999999999,
+            1000000000
+          ],
+          [
+            200,
+            500000000
+          ],
+          [
+            0,
+            1000000000
+          ],
+          [
+            499999999,
+            500000001
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyCalendar",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book",
+          "book"
+        ],
+        "args": [
+          [],
+          [
+            47,
+            50
+          ],
+          [
+            33,
+            41
+          ],
+          [
+            39,
+            45
+          ],
+          [
+            33,
+            42
+          ],
+          [
+            25,
+            32
+          ],
+          [
+            26,
+            35
+          ],
+          [
+            19,
+            25
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            8,
+            13
+          ],
+          [
+            18,
+            27
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ]
+    }
+  ]
+}

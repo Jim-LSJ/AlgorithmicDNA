@@ -1,0 +1,139 @@
+{
+  "problemId": 825,
+  "titleSlug": "friends-of-appropriate-ages",
+  "title": "Friends Of Appropriate Ages",
+  "titleZh": "適齡的朋友",
+  "difficulty": "Medium",
+  "rating": 1697.0,
+  "contest": "Weekly Contest 82",
+  "leetcodeUrl": "https://leetcode.com/problems/friends-of-appropriate-ages/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "ages": "輸入的年齡陣列，每位成員的年齡介於 1 至 120 之間",
+    "cnt": "長度為 121 的頻率陣列，cnt[a] 記錄年齡為 a 的人數",
+    "age": "當前枚舉的發送者年齡",
+    "prefix": "頻率陣列 cnt 的一維前綴和陣列，prefix[k] 表示年齡小於 k 的總人數",
+    "i": "建構前綴和時遍歷頻率陣列 cnt 的索引（對應年齡值）",
+    "num": "建構前綴和時當前年齡 i 對應的人數 cnt[i]",
+    "ans": "累計的好友請求總數",
+    "low": "當前發送者年齡對應的排除下界 age // 2 + 7，合法接收者需嚴格大於 low",
+    "valid": "單一該年齡發送者可寄出好友請求的合法對象人數（已排除自己）"
+  },
+  "complexity": {
+    "time": "O(n + A)",
+    "space": "O(A)"
+  },
+  "summary": "先化簡三條不發送好友請求的條件：第三條（age[y] > 100 且 age[x] < 100）已被第二條（age[y] > age[x]）完全涵蓋，因此 x 會向 y 發送好友請求若且唯若 0.5 * age[x] + 7 < age[y] <= age[x]。由於年齡皆為整數，無論 age[x] 為奇數或偶數，該不等式皆等價於 age[x] // 2 + 7 < age[y] <= age[x]；且當 age[x] <= 14 時，下界 age[x] // 2 + 7 >= age[x]，不存在任何合法接收者。利用題目年齡值域極小（1 <= ages[i] <= 120，記值域上限為 A = 120）的特性，先統計每個年齡的出現次數 cnt[0..120]，再套用一維前綴和模板建立 prefix[0..121]。接著枚舉每個發送者年齡 age ∈ [15, 120]（跳過 cnt[age] == 0），以 O(1) 區間和查詢年齡落在 (low, age] 內的總人數 prefix[age + 1] - prefix[low + 1]，扣掉發送者本人（減 1）後乘上該年齡人數 cnt[age] 並累加至答案。時間複雜度為 O(n + A)，額外空間複雜度為 O(A)。",
+  "entryPoint": "numFriendRequests",
+  "devPreview": [
+    "class Solution:",
+    "    def numFriendRequests(self, ages: list[int]) -> int:",
+    "        cnt = [0] * 121  # <- [NEW] 針對 1..120 的有限年齡值域建立頻率陣列",
+    "        for age in ages:",
+    "            cnt[age] += 1",
+    "",
+    "        prefix = [0] * (len(cnt) + 1)  # <- [MOD] 改對頻率陣列 cnt 建立一維前綴和，而非原始輸入陣列",
+    "        for i, num in enumerate(cnt):",
+    "            prefix[i + 1] = prefix[i] + num",
+    "",
+    "        ans = 0",
+    "        for age in range(15, 121):  # <- [NEW] 僅年齡 >= 15 時才存在非空合法接收區間（age // 2 + 7 < age）",
+    "            if cnt[age] == 0:",
+    "                continue",
+    "            low = age // 2 + 7  # <- [NEW] 由條件 age[y] <= 0.5 * age[x] + 7 推導出的排除下界",
+    "            valid = prefix[age + 1] - prefix[low + 1] - 1  # <- [MOD] 查詢區間 (low, age] 的人數總和，並減 1 排除發送者本人",
+    "            ans += cnt[age] * valid  # <- [NEW] 將每位發送者的合法對象數乘上該年齡人數，累加至總請求數",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def numFriendRequests(self, ages: list[int]) -> int:\n        [[new|cnt = [0] * 121|Build frequency array over bounded age range 1..120|針對 1..120 的有限年齡值域建立頻率陣列]]\n        for age in ages:\n            cnt[age] += 1\n\n        [[mod|prefix = [0] * (len(cnt) + 1)|Build 1D prefix sum over frequency array cnt instead of raw input|改對頻率陣列 cnt 建立一維前綴和，而非原始輸入陣列]]\n        for i, num in enumerate(cnt):\n            prefix[i + 1] = prefix[i] + num\n\n        ans = 0\n        [[new|for age in range(15, 121):|Only ages >= 15 have non-empty valid range (age // 2 + 7 < age)|僅年齡 >= 15 時才存在非空合法接收區間（age // 2 + 7 < age）]]\n            if cnt[age] == 0:\n                continue\n            [[new|low = age // 2 + 7|Lower bound excluded by condition age[y] <= 0.5 * age[x] + 7|由條件 age[y] <= 0.5 * age[x] + 7 推導出的排除下界]]\n            [[mod|valid = prefix[age + 1] - prefix[low + 1] - 1|Query range sum on (low, age] and subtract 1 to exclude self|查詢區間 (low, age] 的人數總和，並減 1 排除發送者本人]]\n            [[new|ans += cnt[age] * valid|Multiply valid recipients per person by the number of senders at this age|將每位發送者的合法對象數乘上該年齡人數，累加至總請求數]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "ages": [
+          16,
+          16
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "ages": [
+          16,
+          17,
+          18
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "ages": [
+          20,
+          30,
+          100,
+          110,
+          120
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "ages": [
+          14,
+          14,
+          10
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "ages": [
+          15,
+          15
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "ages": [
+          50
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "ages": [
+          120,
+          120,
+          68,
+          67
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "ages": [
+          99,
+          100,
+          101
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

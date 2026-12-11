@@ -1,0 +1,149 @@
+{
+  "problemId": 609,
+  "titleSlug": "find-duplicate-file-in-system",
+  "title": "Find Duplicate File in System",
+  "titleZh": "在系統中尋找重複檔案",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/find-duplicate-file-in-system/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_2.py",
+  "variableMapping": {
+    "paths": "輸入的目錄與檔案資訊字串列表",
+    "groups": "defaultdict(list)，以檔案內容為鍵，記錄所有具有相同內容的完整檔案路徑列表",
+    "root_dir": "當前字串拆分出的目錄路徑",
+    "name": "當前檔案標記拆分出的檔案名稱",
+    "content": "左括號後的內容字串，去除結尾右括號後作為雜湊分組鍵值"
+  },
+  "complexity": {
+    "time": "O(total_chars)",
+    "space": "O(total_chars)"
+  },
+  "summary": "使用 defaultdict(list) 依檔案內容進行雜湊分組。逐一將每個目錄資訊依空白拆分為目錄路徑與檔案標記，再以左括號切出檔名與內容，將完整路徑 root_dir/name 加入對應內容的群組中；最後過濾並回傳檔案數大於 1 的所有重複群組，時間與空間複雜度皆為 O(total_chars)。",
+  "entryPoint": "findDuplicate",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def findDuplicate(self, paths: list[str]) -> list[list[str]]:",
+    "        groups = defaultdict(list)",
+    "        for entry in paths:",
+    "            root_dir, *tokens = entry.split(\" \")  # <- [NEW] 將目錄資訊依空白拆分為目錄路徑與各個檔案標記",
+    "            for token in tokens:  # <- [NEW] 遍歷當前目錄下的每一個檔案標記",
+    "                name, content = token.split(\"(\")  # <- [MOD] 依左括號拆分檔名與原始內容作為分組鍵值，取代排序字串的方式",
+    "                groups[content[:-1]].append(f\"{root_dir}/{name}\")  # <- [MOD] 去除結尾右括號以檔案內容為鍵，將完整檔案路徑加入對應群組",
+    "        return [files for files in groups.values() if len(files) > 1]  # <- [MOD] 過濾僅有一個檔案的群組，只回傳包含兩個以上重複檔案的路徑列表"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def findDuplicate(self, paths: list[str]) -> list[list[str]]:\n        groups = defaultdict(list)\n        for entry in paths:\n            [[new|root_dir, *tokens = entry.split(\" \")|Split the directory entry into the directory path and individual file tokens|將目錄資訊依空白拆分為目錄路徑與各個檔案標記]]\n            [[new|for token in tokens:|Iterate through each file token in the current directory|遍歷當前目錄下的每一個檔案標記]]\n                [[mod|name, content = token.split(\"(\")|Parse the file name and raw content as the grouping key instead of sorting characters|依左括號拆分檔名與原始內容作為分組鍵值，取代排序字串的方式]]\n                [[mod|groups[content[:-1]].append(f\"{root_dir}/{name}\")|Strip the trailing parenthesis to key by exact file content and record the full file path|去除結尾右括號以檔案內容為鍵，將完整檔案路徑加入對應群組]]\n        [[mod|return [files for files in groups.values() if len(files) > 1]|Filter out unique files and return only groups containing at least two duplicate paths|過濾僅有一個檔案的群組，只回傳包含兩個以上重複檔案的路徑列表]]\n",
+  "testCases": [
+    {
+      "input": {
+        "paths": [
+          "root/a 1.txt(abcd) 2.txt(efgh)",
+          "root/c 3.txt(abcd)",
+          "root/c/d 4.txt(efgh)",
+          "root 4.txt(efgh)"
+        ]
+      },
+      "expected": [
+        [
+          "root/a/1.txt",
+          "root/c/3.txt"
+        ],
+        [
+          "root/a/2.txt",
+          "root/c/d/4.txt",
+          "root/4.txt"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [
+          "root/a 1.txt(abcd) 2.txt(efgh)",
+          "root/c 3.txt(abcd)",
+          "root/c/d 4.txt(efgh)"
+        ]
+      },
+      "expected": [
+        [
+          "root/a/1.txt",
+          "root/c/3.txt"
+        ],
+        [
+          "root/a/2.txt",
+          "root/c/d/4.txt"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [
+          "root/a 1.txt(abcd) 2.txt(efgh)",
+          "root/b 3.txt(ijkl)"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [
+          "root/a 1.txt(same) 2.txt(same) 3.txt(diff)"
+        ]
+      },
+      "expected": [
+        [
+          "root/a/1.txt",
+          "root/a/2.txt"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [
+          "root/a f1() f2()",
+          "root/b f3(nonempty)"
+        ]
+      },
+      "expected": [
+        [
+          "root/a/f1",
+          "root/a/f2"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [
+          "root a.txt(1) b.txt(2)",
+          "root/sub c.txt(1) d.txt(3)",
+          "root/sub/deep e.txt(2)"
+        ]
+      },
+      "expected": [
+        [
+          "root/a.txt",
+          "root/sub/c.txt"
+        ],
+        [
+          "root/b.txt",
+          "root/sub/deep/e.txt"
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

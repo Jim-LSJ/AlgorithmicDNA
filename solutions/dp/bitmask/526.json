@@ -1,0 +1,105 @@
+{
+  "problemId": 526,
+  "titleSlug": "beautiful-arrangement",
+  "title": "Beautiful Arrangement",
+  "titleZh": "優美的排列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/beautiful-arrangement/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "n": "排列長度與可選整數上限（包含整數 1 到 n）",
+    "dp": "帶 @lru_cache(None) 記憶化的狀態壓縮遞迴函式，回傳在已選集合 used_mask 下可構成的優美排列總數",
+    "used_mask": "位元遮罩，第 (i - 1) 個位元為 1 表示整數 i 已被填入排列中",
+    "pos": "當前準備填入的 1-indexed 位置，等於 used_mask 中 1 的位元數加 1",
+    "total": "累計從當前狀態出發的所有合法優美排列總數",
+    "i": "嘗試填入當前位置 pos 的候選整數（1 到 n）"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(2^n)"
+  },
+  "summary": "本題採用由上而下記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）計算優美排列總數。由於 n <= 15，我們可以用一個長度為 n 的位元遮罩 used_mask 表示整數 1 到 n 的使用狀態，其中第 (i - 1) 位元為 1 代表整數 i 已經被放入排列中。當前待填入的 1-indexed 位置 pos 可由 bin(used_mask).count('1') + 1 唯一決定，因此狀態空間僅需 2^n 種遮罩。當 pos > n 時，表示所有位置皆已合法填滿，回傳 1。否則枚舉所有 1 到 n 的候選整數 i，若整數 i 尚未被使用（not (used_mask & (1 << (i - 1)))）且與 pos 滿足整除條件（pos % i == 0 或 i % pos == 0），便將 i 標記為已使用並累加子問題 dp(used_mask + (1 << (i - 1))) 的結果。每個狀態至多遍歷 n 個候選數字，總時間複雜度為 O(n * 2^n)，記憶化空間複雜度為 O(2^n)。",
+  "entryPoint": "countArrangement",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def countArrangement(self, n: int) -> int:",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int) -> int:  # <- [MOD] 僅以位元遮罩 used_mask 作為狀態，因當前填入位置可由已選數字數量唯一決定",
+    "            pos = bin(used_mask).count('1') + 1  # <- [NEW] 依已使用的數字個數計算目前要填入的 1-indexed 位置",
+    "            if pos > n:  # <- [MOD] 所有 n 個位置皆已合法填滿，形成一組優美排列",
+    "                return 1  # <- [MOD] 終止條件回傳 1 代表 1 種合法排列",
+    "",
+    "            total = 0  # <- [MOD] 改為累加合法排列數，而非取最小成本",
+    "            for i in range(1, n + 1):  # <- [MOD] 枚舉 1 到 n 的每個候選整數 i 嘗試放入位置 pos",
+    "                if not (used_mask & (1 << (i - 1))) and (pos % i == 0 or i % pos == 0):  # <- [MOD] 確認整數 i 尚未被使用，且與位置 pos 滿足整除條件",
+    "                    total += dp(used_mask + (1 << (i - 1)))  # <- [MOD] 標記 i 為已使用並累加剩餘位置的合法排列數",
+    "            return total  # <- [MOD] 回傳從當前遮罩狀態出發的合法排列總數",
+    "",
+    "        return dp(0)  # <- [MOD] 從尚未放置任何數字的空遮罩狀態開始遞迴計算"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def countArrangement(self, n: int) -> int:\n        @lru_cache(None)\n        [[mod|def dp(used_mask: int) -> int:|Use only used_mask as DP state since current position is determined by popcount|僅以位元遮罩 used_mask 作為狀態，因當前填入位置可由已選數字數量唯一決定]]\n            [[new|pos = bin(used_mask).count('1') + 1|Compute the current 1-indexed position from the number of used elements|依已使用的數字個數計算目前要填入的 1-indexed 位置]]\n            [[mod|if pos > n:|All n positions have been validly filled, forming one beautiful arrangement|所有 n 個位置皆已合法填滿，形成一組優美排列]]\n                [[mod|return 1|Base case contributes 1 valid arrangement|終止條件回傳 1 代表 1 種合法排列]]\n\n            [[mod|total = 0|Accumulate count of valid arrangements instead of taking minimum cost|改為累加合法排列數，而非取最小成本]]\n            [[mod|for i in range(1, n + 1):|Try placing each candidate integer i from 1 to n at position pos|枚舉 1 到 n 的每個候選整數 i 嘗試放入位置 pos]]\n                [[mod|if not (used_mask & (1 << (i - 1))) and (pos % i == 0 or i % pos == 0):|Ensure i is unused and satisfies the divisibility condition with pos|確認整數 i 尚未被使用，且與位置 pos 滿足整除條件]]\n                    [[mod|total += dp(used_mask + (1 << (i - 1)))|Mark i as used and accumulate arrangements for the remaining positions|標記 i 為已使用並累加剩餘位置的合法排列數]]\n            [[mod|return total|Return total valid arrangements from this bitmask state|回傳從當前遮罩狀態出發的合法排列總數]]\n\n        [[mod|return dp(0)|Start from an empty bitmask with no integers placed yet|從尚未放置任何數字的空遮罩狀態開始遞迴計算]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 6
+      },
+      "expected": 36
+    },
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 700
+    },
+    {
+      "input": {
+        "n": 15
+      },
+      "expected": 24679
+    }
+  ]
+}

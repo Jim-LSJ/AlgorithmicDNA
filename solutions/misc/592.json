@@ -1,0 +1,125 @@
+{
+  "problemId": 592,
+  "titleSlug": "fraction-addition-and-subtraction",
+  "title": "Fraction Addition and Subtraction",
+  "titleZh": "分數加減運算",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/fraction-addition-and-subtraction/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Simulation",
+    "Euclidean Algorithm",
+    "Greatest Common Divisor"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "expression": "輸入的分數加減運算式字串",
+    "numer": "目前累積計算結果的分子（保留正負號）",
+    "denom": "目前累積計算結果的分母（恆為正整數）",
+    "i": "掃描運算式字串的當前索引位置",
+    "n": "運算式字串的總長度",
+    "sign": "當前解析分數的正負號（1 或 -1）",
+    "num": "當前解析出的帶正負號分子數值",
+    "den": "當前解析出的分母數值",
+    "g": "累積分子絕對值與分母的最大公因數，用於將分數化簡為最簡形式"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "線性掃描運算式字串並以通分與即時約分模擬分數加減運算。初始化累積分數為 0/1（numer = 0, denom = 1），在迴圈中依序解析每個分數的可選正負號、多位數分子 num、斜線分隔符與多位數分母 den。每讀取一個分數，利用交叉相乘通分更新 numer = numer * den + num * denom 與 denom *= den，接著以 math.gcd(abs(numer), denom) 求出最大公因數進行即時約分，避免中間數值膨脹並確保當分子為 0 時分母自動歸一為 1。整個字串僅掃描一次，且因題目保證每項分數與結果範圍有限，時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "fractionAddition",
+  "devPreview": [
+    "import math  # <- [NEW] 匯入 math 模組以使用 gcd 進行分數約分",
+    "",
+    "class Solution:",
+    "    def fractionAddition(self, expression: str) -> str:",
+    "        numer, denom = 0, 1  # <- [NEW] 初始化累積分數為 0/1",
+    "        i, n = 0, len(expression)  # <- [NEW] 初始化掃描索引與字串長度",
+    "",
+    "        while i < n:  # <- [NEW] 逐一解析運算式中的每個分數項",
+    "            sign = 1  # <- [NEW] 預設當前分數為正號",
+    "            if expression[i] in \"+-\":  # <- [NEW] 檢查當前字元是否為顯式正負號",
+    "                if expression[i] == \"-\":  # <- [NEW] 若為負號則將符號設為 -1",
+    "                    sign = -1  # <- [NEW] 記錄負號狀態",
+    "                i += 1  # <- [NEW] 跳過正負號字元",
+    "",
+    "            num = 0  # <- [NEW] 初始化當前分數的分子數值",
+    "            while i < n and expression[i].isdigit():  # <- [NEW] 連續讀取分子的每一位數字",
+    "                num = num * 10 + int(expression[i])  # <- [NEW] 累加十進位數字至分子",
+    "                i += 1  # <- [NEW] 移動索引至下一個字元",
+    "            num *= sign  # <- [NEW] 套用正負號至當前分子",
+    "",
+    "            i += 1  # <- [NEW] 跳過分數分隔符號 '/'",
+    "",
+    "            den = 0  # <- [NEW] 初始化當前分數的分母數值",
+    "            while i < n and expression[i].isdigit():  # <- [NEW] 連續讀取分母的每一位數字",
+    "                den = den * 10 + int(expression[i])  # <- [NEW] 累加十進位數字至分母",
+    "                i += 1  # <- [NEW] 移動索引至下一個字元",
+    "",
+    "            numer = numer * den + num * denom  # <- [NEW] 交叉相乘通分並累加分子",
+    "            denom *= den  # <- [NEW] 更新通分後的共同分母",
+    "",
+    "            g = math.gcd(abs(numer), denom)  # <- [NEW] 計算分子絕對值與分母的最大公因數",
+    "            numer //= g  # <- [NEW] 將累積分子除以最大公因數進行約分",
+    "            denom //= g  # <- [NEW] 將累積分母除以最大公因數進行約分",
+    "",
+    "        return f\"{numer}/{denom}\"  # <- [NEW] 以最簡分數格式回傳最終結果字串"
+  ],
+  "annotatedCode": "[[new|import math|Import math module for gcd fraction reduction|匯入 math 模組以使用 gcd 進行分數約分]]\n\nclass Solution:\n    def fractionAddition(self, expression: str) -> str:\n        [[new|numer, denom = 0, 1|Initialize accumulated fraction to 0/1|初始化累積分數為 0/1]]\n        [[new|i, n = 0, len(expression)|Initialize scan pointer and expression length|初始化掃描索引與字串長度]]\n\n        [[new|while i < n:|Parse each fraction term sequentially across the expression|逐一解析運算式中的每個分數項]]\n            [[new|sign = 1|Default the current fraction sign to positive|預設當前分數為正號]]\n            [[new|if expression[i] in \"+-\":|Check if the current character is an explicit sign|檢查當前字元是否為顯式正負號]]\n                [[new|if expression[i] == \"-\":|Set sign to negative if a minus sign is encountered|若為負號則將符號設為 -1]]\n                    [[new|sign = -1|Record negative sign|記錄負號狀態]]\n                [[new|i += 1|Advance past the sign character|跳過正負號字元]]\n\n            [[new|num = 0|Initialize numerator accumulator for the current fraction|初始化當前分數的分子數值]]\n            [[new|while i < n and expression[i].isdigit():|Read all consecutive digits of the numerator|連續讀取分子的每一位數字]]\n                [[new|num = num * 10 + int(expression[i])|Accumulate decimal digit into numerator|累加十進位數字至分子]]\n                [[new|i += 1|Advance pointer to the next character|移動索引至下一個字元]]\n            [[new|num *= sign|Apply parsed sign to the numerator|套用正負號至當前分子]]\n\n            [[new|i += 1|Skip the '/' separator between numerator and denominator|跳過分數分隔符號 '/']]\n\n            [[new|den = 0|Initialize denominator accumulator for the current fraction|初始化當前分數的分母數值]]\n            [[new|while i < n and expression[i].isdigit():|Read all consecutive digits of the denominator|連續讀取分母的每一位數字]]\n                [[new|den = den * 10 + int(expression[i])|Accumulate decimal digit into denominator|累加十進位數字至分母]]\n                [[new|i += 1|Advance pointer to the next character|移動索引至下一個字元]]\n\n            [[new|numer = numer * den + num * denom|Cross-multiply to add the current fraction to the running sum|交叉相乘通分並累加分子]]\n            [[new|denom *= den|Update the common denominator|更新通分後的共同分母]]\n\n            [[new|g = math.gcd(abs(numer), denom)|Compute greatest common divisor for immediate reduction|計算分子絕對值與分母的最大公因數]]\n            [[new|numer //= g|Reduce accumulated numerator by gcd|將累積分子除以最大公因數進行約分]]\n            [[new|denom //= g|Reduce accumulated denominator by gcd|將累積分母除以最大公因數進行約分]]\n\n        [[new|return f\"{numer}/{denom}\"|Format and return the final irreducible fraction string|以最簡分數格式回傳最終結果字串]]\n",
+  "testCases": [
+    {
+      "input": {
+        "expression": "-1/2+1/2"
+      },
+      "expected": "0/1"
+    },
+    {
+      "input": {
+        "expression": "-1/2+1/2+1/3"
+      },
+      "expected": "1/3"
+    },
+    {
+      "input": {
+        "expression": "1/3-1/2"
+      },
+      "expected": "-1/6"
+    },
+    {
+      "input": {
+        "expression": "5/3+1/3"
+      },
+      "expected": "2/1"
+    },
+    {
+      "input": {
+        "expression": "-1/10+1/10"
+      },
+      "expected": "0/1"
+    },
+    {
+      "input": {
+        "expression": "7/2+2/3-3/4"
+      },
+      "expected": "41/12"
+    },
+    {
+      "input": {
+        "expression": "-10/7"
+      },
+      "expected": "-10/7"
+    },
+    {
+      "input": {
+        "expression": "-7/3-2/3"
+      },
+      "expected": "-3/1"
+    }
+  ]
+}

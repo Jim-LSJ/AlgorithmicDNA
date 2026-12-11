@@ -1,0 +1,319 @@
+{
+  "problemId": 703,
+  "titleSlug": "kth-largest-element-in-a-stream",
+  "title": "Kth Largest Element in a Stream",
+  "titleZh": "資料流中的第 K 大元素",
+  "difficulty": "Easy",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+  "officialTags": [
+    "Tree",
+    "Design",
+    "Binary Search Tree",
+    "Heap (Priority Queue)",
+    "Binary Tree",
+    "Data Stream"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "k": "欲追蹤的第 k 大元素排名（保證 1 <= k <= 初始陣列長度 + 1）",
+    "nums": "初始化時傳入的歷史分數整數陣列",
+    "heap": "大小上限為 k 的最小堆，堆頂始終維持目前資料流中前 k 大元素的最小值（即第 k 大元素）",
+    "num": "初始化走訪 nums 時目前處理的單筆分數",
+    "val": "呼叫 add 時新加入資料流的分數"
+  },
+  "complexity": {
+    "time": "O(n log k) for __init__, O(log k) per add",
+    "space": "O(k)"
+  },
+  "summary": "採用「大小為 k 的最小堆（Top-K Min-Heap）」即時維護資料流中的前 k 大元素。最小堆中最多只保留目前為止最大的 k 個分數，因此堆頂 self.heap[0] 始終是這 k 個分數中的最小值，也就是整個資料流的第 k 大元素。初始化時逐一將 nums 中的元素透過 add 加入最小堆，確保堆大小不超過 k 且空間僅需 O(k)。每次呼叫 add(val) 時，若堆中元素數量少於 k 則直接推入；若已達 k 個且新分數 val 嚴格大於堆頂 self.heap[0]，便以 heapq.heapreplace 單次操作同時淘汰堆頂並放入 val（較先 pop 再 push 更省一次堆調整）；若 val <= self.heap[0] 則無須變動，直接回傳 self.heap[0]。初始化時間複雜度為 O(n log k)，單次 add 為 O(log k)，總空間複雜度為 O(k)。",
+  "entryPoint": "KthLargest",
+  "devPreview": [
+    "import heapq",
+    "",
+    "",
+    "class KthLargest:",
+    "    def __init__(self, k: int, nums: list[int]):",
+    "        self.k = k",
+    "        self.heap: list[int] = []  # <- [NEW] 維護大小上限為 k 的最小堆，堆頂即為目前第 k 大元素",
+    "        for num in nums:",
+    "            self.add(num)  # <- [NEW] 逐一透過 add 匯入初始分數，使初始化空間維持在 O(k)",
+    "",
+    "    def add(self, val: int) -> int:",
+    "        if len(self.heap) < self.k:",
+    "            heapq.heappush(self.heap, val)  # <- [NEW] 堆中元素不足 k 個時直接推入",
+    "        elif val > self.heap[0]:",
+    "            heapq.heapreplace(self.heap, val)  # <- [NEW] 新元素大於第 k 大時，直接以 heapreplace 替換堆頂最小值",
+    "        return self.heap[0]  # <- [NEW] 最小堆的堆頂即為目前資料流中第 k 大的元素"
+  ],
+  "annotatedCode": "import heapq\n\n\nclass KthLargest:\n    def __init__(self, k: int, nums: list[int]):\n        self.k = k\n        [[new|self.heap: list[int] = []|Maintain a min-heap of size at most k so the top is always the kth largest element|維護大小上限為 k 的最小堆，堆頂即為目前第 k 大元素]]\n        for num in nums:\n            [[new|self.add(num)|Ingest initial numbers via add to keep space bounded by O(k)|逐一透過 add 匯入初始分數，使初始化空間維持在 O(k)]]\n\n    def add(self, val: int) -> int:\n        if len(self.heap) < self.k:\n            [[new|heapq.heappush(self.heap, val)|Push directly while the heap holds fewer than k elements|堆中元素不足 k 個時直接推入]]\n        elif val > self.heap[0]:\n            [[new|heapq.heapreplace(self.heap, val)|Replace the smallest of the top k elements when val is larger|新元素大於第 k 大時，直接以 heapreplace 替換堆頂最小值]]\n        [[new|return self.heap[0]|Return the min-heap root as the current kth largest element|最小堆的堆頂即為目前資料流中第 k 大的元素]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "KthLargest",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add"
+        ],
+        "args": [
+          [
+            3,
+            [
+              4,
+              5,
+              8,
+              2
+            ]
+          ],
+          [
+            3
+          ],
+          [
+            5
+          ],
+          [
+            10
+          ],
+          [
+            9
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        4,
+        5,
+        5,
+        8,
+        8
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "KthLargest",
+          "add",
+          "add",
+          "add",
+          "add"
+        ],
+        "args": [
+          [
+            4,
+            [
+              7,
+              7,
+              7,
+              7,
+              8,
+              3
+            ]
+          ],
+          [
+            2
+          ],
+          [
+            10
+          ],
+          [
+            9
+          ],
+          [
+            9
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        7,
+        7,
+        7,
+        8
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "KthLargest",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add"
+        ],
+        "args": [
+          [
+            1,
+            []
+          ],
+          [
+            -3
+          ],
+          [
+            -2
+          ],
+          [
+            -4
+          ],
+          [
+            0
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -3,
+        -2,
+        -2,
+        0,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "KthLargest",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add"
+        ],
+        "args": [
+          [
+            2,
+            [
+              0
+            ]
+          ],
+          [
+            -1
+          ],
+          [
+            1
+          ],
+          [
+            -2
+          ],
+          [
+            -4
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "KthLargest",
+          "add",
+          "add",
+          "add",
+          "add"
+        ],
+        "args": [
+          [
+            3,
+            [
+              -5,
+              -5,
+              -5,
+              -5,
+              -10
+            ]
+          ],
+          [
+            -5
+          ],
+          [
+            -1
+          ],
+          [
+            -1
+          ],
+          [
+            -1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -5,
+        -5,
+        -5,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "KthLargest",
+          "add",
+          "add",
+          "add",
+          "add"
+        ],
+        "args": [
+          [
+            2,
+            [
+              10,
+              20,
+              30,
+              40,
+              50,
+              5
+            ]
+          ],
+          [
+            1
+          ],
+          [
+            45
+          ],
+          [
+            50
+          ],
+          [
+            60
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        40,
+        45,
+        50,
+        50
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "problemId": 84,
+  "titleSlug": "largest-rectangle-in-histogram",
+  "title": "Largest Rectangle in Histogram",
+  "titleZh": "柱狀圖中最大的矩形",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+  "officialTags": [
+    "Array",
+    "Stack",
+    "Monotonic Stack",
+    "Range Minimum/Maximum Query"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_2.py",
+  "variableMapping": {
+    "nums": "heights（尾端加上哨兵 0 的直方圖柱體高度陣列）",
+    "stack": "stack（存放柱體索引的單調遞增堆疊）",
+    "num": "h（索引 i 處的當前柱體高度）"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "採用單調遞增堆疊（Monotonic Stack）尋找每根柱子向左與向右各自第一個嚴格更矮的邊界。堆疊內儲存柱子索引並維持對應高度單調遞增；在輸入陣列尾端附加高度為 0 的哨兵後依序掃描 (i, h)，當當前柱高 h 小於堆疊頂端索引對應的高度時，表示堆疊頂端柱子的右邊界 i 已確定，隨即彈出取得其高度 height = heights[stack.pop()]，並以新的堆疊頂端 stack[-1] 作為左邊界計算寬度 width = i - stack[-1] - 1（若堆疊已空則代表左側皆不矮於該柱，寬度為 i），更新最大矩形面積 max_area。每根柱子至多入棧與出棧各一次，時間複雜度 O(N)，空間複雜度 O(N)。",
+  "entryPoint": "largestRectangleArea",
+  "devPreview": [
+    "class Solution:",
+    "    def largestRectangleArea(self, heights: list[int]) -> int:",
+    "        stack = []",
+    "        max_area = 0  # <- [NEW] 記錄目前找到的最大矩形面積",
+    "        for i, h in enumerate(heights + [0]):  # <- [MOD] 同時遍歷索引並於尾端補上高度 0 的哨兵，確保遍歷結束時清空堆疊內所有剩餘柱子",
+    "            while stack and heights[stack[-1]] > h:  # <- [MOD] 透過堆疊中儲存的索引比較柱高以維持單調遞增堆疊",
+    "                height = heights[stack.pop()]  # <- [MOD] 彈出較高柱子的索引並以其高度作為當前矩形的高",
+    "                width = i - stack[-1] - 1 if stack else i  # <- [NEW] 計算左右第一個較矮柱子之間的寬度；若堆疊為空代表左側無更矮柱子，寬度為 i",
+    "                max_area = max(max_area, height * width)  # <- [NEW] 以結算出的矩形面積更新最大面積",
+    "            stack.append(i)  # <- [MOD] 將當前柱子的索引壓入堆疊以供後續計算矩形寬度",
+    "        return max_area  # <- [MOD] 回傳最大矩形面積而非剩餘堆疊"
+  ],
+  "annotatedCode": "class Solution:\n    def largestRectangleArea(self, heights: list[int]) -> int:\n        stack = []\n        [[new|max_area = 0|Track the maximum rectangular area found so far|記錄目前找到的最大矩形面積]]\n        [[mod|for i, h in enumerate(heights + [0]):|Iterate with index and append a trailing 0 sentinel to flush remaining bars from the stack|同時遍歷索引並於尾端補上高度 0 的哨兵，確保遍歷結束時清空堆疊內所有剩餘柱子]]\n            [[mod|while stack and heights[stack[-1]] > h:|Compare bar heights via stored indices to maintain a monotonic increasing stack|透過堆疊中儲存的索引比較柱高以維持單調遞增堆疊]]\n                [[mod|height = heights[stack.pop()]|Pop the taller bar index and use its height as the rectangle height|彈出較高柱子的索引並以其高度作為當前矩形的高]]\n                [[new|width = i - stack[-1] - 1 if stack else i|Span from the previous smaller bar (stack[-1]) to the right boundary i; or full prefix i if stack is empty|計算左右第一個較矮柱子之間的寬度；若堆疊為空代表左側無更矮柱子，寬度為 i]]\n                [[new|max_area = max(max_area, height * width)|Update the maximum area with the newly settled rectangle|以結算出的矩形面積更新最大面積]]\n            [[mod|stack.append(i)|Push the current bar index instead of raw value to compute widths later|將當前柱子的索引壓入堆疊以供後續計算矩形寬度]]\n        [[mod|return max_area|Return the maximum rectangle area instead of the remaining stack|回傳最大矩形面積而非剩餘堆疊]]\n",
+  "testCases": [
+    {
+      "input": {
+        "heights": [
+          2,
+          1,
+          5,
+          6,
+          2,
+          3
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "heights": [
+          2,
+          4
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "heights": [
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "heights": [
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "heights": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "heights": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "heights": [
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "problemId": 355,
+  "titleSlug": "design-twitter",
+  "title": "Design Twitter",
+  "titleZh": "設計推特",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/design-twitter/",
+  "officialTags": [
+    "Hash Table",
+    "Linked List",
+    "Design",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "heap/k-way-merge"
+  ],
+  "templateVariant": "patterns/heap/k-way-merge_1.py",
+  "variableMapping": {
+    "self.time": "全域遞增時間戳記計數器，用於標記每則推文的發布先後順序",
+    "self.tweets": "使用者推文雜湊表，鍵為 userId，值為依時間升序排列的 (timestamp, tweetId) 串列",
+    "self.following": "使用者追蹤關係雜湊表，鍵為 followerId，值為其追蹤的 followeeId 集合",
+    "heap": "以負時間戳模擬的最大堆，存放 (-timestamp, tweetId, uid, idx) 元組，對應多路歸併候選節點",
+    "uid": "當前候選推文所屬的使用者 ID（對應多路歸併中的串列來源索引）",
+    "idx": "當前候選推文在該使用者推文串列中的索引位置（由尾端往前推進）",
+    "feed": "結果串列，依時間由新到舊收集最多 10 則推文 ID"
+  },
+  "complexity": {
+    "time": "postTweet/follow/unfollow: O(1); getNewsFeed: O(F log F)，F 為追蹤人數（含自己）",
+    "space": "O(T + E)，T 為總推文數、E 為追蹤關係總數；單次 getNewsFeed 輔助空間 O(F)"
+  },
+  "summary": "將每位使用者的推文串列視為一條依時間排序的有序串列，getNewsFeed 即為標準的堆多路歸併（Heap K-Way Merge）問題。每位使用者以全域遞增時間戳記 time 記錄推文 (timestamp, tweetId) 於陣列尾端（O(1)），追蹤關係以集合 following[followerId] 維護，並在 follow / unfollow 中過濾自身操作且以 discard 安全移除未追蹤對象。查詢動態牆時，將自己與所有追蹤對象各自最新一則推文以 (-ts, tid, uid, idx) 形式推入最小堆模擬最大堆，反覆彈出時間最新的推文加入 feed，並將該使用者的上一則推文 (idx - 1) 推入堆中，收集滿 10 則或堆空即停止。",
+  "entryPoint": "Twitter",
+  "devPreview": [
+    "from collections import defaultdict",
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Twitter:",
+    "    def __init__(self):",
+    "        self.time = 0  # <- [NEW] 全域遞增時間戳記計數器",
+    "        self.tweets = defaultdict(list)  # <- [NEW] 記錄每位使用者的推文時間序列",
+    "        self.following = defaultdict(set)  # <- [NEW] 記錄每位使用者的追蹤集合",
+    "",
+    "    def postTweet(self, userId: int, tweetId: int) -> None:",
+    "        self.time += 1",
+    "        self.tweets[userId].append((self.time, tweetId))",
+    "",
+    "    def getNewsFeed(self, userId: int) -> List[int]:",
+    "        heap = []",
+    "        for uid in self.following[userId].union({userId}):  # <- [MOD] 合併自己與追蹤對象的推文串列",
+    "            if self.tweets[uid]:",
+    "                idx = len(self.tweets[uid]) - 1",
+    "                ts, tid = self.tweets[uid][idx]",
+    "                heapq.heappush(heap, (-ts, tid, uid, idx))  # <- [MOD] 以負時間戳模擬最大堆，推入最新推文",
+    "",
+    "        feed = []",
+    "        while heap and len(feed) < 10:  # <- [MOD] 僅取最新 10 則推文即停止",
+    "            _, tid, uid, idx = heapq.heappop(heap)",
+    "            feed.append(tid)",
+    "            if idx > 0:  # <- [MOD] 往前移動至該使用者的上一則推文",
+    "                ts, prev_tid = self.tweets[uid][idx - 1]",
+    "                heapq.heappush(heap, (-ts, prev_tid, uid, idx - 1))",
+    "",
+    "        return feed",
+    "",
+    "    def follow(self, followerId: int, followeeId: int) -> None:",
+    "        if followerId != followeeId:  # <- [NEW] 忽略追蹤自己的操作",
+    "            self.following[followerId].add(followeeId)",
+    "",
+    "    def unfollow(self, followerId: int, followeeId: int) -> None:",
+    "        if followerId != followeeId:",
+    "            self.following[followerId].discard(followeeId)  # <- [NEW] 安全移除追蹤關係，避免未追蹤時報錯"
+  ],
+  "annotatedCode": "from collections import defaultdict\nimport heapq\nfrom typing import List\n\n\nclass Twitter:\n    def __init__(self):\n        [[new|self.time = 0|Global monotonic timestamp counter|全域遞增時間戳記計數器]]\n        [[new|self.tweets = defaultdict(list)|Per-user chronological tweet lists|記錄每位使用者的推文時間序列]]\n        [[new|self.following = defaultdict(set)|Per-user followee adjacency set|記錄每位使用者的追蹤集合]]\n\n    def postTweet(self, userId: int, tweetId: int) -> None:\n        self.time += 1\n        self.tweets[userId].append((self.time, tweetId))\n\n    def getNewsFeed(self, userId: int) -> List[int]:\n        heap = []\n        for uid in [[mod|self.following[userId].union({userId})|Merge own and followees' tweet streams|合併自己與追蹤對象的推文串列]]:\n            if self.tweets[uid]:\n                idx = len(self.tweets[uid]) - 1\n                ts, tid = self.tweets[uid][idx]\n                [[mod|heapq.heappush(heap, (-ts, tid, uid, idx))|Push latest tweet as max-heap entry|以負時間戳模擬最大堆，推入最新推文]]\n\n        feed = []\n        while heap and [[mod|len(feed) < 10|Stop after collecting 10 most recent tweets|僅取最新 10 則推文即停止]]:\n            _, tid, uid, idx = heapq.heappop(heap)\n            feed.append(tid)\n            if [[mod|idx > 0|Advance backward to previous tweet in user's list|往前移動至該使用者的上一則推文]]:\n                ts, prev_tid = self.tweets[uid][idx - 1]\n                heapq.heappush(heap, (-ts, prev_tid, uid, idx - 1))\n\n        return feed\n\n    def follow(self, followerId: int, followeeId: int) -> None:\n        if [[new|followerId != followeeId|Ignore self-follow requests|忽略追蹤自己的操作]]:\n            self.following[followerId].add(followeeId)\n\n    def unfollow(self, followerId: int, followeeId: int) -> None:\n        if followerId != followeeId:\n            [[new|self.following[followerId].discard(followeeId)|Safely remove followee if present|安全移除追蹤關係，避免未追蹤時報錯]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Twitter",
+          "postTweet",
+          "getNewsFeed",
+          "follow",
+          "postTweet",
+          "getNewsFeed",
+          "unfollow",
+          "getNewsFeed"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            5
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        [
+          5
+        ],
+        null,
+        null,
+        [
+          6,
+          5
+        ],
+        null,
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Twitter",
+          "follow",
+          "follow",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "postTweet",
+          "getNewsFeed",
+          "unfollow",
+          "getNewsFeed"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            101
+          ],
+          [
+            2,
+            102
+          ],
+          [
+            3,
+            103
+          ],
+          [
+            1,
+            104
+          ],
+          [
+            2,
+            105
+          ],
+          [
+            3,
+            106
+          ],
+          [
+            1,
+            107
+          ],
+          [
+            2,
+            108
+          ],
+          [
+            3,
+            109
+          ],
+          [
+            1,
+            110
+          ],
+          [
+            2,
+            111
+          ],
+          [
+            3,
+            112
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          112,
+          111,
+          110,
+          109,
+          108,
+          107,
+          106,
+          105,
+          104,
+          103
+        ],
+        null,
+        [
+          111,
+          110,
+          108,
+          107,
+          105,
+          104,
+          102,
+          101
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Twitter",
+          "getNewsFeed",
+          "postTweet",
+          "follow",
+          "getNewsFeed",
+          "unfollow",
+          "getNewsFeed",
+          "unfollow",
+          "follow",
+          "follow",
+          "postTweet",
+          "getNewsFeed"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            99
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            20
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        [],
+        null,
+        null,
+        [
+          10
+        ],
+        null,
+        [
+          10
+        ],
+        null,
+        null,
+        null,
+        null,
+        [
+          20,
+          10
+        ]
+      ]
+    }
+  ]
+}

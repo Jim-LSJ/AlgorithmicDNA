@@ -1,0 +1,275 @@
+{
+  "problemId": 480,
+  "titleSlug": "sliding-window-median",
+  "title": "Sliding Window Median",
+  "titleZh": "滑動視窗中位數",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/sliding-window-median/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sliding Window",
+    "Heap (Priority Queue)",
+    "Treap"
+  ],
+  "patternIds": [
+    "heap/two-heaps"
+  ],
+  "templateVariant": "patterns/heap/two-heaps_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "k": "滑動視窗的固定大小",
+    "small": "最大堆（以取負值的方式儲存較小的一半元素），堆頂 -small[0] 為左半部最大值，對應雙堆模板中的 self.small",
+    "large": "最小堆（儲存較大的一半元素），堆頂 large[0] 為右半部最小值，對應雙堆模板中的 self.large",
+    "delayed": "雜湊表，記錄已滑出視窗但尚未從堆中實際彈出的延遲刪除元素次數",
+    "small_size": "最大堆 small 中尚未被標記刪除的有效元素數量",
+    "large_size": "最小堆 large 中尚未被標記刪除的有效元素數量",
+    "res": "結果陣列，依序存放每個滑動視窗的中位數"
+  },
+  "complexity": {
+    "time": "O(n log k)",
+    "space": "O(n)"
+  },
+  "summary": "採用雙堆（Two Heaps）搭配延遲刪除（Lazy Deletion）動態維護固定長度 k 的滑動視窗中位數。維持最大堆 small（存入負值模擬）存放較小的一半元素、最小堆 large 存放較大的一半元素，並透過有效元素計數 small_size 與 large_size 始終維持不變量 small_size == large_size 或 small_size == large_size + 1。由於標準二元堆不支援 O(log k) 刪除任意元素，當元素滑出視窗時僅在雜湊表 delayed 中累計待刪除次數並扣減對應堆的有效計數；透過輔助函式 prune(heap, is_small) 在堆頂元素屬於待刪除項目時才真正彈出，確保兩堆堆頂永遠是有效的視窗元素。每次插入或刪除後呼叫 make_balance() 調整兩堆有效大小並清理來源堆頂。初始先將前 k 個元素加入雙堆並記錄首個中位數，接著每次滑動先插入新元素 nums[i]、再延遲刪除離開元素 nums[i - k]，並依據 k 的奇偶性回傳 -small[0] 或 (-small[0] + large[0]) / 2.0。每個元素最多進出堆各兩次，整體時間複雜度為 O(n log k)，最壞情況下延遲刪除元素累積於堆中，空間複雜度為 O(n)。",
+  "entryPoint": "medianSlidingWindow",
+  "devPreview": [
+    "import heapq",
+    "from collections import defaultdict  # <- [NEW] 引入 defaultdict 以記錄待延遲刪除元素的計數",
+    "",
+    "",
+    "class Solution:",
+    "    def medianSlidingWindow(self, nums: list[int], k: int) -> list[float]:  # <- [MOD] 將模板的資料流類別改寫為滑動視窗中位數函式",
+    "        small: list[int] = []  # max-heap (store negated values)",
+    "        large: list[int] = []  # min-heap",
+    "        delayed: dict[int, int] = defaultdict(int)  # <- [NEW] 記錄已離開視窗但尚未從堆中移除的延遲刪除次數",
+    "        small_size = 0  # <- [NEW] 追蹤 small 中的有效元素數量（不含待刪除元素）",
+    "        large_size = 0  # <- [NEW] 追蹤 large 中的有效元素數量（不含待刪除元素）",
+    "",
+    "        def prune(heap: list[int], is_small: bool) -> None:  # <- [NEW] 延遲刪除輔助函式：持續彈出堆頂已被標記刪除的過期元素",
+    "            while heap:",
+    "                val = -heap[0] if is_small else heap[0]",
+    "                if delayed[val] > 0:",
+    "                    delayed[val] -= 1",
+    "                    if delayed[val] == 0:",
+    "                        del delayed[val]",
+    "                    heapq.heappop(heap)",
+    "                else:",
+    "                    break",
+    "",
+    "        def make_balance() -> None:  # <- [NEW] 依據有效元素計數重新平衡兩堆並清理來源堆頂",
+    "            nonlocal small_size, large_size",
+    "            if small_size > large_size + 1:",
+    "                heapq.heappush(large, -heapq.heappop(small))",
+    "                small_size -= 1",
+    "                large_size += 1",
+    "                prune(small, True)",
+    "            elif small_size < large_size:",
+    "                heapq.heappush(small, -heapq.heappop(large))",
+    "                small_size += 1",
+    "                large_size -= 1",
+    "                prune(large, False)",
+    "",
+    "        def insert(num: int) -> None:  # <- [MOD] 依數值與 small 堆頂比較推入對應堆，更新有效計數並重新平衡",
+    "            nonlocal small_size, large_size",
+    "            if not small or num <= -small[0]:",
+    "                heapq.heappush(small, -num)",
+    "                small_size += 1",
+    "            else:",
+    "                heapq.heappush(large, num)",
+    "                large_size += 1",
+    "            make_balance()",
+    "",
+    "        def erase(num: int) -> None:  # <- [NEW] 標記離開視窗的元素為延遲刪除，若剛好在堆頂則立即清理並重新平衡",
+    "            nonlocal small_size, large_size",
+    "            delayed[num] += 1",
+    "            if num <= -small[0]:",
+    "                small_size -= 1",
+    "                if num == -small[0]:",
+    "                    prune(small, True)",
+    "            else:",
+    "                large_size -= 1",
+    "                if large and num == large[0]:",
+    "                    prune(large, False)",
+    "            make_balance()",
+    "",
+    "        def get_median() -> float:",
+    "            if k % 2 == 1:  # <- [MOD] 依視窗大小 k 的奇偶性決定回傳單一堆頂或兩堆頂平均",
+    "                return float(-small[0])",
+    "            return (-small[0] + large[0]) / 2.0",
+    "",
+    "        for i in range(k):  # <- [NEW] 初始化第一個長度為 k 的滑動視窗",
+    "            insert(nums[i])",
+    "",
+    "        res = [get_median()]  # <- [NEW] 記錄首個視窗中位數並開始向右滑動",
+    "        for i in range(k, len(nums)):  # <- [NEW] 依序加入新元素並延遲刪除滑出視窗的舊元素",
+    "            insert(nums[i])",
+    "            erase(nums[i - k])",
+    "            res.append(get_median())",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "import heapq\n[[new|from collections import defaultdict|Import defaultdict to track pending lazy-deletion counts|引入 defaultdict 以記錄待延遲刪除元素的計數]]\n\n\nclass Solution:\n    [[mod|def medianSlidingWindow(self, nums: list[int], k: int) -> list[float]:|Adapt data-stream MedianFinder template to a sliding window median function|將模板的資料流類別改寫為滑動視窗中位數函式]]\n        small: list[int] = []  # max-heap (store negated values)\n        large: list[int] = []  # min-heap\n        [[new|delayed: dict[int, int] = defaultdict(int)|Record counts of elements that left the window and await lazy deletion|記錄已離開視窗但尚未從堆中移除的延遲刪除次數]]\n        [[new|small_size = 0|Track logical count of active elements in small excluding delayed items|追蹤 small 中的有效元素數量（不含待刪除元素）]]\n        [[new|large_size = 0|Track logical count of active elements in large excluding delayed items|追蹤 large 中的有效元素數量（不含待刪除元素）]]\n\n        [[new|def prune(heap: list[int], is_small: bool) -> None:|Lazy-deletion helper that pops stale elements from the heap top|延遲刪除輔助函式：持續彈出堆頂已被標記刪除的過期元素]]\n            while heap:\n                val = -heap[0] if is_small else heap[0]\n                if delayed[val] > 0:\n                    delayed[val] -= 1\n                    if delayed[val] == 0:\n                        del delayed[val]\n                    heapq.heappop(heap)\n                else:\n                    break\n\n        [[new|def make_balance() -> None:|Rebalance logical heap sizes and prune the source heap top|依據有效元素計數重新平衡兩堆並清理來源堆頂]]\n            nonlocal small_size, large_size\n            if small_size > large_size + 1:\n                heapq.heappush(large, -heapq.heappop(small))\n                small_size -= 1\n                large_size += 1\n                prune(small, True)\n            elif small_size < large_size:\n                heapq.heappush(small, -heapq.heappop(large))\n                small_size += 1\n                large_size -= 1\n                prune(large, False)\n\n        [[mod|def insert(num: int) -> None:|Push incoming value to small or large based on small top and rebalance|依數值與 small 堆頂比較推入對應堆，更新有效計數並重新平衡]]\n            nonlocal small_size, large_size\n            if not small or num <= -small[0]:\n                heapq.heappush(small, -num)\n                small_size += 1\n            else:\n                heapq.heappush(large, num)\n                large_size += 1\n            make_balance()\n\n        [[new|def erase(num: int) -> None:|Mark outgoing element for lazy deletion, prune if at top, and rebalance|標記離開視窗的元素為延遲刪除，若剛好在堆頂則立即清理並重新平衡]]\n            nonlocal small_size, large_size\n            delayed[num] += 1\n            if num <= -small[0]:\n                small_size -= 1\n                if num == -small[0]:\n                    prune(small, True)\n            else:\n                large_size -= 1\n                if large and num == large[0]:\n                    prune(large, False)\n            make_balance()\n\n        def get_median() -> float:\n            [[mod|if k % 2 == 1:|Use window size parity to return either top of small or average of both tops|依視窗大小 k 的奇偶性決定回傳單一堆頂或兩堆頂平均]]\n                return float(-small[0])\n            return (-small[0] + large[0]) / 2.0\n\n        [[new|for i in range(k):|Initialize the first sliding window of size k|初始化第一個長度為 k 的滑動視窗]]\n            insert(nums[i])\n\n        [[new|res = [get_median()]|Record first window median before sliding right|記錄首個視窗中位數並開始向右滑動]]\n        [[new|for i in range(k, len(nums)):|Slide window right by inserting new element and lazily erasing outgoing element|依序加入新元素並延遲刪除滑出視窗的舊元素]]\n            insert(nums[i])\n            erase(nums[i - k])\n            res.append(get_median())\n\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          -1,
+          -3,
+          5,
+          3,
+          6,
+          7
+        ],
+        "k": 3
+      },
+      "expected": [
+        1.0,
+        -1.0,
+        -1.0,
+        3.0,
+        5.0,
+        6.0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          2,
+          3,
+          1,
+          4,
+          2
+        ],
+        "k": 3
+      },
+      "expected": [
+        2.0,
+        3.0,
+        3.0,
+        3.0,
+        2.0,
+        3.0,
+        2.0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          2,
+          3
+        ],
+        "k": 4
+      },
+      "expected": [
+        2.5
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ],
+        "k": 1
+      },
+      "expected": [
+        1.0,
+        2.0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          2147483647,
+          2147483647
+        ],
+        "k": 2
+      },
+      "expected": [
+        2147483647.0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "k": 2
+      },
+      "expected": [
+        5.0,
+        5.0,
+        5.0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          -2147483648,
+          -2147483648,
+          2147483647,
+          -2147483648,
+          -2147483648,
+          -2147483648,
+          2147483647,
+          2147483647,
+          2147483647,
+          2147483647,
+          -2147483648,
+          2147483647,
+          -2147483648
+        ],
+        "k": 3
+      },
+      "expected": [
+        -2147483648.0,
+        -2147483648.0,
+        -2147483648.0,
+        -2147483648.0,
+        -2147483648.0,
+        2147483647.0,
+        2147483647.0,
+        2147483647.0,
+        2147483647.0,
+        2147483647.0,
+        -2147483648.0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          0,
+          3,
+          9,
+          9,
+          9,
+          1,
+          7,
+          2,
+          3
+        ],
+        "k": 6
+      },
+      "expected": [
+        8.0,
+        6.0,
+        8.0,
+        8.0,
+        5.0
+      ]
+    }
+  ]
+}

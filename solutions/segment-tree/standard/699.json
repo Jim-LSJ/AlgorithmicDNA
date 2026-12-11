@@ -1,0 +1,296 @@
+{
+  "problemId": 699,
+  "titleSlug": "falling-squares",
+  "title": "Falling Squares",
+  "titleZh": "掉落的方塊",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/falling-squares/",
+  "officialTags": [
+    "Array",
+    "Segment Tree",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "coords": "所有方塊左端點 left 與右端點 left + side 去重並排序後的離散化座標陣列",
+    "index": "將每個離散化座標映射至 0-based 索引的雜湊表",
+    "seg": "維護各基本區間 [coords[i], coords[i + 1]) 當前最大高度的延遲標記線段樹",
+    "self.n": "線段樹涵蓋的基本區間總數（len(coords) - 1）",
+    "self.tree": "以 1-indexed 陣列儲存的線段樹（長度 4 * n），節點儲存對應區間的最大高度",
+    "self.lazy": "延遲標記陣列（長度 4 * n），紀錄待下推至子節點的區間高度覆寫值（0 表示無待下推標記）",
+    "l": "當前掉落方塊涵蓋的最左基本區間索引 index[left]",
+    "r": "當前掉落方塊涵蓋的最右基本區間索引 index[left + side] - 1（半開區間避免邊緣相切誤判為重疊）",
+    "height": "當前掉落方塊落地後的頂部高度，即覆蓋區間內既有最大高度加上邊長 side",
+    "max_height": "截至目前為止整個 X 軸上最高方塊堆疊的全域最大高度",
+    "ans": "結果陣列，紀錄每個方塊掉落後當前的最高堆疊高度"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用「座標離散化（Coordinate Compression）＋延遲標記線段樹（segment-tree/standard 模板擴充為區間最大值查詢與區間覆寫更新）」策略求解。由於座標範圍高達 10^8 而方塊數量最多 1000，先收集所有方塊的左端點 left 與右端點 left + side 去重排序得到 coords，將 X 軸切分為 len(coords) - 1 個互不重疊的基本半開區間 [coords[i], coords[i + 1])。如此每個方塊對應連續基本區間 [index[left], index[left + side] - 1]，天然保證僅在邊緣相切的方塊（如 [1, 2] 與 [3, 2] 在 x = 3 相切）不會重疊堆疊。接著以支援延遲下推（Lazy Propagation）的線段樹維護各區間最大高度：每次方塊掉落時先查詢區間 [l, r] 的既有最大高度加上 side 得到新高度 height，再將整個區間 [l, r] 統一覆寫為 height，並更新全域最大高度 max_height 加入答案。離散化排序與 n 次線段樹操作總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "fallingSquares",
+  "devPreview": [
+    "class SegmentTree:",
+    "    def __init__(self, data):",
+    "        self.n = len(data)",
+    "        self.tree = [0] * (4 * self.n)",
+    "        self.lazy = [0] * (4 * self.n)  # <- [NEW] 以延遲標記陣列紀錄各區間節點待下推的高度覆寫值",
+    "        self._build(data, 1, 0, self.n - 1)",
+    "",
+    "    def _build(self, data, node, left, right):",
+    "        if left == right:",
+    "            self.tree[node] = data[left]",
+    "        else:",
+    "            mid = left + (right - left) // 2",
+    "            self._build(data, node * 2, left, mid)",
+    "            self._build(data, node * 2 + 1, mid + 1, right)",
+    "            self.tree[node] = max(self.tree[node * 2], self.tree[node * 2 + 1])  # <- [MOD] 節點改為維護區間最大高度而非區間總和",
+    "",
+    "    def _push_down(self, node):  # <- [NEW] 將當前節點的延遲覆寫標記下推至左右子節點",
+    "        if self.lazy[node]:",
+    "            val = self.lazy[node]",
+    "            self.tree[node * 2] = val",
+    "            self.lazy[node * 2] = val",
+    "            self.tree[node * 2 + 1] = val",
+    "            self.lazy[node * 2 + 1] = val",
+    "            self.lazy[node] = 0",
+    "",
+    "    def query(self, left, right):",
+    "        return self._query(1, 0, self.n - 1, left, right)",
+    "",
+    "    def _query(self, node, l, r, left, right):",
+    "        if right < l or left > r:",
+    "            return 0",
+    "        if left <= l and r <= right:",
+    "            return self.tree[node]",
+    "",
+    "        self._push_down(node)  # <- [NEW] 遞迴查詢子區間前先下推延遲標記",
+    "        mid = (l + r) // 2",
+    "        return max(  # <- [MOD] 改為回傳左右子區間的最大高度",
+    "            self._query(node * 2, l, mid, left, right),",
+    "            self._query(node * 2 + 1, mid + 1, r, left, right),",
+    "        )",
+    "",
+    "    def update(self, left, right, value):  # <- [MOD] 將單點更新擴充為區間 [left, right] 的高度覆寫更新",
+    "        self._update(1, 0, self.n - 1, left, right, value)  # <- [MOD] 呼叫支援延遲標記的遞迴區間更新",
+    "",
+    "    def _update(self, node, l, r, left, right, value):  # <- [MOD] 將整個區間 [left, right] 的高度統一覆寫為新高度",
+    "        if right < l or left > r:  # <- [NEW] 若節點區間與目標更新區間無交集則直接返回",
+    "            return",
+    "        if left <= l and r <= right:  # <- [MOD] 當節點區間完全被覆蓋時直接更新最大高度並寫入延遲標記",
+    "            self.tree[node] = value",
+    "            self.lazy[node] = value  # <- [NEW] 暫存延遲標記以延後下推至子節點",
+    "        else:",
+    "            self._push_down(node)  # <- [NEW] 部分重疊遞迴更新子節點前先下推延遲標記",
+    "            mid = (l + r) // 2",
+    "            self._update(node * 2, l, mid, left, right, value)  # <- [MOD] 遞迴更新左子區間",
+    "            self._update(node * 2 + 1, mid + 1, r, left, right, value)  # <- [MOD] 遞迴更新右子區間",
+    "            self.tree[node] = max(self.tree[node * 2], self.tree[node * 2 + 1])  # <- [MOD] 由更新後的左右子節點重新維護區間最大高度",
+    "",
+    "",
+    "class Solution:",
+    "    def fallingSquares(self, positions: list[list[int]]) -> list[int]:",
+    "        coords = sorted({x for left, side in positions for x in (left, left + side)})  # <- [NEW] 收集所有方塊左右端點進行座標離散化",
+    "        index = {x: i for i, x in enumerate(coords)}  # <- [NEW] 建立座標到離散化索引的對應表",
+    "        seg = SegmentTree([0] * (len(coords) - 1))  # <- [NEW] 針對相鄰端點形成的 len(coords) - 1 個基本半開區間建立線段樹",
+    "        ans = []",
+    "        max_height = 0",
+    "",
+    "        for left, side in positions:",
+    "            l = index[left]  # <- [NEW] 取得方塊涵蓋的最左基本區間索引",
+    "            r = index[left + side] - 1  # <- [NEW] 右端點索引減 1 以半開區間處理，確保邊緣相切不重疊",
+    "            height = seg.query(l, r) + side  # <- [NEW] 查詢覆蓋區間內既有最大高度並加上邊長得到落地高度",
+    "            seg.update(l, r, height)  # <- [NEW] 將方塊覆蓋的整個區間高度覆寫為新高度",
+    "            max_height = max(max_height, height)  # <- [NEW] 維護截至目前為止的全域最高堆疊高度",
+    "            ans.append(max_height)",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "class SegmentTree:\n    def __init__(self, data):\n        self.n = len(data)\n        self.tree = [0] * (4 * self.n)\n        [[new|self.lazy = [0] * (4 * self.n)|Track pending lazy range-assign height updates for each segment node|以延遲標記陣列紀錄各區間節點待下推的高度覆寫值]]\n        self._build(data, 1, 0, self.n - 1)\n\n    def _build(self, data, node, left, right):\n        if left == right:\n            self.tree[node] = data[left]\n        else:\n            mid = left + (right - left) // 2\n            self._build(data, node * 2, left, mid)\n            self._build(data, node * 2 + 1, mid + 1, right)\n            [[mod|self.tree[node] = max(self.tree[node * 2], self.tree[node * 2 + 1])|Store range maximum height instead of range sum|節點改為維護區間最大高度而非區間總和]]\n\n    [[new|def _push_down(self, node):|Propagate pending lazy height assignment to left and right children|將當前節點的延遲覆寫標記下推至左右子節點]]\n        if self.lazy[node]:\n            val = self.lazy[node]\n            self.tree[node * 2] = val\n            self.lazy[node * 2] = val\n            self.tree[node * 2 + 1] = val\n            self.lazy[node * 2 + 1] = val\n            self.lazy[node] = 0\n\n    def query(self, left, right):\n        return self._query(1, 0, self.n - 1, left, right)\n\n    def _query(self, node, l, r, left, right):\n        if right < l or left > r:\n            return 0\n        if left <= l and r <= right:\n            return self.tree[node]\n\n        [[new|self._push_down(node)|Push lazy tag down before descending into child intervals|遞迴查詢子區間前先下推延遲標記]]\n        mid = (l + r) // 2\n        [[mod|return max(|Return the maximum height across left and right subtrees|改為回傳左右子區間的最大高度]]\n            self._query(node * 2, l, mid, left, right),\n            self._query(node * 2 + 1, mid + 1, r, left, right),\n        )\n\n    [[mod|def update(self, left, right, value):|Extend point update to range-assign update over [left, right]|將單點更新擴充為區間 [left, right] 的高度覆寫更新]]\n        [[mod|self._update(1, 0, self.n - 1, left, right, value)|Invoke recursive range update with lazy propagation|呼叫支援延遲標記的遞迴區間更新]]\n\n    [[mod|def _update(self, node, l, r, left, right, value):|Update an entire interval [left, right] to a uniform new height|將整個區間 [left, right] 的高度統一覆寫為新高度]]\n        [[new|if right < l or left > r:|Ignore node ranges completely disjoint from update interval|若節點區間與目標更新區間無交集則直接返回]]\n            return\n        [[mod|if left <= l and r <= right:|When node range is fully covered, update node max and set lazy tag|當節點區間完全被覆蓋時直接更新最大高度並寫入延遲標記]]\n            self.tree[node] = value\n            [[new|self.lazy[node] = value|Defer propagation to children until a later query or update descends|暫存延遲標記以延後下推至子節點]]\n        else:\n            [[new|self._push_down(node)|Push pending lazy tag before partially updating child intervals|部分重疊遞迴更新子節點前先下推延遲標記]]\n            mid = (l + r) // 2\n            [[mod|self._update(node * 2, l, mid, left, right, value)|Recursively update left child interval|遞迴更新左子區間]]\n            [[mod|self._update(node * 2 + 1, mid + 1, r, left, right, value)|Recursively update right child interval|遞迴更新右子區間]]\n            [[mod|self.tree[node] = max(self.tree[node * 2], self.tree[node * 2 + 1])|Recompute parent range maximum from updated children|由更新後的左右子節點重新維護區間最大高度]]\n\n\nclass Solution:\n    def fallingSquares(self, positions: list[list[int]]) -> list[int]:\n        [[new|coords = sorted({x for left, side in positions for x in (left, left + side)})|Coordinate-compress all square left and right endpoints|收集所有方塊左右端點進行座標離散化]]\n        [[new|index = {x: i for i, x in enumerate(coords)}|Map each distinct endpoint to its compressed 0-based index|建立座標到離散化索引的對應表]]\n        [[new|seg = SegmentTree([0] * (len(coords) - 1))|Build Segment Tree over the len(coords) - 1 elementary half-open intervals|針對相鄰端點形成的 len(coords) - 1 個基本半開區間建立線段樹]]\n        ans = []\n        max_height = 0\n\n        for left, side in positions:\n            [[new|l = index[left]|Locate the leftmost elementary interval covered by this square|取得方塊涵蓋的最左基本區間索引]]\n            [[new|r = index[left + side] - 1|Use right endpoint minus 1 so edge-touching squares do not overlap|右端點索引減 1 以半開區間處理，確保邊緣相切不重疊]]\n            [[new|height = seg.query(l, r) + side|Query current max height under the square and add its side length|查詢覆蓋區間內既有最大高度並加上邊長得到落地高度]]\n            [[new|seg.update(l, r, height)|Assign the new uniform top height across the covered interval|將方塊覆蓋的整個區間高度覆寫為新高度]]\n            [[new|max_height = max(max_height, height)|Update the running global maximum stack height|維護截至目前為止的全域最高堆疊高度]]\n            ans.append(max_height)\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "positions": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        5,
+        5
+      ]
+    },
+    {
+      "input": {
+        "positions": [
+          [
+            100,
+            100
+          ],
+          [
+            200,
+            100
+          ]
+        ]
+      },
+      "expected": [
+        100,
+        100
+      ]
+    },
+    {
+      "input": {
+        "positions": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        2
+      ]
+    },
+    {
+      "input": {
+        "positions": [
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        4,
+        9,
+        10
+      ]
+    },
+    {
+      "input": {
+        "positions": [
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      "expected": [
+        7
+      ]
+    },
+    {
+      "input": {
+        "positions": [
+          [
+            1,
+            10
+          ],
+          [
+            20,
+            5
+          ],
+          [
+            30,
+            3
+          ],
+          [
+            40,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "input": {
+        "positions": [
+          [
+            100000000,
+            1000000
+          ],
+          [
+            100000000,
+            1000000
+          ],
+          [
+            99999999,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        1000000,
+        2000000,
+        2000002
+      ]
+    },
+    {
+      "input": {
+        "positions": [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            6,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        5,
+        7,
+        7,
+        7
+      ]
+    }
+  ]
+}

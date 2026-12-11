@@ -1,0 +1,256 @@
+{
+  "problemId": 638,
+  "titleSlug": "shopping-offers",
+  "title": "Shopping Offers",
+  "titleZh": "大禮包",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/shopping-offers/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Memoization",
+    "Bitmask",
+    "Knapsack Problem",
+    "Complete Knapsack"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "price": "各商品的單買價格陣列，price[i] 代表第 i 種商品的單價",
+    "special": "大禮包清單，每個元素前 n 項為各商品數量、最後一項為該大禮包的售價",
+    "needs": "欲購買的各商品目標數量陣列，不得多買也不得少買",
+    "valid_offers": "預先過濾後具實質優惠的大禮包清單（含至少一件商品且售價嚴格低於單買總價）",
+    "curr_needs": "記憶化搜尋目前的剩餘購買需求狀態（以 tuple 表示以便作為雜湊鍵）",
+    "best": "滿足目前需求 curr_needs 所需的最低花費，初始值為全部單買的總價",
+    "next_needs": "套用某個大禮包後剩餘的各商品需求狀態"
+  },
+  "complexity": {
+    "time": "O(m * n * (K + 1)^n)",
+    "space": "O(n * (K + 1)^n)"
+  },
+  "summary": "採用「預過濾大禮包＋記憶化深度優先搜尋（Top-down Memoized DFS）」策略。首先對所有大禮包進行剪枝過濾，僅保留包含至少一件商品（sum(offer[:-1]) > 0）且大禮包售價嚴格低於對應商品單買總價的方案存入 valid_offers，避免探索毫無優惠或導致無窮遞迴的無效禮包。接著將剩餘需求 needs 轉為不可變元組 tuple 作為狀態，定義帶 @lru_cache(None) 的 dfs(curr_needs) 計算滿足該需求的最低花費：基準花費 best 為所有剩餘商品皆以原價單買的總價；接著嘗試每個 valid_offers，計算扣除禮包商品後的 next_needs，若所有商品剩餘需求皆大於等於 0（未超買），則遞迴求解 offer[-1] + dfs(next_needs) 並更新 best。設商品種類數為 n、大禮包數為 m、單一商品最大需求為 K，狀態總數最多為 (K + 1)^n，每個狀態檢視 m 個禮包各耗時 O(n)，時間複雜度為 O(m * n * (K + 1)^n)，記憶化快取與遞迴堆疊的空間複雜度為 O(n * (K + 1)^n)。",
+  "entryPoint": "shoppingOffers",
+  "devPreview": [
+    "from functools import lru_cache  # <- [NEW] 匯入 lru_cache 以實作狀態記憶化搜尋",
+    "",
+    "class Solution:",
+    "    def shoppingOffers(self, price: list[int], special: list[list[int]], needs: list[int]) -> int:",
+    "        valid_offers = [  # <- [NEW] 預先過濾出真正具優惠且非空的大禮包，縮小搜尋空間",
+    "            offer for offer in special",
+    "            if sum(offer[:-1]) > 0 and offer[-1] < sum(p * q for p, q in zip(price, offer))",
+    "        ]",
+    "",
+    "        @lru_cache(None)  # <- [NEW] 對剩餘需求狀態元組啟用記憶化快取，避免重複計算子問題",
+    "        def dfs(curr_needs: tuple[int, ...]) -> int:  # <- [NEW] 定義記憶化 DFS 函式，回傳滿足 curr_needs 的最低花費",
+    "            best = sum(p * q for p, q in zip(price, curr_needs))  # <- [NEW] 以剩餘商品全部單買的總價作為基準最低花費",
+    "            for offer in valid_offers:  # <- [NEW] 逐一嘗試每個具優惠的大禮包",
+    "                next_needs = tuple(q - o for q, o in zip(curr_needs, offer))  # <- [NEW] 計算購買此大禮包後各商品的剩餘需求",
+    "                if all(x >= 0 for x in next_needs):  # <- [NEW] 僅在未超過任何商品需求量的情況下套用該大禮包",
+    "                    best = min(best, offer[-1] + dfs(next_needs))  # <- [NEW] 遞迴計算剩餘需求的最低花費並更新最佳解",
+    "            return best  # <- [NEW] 回傳滿足目前需求狀態的最低花費",
+    "",
+    "        return dfs(tuple(needs))  # <- [NEW] 將初始需求轉為元組啟動記憶化搜尋並回傳最終最低花費"
+  ],
+  "annotatedCode": "[[new|from functools import lru_cache|Import lru_cache for memoizing state transitions|匯入 lru_cache 以實作狀態記憶化搜尋]]\n\nclass Solution:\n    def shoppingOffers(self, price: list[int], special: list[list[int]], needs: list[int]) -> int:\n        [[new|valid_offers = [|Filter out non-beneficial or empty special offers upfront to prune the search space|預先過濾出真正具優惠且非空的大禮包，縮小搜尋空間]]\n            offer for offer in special\n            if sum(offer[:-1]) > 0 and offer[-1] < sum(p * q for p, q in zip(price, offer))\n        ]\n\n        [[new|@lru_cache(None)|Memoize results keyed by the remaining needs tuple to avoid recomputing overlapping subproblems|對剩餘需求狀態元組啟用記憶化快取，避免重複計算子問題]]\n        [[new|def dfs(curr_needs: tuple[int, ...]) -> int:|Define memoized DFS returning the minimum cost to satisfy curr_needs|定義記憶化 DFS 函式，回傳滿足 curr_needs 的最低花費]]\n            [[new|best = sum(p * q for p, q in zip(price, curr_needs))|Compute baseline cost by buying all remaining items individually|以剩餘商品全部單買的總價作為基準最低花費]]\n            [[new|for offer in valid_offers:|Try applying each pruned beneficial special offer|逐一嘗試每個具優惠的大禮包]]\n                [[new|next_needs = tuple(q - o for q, o in zip(curr_needs, offer))|Compute remaining needs after taking this offer|計算購買此大禮包後各商品的剩餘需求]]\n                [[new|if all(x >= 0 for x in next_needs):|Ensure applying this offer does not buy more than needed for any item|僅在未超過任何商品需求量的情況下套用該大禮包]]\n                    [[new|best = min(best, offer[-1] + dfs(next_needs))|Recurse on remaining needs and update the minimum total cost|遞迴計算剩餘需求的最低花費並更新最佳解]]\n            [[new|return best|Return the lowest cost found for the current needs state|回傳滿足目前需求狀態的最低花費]]\n\n        [[new|return dfs(tuple(needs))|Start memoized DFS from the initial needs tuple and return the minimum cost|將初始需求轉為元組啟動記憶化搜尋並回傳最終最低花費]]\n",
+  "testCases": [
+    {
+      "input": {
+        "price": [
+          2,
+          5
+        ],
+        "special": [
+          [
+            3,
+            0,
+            5
+          ],
+          [
+            1,
+            2,
+            10
+          ]
+        ],
+        "needs": [
+          3,
+          2
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "price": [
+          2,
+          3,
+          4
+        ],
+        "special": [
+          [
+            1,
+            1,
+            0,
+            4
+          ],
+          [
+            2,
+            2,
+            1,
+            9
+          ]
+        ],
+        "needs": [
+          1,
+          2,
+          1
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "price": [
+          2,
+          5
+        ],
+        "special": [
+          [
+            3,
+            0,
+            5
+          ],
+          [
+            1,
+            2,
+            10
+          ]
+        ],
+        "needs": [
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "price": [
+          9,
+          9
+        ],
+        "special": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "needs": [
+          2,
+          2
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "price": [
+          4,
+          3,
+          2,
+          9,
+          8,
+          8
+        ],
+        "special": [
+          [
+            1,
+            5,
+            5,
+            1,
+            4,
+            0,
+            18
+          ],
+          [
+            3,
+            3,
+            6,
+            6,
+            4,
+            2,
+            32
+          ]
+        ],
+        "needs": [
+          6,
+          5,
+          5,
+          6,
+          4,
+          1
+        ]
+      },
+      "expected": 91
+    },
+    {
+      "input": {
+        "price": [
+          1,
+          1,
+          1
+        ],
+        "special": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            1,
+            0
+          ]
+        ],
+        "needs": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "price": [
+          5,
+          5
+        ],
+        "special": [
+          [
+            1,
+            1,
+            12
+          ],
+          [
+            2,
+            0,
+            15
+          ]
+        ],
+        "needs": [
+          2,
+          1
+        ]
+      },
+      "expected": 15
+    }
+  ]
+}

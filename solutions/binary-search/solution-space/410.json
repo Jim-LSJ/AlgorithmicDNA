@@ -1,0 +1,133 @@
+{
+  "problemId": 410,
+  "titleSlug": "split-array-largest-sum",
+  "title": "Split Array Largest Sum",
+  "titleZh": "分割陣列的最大值",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/split-array-largest-sum/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Dynamic Programming",
+    "Greedy",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "entryPoint": "splitArray",
+  "variableMapping": {
+    "low": "搜尋下界 max(nums)（單一元素最大值，任何合法分割的最大子陣列和必不小於此值）",
+    "high": "搜尋上界 sum(nums)（整個陣列總和，半開區間設為 sum(nums) + 1）",
+    "is_feasible": "單調驗算函式 can_split(mid)（貪心切分使每段和不超過 mid 時，所需子陣列數是否不超過 k）",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於最小化的最大子陣列和",
+    "right": "半開區間 [left, right) 的右邊界（不含）",
+    "mid": "當前測試的單段子陣列和上限"
+  },
+  "complexity": {
+    "time": "O(n log(sum(nums)))",
+    "space": "O(1)"
+  },
+  "summary": "在答案值域 [max(nums), sum(nums)] 上套用最小可行解二分搜尋（solution-space_1）。每次驗算以貪心策略線性掃描陣列，盡量將元素裝入當前子陣列直到加上下一元素會超過上限 mid 才另開新段，檢查所需分段數是否不超過 k；由於所需分段數隨上限遞減具單調性，二分搜尋即可在 O(n log(sum(nums))) 時間與 O(1) 額外空間內求得最小化的最大子陣列和。",
+  "devPreview": [
+    "class Solution:",
+    "    def splitArray(self, nums: list[int], k: int) -> int:",
+    "        def can_split(limit: int) -> bool:  # <- [NEW] 貪心可行性檢查：驗證是否能將陣列切分為不超過 k 段且每段和不超過 limit",
+    "            groups = 1",
+    "            curr_sum = 0",
+    "            for num in nums:",
+    "                if curr_sum + num > limit:",
+    "                    groups += 1  # <- [NEW] 超過上限時必須以 num 開啟新子陣列",
+    "                    curr_sum = num",
+    "                    if groups > k:",
+    "                        return False",
+    "                else:",
+    "                    curr_sum += num",
+    "            return True",
+    "",
+    "        left, right = max(nums), sum(nums) + 1  # <- [MOD] 設定答案值域半開搜尋區間 [max(nums), sum(nums) + 1)",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if can_split(mid):  # <- [MOD] 單調可行性判斷：貪心分段數不超過 k",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "class Solution:\n    def splitArray(self, nums: list[int], k: int) -> int:\n        [[new|def can_split(limit: int) -> bool:|Greedy feasibility check: verify if nums can be split into <= k subarrays each summing <= limit|貪心可行性檢查：驗證是否能將陣列切分為不超過 k 段且每段和不超過 limit]]\n            groups = 1\n            curr_sum = 0\n            for num in nums:\n                if curr_sum + num > limit:\n                    [[new|groups += 1|Exceeding limit forces starting a new subarray at num|超過上限時必須以 num 開啟新子陣列]]\n                    curr_sum = num\n                    if groups > k:\n                        return False\n                else:\n                    curr_sum += num\n            return True\n\n        left, right = [[mod|max(nums), sum(nums) + 1|Set half-open answer range [max(nums), sum(nums) + 1)|設定答案值域半開搜尋區間 [max(nums), sum(nums) + 1)]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if [[mod|can_split(mid)|Monotonic feasibility check: greedy partition needs at most k subarrays|單調可行性判斷：貪心分段數不超過 k]]:\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          7,
+          2,
+          5,
+          10,
+          8
+        ],
+        "k": 2
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 2
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          4
+        ],
+        "k": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          10
+        ],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          1,
+          2,
+          4,
+          3
+        ],
+        "k": 5
+      },
+      "expected": 4
+    }
+  ]
+}

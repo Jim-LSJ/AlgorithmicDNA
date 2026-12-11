@@ -1,0 +1,242 @@
+{
+  "problemId": 212,
+  "titleSlug": "word-search-ii",
+  "title": "Word Search II",
+  "titleZh": "單字搜尋 II",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/word-search-ii/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Backtracking",
+    "Trie",
+    "Matrix"
+  ],
+  "patternIds": [
+    "backtracking/grid",
+    "trie/standard"
+  ],
+  "templateVariant": [
+    "patterns/backtracking/grid_1.py",
+    "patterns/trie/standard_1.py"
+  ],
+  "variableMapping": {
+    "board": "grid (輸入的 m x n 二維字元網格，在 DFS 過程中原地覆寫為 '#' 標記已走訪並於回溯時還原)",
+    "words": "欲在網格中搜尋的所有候選單字清單，預先插入 Trie 以共享前綴",
+    "TrieNode": "TrieNode (字典樹節點類別，包含 children 子節點雜湊表，並以 word 欄位取代 is_end 直接儲存完整單字)",
+    "root": "self.root (Trie 根節點，作為所有候選單字的前綴樹入口)",
+    "rows": "rows (網格總列數 m)",
+    "cols": "cols (網格總行數 n)",
+    "directions": "directions (四方向位移向量 [(-1, 0), (1, 0), (0, -1), (0, 1)])",
+    "results": "儲存所有在網格中找到的不重複單字結果串列",
+    "dfs": "dfs (二維網格 DFS 回溯函式，以當前 Trie 父節點 node 同步比對所有共享前綴的單字)",
+    "r": "r (目前搜尋所在的列索引)",
+    "c": "c (目前搜尋所在的行索引)",
+    "node": "當前所在位置的 Trie 父節點（取代單字搜尋中的索引 idx）",
+    "ch": "saved (暫存當前格子的原始字元，供查找 Trie 子節點與回溯還原使用)",
+    "next_node": "沿字元 ch 推進後的下一個 Trie 節點，回溯後若其 children 為空則自父節點剪枝刪除"
+  },
+  "complexity": {
+    "time": "O(S + M * N * 3^L)",
+    "space": "O(S)"
+  },
+  "summary": "本題為組合模板題（backtracking/grid + trie/standard）：若對 words 中每個單字個別執行二維網格 DFS 會因重複走訪共同前綴而超時，因此先將所有候選單字建構成一棵字典樹（Trie），再從網格每個格子出發同步沿著 Trie 分支進行四方向 DFS 回溯。實作上在 TrieNode 中直接以 word 欄位取代 is_end 布林值存放完整單字：當 DFS 進入 next_node 且 next_node.word 不為 None 時，即刻將單字加入 results 並將 next_node.word 清空為 None，同時完成 O(1) 收集與去重；進入格子時原地覆寫為 '#' 避免同一路徑重複使用相同格子（因 '#' 不會出現在 node.children 中而自動剪枝），四方向探索完畢後還原字元 ch。最後加入關鍵的 Trie 葉節點剪枝：若回溯後 next_node.children 已空，代表該分支下所有單字皆已找齊，直接從 node.children 刪除該鍵，大幅加速大型網格的搜尋。設 S 為所有單字的字元總數、L 為最長單字長度，時間複雜度為 O(S + M * N * 3^L)，空間複雜度為 O(S)。",
+  "entryPoint": "findWords",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.word: Optional[str] = None  # <- [MOD] 在結尾節點直接存放完整單字以取代布林值 is_end，方便 O(1) 收集並去重",
+    "",
+    "",
+    "class Solution:",
+    "    def findWords(self, board: list[list[str]], words: list[str]) -> list[str]:",
+    "        root = TrieNode()",
+    "        for word in words:",
+    "            node = root",
+    "            for ch in word:",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "            node.word = word  # <- [MOD] 在 Trie 結尾節點記錄完整單字字串",
+    "",
+    "        rows, cols = len(board), len(board[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "        results: list[str] = []  # <- [NEW] 收集在網格中搜尋到的所有匹配單字",
+    "",
+    "        def dfs(r: int, c: int, node: TrieNode) -> None:  # <- [MOD] 傳入當前 Trie 父節點取代單字索引 idx，以同時比對所有候選單字",
+    "            if r < 0 or r >= rows or c < 0 or c >= cols or board[r][c] not in node.children:  # <- [MOD] 若格子已走訪 ('#') 或 Trie 中無對應字元分支則立即剪枝",
+    "                return",
+    "",
+    "            ch = board[r][c]",
+    "            next_node = node.children[ch]  # <- [NEW] 沿著匹配字元前進至下一個 Trie 節點",
+    "            if next_node.word is not None:  # <- [NEW] 找到完整單字；加入結果並清空 node.word 以避免重複收集",
+    "                results.append(next_node.word)",
+    "                next_node.word = None",
+    "",
+    "            board[r][c] = \"#\"",
+    "            for dr, dc in directions:",
+    "                dfs(r + dr, c + dc, next_node)  # <- [MOD] 攜帶推進後的 Trie 節點向四方向遞迴搜尋",
+    "            board[r][c] = ch",
+    "",
+    "            if not next_node.children:  # <- [NEW] Trie 葉節點剪枝：移除已無子分支的節點，避免後續搜尋重複走訪",
+    "                del node.children[ch]",
+    "",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if board[r][c] in root.children:  # <- [MOD] 僅當該格字元存在於 Trie 根節點分支時才啟動 DFS",
+    "                    dfs(r, c, root)  # <- [MOD] 從 Trie 根節點開始回溯搜尋",
+    "        return results"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        [[mod|self.word: Optional[str] = None|Store the complete word at terminal node instead of boolean is_end for O(1) collection and deduplication|在結尾節點直接存放完整單字以取代布林值 is_end，方便 O(1) 收集並去重]]\n\n\nclass Solution:\n    def findWords(self, board: list[list[str]], words: list[str]) -> list[str]:\n        root = TrieNode()\n        for word in words:\n            node = root\n            for ch in word:\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n            [[mod|node.word = word|Record the full word string at the terminal Trie node|在 Trie 結尾節點記錄完整單字字串]]\n\n        rows, cols = len(board), len(board[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n        [[new|results: list[str] = []|Collect all matched words found on the board|收集在網格中搜尋到的所有匹配單字]]\n\n        def dfs(r: int, c: int, [[mod|node: TrieNode|Pass current Trie parent node instead of string index idx to match all words simultaneously|傳入當前 Trie 父節點取代單字索引 idx，以同時比對所有候選單字]]) -> None:\n            if r < 0 or r >= rows or c < 0 or c >= cols or [[mod|board[r][c] not in node.children|Prune immediately if cell is already visited ('#') or no Trie branch matches this character|若格子已走訪 ('#') 或 Trie 中無對應字元分支則立即剪枝]]:\n                return\n\n            ch = board[r][c]\n            [[new|next_node = node.children[ch]|Advance down the Trie along the matched character|沿著匹配字元前進至下一個 Trie 節點]]\n            [[new|if next_node.word is not None:|Found a complete word; record it and clear node.word to prevent duplicates|找到完整單字；加入結果並清空 node.word 以避免重複收集]]\n                results.append(next_node.word)\n                next_node.word = None\n\n            board[r][c] = \"#\"\n            for dr, dc in directions:\n                dfs(r + dr, c + dc, [[mod|next_node|Recurse to adjacent cells with the advanced Trie node|攜帶推進後的 Trie 節點向四方向遞迴搜尋]])\n            board[r][c] = ch\n\n            [[new|if not next_node.children:|Trie leaf pruning: remove exhausted branch so future DFS calls skip it|Trie 葉節點剪枝：移除已無子分支的節點，避免後續搜尋重複走訪]]\n                del node.children[ch]\n\n        for r in range(rows):\n            for c in range(cols):\n                if [[mod|board[r][c] in root.children|Start DFS only if the cell character exists as a root branch in the Trie|僅當該格字元存在於 Trie 根節點分支時才啟動 DFS]]:\n                    dfs(r, c, [[mod|root|Begin backtracking from the Trie root|從 Trie 根節點開始回溯搜尋]])\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [
+            "o",
+            "a",
+            "a",
+            "n"
+          ],
+          [
+            "e",
+            "t",
+            "a",
+            "e"
+          ],
+          [
+            "i",
+            "h",
+            "k",
+            "r"
+          ],
+          [
+            "i",
+            "f",
+            "l",
+            "v"
+          ]
+        ],
+        "words": [
+          "oath",
+          "pea",
+          "eat",
+          "rain"
+        ]
+      },
+      "expected": [
+        "eat",
+        "oath"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "words": [
+          "abcb"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "o",
+            "a",
+            "a",
+            "n"
+          ],
+          [
+            "e",
+            "t",
+            "a",
+            "e"
+          ],
+          [
+            "i",
+            "h",
+            "k",
+            "r"
+          ],
+          [
+            "i",
+            "f",
+            "l",
+            "v"
+          ]
+        ],
+        "words": [
+          "oath",
+          "oathk",
+          "oathf",
+          "oathfi",
+          "oathfii",
+          "oathfiii"
+        ]
+      },
+      "expected": [
+        "oath",
+        "oathk",
+        "oathf",
+        "oathfi",
+        "oathfii"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "a"
+          ]
+        ],
+        "words": [
+          "a",
+          "aa",
+          "b"
+        ]
+      },
+      "expected": [
+        "a"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "a",
+            "a"
+          ]
+        ],
+        "words": [
+          "a",
+          "aa",
+          "aaa"
+        ]
+      },
+      "expected": [
+        "a",
+        "aa"
+      ],
+      "unordered": true
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "problemId": 222,
+  "titleSlug": "count-complete-tree-nodes",
+  "title": "Count Complete Tree Nodes",
+  "titleZh": "完全二元樹的節點個數",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/count-complete-tree-nodes/",
+  "officialTags": [
+    "Binary Search",
+    "Bit Manipulation",
+    "Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "node": "node (當前拜訪的完全二元樹節點)",
+    "postorder": "postorder (後序遞迴計算子樹節點數的函式，結合滿二元樹剪枝)",
+    "left_h": "沿當前節點一路向左的最左路徑高度",
+    "right_h": "沿當前節點一路向右的最右路徑高度",
+    "left": "左子樹節點總數（postorder(node.left) 的回傳值）",
+    "right": "右子樹節點總數（postorder(node.right) 的回傳值）"
+  },
+  "complexity": {
+    "time": "O((log n)^2)",
+    "space": "O(log n)"
+  },
+  "summary": "嚴格沿用二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)），並結合完全二元樹的結構性質達成次線性時間複雜度：在每次進入節點時先分別沿最左與最右路徑量測高度 left_h 與 right_h（耗時 O(log n)）；若 left_h == right_h，代表該子樹為滿二元樹（perfect binary tree），直接以 (1 << left_h) - 1 回傳節點總數並剪枝；否則才遞迴計算左右子樹節點數，於後序階段回傳 1 + left + right。由於完全二元樹每次分支時左右子樹必至少有一側為滿二元樹，遞迴深度最多 O(log n) 層且每層僅需 O(log n) 量測高度，總時間複雜度為 O((log n)^2)，遞迴堆疊空間複雜度為 O(log n)。",
+  "entryPoint": "countNodes",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def countNodes(self, root: Optional[TreeNode]) -> int:",
+    "        def postorder(node):",
+    "            if not node:",
+    "                return 0  # <- [MOD] 終止條件：空子樹節點數為 0（取代原本的空回傳）",
+    "            left_h = right_h = 0  # <- [NEW] 追蹤最左與最右路徑高度，用以判斷當前子樹是否為滿二元樹",
+    "            l, r = node, node",
+    "            while l:  # <- [NEW] 沿最左側路徑向下量測最左高度 left_h（O(log n)）",
+    "                left_h += 1",
+    "                l = l.left",
+    "            while r:  # <- [NEW] 沿最右側路徑向下量測最右高度 right_h（O(log n)）",
+    "                right_h += 1",
+    "                r = r.right",
+    "            if left_h == right_h: return (1 << left_h) - 1  # <- [NEW] 滿二元樹剪枝：若最左與最右高度相同，直接以 (1 << left_h) - 1 回傳節點總數",
+    "            left = postorder(node.left)",
+    "            right = postorder(node.right)",
+    "            return 1 + left + right  # <- [MOD] 後序合併：加總當前節點與左右子樹節點總數（取代 print(node.val)）",
+    "",
+    "        return postorder(root)"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def countNodes(self, root: Optional[TreeNode]) -> int:\n        def postorder(node):\n            if not node:\n                [[mod|return 0|Base case: empty subtree has 0 nodes instead of returning None|終止條件：空子樹節點數為 0（取代原本的空回傳）]]\n            [[new|left_h = right_h = 0|Track leftmost and rightmost heights to check if subtree is a perfect binary tree|追蹤最左與最右路徑高度，用以判斷當前子樹是否為滿二元樹]]\n            l, r = node, node\n            [[new|while l:|Measure leftmost spine height in O(log n)|沿最左側路徑向下量測最左高度 left_h（O(log n)）]]\n                left_h += 1\n                l = l.left\n            [[new|while r:|Measure rightmost spine height in O(log n)|沿最右側路徑向下量測最右高度 right_h（O(log n)）]]\n                right_h += 1\n                r = r.right\n            [[new|if left_h == right_h: return (1 << left_h) - 1|Perfect binary tree shortcut: return 2^h - 1 nodes directly without recursing|滿二元樹剪枝：若最左與最右高度相同，直接以 (1 << left_h) - 1 回傳節點總數]]\n            left = postorder(node.left)\n            right = postorder(node.right)\n            [[mod|return 1 + left + right|Postorder combine: sum current node and both subtrees instead of printing node.val|後序合併：加總當前節點與左右子樹節點總數（取代 print(node.val)）]]\n\n        return postorder(root)\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 6
+    },
+    {
+      "input": {
+        "root": []
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 7
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 4
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 10
+    }
+  ]
+}

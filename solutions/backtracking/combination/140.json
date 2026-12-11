@@ -1,0 +1,159 @@
+{
+  "problemId": 140,
+  "titleSlug": "word-break-ii",
+  "title": "Word Break II",
+  "titleZh": "單詞拆分 II",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/word-break-ii/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Dynamic Programming",
+    "Backtracking",
+    "Trie",
+    "Memoization"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "s": "待拆分的輸入字串",
+    "wordDict": "合法單詞字典陣列，單詞可重複使用",
+    "word_set": "由 wordDict 轉換而成的雜湊集合，支援 O(1) 單詞存在性查詢",
+    "dead": "記憶化集合，記錄已確認無法拆分為合法句子的起始索引以進行剪枝",
+    "results": "儲存所有合法拆分句子的結果陣列",
+    "backtrack": "組合回溯遞迴函式，從起始索引枚舉所有合法單詞前綴並收集句子",
+    "start": "當前剩餘子字串在 s 中的起始索引",
+    "prefix": "目前已切分並加入路徑的合法單詞陣列"
+  },
+  "complexity": {
+    "time": "O(N * 2^N)",
+    "space": "O(N * 2^N)"
+  },
+  "summary": "套用基礎組合回溯（Combination）模板枚舉字串 s 的所有合法單詞切分方式，並搭配死路記憶化（dead set）避免在無解後綴上重複展開。首先將 wordDict 轉為雜湊集合 word_set 以支援 O(1) 查詢；在 backtrack(start, prefix) 中，當 start == len(s) 時代表整個字串切分完成，將 prefix 以空格串接成完整句子存入 results。每層遞迴從 start + 1 到 len(s) 枚舉結束位置 end，若子字串 word = s[start:end] 存在於 word_set，便加入 prefix 並遞迴展開 backtrack(end, prefix)，返回後彈出還原狀態。若從某個 start 展開完畢後 results 長度完全未增加，代表 s[start:] 無任何合法拆分，將 start 加入 dead 集合以便後續分支直接剪枝返回。",
+  "entryPoint": "wordBreak",
+  "devPreview": [
+    "class Solution:",
+    "    def wordBreak(self, s: str, wordDict: list[str]) -> list[str]:",
+    "        word_set = set(wordDict)  # <- [NEW] 將字典轉為集合以支援 O(1) 單詞查詢",
+    "        dead = set()  # <- [NEW] 記憶化無法拆分出合法後綴的起始索引以剪枝",
+    "        results = []",
+    "",
+    "        def backtrack(start, prefix):",
+    "            if start == len(s):  # <- [MOD] 當整個字串 s 剛好切分完畢時終止，而非模板的 len(prefix) == k",
+    "                results.append(\" \".join(prefix))  # <- [MOD] 將切分出的單詞以空格串接成完整句子",
+    "                return",
+    "            if start in dead:  # <- [NEW] 若當前起始位置已知無法拆分則直接剪枝返回",
+    "                return",
+    "            before = len(results)  # <- [NEW] 記錄從 start 展開前的結果數量",
+    "            for end in range(start + 1, len(s) + 1):  # <- [MOD] 從 start 往後枚舉候選單詞的結束索引",
+    "                word = s[start:end]  # <- [NEW] 切出當前候選子字串",
+    "                if word in word_set:  # <- [NEW] 僅在子字串存在於字典時才繼續遞迴展開",
+    "                    prefix.append(word)",
+    "                    backtrack(end, prefix)",
+    "                    prefix.pop()",
+    "            if len(results) == before:  # <- [NEW] 若展開後未產生任何合法句子，標記 start 為無解狀態",
+    "                dead.add(start)",
+    "",
+    "        backtrack(0, [])",
+    "        return results"
+  ],
+  "annotatedCode": "class Solution:\n    def wordBreak(self, s: str, wordDict: list[str]) -> list[str]:\n        [[new|word_set = set(wordDict)|Convert wordDict to a set for O(1) word lookup|將字典轉為集合以支援 O(1) 單詞查詢]]\n        [[new|dead = set()|Memoize starting indices that cannot form any valid suffix segmentation|記憶化無法拆分出合法後綴的起始索引以剪枝]]\n        results = []\n\n        def backtrack(start, prefix):\n            if [[mod|start == len(s)|Stop when the entire string s has been segmented instead of len(prefix) == k|當整個字串 s 剛好切分完畢時終止，而非模板的 len(prefix) == k]]:\n                results.append([[mod|\" \".join(prefix)|Join segmented words with spaces into a sentence|將切分出的單詞以空格串接成完整句子]])\n                return\n            [[new|if start in dead:|Prune known unbreakable suffix indices immediately|若當前起始位置已知無法拆分則直接剪枝返回]]\n                return\n            [[new|before = len(results)|Record result count before exploring from start|記錄從 start 展開前的結果數量]]\n            for [[mod|end in range(start + 1, len(s) + 1)|Enumerate candidate word ending positions from start|從 start 往後枚舉候選單詞的結束索引]]:\n                [[new|word = s[start:end]|Slice the candidate substring s[start:end]|切出當前候選子字串]]\n                [[new|if word in word_set:|Only branch when the substring is a valid dictionary word|僅在子字串存在於字典時才繼續遞迴展開]]\n                    prefix.append(word)\n                    backtrack(end, prefix)\n                    prefix.pop()\n            [[new|if len(results) == before:|Mark start as dead if no valid sentence was produced|若展開後未產生任何合法句子，標記 start 為無解狀態]]\n                dead.add(start)\n\n        backtrack(0, [])\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "catsanddog",
+        "wordDict": [
+          "cat",
+          "cats",
+          "and",
+          "sand",
+          "dog"
+        ]
+      },
+      "expected": [
+        "cats and dog",
+        "cat sand dog"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "pineapplepenapple",
+        "wordDict": [
+          "apple",
+          "pen",
+          "applepen",
+          "pine",
+          "pineapple"
+        ]
+      },
+      "expected": [
+        "pine apple pen apple",
+        "pineapple pen apple",
+        "pine applepen apple"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "catsandog",
+        "wordDict": [
+          "cats",
+          "dog",
+          "sand",
+          "and",
+          "cat"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "a",
+        "wordDict": [
+          "a"
+        ]
+      },
+      "expected": [
+        "a"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "aaaa",
+        "wordDict": [
+          "a",
+          "aa"
+        ]
+      },
+      "expected": [
+        "a a a a",
+        "a a aa",
+        "a aa a",
+        "aa a a",
+        "aa aa"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "aaaaaaaaaaaaaaaaaaab",
+        "wordDict": [
+          "a",
+          "aa",
+          "aaa",
+          "aaaa",
+          "aaaaa"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    }
+  ]
+}

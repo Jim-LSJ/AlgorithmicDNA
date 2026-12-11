@@ -1,0 +1,242 @@
+{
+  "problemId": 655,
+  "titleSlug": "print-binary-tree",
+  "title": "Print Binary Tree",
+  "titleZh": "輸出二元樹",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/print-binary-tree/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_2.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "get_height": "計算二元樹以 0 為基底之高度的輔助遞迴函式（空節點回傳 -1）",
+    "height": "整棵二元樹的高度（單節點樹為 0）",
+    "rows": "輸出矩陣的總列數，等於 height + 1",
+    "cols": "輸出矩陣的總行數，等於 2^(height + 1) - 1",
+    "res": "存放二元樹排版結果的 rows x cols 二維字串矩陣，預設填入空字串",
+    "preorder": "攜帶座標 (r, c) 執行前序深度優先搜尋並將節點填入矩陣的遞迴函式（對應模板的 preorder）",
+    "node": "當前前序遞迴走訪的樹節點（對應模板的 node）",
+    "r": "當前節點在輸出矩陣中的列索引（0-indexed）",
+    "c": "當前節點在輸出矩陣中的行索引（0-indexed）",
+    "offset": "左右子節點相對於當前行索引 c 的水平偏移量，等於 2^(height - r - 1)"
+  },
+  "complexity": {
+    "time": "O(h * 2^h)",
+    "space": "O(h * 2^h) (output matrix res of size (h + 1) * (2^(h + 1) - 1), plus O(h) recursion stack)"
+  },
+  "summary": "先以遞迴輔助函式 get_height 求出二元樹以 0 為基底的高度 height（空節點回傳 -1），據此初始化大小為 (height + 1) x (2^(height + 1) - 1) 的空字串矩陣 res。接著沿用二元樹前序遍歷遞迴模板（binary-tree/dfs_2 的 preorder），為遞迴函式擴充矩陣座標參數 (r, c)：在前序階段直接將 str(node.val) 填入 res[r][c]，並在尚未到達最底層（r < height）時計算水平偏移量 offset = 1 << (height - r - 1)，分別以 (r + 1, c - offset) 與 (r + 1, c + offset) 遞迴填入左右子樹。整體由根節點 (0, (cols - 1) // 2) 出發，時間與空間複雜度皆由矩陣大小主導，為 O(h * 2^h)。",
+  "entryPoint": "printTree",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def printTree(self, root: Optional[TreeNode]) -> List[List[str]]:",
+    "        def get_height(node: Optional[TreeNode]) -> int:  # <- [NEW] 計算以 0 為基底的二元樹高度（空節點回傳 -1）",
+    "            if not node:",
+    "                return -1",
+    "            return 1 + max(get_height(node.left), get_height(node.right))",
+    "",
+    "        height = get_height(root)  # <- [NEW] 取得整棵樹的高度 height",
+    "        rows = height + 1  # <- [NEW] 計算矩陣總列數 rows = height + 1",
+    "        cols = (1 << (height + 1)) - 1  # <- [NEW] 計算矩陣總行數 cols = 2^(height + 1) - 1",
+    "        res = [[\"\"] * cols for _ in range(rows)]  # <- [NEW] 初始化全為空字串的二維輸出矩陣 res",
+    "",
+    "        def preorder(node: Optional[TreeNode], r: int, c: int) -> None:  # <- [MOD] 擴充前序模板簽名，加入當前節點在矩陣中的座標 (r, c)",
+    "            if not node:",
+    "                return",
+    "            res[r][c] = str(node.val)  # <- [MOD] 前序階段將節點值轉為字串寫入 res[r][c]（取代 print(node.val)）",
+    "            if r < height:  # <- [NEW] 僅在非最底層時計算子節點位移，避免負數位移錯誤",
+    "                offset = 1 << (height - r - 1)  # <- [NEW] 計算左右子節點的水平偏移量 2^(height - r - 1)",
+    "                preorder(node.left, r + 1, c - offset)  # <- [MOD] 遞迴左子樹並將座標移至 (r + 1, c - offset)",
+    "                preorder(node.right, r + 1, c + offset)  # <- [MOD] 遞迴右子樹並將座標移至 (r + 1, c + offset)",
+    "",
+    "        preorder(root, 0, (cols - 1) // 2)  # <- [MOD] 從頂列正中央 (0, (cols - 1) // 2) 啟動前序填表",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def printTree(self, root: Optional[TreeNode]) -> List[List[str]]:\n        [[new|def get_height(node: Optional[TreeNode]) -> int:|Compute 0-indexed tree height with empty node returning -1|計算以 0 為基底的二元樹高度（空節點回傳 -1）]]\n            if not node:\n                return -1\n            return 1 + max(get_height(node.left), get_height(node.right))\n\n        [[new|height = get_height(root)|Compute overall tree height|取得整棵樹的高度 height]]\n        [[new|rows = height + 1|Determine matrix row count as height + 1|計算矩陣總列數 rows = height + 1]]\n        [[new|cols = (1 << (height + 1)) - 1|Determine matrix column count as 2^(height + 1) - 1|計算矩陣總行數 cols = 2^(height + 1) - 1]]\n        [[new|res = [[\"\"] * cols for _ in range(rows)]|Initialize output matrix filled with empty strings|初始化全為空字串的二維輸出矩陣 res]]\n\n        [[mod|def preorder(node: Optional[TreeNode], r: int, c: int) -> None:|Extend preorder signature with matrix coordinates (r, c)|擴充前序模板簽名，加入當前節點在矩陣中的座標 (r, c)]]\n            if not node:\n                return\n            [[mod|res[r][c] = str(node.val)|Place stringified node value at res[r][c] instead of printing|前序階段將節點值轉為字串寫入 res[r][c]（取代 print(node.val)）]]\n            [[new|if r < height:|Guard shift calculation so leaves at bottom row do not shift by -1|僅在非最底層時計算子節點位移，避免負數位移錯誤]]\n                [[new|offset = 1 << (height - r - 1)|Compute horizontal child offset 2^(height - r - 1)|計算左右子節點的水平偏移量 2^(height - r - 1)]]\n                [[mod|preorder(node.left, r + 1, c - offset)|Recurse to left child at (r + 1, c - offset)|遞迴左子樹並將座標移至 (r + 1, c - offset)]]\n                [[mod|preorder(node.right, r + 1, c + offset)|Recurse to right child at (r + 1, c + offset)|遞迴右子樹並將座標移至 (r + 1, c + offset)]]\n\n        [[mod|preorder(root, 0, (cols - 1) // 2)|Start preorder traversal from top-middle cell (0, (cols - 1) // 2)|從頂列正中央 (0, (cols - 1) // 2) 啟動前序填表]]\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": [
+        [
+          "",
+          "1",
+          ""
+        ],
+        [
+          "2",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          null,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": [
+        [
+          "",
+          "",
+          "",
+          "1",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "2",
+          "",
+          "",
+          "",
+          "3",
+          ""
+        ],
+        [
+          "",
+          "",
+          "4",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": [
+        [
+          "",
+          "1",
+          ""
+        ],
+        [
+          "",
+          "",
+          "2"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": [
+        [
+          "",
+          "1",
+          ""
+        ],
+        [
+          "2",
+          "",
+          "3"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          -99,
+          -1,
+          99,
+          null,
+          null,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": [
+        [
+          "",
+          "",
+          "",
+          "-99",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "-1",
+          "",
+          "",
+          "",
+          "99",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "0",
+          "",
+          ""
+        ]
+      ]
+    }
+  ]
+}

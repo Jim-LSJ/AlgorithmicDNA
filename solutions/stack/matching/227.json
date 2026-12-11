@@ -1,0 +1,105 @@
+{
+  "problemId": 227,
+  "titleSlug": "basic-calculator-ii",
+  "title": "Basic Calculator II",
+  "titleZh": "基本計算機 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/basic-calculator-ii/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Stack"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "s": "s (輸入的合法四則運算式字串，含非負整數、加減乘除與空白)",
+    "ch": "ch (當前由左至右掃描的字元)",
+    "stack": "stack (存放待加總項次與已即時結算之乘除結果的 LIFO 堆疊)",
+    "pairs": "\"+-*/\" (觸發依前一個運算子 op 結算當前數值的四則運算子集合，取代模板的括號配對雜湊表)",
+    "num": "num (正在逐位解析的當前多位數整數)",
+    "op": "op (前一個尚未結算的運算子，初始為 '+')"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用堆疊（Stack）的單趟掃描求值策略處理含加減乘除與優先順序的基本計算機。以 num 逐位組裝多位數整數、op 記錄前一個待結算的運算子（初始為 '+'），並用 stack 保存各個待加總的項次。由左至右遍歷字串 s：遇到數字時累加 num = num * 10 + int(ch)；遇到四則運算子或抵達字串尾端時，根據前一個運算子 op 結算 num——加減法直接將 +num 或 -num 推入 stack 延後加總，乘除法因優先順序較高，立即彈出 stack 頂端元素與 num 運算後推回（除法須使用 int(stack.pop() / num) 以實現向零取整，避免 Python 的 // 對負數向下取整），隨後更新 op = ch 並歸零 num。遍歷結束後回傳 sum(stack) 即為最終結果。每個字元僅處理一次，時間複雜度 O(n)，空間複雜度 O(n)。",
+  "entryPoint": "calculate",
+  "devPreview": [
+    "class Solution:",
+    "    def calculate(self, s: str) -> int:",
+    "        stack = []",
+    "        num = 0  # <- [NEW] 逐位組裝當前正在解析的多位數整數",
+    "        op = \"+\"  # <- [NEW] 記錄前一個待結算的運算子（初始為 '+'）",
+    "        for i, ch in enumerate(s):  # <- [MOD] 使用 enumerate 追蹤索引 i，確保掃描至字串尾端時也能觸發最後一個數值結算",
+    "            if ch.isdigit():  # <- [NEW] 逐字元累加多位數數值",
+    "                num = num * 10 + int(ch)",
+    "            if ch in \"+-*/\" or i == len(s) - 1:  # <- [MOD] 遇到四則運算子或字串尾端時依前一個運算子結算 num，取代模板的括號雜湊查表",
+    "                if op == \"+\":",
+    "                    stack.append(num)",
+    "                elif op == \"-\":",
+    "                    stack.append(-num)",
+    "                elif op == \"*\":",
+    "                    stack.append(stack.pop() * num)  # <- [MOD] 乘號優先順序較高，立即彈出堆疊頂端元素相乘後推回",
+    "                elif op == \"/\":",
+    "                    stack.append(int(stack.pop() / num))  # <- [NEW] 除號立即與堆疊頂端運算，使用 int(a / b) 實現向零取整，避免 // 對負數向下取整",
+    "                op = ch",
+    "                num = 0",
+    "        return sum(stack)  # <- [MOD] 將堆疊中所有待加總項次求和回傳，取代模板的空堆疊布林判斷"
+  ],
+  "annotatedCode": "class Solution:\n    def calculate(self, s: str) -> int:\n        stack = []\n        [[new|num = 0|Accumulate consecutive digits into a multi-digit integer|逐位組裝當前正在解析的多位數整數]]\n        [[new|op = \"+\"|Track the pending operator preceding the current number|記錄前一個待結算的運算子（初始為 '+'）]]\n        [[mod|for i, ch in enumerate(s):|Track index i so the last character triggers final flush even if trailing spaces exist|使用 enumerate 追蹤索引 i，確保掃描至字串尾端時也能觸發最後一個數值結算]]\n            [[new|if ch.isdigit():|Accumulate multi-digit number character by character|逐字元累加多位數數值]]\n                num = num * 10 + int(ch)\n            [[mod|if ch in \"+-*/\" or i == len(s) - 1:|Flush num using previous op on operator or end-of-string instead of bracket-pair lookup|遇到四則運算子或字串尾端時依前一個運算子結算 num，取代模板的括號雜湊查表]]\n                if op == \"+\":\n                    stack.append(num)\n                elif op == \"-\":\n                    stack.append(-num)\n                elif op == \"*\":\n                    [[mod|stack.append(stack.pop() * num)|Immediately evaluate high-precedence multiplication with stack top|乘號優先順序較高，立即彈出堆疊頂端元素相乘後推回]]\n                elif op == \"/\":\n                    [[new|stack.append(int(stack.pop() / num))|Use int(a / b) to truncate division toward zero instead of Python floor division //|除號立即與堆疊頂端運算，使用 int(a / b) 實現向零取整，避免 // 對負數向下取整]]\n                op = ch\n                num = 0\n        [[mod|return sum(stack)|Sum all deferred signed terms in stack instead of checking empty stack|將堆疊中所有待加總項次求和回傳，取代模板的空堆疊布林判斷]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "3+2*2"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "s": " 3/2 "
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": " 3+5 / 2 "
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "14-3/2"
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "s": "0-2147483647"
+      },
+      "expected": -2147483647
+    },
+    {
+      "input": {
+        "s": "1-1+1"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": " 42 "
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "s": "100-50/3*2"
+      },
+      "expected": 68
+    }
+  ]
+}

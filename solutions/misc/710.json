@@ -1,0 +1,148 @@
+{
+  "problemId": 710,
+  "titleSlug": "random-pick-with-blacklist",
+  "title": "Random Pick with Blacklist",
+  "titleZh": "黑名單中的隨機數",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/random-pick-with-blacklist/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Binary Search",
+    "Sorting",
+    "Randomized"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.bound": "白名單元素的總數（n - len(blacklist)），作為隨機抽樣區間 [0, self.bound) 的上界",
+    "self.mapping": "雜湊表，將落在前半區間 [0, self.bound) 內的黑名單數字重新映射到後半區間 [self.bound, n) 的白名單數字",
+    "black_right": "記錄所有落在後半區間 [self.bound, n) 內的黑名單數字集合，用於快速跳過不可用的映射目標",
+    "w": "在後半區間 [self.bound, n) 內由左至右掃描可用白名單數字的指標",
+    "b": "走訪 blacklist 時目前處理的黑名單數字",
+    "x": "pick() 透過單次 random.randrange(self.bound) 均勻抽樣得到的虛擬索引"
+  },
+  "complexity": {
+    "time": "O(B) init, O(1) per pick, where B = len(blacklist)",
+    "space": "O(B)"
+  },
+  "summary": "由於 n 最大可達 10^9 而黑名單長度 B 最多 10^5，不能建立整個長度為 n 的陣列，也不能用拒絕採樣（最壞情況幾乎全為黑名單時會呼叫大量隨機函數）。改採「黑名單重映射（Whitelist Remapping）」策略：設白名單總數 self.bound = n - B，將範圍 [0, n) 劃分為前半區 [0, self.bound) 與後半區 [self.bound, n)。根據鴿籠原理，前半區中黑名單數字的個數恰等於後半區中白名單數字的個數。初始化時先用集合 black_right 記錄所有 >= self.bound 的黑名單數字，再以指標 w 從 self.bound 開始掃描後半區，將每個 < self.bound 的黑名單數字一對一映射到後半區未被列入黑名單的數字並存入 self.mapping。每次 pick() 僅需呼叫一次 random.randrange(self.bound) 取得 x，若 x 在 self.mapping 中則回傳映射後的白名單數字，否則回傳 x 本身。初始化時間與空間皆為 O(B)，與 n 無關，且單次 pick() 為嚴格 O(1) 時間並保證所有白名單數字等機率出現。",
+  "entryPoint": "Solution",
+  "devPreview": [
+    "import random",
+    "",
+    "",
+    "class Solution:",
+    "    def __init__(self, n: int, blacklist: list[int]):",
+    "        self.bound = n - len(blacklist)  # <- [NEW] 計算白名單總數，作為均勻隨機抽樣區間 [0, bound) 的上界",
+    "        self.mapping: dict[int, int] = {}  # <- [NEW] 建立雜湊表，將前半區的黑名單數字映射至後半區的白名單數字",
+    "        black_right = {b for b in blacklist if b >= self.bound}  # <- [NEW] 收集所有落在後半區 [bound, n) 的黑名單數字以便 O(1) 查詢",
+    "        w = self.bound  # <- [NEW] 指標 w 從後半區起點開始尋找可用的白名單數字",
+    "        for b in blacklist:",
+    "            if b < self.bound:  # <- [NEW] 僅需為落在抽樣區間 [0, bound) 內的黑名單數字建立映射",
+    "                while w in black_right:  # <- [NEW] 跳過後半區內同樣屬於黑名單的數字",
+    "                    w += 1",
+    "                self.mapping[b] = w  # <- [NEW] 將前半區黑名單數字 b 一對一映射至後半區白名單數字 w",
+    "                w += 1  # <- [NEW] 推進指標 w 至下一個候選位置",
+    "",
+    "    def pick(self) -> int:",
+    "        x = random.randrange(self.bound)  # <- [NEW] 僅呼叫一次隨機函數，在 [0, bound) 內均勻抽取虛擬索引",
+    "        return self.mapping.get(x, x)  # <- [NEW] 若 x 為黑名單則回傳映射後的白名單數字，否則直接回傳 x"
+  ],
+  "annotatedCode": "import random\n\n\nclass Solution:\n    def __init__(self, n: int, blacklist: list[int]):\n        [[new|self.bound = n - len(blacklist)|Compute whitelist size as the uniform sampling upper bound|計算白名單總數，作為均勻隨機抽樣區間 [0, bound) 的上界]]\n        [[new|self.mapping: dict[int, int] = {}|Hash map remapping left-side blacklisted values to right-side whitelisted values|建立雜湊表，將前半區的黑名單數字映射至後半區的白名單數字]]\n        [[new|black_right = {b for b in blacklist if b >= self.bound}|Collect blacklisted values in [bound, n) for O(1) membership checks|收集所有落在後半區 [bound, n) 的黑名單數字以便 O(1) 查詢]]\n        [[new|w = self.bound|Initialize pointer scanning for whitelisted targets in [bound, n)|指標 w 從後半區起點開始尋找可用的白名單數字]]\n        for b in blacklist:\n            [[new|if b < self.bound:|Only remap blacklisted values that fall inside the sampling range [0, bound)|僅需為落在抽樣區間 [0, bound) 內的黑名單數字建立映射]]\n                [[new|while w in black_right:|Skip targets in the right partition that are also blacklisted|跳過後半區內同樣屬於黑名單的數字]]\n                    w += 1\n                [[new|self.mapping[b] = w|Map left-side blacklisted value b to right-side whitelisted value w|將前半區黑名單數字 b 一對一映射至後半區白名單數字 w]]\n                [[new|w += 1|Advance candidate pointer to the next slot|推進指標 w 至下一個候選位置]]\n\n    def pick(self) -> int:\n        [[new|x = random.randrange(self.bound)|Uniformly draw one index in [0, bound) using a single RNG call|僅呼叫一次隨機函數，在 [0, bound) 內均勻抽取虛擬索引]]\n        [[new|return self.mapping.get(x, x)|Return remapped whitelist value if x is blacklisted, otherwise x itself|若 x 為黑名單則回傳映射後的白名單數字，否則直接回傳 x]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 7,
+        "blacklist": [
+          2,
+          3,
+          5
+        ],
+        "trials": 5000
+      },
+      "randomBlacklistTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 5,
+        "blacklist": [],
+        "trials": 5000
+      },
+      "randomBlacklistTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "blacklist": [
+          0,
+          1,
+          3
+        ],
+        "trials": 5000
+      },
+      "randomBlacklistTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 6,
+        "blacklist": [
+          4,
+          5
+        ],
+        "trials": 5000
+      },
+      "randomBlacklistTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 6,
+        "blacklist": [
+          0,
+          1
+        ],
+        "trials": 5000
+      },
+      "randomBlacklistTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 1000000000,
+        "blacklist": [
+          0,
+          1,
+          500000000,
+          999999998,
+          999999999
+        ],
+        "trials": 5000
+      },
+      "randomBlacklistTest": true,
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 10,
+        "blacklist": [
+          0,
+          2,
+          4,
+          6,
+          8
+        ],
+        "trials": 5000
+      },
+      "randomBlacklistTest": true,
+      "expected": true
+    }
+  ]
+}

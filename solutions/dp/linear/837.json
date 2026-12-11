@@ -1,0 +1,124 @@
+{
+  "problemId": 837,
+  "titleSlug": "new-21-game",
+  "title": "New 21 Game",
+  "titleZh": "新21點",
+  "difficulty": "Medium",
+  "rating": 2350.0,
+  "contest": "Weekly Contest 85",
+  "leetcodeUrl": "https://leetcode.com/problems/new-21-game/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Sliding Window",
+    "Probability and Statistics"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "n": "n (目標點數上限，求停止抽牌時總點數不超過 n 的機率)",
+    "k": "k (停止抽牌門檻，點數小於 k 時持續抽牌，達到或超過 k 時立即停止)",
+    "maxPts": "maxPts (每次抽牌可等機率獲得 1 至 maxPts 的整數點數)",
+    "dp": "dp (長度為 n + 1 的一維浮點數 DP 陣列，dp[i] 表示過程中恰好達到點數 i 的機率)",
+    "window_sum": "window_sum (滑動視窗總和，維護當前可一步轉移至下一個狀態且點數小於 k 的前置機率總和)",
+    "res": "res (最終答案，累加所有落於終止區間 [k, n] 的狀態機率 dp[i])",
+    "i": "i (當前計算的點數狀態，由 1 遞推至 n)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維前綴動態規劃（dp/linear 的 linear_2 變體）搭配滑動視窗總和將機率轉移從 O(n * maxPts) 優化至 O(n)。先處理邊界特例：若 k == 0（一開始即停止在 0 分）或 n >= k - 1 + maxPts（抽最後一張牌前最多為 k - 1 分，故最終分數必不超過 k - 1 + maxPts <= n），機率必為 1.0。其餘情況定義 dp[i] 為過程中恰好抵達點數 i 的機率，基底為 dp[0] = 1.0。因只有點數小於 k 的狀態可繼續抽牌，抵達點數 i 的機率等於所有滿足 max(0, i - maxPts) <= j < min(i, k) 的 dp[j] 總和除以 maxPts。透過維護長度至多為 maxPts 的滑動視窗變數 window_sum（初始為 dp[0] = 1.0），每次迴圈以 O(1) 計算 dp[i] = window_sum / maxPts；若 i < k 表示可繼續抽牌，將 dp[i] 加入 window_sum，否則已停止於區間 [k, n]，將 dp[i] 累加進 res；接著當 i - maxPts >= 0 時，因提前返回已保證 n < k - 1 + maxPts，故必有 i - maxPts < k（即 dp[i - maxPts] 確實曾加入視窗），直接將 dp[i - maxPts] 自 window_sum 扣除以維持視窗左界。最終回傳 res，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "new21Game",
+  "devPreview": [
+    "class Solution:",
+    "    def new21Game(self, n: int, k: int, maxPts: int) -> float:",
+    "        if k == 0 or n >= k - 1 + maxPts:  # <- [NEW] 若 k 為 0 或停止時可能達到的最大分數 k - 1 + maxPts 仍不超過 n，獲勝機率必為 1.0",
+    "            return 1.0",
+    "",
+    "        dp = [0.0] * (n + 1)  # <- [MOD] 改以浮點數陣列儲存恰好達到點數 i 的機率，取代布林值狀態",
+    "        dp[0] = 1.0",
+    "        window_sum = 1.0  # <- [NEW] 維護長度至多 maxPts 且仍可繼續抽牌（j < k）的狀態機率滑動視窗總和，將轉移優化至 O(1)",
+    "        res = 0.0",
+    "",
+    "        for i in range(1, n + 1):",
+    "            dp[i] = window_sum / maxPts  # <- [MOD] 將滑動視窗內的合法前置狀態機率總和除以 maxPts，求得抵達點數 i 的機率",
+    "            if i < k:  # <- [NEW] 若點數 i 小於 k 則可繼續抽牌而加入視窗總和，否則已停止抽牌並累加進最終答案 res",
+    "                window_sum += dp[i]",
+    "            else:",
+    "                res += dp[i]",
+    "            if i - maxPts >= 0:  # <- [NEW] 滑動視窗左界：當 i - maxPts 離開可一步抵達的範圍時，將 dp[i - maxPts] 自 window_sum 扣除",
+    "                window_sum -= dp[i - maxPts]",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def new21Game(self, n: int, k: int, maxPts: int) -> float:\n        [[new|if k == 0 or n >= k - 1 + maxPts:|Return 1.0 immediately if Alice stops at 0 or her maximum possible final score k - 1 + maxPts cannot exceed n|若 k 為 0 或停止時可能達到的最大分數 k - 1 + maxPts 仍不超過 n，獲勝機率必為 1.0]]\n            return 1.0\n\n        [[mod|dp = [0.0] * (n + 1)|Store the probability of reaching score i as floats instead of boolean reachability|改以浮點數陣列儲存恰好達到點數 i 的機率，取代布林值狀態]]\n        dp[0] = 1.0\n        [[new|window_sum = 1.0|Maintain sliding window sum of active probabilities dp[j] (j < k) within the last maxPts scores for O(1) transition|維護長度至多 maxPts 且仍可繼續抽牌（j < k）的狀態機率滑動視窗總和，將轉移優化至 O(1)]]\n        res = 0.0\n\n        for i in range(1, n + 1):\n            [[mod|dp[i] = window_sum / maxPts|Compute reaching probability for score i by averaging the sliding window over maxPts uniform outcomes|將滑動視窗內的合法前置狀態機率總和除以 maxPts，求得抵達點數 i 的機率]]\n            [[new|if i < k:|Add dp[i] into window_sum if score i still triggers another draw, otherwise accumulate into final answer res|若點數 i 小於 k 則可繼續抽牌而加入視窗總和，否則已停止抽牌並累加進最終答案 res]]\n                window_sum += dp[i]\n            else:\n                res += dp[i]\n            [[new|if i - maxPts >= 0:|Slide the left boundary of the window forward by removing dp[i - maxPts] once it falls out of reach|滑動視窗左界：當 i - maxPts 離開可一步抵達的範圍時，將 dp[i - maxPts] 自 window_sum 扣除]]\n                window_sum -= dp[i - maxPts]\n\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 10,
+        "k": 1,
+        "maxPts": 10
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "n": 6,
+        "k": 1,
+        "maxPts": 10
+      },
+      "expected": 0.6
+    },
+    {
+      "input": {
+        "n": 21,
+        "k": 17,
+        "maxPts": 10
+      },
+      "expected": 0.73278
+    },
+    {
+      "input": {
+        "n": 5,
+        "k": 0,
+        "maxPts": 10
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "n": 0,
+        "k": 0,
+        "maxPts": 1
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 5,
+        "maxPts": 10
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 2,
+        "maxPts": 2
+      },
+      "expected": 0.75
+    },
+    {
+      "input": {
+        "n": 10000,
+        "k": 10000,
+        "maxPts": 10000
+      },
+      "expected": 0.000271787413941
+    }
+  ]
+}

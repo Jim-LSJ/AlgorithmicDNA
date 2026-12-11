@@ -1,0 +1,129 @@
+{
+  "problemId": 726,
+  "titleSlug": "number-of-atoms",
+  "title": "Number of Atoms",
+  "titleZh": "原子的數量",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-atoms/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Stack",
+    "Sorting"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "formula": "輸入的合法化學式字串，對應模板的 s",
+    "stack": "保存各括號層級原子計數字典（defaultdict(int)）的 LIFO 堆疊",
+    "ch": "當前索引指向的字元，對應模板的 ch",
+    "i": "掃描化學式字串的當前索引指標",
+    "n": "化學式字串 formula 的總長度",
+    "top": "遇到 ')' 時從堆疊頂端彈出的內層原子計數字典",
+    "start": "解析元素名稱或多位數倍數時的起始索引",
+    "mult": "緊接在右括號 ')' 後的倍率（省略時預設為 1）",
+    "atom": "解析出的原子元素名稱（大寫開頭接零或多個小寫字母）",
+    "cnt": "單一原子或內層字典中的原子數量",
+    "res": "依字典序組裝最終輸出字串的片段清單"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "採用堆疊配對（Stack Pair Matching）的索引掃描策略解析含巢狀括號與倍數的化學式 formula。初始化 stack = [defaultdict(int)] 作為最外層作用域的原子計數表，以索引 i 由左至右掃描字串：遇到 '(' 時推入新的 defaultdict(int) 開啟內層作用域；遇到 ')' 時彈出內層字典 top，繼續向後解析可選的多位數倍率 mult（若無數字則預設為 1），並將 top 中每個原子數量乘以 mult 後合併累加回外層 stack[-1]；遇到大寫字母則向後讀取連續小寫字母組成元素名稱 atom，再讀取可選數字作為數量 cnt（預設為 1）累加至 stack[-1][atom]。遍歷完成後 stack[0] 即為所有原子的最終統計，將鍵依字典序排序並於數量大於 1 時附加數字拼接回傳。最壞情況下（深層巢狀括號反覆合併原子表）時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "countOfAtoms",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def countOfAtoms(self, formula: str) -> str:",
+    "        stack = [defaultdict(int)]  # <- [MOD] 以根層級原子計數字典初始化堆疊，取代模板的空串列",
+    "        i, n = 0, len(formula)",
+    "        while i < n:  # <- [MOD] 改用索引迴圈以支援多位數與多字元元素名稱解析，取代模板的逐字元遍歷",
+    "            ch = formula[i]",
+    "            if ch == \"(\":  # <- [MOD] 遇到 '(' 時推入新的層級計數字典以記錄括號內部，取代模板直接推入字元",
+    "                stack.append(defaultdict(int))",
+    "                i += 1",
+    "            elif ch == \")\":  # <- [MOD] 遇到 ')' 時彈出內層字典、解析尾隨倍數並合併回外層，取代模板的雜湊表配對彈出",
+    "                top = stack.pop()",
+    "                i += 1",
+    "                start = i",
+    "                while i < n and formula[i].isdigit():",
+    "                    i += 1",
+    "                mult = int(formula[start:i] or 1)",
+    "                for atom, cnt in top.items():",
+    "                    stack[-1][atom] += cnt * mult",
+    "            else:  # <- [NEW] 解析元素名稱（大寫開頭加小寫字母）與可選數量並累加至當前層級",
+    "                start = i",
+    "                i += 1",
+    "                while i < n and formula[i].islower():",
+    "                    i += 1",
+    "                atom = formula[start:i]",
+    "                start = i",
+    "                while i < n and formula[i].isdigit():",
+    "                    i += 1",
+    "                cnt = int(formula[start:i] or 1)",
+    "                stack[-1][atom] += cnt",
+    "        res = []",
+    "        for atom in sorted(stack[0]):  # <- [MOD] 將最終原子計數依字典序排序並格式化輸出，取代模板的空堆疊布林判斷",
+    "            res.append(atom)",
+    "            if stack[0][atom] > 1:",
+    "                res.append(str(stack[0][atom]))",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def countOfAtoms(self, formula: str) -> str:\n        [[mod|stack = [defaultdict(int)]|Initialize stack with a root scope counter instead of an empty list|以根層級原子計數字典初始化堆疊，取代模板的空串列]]\n        i, n = 0, len(formula)\n        [[mod|while i < n:|Use an index loop to parse multi-character element names and counts instead of single-char iteration|改用索引迴圈以支援多位數與多字元元素名稱解析，取代模板的逐字元遍歷]]\n            ch = formula[i]\n            [[mod|if ch == \"(\":|Push a new scope counter on '(' to track nested parentheses instead of pushing raw char|遇到 '(' 時推入新的層級計數字典以記錄括號內部，取代模板直接推入字元]]\n                stack.append(defaultdict(int))\n                i += 1\n            [[mod|elif ch == \")\":|Pop inner scope, parse trailing multiplier, and merge into parent scope instead of pair lookup|遇到 ')' 時彈出內層字典、解析尾隨倍數並合併回外層，取代模板的雜湊表配對彈出]]\n                top = stack.pop()\n                i += 1\n                start = i\n                while i < n and formula[i].isdigit():\n                    i += 1\n                mult = int(formula[start:i] or 1)\n                for atom, cnt in top.items():\n                    stack[-1][atom] += cnt * mult\n            [[new|else:|Parse atomic element name (uppercase + lowercase) and optional count into current scope|解析元素名稱（大寫開頭加小寫字母）與可選數量並累加至當前層級]]\n                start = i\n                i += 1\n                while i < n and formula[i].islower():\n                    i += 1\n                atom = formula[start:i]\n                start = i\n                while i < n and formula[i].isdigit():\n                    i += 1\n                cnt = int(formula[start:i] or 1)\n                stack[-1][atom] += cnt\n        res = []\n        [[mod|for atom in sorted(stack[0]):|Sort final element counts lexicographically and format output instead of returning empty-stack boolean|將最終原子計數依字典序排序並格式化輸出，取代模板的空堆疊布林判斷]]\n            res.append(atom)\n            if stack[0][atom] > 1:\n                res.append(str(stack[0][atom]))\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "formula": "H2O"
+      },
+      "expected": "H2O"
+    },
+    {
+      "input": {
+        "formula": "Mg(OH)2"
+      },
+      "expected": "H2MgO2"
+    },
+    {
+      "input": {
+        "formula": "K4(ON(SO3)2)2"
+      },
+      "expected": "K4N2O14S4"
+    },
+    {
+      "input": {
+        "formula": "((H2O)2(Mg(OH)2)3)2"
+      },
+      "expected": "H20Mg6O16"
+    },
+    {
+      "input": {
+        "formula": "Be32"
+      },
+      "expected": "Be32"
+    },
+    {
+      "input": {
+        "formula": "O"
+      },
+      "expected": "O"
+    },
+    {
+      "input": {
+        "formula": "(NaCl)"
+      },
+      "expected": "ClNa"
+    },
+    {
+      "input": {
+        "formula": "CaC2"
+      },
+      "expected": "C2Ca"
+    }
+  ]
+}

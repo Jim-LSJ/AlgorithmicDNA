@@ -1,0 +1,270 @@
+{
+  "problemId": 57,
+  "titleSlug": "insert-interval",
+  "title": "Insert Interval",
+  "titleZh": "插入區間",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/insert-interval/",
+  "officialTags": [
+    "Array"
+  ],
+  "patternIds": [
+    "interval/merge"
+  ],
+  "templateVariant": "patterns/interval/merge_1.py",
+  "variableMapping": {
+    "intervals": "輸入的已依起點遞增排序且互不重疊之區間陣列",
+    "newInterval": "欲插入的新區間，並在掃描重疊區間時動態擴展其起點與終點作為合併緩衝",
+    "merge": "存放最終已排序且無重疊區間的結果陣列",
+    "interval": "線性掃描 intervals 時當前走訪到的區間",
+    "inserted": "布林旗標，記錄合併後的 newInterval 是否已經寫入 merge"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "因為輸入 intervals 已依起點排序且互不重疊，無需像通用合併區間模板先做 O(N log N) 排序，可直接以 O(N) 單次線性掃描完成三階段處理：階段一將所有終點嚴格小於 newInterval[0] 的左側不重疊區間直接加入 merge；階段二針對與 newInterval 重疊的區間，持續以 min 與 max 擴展 newInterval 的起訖邊界；階段三一旦遇到起點嚴格大於 newInterval[1] 的右側區間，先將合併完成的 newInterval 寫入 merge（僅一次），再將剩餘區間依序加入。若掃描結束仍未插入（包含 intervals 為空或 newInterval 延伸至尾端），最後補上 newInterval 即可。",
+  "entryPoint": "insert",
+  "devPreview": [
+    "class Solution:",
+    "    def insert(self, intervals: list[list[int]], newInterval: list[int]) -> list[list[int]]:",
+    "        merge = []",
+    "        inserted = False  # <- [NEW] 記錄 newInterval 是否已插入結果陣列 merge（輸入 intervals 已依起點排序且無重疊，故省去排序）",
+    "        for interval in intervals:",
+    "            if interval[1] < newInterval[0]:  # <- [MOD] 階段一：當前區間完全在 newInterval 左側且無重疊，直接加入結果",
+    "                merge.append(interval)",
+    "            elif interval[0] > newInterval[1]:  # <- [NEW] 階段三：當前區間完全在 newInterval 右側，先將合併完成的 newInterval 插入（僅一次），再加入後續區間",
+    "                if not inserted:",
+    "                    merge.append(newInterval)",
+    "                    inserted = True",
+    "                merge.append(interval)",
+    "            else:",
+    "                newInterval = [min(newInterval[0], interval[0]), max(newInterval[1], interval[1])]  # <- [MOD] 階段二：與 newInterval 重疊，同時更新 newInterval 的起點最小值與終點最大值以吸收重疊區間",
+    "        if not inserted:  # <- [NEW] 處理 intervals 為空或 newInterval 位於最尾端（含一路合併到尾端）的情況",
+    "            merge.append(newInterval)",
+    "        return merge"
+  ],
+  "annotatedCode": "class Solution:\n    def insert(self, intervals: list[list[int]], newInterval: list[int]) -> list[list[int]]:\n        merge = []\n        [[new|inserted = False|Track whether newInterval has been placed into merge during the O(N) linear scan since intervals is already sorted and non-overlapping|記錄 newInterval 是否已插入結果陣列 merge（輸入 intervals 已依起點排序且無重疊，故省去排序）]]\n        for interval in intervals:\n            [[mod|if interval[1] < newInterval[0]:|Phase 1: current interval ends strictly before newInterval starts, so append it directly without overlap|階段一：當前區間完全在 newInterval 左側且無重疊，直接加入結果]]\n                merge.append(interval)\n            [[new|elif interval[0] > newInterval[1]:|Phase 3: current interval starts strictly after newInterval ends, so flush newInterval once before appending remaining intervals|階段三：當前區間完全在 newInterval 右側，先將合併完成的 newInterval 插入（僅一次），再加入後續區間]]\n                if not inserted:\n                    merge.append(newInterval)\n                    inserted = True\n                merge.append(interval)\n            else:\n                [[mod|newInterval = [min(newInterval[0], interval[0]), max(newInterval[1], interval[1])]|Phase 2: intervals overlap, so expand newInterval bounds to absorb the current interval instead of updating merge[-1][1]|階段二：與 newInterval 重疊，同時更新 newInterval 的起點最小值與終點最大值以吸收重疊區間]]\n        [[new|if not inserted:|Handle cases where intervals is empty or newInterval belongs at the very end|處理 intervals 為空或 newInterval 位於最尾端（含一路合併到尾端）的情況]]\n            merge.append(newInterval)\n        return merge\n",
+  "testCases": [
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            3
+          ],
+          [
+            6,
+            9
+          ]
+        ],
+        "newInterval": [
+          2,
+          5
+        ]
+      },
+      "expected": [
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          9
+        ]
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            12,
+            16
+          ]
+        ],
+        "newInterval": [
+          4,
+          8
+        ]
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          12,
+          16
+        ]
+      ]
+    },
+    {
+      "input": {
+        "intervals": [],
+        "newInterval": [
+          5,
+          7
+        ]
+      },
+      "expected": [
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            3,
+            5
+          ],
+          [
+            8,
+            10
+          ]
+        ],
+        "newInterval": [
+          1,
+          2
+        ]
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          8,
+          10
+        ]
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "newInterval": [
+          6,
+          8
+        ]
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          8
+        ]
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            6,
+            8
+          ]
+        ],
+        "newInterval": [
+          0,
+          10
+        ]
+      },
+      "expected": [
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            5
+          ]
+        ],
+        "newInterval": [
+          2,
+          3
+        ]
+      },
+      "expected": [
+        [
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            5
+          ]
+        ],
+        "newInterval": [
+          5,
+          7
+        ]
+      },
+      "expected": [
+        [
+          1,
+          7
+        ]
+      ]
+    }
+  ]
+}

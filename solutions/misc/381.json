@@ -1,0 +1,262 @@
+{
+  "problemId": 381,
+  "titleSlug": "insert-delete-getrandom-o1-duplicates-allowed",
+  "title": "Insert Delete GetRandom O(1) - Duplicates allowed",
+  "titleZh": "O(1) 時間插入、刪除與取得隨機元素 - 允許重複",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Design",
+    "Randomized"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.nums": "儲存所有元素（包含重複項）的動態陣列，支援 O(1) 隨機存取與尾端彈出",
+    "self.val_to_indices": "雜湊表（defaultdict(set)），將每個數值映射到其在 self.nums 中的所有索引集合",
+    "was_absent": "布林值，記錄插入前 val 是否尚未存在於集合中",
+    "remove_idx": "從 self.val_to_indices[val] 彈出的待刪除元素索引",
+    "last_val": "self.nums 尾端的元素值，用於填補 remove_idx 位置以維持 O(1) 刪除",
+    "last_idx": "self.nums 尾端元素的原始索引 len(self.nums) - 1"
+  },
+  "complexity": {
+    "time": "O(1) average per operation",
+    "space": "O(n)"
+  },
+  "summary": "使用動態陣列 self.nums 搭配雜湊索引集合 self.val_to_indices（defaultdict(set)）實作允許重複元素的 O(1) 插入、刪除與依出現次數加權的隨機抽樣。insert(val) 先檢查該值原本是否不存在，再將尾端新索引加入集合並附加至陣列；remove(val) 從 val 的索引集合彈出一個位置 remove_idx，將尾端元素 last_val 覆寫至 remove_idx 並更新其索引集合。關鍵細節是必須先將 remove_idx 加入 val_to_indices[last_val]，再從中移除 last_idx，這樣即使遇到 val == last_val 且 remove_idx == last_idx 的邊界情況，也能正確清除已刪除的尾端索引，不會留下過期索引；最後彈出陣列尾端即可。getRandom() 直接對 self.nums 均勻隨機抽樣，各值被抽中的機率自然與其出現次數成正比。",
+  "entryPoint": "RandomizedCollection",
+  "devPreview": [
+    "from collections import defaultdict",
+    "import random",
+    "",
+    "",
+    "class RandomizedCollection:",
+    "    def __init__(self):",
+    "        self.nums = []  # <- [NEW] 以動態陣列儲存所有元素（含重複項），支援 O(1) 隨機抽樣與尾端彈出",
+    "        self.val_to_indices = defaultdict(set)  # <- [NEW] 以雜湊表映射每個數值對應的所有陣列索引集合",
+    "",
+    "    def insert(self, val: int) -> bool:",
+    "        was_absent = not self.val_to_indices[val]",
+    "        self.val_to_indices[val].add(len(self.nums))  # <- [NEW] 在附加至陣列前先記錄新尾端索引",
+    "        self.nums.append(val)",
+    "        return was_absent",
+    "",
+    "    def remove(self, val: int) -> bool:",
+    "        if not self.val_to_indices.get(val):",
+    "            return False",
+    "",
+    "        remove_idx = self.val_to_indices[val].pop()  # <- [NEW] 從 val 的索引集合彈出一個待移除位置，準備以尾端元素覆寫",
+    "        last_val = self.nums[-1]",
+    "        last_idx = len(self.nums) - 1",
+    "",
+    "        self.nums[remove_idx] = last_val  # <- [NEW] 以尾端元素覆寫待移除位置，達成 O(1) 原地刪除",
+    "        self.val_to_indices[last_val].add(remove_idx)  # <- [NEW] 先加入 remove_idx 再移除 last_idx，確保 remove_idx == last_idx 時不殘留過期索引",
+    "        self.val_to_indices[last_val].discard(last_idx)  # <- [NEW] 從 last_val 的索引集合中移除舊尾端索引",
+    "",
+    "        self.nums.pop()",
+    "        return True",
+    "",
+    "    def getRandom(self) -> int:",
+    "        return random.choice(self.nums)  # <- [NEW] 對 nums 均勻隨機抽樣，各元素機率自然與其出現次數成正比"
+  ],
+  "annotatedCode": "from collections import defaultdict\nimport random\n\n\nclass RandomizedCollection:\n    def __init__(self):\n        [[new|self.nums = []|Store all elements including duplicates for O(1) random access and tail pop|以動態陣列儲存所有元素（含重複項），支援 O(1) 隨機抽樣與尾端彈出]]\n        [[new|self.val_to_indices = defaultdict(set)|Map each value to the set of its current indices in nums|以雜湊表映射每個數值對應的所有陣列索引集合]]\n\n    def insert(self, val: int) -> bool:\n        was_absent = not self.val_to_indices[val]\n        [[new|self.val_to_indices[val].add(len(self.nums))|Record the new tail index before appending|在附加至陣列前先記錄新尾端索引]]\n        self.nums.append(val)\n        return was_absent\n\n    def remove(self, val: int) -> bool:\n        if not self.val_to_indices.get(val):\n            return False\n\n        [[new|remove_idx = self.val_to_indices[val].pop()|Pop an arbitrary index of val to overwrite with the tail element|從 val 的索引集合彈出一個待移除位置，準備以尾端元素覆寫]]\n        last_val = self.nums[-1]\n        last_idx = len(self.nums) - 1\n\n        [[new|self.nums[remove_idx] = last_val|Swap-with-last: move tail element into the removed slot in O(1)|以尾端元素覆寫待移除位置，達成 O(1) 原地刪除]]\n        [[new|self.val_to_indices[last_val].add(remove_idx)|Add remove_idx BEFORE discarding last_idx so remove_idx == last_idx stays clean|先加入 remove_idx 再移除 last_idx，確保 remove_idx == last_idx 時不殘留過期索引]]\n        [[new|self.val_to_indices[last_val].discard(last_idx)|Remove the old tail index from last_val's index set|從 last_val 的索引集合中移除舊尾端索引]]\n\n        self.nums.pop()\n        return True\n\n    def getRandom(self) -> int:\n        [[new|return random.choice(self.nums)|Uniform choice over nums yields probability proportional to multiplicity|對 nums 均勻隨機抽樣，各元素機率自然與其出現次數成正比]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RandomizedCollection",
+          "insert",
+          "insert",
+          "insert",
+          "getRandom",
+          "remove",
+          "getRandom"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [],
+          [
+            1
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        1,
+        true,
+        1
+      ],
+      "expectedStepSets": {
+        "4": [
+          1,
+          2
+        ],
+        "6": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RandomizedCollection",
+          "insert",
+          "insert",
+          "insert",
+          "remove",
+          "getRandom",
+          "remove",
+          "remove",
+          "getRandom",
+          "remove",
+          "remove"
+        ],
+        "args": [
+          [],
+          [
+            10
+          ],
+          [
+            20
+          ],
+          [
+            10
+          ],
+          [
+            10
+          ],
+          [],
+          [
+            10
+          ],
+          [
+            10
+          ],
+          [],
+          [
+            20
+          ],
+          [
+            20
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        true,
+        10,
+        true,
+        false,
+        20,
+        true,
+        false
+      ],
+      "expectedStepSets": {
+        "5": [
+          10,
+          20
+        ]
+      }
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RandomizedCollection",
+          "remove",
+          "insert",
+          "insert",
+          "insert",
+          "remove",
+          "remove",
+          "remove",
+          "remove",
+          "insert",
+          "getRandom",
+          "insert",
+          "remove",
+          "getRandom"
+        ],
+        "args": [
+          [],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [],
+          [
+            -3
+          ],
+          [
+            5
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        5,
+        true,
+        true,
+        -3
+      ]
+    }
+  ]
+}

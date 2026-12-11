@@ -1,0 +1,273 @@
+{
+  "problemId": 851,
+  "titleSlug": "loud-and-rich",
+  "title": "Loud and Rich",
+  "titleZh": "喧鬧和富有",
+  "difficulty": "Medium",
+  "rating": 1783.2,
+  "contest": "Weekly Contest 88",
+  "leetcodeUrl": "https://leetcode.com/problems/loud-and-rich/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "richer": "輸入的富有關係邊列表，每筆 [a, b] 表示 a 比 b 更有錢",
+    "quiet": "輸入的安靜值陣列，quiet[i] 為第 i 位成員的安靜程度（數值越小越安靜）",
+    "n": "總人數，即 len(quiet)",
+    "graph": "有向無環圖（DAG）鄰接表，graph[b] 記錄所有比 b 更富有的人，對應模板中的 graph",
+    "ans": "記憶化結果陣列，ans[i] 儲存所有比 i 更有錢（含自身）中最安靜的人編號，初始為 -1，取代模板中的 visited",
+    "dfs": "記憶化深度優先搜尋函式，回傳從當前節點 node 出發可抵達最安靜者的編號，對應模板中的 dfs",
+    "node": "DFS 當前走訪的人員編號，對應模板中的 node",
+    "neighbor": "當前人員在鄰接表 graph[node] 中直接更富有的人員編號，對應模板中的 neighbor",
+    "best": "目前已知比 node 更富有（含自身）的人之中最安靜者的編號",
+    "cand": "遞迴呼叫 dfs(neighbor) 所得的候選最安靜者編號"
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)"
+  },
+  "summary": "將每個人視為有向無環圖（DAG）中的節點，對於每筆富有關係 [a, b]（a 比 b 更有錢），建立由較窮者指向較富有者的有向邊 graph[b].append(a)；如此一來，從節點 x 出發沿著有向邊所能抵達的所有節點（含自身），即恰好是確定比 x 更有錢或一樣有錢的所有人。利用記憶化深度優先搜尋（Memoized DFS）並以陣列 ans（初始值 -1）同時記錄計算狀態與答案：對每個節點 node，先預設 best = node，再遞迴探索所有相鄰的更富有節點 neighbor，若回傳候選人 cand 的 quiet[cand] < quiet[best] 則更新 best，最後快取於 ans[node]。由於題目保證富有關係邏輯一致無環，每個節點與每條有向邊皆只會被處理一次，時間與空間複雜度皆為 O(V + E)（V 為人數、E 為富有關係數）。",
+  "entryPoint": "loudAndRich",
+  "devPreview": [
+    "class Solution:",
+    "    def loudAndRich(self, richer: list[list[int]], quiet: list[int]) -> list[int]:",
+    "        n = len(quiet)",
+    "        graph: list[list[int]] = [[] for _ in range(n)]",
+    "        for a, b in richer:",
+    "            graph[b].append(a)  # <- [NEW] 建立由較窮者 b 指向較富有者 a 的有向邊",
+    "",
+    "        ans = [-1] * n  # <- [MOD] 以記憶化陣列 ans（初始值 -1）取代布林 visited 陣列，同時快取每個節點的最安靜人選",
+    "",
+    "        def dfs(node: int) -> int:",
+    "            if ans[node] != -1:  # <- [MOD] 若已計算過當前節點結果，直接回傳快取值",
+    "                return ans[node]",
+    "            best = node",
+    "            for neighbor in graph[node]:",
+    "                cand = dfs(neighbor)",
+    "                if quiet[cand] < quiet[best]:  # <- [NEW] 若從更富有分支找到更安靜的人，則更新最佳人選",
+    "                    best = cand",
+    "            ans[node] = best",
+    "            return best",
+    "",
+    "        for i in range(n):  # <- [MOD] 對每位成員執行記憶化 DFS，涵蓋整個有向無環圖",
+    "            dfs(i)",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def loudAndRich(self, richer: list[list[int]], quiet: list[int]) -> list[int]:\n        n = len(quiet)\n        graph: list[list[int]] = [[] for _ in range(n)]\n        for a, b in richer:\n            [[new|graph[b].append(a)|Add directed edge from poorer person b to richer person a|建立由較窮者 b 指向較富有者 a 的有向邊]]\n\n        [[mod|ans = [-1] * n|Use memoized result array ans (initialized to -1) instead of boolean visited|以記憶化陣列 ans（初始值 -1）取代布林 visited 陣列，同時快取每個節點的最安靜人選]]\n\n        def dfs(node: int) -> int:\n            [[mod|if ans[node] != -1:|Return cached quietest person immediately if already computed|若已計算過當前節點結果，直接回傳快取值]]\n                return ans[node]\n            best = node\n            for neighbor in graph[node]:\n                cand = dfs(neighbor)\n                [[new|if quiet[cand] < quiet[best]:|Update best if the richer branch yields a quieter person|若從更富有分支找到更安靜的人，則更新最佳人選]]\n                    best = cand\n            ans[node] = best\n            return best\n\n        [[mod|for i in range(n):|Run memoized DFS from every person to cover all DAG components|對每位成員執行記憶化 DFS，涵蓋整個有向無環圖]]\n            dfs(i)\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "richer": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            6,
+            3
+          ]
+        ],
+        "quiet": [
+          3,
+          2,
+          5,
+          4,
+          6,
+          1,
+          7,
+          0
+        ]
+      },
+      "expected": [
+        5,
+        5,
+        2,
+        5,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "input": {
+        "richer": [],
+        "quiet": [
+          0
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "richer": [],
+        "quiet": [
+          2,
+          0,
+          1
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "richer": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "quiet": [
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      "expected": [
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "input": {
+        "richer": [
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "quiet": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "richer": [
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "quiet": [
+          3,
+          0,
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        3,
+        3
+      ]
+    },
+    {
+      "input": {
+        "richer": [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "quiet": [
+          2,
+          4,
+          3,
+          0,
+          1
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        3,
+        3,
+        4
+      ]
+    }
+  ]
+}

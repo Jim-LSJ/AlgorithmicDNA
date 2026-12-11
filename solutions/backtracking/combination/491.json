@@ -1,0 +1,205 @@
+{
+  "problemId": 491,
+  "titleSlug": "non-decreasing-subsequences",
+  "title": "Non-decreasing Subsequences",
+  "titleZh": "非遞減子序列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/non-decreasing-subsequences/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Backtracking",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_2.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列（保持原始順序不可排序，以維持子序列相對次序）",
+    "results": "儲存所有不重複且長度至少為 2 的非遞減子序列結果陣列",
+    "backtrack": "不排序的同層去重組合回溯遞迴函式，負責由 start 往後挑選符合非遞減條件的元素",
+    "start": "本層迴圈開始枚舉的陣列索引，確保只往後挑選以維持子序列順序",
+    "prefix": "目前已選取的非遞減元素路徑陣列（代表當前子序列）",
+    "used": "每一層遞迴獨立維護的局部集合，記錄本層已選過的數值以跳過重複分支"
+  },
+  "complexity": {
+    "time": "O(N * 2^N)",
+    "space": "O(N)"
+  },
+  "summary": "套用含重複元素去重的組合回溯（Combination II）模板來枚舉所有不重複的非遞減子序列。由於子序列必須保留原陣列的相對順序，因此移除模板中的 nums.sort()，改在每一層遞迴維護局部集合 used 來記錄同層已選取過的數值以達成去重。在迴圈中僅挑選未在 used 中出現且大於等於 prefix[-1]（或 prefix 為空）的元素，並於每次進入 backtrack 且 len(prefix) >= 2 時將 prefix[:] 加入 results 而不提前返回，以繼續探索更長的非遞減子序列。",
+  "entryPoint": "findSubsequences",
+  "devPreview": [
+    "class Solution:",
+    "    def findSubsequences(self, nums: list[int]) -> list[list[int]]:",
+    "        results = []",
+    "",
+    "        def backtrack(start, prefix):",
+    "            if len(prefix) >= 2:  # <- [MOD] 收集所有長度至少為 2 的非遞減子序列，且不提前返回以繼續延伸更長子序列",
+    "                results.append(prefix[:])",
+    "            used = set()  # <- [NEW] 每層遞迴維護局部集合 used，在不排序原陣列的前提下跳過同層重複數值",
+    "            for i in range(start, len(nums)):",
+    "                if nums[i] in used or (prefix and nums[i] < prefix[-1]):  # <- [MOD] 跳過本層已選過的相同數值，或小於路徑尾端元素的值以維持非遞減性質",
+    "                    continue",
+    "                used.add(nums[i])  # <- [NEW] 將 nums[i] 標記為本層已選取，防止同層後續相同數值產生重複分支",
+    "                prefix.append(nums[i])",
+    "                backtrack(i + 1, prefix)",
+    "                prefix.pop()",
+    "",
+    "        backtrack(0, [])",
+    "        return results"
+  ],
+  "annotatedCode": "class Solution:\n    def findSubsequences(self, nums: list[int]) -> list[list[int]]:\n        results = []\n\n        def backtrack(start, prefix):\n            [[mod|if len(prefix) >= 2:|Record any subsequence with length at least 2 without returning early|收集所有長度至少為 2 的非遞減子序列，且不提前返回以繼續延伸更長子序列]]\n                results.append(prefix[:])\n            [[new|used = set()|Maintain a per-level set to skip duplicate values at the same tree depth without sorting|每層遞迴維護局部集合 used，在不排序原陣列的前提下跳過同層重複數值]]\n            for i in range(start, len(nums)):\n                [[mod|if nums[i] in used or (prefix and nums[i] < prefix[-1]):|Skip values already used at this depth or smaller than the last picked element|跳過本層已選過的相同數值，或小於路徑尾端元素的值以維持非遞減性質]]\n                    continue\n                [[new|used.add(nums[i])|Mark nums[i] as used at the current recursion level|將 nums[i] 標記為本層已選取，防止同層後續相同數值產生重複分支]]\n                prefix.append(nums[i])\n                backtrack(i + 1, prefix)\n                prefix.pop()\n\n        backtrack(0, [])\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          4,
+          6,
+          7,
+          7
+        ]
+      },
+      "expected": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6,
+          7
+        ],
+        [
+          4,
+          6,
+          7,
+          7
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          7,
+          7
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          7,
+          7
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": [
+        [
+          4,
+          4
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          1
+        ]
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          0,
+          -1,
+          0
+        ]
+      },
+      "expected": [
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

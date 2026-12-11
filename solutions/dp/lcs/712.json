@@ -1,0 +1,112 @@
+{
+  "problemId": 712,
+  "titleSlug": "minimum-ascii-delete-sum-for-two-strings",
+  "title": "Minimum ASCII Delete Sum for Two Strings",
+  "titleZh": "兩個字串的最小 ASCII 刪除和",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-ascii-delete-sum-for-two-strings/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Longest Common Subsequence"
+  ],
+  "patternIds": [
+    "dp/lcs"
+  ],
+  "templateVariant": "patterns/dp/lcs_2.py",
+  "variableMapping": {
+    "s1": "s1 (較長的字串，若長度較短則與 s2 交換以縮減空間)",
+    "s2": "s2 (較短的字串，決定一維滾動 DP 陣列長度)",
+    "dp": "dp (一維滾動 DP 陣列，dp[j] 表示目前列對應 s2[:j] 的最大公共子序列 ASCII 總和)",
+    "pre_dp": "pre_dp (上一列 DP 狀態的快照副本，用來讀取左上角與上方狀態)",
+    "i": "i (s1 的前綴長度，範圍 1..len(s1))",
+    "j": "j (s2 的前綴長度，範圍 1..len(s2))",
+    "max_common": "max_common (兩字串公共子序列的最大 ASCII 總和，即最多可保留的 ASCII 權重)",
+    "total_ascii": "total_ascii (s1 與 s2 所有字元的 ASCII 總和)"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(min(M, N))"
+  },
+  "summary": "套用一維空間優化 LCS 動態規劃（lcs_2.py）模板求解使兩字串相同的最小 ASCII 刪除總和。本題為 #583 的加權版本：要使刪除字元的 ASCII 總和最小，等價於讓兩字串共同保留的公共子序列 ASCII 總和最大（因為 total_ascii - 2 * max_common 即為所有被刪除字元的 ASCII 總和）。先確保 s2 為較短字串以將空間壓縮至 O(min(M, N))，再以一維陣列 dp 與上一列快照 pre_dp 逐列遞推：若 s1[i - 1] == s2[j - 1] 則 dp[j] = pre_dp[j - 1] + ord(s1[i - 1])，否則取 max(pre_dp[j], dp[j - 1])。最後回傳兩字串總 ASCII 和減去兩倍的 max_common。時間複雜度 O(M * N)，空間複雜度 O(min(M, N))。",
+  "entryPoint": "minimumDeleteSum",
+  "devPreview": [
+    "class Solution:",
+    "    def minimumDeleteSum(self, s1: str, s2: str) -> int:",
+    "        if len(s1) < len(s2):",
+    "            s1, s2 = s2, s1",
+    "",
+    "        dp = [0 for j in range(len(s2) + 1)]",
+    "        for i in range(1, len(s1) + 1):",
+    "            pre_dp = dp[:]",
+    "            for j in range(1, len(s2) + 1):",
+    "                if s1[i - 1] == s2[j - 1]:",
+    "                    dp[j] = pre_dp[j - 1] + ord(s1[i - 1])  # <- [MOD] 字元相同時加上該字元的 ASCII 數值（而非 1），改求最大 ASCII 總和的公共子序列",
+    "                else:",
+    "                    dp[j] = max(pre_dp[j], dp[j - 1])",
+    "",
+    "        max_common = dp[len(s2)]  # <- [NEW] 從一維滾動 DP 陣列取得公共子序列的最大 ASCII 總和 max_common",
+    "        total_ascii = sum(ord(c) for c in s1) + sum(ord(c) for c in s2)  # <- [NEW] 計算 s1 與 s2 所有字元的 ASCII 總和",
+    "        return total_ascii - 2 * max_common  # <- [MOD] 將最大共同保留的 ASCII 總和轉換為兩字串所需的最小刪除 ASCII 總和"
+  ],
+  "annotatedCode": "class Solution:\n    def minimumDeleteSum(self, s1: str, s2: str) -> int:\n        if len(s1) < len(s2):\n            s1, s2 = s2, s1\n\n        dp = [0 for j in range(len(s2) + 1)]\n        for i in range(1, len(s1) + 1):\n            pre_dp = dp[:]\n            for j in range(1, len(s2) + 1):\n                if s1[i - 1] == s2[j - 1]:\n                    [[mod|dp[j] = pre_dp[j - 1] + ord(s1[i - 1])|Add the matched character ASCII value instead of 1 for weighted LCS|字元相同時加上該字元的 ASCII 數值（而非 1），改求最大 ASCII 總和的公共子序列]]\n                else:\n                    dp[j] = max(pre_dp[j], dp[j - 1])\n\n        [[new|max_common = dp[len(s2)]|Store the maximum ASCII sum of any common subsequence from the rolling 1D DP array|從一維滾動 DP 陣列取得公共子序列的最大 ASCII 總和 max_common]]\n        [[new|total_ascii = sum(ord(c) for c in s1) + sum(ord(c) for c in s2)|Compute the total ASCII sum of all characters across both strings|計算 s1 與 s2 所有字元的 ASCII 總和]]\n        [[mod|return total_ascii - 2 * max_common|Convert maximum common ASCII sum to minimum deleted ASCII sum across both strings|將最大共同保留的 ASCII 總和轉換為兩字串所需的最小刪除 ASCII 總和]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s1": "sea",
+        "s2": "eat"
+      },
+      "expected": 231
+    },
+    {
+      "input": {
+        "s1": "delete",
+        "s2": "leet"
+      },
+      "expected": 403
+    },
+    {
+      "input": {
+        "s1": "algorithm",
+        "s2": "algorithm"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s1": "abc",
+        "s2": "def"
+      },
+      "expected": 597
+    },
+    {
+      "input": {
+        "s1": "z",
+        "s2": "z"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s1": "a",
+        "s2": "z"
+      },
+      "expected": 219
+    },
+    {
+      "input": {
+        "s1": "za",
+        "s2": "az"
+      },
+      "expected": 194
+    },
+    {
+      "input": {
+        "s1": "ccaccjp",
+        "s2": "fwosarcwge"
+      },
+      "expected": 1399
+    }
+  ]
+}

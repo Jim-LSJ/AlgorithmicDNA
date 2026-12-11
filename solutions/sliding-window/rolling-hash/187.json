@@ -1,0 +1,122 @@
+{
+  "problemId": 187,
+  "titleSlug": "repeated-dna-sequences",
+  "title": "Repeated DNA Sequences",
+  "titleZh": "重複的 DNA 序列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/repeated-dna-sequences/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Bit Manipulation",
+    "Sliding Window",
+    "Rolling Hash",
+    "Hash Function",
+    "Z Algorithm",
+    "Boyer–Moore String-Search Algorithm"
+  ],
+  "patternIds": [
+    "sliding-window/rolling-hash"
+  ],
+  "templateVariant": "patterns/sliding-window/rolling-hash_1.py",
+  "variableMapping": {
+    "nums": "s (輸入的 DNA 字串，僅包含 'A', 'C', 'G', 'T')",
+    "k": "k = 10 (固定滑動視窗長度，對應 10 字元 DNA 子序列)",
+    "base": "base = 4 (4 進位編碼基數，每個鹼基對應 0~3，4^10 僅 20 bits 且完全無碰撞)",
+    "power": "power (最高位權重 base^(k-1) = 4^9，用於 O(1) 移除視窗左端鹼基)",
+    "h": "h (當前長度為 10 視窗的 4 進位滾動雜湊整數值)",
+    "counts": "counts (Counter，記錄各 10 字元子序列雜湊值出現的次數)",
+    "res": "res (結果陣列，收集所有出現超過一次的 10 字元 DNA 子序列)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用固定長度滑動視窗滾動雜湊（Rolling Hash）模板解決重複 DNA 子序列問題。由於 DNA 字串僅含 'A'、'C'、'G'、'T' 四種字元，且視窗長度固定為 k = 10，將四種鹼基一對一編碼為 0~3 並改用 base = 4 即可將每個 10 字元視窗精確對應至唯一的 20-bit 整數（4^10 = 1,048,576），完全避免雜湊碰撞且無須取模 mod。先計算首個長度為 10 視窗的雜湊值 h 並存入 counts，接著每向右滑動一格即利用 power = 4^9 以 O(1) 時間移除左端鹼基並納入右端新鹼基更新 h；當 counts[h] 剛好遞增為 2 時，將對應子字串 s[i - k + 1 : i + 1] 加入 res，確保每個重複子序列只輸出一次。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "findRepeatedDnaSequences",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "",
+    "class Solution:",
+    "    def findRepeatedDnaSequences(self, s: str) -> list[str]:",
+    "        k = 10  # <- [NEW] 固定滑動視窗長度為 10，對應題目要求的 10 字元 DNA 子序列",
+    "        if len(s) <= k:  # <- [NEW] 若字串長度不超過 10，最多只會有一個視窗，不可能重複，提前回傳空陣列",
+    "            return []",
+    "",
+    "        encode = {\"A\": 0, \"C\": 1, \"G\": 2, \"T\": 3}  # <- [NEW] 將 4 種 DNA 鹼基一對一映射為 0~3 的整數",
+    "        base = 4  # <- [MOD] 改用 base = 4 進行 4 進位無碰撞編碼（4^10 僅 20 bits，無須取模 mod）",
+    "        power = pow(base, k - 1)  # <- [MOD] 計算最高位權重 4^9（因 4^10 不溢位且無碰撞，省略 mod 參數）",
+    "",
+    "        # initialize the hash value for the first subarray",
+    "        h = 0",
+    "        for i in range(k):",
+    "            h = h * base + encode[s[i]]  # <- [MOD] 改用 encode 表將字元轉為 0~3 累加 4 進位雜湊值，取代原本的整數元素與取模",
+    "",
+    "        counts = Counter()",
+    "        counts[h] = 1",
+    "        res = []  # <- [NEW] 建立結果陣列，用來收集每個重複出現的 10 字元 DNA 子序列",
+    "        for i in range(k, len(s)):",
+    "            h = (h - encode[s[i - k]] * power) * base + encode[s[i]]  # <- [MOD] 使用 encode 表移除左端移出鹼基並加入右端新鹼基，以 O(1) 更新 4 進位雜湊值",
+    "            counts[h] += 1",
+    "            if counts[h] == 2:  # <- [NEW] 僅在該雜湊值剛好第 2 次出現時加入子字串，確保結果不重複",
+    "                res.append(s[i - k + 1 : i + 1])",
+    "",
+    "        return res  # <- [MOD] 回傳所有重複出現的 10 字元 DNA 子序列，取代模板的唯一性布林判斷"
+  ],
+  "annotatedCode": "from collections import Counter\n\n\nclass Solution:\n    def findRepeatedDnaSequences(self, s: str) -> list[str]:\n        [[new|k = 10|Fix sliding window length to 10 for 10-letter DNA sequences|固定滑動視窗長度為 10，對應題目要求的 10 字元 DNA 子序列]]\n        [[new|if len(s) <= k:|Return empty list early when fewer than two 10-letter windows exist|若字串長度不超過 10，最多只會有一個視窗，不可能重複，提前回傳空陣列]]\n            return []\n\n        [[new|encode = {\"A\": 0, \"C\": 1, \"G\": 2, \"T\": 3}|Map the 4 DNA nucleotides bijectively to 2-bit integers 0..3|將 4 種 DNA 鹼基一對一映射為 0~3 的整數]]\n        [[mod|base = 4|Use base 4 for a collision-free 20-bit encoding (4^10 = 1,048,576) without needing mod|改用 base = 4 進行 4 進位無碰撞編碼（4^10 僅 20 bits，無須取模 mod）]]\n        [[mod|power = pow(base, k - 1)|Compute highest-place weight 4^9 without modulo since values fit in 20 bits|計算最高位權重 4^9（因 4^10 不溢位且無碰撞，省略 mod 參數）]]\n\n        # initialize the hash value for the first subarray\n        h = 0\n        for i in range(k):\n            [[mod|h = h * base + encode[s[i]]|Encode DNA characters via lookup table instead of raw integer elements with mod|改用 encode 表將字元轉為 0~3 累加 4 進位雜湊值，取代原本的整數元素與取模]]\n\n        counts = Counter()\n        counts[h] = 1\n        [[new|res = []|Collect each repeated 10-letter DNA sequence exactly once|建立結果陣列，用來收集每個重複出現的 10 字元 DNA 子序列]]\n        for i in range(k, len(s)):\n            [[mod|h = (h - encode[s[i - k]] * power) * base + encode[s[i]]|Roll the base-4 hash by removing the outgoing encoded nucleotide and appending the incoming one|使用 encode 表移除左端移出鹼基並加入右端新鹼基，以 O(1) 更新 4 進位雜湊值]]\n            counts[h] += 1\n            [[new|if counts[h] == 2:|Append the substring only on its second occurrence to avoid duplicates in the result|僅在該雜湊值剛好第 2 次出現時加入子字串，確保結果不重複]]\n                res.append(s[i - k + 1 : i + 1])\n\n        [[mod|return res|Return all repeated 10-letter DNA sequences instead of checking for a unique subarray|回傳所有重複出現的 10 字元 DNA 子序列，取代模板的唯一性布林判斷]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "AAAAACCCCCAAAAACCCCCCAAAAAGGGTTT"
+      },
+      "expected": [
+        "AAAAACCCCC",
+        "CCCCCAAAAA"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "AAAAAAAAAAAAA"
+      },
+      "expected": [
+        "AAAAAAAAAA"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "ACGT"
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "AAAAAAAAAAA"
+      },
+      "expected": [
+        "AAAAAAAAAA"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "ACGTACGTAC"
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "ACGTACGTACACGTACGTAC"
+      },
+      "expected": [
+        "ACGTACGTAC"
+      ],
+      "unordered": true
+    }
+  ]
+}

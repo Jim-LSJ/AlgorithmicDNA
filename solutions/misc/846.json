@@ -1,0 +1,170 @@
+{
+  "problemId": 846,
+  "titleSlug": "hand-of-straights",
+  "title": "Hand of Straights",
+  "titleZh": "一手順子",
+  "difficulty": "Medium",
+  "rating": 1565.2,
+  "contest": "Weekly Contest 87",
+  "leetcodeUrl": "https://leetcode.com/problems/hand-of-straights/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "hand": "輸入的牌面數值整數陣列",
+    "groupSize": "每組連續順子必須包含的牌數",
+    "count": "記錄每種牌面數值目前剩餘未分配張數的頻率雜湊表",
+    "start": "由小到大遍歷的目前最小未消耗牌面，作為新順子的起點",
+    "need": "以 start 為起點必須同時建立的順子組數（即 count[start]）",
+    "x": "檢查並扣除連續區間 [start, start + groupSize - 1] 時的當前牌面數值"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序搭配頻率雜湊表的貪婪分組策略（Greedy Frequency Grouping）。首先檢查總牌數是否能被 groupSize 整除，若不能整除則必定無法完成分組，直接回傳 False。接著以 Counter 統計每種牌面的剩餘張數，並由小到大遍歷所有相異牌面 start。對於當前最小的未消耗牌面 start，因為場上已不存在比它更小的剩餘牌面，它的所有剩餘張數 need = count[start] 必定只能作為新順子的起點，因此必須一口氣為連續區間 [start, start + groupSize - 1] 的每個牌面 x 各扣除 need 張。若區間內任一牌面的剩餘張數小於 need，代表無法湊齊所需順子，立即回傳 False。由於每次內層迴圈成功執行皆會消耗至少 need * groupSize >= groupSize 張牌，所有內層迴圈的總迭代次數不超過總牌數 n，整體時間複雜度由排序相異鍵主導為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "isNStraightHand",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "class Solution:",
+    "    def isNStraightHand(self, hand: list[int], groupSize: int) -> bool:",
+    "        if len(hand) % groupSize != 0:  # <- [NEW] 檢查總牌數是否能被 groupSize 整除，否則必無法分組",
+    "            return False",
+    "        count = Counter(hand)  # <- [NEW] 統計每種牌面數值的剩餘可用張數",
+    "        for start in sorted(count):  # <- [NEW] 由小到大遍歷相異牌面，將最小剩餘牌面作為新順子的起點",
+    "            need = count[start]  # <- [NEW] 剩餘的 start 無法接在更小牌面後，必須全部作為新順子的起點",
+    "            if need > 0:",
+    "                for x in range(start, start + groupSize):  # <- [NEW] 檢查連續區間內每個牌面是否至少有 need 張並同步扣除",
+    "                    if count[x] < need:  # <- [NEW] 若區間內任一牌面剩餘張數不足 need，立即回傳 False",
+    "                        return False",
+    "                    count[x] -= need",
+    "        return True"
+  ],
+  "annotatedCode": "from collections import Counter\n\nclass Solution:\n    def isNStraightHand(self, hand: list[int], groupSize: int) -> bool:\n        [[new|if len(hand) % groupSize != 0:|Check if total cards can be evenly divided into groups of groupSize|檢查總牌數是否能被 groupSize 整除，否則必無法分組]]\n            return False\n        [[new|count = Counter(hand)|Count the remaining frequency of each card value|統計每種牌面數值的剩餘可用張數]]\n        [[new|for start in sorted(count):|Iterate distinct card values in ascending order as greedy straight starts|由小到大遍歷相異牌面，將最小剩餘牌面作為新順子的起點]]\n            [[new|need = count[start]|All remaining copies of start must initiate straights of length groupSize|剩餘的 start 無法接在更小牌面後，必須全部作為新順子的起點]]\n            if need > 0:\n                [[new|for x in range(start, start + groupSize):|Verify and consume need copies of every consecutive value in the straight|檢查連續區間內每個牌面是否至少有 need 張並同步扣除]]\n                    [[new|if count[x] < need:|Fail early if any consecutive card has insufficient remaining copies|若區間內任一牌面剩餘張數不足 need，立即回傳 False]]\n                        return False\n                    count[x] -= need\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "hand": [
+          1,
+          2,
+          3,
+          6,
+          2,
+          3,
+          4,
+          7,
+          8
+        ],
+        "groupSize": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "hand": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "groupSize": 4
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "hand": [
+          8,
+          10,
+          12
+        ],
+        "groupSize": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "hand": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3
+        ],
+        "groupSize": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "hand": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "groupSize": 2
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "hand": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "groupSize": 4
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "hand": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          4
+        ],
+        "groupSize": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "hand": [
+          1,
+          1,
+          2,
+          3,
+          3,
+          4
+        ],
+        "groupSize": 3
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "hand": [
+          5
+        ],
+        "groupSize": 1
+      },
+      "expected": true
+    }
+  ]
+}

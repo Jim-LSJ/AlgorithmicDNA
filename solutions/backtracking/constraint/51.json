@@ -1,0 +1,106 @@
+{
+  "problemId": 51,
+  "titleSlug": "n-queens",
+  "title": "N-Queens",
+  "titleZh": "N 皇后",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/n-queens/",
+  "officialTags": [
+    "Array",
+    "Backtracking",
+    "Algorithm X"
+  ],
+  "patternIds": [
+    "backtracking/constraint"
+  ],
+  "templateVariant": "patterns/backtracking/constraint_1.py",
+  "variableMapping": {
+    "slots": "row in 0..n-1 (逐列決定每一列皇后的放置位置)",
+    "idx": "row (目前正在嘗試放置皇后的列索引)",
+    "candidates": "col in range(n) (目前列中可嘗試放置皇后的欄位索引 0..n-1)",
+    "can_place": "col not in cols and (row - col) not in diag1 and (row + col) not in diag2 (以三個集合 O(1) 檢查同欄、主對角線與副對角線衝突)",
+    "place": "將 col、row - col、row + col 加入約束集合並將 col 推入 queens 路徑",
+    "undo": "從 queens 彈出 col 並將 col、row - col、row + col 移出約束集合"
+  },
+  "complexity": {
+    "time": "O(N!) — 第一列至多 N 種選擇，後續每列因欄位與對角線剪枝遞減，上界為 O(N!)；每組解格式化棋盤需 O(N^2)",
+    "space": "O(N) — 遞迴深度、queens 路徑陣列與 cols / diag1 / diag2 約束集合各佔 O(N) 空間（不含輸出結果）"
+  },
+  "summary": "採用約束滿足回溯（Constraint Backtracking: Place & Undo）模板逐列放置皇后，因為每一列恰只能放置一個皇后，所以將搜尋槽位對應為列索引 row (0..n-1)，並在每列枚舉欄位 col (0..n-1)。為在 O(1) 時間內判斷攻擊衝突，使用三個集合 cols、diag1 與 diag2 分別記錄已佔用的欄位、主對角線（row - col 為定值）與副對角線（row + col 為定值），同時以 queens 陣列記錄每列選擇的欄位。與模板找到第一組解即回傳 True 短路不同，本題要求列出所有合法配置，因此當 row == n 時將 queens 格式化為 n x n 棋盤字串加入結果清單 res 後直接 return，並於遞迴返回後完整撤銷欄位與兩條對角線標記以繼續探索其餘分支。",
+  "entryPoint": "solveNQueens",
+  "devPreview": [
+    "class Solution:",
+    "    def solveNQueens(self, n: int) -> list[list[str]]:",
+    "        res: list[list[str]] = []  # <- [NEW] 收集所有合法棋盤配置，而非找到第一組解即停止",
+    "        cols, diag1, diag2 = set(), set(), set()  # <- [NEW] 使用集合以 O(1) 追蹤已佔用的欄位、主對角線 (row - col) 與副對角線 (row + col)",
+    "        queens: list[int] = []  # <- [NEW] 記錄每一列放置皇后的欄位索引，供終止時格式化棋盤",
+    "",
+    "        def backtrack(row: int) -> None:",
+    "            if row == n:",
+    "                res.append([\".\" * c + \"Q\" + \".\" * (n - c - 1) for c in queens])  # <- [NEW] 將各列皇后欄位索引格式化為 n x n 棋盤字串並加入結果",
+    "                return  # <- [MOD] 改為直接 return 而不短路回傳 True，以枚舉所有合法解",
+    "",
+    "            for col in range(n):",
+    "                if col in cols or (row - col) in diag1 or (row + col) in diag2:  # <- [MOD] 以 O(1) 檢查同欄、主對角線 (row - col) 與副對角線 (row + col) 是否衝突",
+    "                    continue",
+    "                cols.add(col)",
+    "                diag1.add(row - col); diag2.add(row + col)  # <- [NEW] 標記放置皇后後佔用的主對角線與副對角線",
+    "                queens.append(col)",
+    "                backtrack(row + 1)  # <- [MOD] 遞迴進入下一列且不提前短路，完整搜尋所有合法解",
+    "                queens.pop()",
+    "                cols.remove(col)",
+    "                diag1.remove(row - col); diag2.remove(row + col)  # <- [NEW] 回溯時撤銷主對角線與副對角線的佔用標記",
+    "",
+    "        backtrack(0)",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def solveNQueens(self, n: int) -> list[list[str]]:\n        [[new|res: list[list[str]] = []|Collect all valid board configurations instead of stopping at the first solution|收集所有合法棋盤配置，而非找到第一組解即停止]]\n        [[new|cols, diag1, diag2 = set(), set(), set()|Track occupied columns, main diagonals (row - col), and anti-diagonals (row + col) in O(1)|使用集合以 O(1) 追蹤已佔用的欄位、主對角線 (row - col) 與副對角線 (row + col)]]\n        [[new|queens: list[int] = []|Record the chosen column index for each row to format the board at the base case|記錄每一列放置皇后的欄位索引，供終止時格式化棋盤]]\n\n        def backtrack(row: int) -> None:\n            if row == n:\n                [[new|res.append([\".\" * c + \"Q\" + \".\" * (n - c - 1) for c in queens])|Format the recorded column indices into n x n board strings and append to results|將各列皇后欄位索引格式化為 n x n 棋盤字串並加入結果]]\n                [[mod|return|Continue exploring remaining branches to collect all solutions instead of short-circuiting with True|改為直接 return 而不短路回傳 True，以枚舉所有合法解]]\n\n            for col in range(n):\n                [[mod|if col in cols or (row - col) in diag1 or (row + col) in diag2:|Check column and both diagonal constraints in O(1) via row - col and row + col|以 O(1) 檢查同欄、主對角線 (row - col) 與副對角線 (row + col) 是否衝突]]\n                    continue\n                cols.add(col)\n                [[new|diag1.add(row - col); diag2.add(row + col)|Mark both main and anti-diagonal constraints for the placed queen|標記放置皇后後佔用的主對角線與副對角線]]\n                queens.append(col)\n                [[mod|backtrack(row + 1)|Recurse to the next row without short-circuiting so all valid placements are explored|遞迴進入下一列且不提前短路，完整搜尋所有合法解]]\n                queens.pop()\n                cols.remove(col)\n                [[new|diag1.remove(row - col); diag2.remove(row + col)|Undo both diagonal constraints when backtracking|回溯時撤銷主對角線與副對角線的佔用標記]]\n\n        backtrack(0)\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": [
+        [
+          "Q"
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": [
+        [
+          ".Q..",
+          "...Q",
+          "Q...",
+          "..Q."
+        ],
+        [
+          "..Q.",
+          "Q...",
+          "...Q",
+          ".Q.."
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

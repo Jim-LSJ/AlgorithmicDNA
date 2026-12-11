@@ -1,0 +1,150 @@
+{
+  "problemId": 282,
+  "titleSlug": "expression-add-operators",
+  "title": "Expression Add Operators",
+  "titleZh": "給表達式添加運算符",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/expression-add-operators/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "num": "輸入的純數字字串，需在字元間插入 +, -, * 運算子",
+    "target": "運算式求值需達成的目標整數",
+    "results": "儲存所有求值等於 target 的合法運算式字串陣列",
+    "n": "輸入數字字串 num 的長度",
+    "backtrack": "組合回溯遞迴函式，逐段切分運算元並嘗試三種運算子",
+    "index": "當前運算元在 num 中的起始索引（對應模板 start）",
+    "path": "目前已組成的運算式片段陣列（對應模板 prefix）",
+    "curr_val": "目前運算式已累計的即時求值結果",
+    "prev_val": "上一步加入運算式的最後一項數值（含正負號與連乘積），供乘法優先權回溯調整",
+    "end": "當前候選多數位運算元的結尾索引",
+    "token": "切出的候選運算元子字串 num[index : end + 1]",
+    "val": "token 轉換後的整數值"
+  },
+  "complexity": {
+    "time": "O(n * 4^n)",
+    "space": "O(n)"
+  },
+  "summary": "套用基礎組合回溯（Combination）模板將數字字串切分為多個合法運算元，並在相鄰運算元間插入 '+'、'-' 或 '*'。為在回溯過程中 O(1) 即時求值並正確處理乘法優先權，遞迴狀態額外維護累計值 curr_val 與前一項乘積值 prev_val：遇到 '+' 或 '-' 時分別以 +val、-val 更新；遇到 '*' 時先從 curr_val 扣回 prev_val，再加上 prev_val * val，並將 prev_val 更新為 prev_val * val（自然支援連乘）。切分運算元時，若長度大於 1 且首字為 '0'（end > index and num[index] == '0'）即刻 break 以禁止前導零；當 index == n 且 curr_val == target 時收集完整運算式。",
+  "entryPoint": "addOperators",
+  "devPreview": [
+    "class Solution:",
+    "    def addOperators(self, num: str, target: int) -> list[str]:",
+    "        results = []",
+    "        n = len(num)",
+    "",
+    "        def backtrack(index, path, curr_val, prev_val):  # <- [MOD] 追蹤當前索引、運算式片段、累計結果與前一項乘積值",
+    "            if index == n:  # <- [MOD] 當數字字串所有字元皆處理完畢時終止，而非模板的 len(prefix) == k",
+    "                if curr_val == target:  # <- [NEW] 僅在運算式結果等於 target 時收集答案",
+    "                    results.append(\"\".join(path))  # <- [MOD] 將片段串接為完整運算式字串",
+    "                return",
+    "            for end in range(index, n):  # <- [MOD] 枚舉下一個多數位運算元的結尾索引",
+    "                if end > index and num[index] == \"0\":  # <- [NEW] 禁止多數位運算元出現前導零，後續更長數字亦不合法故中斷",
+    "                    break",
+    "                token = num[index : end + 1]  # <- [NEW] 切出當前候選數字字串",
+    "                val = int(token)",
+    "                if index == 0:  # <- [NEW] 第一個數字前不加運算子，直接作為初始值",
+    "                    path.append(token)",
+    "                    backtrack(end + 1, path, val, val)",
+    "                    path.pop()",
+    "                else:",
+    "                    path.append(\"+\" + token)",
+    "                    backtrack(end + 1, path, curr_val + val, val)",
+    "                    path.pop()",
+    "",
+    "                    path.append(\"-\" + token)",
+    "                    backtrack(end + 1, path, curr_val - val, -val)",
+    "                    path.pop()",
+    "",
+    "                    path.append(\"*\" + token)",
+    "                    backtrack(end + 1, path, curr_val - prev_val + prev_val * val, prev_val * val)  # <- [NEW] 先扣回 prev_val 再加上 prev_val * val 以維護先乘後加減的優先順序",
+    "                    path.pop()",
+    "",
+    "        backtrack(0, [], 0, 0)",
+    "        return results"
+  ],
+  "annotatedCode": "class Solution:\n    def addOperators(self, num: str, target: int) -> list[str]:\n        results = []\n        n = len(num)\n\n        def backtrack([[mod|index, path, curr_val, prev_val|Track current index, expression tokens, running value, and previous multiplicative term|追蹤當前索引、運算式片段、累計結果與前一項乘積值]]):\n            if [[mod|index == n|Stop when all digits of num have been consumed instead of len(prefix) == k|當數字字串所有字元皆處理完畢時終止，而非模板的 len(prefix) == k]]:\n                [[new|if curr_val == target:|Record expression only when its evaluated value equals target|僅在運算式結果等於 target 時收集答案]]\n                    results.append([[mod|\"\".join(path)|Join expression tokens into a single string|將片段串接為完整運算式字串]])\n                return\n            for [[mod|end in range(index, n)|Enumerate end index of the next multi-digit operand|枚舉下一個多數位運算元的結尾索引]]:\n                [[new|if end > index and num[index] == \"0\":|Disallow multi-digit operands with leading zeros|禁止多數位運算元出現前導零，後續更長數字亦不合法故中斷]]\n                    break\n                [[new|token = num[index : end + 1]|Slice the candidate operand substring|切出當前候選數字字串]]\n                val = int(token)\n                [[new|if index == 0:|First operand has no preceding binary operator|第一個數字前不加運算子，直接作為初始值]]\n                    path.append(token)\n                    backtrack(end + 1, path, val, val)\n                    path.pop()\n                else:\n                    path.append(\"+\" + token)\n                    backtrack(end + 1, path, curr_val + val, val)\n                    path.pop()\n\n                    path.append(\"-\" + token)\n                    backtrack(end + 1, path, curr_val - val, -val)\n                    path.pop()\n\n                    path.append(\"*\" + token)\n                    [[new|backtrack(end + 1, path, curr_val - prev_val + prev_val * val, prev_val * val)|Undo prev_val and apply multiplication first to preserve operator precedence|先扣回 prev_val 再加上 prev_val * val 以維護先乘後加減的優先順序]]\n                    path.pop()\n\n        backtrack(0, [], 0, 0)\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "num": "123",
+        "target": 6
+      },
+      "expected": [
+        "1*2*3",
+        "1+2+3"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "num": "232",
+        "target": 8
+      },
+      "expected": [
+        "2*3+2",
+        "2+3*2"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "num": "3456237490",
+        "target": 9191
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "num": "105",
+        "target": 5
+      },
+      "expected": [
+        "1*0+5",
+        "10-5"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "num": "00",
+        "target": 0
+      },
+      "expected": [
+        "0*0",
+        "0+0",
+        "0-0"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "num": "5",
+        "target": 5
+      },
+      "expected": [
+        "5"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "num": "1234",
+        "target": 25
+      },
+      "expected": [
+        "1+2*3*4"
+      ],
+      "unordered": true
+    }
+  ]
+}

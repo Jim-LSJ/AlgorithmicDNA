@@ -1,0 +1,130 @@
+{
+  "problemId": 213,
+  "titleSlug": "house-robber-ii",
+  "title": "House Robber II",
+  "titleZh": "打家劫舍 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/house-robber-ii/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "nums": "nums (環狀排列的每間房屋金額陣列，1 <= len(nums) <= 100)",
+    "houses": "houses (拆環後的線性子陣列 nums[:-1] 或 nums[1:])",
+    "prev2": "prev2 (滾動狀態 dp[i - 2]，表示考慮到前兩間房屋時可竊取的最大金額)",
+    "prev1": "prev1 (滾動狀態 dp[i - 1]，表示考慮到前一間房屋時可竊取的最大金額)",
+    "num": "num (當前遍歷到的房屋金額)",
+    "curr": "curr (當前狀態 dp[i]，取不偷當前房屋 prev1 與偷當前房屋 prev2 + num 兩者之最大值)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用一維線性動態規劃（1D Linear DP）搭配滾動變數與拆環技巧求解環狀不相鄰元素的最大總和。由於首尾房屋相鄰而無法同時竊取，當房屋數量大於 1 時，可將環狀問題拆解為兩個互不重疊首尾約束的線性子問題：分別針對不包含最後一間的 nums[:-1] 與不包含第一間的 nums[1:] 執行線性打家劫舍 DP（rob_linear），最後取兩者最大值；若僅有一間房屋（len(nums) == 1）則直接回傳 nums[0]。在 rob_linear 中以 prev2, prev1 = 0, 0 初始化空前綴滾動狀態，並以 curr = max(prev1, prev2 + num) 滾動轉移。時間複雜度 O(n)，DP 狀態空間複雜度 O(1)（註：Python 切片本身會配置線性空間，若改以索引範圍傳入可達嚴格 O(1) 額外空間）。",
+  "entryPoint": "rob",
+  "devPreview": [
+    "class Solution:",
+    "    def rob(self, nums: list[int]) -> int:",
+    "        if len(nums) == 1:  # <- [NEW] 特判僅有一間房屋的情況，避免切分 nums[:-1] 與 nums[1:] 後皆為空陣列",
+    "            return nums[0]  # <- [NEW] 直接回傳唯一房屋的金額",
+    "",
+    "        def rob_linear(houses: list[int]) -> int:  # <- [NEW] 封裝一維線性滾動 DP 輔助函式，求解拆環後的線性子陣列",
+    "            prev2, prev1 = 0, 0  # <- [MOD] 以 0 初始化空前綴滾動狀態，統一處理任意長度的基底條件",
+    "            for num in houses:  # <- [MOD] 逐一遍歷線性子陣列中每間房屋的金額 num，取代固定步數迴圈",
+    "                curr = max(prev1, prev2 + num)  # <- [MOD] 狀態轉移改為取「不偷 (prev1)」與「偷 (prev2 + num)」的最大值",
+    "                prev2, prev1 = prev1, curr",
+    "            return prev1",
+    "",
+    "        return max(rob_linear(nums[:-1]), rob_linear(nums[1:]))  # <- [NEW] 將環狀陣列拆為「不偷最後一間」與「不偷第一間」兩個線性子問題並取最大值"
+  ],
+  "annotatedCode": "class Solution:\n    def rob(self, nums: list[int]) -> int:\n        [[new|if len(nums) == 1:|Guard single-house edge case since slicing nums[:-1] and nums[1:] would both be empty|特判僅有一間房屋的情況，避免切分 nums[:-1] 與 nums[1:] 後皆為空陣列]]\n            [[new|return nums[0]|Return the only house value directly|直接回傳唯一房屋的金額]]\n\n        [[new|def rob_linear(houses: list[int]) -> int:|Encapsulate 1D linear rolling DP helper to solve non-circular subarrays|封裝一維線性滾動 DP 輔助函式，求解拆環後的線性子陣列]]\n            [[mod|prev2, prev1 = 0, 0|Initialize rolling states to 0 for empty prefixes, unifying base cases for any length|以 0 初始化空前綴滾動狀態，統一處理任意長度的基底條件]]\n            [[mod|for num in houses:|Iterate over each house value num in the linear slice instead of step range(3, n + 1)|逐一遍歷線性子陣列中每間房屋的金額 num，取代固定步數迴圈]]\n                [[mod|curr = max(prev1, prev2 + num)|Take the max of skipping current house (prev1) or robbing it (prev2 + num)|狀態轉移改為取「不偷 (prev1)」與「偷 (prev2 + num)」的最大值]]\n                prev2, prev1 = prev1, curr\n            return prev1\n\n        [[new|return max(rob_linear(nums[:-1]), rob_linear(nums[1:]))|Break the circle into two linear subproblems (exclude last vs. exclude first) and take the max|將環狀陣列拆為「不偷最後一間」與「不偷第一間」兩個線性子問題並取最大值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          200,
+          3,
+          140,
+          20,
+          10
+        ]
+      },
+      "expected": 340
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          1,
+          3,
+          100
+        ]
+      },
+      "expected": 103
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "problemId": 675,
+  "titleSlug": "cut-off-trees-for-golf-event",
+  "title": "Cut Off Trees for Golf Event",
+  "titleZh": "為高爾夫比賽砍樹",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/cut-off-trees-for-golf-event/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Heap (Priority Queue)",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "forest": "graph（m x n 二維森林網格，0 為障礙物、1 為空地、大於 1 為樹木高度）",
+    "m": "網格列數（高度）",
+    "n": "網格行數（寬度）",
+    "trees": "依樹高由矮到高排序的所有樹木清單，每筆為 (高度, 列, 行)",
+    "visited": "visited（二維布林陣列，記錄單次 BFS 中已造訪的網格座標以防重複展開）",
+    "queue": "queue（雙端佇列，儲存 (r, c, steps) 以執行無權網格最短路徑 BFS）",
+    "r": "node（當前從佇列彈出的網格列座標）",
+    "c": "node（當前從佇列彈出的網格行座標）",
+    "steps": "從起點 (sr, sc) 走到當前座標 (r, c) 的步數",
+    "nr": "neighbor（四方向展開後的鄰居列座標）",
+    "nc": "neighbor（四方向展開後的鄰居行座標）",
+    "total_steps": "依序砍完所有樹木累計的最少總步數",
+    "curr_r": "目前所在位置的列座標，初始為 0",
+    "curr_c": "目前所在位置的行座標，初始為 0",
+    "dist": "從目前位置走到下一棵目標樹的最短步數，不可達時為 -1"
+  },
+  "complexity": {
+    "time": "O(m^2 * n^2) worst-case (at most m * n trees sorted in O(m * n * log(m * n)), and each of the up to m * n BFS calls traverses at most O(m * n) grid cells)",
+    "space": "O(m * n) (trees list, 2D visited array, and BFS queue each hold at most m * n cells)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 visited、queue 與 deque 的核心無權最短路徑結構。由於所有樹的高度互不相同且必須由矮到高依序砍伐，先收集所有 forest[r][c] > 1 的樹木並依高度遞增排序，將問題拆解為從 (0, 0) 出發、依序求取相鄰兩棵目標樹之間網格最短步數的總和。相較於原模板的關鍵調整包括：開頭檢查起點 forest[0][0] == 0 時無法通行直接回傳 -1；將 BFS 封裝為輔助函式 bfs(sr, sc, tr, tc)，若起終點重合直接回傳 0；改以二維布林陣列 visited 記錄網格造訪狀態並在 queue 中存放 (r, c, steps) 三元組；展開節點時改以四方向偏移量枚舉鄰居 (nr, nc)，確認在界內、未造訪且不為障礙物（forest[nr][nc] > 0）後入列，首次抵達目標 (tr, tc) 即回傳 steps + 1；若任一目標樹回傳 -1 則立即回傳 -1。最壞時間複雜度為 O(m^2 * n^2)，空間複雜度為 O(m * n)。",
+  "entryPoint": "cutOffTree",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def cutOffTree(self, forest: List[List[int]]) -> int:",
+    "        if not forest or not forest[0] or forest[0][0] == 0: return -1  # <- [NEW] 若網格為空或起點 (0, 0) 為障礙物，無法出發直接回傳 -1",
+    "        m, n = len(forest), len(forest[0])  # <- [NEW] 取得森林網格的列數 m 與行數 n",
+    "        trees = sorted((forest[r][c], r, c) for r in range(m) for c in range(n) if forest[r][c] > 1)  # <- [NEW] 收集所有樹木並依高度由矮到高排序，決定砍樹順序",
+    "",
+    "        def bfs(sr: int, sc: int, tr: int, tc: int) -> int:  # <- [MOD] 將模板 bfs_queue 封裝為網格兩點間的最短路徑搜尋函式",
+    "            if (sr, sc) == (tr, tc): return 0  # <- [NEW] 若起點即為目標樹位置，無需移動直接回傳 0 步",
+    "            visited = [[False] * n for _ in range(m)]  # <- [MOD] 改用二維布林陣列記錄網格座標是否已造訪，取代模板的一維陣列",
+    "            visited[sr][sc] = True  # <- [MOD] 標記起始座標 (sr, sc) 為已造訪",
+    "            queue = deque([(sr, sc, 0)])  # <- [MOD] 在雙端佇列中存放 (列, 行, 步數) 元組以追蹤最短距離",
+    "",
+    "            while queue:",
+    "                r, c, steps = queue.popleft()  # <- [MOD] 取出當前網格座標與已走步數",
+    "                for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):  # <- [MOD] 枚舉上下左右四方向偏移量，取代原模板遍歷鄰接表（graph[node]）",
+    "                    nr, nc = r + dr, c + dc  # <- [NEW] 計算四方向鄰居座標 (nr, nc)",
+    "                    if 0 <= nr < m and 0 <= nc < n and not visited[nr][nc] and forest[nr][nc] > 0:  # <- [MOD] 檢查鄰居在邊界內、未造訪且非障礙物 0",
+    "                        if (nr, nc) == (tr, tc): return steps + 1  # <- [NEW] 首次抵達目標樹座標時立即回傳最短步數 steps + 1",
+    "                        visited[nr][nc] = True  # <- [MOD] 標記鄰居座標 (nr, nc) 為已造訪",
+    "                        queue.append((nr, nc, steps + 1))  # <- [MOD] 將鄰居座標與遞增後的步數加入佇列",
+    "            return -1  # <- [NEW] 佇列耗盡仍無法抵達目標樹，回傳 -1",
+    "",
+    "        total_steps = 0  # <- [NEW] 初始化砍完所有樹木的累計總步數",
+    "        curr_r, curr_c = 0, 0  # <- [NEW] 設定初始站立位置為 (0, 0)",
+    "        for _, tr, tc in trees:  # <- [NEW] 依樹高遞增順序逐一前往每棵目標樹",
+    "            dist = bfs(curr_r, curr_c, tr, tc)  # <- [NEW] 呼叫 BFS 計算從當前位置到目標樹的最短步數",
+    "            if dist == -1: return -1  # <- [NEW] 若任一棵樹無法到達，直接回傳 -1",
+    "            total_steps += dist  # <- [NEW] 將本段最短步數累加至總步數",
+    "            curr_r, curr_c = tr, tc  # <- [NEW] 更新當前位置為剛砍完的目標樹座標",
+    "        return total_steps  # <- [NEW] 回傳砍完所有樹木所需的最少總步數"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def cutOffTree(self, forest: List[List[int]]) -> int:\n        [[new|if not forest or not forest[0] or forest[0][0] == 0: return -1|Return -1 immediately if the grid is empty or the starting cell (0, 0) is blocked|若網格為空或起點 (0, 0) 為障礙物，無法出發直接回傳 -1]]\n        [[new|m, n = len(forest), len(forest[0])|Record grid dimensions m rows by n columns|取得森林網格的列數 m 與行數 n]]\n        [[new|trees = sorted((forest[r][c], r, c) for r in range(m) for c in range(n) if forest[r][c] > 1)|Collect all trees with height > 1 and sort them ascending by height|收集所有樹木並依高度由矮到高排序，決定砍樹順序]]\n\n        [[mod|def bfs(sr: int, sc: int, tr: int, tc: int) -> int:|Adapt template bfs_queue into a shortest-path helper between two grid coordinates|將模板 bfs_queue 封裝為網格兩點間的最短路徑搜尋函式]]\n            [[new|if (sr, sc) == (tr, tc): return 0|Return 0 steps immediately when already standing on the target tree|若起點即為目標樹位置，無需移動直接回傳 0 步]]\n            [[mod|visited = [[False] * n for _ in range(m)]|Use a 2D boolean grid to track visited cells instead of a 1D array|改用二維布林陣列記錄網格座標是否已造訪，取代模板的一維陣列]]\n            [[mod|visited[sr][sc] = True|Mark starting grid cell (sr, sc) as visited|標記起始座標 (sr, sc) 為已造訪]]\n            [[mod|queue = deque([(sr, sc, 0)])|Store (row, col, steps) tuples in the deque to track shortest path length|在雙端佇列中存放 (列, 行, 步數) 元組以追蹤最短距離]]\n\n            while queue:\n                [[mod|r, c, steps = queue.popleft()|Pop current grid coordinates along with accumulated step count|取出當前網格座標與已走步數]]\n                [[mod|for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):|Iterate 4-directional grid offsets instead of an explicit adjacency list|枚舉上下左右四方向偏移量，取代原模板遍歷鄰接表（graph[node]）]]\n                    [[new|nr, nc = r + dr, c + dc|Compute adjacent cell coordinates (nr, nc)|計算四方向鄰居座標 (nr, nc)]]\n                    [[mod|if 0 <= nr < m and 0 <= nc < n and not visited[nr][nc] and forest[nr][nc] > 0:|Check bounds, unvisited status, and that the cell is walkable (non-zero)|檢查鄰居在邊界內、未造訪且非障礙物 0]]\n                        [[new|if (nr, nc) == (tr, tc): return steps + 1|Return shortest distance immediately upon reaching the target cell|首次抵達目標樹座標時立即回傳最短步數 steps + 1]]\n                        [[mod|visited[nr][nc] = True|Mark neighbor grid cell (nr, nc) as visited|標記鄰居座標 (nr, nc) 為已造訪]]\n                        [[mod|queue.append((nr, nc, steps + 1))|Enqueue neighbor coordinates with incremented step count|將鄰居座標與遞增後的步數加入佇列]]\n            [[new|return -1|Return -1 if BFS exhausts all reachable cells without reaching the target|佇列耗盡仍無法抵達目標樹，回傳 -1]]\n\n        [[new|total_steps = 0|Initialize total accumulated steps across all trees|初始化砍完所有樹木的累計總步數]]\n        [[new|curr_r, curr_c = 0, 0|Start walking from top-left cell (0, 0)|設定初始站立位置為 (0, 0)]]\n        [[new|for _, tr, tc in trees:|Visit each tree in ascending order of height|依樹高遞增順序逐一前往每棵目標樹]]\n            [[new|dist = bfs(curr_r, curr_c, tr, tc)|Compute shortest path from current position to next target tree|呼叫 BFS 計算從當前位置到目標樹的最短步數]]\n            [[new|if dist == -1: return -1|Abort and return -1 if any tree is unreachable|若任一棵樹無法到達，直接回傳 -1]]\n            [[new|total_steps += dist|Accumulate shortest steps for this leg|將本段最短步數累加至總步數]]\n            [[new|curr_r, curr_c = tr, tc|Advance current position to the tree just cut|更新當前位置為剛砍完的目標樹座標]]\n        [[new|return total_steps|Return total minimum steps required to cut all trees|回傳砍完所有樹木所需的最少總步數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "forest": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            7,
+            6,
+            5
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "forest": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            6,
+            5
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "forest": [
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            8,
+            7,
+            6
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "forest": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "forest": [
+          [
+            5
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "forest": [
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "forest": [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            3,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 8
+    }
+  ]
+}

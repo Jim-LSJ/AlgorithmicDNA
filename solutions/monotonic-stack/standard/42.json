@@ -1,0 +1,137 @@
+{
+  "problemId": 42,
+  "titleSlug": "trapping-rain-water",
+  "title": "Trapping Rain Water",
+  "titleZh": "接雨水",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/trapping-rain-water/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Dynamic Programming",
+    "Stack",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "nums": "height（代表各柱體高度的海拔圖陣列）",
+    "stack": "stack（存放柱體索引的單調遞減堆疊）",
+    "num": "h（索引 i 處的當前柱體高度）"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "採用單調遞減堆疊（Monotonic Stack）按「橫向水層」結算積水，堆疊內儲存柱子索引並維持對應高度遞減。由左至右掃描每個柱子 (i, h) 時，只要當前柱高 h 大於堆疊頂端柱高，即代表形成了可蓄水的凹槽：彈出堆疊頂端作為槽底 bottom，若此時堆疊仍有元素，則新的堆疊頂端 stack[-1] 即為左牆、i 為右牆，該橫向水層寬度為 width = i - stack[-1] - 1、高度為 bounded_height = min(height[stack[-1]], h) - height[bottom]，累加面積後重複直到恢復單調遞減。每個索引至多入棧與出棧各一次，時間複雜度 O(N)，空間複雜度 O(N)。",
+  "entryPoint": "trap",
+  "devPreview": [
+    "class Solution:",
+    "    def trap(self, height: list[int]) -> int:",
+    "        stack = []",
+    "        ans = 0  # <- [NEW] 累加所有橫向水層的總積水量",
+    "        for i, h in enumerate(height):  # <- [MOD] 同時遍歷索引與柱高以計算積水槽的水平寬度",
+    "            while stack and height[stack[-1]] < h:  # <- [MOD] 維護單調遞減堆疊；遇到更高的右牆 h 時觸發槽底積水結算",
+    "                bottom = stack.pop()  # <- [MOD] 彈出作為當前積水槽底部的柱子索引",
+    "                if not stack:  # <- [NEW] 彈出後若堆疊為空代表缺少左牆邊界，無法蓄水",
+    "                    break",
+    "                width = i - stack[-1] - 1  # <- [NEW] 左牆 stack[-1] 與右牆 i 之間的水平淨寬度",
+    "                bounded_height = min(height[stack[-1]], h) - height[bottom]  # <- [NEW] 由左右兩牆較矮者減去槽底高度所得的積水深度",
+    "                ans += width * bounded_height  # <- [NEW] 累加此橫向矩形水層的積水量",
+    "            stack.append(i)  # <- [MOD] 將當前柱子的索引壓入單調遞減堆疊",
+    "        return ans  # <- [MOD] 回傳總積水量而非剩餘堆疊"
+  ],
+  "annotatedCode": "class Solution:\n    def trap(self, height: list[int]) -> int:\n        stack = []\n        [[new|ans = 0|Accumulate total trapped rainwater across all horizontal layers|累加所有橫向水層的總積水量]]\n        [[mod|for i, h in enumerate(height):|Iterate with both index and elevation to compute horizontal basin widths|同時遍歷索引與柱高以計算積水槽的水平寬度]]\n            [[mod|while stack and height[stack[-1]] < h:|Maintain a monotonic decreasing stack; a taller right wall h triggers water trapping|維護單調遞減堆疊；遇到更高的右牆 h 時觸發槽底積水結算]]\n                [[mod|bottom = stack.pop()|Pop the valley floor index that forms the bottom of the current basin|彈出作為當前積水槽底部的柱子索引]]\n                [[new|if not stack:|No left bounding wall exists after popping, so no water can be trapped|彈出後若堆疊為空代表缺少左牆邊界，無法蓄水]]\n                    break\n                [[new|width = i - stack[-1] - 1|Horizontal distance strictly between the left wall stack[-1] and right wall i|左牆 stack[-1] 與右牆 i 之間的水平淨寬度]]\n                [[new|bounded_height = min(height[stack[-1]], h) - height[bottom]|Water depth above the popped bottom, capped by the shorter of left and right walls|由左右兩牆較矮者減去槽底高度所得的積水深度]]\n                [[new|ans += width * bounded_height|Add the rectangular horizontal water layer trapped in this basin|累加此橫向矩形水層的積水量]]\n            [[mod|stack.append(i)|Push the current index onto the monotonic decreasing stack|將當前柱子的索引壓入單調遞減堆疊]]\n        [[mod|return ans|Return total trapped rainwater instead of the remaining stack|回傳總積水量而非剩餘堆疊]]\n",
+  "testCases": [
+    {
+      "input": {
+        "height": [
+          0,
+          1,
+          0,
+          2,
+          1,
+          0,
+          1,
+          3,
+          2,
+          1,
+          2,
+          1
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "height": [
+          4,
+          2,
+          0,
+          3,
+          2,
+          5
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "height": [
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "height": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "height": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "height": [
+          3,
+          0,
+          0,
+          2,
+          0,
+          4
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "height": [
+          2,
+          0,
+          2
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

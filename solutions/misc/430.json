@@ -1,0 +1,180 @@
+{
+  "problemId": 430,
+  "titleSlug": "flatten-a-multilevel-doubly-linked-list",
+  "title": "Flatten a Multilevel Doubly Linked List",
+  "titleZh": "扁平化多級雙向鏈結串列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/",
+  "officialTags": [
+    "Linked List",
+    "Depth-First Search",
+    "Doubly-Linked List"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "head": "多級雙向鏈結串列第一層的頭節點",
+    "curr": "目前正在遍歷與處理的節點指標",
+    "tail": "用來尋找當前子串列尾端節點的指標"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求將多級雙向鏈結串列依深度優先順序扁平化為單層雙向鏈結串列，且所有節點的 child 指標皆須清空為 None。可採用原地迭代拼接（Iterative Splice）策略：以指標 curr 從 head 開始逐一往後走訪；每當遇到 curr.child 不為空時，沿著子串列找到其尾端節點 tail，將 tail.next 接上原本的 curr.next（若 curr.next 存在則同步維護其 prev 指向 tail），再將 curr.next 指向 curr.child、設定 curr.child.prev = curr，最後把 curr.child 設為 None。由於後續 curr 繼續往 curr.next 移動時，會自然進入剛接入的子串列並依序展開更深層的子串列，因此無需使用遞迴或額外堆疊。每個節點最多被 curr 與 tail 各走訪一次，整體時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "flatten",
+  "devPreview": [
+    "class Solution:",
+    "    def flatten(self, head: 'Optional[Node]') -> 'Optional[Node]':",
+    "        curr = head  # <- [NEW] 從頭節點開始依序遍歷串列",
+    "        while curr:  # <- [NEW] 逐一檢查每個節點是否帶有子串列",
+    "            if curr.child:  # <- [NEW] 若當前節點存在子串列，將其原地拼接至 curr 與 curr.next 之間",
+    "                tail = curr.child  # <- [NEW] 從子串列頭節點開始尋找尾端節點",
+    "                while tail.next:  # <- [NEW] 移動至子串列的最後一個節點",
+    "                    tail = tail.next  # <- [NEW] 指標推進至子串列的下一個節點",
+    "                tail.next = curr.next  # <- [NEW] 將子串列尾端連接至原本的 curr.next",
+    "                if curr.next:  # <- [NEW] 若原本的 curr.next 存在，同步更新其反向指標",
+    "                    curr.next.prev = tail  # <- [NEW] 讓原本的下一個節點 prev 指向子串列尾端",
+    "                curr.next = curr.child  # <- [NEW] 將 curr.next 改指向子串列頭節點",
+    "                curr.child.prev = curr  # <- [NEW] 設定子串列頭節點的 prev 指向 curr",
+    "                curr.child = None  # <- [NEW] 清空已拼接完成的 child 指標",
+    "            curr = curr.next  # <- [NEW] 前進至下一個節點（若剛拼接則會先進入子串列展開深層節點）",
+    "        return head"
+  ],
+  "annotatedCode": "class Solution:\n    def flatten(self, head: 'Optional[Node]') -> 'Optional[Node]':\n        [[new|curr = head|Start traversing from the head of the multilevel list|從頭節點開始依序遍歷串列]]\n        [[new|while curr:|Visit each node sequentially to check for child lists|逐一檢查每個節點是否帶有子串列]]\n            [[new|if curr.child:|When a child list exists, splice it between curr and curr.next|若當前節點存在子串列，將其原地拼接至 curr 與 curr.next 之間]]\n                [[new|tail = curr.child|Start at the child list head to locate its tail node|從子串列頭節點開始尋找尾端節點]]\n                [[new|while tail.next:|Advance until reaching the last node of the child list|移動至子串列的最後一個節點]]\n                    [[new|tail = tail.next|Move tail pointer to the next node in the child list|指標推進至子串列的下一個節點]]\n                [[new|tail.next = curr.next|Connect the child list tail to the original curr.next|將子串列尾端連接至原本的 curr.next]]\n                [[new|if curr.next:|If original curr.next exists, update its prev pointer|若原本的 curr.next 存在，同步更新其反向指標]]\n                    [[new|curr.next.prev = tail|Link original curr.next.prev back to the child list tail|讓原本的下一個節點 prev 指向子串列尾端]]\n                [[new|curr.next = curr.child|Point curr.next to the head of the child list|將 curr.next 改指向子串列頭節點]]\n                [[new|curr.child.prev = curr|Set child list head's prev pointer to curr|設定子串列頭節點的 prev 指向 curr]]\n                [[new|curr.child = None|Clear the child pointer after splicing|清空已拼接完成的 child 指標]]\n            [[new|curr = curr.next|Advance to the next node, naturally entering newly spliced child lists|前進至下一個節點（若剛拼接則會先進入子串列展開深層節點）]]\n        return head\n",
+  "testCases": [
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          null,
+          null,
+          null,
+          7,
+          8,
+          9,
+          10,
+          null,
+          null,
+          11,
+          12
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        11,
+        12,
+        9,
+        10,
+        4,
+        5,
+        6
+      ],
+      "multilevelLinkedListInputs": [
+        "head"
+      ],
+      "multilevelLinkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          null,
+          3
+        ]
+      },
+      "expected": [
+        1,
+        3,
+        2
+      ],
+      "multilevelLinkedListInputs": [
+        "head"
+      ],
+      "multilevelLinkedListOutput": true
+    },
+    {
+      "input": {
+        "head": []
+      },
+      "expected": [],
+      "multilevelLinkedListInputs": [
+        "head"
+      ],
+      "multilevelLinkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          null,
+          2,
+          null,
+          3
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "multilevelLinkedListInputs": [
+        "head"
+      ],
+      "multilevelLinkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "multilevelLinkedListInputs": [
+        "head"
+      ],
+      "multilevelLinkedListOutput": true
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          2,
+          null,
+          null,
+          3,
+          4
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "multilevelLinkedListInputs": [
+        "head"
+      ],
+      "multilevelLinkedListOutput": true
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "problemId": 756,
+  "titleSlug": "pyramid-transition-matrix",
+  "title": "Pyramid Transition Matrix",
+  "titleZh": "金字塔轉換矩陣",
+  "difficulty": "Medium",
+  "rating": 1990.3,
+  "contest": "Weekly Contest 65",
+  "leetcodeUrl": "https://leetcode.com/problems/pyramid-transition-matrix/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Backtracking",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "bottom": "金字塔最底層的初始方塊字串",
+    "allowed": "允許的三角形轉換規則串列，每項前兩字元為底層左右方塊、第三字元為上層方塊",
+    "transitions": "以底層相鄰方塊對 (a, b) 為鍵、可堆疊上層方塊串列為值的雜湊表",
+    "a": "轉換規則中的左下底層方塊字元",
+    "b": "轉換規則中的右下底層方塊字元",
+    "c": "轉換規則中可放置於 (a, b) 上方的方塊字元",
+    "dfs": "記憶化深度優先搜尋函式，判斷能否從目前層字串 row 成功建構至金字塔頂端",
+    "row": "目前正在嘗試向上建構的金字塔層字串",
+    "options": "目前層每組相鄰方塊各自對應的合法上層候選字元串列",
+    "i": "枚舉目前層相鄰方塊對的起始索引",
+    "opts": "單一相鄰方塊對對應的合法上層候選字元串列",
+    "next_row": "由笛卡兒積 product(*options) 產生的候選上一層方塊字元元組"
+  },
+  "complexity": {
+    "time": "O(M + N * A^(2N - 3))",
+    "space": "O(M + N * A^(N - 1))"
+  },
+  "summary": "採用記憶化深度優先搜尋（Memoized DFS）逐層向上建構金字塔。首先將所有允許的三字元轉換規則 allowed 整理為雜湊表 transitions，以相鄰底層方塊對 (a, b) 對應所有合法的上層方塊字元 c。接著定義帶 @lru_cache(None) 的遞迴函式 dfs(row)：當 len(row) == 1 代表已順利到達塔頂，回傳 True；否則先取出每一組相鄰方塊 (row[i], row[i + 1]) 對應的候選清單 options，若任一組為空則立即剪枝回傳 False。最後透過 itertools.product(*options) 惰性產生所有可能的上一層字串 next_row，搭配 any() 短路遞迴呼叫 dfs(\"\".join(next_row))。由於不同分支常收斂到相同的失敗層狀態，對 row 進行記憶化快取可避免重複展開失敗子樹而導致指數級超時。設 N 為 bottom 長度（2 <= N <= 6）、M 為 allowed 長度、A = 6 為字元集大小，時間複雜度為 O(M + N * A^(2N - 3))，空間複雜度為 O(M + N * A^(N - 1))。",
+  "entryPoint": "pyramidTransition",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from functools import lru_cache",
+    "from itertools import product",
+    "",
+    "",
+    "class Solution:",
+    "    def pyramidTransition(self, bottom: str, allowed: list[str]) -> bool:",
+    "        transitions: dict[tuple[str, str], list[str]] = defaultdict(list)",
+    "        for a, b, c in allowed:",
+    "            transitions[(a, b)].append(c)  # <- [NEW] 建立相鄰底層方塊對對應可堆疊上層方塊的轉換表",
+    "",
+    "        @lru_cache(None)  # <- [NEW] 記憶化已探索過的層狀態，避免在重疊失敗子問題上重複搜尋導致超時",
+    "        def dfs(row: str) -> bool:",
+    "            if len(row) == 1:",
+    "                return True",
+    "            options = [transitions[(row[i], row[i + 1])] for i in range(len(row) - 1)]  # <- [NEW] 收集目前層每組相鄰方塊各自可放的上層候選字元",
+    "            if any(not opts for opts in options):  # <- [NEW] 若任一相鄰方塊對無合法轉換則提前剪枝",
+    "                return False",
+    "            return any(dfs(\"\".join(next_row)) for next_row in product(*options))  # <- [NEW] 以笛卡兒積惰性列舉所有候選上一層並短路回傳可行解",
+    "",
+    "        return dfs(bottom)"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom functools import lru_cache\nfrom itertools import product\n\n\nclass Solution:\n    def pyramidTransition(self, bottom: str, allowed: list[str]) -> bool:\n        transitions: dict[tuple[str, str], list[str]] = defaultdict(list)\n        for a, b, c in allowed:\n            [[new|transitions[(a, b)].append(c)|Map each adjacent base pair to its allowed top block characters|建立相鄰底層方塊對對應可堆疊上層方塊的轉換表]]\n\n        [[new|@lru_cache(None)|Memoize visited row states to prevent re-exploring failed rows across overlapping subproblems|記憶化已探索過的層狀態，避免在重疊失敗子問題上重複搜尋導致超時]]\n        def dfs(row: str) -> bool:\n            if len(row) == 1:\n                return True\n            [[new|options = [transitions[(row[i], row[i + 1])] for i in range(len(row) - 1)]|Collect candidate top blocks for every adjacent pair in the current row|收集目前層每組相鄰方塊各自可放的上層候選字元]]\n            [[new|if any(not opts for opts in options):|Prune immediately when any adjacent pair has no valid transition|若任一相鄰方塊對無合法轉換則提前剪枝]]\n                return False\n            [[new|return any(dfs(\"\".join(next_row)) for next_row in product(*options))|Lazily enumerate candidate upper rows via Cartesian product and short-circuit on success|以笛卡兒積惰性列舉所有候選上一層並短路回傳可行解]]\n\n        return dfs(bottom)\n",
+  "testCases": [
+    {
+      "input": {
+        "bottom": "BCD",
+        "allowed": [
+          "BCC",
+          "CDE",
+          "CEA",
+          "FFF"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "bottom": "AAAA",
+        "allowed": [
+          "AAB",
+          "AAC",
+          "BCD",
+          "BBE",
+          "DEF"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "bottom": "AB",
+        "allowed": [
+          "ABC"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "bottom": "AB",
+        "allowed": [
+          "BAC",
+          "CDA"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "bottom": "ABC",
+        "allowed": [
+          "ABA",
+          "ABD",
+          "BCE",
+          "DEF"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "bottom": "AB",
+        "allowed": []
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "bottom": "AAAAAA",
+        "allowed": [
+          "AAB",
+          "AAC",
+          "BBD",
+          "BBE",
+          "BCD",
+          "BCE",
+          "CBD",
+          "CBE",
+          "CCD",
+          "CCE",
+          "DDF",
+          "DEF",
+          "EDF",
+          "EEF"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "bottom": "ABCDEF",
+        "allowed": [
+          "ABA",
+          "ABB",
+          "BCD",
+          "BCC",
+          "CDD",
+          "DEE",
+          "EFF"
+        ]
+      },
+      "expected": true
+    }
+  ]
+}

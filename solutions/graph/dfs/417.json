@@ -1,0 +1,266 @@
+{
+  "problemId": 417,
+  "titleSlug": "pacific-atlantic-water-flow",
+  "title": "Pacific Atlantic Water Flow",
+  "titleZh": "太平洋大西洋水流問題",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/pacific-atlantic-water-flow/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_3.py",
+  "variableMapping": {
+    "heights": "代表島嶼各格海拔高度的 m x n 二維整數矩陣",
+    "rows": "矩陣的列數 m",
+    "cols": "矩陣的行數 n",
+    "directions": "上下左右四個相鄰方向的座標偏移量",
+    "visited": "記錄目前海洋逆向 DFS 已造訪座標的集合，避免等高格子重複遞迴",
+    "pacific": "可流向太平洋（上、左邊界）的所有格子座標集合",
+    "atlantic": "可流向大西洋（下、右邊界）的所有格子座標集合"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "採逆向思維，分別從太平洋（上、左邊界）與大西洋（下、右邊界）的所有邊界格子出發執行二維網格四方向 DFS，沿著高度大於等於目前格子的相鄰格向內陸攀爬並以 visited 集合避免等高格子無限遞迴，最後回傳兩個集合的交集即為同時可流入兩大洋的座標。",
+  "entryPoint": "pacificAtlantic",
+  "devPreview": [
+    "class Solution:",
+    "    def pacificAtlantic(self, heights: list[list[int]]) -> list[list[int]]:",
+    "        rows, cols = len(heights), len(heights[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "",
+    "        def dfs(r: int, c: int, visited: set[tuple[int, int]]) -> None:",
+    "            if (r, c) in visited:",
+    "                return",
+    "            visited.add((r, c))",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited and heights[nr][nc] >= heights[r][c]:  # <- [MOD] 逆向流向：往高度大於等於目前格子的相鄰格攀爬",
+    "                    dfs(nr, nc, visited)",
+    "",
+    "        pacific: set[tuple[int, int]] = set()  # <- [NEW] 記錄可從太平洋逆流抵達的格子集合",
+    "        atlantic: set[tuple[int, int]] = set()  # <- [NEW] 記錄可從大西洋逆流抵達的格子集合",
+    "        for r in range(rows):",
+    "            dfs(r, 0, pacific)  # <- [NEW] 從左邊界（太平洋）啟動逆向 DFS",
+    "            dfs(r, cols - 1, atlantic)  # <- [NEW] 從右邊界（大西洋）啟動逆向 DFS",
+    "        for c in range(cols):",
+    "            dfs(0, c, pacific)  # <- [NEW] 從上邊界（太平洋）啟動逆向 DFS",
+    "            dfs(rows - 1, c, atlantic)  # <- [NEW] 從下邊界（大西洋）啟動逆向 DFS",
+    "",
+    "        return [[r, c] for r, c in pacific & atlantic]  # <- [NEW] 回傳同時可達太平洋與大西洋的座標交集"
+  ],
+  "annotatedCode": "class Solution:\n    def pacificAtlantic(self, heights: list[list[int]]) -> list[list[int]]:\n        rows, cols = len(heights), len(heights[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n\n        def dfs(r: int, c: int, visited: set[tuple[int, int]]) -> None:\n            if (r, c) in visited:\n                return\n            visited.add((r, c))\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited and [[mod|heights[nr][nc] >= heights[r][c]|Reverse flow: climb to neighbor with height >= current cell|逆向流向：往高度大於等於目前格子的相鄰格攀爬]]:\n                    dfs(nr, nc, visited)\n\n        [[new|pacific: set[tuple[int, int]] = set()|Track cells reachable from Pacific Ocean|記錄可從太平洋逆流抵達的格子集合]]\n        [[new|atlantic: set[tuple[int, int]] = set()|Track cells reachable from Atlantic Ocean|記錄可從大西洋逆流抵達的格子集合]]\n        for r in range(rows):\n            [[new|dfs(r, 0, pacific)|Start reverse DFS from left Pacific edge|從左邊界（太平洋）啟動逆向 DFS]]\n            [[new|dfs(r, cols - 1, atlantic)|Start reverse DFS from right Atlantic edge|從右邊界（大西洋）啟動逆向 DFS]]\n        for c in range(cols):\n            [[new|dfs(0, c, pacific)|Start reverse DFS from top Pacific edge|從上邊界（太平洋）啟動逆向 DFS]]\n            [[new|dfs(rows - 1, c, atlantic)|Start reverse DFS from bottom Atlantic edge|從下邊界（大西洋）啟動逆向 DFS]]\n\n        [[new|return [[r, c] for r, c in pacific & atlantic]|Return intersection of cells reaching both oceans|回傳同時可達太平洋與大西洋的座標交集]]\n",
+  "testCases": [
+    {
+      "input": {
+        "heights": [
+          [
+            1,
+            2,
+            2,
+            3,
+            5
+          ],
+          [
+            3,
+            2,
+            3,
+            4,
+            4
+          ],
+          [
+            2,
+            4,
+            5,
+            3,
+            1
+          ],
+          [
+            6,
+            7,
+            1,
+            4,
+            5
+          ],
+          [
+            5,
+            1,
+            1,
+            2,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "heights": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "heights": [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "heights": [
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "heights": [
+          [
+            10,
+            10,
+            10
+          ],
+          [
+            10,
+            1,
+            10
+          ],
+          [
+            10,
+            10,
+            10
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "problemId": 839,
+  "titleSlug": "similar-string-groups",
+  "title": "Similar String Groups",
+  "titleZh": "相似字串組",
+  "difficulty": "Hard",
+  "rating": 2053.7,
+  "contest": "Weekly Contest 85",
+  "leetcodeUrl": "https://leetcode.com/problems/similar-string-groups/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "strs": "輸入的字謎字串陣列，所有字串長度相同且互為字謎",
+    "n": "字串總數，同時作為並查集的節點數量",
+    "parent": "並查集的父節點陣列，初始時每個字串各自為獨立群組的根節點",
+    "components": "目前剩餘的相似字串連通群組數量，初始為 n，每次成功合併減 1",
+    "i": "並查集查詢或合併時的第一個字串節點索引，亦作為外層配對迴圈索引",
+    "j": "並查集合併時的第二個字串節點索引，亦作為內層配對迴圈索引",
+    "a": "相似性檢查函式的第一個字謎字串",
+    "b": "相似性檢查函式的第二個字謎字串",
+    "diff": "兩個字串在相同位置上字元相異的累計次數",
+    "ch_a": "字串 a 在當前比對位置的字元",
+    "ch_b": "字串 b 在當前比對位置的字元"
+  },
+  "complexity": {
+    "time": "O(n^2 * L)",
+    "space": "O(n)"
+  },
+  "summary": "將每個字串視為並查集中的節點（共 n 個），由於所有輸入字串長度均為 L 且互為字謎，兩字串相似當且僅當它們在相同位置上相異的字元數為 0 或 2（一旦超過 2 即可提前結束比對）。枚舉所有字串配對 (i, j)，若兩者尚未連通且相似則以並查集合併並將連通群組數 components 減 1，最終回傳 components 即為相似字串組總數。",
+  "entryPoint": "numSimilarGroups",
+  "devPreview": [
+    "class Solution:",
+    "    def numSimilarGroups(self, strs: list[str]) -> int:",
+    "        n = len(strs)",
+    "        parent = [i for i in range(n)]",
+    "        components = n  # <- [NEW] 維護連通群組數，初始為 n",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        def is_similar(a: str, b: str) -> bool:  # <- [NEW] 輔助函式：檢查兩個字謎字串是否最多在 2 個位置不同",
+    "            diff = 0",
+    "            for ch_a, ch_b in zip(a, b):",
+    "                if ch_a != ch_b:",
+    "                    diff += 1",
+    "                    if diff > 2:  # <- [NEW] 不同字元數超過 2 即提前結束",
+    "                        return False",
+    "            return True",
+    "",
+    "        for i in range(n):  # <- [MOD] 枚舉所有字串配對而非顯式邊串列",
+    "            for j in range(i + 1, n):",
+    "                if find(i) != find(j) and is_similar(strs[i], strs[j]):  # <- [NEW] 先過濾已連通配對，再檢查兩字串是否相似",
+    "                    union(i, j)",
+    "                    components -= 1  # <- [NEW] 成功合併兩個不同群組時將群組數減 1",
+    "",
+    "        return components  # <- [MOD] 直接回傳維護的連通群組數，免去最後掃描 parent 計算根節點"
+  ],
+  "annotatedCode": "class Solution:\n    def numSimilarGroups(self, strs: list[str]) -> int:\n        n = len(strs)\n        parent = [i for i in range(n)]\n        [[new|components = n|Track connected component count initialized to n|維護連通群組數，初始為 n]]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        [[new|def is_similar(a: str, b: str) -> bool:|Helper checking if two anagrams differ in at most 2 positions|輔助函式：檢查兩個字謎字串是否最多在 2 個位置不同]]\n            diff = 0\n            for ch_a, ch_b in zip(a, b):\n                if ch_a != ch_b:\n                    diff += 1\n                    [[new|if diff > 2:|Early exit once mismatched positions exceed 2|不同字元數超過 2 即提前結束]]\n                        return False\n            return True\n\n        [[mod|for i in range(n):|Enumerate all string pairs instead of iterating an explicit edge list|枚舉所有字串配對而非顯式邊串列]]\n            for j in range(i + 1, n):\n                [[new|if find(i) != find(j) and is_similar(strs[i], strs[j]):|Skip already-connected pairs and check similarity before unioning|先過濾已連通配對，再檢查兩字串是否相似]]\n                    union(i, j)\n                    [[new|components -= 1|Decrement component count when merging two distinct groups|成功合併兩個不同群組時將群組數減 1]]\n\n        [[mod|return components|Return maintained component count directly instead of scanning parent for unique roots|直接回傳維護的連通群組數，免去最後掃描 parent 計算根節點]]\n",
+  "testCases": [
+    {
+      "input": {
+        "strs": [
+          "tars",
+          "rats",
+          "arts",
+          "star"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "strs": [
+          "omv",
+          "ovm"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "strs": [
+          "abc"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "strs": [
+          "abc",
+          "abc",
+          "abc"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "strs": [
+          "abc",
+          "acb",
+          "cab"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "strs": [
+          "abcd",
+          "badc",
+          "cdab",
+          "dcba"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "strs": [
+          "a",
+          "a"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "strs": [
+          "blw",
+          "bwl",
+          "wlb"
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

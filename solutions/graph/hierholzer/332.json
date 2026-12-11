@@ -1,0 +1,231 @@
+{
+  "problemId": 332,
+  "titleSlug": "reconstruct-itinerary",
+  "title": "Reconstruct Itinerary",
+  "titleZh": "重新安排行程",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/reconstruct-itinerary/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Depth-First Search",
+    "Graph Theory",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Eulerian Circuit",
+    "Eulerian Path",
+    "Semi-Eulerian Graph"
+  ],
+  "patternIds": [
+    "graph/hierholzer"
+  ],
+  "templateVariant": "patterns/graph/hierholzer_1.py",
+  "variableMapping": {
+    "edges": "tickets（機票清單，每組 [u, v] 代表從機場 u 飛往 v 的有向邊）",
+    "graph": "graph（有向鄰接表，每個機場的目的地按字典序反序存放以便 O(1) pop 取出最小站點）",
+    "in_degree": "省略（題目保證存在合法歐拉路徑且起點固定為 \"JFK\"，無需計算入度）",
+    "out_degree": "省略（題目保證存在合法歐拉路徑且起點固定為 \"JFK\"，無需計算出度）",
+    "start_node": "start_node（行程起點，固定為 \"JFK\"）",
+    "reverse_order": "reverse_order（無路可走時依序彈出記錄的逆序歐拉路徑）",
+    "stack": "stack（迭代式 DFS 模擬堆疊，追蹤當前行經的機場路徑）",
+    "order": "order（將 reverse_order 反轉後得到的字典序最小完整行程）"
+  },
+  "complexity": {
+    "time": "O(E log E)",
+    "space": "O(E)"
+  },
+  "summary": "套用迭代式 Hierholzer 演算法模板（hierholzer_1.py）求解字典序最小的有向圖歐拉路徑：先將機票 tickets 依字典序反序排序後建立鄰接表 graph，使每個機場鄰接清單尾端皆為字典序最小的目的地，方便 O(1) 執行 pop() 消耗邊；由於起點固定為 \"JFK\"，直接以 stack = [\"JFK\"] 啟動迭代 DFS，每當當前機場已無剩餘出邊（抵達死胡同或子環終點）時將其彈出寫入 reverse_order，最後反轉 reverse_order 即得合法且字典序最小的完整行程。",
+  "entryPoint": "findItinerary",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def findItinerary(self, tickets: list[list[str]]) -> list[str]:",
+    "        graph = defaultdict(list)",
+    "        for u, v in sorted(tickets, reverse=True):  # <- [MOD] 將機票反序排列後建圖，使各機場鄰接表尾端為字典序最小的目的地，方便 O(1) pop()",
+    "            graph[u].append(v)",
+    "",
+    "        start_node = \"JFK\"  # <- [MOD] 題目固定從 \"JFK\" 出發，省略計算出入度差尋找起點",
+    "        reverse_order = []",
+    "        stack = [start_node]",
+    "        while stack:",
+    "            node = stack[-1]",
+    "            if graph[node]:",
+    "                next_node = graph[node].pop()",
+    "                stack.append(next_node)",
+    "            else:",
+    "                reverse_order.append(stack.pop())",
+    "",
+    "        order = reverse_order[::-1]",
+    "        return order"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def findItinerary(self, tickets: list[list[str]]) -> list[str]:\n        graph = defaultdict(list)\n        [[mod|for u, v in sorted(tickets, reverse=True):|Sort tickets in reverse so each adjacency list ends with the lexicographically smallest destination for O(1) pop()|將機票反序排列後建圖，使各機場鄰接表尾端為字典序最小的目的地，方便 O(1) pop()]]\n            graph[u].append(v)\n\n        [[mod|start_node = \"JFK\"|Fixed departure airport \"JFK\" instead of computing in/out-degree difference|題目固定從 \"JFK\" 出發，省略計算出入度差尋找起點]]\n        reverse_order = []\n        stack = [start_node]\n        while stack:\n            node = stack[-1]\n            if graph[node]:\n                next_node = graph[node].pop()\n                stack.append(next_node)\n            else:\n                reverse_order.append(stack.pop())\n\n        order = reverse_order[::-1]\n        return order\n",
+  "testCases": [
+    {
+      "input": {
+        "tickets": [
+          [
+            "MUC",
+            "LHR"
+          ],
+          [
+            "JFK",
+            "MUC"
+          ],
+          [
+            "SFO",
+            "SJC"
+          ],
+          [
+            "LHR",
+            "SFO"
+          ]
+        ]
+      },
+      "expected": [
+        "JFK",
+        "MUC",
+        "LHR",
+        "SFO",
+        "SJC"
+      ]
+    },
+    {
+      "input": {
+        "tickets": [
+          [
+            "JFK",
+            "SFO"
+          ],
+          [
+            "JFK",
+            "ATL"
+          ],
+          [
+            "SFO",
+            "ATL"
+          ],
+          [
+            "ATL",
+            "JFK"
+          ],
+          [
+            "ATL",
+            "SFO"
+          ]
+        ]
+      },
+      "expected": [
+        "JFK",
+        "ATL",
+        "JFK",
+        "SFO",
+        "ATL",
+        "SFO"
+      ]
+    },
+    {
+      "input": {
+        "tickets": [
+          [
+            "JFK",
+            "KUL"
+          ],
+          [
+            "JFK",
+            "NRT"
+          ],
+          [
+            "NRT",
+            "JFK"
+          ]
+        ]
+      },
+      "expected": [
+        "JFK",
+        "NRT",
+        "JFK",
+        "KUL"
+      ]
+    },
+    {
+      "input": {
+        "tickets": [
+          [
+            "JFK",
+            "AAA"
+          ],
+          [
+            "AAA",
+            "JFK"
+          ],
+          [
+            "JFK",
+            "BBB"
+          ],
+          [
+            "JFK",
+            "CCC"
+          ],
+          [
+            "CCC",
+            "JFK"
+          ]
+        ]
+      },
+      "expected": [
+        "JFK",
+        "AAA",
+        "JFK",
+        "CCC",
+        "JFK",
+        "BBB"
+      ]
+    },
+    {
+      "input": {
+        "tickets": [
+          [
+            "JFK",
+            "SFO"
+          ]
+        ]
+      },
+      "expected": [
+        "JFK",
+        "SFO"
+      ]
+    },
+    {
+      "input": {
+        "tickets": [
+          [
+            "JFK",
+            "ATL"
+          ],
+          [
+            "ATL",
+            "JFK"
+          ],
+          [
+            "JFK",
+            "ATL"
+          ],
+          [
+            "ATL",
+            "SFO"
+          ]
+        ]
+      },
+      "expected": [
+        "JFK",
+        "ATL",
+        "JFK",
+        "ATL",
+        "SFO"
+      ]
+    }
+  ]
+}

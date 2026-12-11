@@ -1,0 +1,193 @@
+{
+  "problemId": 327,
+  "titleSlug": "count-of-range-sum",
+  "title": "Count of Range Sum",
+  "titleZh": "區間和的個數",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/count-of-range-sum/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Divide and Conquer",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Merge Sort",
+    "Ordered Set",
+    "Treap"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "self.n": "線段樹涵蓋的離散化排名總數 m",
+    "self.tree": "以 1-indexed 陣列儲存的線段樹（長度 4 * m），節點儲存對應排名區間的前綴和出現頻率總和",
+    "prefix": "長度為 n + 1 的前綴和陣列，prefix[0] = 0，區間和 S(i, j) 等價於 prefix[j + 1] - prefix[i]",
+    "vals": "收集所有前綴和 p 及查詢邊界 p - upper、p - lower 的不重複數值集合",
+    "sorted_vals": "將 vals 由小到大排序後的離散化數值陣列，長度為 m",
+    "rank": "將每個離散化數值映射至 0-based 排名 [0, m - 1] 的雜湊表",
+    "seg": "維護已走訪前綴和出現頻率的線段樹（SegmentTree），支援單點累加與區間頻率總和查詢",
+    "count": "累計滿足區間和落於 [lower, upper] 的合法區間總數",
+    "p": "當前走訪到的前綴和數值"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用前綴和搭配離散化（Coordinate Compression）與標準陣列線段樹（segment-tree/standard 模板）計算區間和落於 [lower, upper] 的區間個數。將區間和條件 lower <= prefix[r] - prefix[l] <= upper（l < r）改寫為 p - upper <= prefix[l] <= p - lower（其中 p = prefix[r]）。先收集所有 p、p - upper 與 p - lower 進行離散化排序並映射至 0-based 排名，再建立初始全為 0 的頻率線段樹（將模板 _update 葉節點改為累加頻率 += value）。由左向右走訪每個前綴和 p 時，線段樹僅包含先前出現過的前綴和頻率，因此查詢區間 [rank[p - upper], rank[p - lower]] 的總和即可累加所有以當前位置結尾的合法區間數，最後將 rank[p] 的頻率加 1。離散化排序與線段樹查詢／更新總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "countRangeSum",
+  "devPreview": [
+    "class SegmentTree:",
+    "    def __init__(self, data):",
+    "        self.n = len(data)",
+    "        self.tree = [0] * (4 * self.n)",
+    "        self._build(data, 1, 0, self.n - 1)",
+    "",
+    "    def _build(self, data, node, left, right):",
+    "        if left == right:",
+    "            self.tree[node] = data[left]",
+    "        else:",
+    "            mid = left + (right - left) // 2",
+    "            self._build(data, node * 2, left, mid)",
+    "            self._build(data, node * 2 + 1, mid + 1, right)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "",
+    "    def query(self, left, right):",
+    "        return self._query(1, 0, self.n - 1, left, right)",
+    "",
+    "    def _query(self, node, l, r, left, right):",
+    "        if right < l or left > r:",
+    "            return 0",
+    "        if left <= l and r <= right:",
+    "            return self.tree[node]",
+    "",
+    "        mid = (l + r) // 2",
+    "        return (",
+    "            self._query(node * 2, l, mid, left, right)",
+    "            + self._query(node * 2 + 1, mid + 1, r, left, right)",
+    "        )",
+    "",
+    "    def update(self, idx, value):",
+    "        self._update(1, 0, self.n - 1, idx, value)",
+    "",
+    "    def _update(self, node, l, r, idx, value):",
+    "        if l == r:",
+    "            self.tree[node] += value  # <- [MOD] 將葉節點改為累加出現次數而非直接覆寫數值",
+    "        else:",
+    "            mid = (l + r) // 2",
+    "            if idx <= mid:",
+    "                self._update(node * 2, l, mid, idx, value)",
+    "            else:",
+    "                self._update(node * 2 + 1, mid + 1, r, idx, value)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "",
+    "",
+    "class Solution:",
+    "    def countRangeSum(self, nums: list[int], lower: int, upper: int) -> int:",
+    "        prefix = [0]  # <- [NEW] 建立以 0 開頭的前綴和陣列以表示空前綴",
+    "        for num in nums:",
+    "            prefix.append(prefix[-1] + num)",
+    "",
+    "        vals = set()  # <- [NEW] 收集所有前綴和與查詢邊界數值以進行離散化",
+    "        for p in prefix:",
+    "            vals.add(p)",
+    "            vals.add(p - upper)",
+    "            vals.add(p - lower)",
+    "",
+    "        sorted_vals = sorted(vals)  # <- [NEW] 將不重複數值排序以建立離散化值域",
+    "        rank = {val: idx for idx, val in enumerate(sorted_vals)}  # <- [NEW] 建立數值到離散化 0-based 排名的雜湊表",
+    "        seg = SegmentTree([0] * len(sorted_vals))  # <- [NEW] 建立離散化排名區間的頻率線段樹",
+    "        count = 0",
+    "",
+    "        for p in prefix:  # <- [NEW] 由左向右走訪前綴和，使線段樹僅維護先前已出現的前綴和頻率",
+    "            count += seg.query(rank[p - upper], rank[p - lower])  # <- [NEW] 查詢落於 [p - upper, p - lower] 的先前前綴和個數並累加至答案",
+    "            seg.update(rank[p], 1)  # <- [NEW] 將當前前綴和對應排名的出現次數加 1",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "class SegmentTree:\n    def __init__(self, data):\n        self.n = len(data)\n        self.tree = [0] * (4 * self.n)\n        self._build(data, 1, 0, self.n - 1)\n\n    def _build(self, data, node, left, right):\n        if left == right:\n            self.tree[node] = data[left]\n        else:\n            mid = left + (right - left) // 2\n            self._build(data, node * 2, left, mid)\n            self._build(data, node * 2 + 1, mid + 1, right)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n\n    def query(self, left, right):\n        return self._query(1, 0, self.n - 1, left, right)\n\n    def _query(self, node, l, r, left, right):\n        if right < l or left > r:\n            return 0\n        if left <= l and r <= right:\n            return self.tree[node]\n\n        mid = (l + r) // 2\n        return (\n            self._query(node * 2, l, mid, left, right)\n            + self._query(node * 2 + 1, mid + 1, r, left, right)\n        )\n\n    def update(self, idx, value):\n        self._update(1, 0, self.n - 1, idx, value)\n\n    def _update(self, node, l, r, idx, value):\n        if l == r:\n            [[mod|self.tree[node] += value|Accumulate frequency delta instead of overwriting leaf value|將葉節點改為累加出現次數而非直接覆寫數值]]\n        else:\n            mid = (l + r) // 2\n            if idx <= mid:\n                self._update(node * 2, l, mid, idx, value)\n            else:\n                self._update(node * 2 + 1, mid + 1, r, idx, value)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n\n\nclass Solution:\n    def countRangeSum(self, nums: list[int], lower: int, upper: int) -> int:\n        [[new|prefix = [0]|Build prefix sum array starting with 0 for empty prefix|建立以 0 開頭的前綴和陣列以表示空前綴]]\n        for num in nums:\n            prefix.append(prefix[-1] + num)\n\n        [[new|vals = set()|Collect all prefix values and query bounds for coordinate compression|收集所有前綴和與查詢邊界數值以進行離散化]]\n        for p in prefix:\n            vals.add(p)\n            vals.add(p - upper)\n            vals.add(p - lower)\n\n        [[new|sorted_vals = sorted(vals)|Sort distinct values to assign compressed ranks|將不重複數值排序以建立離散化值域]]\n        [[new|rank = {val: idx for idx, val in enumerate(sorted_vals)}|Map each value to its 0-based compressed rank|建立數值到離散化 0-based 排名的雜湊表]]\n        [[new|seg = SegmentTree([0] * len(sorted_vals))|Initialize frequency Segment Tree over compressed ranks|建立離散化排名區間的頻率線段樹]]\n        count = 0\n\n        [[new|for p in prefix:|Scan prefix sums left-to-right so tree holds only prior prefixes|由左向右走訪前綴和，使線段樹僅維護先前已出現的前綴和頻率]]\n            [[new|count += seg.query(rank[p - upper], rank[p - lower])|Count prior prefixes in [p - upper, p - lower] yielding valid range sums|查詢落於 [p - upper, p - lower] 的先前前綴和個數並累加至答案]]\n            [[new|seg.update(rank[p], 1)|Record current prefix sum frequency in the Segment Tree|將當前前綴和對應排名的出現次數加 1]]\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          -2,
+          5,
+          -1
+        ],
+        "lower": -2,
+        "upper": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "lower": 0,
+        "upper": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0
+        ],
+        "lower": 0,
+        "upper": 0
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          -2147483647,
+          0,
+          -2147483647,
+          2147483647
+        ],
+        "lower": -564,
+        "upper": 3864
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "lower": 3,
+        "upper": 5
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          1
+        ],
+        "lower": 0,
+        "upper": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "lower": 10,
+        "upper": 20
+      },
+      "expected": 0
+    }
+  ]
+}

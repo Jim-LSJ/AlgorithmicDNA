@@ -1,0 +1,257 @@
+{
+  "problemId": 850,
+  "titleSlug": "rectangle-area-ii",
+  "title": "Rectangle Area II",
+  "titleZh": "矩形面積 II",
+  "difficulty": "Hard",
+  "rating": 2236.0,
+  "contest": "Weekly Contest 88",
+  "leetcodeUrl": "https://leetcode.com/problems/rectangle-area-ii/",
+  "officialTags": [
+    "Array",
+    "Segment Tree",
+    "Sweep Line",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "interval/merge"
+  ],
+  "templateVariant": "patterns/interval/merge_1.py",
+  "variableMapping": {
+    "rectangles": "輸入的軸對齊矩形陣列，每個元素為 [x1, y1, x2, y2]",
+    "MOD": "題目要求的取模常數 10**9 + 7",
+    "events": "垂直掃描線事件列表，每筆為 (x, delta, y1, y2) 並依 x 座標升序排序",
+    "intervals": "intervals（傳入 merge 模板的活躍 y 軸區間列表）",
+    "merge": "merge（儲存合併後互不重疊 y 軸區間的結果陣列，對應模板同名變數）",
+    "interval": "interval（遍歷 intervals 時當前處理的 y 軸區間）",
+    "active": "當前掃描線位置所處的活躍 y 軸區間 (y1, y2) 列表",
+    "prev_x": "前一個掃描線 x 座標，用以計算相鄰垂直條帶寬度 x - prev_x",
+    "area": "累計的矩形聯集總面積（對 MOD 取模）",
+    "covered_y": "當前活躍 y 軸區間經區間合併後的總覆蓋高度"
+  },
+  "complexity": {
+    "time": "O(N^2 log N) (at most 2N sweep-line events; at each distinct x-coordinate, sorting and merging up to N active y-intervals takes O(N log N))",
+    "space": "O(N) (events, active y-intervals, and merged intervals lists each store O(N) elements)"
+  },
+  "summary": "以垂直掃描線（Sweep Line）結合區間合併模板（interval/merge_1 的 merge）計算軸對齊矩形的聯集面積。將每個矩形 [x1, y1, x2, y2] 拆解為左邊界進入事件 (x1, 1, y1, y2) 與右邊界離開事件 (x2, -1, y1, y2)，依 x 座標升序排序後由左至右掃描，並以 active 維護當前橫跨掃描線的所有活躍 y 軸區間 (y1, y2)。每當掃描線推進到新的 x 座標（x > prev_x）且 active 非空時，直接呼叫區間合併模板 merge(active) 計算聯集覆蓋高度 covered_y，將垂直條帶面積 (x - prev_x) * covered_y 累加至 area 並對 10^9 + 7 取模；接著依 delta 為 +1 或 -1 新增或移除一筆 (y1, y2) 以正確處理完全重複的矩形。模板內僅將 merge.append 改為寫入可變列表副本 [interval[0], interval[1]]，避免更新右端點時改動 active 中的元組。在 n <= 200 的限制下，O(N^2 log N) 時間與 O(N) 空間非常高效，且 Python 任意精度整數可精確處理高達 10^9 的座標乘積而不溢位。",
+  "entryPoint": "rectangleArea",
+  "devPreview": [
+    "class Solution:",
+    "    def rectangleArea(self, rectangles: list[list[int]]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        events = []",
+    "        for x1, y1, x2, y2 in rectangles:  # <- [NEW] 將每個矩形拆為左邊界 (+1) 與右邊界 (-1) 兩筆垂直掃描線事件",
+    "            events.append((x1, 1, y1, y2))",
+    "            events.append((x2, -1, y1, y2))",
+    "        events.sort()",
+    "",
+    "        def merge(intervals):",
+    "            merge = []",
+    "            intervals.sort()",
+    "            for interval in intervals:",
+    "                if not merge or merge[-1][1] < interval[0]:",
+    "                    merge.append([interval[0], interval[1]])  # <- [MOD] 以可變列表 [start, end] 複製區間，避免更新右端點時改動 active 中的元組",
+    "                else:",
+    "                    merge[-1][1] = max(merge[-1][1], interval[1])",
+    "            return merge",
+    "",
+    "        active = []",
+    "        prev_x = events[0][0]",
+    "        area = 0",
+    "        for x, delta, y1, y2 in events:",
+    "            if x > prev_x and active:  # <- [NEW] 僅在掃描線推進至新 x 座標且存在活躍 y 區間時計算此垂直條帶面積",
+    "                covered_y = sum(end - start for start, end in merge(active))  # <- [NEW] 套用區間合併模板合併活躍 y 區間並加總總覆蓋高度",
+    "                area = (area + (x - prev_x) * covered_y) % MOD  # <- [NEW] 累加垂直條帶面積 (dx * covered_y) 並對 10^9 + 7 取模",
+    "            if delta == 1:  # <- [NEW] 依事件類型更新活躍 y 區間集合：左邊界 (+1) 加入、右邊界 (-1) 移除一筆",
+    "                active.append((y1, y2))",
+    "            else:",
+    "                active.remove((y1, y2))",
+    "            prev_x = x",
+    "        return area"
+  ],
+  "annotatedCode": "class Solution:\n    def rectangleArea(self, rectangles: list[list[int]]) -> int:\n        MOD = 10**9 + 7\n        events = []\n        [[new|for x1, y1, x2, y2 in rectangles:|Split each rectangle into a left-edge (+1) and right-edge (-1) vertical sweep-line event|將每個矩形拆為左邊界 (+1) 與右邊界 (-1) 兩筆垂直掃描線事件]]\n            events.append((x1, 1, y1, y2))\n            events.append((x2, -1, y1, y2))\n        events.sort()\n\n        def merge(intervals):\n            merge = []\n            intervals.sort()\n            for interval in intervals:\n                if not merge or merge[-1][1] < interval[0]:\n                    [[mod|merge.append([interval[0], interval[1]])|Append a mutable [start, end] copy so endpoint updates never mutate tuples in active|以可變列表 [start, end] 複製區間，避免更新右端點時改動 active 中的元組]]\n                else:\n                    merge[-1][1] = max(merge[-1][1], interval[1])\n            return merge\n\n        active = []\n        prev_x = events[0][0]\n        area = 0\n        for x, delta, y1, y2 in events:\n            [[new|if x > prev_x and active:|Accumulate vertical strip area only when advancing to a new x-coordinate with active y-intervals|僅在掃描線推進至新 x 座標且存在活躍 y 區間時計算此垂直條帶面積]]\n                [[new|covered_y = sum(end - start for start, end in merge(active))|Merge active y-intervals with the template and sum their total covered height|套用區間合併模板合併活躍 y 區間並加總總覆蓋高度]]\n                [[new|area = (area + (x - prev_x) * covered_y) % MOD|Add strip area (dx * covered_y) modulo 10^9 + 7|累加垂直條帶面積 (dx * covered_y) 並對 10^9 + 7 取模]]\n            [[new|if delta == 1:|Update active y-intervals by inserting on left edge (+1) or removing one copy on right edge (-1)|依事件類型更新活躍 y 區間集合：左邊界 (+1) 加入、右邊界 (-1) 移除一筆]]\n                active.append((y1, y2))\n            else:\n                active.remove((y1, y2))\n            prev_x = x\n        return area\n",
+  "testCases": [
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            0,
+            2,
+            3
+          ],
+          [
+            1,
+            0,
+            3,
+            1
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            1000000000,
+            1000000000
+          ]
+        ]
+      },
+      "expected": 49
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            0,
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            2,
+            2
+          ],
+          [
+            3,
+            3,
+            5,
+            5
+          ],
+          [
+            10,
+            0,
+            12,
+            4
+          ]
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            10,
+            10
+          ],
+          [
+            2,
+            2,
+            5,
+            5
+          ],
+          [
+            3,
+            3,
+            4,
+            4
+          ]
+        ]
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            2,
+            2
+          ],
+          [
+            2,
+            0,
+            4,
+            2
+          ],
+          [
+            0,
+            2,
+            2,
+            4
+          ],
+          [
+            2,
+            2,
+            4,
+            4
+          ]
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            0,
+            0,
+            1000000000,
+            500000000
+          ],
+          [
+            250000000,
+            250000000,
+            1000000000,
+            1000000000
+          ]
+        ]
+      },
+      "expected": 875000049
+    },
+    {
+      "input": {
+        "rectangles": [
+          [
+            1,
+            0,
+            3,
+            5
+          ],
+          [
+            0,
+            1,
+            4,
+            2
+          ],
+          [
+            0,
+            3,
+            4,
+            4
+          ]
+        ]
+      },
+      "expected": 14
+    }
+  ]
+}

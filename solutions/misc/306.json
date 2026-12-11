@@ -1,0 +1,111 @@
+{
+  "problemId": 306,
+  "titleSlug": "additive-number",
+  "title": "Additive Number",
+  "titleZh": "累加數",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/additive-number/",
+  "officialTags": [
+    "String",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "輸入數字字串 num 的總長度",
+    "i": "第一個數字 num[0:i] 的結束索引（同時為第二個數字的起始索引）",
+    "j": "第二個數字 num[i:j] 的結束索引（同時為後續驗證的起始索引）",
+    "a": "累加序列中前前一個數字的整數值",
+    "b": "累加序列中前一個數字的整數值",
+    "k": "目前驗證進度在字串 num 中的起始索引",
+    "next_str": "由 a + b 轉換而成的預期下一個數字字串"
+  },
+  "complexity": {
+    "time": "O(n^3)",
+    "space": "O(n)"
+  },
+  "summary": "透過枚舉前兩個數字的切分點並進行確定性迭代驗證來判斷字串是否為累加數。一旦決定第一個數字 num[0:i] 與第二個數字 num[i:j]，整個後續序列便唯一確定：每次計算 next_str = str(a + b)，檢查 num 從索引 k 開始是否以 next_str 為前綴（startswith），若相符則將 (a, b) 推進為 (b, a + b) 並將 k 加上 len(next_str)，直到 k == n 即找到合法的累加序列。枚舉過程嚴格排除多位數的前導零（若 num[0] == '0' 則 i 不能超過 1；若 num[i] == '0' 則 j 不能超過 i + 1），同時利用剩餘長度剪枝（n - j >= max(i, j - i)）確保至少包含三個數字且剩餘長度足以容納兩數之和；此外 str(a + b) 本身不會產生非法前導零，因此後續數字的前導零規則也會自動被 startswith 驗證。Python 內建任意精度整數，天然處理超大整數溢位問題。設 n 為字串長度，前兩個數字的切分組合為 O(n^2)，每組切分驗證剩餘字串需 O(n)，故總時間複雜度為 O(n^3)，切片與字串轉換的額外空間複雜度為 O(n)。",
+  "entryPoint": "isAdditiveNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def isAdditiveNumber(self, num: str) -> bool:",
+    "        n = len(num)  # <- [NEW] 取得字串總長度",
+    "",
+    "        for i in range(1, n // 2 + 1):  # <- [NEW] 枚舉第一個數字 num[0:i] 的結束位置（長度不超過 n // 2）",
+    "            if i > 1 and num[0] == \"0\":  # <- [NEW] 多位數不得有前導零，第一個數字以 '0' 開頭時僅允許 i == 1",
+    "                break",
+    "            for j in range(i + 1, n):  # <- [NEW] 枚舉第二個數字 num[i:j] 的結束位置，j < n 確保至少有三個數字",
+    "                if j - i > 1 and num[i] == \"0\":  # <- [NEW] 第二個數字以 '0' 開頭時僅允許長度為 1",
+    "                    break",
+    "                if n - j < max(i, j - i):  # <- [NEW] 剪枝：剩餘字串長度不得小於前兩個數字的最大長度",
+    "                    break",
+    "",
+    "                a = int(num[:i])  # <- [NEW] 取得第一個數字的整數值",
+    "                b = int(num[i:j])  # <- [NEW] 取得第二個數字的整數值",
+    "                k = j  # <- [NEW] 從索引 j 開始確定性驗證後續累加序列",
+    "                while k < n:  # <- [NEW] 持續比對下一個預期數字直到字串結尾",
+    "                    next_str = str(a + b)  # <- [NEW] 計算兩數之和的字串形式（自動排除前導零）",
+    "                    if not num.startswith(next_str, k):  # <- [NEW] 若當前位置不符預期和，終止此切分組合",
+    "                        break",
+    "                    k += len(next_str)  # <- [NEW] 推進驗證索引至下一個數字起點",
+    "                    a, b = b, a + b  # <- [NEW] 滾動更新前兩個數字狀態",
+    "                if k == n:  # <- [NEW] 恰好完整匹配至字串尾端，回傳 True",
+    "                    return True",
+    "",
+    "        return False"
+  ],
+  "annotatedCode": "class Solution:\n    def isAdditiveNumber(self, num: str) -> bool:\n        [[new|n = len(num)|Store total length of the digit string|取得字串總長度]]\n\n        [[new|for i in range(1, n // 2 + 1):|Enumerate end index of first number num[0:i] (length at most n // 2)|枚舉第一個數字 num[0:i] 的結束位置（長度不超過 n // 2）]]\n            [[new|if i > 1 and num[0] == \"0\":|Disallow leading zeros for multi-digit first number|多位數不得有前導零，第一個數字以 '0' 開頭時僅允許 i == 1]]\n                break\n            [[new|for j in range(i + 1, n):|Enumerate end index of second number num[i:j]; j < n guarantees at least 3 numbers|枚舉第二個數字 num[i:j] 的結束位置，j < n 確保至少有三個數字]]\n                [[new|if j - i > 1 and num[i] == \"0\":|Disallow leading zeros for multi-digit second number|第二個數字以 '0' 開頭時僅允許長度為 1]]\n                    break\n                [[new|if n - j < max(i, j - i):|Prune when remaining length is shorter than max(len(a), len(b))|剪枝：剩餘字串長度不得小於前兩個數字的最大長度]]\n                    break\n\n                [[new|a = int(num[:i])|Parse first number|取得第一個數字的整數值]]\n                [[new|b = int(num[i:j])|Parse second number|取得第二個數字的整數值]]\n                [[new|k = j|Start deterministic verification from index j|從索引 j 開始確定性驗證後續累加序列]]\n                [[new|while k < n:|Iteratively match forced subsequent sums until the end of num|持續比對下一個預期數字直到字串結尾]]\n                    [[new|next_str = str(a + b)|Compute expected next sum string (naturally free of leading zeros)|計算兩數之和的字串形式（自動排除前導零）]]\n                    [[new|if not num.startswith(next_str, k):|Abort this (i, j) split if num[k:] does not start with next_str|若當前位置不符預期和，終止此切分組合]]\n                        break\n                    [[new|k += len(next_str)|Advance cursor past matched sum|推進驗證索引至下一個數字起點]]\n                    [[new|a, b = b, a + b|Slide the two preceding numbers forward|滾動更新前兩個數字狀態]]\n                [[new|if k == n:|Exact match through end of string confirms a valid additive sequence|恰好完整匹配至字串尾端，回傳 True]]\n                    return True\n\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "num": "112358"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "num": "199100199"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "num": "1023"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "num": "000"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "num": "101"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "num": "12"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "num": "199001200"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "num": "9999999999110000000000"
+      },
+      "expected": true
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "problemId": 301,
+  "titleSlug": "remove-invalid-parentheses",
+  "title": "Remove Invalid Parentheses",
+  "titleZh": "刪除無效的括號",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/remove-invalid-parentheses/",
+  "officialTags": [
+    "String",
+    "Backtracking",
+    "Breadth-First Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "s": "src（BFS 起始字串節點，對應 0 次刪除）",
+    "visited": "visited（以雜湊集合記錄已拜訪字串，防止重複展開與產生重複解）",
+    "level": "level（當前刪除次數對應的所有候選字串層級）",
+    "next_level": "next_level（再多刪除一個括號後的下一層候選字串）",
+    "node": "node（當前層正在展開的字串節點）",
+    "neighbor": "neighbor（從 node 刪除單一括號後產生的鄰居字串）",
+    "valid": "當前層級中所有符合括號平衡條件的合法字串清單"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(n * 2^n)"
+  },
+  "summary": "套用分層圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），將每個字串視為隱式圖中的節點、刪除單一括號視為無權邊。由於 BFS 依刪除次數由少到多逐層展開，首次出現合法字串的層級即保證對應最少刪除次數，該層所有合法字串收集完畢後立即回傳，不再展開更深層級。實作上以雜湊集合 visited 取代布林陣列去重，搭配輔助函式 is_valid 檢查括號平衡，並在產生鄰居時跳過非括號字元與相鄰重複括號以剪枝減少重複狀態。最壞情況時間與空間複雜度皆為 O(n * 2^n)。",
+  "entryPoint": "removeInvalidParentheses",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def removeInvalidParentheses(self, s: str) -> List[str]:",
+    "        def is_valid(expr: str) -> bool:  # <- [NEW] 輔助函式：檢查字串 expr 的括號是否合法平衡",
+    "            balance = 0  # <- [NEW] 追蹤尚未配對的左括號淨數量",
+    "            for ch in expr:  # <- [NEW] 由左至右掃描每個字元",
+    "                if ch == \"(\": balance += 1  # <- [NEW] 遇到左括號時將計數加 1",
+    "                elif ch == \")\":  # <- [NEW] 遇到右括號時扣減計數",
+    "                    balance -= 1  # <- [NEW] 將計數減 1",
+    "                    if balance < 0: return False  # <- [NEW] 右括號多於左括號，提前判定無效",
+    "            return balance == 0  # <- [NEW] 所有左括號皆配對完成時回傳 True",
+    "",
+    "        visited = {s}  # <- [MOD] 以雜湊集合記錄已拜訪字串，取代布林陣列 visited",
+    "        level = [s]",
+    "",
+    "        while level:",
+    "            valid = [node for node in level if is_valid(node)]  # <- [NEW] 收集當前最少刪除層級中的所有合法字串",
+    "            if valid: return valid  # <- [NEW] 首次出現合法字串的層級即保證為最少刪除次數，立即回傳",
+    "            next_level = []",
+    "            for node in level:",
+    "                for i, ch in enumerate(node):  # <- [MOD] 枚舉字元位置以刪除單一括號產生隱式圖鄰居，取代遍歷鄰接表",
+    "                    if ch not in \"()\" or (i > 0 and node[i] == node[i - 1]): continue  # <- [NEW] 跳過非括號字元與相鄰重複括號以剪枝減少重複狀態",
+    "                    neighbor = node[:i] + node[i + 1:]  # <- [NEW] 刪除索引 i 的括號以產生鄰居字串",
+    "                    if neighbor not in visited:  # <- [MOD] 改以集合查詢是否尚未拜訪",
+    "                        visited.add(neighbor)  # <- [MOD] 將鄰居字串加入已拜訪集合",
+    "                        next_level.append(neighbor)",
+    "            level = next_level",
+    "        return [\"\"]  # <- [NEW] 防禦性回傳（空字串恆為合法）"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def removeInvalidParentheses(self, s: str) -> List[str]:\n        [[new|def is_valid(expr: str) -> bool:|Helper to check whether parentheses in expr are balanced|輔助函式：檢查字串 expr 的括號是否合法平衡]]\n            [[new|balance = 0|Track net unmatched opening parentheses|追蹤尚未配對的左括號淨數量]]\n            [[new|for ch in expr:|Scan characters left to right|由左至右掃描每個字元]]\n                [[new|if ch == \"(\": balance += 1|Increment balance on opening parenthesis|遇到左括號時將計數加 1]]\n                [[new|elif ch == \")\":|Handle closing parenthesis|遇到右括號時扣減計數]]\n                    [[new|balance -= 1|Decrement balance on closing parenthesis|將計數減 1]]\n                    [[new|if balance < 0: return False|Too many closing parentheses so far|右括號多於左括號，提前判定無效]]\n            [[new|return balance == 0|Valid iff all opening parentheses are matched|所有左括號皆配對完成時回傳 True]]\n\n        [[mod|visited = {s}|Use hash set of seen strings instead of boolean array visited|以雜湊集合記錄已拜訪字串，取代布林陣列 visited]]\n        level = [s]\n\n        while level:\n            [[new|valid = [node for node in level if is_valid(node)]|Collect all valid strings at the current minimum-removal level|收集當前最少刪除層級中的所有合法字串]]\n            [[new|if valid: return valid|Stop at the first level containing valid strings to guarantee minimum removals|首次出現合法字串的層級即保證為最少刪除次數，立即回傳]]\n            next_level = []\n            for node in level:\n                [[mod|for i, ch in enumerate(node):|Enumerate positions to generate implicit-graph neighbors by single deletion|枚舉字元位置以刪除單一括號產生隱式圖鄰居，取代遍歷鄰接表]]\n                    [[new|if ch not in \"()\" or (i > 0 and node[i] == node[i - 1]): continue|Skip letters and consecutive duplicate parentheses to prune redundant states|跳過非括號字元與相鄰重複括號以剪枝減少重複狀態]]\n                    [[new|neighbor = node[:i] + node[i + 1:]|Form neighbor string by removing the parenthesis at index i|刪除索引 i 的括號以產生鄰居字串]]\n                    [[mod|if neighbor not in visited:|Check unvisited state via hash set instead of boolean lookup|改以集合查詢是否尚未拜訪]]\n                        [[mod|visited.add(neighbor)|Mark neighbor string as visited in set|將鄰居字串加入已拜訪集合]]\n                        next_level.append(neighbor)\n            level = next_level\n        [[new|return [\"\"]|Fallback return if loop finishes|防禦性回傳（空字串恆為合法）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "()())()"
+      },
+      "expected": [
+        "(())()",
+        "()()()"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "(a)())()"
+      },
+      "expected": [
+        "(a())()",
+        "(a)()()"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": ")("
+      },
+      "expected": [
+        ""
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": ""
+      },
+      "expected": [
+        ""
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "((("
+      },
+      "expected": [
+        ""
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "()()"
+      },
+      "expected": [
+        "()()"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "n"
+      },
+      "expected": [
+        "n"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "(()(()"
+      },
+      "expected": [
+        "(())",
+        "()()"
+      ],
+      "unordered": true
+    }
+  ]
+}

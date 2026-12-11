@@ -1,0 +1,151 @@
+{
+  "problemId": 474,
+  "titleSlug": "ones-and-zeroes",
+  "title": "Ones and Zeroes",
+  "titleZh": "一和零",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/ones-and-zeroes/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Dynamic Programming",
+    "Knapsack Problem",
+    "0-1 Knapsack"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_2.py",
+  "variableMapping": {
+    "strs": "輸入的二進位字串陣列，對應 0-1 背包中每個只能選取一次的物品清單 items",
+    "m": "子集最多可包含的 '0' 數量上限，對應二維背包的第一維容量",
+    "n": "子集最多可包含的 '1' 數量上限，對應二維背包的第二維容量",
+    "dp": "二維整數動態規劃表，dp[i][j] 表示在最多使用 i 個 '0' 與 j 個 '1' 的限制下可選取的最大子集大小",
+    "s": "當前枚舉的二進位字串（對應模板中的 item）",
+    "zeros": "當前字串 s 中字元 '0' 的個數，代表該物品在第一維消耗的重量",
+    "ones": "當前字串 s 中字元 '1' 的個數，代表該物品在第二維消耗的重量",
+    "i": "當前更新的 '0' 容量維度索引（反向遍歷以確保每個字串最多選取一次）",
+    "j": "當前更新的 '1' 容量維度索引（反向遍歷以確保每個字串最多選取一次）"
+  },
+  "complexity": {
+    "time": "O(len(strs) * m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "本題是經典的二維費用 0-1 背包（0-1 Knapsack）問題：每個二進位字串 s 可視為一件價值為 1、且同時消耗 zeros 個 '0' 與 ones 個 '1' 容量的物品，每件物品最多只能選取一次。定義二維動態規劃陣列 dp[i][j] 表示在最多使用 i 個 '0' 與 j 個 '1' 的條件下所能構成的最大子集大小，初始值全為 0。外層逐一枚舉每個字串 s，計算其 zeros 與 ones 後，內層對兩個容量維度 i（從 m 遞減至 zeros）與 j（從 n 遞減至 ones）皆採用反向遍歷，執行轉移 dp[i][j] = max(dp[i][j], dp[i - zeros][j - ones] + 1)；反向遍歷確保轉移來源 dp[i - zeros][j - ones] 來自尚未考慮當前字串的上一層狀態，避免同一字串被重複選取。最終回傳 dp[m][n]。時間複雜度為 O(len(strs) * m * n)，空間複雜度為 O(m * n)。",
+  "entryPoint": "findMaxForm",
+  "devPreview": [
+    "class Solution:",
+    "    def findMaxForm(self, strs: list[str], m: int, n: int) -> int:",
+    "        dp = [[0] * (n + 1) for _ in range(m + 1)]  # <- [MOD] 將一維布林 DP 擴充為二維整數 DP，記錄在 0 與 1 容量上限下可選取的最大子集大小",
+    "",
+    "        for s in strs:",
+    "            zeros = s.count(\"0\")  # <- [NEW] 計算當前二進位字串所需的 '0' 數量",
+    "            ones = len(s) - zeros  # <- [NEW] 計算當前二進位字串所需的 '1' 數量",
+    "            for i in range(m, zeros - 1, -1):  # <- [MOD] 反向遍歷 '0' 的容量維度以確保每個字串最多選取一次",
+    "                for j in range(n, ones - 1, -1):  # <- [NEW] 反向遍歷 '1' 的容量維度以完成二維 0-1 背包轉移",
+    "                    dp[i][j] = max(dp[i][j], dp[i - zeros][j - ones] + 1)  # <- [MOD] 比較不選與選取當前字串的結果，更新最大子集大小",
+    "",
+    "        return dp[m][n]  # <- [MOD] 回傳在最多 m 個 '0' 與 n 個 '1' 限制下可構成的最大子集大小"
+  ],
+  "annotatedCode": "class Solution:\n    def findMaxForm(self, strs: list[str], m: int, n: int) -> int:\n        [[mod|dp = [[0] * (n + 1) for _ in range(m + 1)]|Extend 1D boolean DP to 2D integer DP tracking max subset size for (zeros, ones) budgets|將一維布林 DP 擴充為二維整數 DP，記錄在 0 與 1 容量上限下可選取的最大子集大小]]\n\n        for s in strs:\n            [[new|zeros = s.count(\"0\")|Count number of zeros required by current binary string|計算當前二進位字串所需的 '0' 數量]]\n            [[new|ones = len(s) - zeros|Count number of ones required by current binary string|計算當前二進位字串所需的 '1' 數量]]\n            [[mod|for i in range(m, zeros - 1, -1):|Iterate zero-budget backward to enforce 0-1 knapsack single use|反向遍歷 '0' 的容量維度以確保每個字串最多選取一次]]\n                [[new|for j in range(n, ones - 1, -1):|Iterate one-budget backward for the second knapsack dimension|反向遍歷 '1' 的容量維度以完成二維 0-1 背包轉移]]\n                    [[mod|dp[i][j] = max(dp[i][j], dp[i - zeros][j - ones] + 1)|Update max subset size by choosing between skipping or taking current string|比較不選與選取當前字串的結果，更新最大子集大小]]\n\n        [[mod|return dp[m][n]|Return maximum subset size within m zeros and n ones budget|回傳在最多 m 個 '0' 與 n 個 '1' 限制下可構成的最大子集大小]]\n",
+  "testCases": [
+    {
+      "input": {
+        "strs": [
+          "10",
+          "0001",
+          "111001",
+          "1",
+          "0"
+        ],
+        "m": 5,
+        "n": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "strs": [
+          "10",
+          "0",
+          "1"
+        ],
+        "m": 1,
+        "n": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "strs": [
+          "0",
+          "0",
+          "1",
+          "1"
+        ],
+        "m": 2,
+        "n": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "strs": [
+          "111",
+          "1000",
+          "1000",
+          "1000"
+        ],
+        "m": 9,
+        "n": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "strs": [
+          "10"
+        ],
+        "m": 0,
+        "n": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "strs": [
+          "0",
+          "1",
+          "10"
+        ],
+        "m": 1,
+        "n": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "strs": [
+          "00",
+          "000"
+        ],
+        "m": 1,
+        "n": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "strs": [
+          "10",
+          "01",
+          "10"
+        ],
+        "m": 2,
+        "n": 2
+      },
+      "expected": 2
+    }
+  ]
+}

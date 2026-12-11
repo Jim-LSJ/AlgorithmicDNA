@@ -1,0 +1,228 @@
+{
+  "problemId": 117,
+  "titleSlug": "populating-next-right-pointers-in-each-node-ii",
+  "title": "Populating Next Right Pointers in Each Node II",
+  "titleZh": "填充每個節點的下一個右側節點指標 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/populating-next-right-pointers-in-each-node-ii/",
+  "officialTags": [
+    "Linked List",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/bfs"
+  ],
+  "templateVariant": "patterns/binary-tree/bfs_2.py",
+  "variableMapping": {
+    "root": "root (任意二元樹的根節點)",
+    "level": "level (當前層的所有非空節點列表)",
+    "next_level": "next_level (下一層的非空子節點列表)",
+    "node": "node (當前層正在展開子節點的節點)",
+    "i": "i (串聯同層相鄰節點 next 指標時的索引)"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(W) <= O(N) (W is the maximum width of the binary tree stored in level/next_level)"
+  },
+  "summary": "直接沿用二元樹層序 BFS 模板（binary-tree/bfs_2 的 tree_bfs_levels），完整保留 level、next_level 與 node 的逐層展開結構，由於模板本身僅收集非空的 node.left 與 node.right，因此對任意不完整或稀疏二元樹完全適用。僅做三處調整：開頭新增空樹防呆判斷 if not root: return None；將每層原本記錄結果的 levels.append(level) 改為以迴圈串聯同層相鄰節點 level[i].next = level[i + 1]（最右側節點維持預設 None）；最後回傳完成串聯的 root。每個節點僅造訪一次，時間複雜度為 O(N)，空間複雜度為 O(W) <= O(N)。",
+  "entryPoint": "connect",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def connect(self, root: Optional[Node]) -> Optional[Node]:",
+    "        if not root: return None  # <- [NEW] 空樹防呆處理，避免將 None 放入 level 後存取子節點報錯",
+    "",
+    "        level = [root]",
+    "        while level:",
+    "            for i in range(len(level) - 1):  # <- [MOD] 將原本收集層級的 levels.append(level) 改為逐一串聯同層相鄰節點的 next 指標",
+    "                level[i].next = level[i + 1]  # <- [NEW] 將當前層每個節點的 next 指向右側相鄰節點（最右側節點維持預設 None）",
+    "            next_level = []",
+    "            for node in level:",
+    "                if node.left:",
+    "                    next_level.append(node.left)",
+    "                if node.right:",
+    "                    next_level.append(node.right)",
+    "            level = next_level",
+    "",
+    "        return root  # <- [MOD] 回傳已完成 next 指標串聯的原始根節點，而非層級列表 levels"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def connect(self, root: Optional[Node]) -> Optional[Node]:\n        [[new|if not root: return None|Guard against empty tree before initializing level = [root]|空樹防呆處理，避免將 None 放入 level 後存取子節點報錯]]\n\n        level = [root]\n        while level:\n            [[mod|for i in range(len(level) - 1):|Replace levels.append(level) with in-place next-pointer linking across the current level|將原本收集層級的 levels.append(level) 改為逐一串聯同層相鄰節點的 next 指標]]\n                [[new|level[i].next = level[i + 1]|Point each node's next pointer to its immediate right neighbor in the same level|將當前層每個節點的 next 指向右側相鄰節點（最右側節點維持預設 None）]]\n            next_level = []\n            for node in level:\n                if node.left:\n                    next_level.append(node.left)\n                if node.right:\n                    next_level.append(node.right)\n            level = next_level\n\n        [[mod|return root|Return the original root node with populated next pointers instead of levels|回傳已完成 next 指標串聯的原始根節點，而非層級列表 levels]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          null,
+          7
+        ]
+      },
+      "nextTreeInputs": [
+        "root"
+      ],
+      "nextTreeOutput": true,
+      "expected": [
+        1,
+        "#",
+        2,
+        3,
+        "#",
+        4,
+        5,
+        7,
+        "#"
+      ]
+    },
+    {
+      "input": {
+        "root": []
+      },
+      "nextTreeInputs": [
+        "root"
+      ],
+      "nextTreeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "nextTreeInputs": [
+        "root"
+      ],
+      "nextTreeOutput": true,
+      "expected": [
+        1,
+        "#"
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          null,
+          null,
+          5
+        ]
+      },
+      "nextTreeInputs": [
+        "root"
+      ],
+      "nextTreeOutput": true,
+      "expected": [
+        1,
+        "#",
+        2,
+        3,
+        "#",
+        4,
+        5,
+        "#"
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          null,
+          null,
+          null,
+          5
+        ]
+      },
+      "nextTreeInputs": [
+        "root"
+      ],
+      "nextTreeOutput": true,
+      "expected": [
+        1,
+        "#",
+        2,
+        3,
+        "#",
+        5,
+        "#"
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          null,
+          6,
+          7,
+          null,
+          null,
+          null,
+          null,
+          8
+        ]
+      },
+      "nextTreeInputs": [
+        "root"
+      ],
+      "nextTreeOutput": true,
+      "expected": [
+        1,
+        "#",
+        2,
+        3,
+        "#",
+        4,
+        5,
+        6,
+        "#",
+        7,
+        8,
+        "#"
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          -100,
+          -50,
+          100,
+          null,
+          0,
+          50,
+          null
+        ]
+      },
+      "nextTreeInputs": [
+        "root"
+      ],
+      "nextTreeOutput": true,
+      "expected": [
+        -100,
+        "#",
+        -50,
+        100,
+        "#",
+        0,
+        50,
+        "#"
+      ]
+    }
+  ]
+}

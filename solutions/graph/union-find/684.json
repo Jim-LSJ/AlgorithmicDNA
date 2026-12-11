@@ -1,0 +1,286 @@
+{
+  "problemId": 684,
+  "titleSlug": "redundant-connection",
+  "title": "Redundant Connection",
+  "titleZh": "冗餘連接",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/redundant-connection/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_2.py",
+  "variableMapping": {
+    "edges": "代表無向圖中所有邊的串列，每條邊由兩個 1-indexed 節點 [i, j] 組成",
+    "size": "並查集陣列長度，因節點編號為 1 至 n，設為 len(edges) + 1",
+    "self.parent": "並查集的父節點陣列，初始時每個節點各自為根節點",
+    "dsu": "用來維護節點連通狀態與偵測成環的並查集實例",
+    "i": "目前查詢或邊的第一個端點編號",
+    "j": "目前合併或邊的第二個端點編號",
+    "root_i": "節點 i 所屬連通分量的根節點",
+    "root_j": "節點 j 所屬連通分量的根節點"
+  },
+  "complexity": {
+    "time": "O(n * alpha(n))",
+    "space": "O(n)"
+  },
+  "summary": "使用類別型並查集（帶路徑壓縮）處理 1-indexed 節點（大小為 len(edges) + 1），並讓 union(i, j) 在兩端點已共享相同根節點時回傳 False。依輸入順序逐一合併每條邊，第一條觸發成環（union 回傳 False）的邊即為唯一環中最後出現的冗餘連接，直接回傳該邊即可。",
+  "entryPoint": "findRedundantConnection",
+  "devPreview": [
+    "class DSU:",
+    "    def __init__(self, size):",
+    "        self.parent = [i for i in range(size)]",
+    "",
+    "    def find(self, i):",
+    "        if self.parent[i] != i:",
+    "            self.parent[i] = self.find(self.parent[i])",
+    "        return self.parent[i]",
+    "",
+    "    def union(self, i, j):",
+    "        root_i, root_j = self.find(i), self.find(j)  # <- [MOD] 先找出兩節點的根節點以利成環判斷",
+    "        if root_i == root_j:  # <- [NEW] 若兩端點已在同一連通分量，加入此邊必成環",
+    "            return False  # <- [NEW] 回傳 False 表示偵測到冗餘邊",
+    "        self.parent[root_i] = root_j  # <- [MOD] 以已查得的根節點將 i 的集合併入 j",
+    "        return True  # <- [NEW] 回傳 True 表示成功合併兩個不同分量",
+    "",
+    "",
+    "class Solution:",
+    "    def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:",
+    "        dsu = DSU(len(edges) + 1)  # <- [NEW] 節點編號為 1 至 n，建立大小為 len(edges) + 1 的並查集",
+    "        for i, j in edges:  # <- [NEW] 依輸入順序遍歷每條邊以找出使圖成環的最後一條邊",
+    "            if not dsu.union(i, j):  # <- [NEW] 第一條使兩端點重複連通的邊即為冗餘連接",
+    "                return [i, j]  # <- [NEW] 立即回傳該條冗餘邊",
+    "        return []  # <- [NEW] 防禦性回傳（題目保證必存在冗餘邊）"
+  ],
+  "annotatedCode": "class DSU:\n    def __init__(self, size):\n        self.parent = [i for i in range(size)]\n\n    def find(self, i):\n        if self.parent[i] != i:\n            self.parent[i] = self.find(self.parent[i])\n        return self.parent[i]\n\n    def union(self, i, j):\n        [[mod|root_i, root_j = self.find(i), self.find(j)|Cache both roots before merging to detect cycles|先找出兩節點的根節點以利成環判斷]]\n        [[new|if root_i == root_j:|Cycle detected when both endpoints already share a root|若兩端點已在同一連通分量，加入此邊必成環]]\n            [[new|return False|Signal redundant edge without merging|回傳 False 表示偵測到冗餘邊]]\n        [[mod|self.parent[root_i] = root_j|Attach root of i under root of j using cached roots|以已查得的根節點將 i 的集合併入 j]]\n        [[new|return True|Signal successful merge of two components|回傳 True 表示成功合併兩個不同分量]]\n\n\nclass Solution:\n    def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:\n        [[new|dsu = DSU(len(edges) + 1)|Allocate 1-indexed DSU for nodes 1..n|節點編號為 1 至 n，建立大小為 len(edges) + 1 的並查集]]\n        [[new|for i, j in edges:|Scan edges in input order to find the cycle-closing edge|依輸入順序遍歷每條邊以找出使圖成環的最後一條邊]]\n            [[new|if not dsu.union(i, j):|First edge whose endpoints are already connected is redundant|第一條使兩端點重複連通的邊即為冗餘連接]]\n                [[new|return [i, j]|Return the redundant edge immediately|立即回傳該條冗餘邊]]\n        [[new|return []|Fallback return unreachable under problem constraints|防禦性回傳（題目保證必存在冗餘邊）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        4
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        5
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        4
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            1,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        6
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        4
+      ]
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            6,
+            7
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        6
+      ]
+    }
+  ]
+}

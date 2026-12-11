@@ -1,0 +1,143 @@
+{
+  "problemId": 820,
+  "titleSlug": "short-encoding-of-words",
+  "title": "Short Encoding of Words",
+  "titleZh": "單字的壓縮編碼",
+  "difficulty": "Medium",
+  "rating": 1632.0,
+  "contest": "Weekly Contest 81",
+  "leetcodeUrl": "https://leetcode.com/problems/short-encoding-of-words/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，僅需保留 children 子節點雜湊表以判斷是否為葉節點",
+    "children": "dict[str, TrieNode]，將字元映射至下一層 TrieNode",
+    "root": "反轉字典樹的空根節點 TrieNode",
+    "insert": "修改自模板 insert(word)，將單字反轉後逐字插入字典樹並回傳終點節點",
+    "words": "輸入的英文字串陣列",
+    "terminals": "儲存每個去重後單字之 (終點節點, 單字長度) 配對的清單"
+  },
+  "complexity": {
+    "time": "O(S), where S is the total number of characters across all words (deduplication, reversed Trie insertion, and leaf summation each process each character at most once)",
+    "space": "O(S) to store the deduplicated words and reversed Trie nodes"
+  },
+  "summary": "沿用標準字典樹（trie/standard）結構，觀察到單字 A 若為單字 B 的後綴，則 A 可直接共用 B 在參考字串中結尾至 '#' 之間的編碼區段，無需額外佔用空間。將每個單字反轉後插入字典樹（Reversed Trie），原本的後綴包含關係即轉化為前綴包含關係：凡是某個單字的終點節點仍有子節點，代表它必為另一個較長單字的後綴；反之，沒有子節點（not node.children）的葉節點才必須獨立出現在參考字串中並貢獻 length + 1（含結尾 '#'）。實作上先以 set(words) 去除重複單字避免同一葉節點被重複計數，將每個唯一單字反轉插入 root 並把 (終點節點, 單字長度) 存入 terminals，最後加總所有葉節點的 length + 1 即可。時間與空間複雜度皆為 O(S)，其中 S 為所有單字的總字元數。",
+  "entryPoint": "minimumLengthEncoding",
+  "devPreview": [
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumLengthEncoding(self, words: list[str]) -> int:",
+    "        root = TrieNode()",
+    "",
+    "        def insert(word: str) -> TrieNode:",
+    "            node = root",
+    "            for ch in reversed(word):  # <- [MOD] 將單字反轉後逐字插入字典樹，使原本的後綴包含關係轉化為前綴關係",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "            return node  # <- [MOD] 回傳終點節點而非標記 is_end，以便建樹完成後檢查是否為葉節點",
+    "",
+    "        terminals: list[tuple[TrieNode, int]] = []",
+    "        for word in set(words):  # <- [NEW] 先以 set 去重，避免相同單字指向同一葉節點而被重複計算",
+    "            terminals.append((insert(word), len(word)))  # <- [NEW] 記錄每個唯一單字的終點節點與長度，供建樹後篩選葉節點",
+    "",
+    "        return sum(length + 1 for node, length in terminals if not node.children)  # <- [NEW] 僅有非其他單字後綴的葉節點（無子節點）需要獨立編碼，各自貢獻 length + 1（含結尾 '#'）"
+  ],
+  "annotatedCode": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n\n\nclass Solution:\n    def minimumLengthEncoding(self, words: list[str]) -> int:\n        root = TrieNode()\n\n        def insert(word: str) -> TrieNode:\n            node = root\n            [[mod|for ch in reversed(word):|Insert each word in reverse so suffix relationships become prefix relationships in the Trie|將單字反轉後逐字插入字典樹，使原本的後綴包含關係轉化為前綴關係]]\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n            [[mod|return node|Return the terminal TrieNode instead of setting is_end so leaf status can be checked later|回傳終點節點而非標記 is_end，以便建樹完成後檢查是否為葉節點]]\n\n        terminals: list[tuple[TrieNode, int]] = []\n        [[new|for word in set(words):|Deduplicate words first so identical words are not double-counted as separate leaves|先以 set 去重，避免相同單字指向同一葉節點而被重複計算]]\n            [[new|terminals.append((insert(word), len(word)))|Record each unique word's terminal node and length for post-insertion leaf filtering|記錄每個唯一單字的終點節點與長度，供建樹後篩選葉節點]]\n\n        [[new|return sum(length + 1 for node, length in terminals if not node.children)|Only leaf nodes are not suffixes of any other word, each contributing length + 1 for the trailing '#'|僅有非其他單字後綴的葉節點（無子節點）需要獨立編碼，各自貢獻 length + 1（含結尾 '#'）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "time",
+          "me",
+          "bell"
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "words": [
+          "t"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "words": [
+          "time",
+          "time",
+          "time"
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "words": [
+          "e",
+          "me",
+          "ime",
+          "time"
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "words": [
+          "time",
+          "tim"
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "def",
+          "ghi"
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "b",
+          "c",
+          "a"
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "words": [
+          "me",
+          "time",
+          "ell",
+          "bell",
+          "ll",
+          "be"
+        ]
+      },
+      "expected": 13
+    }
+  ]
+}

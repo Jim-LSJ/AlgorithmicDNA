@@ -1,0 +1,229 @@
+{
+  "problemId": 232,
+  "titleSlug": "implement-queue-using-stacks",
+  "title": "Implement Queue using Stacks",
+  "titleZh": "用堆疊實作佇列",
+  "difficulty": "Easy",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/implement-queue-using-stacks/",
+  "officialTags": [
+    "Stack",
+    "Design",
+    "Queue"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.in_stack": "輸入堆疊（list），嚴格僅使用標準堆疊操作（append / pop / [-1] / len），負責接收所有 push(x) 進入的新元素",
+    "self.out_stack": "輸出堆疊（list），承接自輸入堆疊倒轉搬移而來的元素，使堆疊頂端始終對應佇列前端（FIFO）",
+    "x": "push(x) 欲加入佇列尾端的整數元素"
+  },
+  "complexity": {
+    "time": "O(1) amortized per operation",
+    "space": "O(n)"
+  },
+  "summary": "使用兩個堆疊 self.in_stack（輸入堆疊）與 self.out_stack（輸出堆疊）實作先進先出（FIFO）佇列，並透過惰性轉移（lazy transfer）達成均攤 O(1) 時間複雜度。push(x) 直接將元素壓入 in_stack；執行 pop() 或 peek() 前先呼叫輔助方法 _move()，僅在 out_stack 為空時，才將 in_stack 中的所有元素依序彈出並壓入 out_stack，經兩次後進先出（LIFO）反轉後即恢復原本的先進先出順序。由於每個元素一生最多只會被壓入 in_stack 一次、搬移至 out_stack 一次並從 out_stack 彈出一次，因此所有操作的均攤時間複雜度皆為 O(1)，空間複雜度為 O(n)。",
+  "entryPoint": "MyQueue",
+  "devPreview": [
+    "class MyQueue:",
+    "    def __init__(self):",
+    "        self.in_stack: list[int] = []  # <- [NEW] 輸入堆疊，負責接收所有 push(x) 進入的新元素",
+    "        self.out_stack: list[int] = []  # <- [NEW] 輸出堆疊，負責以 FIFO 順序提供 pop() 與 peek() 所需的前端元素",
+    "",
+    "    def _move(self) -> None:",
+    "        if not self.out_stack:  # <- [NEW] 僅在輸出堆疊為空時，才將輸入堆疊的所有元素依序倒轉搬移至輸出堆疊（惰性轉移）",
+    "            while self.in_stack:",
+    "                self.out_stack.append(self.in_stack.pop())",
+    "",
+    "    def push(self, x: int) -> None:",
+    "        self.in_stack.append(x)",
+    "",
+    "    def pop(self) -> int:",
+    "        self._move()  # <- [NEW] 確保輸出堆疊頂端為當前佇列前端元素後再彈出",
+    "        return self.out_stack.pop()",
+    "",
+    "    def peek(self) -> int:",
+    "        self._move()",
+    "        return self.out_stack[-1]",
+    "",
+    "    def empty(self) -> bool:",
+    "        return not self.in_stack and not self.out_stack"
+  ],
+  "annotatedCode": "class MyQueue:\n    def __init__(self):\n        [[new|self.in_stack: list[int] = []|Input stack that receives newly pushed elements|輸入堆疊，負責接收所有 push(x) 進入的新元素]]\n        [[new|self.out_stack: list[int] = []|Output stack that serves FIFO front elements for pop and peek|輸出堆疊，負責以 FIFO 順序提供 pop() 與 peek() 所需的前端元素]]\n\n    def _move(self) -> None:\n        [[new|if not self.out_stack:|Lazily transfer all elements from in_stack to out_stack only when out_stack is empty|僅在輸出堆疊為空時，才將輸入堆疊的所有元素依序倒轉搬移至輸出堆疊（惰性轉移）]]\n            while self.in_stack:\n                self.out_stack.append(self.in_stack.pop())\n\n    def push(self, x: int) -> None:\n        self.in_stack.append(x)\n\n    def pop(self) -> int:\n        [[new|self._move()|Ensure out_stack has the current front element on top before popping|確保輸出堆疊頂端為當前佇列前端元素後再彈出]]\n        return self.out_stack.pop()\n\n    def peek(self) -> int:\n        self._move()\n        return self.out_stack[-1]\n\n    def empty(self) -> bool:\n        return not self.in_stack and not self.out_stack\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyQueue",
+          "push",
+          "push",
+          "peek",
+          "pop",
+          "empty"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        1,
+        1,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyQueue",
+          "empty",
+          "push",
+          "empty",
+          "peek",
+          "pop",
+          "empty"
+        ],
+        "args": [
+          [],
+          [],
+          [
+            5
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        null,
+        false,
+        5,
+        5,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyQueue",
+          "push",
+          "push",
+          "push",
+          "pop",
+          "push",
+          "peek",
+          "pop",
+          "pop",
+          "peek",
+          "pop",
+          "empty"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [],
+          [
+            4
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        2,
+        2,
+        3,
+        4,
+        4,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MyQueue",
+          "push",
+          "pop",
+          "empty",
+          "push",
+          "push",
+          "peek",
+          "pop",
+          "peek",
+          "pop",
+          "empty"
+        ],
+        "args": [
+          [],
+          [
+            9
+          ],
+          [],
+          [],
+          [
+            7
+          ],
+          [
+            7
+          ],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        9,
+        true,
+        null,
+        null,
+        7,
+        7,
+        7,
+        7,
+        true
+      ]
+    }
+  ]
+}

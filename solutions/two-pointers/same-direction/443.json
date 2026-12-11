@@ -1,0 +1,248 @@
+{
+  "problemId": 443,
+  "titleSlug": "string-compression",
+  "title": "String Compression",
+  "titleZh": "壓縮字串",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/string-compression/",
+  "officialTags": [
+    "Two Pointers",
+    "String"
+  ],
+  "patternIds": [
+    "two-pointers/same-direction"
+  ],
+  "templateVariant": "patterns/two-pointers/same-direction_1.py",
+  "variableMapping": {
+    "chars": "chars (輸入字元陣列，需原地覆寫為壓縮後的字元序列)",
+    "slow": "slow (慢指標／寫入指標，指向下一個壓縮結果字元應寫入的位置，最終即為壓縮後長度)",
+    "fast": "fast (快指標／讀取指標，由左至右掃描並分段統計連續相同字元)",
+    "n": "n (輸入字元陣列 chars 的長度)",
+    "ch": "ch (當前連續相同字元群組的代表字元)",
+    "start": "start (當前連續字元群組在 chars 中的起始索引)",
+    "count": "count (當前連續相同字元群組的出現次數)",
+    "digit": "digit (將 count 轉為十進位字串後的單一數字字元)"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "採用同向快慢雙指標（Same-Direction Slow & Fast Pointers）原地執行行程長度編碼（Run-Length Encoding）。維護寫入指標 slow 與讀取指標 fast：每次外層迴圈記錄當前群組字元 ch 與起點 start，內層迴圈推進 fast 直到遇到不同字元或陣列結尾，計算群組長度 count = fast - start。先將 ch 寫入 chars[slow] 並遞增 slow；若 count > 1，再將 str(count) 的每一位數字依序寫入 chars[slow] 並遞增 slow。由於任一群組的編碼長度皆不超過原群組長度，寫入指標 slow 永遠不會超越讀取指標 fast，因此可安全地原地覆寫。每個字元僅被 fast 掃描一次，時間複雜度 O(N)，僅使用常數額外空間，空間複雜度 O(1)。",
+  "entryPoint": "compress",
+  "devPreview": [
+    "class Solution:",
+    "    def compress(self, chars: list[str]) -> int:",
+    "        slow = 0",
+    "        fast = 0  # <- [MOD] 初始化讀取指標 fast 以逐段掃描相同字元群組",
+    "        n = len(chars)  # <- [NEW] 快取字元陣列長度",
+    "        while fast < n:  # <- [MOD] 以 fast 逐段掃描連續相同字元",
+    "            ch = chars[fast]  # <- [NEW] 記錄當前連續群組的字元",
+    "            start = fast  # <- [NEW] 標記當前群組的起始索引",
+    "            while fast < n and chars[fast] == ch:  # <- [NEW] 推進 fast 至當前連續相同字元群組的尾端",
+    "                fast += 1  # <- [NEW] 在同群組內前移讀取指標",
+    "            count = fast - start  # <- [NEW] 計算當前連續字元群組的長度",
+    "            chars[slow] = ch  # <- [MOD] 將群組字元原地寫入慢指標 slow 位置",
+    "            slow += 1",
+    "            if count > 1:  # <- [NEW] 僅在連續出現超過 1 次時寫入次數的各位數字",
+    "                for digit in str(count):  # <- [NEW] 逐字元遍歷次數的十進位表示",
+    "                    chars[slow] = digit  # <- [NEW] 將次數的每一位數字原地寫入 slow 位置",
+    "                    slow += 1  # <- [NEW] 每寫入一位數字後遞增寫入指標",
+    "        return slow"
+  ],
+  "annotatedCode": "class Solution:\n    def compress(self, chars: list[str]) -> int:\n        slow = 0\n        [[mod|fast = 0|Initialize read pointer fast for group-by-group traversal|初始化讀取指標 fast 以逐段掃描相同字元群組]]\n        [[new|n = len(chars)|Cache the length of chars|快取字元陣列長度]]\n        [[mod|while fast < n:|Advance fast across each consecutive run of identical characters|以 fast 逐段掃描連續相同字元]]\n            [[new|ch = chars[fast]|Record the character of the current consecutive group|記錄當前連續群組的字元]]\n            [[new|start = fast|Mark the starting index of the current group|標記當前群組的起始索引]]\n            [[new|while fast < n and chars[fast] == ch:|Expand fast to the end of the current consecutive group|推進 fast 至當前連續相同字元群組的尾端]]\n                [[new|fast += 1|Move read pointer forward within the group|在同群組內前移讀取指標]]\n            [[new|count = fast - start|Compute the length of the consecutive group|計算當前連續字元群組的長度]]\n            [[mod|chars[slow] = ch|Write the group character in-place at the slow pointer|將群組字元原地寫入慢指標 slow 位置]]\n            slow += 1\n            [[new|if count > 1:|Append the count digits only when the group repeats|僅在連續出現超過 1 次時寫入次數的各位數字]]\n                [[new|for digit in str(count):|Iterate over each character of the decimal count|逐字元遍歷次數的十進位表示]]\n                    [[new|chars[slow] = digit|Write each count digit in-place at slow|將次數的每一位數字原地寫入 slow 位置]]\n                    [[new|slow += 1|Advance write pointer after each digit|每寫入一位數字後遞增寫入指標]]\n        return slow\n",
+  "testCases": [
+    {
+      "input": {
+        "chars": [
+          "a",
+          "a",
+          "b",
+          "b",
+          "c",
+          "c",
+          "c"
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "chars": [
+          "a"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "chars": [
+          "a",
+          "b",
+          "b",
+          "b",
+          "b",
+          "b",
+          "b",
+          "b",
+          "b",
+          "b",
+          "b",
+          "b",
+          "b"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "chars": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "chars": [
+          "a",
+          "a",
+          "a",
+          "b",
+          "b",
+          "a",
+          "a"
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "chars": [
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "chars": [
+          "#",
+          "#",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      "expected": 5
+    }
+  ]
+}

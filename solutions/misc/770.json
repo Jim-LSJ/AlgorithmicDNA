@@ -1,0 +1,244 @@
+{
+  "problemId": 770,
+  "titleSlug": "basic-calculator-iv",
+  "title": "Basic Calculator IV",
+  "titleZh": "基本計算器 IV",
+  "difficulty": "Hard",
+  "rating": 2863.1,
+  "contest": "Weekly Contest 68",
+  "leetcodeUrl": "https://leetcode.com/problems/basic-calculator-iv/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "String",
+    "Stack",
+    "Recursion"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "expression": "輸入的中序代數運算式字串",
+    "evalvars": "已知數值的變數名稱列表",
+    "evalints": "對應 evalvars 各變數的整數值列表",
+    "eval_map": "已知變數名稱對應其整數值的雜湊表",
+    "tokens": "透過正規表示式切分後的詞彙序列（數字、變數、括號與運算子）",
+    "pos": "遞迴下降解析器目前在 tokens 中的讀取位置指標",
+    "a": "多項式運算的第一個輸入多項式（以排序變數元組對應係數的 Counter）",
+    "b": "多項式運算的第二個輸入多項式",
+    "sign": "加減法符號係數（加法為 1，減法為 -1）",
+    "res": "多項式相加或相乘後產生的新多項式 Counter",
+    "key": "單項式的標準化鍵值，為依字典序排序的變數名稱元組（常數項為空元組）",
+    "coef": "單項式對應的整數係數",
+    "left": "目前優先層級累積的左側多項式求值結果",
+    "right": "目前優先層級讀取的右側子運算式多項式",
+    "op": "當前讀取到的加減運算子（'+' 或 '-'）",
+    "tok": "parse_factor 正在解析的單一詞彙",
+    "poly": "整個運算式化簡後的最終多項式 Counter",
+    "terms": "依次數降序、變數字典序升序排列後的非零項列表",
+    "vars_tuple": "單項式中已排序的自由變數名稱元組"
+  },
+  "complexity": {
+    "time": "O(2^N)",
+    "space": "O(2^N)"
+  },
+  "summary": "採用遞迴下降解析器（Recursive Descent Parser）結合多變數多項式代數運算來化簡中序運算式。首先將 evalvars 與 evalints 組成查詢表 eval_map，並以正規表示式將 expression 切分為詞彙序列 tokens。多項式以 Counter 表示，鍵值為依字典序排序的自由變數元組（常數項為空元組 ()），值為整數係數；加減法 poly_add 逐項合併同類項並清除係數歸零的項，乘法 poly_mul 則對兩多項式進行笛卡兒積，將變數元組串接排序為 tuple(sorted(k1 + k2)) 並累加係數積。解析器依運算子優先順序分為三層：parse_expr 處理最低優先權的 '+' 與 '-'（左結合），parse_term 處理較高優先權的 '*'，parse_factor 處理最高優先權的括號子式、整數字面值與變數（若存在於 eval_map 則直接代換為常數多項式，否則視為一次單項式）。最後過濾係數為 0 的項，依 (-len(vars_tuple), vars_tuple) 排序後格式化輸出。最壞情況下多項式展開項數隨括號連乘呈指數成長，時間與空間複雜度皆為 O(2^N)（N 為運算式長度）。",
+  "entryPoint": "basicCalculatorIV",
+  "devPreview": [
+    "import re",
+    "from collections import Counter",
+    "",
+    "class Solution:",
+    "    def basicCalculatorIV(",
+    "        self, expression: str, evalvars: list[str], evalints: list[int]",
+    "    ) -> list[str]:",
+    "        eval_map = dict(zip(evalvars, evalints))  # <- [NEW] 建立已知變數與其整數值的對照表，便於解析時直接代換",
+    "        tokens = re.findall(r\"\\d+|[a-z]+|[()+*-]\", expression)",
+    "        pos = 0",
+    "",
+    "        def poly_add(a: Counter, b: Counter, sign: int = 1) -> Counter:",
+    "            res = Counter(a)",
+    "            for key, coef in b.items():",
+    "                res[key] += sign * coef  # <- [NEW] 依正負號合併同類項，並移除係數歸零的項",
+    "                if res[key] == 0:",
+    "                    del res[key]",
+    "            return res",
+    "",
+    "        def poly_mul(a: Counter, b: Counter) -> Counter:",
+    "            res: Counter = Counter()",
+    "            for k1, c1 in a.items():",
+    "                for k2, c2 in b.items():",
+    "                    key = tuple(sorted(k1 + k2))  # <- [NEW] 單項式相乘：合併變數並依字典序排序作為標準化鍵值",
+    "                    res[key] += c1 * c2",
+    "                    if res[key] == 0:",
+    "                        del res[key]",
+    "            return res",
+    "",
+    "        def parse_expr() -> Counter:",
+    "            nonlocal pos",
+    "            left = parse_term()",
+    "            while pos < len(tokens) and tokens[pos] in (\"+\", \"-\"):  # <- [NEW] 遞迴下降處理加減法層級（最低優先權，左結合）",
+    "                op = tokens[pos]",
+    "                pos += 1",
+    "                right = parse_term()",
+    "                left = poly_add(left, right, 1 if op == \"+\" else -1)",
+    "            return left",
+    "",
+    "        def parse_term() -> Counter:",
+    "            nonlocal pos",
+    "            left = parse_factor()",
+    "            while pos < len(tokens) and tokens[pos] == \"*\":  # <- [NEW] 遞迴下降處理乘法層級（優先於加減法，左結合）",
+    "                pos += 1",
+    "                right = parse_factor()",
+    "                left = poly_mul(left, right)",
+    "            return left",
+    "",
+    "        def parse_factor() -> Counter:",
+    "            nonlocal pos",
+    "            tok = tokens[pos]",
+    "            pos += 1",
+    "            if tok == \"(\":  # <- [NEW] 最高優先權因子：遞迴求值括號內的子運算式並消耗右括號",
+    "                val = parse_expr()",
+    "                pos += 1",
+    "                return val",
+    "            if tok[0].isdigit():",
+    "                val_int = int(tok)",
+    "                return Counter({(): val_int}) if val_int else Counter()",
+    "            if tok in eval_map:  # <- [NEW] 若為已知變數則代換為常數多項式，否則保留為一次自由變數項",
+    "                val_int = eval_map[tok]",
+    "                return Counter({(): val_int}) if val_int else Counter()",
+    "            return Counter({(tok,): 1})",
+    "",
+    "        poly = parse_expr()",
+    "        terms = sorted(poly.items(), key=lambda item: (-len(item[0]), item[0]))  # <- [NEW] 依次數降序排列，同次數則按變數元組字典序升序排列",
+    "        return [",
+    "            f\"{coef}*{'*'.join(vars_tuple)}\" if vars_tuple else str(coef)",
+    "            for vars_tuple, coef in terms",
+    "            if coef != 0",
+    "        ]"
+  ],
+  "annotatedCode": "import re\nfrom collections import Counter\n\nclass Solution:\n    def basicCalculatorIV(\n        self, expression: str, evalvars: list[str], evalints: list[int]\n    ) -> list[str]:\n        [[new|eval_map = dict(zip(evalvars, evalints))|Map known variables to their integer values for direct substitution during parsing|建立已知變數與其整數值的對照表，便於解析時直接代換]]\n        tokens = re.findall(r\"\\d+|[a-z]+|[()+*-]\", expression)\n        pos = 0\n\n        def poly_add(a: Counter, b: Counter, sign: int = 1) -> Counter:\n            res = Counter(a)\n            for key, coef in b.items():\n                [[new|res[key] += sign * coef|Combine like monomial terms with sign (+1 or -1) and drop zero-coefficient terms|依正負號合併同類項，並移除係數歸零的項]]\n                if res[key] == 0:\n                    del res[key]\n            return res\n\n        def poly_mul(a: Counter, b: Counter) -> Counter:\n            res: Counter = Counter()\n            for k1, c1 in a.items():\n                for k2, c2 in b.items():\n                    [[new|key = tuple(sorted(k1 + k2))|Multiply two monomials by concatenating and lexicographically sorting their variable tuples|單項式相乘：合併變數並依字典序排序作為標準化鍵值]]\n                    res[key] += c1 * c2\n                    if res[key] == 0:\n                        del res[key]\n            return res\n\n        def parse_expr() -> Counter:\n            nonlocal pos\n            left = parse_term()\n            [[new|while pos < len(tokens) and tokens[pos] in (\"+\", \"-\"):|Parse additive expressions (lowest precedence) left-to-right via recursive descent|遞迴下降處理加減法層級（最低優先權，左結合）]]\n                op = tokens[pos]\n                pos += 1\n                right = parse_term()\n                left = poly_add(left, right, 1 if op == \"+\" else -1)\n            return left\n\n        def parse_term() -> Counter:\n            nonlocal pos\n            left = parse_factor()\n            [[new|while pos < len(tokens) and tokens[pos] == \"*\":|Parse multiplicative terms (higher precedence than + and -) left-to-right|遞迴下降處理乘法層級（優先於加減法，左結合）]]\n                pos += 1\n                right = parse_factor()\n                left = poly_mul(left, right)\n            return left\n\n        def parse_factor() -> Counter:\n            nonlocal pos\n            tok = tokens[pos]\n            pos += 1\n            [[new|if tok == \"(\":|Evaluate a parenthesized sub-expression as a highest-precedence factor and consume ')'|最高優先權因子：遞迴求值括號內的子運算式並消耗右括號]]\n                val = parse_expr()\n                pos += 1\n                return val\n            if tok[0].isdigit():\n                val_int = int(tok)\n                return Counter({(): val_int}) if val_int else Counter()\n            [[new|if tok in eval_map:|Substitute bound variables with their constant polynomial; otherwise keep as a free variable|若為已知變數則代換為常數多項式，否則保留為一次自由變數項]]\n                val_int = eval_map[tok]\n                return Counter({(): val_int}) if val_int else Counter()\n            return Counter({(tok,): 1})\n\n        poly = parse_expr()\n        [[new|terms = sorted(poly.items(), key=lambda item: (-len(item[0]), item[0]))|Sort remaining terms by descending degree, breaking ties lexicographically by variable tuple|依次數降序排列，同次數則按變數元組字典序升序排列]]\n        return [\n            f\"{coef}*{'*'.join(vars_tuple)}\" if vars_tuple else str(coef)\n            for vars_tuple, coef in terms\n            if coef != 0\n        ]\n",
+  "testCases": [
+    {
+      "input": {
+        "expression": "e + 8 - a + 5",
+        "evalvars": [
+          "e"
+        ],
+        "evalints": [
+          1
+        ]
+      },
+      "expected": [
+        "-1*a",
+        "14"
+      ]
+    },
+    {
+      "input": {
+        "expression": "e - 8 + temperature - pressure",
+        "evalvars": [
+          "e",
+          "temperature"
+        ],
+        "evalints": [
+          1,
+          12
+        ]
+      },
+      "expected": [
+        "-1*pressure",
+        "5"
+      ]
+    },
+    {
+      "input": {
+        "expression": "(e + 8) * (e - 8)",
+        "evalvars": [],
+        "evalints": []
+      },
+      "expected": [
+        "1*e*e",
+        "-64"
+      ]
+    },
+    {
+      "input": {
+        "expression": "a - a",
+        "evalvars": [],
+        "evalints": []
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "expression": "0 * x",
+        "evalvars": [],
+        "evalints": []
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "expression": "a - (b - c)",
+        "evalvars": [],
+        "evalints": []
+      },
+      "expected": [
+        "1*a",
+        "-1*b",
+        "1*c"
+      ]
+    },
+    {
+      "input": {
+        "expression": "b * a + a * c - a * b",
+        "evalvars": [],
+        "evalints": []
+      },
+      "expected": [
+        "1*a*c"
+      ]
+    },
+    {
+      "input": {
+        "expression": "((a - b) * (b - c) + (c - a)) * ((a - b) + (b - c) * (c - a))",
+        "evalvars": [],
+        "evalints": []
+      },
+      "expected": [
+        "-1*a*a*b*b",
+        "2*a*a*b*c",
+        "-1*a*a*c*c",
+        "1*a*b*b*b",
+        "-1*a*b*b*c",
+        "-1*a*b*c*c",
+        "1*a*c*c*c",
+        "-1*b*b*b*c",
+        "2*b*b*c*c",
+        "-1*b*c*c*c",
+        "2*a*a*b",
+        "-2*a*a*c",
+        "-2*a*b*b",
+        "2*a*c*c",
+        "1*b*b*b",
+        "-1*b*b*c",
+        "1*b*c*c",
+        "-1*c*c*c",
+        "-1*a*a",
+        "1*a*b",
+        "1*a*c",
+        "-1*b*c"
+      ]
+    },
+    {
+      "input": {
+        "expression": "7 - 7",
+        "evalvars": [],
+        "evalints": []
+      },
+      "expected": []
+    }
+  ]
+}

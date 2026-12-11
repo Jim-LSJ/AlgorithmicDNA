@@ -1,0 +1,159 @@
+{
+  "problemId": 842,
+  "titleSlug": "split-array-into-fibonacci-sequence",
+  "title": "Split Array into Fibonacci Sequence",
+  "titleZh": "將陣列拆分成費氏數列",
+  "difficulty": "Medium",
+  "rating": 1779.9,
+  "contest": "Weekly Contest 86",
+  "leetcodeUrl": "https://leetcode.com/problems/split-array-into-fibonacci-sequence/",
+  "officialTags": [
+    "String",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "num": "輸入的純數字字串，需切分為至少三個整數組成的類費氏數列",
+    "results": "儲存找到的第一組類費氏數列結果陣列，若無解則為空陣列",
+    "backtrack": "組合回溯遞迴函式，逐段切分數字並於找到合法序列時提前回傳 True",
+    "start": "當前整數在字串 num 中的起始切分索引",
+    "prefix": "目前已切分並加入路徑的合法整數序列",
+    "val": "由 num[start..i] 逐步累加轉換而成的當前候選整數",
+    "target": "當 prefix 長度至少為 2 時，下一個數字必須等於的前兩數之和"
+  },
+  "complexity": {
+    "time": "O(n log^2 C)",
+    "space": "O(n)"
+  },
+  "summary": "套用基礎組合回溯（Combination）模板將數字字串逐段切分為類費氏數列。與模板收集固定 k 個元素不同，本題以 start == len(num) 且 len(prefix) >= 3 為成功條件，並在找到第一組解時透過布林回傳值提前終止搜尋；每層從 start 往後逐位累加構成候選整數 val，加入三道剪枝防線：多位數禁止前導零（i > start 且 num[start] == '0'）、數值不可超過 32 位元有號整數上限 (1 << 31) - 1，以及當已有至少兩個數字時若 val 小於前兩數之和則繼續累加位數、大於則直接 break。前兩數各自最多 10 位（log10 C，C = 2^31 - 1），確定前兩數後其餘位數線性驗證，時間複雜度為 O(n log^2 C)（可視為 O(n)），遞迴深度與路徑空間複雜度為 O(n)。",
+  "entryPoint": "splitIntoFibonacci",
+  "devPreview": [
+    "class Solution:",
+    "    def splitIntoFibonacci(self, num: str) -> list[int]:",
+    "        results = []",
+    "",
+    "        def backtrack(start, prefix):",
+    "            if start == len(num):  # <- [MOD] 改以字串消耗完畢為終止條件而非固定長度 k",
+    "                if len(prefix) >= 3:  # <- [NEW] 類費氏數列至少需要 3 個數字",
+    "                    results.extend(prefix)",
+    "                    return True",
+    "                return False",
+    "            val = 0",
+    "            for i in range(start, len(num)):",
+    "                if i > start and num[start] == \"0\":  # <- [NEW] 多位數不可有前導零，後續更長切分亦不合法故直接中斷",
+    "                    break",
+    "                val = val * 10 + int(num[i])",
+    "                if val > (1 << 31) - 1:  # <- [NEW] 數值超過 32 位元有號整數上限時剪枝中斷",
+    "                    break",
+    "                if len(prefix) >= 2:  # <- [NEW] 當已有兩數時，依前兩數之和進行驗證與剪枝",
+    "                    target = prefix[-1] + prefix[-2]",
+    "                    if val < target:",
+    "                        continue",
+    "                    if val > target:",
+    "                        break",
+    "                prefix.append(val)",
+    "                if backtrack(i + 1, prefix):  # <- [MOD] 找到任一合法序列即提前結束回溯",
+    "                    return True",
+    "                prefix.pop()",
+    "            return False",
+    "",
+    "        backtrack(0, [])",
+    "        return results"
+  ],
+  "annotatedCode": "class Solution:\n    def splitIntoFibonacci(self, num: str) -> list[int]:\n        results = []\n\n        def backtrack(start, prefix):\n            if [[mod|start == len(num)|Terminate when all digits are consumed instead of fixed size k|改以字串消耗完畢為終止條件而非固定長度 k]]:\n                [[new|if len(prefix) >= 3:|Fibonacci-like sequence requires at least 3 numbers|類費氏數列至少需要 3 個數字]]\n                    results.extend(prefix)\n                    return True\n                return False\n            val = 0\n            for i in range(start, len(num)):\n                [[new|if i > start and num[start] == \"0\":|Disallow multi-digit numbers with leading zeros|多位數不可有前導零，後續更長切分亦不合法故直接中斷]]\n                    break\n                val = val * 10 + int(num[i])\n                [[new|if val > (1 << 31) - 1:|Prune numbers exceeding 32-bit signed integer limit|數值超過 32 位元有號整數上限時剪枝中斷]]\n                    break\n                [[new|if len(prefix) >= 2:|Validate and prune against sum of previous two numbers|當已有兩數時，依前兩數之和進行驗證與剪枝]]\n                    target = prefix[-1] + prefix[-2]\n                    if val < target:\n                        continue\n                    if val > target:\n                        break\n                prefix.append(val)\n                [[mod|if backtrack(i + 1, prefix):|Stop searching immediately once a valid sequence is found|找到任一合法序列即提前結束回溯]]\n                    return True\n                prefix.pop()\n            return False\n\n        backtrack(0, [])\n        return results\n",
+  "testCases": [
+    {
+      "input": {
+        "num": "1101111"
+      },
+      "expected": [
+        11,
+        0,
+        11,
+        11
+      ],
+      "fibonacciSplitTest": true
+    },
+    {
+      "input": {
+        "num": "112358130"
+      },
+      "expected": [],
+      "fibonacciSplitTest": true
+    },
+    {
+      "input": {
+        "num": "0123"
+      },
+      "expected": [],
+      "fibonacciSplitTest": true
+    },
+    {
+      "input": {
+        "num": "0000"
+      },
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "fibonacciSplitTest": true
+    },
+    {
+      "input": {
+        "num": "123456579"
+      },
+      "expected": [
+        123,
+        456,
+        579
+      ],
+      "fibonacciSplitTest": true
+    },
+    {
+      "input": {
+        "num": "1011"
+      },
+      "expected": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "fibonacciSplitTest": true
+    },
+    {
+      "input": {
+        "num": "214748364721474836422147483649"
+      },
+      "expected": [],
+      "fibonacciSplitTest": true
+    },
+    {
+      "input": {
+        "num": "11235813"
+      },
+      "expected": [
+        1,
+        1,
+        2,
+        3,
+        5,
+        8,
+        13
+      ],
+      "fibonacciSplitTest": true
+    },
+    {
+      "input": {
+        "num": "12"
+      },
+      "expected": [],
+      "fibonacciSplitTest": true
+    }
+  ]
+}

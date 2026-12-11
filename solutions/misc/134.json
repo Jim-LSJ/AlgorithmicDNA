@@ -1,0 +1,148 @@
+{
+  "problemId": 134,
+  "titleSlug": "gas-station",
+  "title": "Gas Station",
+  "titleZh": "加油站",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/gas-station/",
+  "officialTags": [
+    "Array",
+    "Greedy"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "total_tank": "整條環形路線所有加油站的總淨油量（sum(gas[i] - cost[i])），用以判斷全局是否存在可行解",
+    "curr_tank": "從候選起點 start 出發累積至目前站點的局部淨油量，一旦小於 0 即代表無法通過此區段",
+    "start": "目前候選的起始加油站索引，當 curr_tank < 0 時貪心重設為 i + 1",
+    "diff": "第 i 座加油站的單站淨油量變化（gas[i] - cost[i]）"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "採用單次遍歷的貪心環形虧損重設策略。令每站淨油量為 diff = gas[i] - cost[i]，同時維護全局總淨油量 total_tank 與從候選起點 start 出發的當前油量 curr_tank。若走到第 i 站時 curr_tank < 0，代表從 start 到 i 之間任何一站出發都無法越過第 i 站（因區間內任一前置站皆累積非負餘量，捨棄它只會讓到達 i 時油量更低），因此直接將候選起點跳至 i + 1 並把 curr_tank 歸零。遍歷結束後，只要 total_tank >= 0，數學上必保證從最終留下的 start 出發能繞行一圈（後半段的正餘量足以彌補前半段虧損）；反之若 total_tank < 0 則無解回傳 -1。時間複雜度 O(N)，空間複雜度 O(1)。",
+  "entryPoint": "canCompleteCircuit",
+  "devPreview": [
+    "class Solution:",
+    "    def canCompleteCircuit(self, gas: list[int], cost: list[int]) -> int:",
+    "        total_tank = 0  # <- [NEW] 累計整圈總淨油量以判斷全局是否有解",
+    "        curr_tank = 0  # <- [NEW] 維護從候選起點 start 出發的當前油箱油量",
+    "        start = 0  # <- [NEW] 記錄目前候選的起始加油站索引",
+    "        for i in range(len(gas)):  # <- [NEW] 單次線性遍歷所有加油站",
+    "            diff = gas[i] - cost[i]  # <- [NEW] 計算第 i 站的淨油量變化",
+    "            total_tank += diff  # <- [NEW] 累加至全局總淨油量",
+    "            curr_tank += diff  # <- [NEW] 累加至當前區段油箱餘量",
+    "            if curr_tank < 0:  # <- [NEW] 若油量轉負，start 至 i 間任一站皆不可行",
+    "                start = i + 1  # <- [NEW] 貪心將候選起點重設為下一站 i + 1",
+    "                curr_tank = 0  # <- [NEW] 清空當前油箱餘量重新起算",
+    "        return start if total_tank >= 0 else -1  # <- [NEW] 若全局總油量非負則回傳唯一合法起點，否則回傳 -1"
+  ],
+  "annotatedCode": "class Solution:\n    def canCompleteCircuit(self, gas: list[int], cost: list[int]) -> int:\n        [[new|total_tank = 0|Track total net gas across the entire circuit to verify global feasibility|累計整圈總淨油量以判斷全局是否有解]]\n        [[new|curr_tank = 0|Track current tank balance starting from the candidate start station|維護從候選起點 start 出發的當前油箱油量]]\n        [[new|start = 0|Candidate starting gas station index|記錄目前候選的起始加油站索引]]\n        [[new|for i in range(len(gas)):|Single-pass greedy scan over all gas stations|單次線性遍歷所有加油站]]\n            [[new|diff = gas[i] - cost[i]|Net gas change at station i|計算第 i 站的淨油量變化]]\n            [[new|total_tank += diff|Accumulate net gas into the global total|累加至全局總淨油量]]\n            [[new|curr_tank += diff|Accumulate net gas into the current segment balance|累加至當前區段油箱餘量]]\n            [[new|if curr_tank < 0:|If tank drops below zero, no station in [start, i] can reach i + 1|若油量轉負，start 至 i 間任一站皆不可行]]\n                [[new|start = i + 1|Greedily reset the candidate starting station to i + 1|貪心將候選起點重設為下一站 i + 1]]\n                [[new|curr_tank = 0|Reset current tank balance to 0 for the new starting station|清空當前油箱餘量重新起算]]\n        [[new|return start if total_tank >= 0 else -1|Return candidate start if total net gas is non-negative, otherwise -1|若全局總油量非負則回傳唯一合法起點，否則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "gas": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cost": [
+          3,
+          4,
+          5,
+          1,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "gas": [
+          2,
+          3,
+          4
+        ],
+        "cost": [
+          3,
+          4,
+          3
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "gas": [
+          5
+        ],
+        "cost": [
+          4
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "gas": [
+          0
+        ],
+        "cost": [
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "gas": [
+          2
+        ],
+        "cost": [
+          3
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "gas": [
+          5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cost": [
+          4,
+          4,
+          1,
+          5,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "gas": [
+          3,
+          1,
+          1
+        ],
+        "cost": [
+          1,
+          2,
+          2
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

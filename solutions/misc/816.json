@@ -1,0 +1,149 @@
+{
+  "problemId": 816,
+  "titleSlug": "ambiguous-coordinates",
+  "title": "Ambiguous Coordinates",
+  "titleZh": "模糊座標",
+  "difficulty": "Medium",
+  "rating": 1707.9,
+  "contest": "Weekly Contest 80",
+  "leetcodeUrl": "https://leetcode.com/problems/ambiguous-coordinates/",
+  "officialTags": [
+    "String",
+    "Backtracking",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的原始座標字串，外層為括號且中間僅包含數字",
+    "valid_nums": "輔助函式，列舉一段純數字字串所有合法的整數與小數表示",
+    "part": "傳入 valid_nums 的單側數字子字串（對應 x 或 y）",
+    "nums": "儲存 part 所有合法數值表示字串的陣列",
+    "d": "枚舉小數點插入位置的切分索引",
+    "left": "小數點左側的整數部分子字串",
+    "right": "小數點右側的小數部分子字串",
+    "digits": "去除 s 首尾括號後的純數字字串",
+    "result": "儲存所有合法二維座標字串的結果陣列",
+    "i": "將 digits 切分為 x 與 y 兩部分的切分索引",
+    "xs": "左側子字串 digits[:i] 所有合法數值表示的陣列",
+    "ys": "右側子字串 digits[i:] 所有合法數值表示的陣列",
+    "x": "笛卡兒積組合中的單一合法 x 座標字串",
+    "y": "笛卡兒積組合中的單一合法 y 座標字串"
+  },
+  "complexity": {
+    "time": "O(n^4)",
+    "space": "O(n^4)"
+  },
+  "summary": "採用雙層枚舉與笛卡兒積（Cartesian Product）求解。先去除輸入字串 s 最外層的括號取得純數字序列 digits，再枚舉所有切分索引 i（1 到 len(digits) - 1），將 digits 拆成 x 與 y 兩段非空子字串。針對每段數字子字串 part，透過輔助函式 valid_nums 產生所有合法的數值表示：整數形式僅在 part 為 \"0\" 或首字元不為 '0' 時合法；小數形式則枚舉小數點位置 d 切出 left 與 right，必須同時滿足整數部分無多餘前導零（left == \"0\" 或 left[0] != \"0\"）且小數部分無尾隨零（right[-1] != \"0\"）。最後將左右兩側所有合法數值列表 xs 與 ys 做笛卡兒積，格式化為 \"(x, y)\" 加入結果陣列。設 n 為字串 s 的長度，共有 O(n) 個切分點，每個切分點最多產生 O(n^2) 組座標且每組長度為 O(n)，因此時間複雜度與空間複雜度（含輸出）皆為 O(n^4)（由於 n <= 12，實務執行極快）。",
+  "entryPoint": "ambiguousCoordinates",
+  "devPreview": [
+    "class Solution:",
+    "    def ambiguousCoordinates(self, s: str) -> list[str]:",
+    "        def valid_nums(part: str) -> list[str]:",
+    "            nums: list[str] = []",
+    "            if part == \"0\" or part[0] != \"0\":  # <- [NEW] 僅當整數為 \"0\" 或無前導零時，才視為合法的整數表示",
+    "                nums.append(part)",
+    "            for d in range(1, len(part)):",
+    "                left, right = part[:d], part[d:]",
+    "                if (left == \"0\" or left[0] != \"0\") and right[-1] != \"0\":  # <- [NEW] 僅當小數點前無多餘前導零且小數點後無尾隨零時，才視為合法的小數表示",
+    "                    nums.append(f\"{left}.{right}\")",
+    "            return nums",
+    "",
+    "        digits = s[1:-1]  # <- [NEW] 去除最外層括號，取得純數字字元序列",
+    "        result: list[str] = []",
+    "        for i in range(1, len(digits)):  # <- [NEW] 枚舉所有切分點，將數字序列拆分為 x 與 y 兩部分",
+    "            xs = valid_nums(digits[:i])",
+    "            ys = valid_nums(digits[i:])",
+    "            for x in xs:",
+    "                for y in ys:",
+    "                    result.append(f\"({x}, {y})\")  # <- [NEW] 將所有合法的 x 與 y 表示以笛卡兒積組合成座標字串",
+    "        return result"
+  ],
+  "annotatedCode": "class Solution:\n    def ambiguousCoordinates(self, s: str) -> list[str]:\n        def valid_nums(part: str) -> list[str]:\n            nums: list[str] = []\n            [[new|if part == \"0\" or part[0] != \"0\":|Allow an integer representation only when it is \"0\" or has no leading zero|僅當整數為 \"0\" 或無前導零時，才視為合法的整數表示]]\n                nums.append(part)\n            for d in range(1, len(part)):\n                left, right = part[:d], part[d:]\n                [[new|if (left == \"0\" or left[0] != \"0\") and right[-1] != \"0\":|Allow a decimal split only when the integer part has no leading zero and the fractional part has no trailing zero|僅當小數點前無多餘前導零且小數點後無尾隨零時，才視為合法的小數表示]]\n                    nums.append(f\"{left}.{right}\")\n            return nums\n\n        [[new|digits = s[1:-1]|Strip the outer parentheses to obtain the raw digit sequence|去除最外層括號，取得純數字字元序列]]\n        result: list[str] = []\n        [[new|for i in range(1, len(digits)):|Enumerate every split position dividing digits into x and y parts|枚舉所有切分點，將數字序列拆分為 x 與 y 兩部分]]\n            xs = valid_nums(digits[:i])\n            ys = valid_nums(digits[i:])\n            for x in xs:\n                for y in ys:\n                    [[new|result.append(f\"({x}, {y})\")|Combine every valid x and y representation via Cartesian product|將所有合法的 x 與 y 表示以笛卡兒積組合成座標字串]]\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "(123)"
+      },
+      "expected": [
+        "(1, 2.3)",
+        "(1, 23)",
+        "(1.2, 3)",
+        "(12, 3)"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "(0123)"
+      },
+      "expected": [
+        "(0, 1.23)",
+        "(0, 12.3)",
+        "(0, 123)",
+        "(0.1, 2.3)",
+        "(0.1, 23)",
+        "(0.12, 3)"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "(00011)"
+      },
+      "expected": [
+        "(0, 0.011)",
+        "(0.001, 1)"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "(00)"
+      },
+      "expected": [
+        "(0, 0)"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "(000)"
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "(100)"
+      },
+      "expected": [
+        "(10, 0)"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "(0010)"
+      },
+      "expected": [
+        "(0.01, 0)"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "(0101)"
+      },
+      "expected": [
+        "(0, 101)",
+        "(0, 1.01)",
+        "(0, 10.1)",
+        "(0.1, 0.1)"
+      ],
+      "unordered": true
+    }
+  ]
+}

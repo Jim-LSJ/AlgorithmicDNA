@@ -1,0 +1,99 @@
+{
+  "problemId": 233,
+  "titleSlug": "number-of-digit-one",
+  "title": "Number of Digit One",
+  "titleZh": "數字 1 的個數",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-digit-one/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Recursion"
+  ],
+  "patternIds": [
+    "dp/digit"
+  ],
+  "templateVariant": "patterns/dp/digit_1.py",
+  "variableMapping": {
+    "n": "輸入的非負整數上限，統計區間 [0, n] 內所有整數中數字 1 出現的總次數",
+    "digits": "將整數 n 轉為十進位字串，用於逐位決定合法的數字上限",
+    "pos": "目前正在填寫的數位索引（由最高位 0 往最低位遞增）",
+    "cnt": "從高位至目前位置之前，已累積填寫數字 1 的個數",
+    "tight": "布林旗標，表示目前前綴是否完全貼齊 n 的前綴（為 True 時本位受限於 digits[pos]，否則可填 0~9）",
+    "limit": "本位可填寫的最大數字（若 tight 為 True 則為 int(digits[pos])，否則為 9）",
+    "total": "從目前狀態出發，所有合法後綴填法中數字 1 出現次數的總和"
+  },
+  "complexity": {
+    "time": "O((log n)^2)",
+    "space": "O((log n)^2)"
+  },
+  "summary": "採用數位動態規劃（Digit DP）搭配由上而下記憶化遞迴（@lru_cache），將整數 n 轉為十進位字串 digits 後從最高位往低位逐位決策。狀態定義為 dfs(pos, cnt, tight)，分別記錄目前數位索引 pos、前綴已累積的數字 1 個數 cnt，以及是否貼齊上界 n 的前綴限制 tight。當 tight 為 True 時本位最多只能填到 int(digits[pos])，否則可自由填 0 到 9；每次選擇數字 d 時，若 d == 1 則將 cnt 加 1，並以 tight and (d == limit) 更新下一位的上界限制。因為前導零不會影響數字 1 的計數，不需額外維護是否已開始填數的旗標。設數位長度為 D = O(log n)，總狀態數為 D × D × 2，每個狀態枚舉至多 10 個數字，因此時間與空間複雜度皆為 O((log n)^2)。",
+  "entryPoint": "countDigitOne",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def countDigitOne(self, n: int) -> int:",
+    "        digits = str(n)",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(pos: int, cnt: int, tight: bool) -> int:",
+    "            if pos == len(digits):",
+    "                return cnt  # <- [NEW] 終止條件：所有數位皆已填完，回傳此數字中累積的 1 的個數",
+    "",
+    "            limit = int(digits[pos]) if tight else 9",
+    "            total = 0",
+    "            for d in range(limit + 1):",
+    "                total += dfs(pos + 1, cnt + (1 if d == 1 else 0), tight and (d == limit))  # <- [MOD] 狀態轉移：當本位填入 1 時將計數加 1，並沿用是否貼齊上界的 tight 限制",
+    "            return total",
+    "",
+    "        return dfs(0, 0, True)"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def countDigitOne(self, n: int) -> int:\n        digits = str(n)\n\n        @lru_cache(None)\n        def dfs(pos: int, cnt: int, tight: bool) -> int:\n            if pos == len(digits):\n                [[new|return cnt|Base case: all digits placed, return the accumulated count of digit 1|終止條件：所有數位皆已填完，回傳此數字中累積的 1 的個數]]\n\n            limit = int(digits[pos]) if tight else 9\n            total = 0\n            for d in range(limit + 1):\n                [[mod|total += dfs(pos + 1, cnt + (1 if d == 1 else 0), tight and (d == limit))|Transition: increment cnt when placing digit 1 and propagate the tight upper-bound constraint|狀態轉移：當本位填入 1 時將計數加 1，並沿用是否貼齊上界的 tight 限制]]\n            return total\n\n        return dfs(0, 0, True)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 13
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 100
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "n": 999
+      },
+      "expected": 300
+    },
+    {
+      "input": {
+        "n": 1000000000
+      },
+      "expected": 900000001
+    }
+  ]
+}

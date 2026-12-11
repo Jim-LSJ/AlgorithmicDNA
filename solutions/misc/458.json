@@ -1,0 +1,107 @@
+{
+  "problemId": 458,
+  "titleSlug": "poor-pigs",
+  "title": "Poor Pigs",
+  "titleZh": "可憐的小豬",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/poor-pigs/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Combinatorics"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "buckets": "液體的總桶數，其中恰有一桶有毒",
+    "minutesToDie": "小豬喝下毒液後死亡所需的分鐘數",
+    "minutesToTest": "允許用來找出毒桶的總測試時間（分鐘）",
+    "states": "單隻小豬在所有測試輪次結束後可呈現的狀態總數（第 1..T 輪死亡或全程存活）",
+    "pigs": "足以區分所有液體桶所需的最小小豬數量"
+  },
+  "complexity": {
+    "time": "O(log buckets)",
+    "space": "O(1)"
+  },
+  "summary": "利用資訊理論與進位制編碼（Information-Theoretic Encoding）求解最小小豬數。在總時間 minutesToTest 與發作時間 minutesToDie 下，最多可進行 T = minutesToTest // minutesToDie 輪獨立測試。每隻小豬最終只會有 states = T + 1 種互斥結果：在第 1 輪死亡、第 2 輪死亡、……、第 T 輪死亡，或全程存活。因此 p 隻小豬能表示最多 states^p 種不同結果組合；只要將每桶液體編號轉為 states 進位的 p 位數，並在每輪讓第 i 隻小豬喝下該位數等於該輪次的所有桶，就能在 states^p >= buckets 時唯一鎖定毒桶（此上界同時由組合與資訊熵證明為緊界）。實作上從 pigs = 0 開始累加，持續以純整數運算檢查 states ** pigs < buckets，避免浮點數 math.log(125, 5) 產生誤差。時間複雜度為 O(log buckets)，空間複雜度為 O(1)。",
+  "entryPoint": "poorPigs",
+  "devPreview": [
+    "class Solution:",
+    "    def poorPigs(self, buckets: int, minutesToDie: int, minutesToTest: int) -> int:",
+    "        states = minutesToTest // minutesToDie + 1  # <- [NEW] 計算單隻小豬的可能結果數（於第 1..T 輪死亡或全程存活）",
+    "        pigs = 0  # <- [NEW] 初始化所需小豬數量（buckets == 1 時不需小豬即可確定）",
+    "        while states ** pigs < buckets:  # <- [NEW] 以純整數冪次檢查目前小豬能區分的桶數是否仍小於 buckets，避免浮點對數精度誤差",
+    "            pigs += 1  # <- [NEW] 增加一隻小豬以將可區分的狀態空間乘上 states 倍",
+    "        return pigs  # <- [NEW] 回傳使 states ** pigs >= buckets 成立的最小小豬數"
+  ],
+  "annotatedCode": "class Solution:\n    def poorPigs(self, buckets: int, minutesToDie: int, minutesToTest: int) -> int:\n        [[new|states = minutesToTest // minutesToDie + 1|Compute the number of distinguishable outcomes per pig (dies in round 1..T or survives)|計算單隻小豬的可能結果數（於第 1..T 輪死亡或全程存活）]]\n        [[new|pigs = 0|Initialize the pig counter (zero pigs needed when there is only one bucket)|初始化所需小豬數量（buckets == 1 時不需小豬即可確定）]]\n        [[new|while states ** pigs < buckets:|Use exact integer exponentiation to avoid floating-point log precision errors|以純整數冪次檢查目前小豬能區分的桶數是否仍小於 buckets，避免浮點對數精度誤差]]\n            [[new|pigs += 1|Add one pig to multiply the distinguishable state space by states|增加一隻小豬以將可區分的狀態空間乘上 states 倍]]\n        [[new|return pigs|Return the minimum number of pigs such that states ** pigs >= buckets|回傳使 states ** pigs >= buckets 成立的最小小豬數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "buckets": 4,
+        "minutesToDie": 15,
+        "minutesToTest": 15
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "buckets": 4,
+        "minutesToDie": 15,
+        "minutesToTest": 30
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "buckets": 1,
+        "minutesToDie": 1,
+        "minutesToTest": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "buckets": 1000,
+        "minutesToDie": 15,
+        "minutesToTest": 60
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "buckets": 125,
+        "minutesToDie": 1,
+        "minutesToTest": 4
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "buckets": 126,
+        "minutesToDie": 1,
+        "minutesToTest": 4
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "buckets": 8,
+        "minutesToDie": 15,
+        "minutesToTest": 15
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "buckets": 1000,
+        "minutesToDie": 1,
+        "minutesToTest": 1
+      },
+      "expected": 10
+    }
+  ]
+}

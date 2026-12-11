@@ -1,0 +1,140 @@
+{
+  "problemId": 420,
+  "titleSlug": "strong-password-checker",
+  "title": "Strong Password Checker",
+  "titleZh": "強密碼檢驗器",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/strong-password-checker/",
+  "officialTags": [
+    "String",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "密碼字串的長度",
+    "missing_types": "缺少的字元種類數（小寫字母、大寫字母、數字，範圍 0 至 3）",
+    "replaces": "消除所有長度至少為 3 的連續相同字元段所需的總替換次數（每段累加 run_len // 3）",
+    "one_del": "長度滿足 run_len % 3 == 0 的連續相同字元段數量（每刪 1 字元可省下 1 次替換）",
+    "two_del": "長度滿足 run_len % 3 == 1 的連續相同字元段數量（每刪 2 字元可省下 1 次替換）",
+    "run_len": "當前掃描到的連續相同字元段長度",
+    "deletes": "密碼長度超過 20 時必須執行的總刪除次數（n - 20）",
+    "rem": "在貪婪抵消替換次數過程中剩餘可用的刪除次數",
+    "use": "當前優先層級中實際用於節省替換次數的單位數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用三區間貪婪分析（3-Regime Greedy）。先統計缺少的字元種類數 missing_types（小寫、大寫、數字），再單次掃描所有長度至少為 3 的連續相同字元段，累計消除連續字元所需的基礎替換數 replaces += run_len // 3，並分別記錄餘數為 0 與 1 的段數 one_del 與 two_del。接著依密碼長度 n 分三種情況處理：若 n < 6，每次插入可同時補齊長度、補足缺漏字元種類並打斷連續字元，答案為 max(missing_types, 6 - n)；若 6 <= n <= 20，只需替換即可同時打斷連續段與補足種類，答案為 max(missing_types, replaces)；若 n > 20，必須先執行 deletes = n - 20 次刪除，並將這些刪除優先分配給性價比最高的連續段來減少 replaces——先以 1 刪換 1 替換（one_del）、再以 2 刪換 1 替換（two_del），最後每 3 刪換 1 替換，最終答案為 deletes + max(missing_types, replaces)。時間複雜度 O(n)，額外空間複雜度 O(1)。",
+  "entryPoint": "strongPasswordChecker",
+  "devPreview": [
+    "class Solution:",
+    "    def strongPasswordChecker(self, password: str) -> int:",
+    "        n = len(password)",
+    "        has_lower = any(\"a\" <= c <= \"z\" for c in password)  # <- [NEW] 檢查密碼是否包含至少一個小寫字母",
+    "        has_upper = any(\"A\" <= c <= \"Z\" for c in password)  # <- [NEW] 檢查密碼是否包含至少一個大寫字母",
+    "        has_digit = any(\"0\" <= c <= \"9\" for c in password)  # <- [NEW] 檢查密碼是否包含至少一個數字",
+    "        missing_types = int(not has_lower) + int(not has_upper) + int(not has_digit)  # <- [NEW] 統計缺少的必要字元種類數量",
+    "",
+    "        replaces = 0  # <- [NEW] 累計打斷所有長度 >= 3 連續字元段所需的替換次數",
+    "        one_del = 0  # <- [NEW] 統計長度除以 3 餘 0 的連續段數（刪 1 字元省 1 次替換）",
+    "        two_del = 0  # <- [NEW] 統計長度除以 3 餘 1 的連續段數（刪 2 字元省 1 次替換）",
+    "        i = 0",
+    "        while i < n:",
+    "            j = i",
+    "            while j < n and password[j] == password[i]:",
+    "                j += 1",
+    "            run_len = j - i  # <- [NEW] 計算當前連續相同字元段的長度",
+    "            if run_len >= 3:",
+    "                replaces += run_len // 3  # <- [NEW] 長度為 L 的連續段需要 L // 3 次替換才能消除三連字元",
+    "                if run_len % 3 == 0:  # <- [NEW] 餘數為 0 的連續段刪除性價比最高，刪 1 個即可減少 1 次替換",
+    "                    one_del += 1",
+    "                elif run_len % 3 == 1:  # <- [NEW] 餘數為 1 的連續段刪除性價比次高，刪 2 個可減少 1 次替換",
+    "                    two_del += 1",
+    "            i = j",
+    "",
+    "        if n < 6:  # <- [NEW] 區間一（過短）：插入操作可同時補足長度、缺漏種類並打斷連續字元",
+    "            return max(missing_types, 6 - n)",
+    "        if n <= 20:  # <- [NEW] 區間二（長度合法）：替換操作可同時打斷連續字元並補足缺漏種類",
+    "            return max(missing_types, replaces)",
+    "",
+    "        deletes = n - 20  # <- [NEW] 區間三（過長）：必須先執行 n - 20 次刪除將長度縮至 20",
+    "        rem = deletes",
+    "        use = min(rem, one_del)  # <- [NEW] 優先對餘 0 連續段各刪 1 字元，以 1 刪換 1 替換",
+    "        replaces -= use",
+    "        rem -= use",
+    "        use = min(rem, two_del * 2) // 2  # <- [NEW] 接著對餘 1 連續段各刪 2 字元，以 2 刪換 1 替換",
+    "        replaces -= use",
+    "        rem -= use * 2",
+    "        replaces = max(0, replaces - rem // 3)  # <- [NEW] 剩餘刪除次數每 3 次可於餘 2 連續段節省 1 次替換",
+    "        return deletes + max(missing_types, replaces)  # <- [NEW] 總步數為必做刪除數加上剩餘替換數與缺漏種類數的較大值"
+  ],
+  "annotatedCode": "class Solution:\n    def strongPasswordChecker(self, password: str) -> int:\n        n = len(password)\n        [[new|has_lower = any(\"a\" <= c <= \"z\" for c in password)|Check if password contains at least one lowercase letter|檢查密碼是否包含至少一個小寫字母]]\n        [[new|has_upper = any(\"A\" <= c <= \"Z\" for c in password)|Check if password contains at least one uppercase letter|檢查密碼是否包含至少一個大寫字母]]\n        [[new|has_digit = any(\"0\" <= c <= \"9\" for c in password)|Check if password contains at least one digit|檢查密碼是否包含至少一個數字]]\n        [[new|missing_types = int(not has_lower) + int(not has_upper) + int(not has_digit)|Count how many required character categories are missing|統計缺少的必要字元種類數量]]\n\n        [[new|replaces = 0|Track total replacements needed to break all repeating runs of length >= 3|累計打斷所有長度 >= 3 連續字元段所需的替換次數]]\n        [[new|one_del = 0|Count runs with length % 3 == 0 where 1 deletion saves 1 replacement|統計長度除以 3 餘 0 的連續段數（刪 1 字元省 1 次替換）]]\n        [[new|two_del = 0|Count runs with length % 3 == 1 where 2 deletions save 1 replacement|統計長度除以 3 餘 1 的連續段數（刪 2 字元省 1 次替換）]]\n        i = 0\n        while i < n:\n            j = i\n            while j < n and password[j] == password[i]:\n                j += 1\n            [[new|run_len = j - i|Compute the length of the current consecutive identical-character run|計算當前連續相同字元段的長度]]\n            if run_len >= 3:\n                [[new|replaces += run_len // 3|Each run of length L requires L // 3 replacements to eliminate triples|長度為 L 的連續段需要 L // 3 次替換才能消除三連字元]]\n                [[new|if run_len % 3 == 0:|Runs with L % 3 == 0 yield the highest deletion-to-replacement efficiency (1:1)|餘數為 0 的連續段刪除性價比最高，刪 1 個即可減少 1 次替換]]\n                    one_del += 1\n                [[new|elif run_len % 3 == 1:|Runs with L % 3 == 1 yield the second-highest efficiency (2:1)|餘數為 1 的連續段刪除性價比次高，刪 2 個可減少 1 次替換]]\n                    two_del += 1\n            i = j\n\n        [[new|if n < 6:|Regime 1: insertions simultaneously fix short length, missing types, and repeats|區間一（過短）：插入操作可同時補足長度、缺漏種類並打斷連續字元]]\n            return max(missing_types, 6 - n)\n        [[new|if n <= 20:|Regime 2: length is valid, so replacements fix both repeats and missing types|區間二（長度合法）：替換操作可同時打斷連續字元並補足缺漏種類]]\n            return max(missing_types, replaces)\n\n        [[new|deletes = n - 20|Regime 3: mandatory deletions required to bring length down to 20|區間三（過長）：必須先執行 n - 20 次刪除將長度縮至 20]]\n        rem = deletes\n        [[new|use = min(rem, one_del)|Greedily spend 1 deletion per mod-0 run to save 1 replacement each|優先對餘 0 連續段各刪 1 字元，以 1 刪換 1 替換]]\n        replaces -= use\n        rem -= use\n        [[new|use = min(rem, two_del * 2) // 2|Next spend 2 deletions per mod-1 run to save 1 replacement each|接著對餘 1 連續段各刪 2 字元，以 2 刪換 1 替換]]\n        replaces -= use\n        rem -= use * 2\n        [[new|replaces = max(0, replaces - rem // 3)|Remaining deletions save 1 replacement per 3 deletions across mod-2 runs|剩餘刪除次數每 3 次可於餘 2 連續段節省 1 次替換]]\n        [[new|return deletes + max(missing_types, replaces)|Total steps equal mandatory deletions plus remaining replacements or missing types|總步數為必做刪除數加上剩餘替換數與缺漏種類數的較大值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "password": "a"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "password": "aA1"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "password": "1337C0d3"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "password": "aaa111"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "password": "bbaaaaaaaaaaaaaaacccccc"
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "password": "aaaabbaaabbaaa123456A"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "password": "FFFFFFFFFFFFFFF11111111111111111111AAA"
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "password": "aaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "password": "123456789012345678901"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "password": "aaaaB1aaaaB1aaaaB1aaaa"
+      },
+      "expected": 5
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "problemId": 472,
+  "titleSlug": "concatenated-words",
+  "title": "Concatenated Words",
+  "titleZh": "連接詞",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/concatenated-words/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Dynamic Programming",
+    "Depth-First Search",
+    "Trie",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "words": "words (輸入的唯一單詞字串清單)",
+    "word_set": "word_set (存放已遍歷之不可拆分較短基礎單詞的雜湊集合，用於 O(1) 平均查詢)",
+    "ans": "ans (收集所有可由至少兩個較短單詞拼接而成的連接詞結果清單)",
+    "word": "word (當前正在檢驗是否為連接詞的目標單詞)",
+    "n": "n (當前單詞 word 的長度)",
+    "dp": "dp (長度為 n + 1 的布林 DP 陣列，dp[i] 表示前綴 word[:i] 是否可由 word_set 中單詞拼接而成，dp[0] = True)",
+    "i": "i (當前考慮的前綴右端點索引，範圍 1 至 n)",
+    "j": "j (前一個合法切分點索引，範圍 0 至 i - 1)"
+  },
+  "complexity": {
+    "time": "O(N * L^3)",
+    "space": "O(N * L)"
+  },
+  "summary": "本題採用一維前綴陣列動態規劃（dp/linear 的 linear_2 變體）搭配依長度排序的策略。由於連接詞必然由至少兩個較短單詞拼接而成，先將 words 依字串長度由短至長排序，並維護雜湊集合 word_set 存放已處理且不可再拆分的基礎單詞。依序遍歷每個非空單詞 word，對其執行與單詞拆分（Word Break）相同的 1D DP：定義 dp[i] 表示前綴 word[:i] 是否能完全由 word_set 內的單詞拼接而成，初始 dp[0] = True；枚舉前綴端點 i（1 至 n）與切分點 j（0 至 i - 1），若 dp[j] 為 True 且 word[j:i] 在 word_set 中，則標記 dp[i] = True 並提早跳出內層迴圈。若最終 dp[n] 為 True，表示 word 為連接詞，直接加入 ans（無須加入 word_set，因其可由更短基礎單詞等價取代）；否則將 word 加入 word_set 作為後續較長單詞的候選基底。令 N 為單詞總數、L 為單詞最大長度，排序耗時 O(N log N)，每個單詞的 DP 切片與查詢最壞耗時 O(L^3)，總時間複雜度為 O(N * L^3)，空間複雜度為 O(N * L)。",
+  "entryPoint": "findAllConcatenatedWordsInADict",
+  "devPreview": [
+    "class Solution:",
+    "    def findAllConcatenatedWordsInADict(self, words: list[str]) -> list[str]:",
+    "        words.sort(key=len)  # <- [NEW] 依單詞長度由短至長排序，確保檢驗較長單詞時所有較短候選字皆已處理",
+    "        word_set: set[str] = set()  # <- [NEW] 維護已處理的不可拆分基礎單詞集合，供 O(1) 平均查詢",
+    "        ans: list[str] = []  # <- [NEW] 收集所有合法連接詞",
+    "",
+    "        for word in words:  # <- [NEW] 逐一對每個單詞執行一維前綴 DP 檢驗",
+    "            if not word:  # <- [NEW] 略過空字串避免影響集合與邊界判斷",
+    "                continue",
+    "            n = len(word)",
+    "            dp = [False] * (n + 1)",
+    "            dp[0] = True",
+    "",
+    "            for i in range(1, n + 1):",
+    "                for j in range(i):",
+    "                    if dp[j] and word[j:i] in word_set:",
+    "                        dp[i] = True",
+    "                        break",
+    "",
+    "            if dp[n]:  # <- [MOD] 若整字可由較短單詞拼接則收入答案，否則加入基礎字集合",
+    "                ans.append(word)",
+    "            else:",
+    "                word_set.add(word)",
+    "",
+    "        return ans  # <- [NEW] 回傳所有找到的連接詞清單"
+  ],
+  "annotatedCode": "class Solution:\n    def findAllConcatenatedWordsInADict(self, words: list[str]) -> list[str]:\n        [[new|words.sort(key=len)|Sort words by length ascending so all shorter building-block words are processed first|依單詞長度由短至長排序，確保檢驗較長單詞時所有較短候選字皆已處理]]\n        [[new|word_set: set[str] = set()|Maintain a hash set of irreducible shorter words for O(1) average lookup|維護已處理的不可拆分基礎單詞集合，供 O(1) 平均查詢]]\n        [[new|ans: list[str] = []|Collect all valid concatenated words|收集所有合法連接詞]]\n\n        [[new|for word in words:|Run 1D prefix DP on each word in ascending length order|逐一對每個單詞執行一維前綴 DP 檢驗]]\n            [[new|if not word:|Skip empty strings to prevent trivial matches|略過空字串避免影響集合與邊界判斷]]\n                continue\n            n = len(word)\n            dp = [False] * (n + 1)\n            dp[0] = True\n\n            for i in range(1, n + 1):\n                for j in range(i):\n                    if dp[j] and word[j:i] in word_set:\n                        dp[i] = True\n                        break\n\n            [[mod|if dp[n]:|Record word as concatenated when dp[n] is True; otherwise add it to word_set as a base word instead of returning dp[n] directly|若整字可由較短單詞拼接則收入答案，否則加入基礎字集合]]\n                ans.append(word)\n            else:\n                word_set.add(word)\n\n        [[new|return ans|Return the list of all concatenated words|回傳所有找到的連接詞清單]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "cat",
+          "cats",
+          "catsdogcats",
+          "dog",
+          "dogcatsdog",
+          "hippopotamuses",
+          "rat",
+          "ratcatdogcat"
+        ]
+      },
+      "expected": [
+        "catsdogcats",
+        "dogcatsdog",
+        "ratcatdogcat"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "cat",
+          "dog",
+          "catdog"
+        ]
+      },
+      "expected": [
+        "catdog"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "b",
+          "ab",
+          "abc"
+        ]
+      },
+      "expected": [
+        "ab"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "aa",
+          "aaa"
+        ]
+      },
+      "expected": [
+        "aa",
+        "aaa"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "hello",
+          "world"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words": [
+          "single"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    }
+  ]
+}

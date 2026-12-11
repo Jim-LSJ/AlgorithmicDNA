@@ -1,0 +1,286 @@
+{
+  "problemId": 834,
+  "titleSlug": "sum-of-distances-in-tree",
+  "title": "Sum of Distances in Tree",
+  "titleZh": "樹中距離之和",
+  "difficulty": "Hard",
+  "rating": 2197.1,
+  "contest": "Weekly Contest 84",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-distances-in-tree/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Graph Theory",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "n": "樹的節點總數",
+    "edges": "無向樹的邊列表，每筆 [u, v] 表示兩節點之間有一條無向邊",
+    "graph": "無向樹的鄰接表，graph[node] 列出與 node 相鄰的所有節點，對應模板中的 graph",
+    "u": "建圖時遍歷無向邊的其中一個端點",
+    "v": "建圖時遍歷無向邊的另一個端點",
+    "count": "以節點 0 為根時，記錄各節點所對應子樹的節點總數（初始皆為 1）",
+    "res": "儲存各節點到樹中其餘所有節點的距離總和；第一趟計算出 res[0]，第二趟換根推導全部節點",
+    "dfs1": "第一趟後序深度優先搜尋函式，統計子樹大小 count 並計算根節點 0 的距離總和，對應模板中的 dfs",
+    "dfs2": "第二趟前序換根深度優先搜尋函式，由父節點答案線性推導所有子節點的距離總和，對應模板中的 dfs",
+    "node": "DFS 當前拜訪的節點編號，對應模板中的 node",
+    "parent": "當前節點在 DFS 樹中的父節點編號，因樹無環而用以取代 visited 陣列避免回走",
+    "neighbor": "當前節點在鄰接表 graph[node] 中的相鄰節點，對應模板中的 neighbor"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為經典兩趟式換根樹狀動態規劃（Rerooting Tree DP）。先將邊列表建構為無向鄰接表 graph，並初始化子樹大小陣列 count（全為 1）與距離總和陣列 res（全為 0）。由於輸入保證為無環連通樹，兩趟 DFS 皆以傳入 parent 取代 visited 陣列來防止回走：第一趟後序 dfs1 以節點 0 為根，自底向上累加每個子節點的子樹節點數 count[node] += count[neighbor] 與距離貢獻 res[node] += res[neighbor] + count[neighbor]，結束時 res[0] 即為節點 0 到所有其他節點的距離總和；第二趟前序 dfs2 執行換根轉移，當根從 node 移動至相鄰子節點 neighbor 時，neighbor 子樹內的 count[neighbor] 個節點距離皆減少 1，其餘 n - count[neighbor] 個節點距離皆增加 1，故得轉移式 res[neighbor] = res[node] - count[neighbor] + (n - count[neighbor])。每個節點與每條邊在兩趟 DFS 中各被拜訪常數次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "sumOfDistancesInTree",
+  "devPreview": [
+    "class Solution:",
+    "    def sumOfDistancesInTree(self, n: int, edges: list[list[int]]) -> list[int]:",
+    "        graph: list[list[int]] = [[] for _ in range(n)]  # <- [NEW] 依據無向樹的邊列表建立鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        count = [1] * n  # <- [NEW] 記錄以各節點為根的子樹節點總數",
+    "        res = [0] * n  # <- [NEW] 儲存各節點到其餘所有節點的距離總和",
+    "",
+    "        def dfs1(node: int, parent: int) -> None:  # <- [MOD] 第一趟後序 DFS：樹無環故以 parent 取代 visited 陣列，統計子樹大小與根節點 0 的距離和",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent:",
+    "                    dfs1(neighbor, node)",
+    "                    count[node] += count[neighbor]  # <- [NEW] 將子節點的子樹大小累加至當前節點",
+    "                    res[node] += res[neighbor] + count[neighbor]  # <- [NEW] 累加子樹距離和，並為子樹中每個節點加上往當前節點多走的一步",
+    "",
+    "        def dfs2(node: int, parent: int) -> None:  # <- [NEW] 第二趟前序換根 DFS：由父節點答案線性推導所有子節點的距離總和",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent:",
+    "                    res[neighbor] = res[node] - count[neighbor] + (n - count[neighbor])  # <- [NEW] 換根轉移式：移至 neighbor 時，其子樹內節點距離皆減 1，其餘 n - count[neighbor] 個節點距離皆加 1",
+    "                    dfs2(neighbor, node)",
+    "",
+    "        dfs1(0, -1)",
+    "        dfs2(0, -1)",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def sumOfDistancesInTree(self, n: int, edges: list[list[int]]) -> list[int]:\n        [[new|graph: list[list[int]] = [[] for _ in range(n)]|Build undirected adjacency list from tree edges|依據無向樹的邊列表建立鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[new|count = [1] * n|Track subtree size rooted at each node|記錄以各節點為根的子樹節點總數]]\n        [[new|res = [0] * n|Store sum of distances from each node to all other nodes|儲存各節點到其餘所有節點的距離總和]]\n\n        [[mod|def dfs1(node: int, parent: int) -> None:|Pass 1 postorder DFS using parent instead of visited array on a tree|第一趟後序 DFS：樹無環故以 parent 取代 visited 陣列，統計子樹大小與根節點 0 的距離和]]\n            for neighbor in graph[node]:\n                if neighbor != parent:\n                    dfs1(neighbor, node)\n                    [[new|count[node] += count[neighbor]|Accumulate child subtree size into current node|將子節點的子樹大小累加至當前節點]]\n                    [[new|res[node] += res[neighbor] + count[neighbor]|Add child distance sum plus one extra step per node in child subtree|累加子樹距離和，並為子樹中每個節點加上往當前節點多走的一步]]\n\n        [[new|def dfs2(node: int, parent: int) -> None:|Pass 2 preorder rerooting DFS propagating answer from parent to child|第二趟前序換根 DFS：由父節點答案線性推導所有子節點的距離總和]]\n            for neighbor in graph[node]:\n                if neighbor != parent:\n                    [[new|res[neighbor] = res[node] - count[neighbor] + (n - count[neighbor])|Reroot transition: child subtree nodes get 1 closer, all other nodes get 1 farther|換根轉移式：移至 neighbor 時，其子樹內節點距離皆減 1，其餘 n - count[neighbor] 個節點距離皆加 1]]\n                    dfs2(neighbor, node)\n\n        dfs1(0, -1)\n        dfs2(0, -1)\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        8,
+        12,
+        6,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": []
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        4,
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        10,
+        7,
+        6,
+        7,
+        10
+      ]
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        10,
+        11,
+        11,
+        16,
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        5,
+        3,
+        5,
+        5
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        8,
+        5,
+        8,
+        6,
+        9
+      ]
+    }
+  ]
+}

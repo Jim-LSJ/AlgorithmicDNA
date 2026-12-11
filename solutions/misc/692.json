@@ -1,0 +1,210 @@
+{
+  "problemId": 692,
+  "titleSlug": "top-k-frequent-words",
+  "title": "Top K Frequent Words",
+  "titleZh": "前 K 個高頻單字",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/top-k-frequent-words/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Trie",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Bucket Sort",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "words": "輸入的字串陣列，包含可能重複出現的小寫英文單字",
+    "k": "需回傳的高頻單字個數（保證 1 <= k <= 相異單字個數）",
+    "counts": "雜湊表（Counter），統計每個相異單字在 words 中出現的總次數",
+    "WordFreq": "自訂可比較包裝類別，封裝 (freq, word) 並覆寫 __lt__ 以定義最小堆的淘汰順序",
+    "heap": "大小上限為 k 的最小堆，堆頂始終維持目前前 k 名中最差（頻率最低，同頻時字典序最大）的候選單字",
+    "word": "目前處理的相異單字",
+    "freq": "該單字在輸入陣列中的出現次數",
+    "res": "從最小堆依序彈出並最終反轉的結果陣列，依頻率降序、同頻字典序升序排列"
+  },
+  "complexity": {
+    "time": "O(n log k)",
+    "space": "O(n)"
+  },
+  "summary": "採用「雜湊表計數＋大小為 k 的最小堆（Top-K Min-Heap）」策略，滿足進階要求在 O(n log k) 時間與 O(n) 空間內求解（若計入單字最大長度 L <= 10 則為 O(nL log k)）。首先以 Counter 在 O(n) 時間內統計每個相異單字的出現次數。由於題目要求頻率高者優先、同頻時字典序較小者優先，而最小堆在超過容量 k 時會彈出堆頂的「最小值」，因此定義包裝類別 WordFreq 並覆寫 __lt__：頻率較低者視為較小；若頻率相同，則字典序較大者視為較小（self.word > other.word），使其優先被淘汰。走訪所有相異單字並推入 heap，一旦 len(heap) > k 便彈出堆頂最差候選，最終堆中僅保留前 k 名單字。最後將堆中 k 個元素依序彈出（順序為由差到優）並反轉回傳，即得到頻率由高到低、同頻依字典序由小到大的精確結果。",
+  "entryPoint": "topKFrequent",
+  "devPreview": [
+    "from collections import Counter",
+    "import heapq",
+    "",
+    "",
+    "class WordFreq:  # <- [NEW] 自訂比較包裝類別，使最小堆能依「頻率升序、同頻字典序降序」淘汰最差候選",
+    "    def __init__(self, freq: int, word: str):",
+    "        self.freq = freq",
+    "        self.word = word",
+    "",
+    "    def __lt__(self, other: \"WordFreq\") -> bool:",
+    "        if self.freq != other.freq:",
+    "            return self.freq < other.freq  # <- [NEW] 頻率較低者排在堆頂，超過 k 個時優先淘汰",
+    "        return self.word > other.word  # <- [NEW] 同頻時字典序較大者排在堆頂，優先淘汰以保留字典序較小者",
+    "",
+    "",
+    "class Solution:",
+    "    def topKFrequent(self, words: list[str], k: int) -> list[str]:",
+    "        counts = Counter(words)  # <- [NEW] 在 O(n) 時間內統計每個相異單字的出現次數",
+    "        heap: list[WordFreq] = []",
+    "        for word, freq in counts.items():",
+    "            heapq.heappush(heap, WordFreq(freq, word))  # <- [NEW] 將包裝後的 (freq, word) 推入大小上限為 k 的最小堆",
+    "            if len(heap) > k:",
+    "                heapq.heappop(heap)  # <- [NEW] 維持堆大小不超過 k，淘汰目前最差的候選單字",
+    "        res = []",
+    "        while heap:",
+    "            res.append(heapq.heappop(heap).word)  # <- [NEW] 依序彈出 k 個單字（由差到優）",
+    "        return res[::-1]  # <- [NEW] 反轉為頻率由高到低、同頻依字典序由小到大的最終結果"
+  ],
+  "annotatedCode": "from collections import Counter\nimport heapq\n\n\n[[new|class WordFreq:|Define a comparable wrapper so the min-heap evicts lower-frequency or lexicographically larger words first|自訂比較包裝類別，使最小堆能依「頻率升序、同頻字典序降序」淘汰最差候選]]\n    def __init__(self, freq: int, word: str):\n        self.freq = freq\n        self.word = word\n\n    def __lt__(self, other: \"WordFreq\") -> bool:\n        if self.freq != other.freq:\n            [[new|return self.freq < other.freq|Place lower-frequency words at the heap top for earlier eviction|頻率較低者排在堆頂，超過 k 個時優先淘汰]]\n        [[new|return self.word > other.word|Break frequency ties by placing lexicographically larger words at the heap top|同頻時字典序較大者排在堆頂，優先淘汰以保留字典序較小者]]\n\n\nclass Solution:\n    def topKFrequent(self, words: list[str], k: int) -> list[str]:\n        [[new|counts = Counter(words)|Count the frequency of each distinct word in O(n) time|在 O(n) 時間內統計每個相異單字的出現次數]]\n        heap: list[WordFreq] = []\n        for word, freq in counts.items():\n            [[new|heapq.heappush(heap, WordFreq(freq, word))|Push wrapped (freq, word) into the size-k min-heap|將包裝後的 (freq, word) 推入大小上限為 k 的最小堆]]\n            if len(heap) > k:\n                [[new|heapq.heappop(heap)|Evict the worst candidate to keep heap size at most k|維持堆大小不超過 k，淘汰目前最差的候選單字]]\n        res = []\n        while heap:\n            [[new|res.append(heapq.heappop(heap).word)|Pop the remaining k words from worst to best|依序彈出 k 個單字（由差到優）]]\n        [[new|return res[::-1]|Reverse to get highest frequency first and lexicographical order on ties|反轉為頻率由高到低、同頻依字典序由小到大的最終結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "i",
+          "love",
+          "leetcode",
+          "i",
+          "love",
+          "coding"
+        ],
+        "k": 2
+      },
+      "expected": [
+        "i",
+        "love"
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "the",
+          "day",
+          "is",
+          "sunny",
+          "the",
+          "the",
+          "the",
+          "sunny",
+          "is",
+          "is"
+        ],
+        "k": 4
+      },
+      "expected": [
+        "the",
+        "is",
+        "sunny",
+        "day"
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "zebra",
+          "apple",
+          "mango",
+          "banana",
+          "cherry"
+        ],
+        "k": 3
+      },
+      "expected": [
+        "apple",
+        "banana",
+        "cherry"
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "beta",
+          "alpha",
+          "gamma",
+          "beta",
+          "alpha"
+        ],
+        "k": 1
+      },
+      "expected": [
+        "alpha"
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "b",
+          "a",
+          "c",
+          "b",
+          "a",
+          "d"
+        ],
+        "k": 4
+      },
+      "expected": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "aaa",
+          "aa",
+          "a",
+          "aa",
+          "a",
+          "aaa"
+        ],
+        "k": 2
+      },
+      "expected": [
+        "a",
+        "aa"
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "aa",
+          "aaa",
+          "aaa",
+          "aa",
+          "aaaa"
+        ],
+        "k": 3
+      },
+      "expected": [
+        "aa",
+        "aaa",
+        "a"
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "hello",
+          "hello",
+          "hello"
+        ],
+        "k": 1
+      },
+      "expected": [
+        "hello"
+      ]
+    }
+  ]
+}

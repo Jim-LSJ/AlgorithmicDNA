@@ -1,0 +1,164 @@
+{
+  "problemId": 4,
+  "titleSlug": "median-of-two-sorted-arrays",
+  "title": "Median of Two Sorted Arrays",
+  "titleZh": "尋找兩個正序陣列的中位數",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Divide and Conquer"
+  ],
+  "patternIds": [
+    "binary-search/standard"
+  ],
+  "templateVariant": "patterns/binary-search/standard_1.py",
+  "variableMapping": {
+    "nums": "nums1（交換後較短的陣列）",
+    "left": "left（nums1 中切分位置的下界，起始為 0）",
+    "right": "right（nums1 中切分位置的上界，起始為 m）",
+    "mid": "mid（nums1 的切分位置，搭配 nums2 的切分位置 j = half - mid）",
+    "target": "合法切分不變量（left_a <= right_b 且 left_b <= right_a）"
+  },
+  "complexity": {
+    "time": "O(log(min(m, n)))",
+    "space": "O(1)"
+  },
+  "summary": "在較短的排序陣列上對切分位置進行二分搜尋，使合併後的左半部恰好包含 (m + n + 1) // 2 個元素，並滿足 left_a <= right_b 且 left_b <= right_a，於 O(log(min(m, n))) 時間內求得中位數。",
+  "entryPoint": "findMedianSortedArrays",
+  "devPreview": [
+    "class Solution:",
+    "    def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:",
+    "        if len(nums1) > len(nums2):  # <- [NEW] 確保在較短陣列上二分搜尋，維持 O(log min(m, n)) 並保證 j 不越界",
+    "            nums1, nums2 = nums2, nums1  # <- [NEW] 交換使 nums1 成為較短陣列",
+    "        m, n = len(nums1), len(nums2)  # <- [NEW] 兩個排序陣列的長度",
+    "        total = m + n  # <- [NEW] 兩個陣列合併後的總長度",
+    "        half = (total + 1) // 2  # <- [NEW] 合併後左半部切分的目標元素數量",
+    "",
+    "        left, right = 0, m  # <- [MOD] 搜尋範圍為切分位置 0..m（共 m+1 種切法），而非索引 0..len(nums)-1",
+    "        while left <= right:",
+    "            mid = left + (right - left) // 2",
+    "            j = half - mid  # <- [NEW] 推導出 nums2 的切分位置，使左半部總數恰好為 half",
+    "",
+    "            left_a = nums1[mid - 1] if mid > 0 else float('-inf')  # <- [NEW] nums1 左半部最大值（若無元素則用負無窮大哨兵）",
+    "            right_a = nums1[mid] if mid < m else float('inf')  # <- [NEW] nums1 右半部最小值（若無元素則用正無窮大哨兵）",
+    "            left_b = nums2[j - 1] if j > 0 else float('-inf')  # <- [NEW] nums2 左半部最大值（若無元素則用負無窮大哨兵）",
+    "            right_b = nums2[j] if j < n else float('inf')  # <- [NEW] nums2 右半部最小值（若無元素則用正無窮大哨兵）",
+    "",
+    "            if left_a <= right_b and left_b <= right_a:  # <- [MOD] 合法切分條件：兩陣列左半部皆小於等於對側右半部",
+    "                if total % 2 == 1:  # <- [MOD] 總長度為奇數時，中位數為左半部最大值",
+    "                    return float(max(left_a, left_b))  # <- [MOD] 回傳單一中位數（浮點數）",
+    "                return (max(left_a, left_b) + min(right_a, right_b)) / 2.0  # <- [MOD] 總長度為偶數時，回傳左右邊界兩數的平均值",
+    "            elif right_a < left_b:  # <- [MOD] nums1 切分偏左，需向右移動以納入更多元素",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid - 1",
+    "        return 0.0"
+  ],
+  "annotatedCode": "class Solution:\n    def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:\n        [[new|if len(nums1) > len(nums2):|Always binary search on the shorter array to keep O(log min(m, n)) and keep j in bounds|確保在較短陣列上二分搜尋，維持 O(log min(m, n)) 並保證 j 不越界]]\n            [[new|nums1, nums2 = nums2, nums1|Swap so nums1 is the shorter array|交換使 nums1 成為較短陣列]]\n        [[new|m, n = len(nums1), len(nums2)|Lengths of the two sorted arrays|兩個排序陣列的長度]]\n        [[new|total = m + n|Combined length of both arrays|兩個陣列合併後的總長度]]\n        [[new|half = (total + 1) // 2|Target number of elements in the combined left partition|合併後左半部切分的目標元素數量]]\n\n        left, right = 0, [[mod|m|Search over cut positions 0..m instead of indices 0..len(nums)-1|搜尋範圍為切分位置 0..m（共 m+1 種切法），而非索引 0..len(nums)-1]]\n        while left <= right:\n            mid = left + (right - left) // 2\n            [[new|j = half - mid|Derived cut position in nums2 so left half has exact size half|推導出 nums2 的切分位置，使左半部總數恰好為 half]]\n\n            [[new|left_a = nums1[mid - 1] if mid > 0 else float('-inf')|Max element on left of nums1 cut (-inf sentinel if empty)|nums1 左半部最大值（若無元素則用負無窮大哨兵）]]\n            [[new|right_a = nums1[mid] if mid < m else float('inf')|Min element on right of nums1 cut (+inf sentinel if empty)|nums1 右半部最小值（若無元素則用正無窮大哨兵）]]\n            [[new|left_b = nums2[j - 1] if j > 0 else float('-inf')|Max element on left of nums2 cut (-inf sentinel if empty)|nums2 左半部最大值（若無元素則用負無窮大哨兵）]]\n            [[new|right_b = nums2[j] if j < n else float('inf')|Min element on right of nums2 cut (+inf sentinel if empty)|nums2 右半部最小值（若無元素則用正無窮大哨兵）]]\n\n            if [[mod|left_a <= right_b and left_b <= right_a|Valid partition: all left elements <= all right elements|合法切分條件：兩陣列左半部皆小於等於對側右半部]]:\n                [[mod|if total % 2 == 1:|Odd total length: median is the max of the left partition|總長度為奇數時，中位數為左半部最大值]]\n                    [[mod|return float(max(left_a, left_b))|Return middle element as float|回傳單一中位數（浮點數）]]\n                [[mod|return (max(left_a, left_b) + min(right_a, right_b)) / 2.0|Even total length: average of the two inner boundary elements|總長度為偶數時，回傳左右邊界兩數的平均值]]\n            elif [[mod|right_a < left_b|Cut in nums1 is too far left; shift right to include larger elements|nums1 切分偏左，需向右移動以納入更多元素]]:\n                left = mid + 1\n            else:\n                right = mid - 1\n        return 0.0\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          1,
+          3
+        ],
+        "nums2": [
+          2
+        ]
+      },
+      "expected": 2.0
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2
+        ],
+        "nums2": [
+          3,
+          4
+        ]
+      },
+      "expected": 2.5
+    },
+    {
+      "input": {
+        "nums1": [],
+        "nums2": [
+          1
+        ]
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "nums1": [],
+        "nums2": [
+          2,
+          3
+        ]
+      },
+      "expected": 2.5
+    },
+    {
+      "input": {
+        "nums1": [
+          0,
+          0
+        ],
+        "nums2": [
+          0,
+          0
+        ]
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "nums2": [
+          6,
+          7,
+          8
+        ]
+      },
+      "expected": 4.5
+    },
+    {
+      "input": {
+        "nums1": [
+          -5,
+          -3,
+          -1
+        ],
+        "nums2": [
+          -2,
+          0,
+          2,
+          4
+        ]
+      },
+      "expected": -1.0
+    },
+    {
+      "input": {
+        "nums1": [
+          100001
+        ],
+        "nums2": [
+          100000
+        ]
+      },
+      "expected": 100000.5
+    }
+  ]
+}

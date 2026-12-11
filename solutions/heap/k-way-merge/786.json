@@ -1,0 +1,194 @@
+{
+  "problemId": 786,
+  "titleSlug": "k-th-smallest-prime-fraction",
+  "title": "K-th Smallest Prime Fraction",
+  "titleZh": "第 K 個最小的質數分數",
+  "difficulty": "Medium",
+  "rating": 2168.8,
+  "contest": "Weekly Contest 72",
+  "leetcodeUrl": "https://leetcode.com/problems/k-th-smallest-prime-fraction/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "heap/k-way-merge"
+  ],
+  "templateVariant": "patterns/heap/k-way-merge_1.py",
+  "variableMapping": {
+    "arr": "嚴格遞增的整數陣列（由 1 與質數組成），每個分母 arr[j] 對應一條虛擬升序分數串列",
+    "k": "欲尋找的第 k 小質數分數序號（1-indexed）",
+    "heap": "最小堆，存放 (arr[i] / arr[j], i, j) 元組，維護各條虛擬分數串列當前的最小候選分數",
+    "i": "當前候選分數的分子在 arr 中的索引（對應串列內的推進指標，滿足 i < j）",
+    "j": "當前候選分數的分母在 arr 中的索引（對應多路歸併的串列編號）"
+  },
+  "complexity": {
+    "time": "O((n + k) log n)",
+    "space": "O(n)"
+  },
+  "summary": "由於 arr 嚴格遞增，對於每個固定的分母 arr[j]（1 <= j < n），序列 arr[0]/arr[j] < arr[1]/arr[j] < ... < arr[j - 1]/arr[j] 自然構成一條長度為 j 的虛擬升序串列，本題即可直接套用最小堆多路歸併（Heap K-Way Merge）模板。初始化時將這 n - 1 條串列的首元素 (arr[0] / arr[j], 0, j) 推入最小堆 heap；接著連續彈出前 k - 1 小的分數，每次彈出 (_, i, j) 後若 i + 1 < j，則將同分母串列的下一個候選 (arr[i + 1] / arr[j], i + 1, j) 推入堆中。執行完 k - 1 次後，堆頂元素即為第 k 小的分數，彈出並回傳 [arr[i], arr[j]]。因所有元素皆為 1 或相異質數且不超過 3 * 10^4，任兩分數差值大於 10^-9，雙精度浮點數比較精確無誤差。時間複雜度 O((n + k) log n)，空間複雜度 O(n)。",
+  "entryPoint": "kthSmallestPrimeFraction",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def kthSmallestPrimeFraction(self, arr: List[int], k: int) -> List[int]:",
+    "        heap = []",
+    "        for j in range(1, len(arr)):  # <- [MOD] 將每個分母 arr[j] 視為一條虛擬升序串列",
+    "            heapq.heappush(heap, (arr[0] / arr[j], 0, j))  # <- [MOD] 推入各串列首個分數 arr[0]/arr[j] 與索引 (0, j)",
+    "",
+    "        for _ in range(k - 1):  # <- [MOD] 先彈出前 k - 1 小的分數，讓第 k 小留在堆頂",
+    "            _, i, j = heapq.heappop(heap)",
+    "            if i + 1 < j:  # <- [MOD] 在維持 i < j 的前提下推進分子索引 i",
+    "                heapq.heappush(heap, (arr[i + 1] / arr[j], i + 1, j))",
+    "",
+    "        _, i, j = heapq.heappop(heap)",
+    "        return [arr[i], arr[j]]"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def kthSmallestPrimeFraction(self, arr: List[int], k: int) -> List[int]:\n        heap = []\n        for j in [[mod|range(1, len(arr))|Treat each denominator arr[j] as one virtual sorted list|將每個分母 arr[j] 視為一條虛擬升序串列]]:\n            [[mod|heapq.heappush(heap, (arr[0] / arr[j], 0, j))|Push smallest fraction arr[0]/arr[j] with indices (0, j)|推入各串列首個分數 arr[0]/arr[j] 與索引 (0, j)]]\n\n        for _ in [[mod|range(k - 1)|Pop the smallest k - 1 fractions before reading the k-th|先彈出前 k - 1 小的分數，讓第 k 小留在堆頂]]:\n            _, i, j = heapq.heappop(heap)\n            if [[mod|i + 1 < j|Advance numerator index i while keeping i < j|在維持 i < j 的前提下推進分子索引 i]]:\n                heapq.heappush(heap, (arr[i + 1] / arr[j], i + 1, j))\n\n        _, i, j = heapq.heappop(heap)\n        return [arr[i], arr[j]]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "k": 3
+      },
+      "expected": [
+        2,
+        5
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          7
+        ],
+        "k": 1
+      },
+      "expected": [
+        1,
+        7
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "k": 1
+      },
+      "expected": [
+        1,
+        5
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "k": 2
+      },
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "k": 6
+      },
+      "expected": [
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          7,
+          23,
+          29,
+          47
+        ],
+        "k": 8
+      },
+      "expected": [
+        23,
+        47
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          7,
+          23,
+          29,
+          47
+        ],
+        "k": 1
+      },
+      "expected": [
+        1,
+        47
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          7,
+          23,
+          29,
+          47
+        ],
+        "k": 10
+      },
+      "expected": [
+        23,
+        29
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          5,
+          7,
+          11
+        ],
+        "k": 7
+      },
+      "expected": [
+        1,
+        3
+      ]
+    }
+  ]
+}

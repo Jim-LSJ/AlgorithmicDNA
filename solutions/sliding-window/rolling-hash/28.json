@@ -1,0 +1,130 @@
+{
+  "problemId": 28,
+  "titleSlug": "find-the-index-of-the-first-occurrence-in-a-string",
+  "title": "Find the Index of the First Occurrence in a String",
+  "titleZh": "找出字串中第一個匹配項的下標",
+  "difficulty": "Easy",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "String Matching",
+    "Z Algorithm",
+    "Knuth–Morris–Pratt Algorithm",
+    "Boyer–Moore String-Search Algorithm"
+  ],
+  "patternIds": [
+    "sliding-window/rolling-hash"
+  ],
+  "templateVariant": "patterns/sliding-window/rolling-hash_1.py",
+  "variableMapping": {
+    "nums": "haystack (待搜尋的主字串)",
+    "k": "k (目標字串 needle 的長度，即固定滑動視窗大小)",
+    "base": "base (多項式滾動雜湊基數 131313)",
+    "mod": "mod (大質數模數 10**9 + 7)",
+    "power": "power (最高位權重 base^(k-1) % mod，用於 O(1) 移除視窗左端字元)",
+    "h": "h (當前長度為 k 的 haystack 視窗滾動雜湊值)",
+    "counts": "needle_hash (改為與目標字串 needle 的雜湊值比對，而非統計各雜湊出現次數)"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(1)"
+  },
+  "summary": "採用固定長度滑動視窗多項式滾動雜湊（Rolling Hash / Rabin-Karp）模板解決字串匹配問題。令視窗大小 k = len(needle)，若 k > len(haystack) 則直接回傳 -1。先以相同的 base = 131313 與 mod = 10**9 + 7 同步計算 needle 的目標雜湊值 needle_hash 與 haystack 首個長度為 k 視窗的雜湊值 h（透過 ord() 將字元轉為整數編碼），並檢查索引 0 是否匹配。接著向右滑動視窗，每步利用 power = pow(base, k - 1, mod) 以 O(1) 時間扣除左端移出字元並納入右端新字元更新 h；每當 h == needle_hash 時，再以 haystack[start:start + k] == needle 二次比對原始子字串以防雜湊碰撞，一旦相符即回傳首個匹配索引 start，掃描結束仍無匹配則回傳 -1。設 n = len(haystack)、m = len(needle)，平均時間複雜度為 O(n + m)，輔助空間複雜度為 O(1)（碰撞驗證切片為 O(m)）。",
+  "entryPoint": "strStr",
+  "devPreview": [
+    "class Solution:",
+    "    def strStr(self, haystack: str, needle: str) -> int:",
+    "        k = len(needle)",
+    "        if k > len(haystack):  # <- [NEW] 若 needle 長度大於 haystack，不可能匹配，提前回傳 -1",
+    "            return -1",
+    "",
+    "        base = 131313",
+    "        mod = 10**9 + 7",
+    "        power = pow(base, k - 1, mod)",
+    "",
+    "        needle_hash = 0  # <- [NEW] 同步計算目標字串 needle 的多項式雜湊值，作為比對基準",
+    "        h = 0",
+    "        for i in range(k):",
+    "            needle_hash = (needle_hash * base + ord(needle[i])) % mod  # <- [NEW] 使用 ord() 將字元轉為整數，累計計算 needle 的雜湊值",
+    "            h = (h * base + ord(haystack[i])) % mod  # <- [MOD] 改用 ord() 將字串字元轉為整數進行雜湊，取代模板中直接使用整數元素",
+    "",
+    "        if h == needle_hash and haystack[:k] == needle:  # <- [NEW] 雜湊值相等時再比對原始子字串以防雜湊碰撞，匹配則回傳起始索引 0",
+    "            return 0",
+    "",
+    "        for i in range(k, len(haystack)):",
+    "            h = ((h - ord(haystack[i - k]) * power) * base + ord(haystack[i])) % mod  # <- [MOD] 滑動視窗更新雜湊時，改用 ord() 轉換移出與移入的字元",
+    "            start = i - k + 1  # <- [NEW] 計算當前視窗 [i - k + 1, i] 的起始索引",
+    "            if h == needle_hash and haystack[start:start + k] == needle:  # <- [MOD] 將原本計數雜湊出現次數改為比對目標雜湊並驗證子字串以防碰撞",
+    "                return start  # <- [NEW] 一旦匹配立即回傳首次出現的起始索引",
+    "",
+    "        return -1  # <- [MOD] 若整個 haystack 皆無匹配視窗則回傳 -1"
+  ],
+  "annotatedCode": "class Solution:\n    def strStr(self, haystack: str, needle: str) -> int:\n        k = len(needle)\n        [[new|if k > len(haystack):|Early return -1 when needle is longer than haystack|若 needle 長度大於 haystack，不可能匹配，提前回傳 -1]]\n            return -1\n\n        base = 131313\n        mod = 10**9 + 7\n        power = pow(base, k - 1, mod)\n\n        [[new|needle_hash = 0|Compute target polynomial hash of needle alongside the initial window hash|同步計算目標字串 needle 的多項式雜湊值，作為比對基準]]\n        h = 0\n        for i in range(k):\n            [[new|needle_hash = (needle_hash * base + ord(needle[i])) % mod|Accumulate needle hash using ord() to encode each character as an integer|使用 ord() 將字元轉為整數，累計計算 needle 的雜湊值]]\n            [[mod|h = (h * base + ord(haystack[i])) % mod|Encode haystack characters with ord() instead of using raw integer elements|改用 ord() 將字串字元轉為整數進行雜湊，取代模板中直接使用整數元素]]\n\n        [[new|if h == needle_hash and haystack[:k] == needle:|Double-check exact substring equality on hash match to guard against hash collisions|雜湊值相等時再比對原始子字串以防雜湊碰撞，匹配則回傳起始索引 0]]\n            return 0\n\n        for i in range(k, len(haystack)):\n            [[mod|h = ((h - ord(haystack[i - k]) * power) * base + ord(haystack[i])) % mod|Roll the hash using ord() for outgoing and incoming characters|滑動視窗更新雜湊時，改用 ord() 轉換移出與移入的字元]]\n            [[new|start = i - k + 1|Compute the starting index of the current window [i - k + 1, i]|計算當前視窗 [i - k + 1, i] 的起始索引]]\n            [[mod|if h == needle_hash and haystack[start:start + k] == needle:|Replace frequency counting with target hash check and collision double-check|將原本計數雜湊出現次數改為比對目標雜湊並驗證子字串以防碰撞]]\n                [[new|return start|Return the first occurrence index immediately upon match|一旦匹配立即回傳首次出現的起始索引]]\n\n        [[mod|return -1|Return -1 if no window matches needle|若整個 haystack 皆無匹配視窗則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "haystack": "sadbutsad",
+        "needle": "sad"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "haystack": "leetcode",
+        "needle": "leeto"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "haystack": "hello",
+        "needle": "ll"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "haystack": "abcdef",
+        "needle": "def"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "haystack": "ab",
+        "needle": "abc"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "haystack": "abc",
+        "needle": "abc"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "haystack": "a",
+        "needle": "a"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "haystack": "mississippi",
+        "needle": "issip"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "haystack": "aaaaab",
+        "needle": "aab"
+      },
+      "expected": 3
+    }
+  ]
+}

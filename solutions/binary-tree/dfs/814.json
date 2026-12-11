@@ -1,0 +1,211 @@
+{
+  "problemId": 814,
+  "titleSlug": "binary-tree-pruning",
+  "title": "Binary Tree Pruning",
+  "titleZh": "二元樹剪枝",
+  "difficulty": "Medium",
+  "rating": 1380.2,
+  "contest": "Weekly Contest 79",
+  "leetcodeUrl": "https://leetcode.com/problems/binary-tree-pruning/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "postorder": "後序遞迴函式（對應模板的 postorder），修剪以 node 為根的子樹並回傳修剪後的根節點（若整棵子樹不含 1 則回傳 None）",
+    "node": "當前進行後序走訪的二元樹節點（對應模板的 node）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h) (recursion stack, where h is the height of the tree, O(n) worst case for skewed trees)"
+  },
+  "summary": "要移除二元樹中所有不包含 1 的子樹，必須先由下而上處理完左右子樹的剪枝結果，才能判斷當前節點是否需要一併剪除，因此完全契合二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)）。在 postorder(node) 中，先分別遞迴修剪左右子樹並更新 node.left 與 node.right 指標；接著在後序位置檢查：若當前節點 node.val == 0 且左右子樹皆已被剪空（not node.left and not node.right），代表以 node 為根的整棵子樹完全不含 1，直接回傳 None 讓父節點斷開連結；否則保留並回傳 node。每個節點僅拜訪一次，時間複雜度為 O(n)，遞迴堆疊空間複雜度為 O(h)。",
+  "entryPoint": "pruneTree",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def pruneTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:",
+    "        def postorder(node: Optional[TreeNode]) -> Optional[TreeNode]:",
+    "            if not node:",
+    "                return None",
+    "            node.left = postorder(node.left)  # <- [MOD] 先遞迴修剪左子樹，並以回傳結果更新左子節點指標",
+    "            node.right = postorder(node.right)  # <- [MOD] 遞迴修剪右子樹，並以回傳結果更新右子節點指標",
+    "            if node.val == 0 and not node.left and not node.right:  # <- [MOD] 後序處理：若當前節點值為 0 且左右子樹皆為空，則剪除此節點（取代原模板的 print）",
+    "                return None  # <- [NEW] 回傳 None 以從父節點移除這棵不含 1 的子樹",
+    "            return node  # <- [NEW] 子樹中包含至少一個 1，保留並回傳當前節點",
+    "",
+    "        return postorder(root)  # <- [NEW] 回傳剪枝後的樹根（若整棵樹皆為 0 則回傳 None）"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def pruneTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        def postorder(node: Optional[TreeNode]) -> Optional[TreeNode]:\n            if not node:\n                return None\n            [[mod|node.left = postorder(node.left)|Prune left subtree first and reattach the resulting root|先遞迴修剪左子樹，並以回傳結果更新左子節點指標]]\n            [[mod|node.right = postorder(node.right)|Prune right subtree first and reattach the resulting root|遞迴修剪右子樹，並以回傳結果更新右子節點指標]]\n            [[mod|if node.val == 0 and not node.left and not node.right:|Postorder check: prune current node if its value is 0 and both subtrees were pruned (replaces print)|後序處理：若當前節點值為 0 且左右子樹皆為空，則剪除此節點（取代原模板的 print）]]\n                [[new|return None|Return None to remove this all-zero subtree from its parent|回傳 None 以從父節點移除這棵不含 1 的子樹]]\n            [[new|return node|Keep current node since its subtree contains at least one 1|子樹中包含至少一個 1，保留並回傳當前節點]]\n\n        [[new|return postorder(root)|Return the pruned tree root (or None if the entire tree was pruned)|回傳剪枝後的樹根（若整棵樹皆為 0 則回傳 None）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          0,
+          0,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        1,
+        null,
+        0,
+        null,
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        1,
+        null,
+        1,
+        null,
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        null,
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          null,
+          0,
+          null,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        0,
+        0,
+        null,
+        0,
+        null,
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          0,
+          0,
+          null,
+          null,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeOutput": true,
+      "expected": [
+        0,
+        null,
+        0,
+        null,
+        1
+      ]
+    }
+  ]
+}

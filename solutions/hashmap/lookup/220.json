@@ -1,0 +1,144 @@
+{
+  "problemId": 220,
+  "titleSlug": "contains-duplicate-iii",
+  "title": "Contains Duplicate III",
+  "titleZh": "存在重複元素 III",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/contains-duplicate-iii/",
+  "officialTags": [
+    "Array",
+    "Sliding Window",
+    "Sorting",
+    "Bucket Sort",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_1.py",
+  "variableMapping": {
+    "nums": "輸入整數陣列",
+    "indexDiff": "允許的最大索引距離上限 abs(i - j) <= indexDiff",
+    "valueDiff": "允許的最大數值差上限 abs(nums[i] - nums[j]) <= valueDiff",
+    "width": "每個桶的值域寬度 valueDiff + 1，確保同桶內任意兩數差值皆不超過 valueDiff",
+    "seen": "滑動視窗雜湊表，維護目前視窗內各桶編號對應的元素值 {bucket_id: num}",
+    "i": "當前遍歷元素的索引",
+    "num": "當前遍歷的元素值",
+    "bucket_id": "元素 num 透過向下取整除法 num // width 映射到的桶編號"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(min(n, indexDiff))"
+  },
+  "summary": "結合滑動視窗與桶排序（Bucket Sort）思想，在 O(n) 時間與 O(min(n, indexDiff)) 空間內判斷是否存在滿足索引差與數值差條件的元素對。將整數值域劃分為寬度 width = valueDiff + 1 的連續桶，並利用 Python 的向下取整除法 bucket_id = num // width 進行分桶（對正負整數皆能嚴格對齊每桶 width 個整數）。遍歷陣列時，雜湊表 seen 僅維護當前索引前 indexDiff 個元素所佔用的桶：若 bucket_id 已存在於 seen，代表同桶內必有元素與 num 差值不超過 valueDiff，立即回傳 True；否則僅需檢查相鄰桶 bucket_id - 1 與 bucket_id + 1 中的元素是否與 num 差值不超過 valueDiff。若皆未命中，將 num 存入 seen[bucket_id]，並在 i >= indexDiff 時刪除已滑出視窗的 nums[i - indexDiff] 對應桶（因同桶命中會提前回傳，故每個桶至多只含一個元素，可直接刪除）。",
+  "entryPoint": "containsNearbyAlmostDuplicate",
+  "devPreview": [
+    "class Solution:",
+    "    def containsNearbyAlmostDuplicate(self, nums: list[int], indexDiff: int, valueDiff: int) -> bool:",
+    "        if indexDiff <= 0 or valueDiff < 0:  # <- [NEW] 若索引距離上限 <= 0 或數值差上限 < 0，直接回傳 False",
+    "            return False",
+    "        width = valueDiff + 1  # <- [NEW] 設定桶寬為 valueDiff + 1，確保同桶內任意兩數差值必 <= valueDiff",
+    "        seen = {}",
+    "        for i, num in enumerate(nums):",
+    "            bucket_id = num // width  # <- [MOD] 使用 Python 向下取整除法計算元素所屬桶編號（負數同樣能均勻分桶）",
+    "            if bucket_id in seen:  # <- [MOD] 同一桶內已存在元素時，兩數差值必 <= valueDiff",
+    "                return True  # <- [MOD] 同桶命中時立即回傳 True",
+    "            if bucket_id - 1 in seen and num - seen[bucket_id - 1] <= valueDiff:  # <- [NEW] 檢查左側相鄰桶是否存在與 num 差值 <= valueDiff 的元素",
+    "                return True",
+    "            if bucket_id + 1 in seen and seen[bucket_id + 1] - num <= valueDiff:  # <- [NEW] 檢查右側相鄰桶是否存在與 num 差值 <= valueDiff 的元素",
+    "                return True",
+    "            seen[bucket_id] = num  # <- [MOD] 將當前元素存入對應桶中（每個桶在回傳前最多只會有一個元素）",
+    "            if i >= indexDiff:  # <- [NEW] 當索引達到 indexDiff 時，移除滑出視窗範圍的舊元素所屬桶",
+    "                del seen[nums[i - indexDiff] // width]",
+    "        return False  # <- [MOD] 遍歷結束皆未找到符合條件的數對則回傳 False"
+  ],
+  "annotatedCode": "class Solution:\n    def containsNearbyAlmostDuplicate(self, nums: list[int], indexDiff: int, valueDiff: int) -> bool:\n        [[new|if indexDiff <= 0 or valueDiff < 0:|Return False immediately if indexDiff <= 0 or valueDiff < 0|若索引距離上限 <= 0 或數值差上限 < 0，直接回傳 False]]\n            return False\n        [[new|width = valueDiff + 1|Set bucket width to valueDiff + 1 so any two numbers in the same bucket differ by at most valueDiff|設定桶寬為 valueDiff + 1，確保同桶內任意兩數差值必 <= valueDiff]]\n        seen = {}\n        for i, num in enumerate(nums):\n            [[mod|bucket_id = num // width|Map num to its bucket ID using Python floor division (works cleanly for negative numbers too)|使用 Python 向下取整除法計算元素所屬桶編號（負數同樣能均勻分桶）]]\n            if [[mod|bucket_id in seen|Same bucket guarantees abs(num - seen[bucket_id]) <= valueDiff|同一桶內已存在元素時，兩數差值必 <= valueDiff]]:\n                return [[mod|True|Return True immediately upon finding a valid pair in the same bucket|同桶命中時立即回傳 True]]\n            [[new|if bucket_id - 1 in seen and num - seen[bucket_id - 1] <= valueDiff:|Check the left adjacent bucket for a value within valueDiff|檢查左側相鄰桶是否存在與 num 差值 <= valueDiff 的元素]]\n                return True\n            [[new|if bucket_id + 1 in seen and seen[bucket_id + 1] - num <= valueDiff:|Check the right adjacent bucket for a value within valueDiff|檢查右側相鄰桶是否存在與 num 差值 <= valueDiff 的元素]]\n                return True\n            [[mod|seen[bucket_id] = num|Store num in its bucket (at most one active element per bucket)|將當前元素存入對應桶中（每個桶在回傳前最多只會有一個元素）]]\n            [[new|if i >= indexDiff:|Evict the element sliding out of the window of size indexDiff|當索引達到 indexDiff 時，移除滑出視窗範圍的舊元素所屬桶]]\n                del seen[nums[i - indexDiff] // width]\n        return [[mod|False|Return False if no valid pair exists across the entire array|遍歷結束皆未找到符合條件的數對則回傳 False]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          1
+        ],
+        "indexDiff": 3,
+        "valueDiff": 0
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          9,
+          1,
+          5,
+          9
+        ],
+        "indexDiff": 2,
+        "valueDiff": 3
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          -3,
+          3
+        ],
+        "indexDiff": 2,
+        "valueDiff": 4
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          -3,
+          3,
+          -2
+        ],
+        "indexDiff": 2,
+        "valueDiff": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ],
+        "indexDiff": 0,
+        "valueDiff": 1
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          5,
+          0
+        ],
+        "indexDiff": 2,
+        "valueDiff": 4
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -1
+        ],
+        "indexDiff": 1,
+        "valueDiff": 0
+      },
+      "expected": true
+    }
+  ]
+}

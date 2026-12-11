@@ -1,0 +1,99 @@
+{
+  "problemId": 132,
+  "titleSlug": "palindrome-partitioning-ii",
+  "title": "Palindrome Partitioning II",
+  "titleZh": "分割回文串 II",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/palindrome-partitioning-ii/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "palindrome/standard"
+  ],
+  "templateVariant": "patterns/palindrome/standard_2.py",
+  "variableMapping": {
+    "s": "s（輸入字串）",
+    "expand_from_center": "expand_from_center（從中心向兩側擴展以同步更新最少分割次數 dp 的輔助函式）",
+    "max_len": "dp（dp[i] 表示前綴 s[:i] 的最少回文分割次數，dp[0] = -1）"
+  },
+  "complexity": {
+    "time": "O(N^2)",
+    "space": "O(N)"
+  },
+  "summary": "套用中心擴展回文模板（standard_2.py）並結合一維動態規劃。令 dp[i] 表示前綴 s[:i] 的最少切割次數（初始化 dp[i] = i - 1，其中 dp[0] = -1 作為哨兵以處理整段前綴本身即為回文的情況）。由左至右枚舉每個回文中心 i（奇數中心 (i, i) 與偶數中心 (i, i + 1)），在 expand_from_center 向外擴展且 s[left] == s[right] 時，由於所有結尾於 left - 1 的回文中心皆小於 i，dp[left] 已確定為最優值，因此可直接鬆弛更新 dp[right + 1] = min(dp[right + 1], dp[left] + 1)，達到 O(N^2) 時間與 O(N) 空間複雜度。",
+  "entryPoint": "minCut",
+  "devPreview": [
+    "class Solution:",
+    "    def minCut(self, s: str) -> int:",
+    "        n = len(s)  # <- [NEW] 記錄字串長度以建立 DP 陣列",
+    "        dp = [i - 1 for i in range(n + 1)]  # <- [MOD] 初始化 dp[i] = i - 1（前綴 s[:i] 最少切割次數，dp[0] = -1 作為哨兵），取代原本的 max_len = 0",
+    "",
+    "        def expand_from_center(left, right):  # O(N) for one time",
+    "            while left >= 0 and right < len(s):",
+    "                if s[left] != s[right]:",
+    "                    break",
+    "                dp[right + 1] = min(dp[right + 1], dp[left] + 1)  # <- [NEW] 當 s[left..right] 為回文時，以 dp[left] + 1 鬆弛更新前綴 s[:right + 1] 的最少切割次數",
+    "                left, right = left - 1, right + 1",
+    "",
+    "        for i in range(len(s)):",
+    "            expand_from_center(i, i)  # <- [MOD] 以 i 為中心向外擴展奇數長度回文並原地更新 dp",
+    "            if i + 1 < len(s):",
+    "                expand_from_center(i, i + 1)  # <- [MOD] 以 (i, i + 1) 為中心向外擴展偶數長度回文並原地更新 dp",
+    "",
+    "        return dp[n]  # <- [MOD] 回傳整個字串 s[:n] 的最少切割次數 dp[n]，而非回傳 max_len"
+  ],
+  "annotatedCode": "class Solution:\n    def minCut(self, s: str) -> int:\n        [[new|n = len(s)|Store string length for DP table sizing|記錄字串長度以建立 DP 陣列]]\n        [[mod|dp = [i - 1 for i in range(n + 1)]|Initialize dp[i] = i - 1 (min cuts for prefix s[:i], with dp[0] = -1 sentinel) instead of max_len = 0|初始化 dp[i] = i - 1（前綴 s[:i] 最少切割次數，dp[0] = -1 作為哨兵），取代原本的 max_len = 0]]\n\n        def expand_from_center(left, right):  # O(N) for one time\n            while left >= 0 and right < len(s):\n                if s[left] != s[right]:\n                    break\n                [[new|dp[right + 1] = min(dp[right + 1], dp[left] + 1)|Since s[left..right] is a palindrome, relax min cuts for prefix s[:right + 1] using dp[left] + 1|當 s[left..right] 為回文時，以 dp[left] + 1 鬆弛更新前綴 s[:right + 1] 的最少切割次數]]\n                left, right = left - 1, right + 1\n\n        for i in range(len(s)):\n            [[mod|expand_from_center(i, i)|Expand odd-length palindromes centered at i and relax dp in place|以 i 為中心向外擴展奇數長度回文並原地更新 dp]]\n            if i + 1 < len(s):\n                [[mod|expand_from_center(i, i + 1)|Expand even-length palindromes centered at (i, i + 1) and relax dp in place|以 (i, i + 1) 為中心向外擴展偶數長度回文並原地更新 dp]]\n\n        [[mod|return dp[n]|Return minimum cuts needed for the full string s[:n] instead of max_len|回傳整個字串 s[:n] 的最少切割次數 dp[n]，而非回傳 max_len]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aab"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "ab"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aba"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abbab"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abccba"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "cdd"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "cabababcbc"
+      },
+      "expected": 3
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "problemId": 393,
+  "titleSlug": "utf-8-validation",
+  "title": "UTF-8 Validation",
+  "titleZh": "UTF-8 編碼驗證",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/utf-8-validation/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "data": "輸入的整數陣列，每個整數的最低 8 位元代表 1 個位元組",
+    "remaining": "目前多字節 UTF-8 字元還需要匹配的後續接續位元組（10xxxxxx）數量",
+    "num": "目前遍歷到的輸入整數",
+    "byte": "透過 num & 0xFF 擷取出的最低 8 位元無號位元組"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "使用位元前綴有限狀態機線性驗證 UTF-8 位元組序列。維護計數器 remaining 表示目前尚未收齊的後續接續位元組數量。遍歷 data 中每個整數並以 num & 0xFF 擷取最低 8 位元 byte：當 remaining 為 0 時，該位元組必為新字元的起始位元組，透過右移檢查前綴——0xxxxxxx 為單字節字元（remaining 維持 0）、110xxxxx 需 1 個接續位元組、1110xxxx 需 2 個、11110xxx 需 3 個，其餘前綴（如 10xxxxxx 或超過 4 位元組的 11111xxx）皆非法並直接回傳 False；當 remaining > 0 時，該位元組必為接續位元組，檢查 byte >> 6 == 0b10，不符則回傳 False，相符則將 remaining 減 1。遍歷結束後回傳 remaining == 0 以防最後一個多字節字元遭到截斷。時間複雜度 O(n)，空間複雜度 O(1)。",
+  "entryPoint": "validUtf8",
+  "devPreview": [
+    "class Solution:",
+    "    def validUtf8(self, data: list[int]) -> bool:",
+    "        remaining = 0  # <- [NEW] 記錄目前多字節字元還需要多少個 10xxxxxx 接續位元組",
+    "        for num in data:  # <- [NEW] 線性遍歷輸入陣列中的每個整數",
+    "            byte = num & 0xFF  # <- [NEW] 僅保留每個整數的最低 8 位元作為目前位元組",
+    "            if remaining == 0:  # <- [NEW] 若沒有待匹配的接續位元組，將目前位元組視為新字元的起始位元組",
+    "                if (byte >> 7) == 0:  # <- [NEW] 前綴為 0xxxxxxx：1 位元組字元，不需後續接續位元組",
+    "                    continue",
+    "                elif (byte >> 5) == 0b110:  # <- [NEW] 前綴為 110xxxxx：2 位元組字元，需 1 個接續位元組",
+    "                    remaining = 1",
+    "                elif (byte >> 4) == 0b1110:  # <- [NEW] 前綴為 1110xxxx：3 位元組字元，需 2 個接續位元組",
+    "                    remaining = 2",
+    "                elif (byte >> 3) == 0b11110:  # <- [NEW] 前綴為 11110xxx：4 位元組字元，需 3 個接續位元組",
+    "                    remaining = 3",
+    "                else:",
+    "                    return False  # <- [NEW] 起始位元組前綴不合法（如孤立的 10xxxxxx 或 11111xxx 以上），直接回傳 False",
+    "            else:",
+    "                if (byte >> 6) != 0b10:  # <- [NEW] 接續位元組的最高 2 位元必須為 10，否則不合法",
+    "                    return False",
+    "                remaining -= 1  # <- [NEW] 成功匹配一個接續位元組，將剩餘需求數減 1",
+    "        return remaining == 0  # <- [NEW] 遍歷結束時不可仍有未收齊的接續位元組"
+  ],
+  "annotatedCode": "class Solution:\n    def validUtf8(self, data: list[int]) -> bool:\n        [[new|remaining = 0|Track how many continuation bytes (10xxxxxx) are still expected|記錄目前多字節字元還需要多少個 10xxxxxx 接續位元組]]\n        [[new|for num in data:|Scan each integer in the input sequence once|線性遍歷輸入陣列中的每個整數]]\n            [[new|byte = num & 0xFF|Mask to keep only the least significant 8 bits|僅保留每個整數的最低 8 位元作為目前位元組]]\n            [[new|if remaining == 0:|Expect a leading byte of a new UTF-8 character|若沒有待匹配的接續位元組，將目前位元組視為新字元的起始位元組]]\n                [[new|if (byte >> 7) == 0:|1-byte character (0xxxxxxx) requires no continuation bytes|前綴為 0xxxxxxx：1 位元組字元，不需後續接續位元組]]\n                    continue\n                [[new|elif (byte >> 5) == 0b110:|2-byte character (110xxxxx) expects 1 continuation byte|前綴為 110xxxxx：2 位元組字元，需 1 個接續位元組]]\n                    remaining = 1\n                [[new|elif (byte >> 4) == 0b1110:|3-byte character (1110xxxx) expects 2 continuation bytes|前綴為 1110xxxx：3 位元組字元，需 2 個接續位元組]]\n                    remaining = 2\n                [[new|elif (byte >> 3) == 0b11110:|4-byte character (11110xxx) expects 3 continuation bytes|前綴為 11110xxx：4 位元組字元，需 3 個接續位元組]]\n                    remaining = 3\n                else:\n                    [[new|return False|Reject invalid leading byte (e.g., 10xxxxxx or >=5-byte prefix)|起始位元組前綴不合法（如孤立的 10xxxxxx 或 11111xxx 以上），直接回傳 False]]\n            else:\n                [[new|if (byte >> 6) != 0b10:|Continuation byte must start with binary prefix 10|接續位元組的最高 2 位元必須為 10，否則不合法]]\n                    return False\n                [[new|remaining -= 1|Consume one expected continuation byte|成功匹配一個接續位元組，將剩餘需求數減 1]]\n        [[new|return remaining == 0|Ensure no multi-byte character was truncated at the end|遍歷結束時不可仍有未收齊的接續位元組]]\n",
+  "testCases": [
+    {
+      "input": {
+        "data": [
+          197,
+          130,
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "data": [
+          235,
+          140,
+          4
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "data": [
+          255
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "data": [
+          240,
+          162,
+          138,
+          147
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "data": [
+          145
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "data": [
+          237
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "data": [
+          0
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "data": [
+          248,
+          130,
+          130,
+          130,
+          130
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

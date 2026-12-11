@@ -1,0 +1,141 @@
+{
+  "problemId": 433,
+  "titleSlug": "minimum-genetic-mutation",
+  "title": "Minimum Genetic Mutation",
+  "titleZh": "最小基因變化",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-genetic-mutation/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Breadth-First Search",
+    "Bidirectional Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "startGene": "src（BFS 起始基因字串節點，初始變化次數為 0）",
+    "endGene": "目標基因字串，首次抵達時即為最少變化次數",
+    "bank_set": "合法基因庫的雜湊集合，用於 O(1) 查詢候選基因是否合法",
+    "visited": "visited（以雜湊集合記錄已造訪的基因字串，取代布林陣列以防止重複展開）",
+    "queue": "queue（雙端佇列，儲存 (基因字串, 變化步數) 以執行無權最短路徑 BFS）",
+    "node": "node（當前從佇列彈出並展開的基因字串）",
+    "steps": "從 startGene 變化至當前 node 所經歷的步數",
+    "neighbor": "neighbor（將 node 單一字元替換為 A/C/G/T 後產生的候選鄰居基因）"
+  },
+  "complexity": {
+    "time": "O(B * L^2) where B = len(bank) and L = 8 (each valid gene is expanded at most once across L positions x 4 bases with O(L) string construction and hashing; effectively O(B) since L is fixed at 8)",
+    "space": "O(B * L) (bank_set, visited, and queue store at most B + 1 gene strings of length L)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 visited、queue、node 與 neighbor 的核心結構。將每個長度為 8 的基因字串視為隱式無權圖的節點，僅差一個字元且存在於基因庫 bank 中的基因視為相鄰邊，透過 BFS 逐層展開可保證首次抵達 endGene 時即為最少變化次數。相較於原模板的關鍵調整包括：開頭處理 startGene == endGene 直接回傳 0，並將 bank 轉為雜湊集合 bank_set，若 endGene 不在其中立即回傳 -1；改以集合 visited = {startGene} 取代布林陣列，並在 queue 中存放 (node, steps) 元組以追蹤步數；展開每個 node 時枚舉每個字元位置並嘗試替換為 A、C、G、T 動態生成隱式鄰居 neighbor，確認存在於 bank_set 且未造訪後標記已造訪並入列，一旦 neighbor == endGene 立即回傳 steps + 1，佇列耗盡則回傳 -1。",
+  "entryPoint": "minMutation",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minMutation(self, startGene: str, endGene: str, bank: List[str]) -> int:",
+    "        if startGene == endGene: return 0  # <- [NEW] 若起始基因與目標基因相同，無需任何變化直接回傳 0",
+    "        bank_set = set(bank)  # <- [NEW] 將基因庫轉為雜湊集合，提供 O(1) 合法性查詢",
+    "        if endGene not in bank_set: return -1  # <- [NEW] 若目標基因不在基因庫中，無法完成變化，直接回傳 -1",
+    "        visited = {startGene}  # <- [MOD] 改以雜湊集合記錄已造訪的基因字串，取代原模板的布林陣列 visited",
+    "        queue = deque([(startGene, 0)])  # <- [MOD] 在雙端佇列中存放 (基因字串, 步數) 元組以追蹤最短變化次數",
+    "",
+    "        while queue:",
+    "            node, steps = queue.popleft()  # <- [MOD] 取出當前基因節點與對應的變化步數",
+    "            for i in range(len(node)):  # <- [MOD] 枚舉每個字元位置以動態生成隱式圖鄰居，取代原模板遍歷鄰接表（graph[node]）",
+    "                prefix, suffix = node[:i], node[i + 1:]  # <- [NEW] 切出位置 i 的前後綴以組裝單字元變化",
+    "                for ch in \"ACGT\":  # <- [NEW] 嘗試將位置 i 替換為四種鹼基字元 A、C、G、T",
+    "                    if ch == node[i]: continue  # <- [NEW] 跳過與原字元相同的情況",
+    "                    neighbor = prefix + ch + suffix  # <- [NEW] 組合出僅差一個字元的候選鄰居基因",
+    "                    if neighbor in bank_set and neighbor not in visited:  # <- [MOD] 檢查候選鄰居是否為基因庫內尚未造訪的合法基因",
+    "                        if neighbor == endGene: return steps + 1  # <- [NEW] 首次抵達目標基因時立即回傳最少變化次數 steps + 1",
+    "                        visited.add(neighbor)  # <- [MOD] 將鄰居基因加入已造訪集合（等同模板的 visited[neighbor] = True）",
+    "                        queue.append((neighbor, steps + 1))  # <- [MOD] 將鄰居基因與遞增後的步數加入佇列",
+    "        return -1  # <- [NEW] 搜尋所有可達基因後仍無法抵達 endGene，回傳 -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def minMutation(self, startGene: str, endGene: str, bank: List[str]) -> int:\n        [[new|if startGene == endGene: return 0|Return 0 immediately when startGene already equals endGene|若起始基因與目標基因相同，無需任何變化直接回傳 0]]\n        [[new|bank_set = set(bank)|Convert gene bank to a hash set for O(1) validity lookups|將基因庫轉為雜湊集合，提供 O(1) 合法性查詢]]\n        [[new|if endGene not in bank_set: return -1|Early exit with -1 if endGene is not present in the valid gene bank|若目標基因不在基因庫中，無法完成變化，直接回傳 -1]]\n        [[mod|visited = {startGene}|Use a hash set to track visited gene strings instead of a boolean array|改以雜湊集合記錄已造訪的基因字串，取代原模板的布林陣列 visited]]\n        [[mod|queue = deque([(startGene, 0)])|Store (gene, steps) tuples in the deque to track shortest mutation distance|在雙端佇列中存放 (基因字串, 步數) 元組以追蹤最短變化次數]]\n\n        while queue:\n            [[mod|node, steps = queue.popleft()|Pop the current gene node along with its mutation step count|取出當前基因節點與對應的變化步數]]\n            [[mod|for i in range(len(node)):|Enumerate character indices to generate implicit-graph neighbors instead of iterating graph[node]|枚舉每個字元位置以動態生成隱式圖鄰居，取代原模板遍歷鄰接表（graph[node]）]]\n                [[new|prefix, suffix = node[:i], node[i + 1:]|Slice prefix and suffix around index i for single-character mutation|切出位置 i 的前後綴以組裝單字元變化]]\n                [[new|for ch in \"ACGT\":|Try replacing index i with each valid nucleotide base in ACGT|嘗試將位置 i 替換為四種鹼基字元 A、C、G、T]]\n                    [[new|if ch == node[i]: continue|Skip replacing with the identical character|跳過與原字元相同的情況]]\n                    [[new|neighbor = prefix + ch + suffix|Construct candidate neighbor gene differing by one character|組合出僅差一個字元的候選鄰居基因]]\n                    [[mod|if neighbor in bank_set and neighbor not in visited:|Check that neighbor is a valid unvisited gene in bank_set|檢查候選鄰居是否為基因庫內尚未造訪的合法基因]]\n                        [[new|if neighbor == endGene: return steps + 1|Return minimum mutation count immediately upon reaching endGene|首次抵達目標基因時立即回傳最少變化次數 steps + 1]]\n                        [[mod|visited.add(neighbor)|Mark neighbor as visited in the hash set|將鄰居基因加入已造訪集合（等同模板的 visited[neighbor] = True）]]\n                        [[mod|queue.append((neighbor, steps + 1))|Enqueue neighbor with incremented step count|將鄰居基因與遞增後的步數加入佇列]]\n        [[new|return -1|Return -1 if BFS exhausts all reachable mutations without reaching endGene|搜尋所有可達基因後仍無法抵達 endGene，回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "startGene": "AACCGGTT",
+        "endGene": "AACCGGTA",
+        "bank": [
+          "AACCGGTA"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "startGene": "AACCGGTT",
+        "endGene": "AAACGGTA",
+        "bank": [
+          "AACCGGTA",
+          "AACCGCTA",
+          "AAACGGTA"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "startGene": "AACCGGTT",
+        "endGene": "AAACGGTA",
+        "bank": [
+          "AACCGGTA",
+          "AACCGCTA"
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "startGene": "AACCGGTT",
+        "endGene": "AAACGGTA",
+        "bank": [
+          "AACCGCTA",
+          "AAACGGTA"
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "startGene": "AACCGGTT",
+        "endGene": "AACCGGTA",
+        "bank": []
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "startGene": "AACCGGTT",
+        "endGene": "AACCGGTT",
+        "bank": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "startGene": "AAAAACCC",
+        "endGene": "AACCCCCC",
+        "bank": [
+          "AAAAACCC",
+          "AAAACCCA",
+          "AAAACCGA",
+          "AAAACCGG",
+          "AAAACCCC",
+          "AAACCCCC",
+          "AACCCCCC",
+          "TTTTTTTT"
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

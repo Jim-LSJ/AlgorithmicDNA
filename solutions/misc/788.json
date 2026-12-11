@@ -1,0 +1,102 @@
+{
+  "problemId": 788,
+  "titleSlug": "rotated-digits",
+  "title": "Rotated Digits",
+  "titleZh": "旋轉數字",
+  "difficulty": "Medium",
+  "rating": 1396.8,
+  "contest": "Weekly Contest 73",
+  "leetcodeUrl": "https://leetcode.com/problems/rotated-digits/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "輸入的正整數上限，計算區間 [1, n] 內好數的個數",
+    "dp": "狀態陣列，dp[i] 記錄整數 i 旋轉後的狀態（0 無效、1 有效且不變、2 有效且改變）",
+    "count": "區間 [1, n] 內符合條件的好數總數",
+    "i": "目前枚舉檢查的整數",
+    "a": "去除個位數後的高位前綴狀態 dp[i // 10]",
+    "b": "個位數字的旋轉狀態 dp[i % 10]"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用線性動態規劃（Linear DP）判斷區間 [1, n] 中每個整數旋轉 180 度後是否為有效且與原數不同的好數。定義狀態 dp[i] ∈ {0, 1, 2}：0 表示含無效數字 {3, 4, 7}、1 表示所有位數皆屬 {0, 1, 8}（旋轉後仍有效但數值不變）、2 表示不含無效數字且至少包含一個 {2, 5, 6, 9}（旋轉後有效且數值改變，即為好數）。對於個位數 i < 10 直接賦予初始狀態（0、1、8 為 1；2、5、6、9 為 2；其餘維持 0）；對於多位數 i >= 10，將 i 拆分為高位前綴 i // 10 與個位數 i % 10，直接查詢已計算的狀態 a = dp[i // 10] 與 b = dp[i % 10]。只有當兩者皆非 0 時 i 才有效，且其合併狀態恰好為 max(a, b)（兩者皆為 1 則不變仍為 1，只要有一者為 2 即成為好數 2）。由於 dp[0] = 1 不會被計入好數，遍歷 0 到 n 並統計 dp[i] == 2 的個數即為答案。每個數字僅需 O(1) 轉移，整體時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "rotatedDigits",
+  "devPreview": [
+    "class Solution:",
+    "    def rotatedDigits(self, n: int) -> int:",
+    "        dp = [0] * (n + 1)  # <- [NEW] 建立狀態陣列：0 無效、1 有效不變、2 有效且改變（好數）",
+    "        count = 0",
+    "        for i in range(n + 1):",
+    "            if i < 10:",
+    "                if i in (0, 1, 8):  # <- [NEW] 個位數 0、1、8 旋轉後仍為自身，標記為有效不變（1）",
+    "                    dp[i] = 1",
+    "                elif i in (2, 5, 6, 9):  # <- [NEW] 個位數 2、5、6、9 旋轉後變為不同有效數字，標記為好數（2）",
+    "                    dp[i] = 2",
+    "            else:",
+    "                a, b = dp[i // 10], dp[i % 10]  # <- [NEW] 拆分高位前綴與個位數，重複利用已計算的子問題狀態",
+    "                if a and b:",
+    "                    dp[i] = max(a, b)  # <- [NEW] 兩部分皆有效時，只要任一部分為 2 整體即為好數，否則仍為 1",
+    "            if dp[i] == 2:",
+    "                count += 1",
+    "        return count"
+  ],
+  "annotatedCode": "class Solution:\n    def rotatedDigits(self, n: int) -> int:\n        [[new|dp = [0] * (n + 1)|State table: 0 = invalid, 1 = valid and unchanged, 2 = valid and changed (good)|建立狀態陣列：0 無效、1 有效不變、2 有效且改變（好數）]]\n        count = 0\n        for i in range(n + 1):\n            if i < 10:\n                [[new|if i in (0, 1, 8):|Single digits 0, 1, 8 rotate to themselves (valid, unchanged)|個位數 0、1、8 旋轉後仍為自身，標記為有效不變（1）]]\n                    dp[i] = 1\n                [[new|elif i in (2, 5, 6, 9):|Single digits 2, 5, 6, 9 rotate to a different valid digit (good)|個位數 2、5、6、9 旋轉後變為不同有效數字，標記為好數（2）]]\n                    dp[i] = 2\n            else:\n                [[new|a, b = dp[i // 10], dp[i % 10]|Split i into prefix and last digit to reuse previously computed states|拆分高位前綴與個位數，重複利用已計算的子問題狀態]]\n                if a and b:\n                    [[new|dp[i] = max(a, b)|When both parts are valid, max gives 2 if either changes and 1 otherwise|兩部分皆有效時，只要任一部分為 2 整體即為好數，否則仍為 1]]\n            if dp[i] == 2:\n                count += 1\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 9
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 20
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 100
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "n": 857
+      },
+      "expected": 247
+    },
+    {
+      "input": {
+        "n": 10000
+      },
+      "expected": 2320
+    }
+  ]
+}

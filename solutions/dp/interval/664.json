@@ -1,0 +1,106 @@
+{
+  "problemId": 664,
+  "titleSlug": "strange-printer",
+  "title": "Strange Printer",
+  "titleZh": "奇怪的印表機",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/strange-printer/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "s": "原始目標字串，由小寫英文字母組成",
+    "chars": "壓縮連續重複字元後的字元陣列，因為相鄰相同字元總能在同一次列印中一併完成",
+    "dp": "帶 @lru_cache(None) 記憶化的區間遞迴函式，回傳列印閉區間 chars[left..right] 所需的最少列印次數",
+    "left": "目前處理閉區間的左邊界索引（含）",
+    "right": "目前處理閉區間的右邊界索引（含）",
+    "best": "目前閉區間 [left, right] 枚舉單獨列印與延伸覆蓋切分點後的最少列印次數",
+    "mid": "枚舉閉區間 [left + 1, right] 中與 chars[left] 相同字元的索引，用於將起始列印延伸至 mid 以省去一次列印"
+  },
+  "complexity": {
+    "time": "O(n^3)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用由上而下記憶化區間動態規劃（Interval DP with @lru_cache(None)）求解。首先觀察到連續相同的字元（如 \"aaa\"）永遠只需要一次列印即可同時完成，因此先將字串 s 的連續重複字元壓縮成 chars，大幅縮減狀態規模。接著定義 dp(left, right) 為列印閉區間 chars[left..right] 所需的最少次數：空區間（left > right）回傳 0，單字元區間（left == right）回傳 1。對於一般區間，基準策略是單獨列印 chars[left] 一次，再處理右側子區間，次數為 1 + dp(left + 1, right)。若區間內存在索引 mid（left < mid <= right）滿足 chars[mid] == chars[left]，代表當初列印 chars[left] 時可直接向右延伸覆蓋到 mid，不需額外花費列印次數，因此 [left, mid] 的最小列印次數等價於 dp(left, mid - 1)，再加上獨立的右側區間 dp(mid + 1, right)，取所有可能中的最小值。設壓縮後長度為 n，狀態數為 O(n^2)，每個狀態枚舉 O(n) 個切分點 mid，總時間複雜度 O(n^3)，空間複雜度 O(n^2)。",
+  "entryPoint": "strangePrinter",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def strangePrinter(self, s: str) -> int:",
+    "        chars = [ch for i, ch in enumerate(s) if i == 0 or s[i - 1] != ch]  # <- [NEW] 壓縮連續重複字元，因為相鄰相同字元總能在同一次列印中完成",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(left: int, right: int) -> int:",
+    "            if left > right:",
+    "                return 0",
+    "            if left == right:  # <- [NEW] 單一字元區間只需列印一次",
+    "                return 1",
+    "",
+    "            best = 1 + dp(left + 1, right)  # <- [MOD] 基準策略：單獨列印 chars[left] 一次，再加上右側區間的最少次數",
+    "            for mid in range(left + 1, right + 1):  # <- [MOD] 枚舉右側位置 mid，尋找與 chars[left] 相同的字元以合併列印",
+    "                if chars[mid] == chars[left]:  # <- [NEW] 當 chars[mid] 與 chars[left] 相同時，可將起始列印延伸覆蓋至 mid",
+    "                    best = min(best, dp(left, mid - 1) + dp(mid + 1, right))  # <- [MOD] 省去 mid 的單獨列印次數，拆分為 [left, mid - 1] 與 [mid + 1, right] 兩個獨立子區間",
+    "            return best",
+    "",
+    "        return dp(0, len(chars) - 1)  # <- [MOD] 求解壓縮後完整區間 [0, len(chars) - 1] 的最少列印次數"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def strangePrinter(self, s: str) -> int:\n        [[new|chars = [ch for i, ch in enumerate(s) if i == 0 or s[i - 1] != ch]|Compress consecutive duplicate characters since adjacent identical letters can always be printed in one turn|壓縮連續重複字元，因為相鄰相同字元總能在同一次列印中完成]]\n\n        @lru_cache(None)\n        def dp(left: int, right: int) -> int:\n            if left > right:\n                return 0\n            [[new|if left == right:|A single-character interval always requires exactly one print turn|單一字元區間只需列印一次]]\n                return 1\n\n            [[mod|best = 1 + dp(left + 1, right)|Baseline strategy: print chars[left] alone in one turn and solve the remaining suffix|基準策略：單獨列印 chars[left] 一次，再加上右側區間的最少次數]]\n            [[mod|for mid in range(left + 1, right + 1):|Iterate over split index mid in [left + 1, right] to find characters matching chars[left]|枚舉右側位置 mid，尋找與 chars[left] 相同的字元以合併列印]]\n                [[new|if chars[mid] == chars[left]:|When chars[mid] matches chars[left], extend the initial print of chars[left] to cover mid for free|當 chars[mid] 與 chars[left] 相同時，可將起始列印延伸覆蓋至 mid]]\n                    [[mod|best = min(best, dp(left, mid - 1) + dp(mid + 1, right))|Save one turn at mid by combining the cost of [left, mid - 1] and the independent suffix [mid + 1, right]|省去 mid 的單獨列印次數，拆分為 [left, mid - 1] 與 [mid + 1, right] 兩個獨立子區間]]\n            return best\n\n        [[mod|return dp(0, len(chars) - 1)|Solve for the entire compressed range [0, len(chars) - 1]|求解壓縮後完整區間 [0, len(chars) - 1] 的最少列印次數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aaabbb"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aba"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcabc"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "tbgtgb"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "baacdddaaddaaaaccbddbcabdaabdbbcdcbbbacbddcabcaaa"
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "s": "aaaa"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abacaba"
+      },
+      "expected": 4
+    }
+  ]
+}

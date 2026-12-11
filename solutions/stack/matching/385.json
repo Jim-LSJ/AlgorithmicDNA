@@ -1,0 +1,139 @@
+{
+  "problemId": 385,
+  "titleSlug": "mini-parser",
+  "title": "Mini Parser",
+  "titleZh": "迷你語法分析器",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/mini-parser/",
+  "officialTags": [
+    "String",
+    "Stack",
+    "Depth-First Search"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "s": "s (輸入的合法巢狀整數序列化字串)",
+    "ch": "ch (當前由左至右掃描的字元)",
+    "stack": "stack (保存各層巢狀清單 NestedInteger 的 LIFO 堆疊，堆疊頂端為當前正在填充的清單)",
+    "pairs": "'[' 與 ']' (遇到 '[' 建立並推入新清單，遇到 ']' 彈出子清單並掛載至父清單，取代模板的雜湊表查表)",
+    "num": "num (正在逐位組裝的當前非負整數)",
+    "sign": "sign (當前整數的正負號，+1 或 -1)",
+    "has_num": "has_num (標記當前是否有尚未寫入清單的整數，用以區分 0 與空清單 '[]')"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用堆疊配對（Stack Pair Matching）的單趟掃描策略解析巢狀清單字串 s。若首字元不為 '['，代表整個字串為單一整數，直接回傳 NestedInteger(int(s))。否則以 stack 維護各層正在建構的 NestedInteger 清單，並以 num、sign、has_num 記錄當前正在解析的整數與正負號（has_num 用於區分整數 0 與空清單）。遍歷 s：遇到 '-' 時將 sign 設為 -1；遇到數字時累加 num 並將 has_num 設為 True；遇到 '[' 時推入一個新的空 NestedInteger 清單；遇到 ',' 或 ']' 時，若 has_num 為 True 則將 NestedInteger(sign * num) 加入堆疊頂端清單並重置數值狀態，接著若字元為 ']' 且堆疊深度大於 1，則彈出已完成的子清單並掛載至外層父清單。遍歷結束後回傳 stack[0] 即為根節點。每個字元僅處理一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "deserialize",
+  "devPreview": [
+    "class Solution:",
+    "    def deserialize(self, s: str) -> NestedInteger:",
+    "        if s[0] != \"[\":  # <- [NEW] 處理不含方括號的單一整數字串",
+    "            return NestedInteger(int(s))",
+    "        stack = []",
+    "        num, sign, has_num = 0, 1, False  # <- [NEW] 記錄當前解析中的整數、正負號與是否已讀入數字",
+    "        for ch in s:",
+    "            if ch == \"-\":  # <- [NEW] 記錄即將解析整數的負號",
+    "                sign = -1",
+    "            elif ch.isdigit():  # <- [NEW] 逐位累加多位數整數並標記已讀入數值",
+    "                num = num * 10 + int(ch)",
+    "                has_num = True",
+    "            elif ch == \"[\":  # <- [MOD] 遇到 '[' 時推入新的空 NestedInteger 清單，取代模板直接推入字元",
+    "                stack.append(NestedInteger())",
+    "            elif ch == \",\" or ch == \"]\":  # <- [MOD] 遇到 ',' 或 ']' 時結算數值，並在 ']' 時彈出子清單掛載至父層，取代模板查表彈出",
+    "                if has_num:",
+    "                    stack[-1].add(NestedInteger(sign * num))",
+    "                    num, sign, has_num = 0, 1, False",
+    "                if ch == \"]\" and len(stack) > 1:",
+    "                    child = stack.pop()",
+    "                    stack[-1].add(child)",
+    "        return stack[0]  # <- [MOD] 回傳堆疊底端的根 NestedInteger，取代模板的空堆疊布林判斷"
+  ],
+  "annotatedCode": "class Solution:\n    def deserialize(self, s: str) -> NestedInteger:\n        [[new|if s[0] != \"[\":|Handle single-integer input without brackets|處理不含方括號的單一整數字串]]\n            return NestedInteger(int(s))\n        stack = []\n        [[new|num, sign, has_num = 0, 1, False|Track current integer value, sign, and whether digits were seen|記錄當前解析中的整數、正負號與是否已讀入數字]]\n        for ch in s:\n            [[new|if ch == \"-\":|Record negative sign for upcoming integer|記錄即將解析整數的負號]]\n                sign = -1\n            [[new|elif ch.isdigit():|Accumulate multi-digit integer and mark number present|逐位累加多位數整數並標記已讀入數值]]\n                num = num * 10 + int(ch)\n                has_num = True\n            [[mod|elif ch == \"[\":|Push a new empty NestedInteger list onto stack instead of raw char|遇到 '[' 時推入新的空 NestedInteger 清單，取代模板直接推入字元]]\n                stack.append(NestedInteger())\n            [[mod|elif ch == \",\" or ch == \"]\":|Flush pending integer and pop/attach finished sublist on ']' instead of pair lookup|遇到 ',' 或 ']' 時結算數值，並在 ']' 時彈出子清單掛載至父層，取代模板查表彈出]]\n                if has_num:\n                    stack[-1].add(NestedInteger(sign * num))\n                    num, sign, has_num = 0, 1, False\n                if ch == \"]\" and len(stack) > 1:\n                    child = stack.pop()\n                    stack[-1].add(child)\n        [[mod|return stack[0]|Return the root NestedInteger instead of boolean empty-stack check|回傳堆疊底端的根 NestedInteger，取代模板的空堆疊布林判斷]]\n",
+  "testCases": [
+    {
+      "nestedIntegerOutput": true,
+      "input": {
+        "s": "324"
+      },
+      "expected": 324
+    },
+    {
+      "nestedIntegerOutput": true,
+      "input": {
+        "s": "-3"
+      },
+      "expected": -3
+    },
+    {
+      "nestedIntegerOutput": true,
+      "input": {
+        "s": "[123,[456,[789]]]"
+      },
+      "expected": [
+        123,
+        [
+          456,
+          [
+            789
+          ]
+        ]
+      ]
+    },
+    {
+      "nestedIntegerOutput": true,
+      "input": {
+        "s": "[]"
+      },
+      "expected": []
+    },
+    {
+      "nestedIntegerOutput": true,
+      "input": {
+        "s": "[[]]"
+      },
+      "expected": [
+        []
+      ]
+    },
+    {
+      "nestedIntegerOutput": true,
+      "input": {
+        "s": "[123,456,[788,799,833],[[]],10,[]]"
+      },
+      "expected": [
+        123,
+        456,
+        [
+          788,
+          799,
+          833
+        ],
+        [
+          []
+        ],
+        10,
+        []
+      ]
+    },
+    {
+      "nestedIntegerOutput": true,
+      "input": {
+        "s": "[-1,[-2,0],3]"
+      },
+      "expected": [
+        -1,
+        [
+          -2,
+          0
+        ],
+        3
+      ]
+    }
+  ]
+}

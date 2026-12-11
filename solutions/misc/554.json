@@ -1,0 +1,206 @@
+{
+  "problemId": 554,
+  "titleSlug": "brick-wall",
+  "title": "Brick Wall",
+  "titleZh": "磚牆",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/brick-wall/",
+  "officialTags": [
+    "Array",
+    "Hash Table"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "wall": "二維整數陣列，每一列表示該層由左至右各塊磚的寬度，且每列總寬度相同",
+    "edges": "雜湊表，記錄每個內部垂直邊界座標（前綴寬度）在所有列中出現的次數",
+    "row": "目前正在遍歷的磚牆單一列",
+    "pos": "目前列由左端起算的累計前綴寬度，代表一塊磚右側的垂直邊界位置",
+    "brick": "目前列中（不含最後一塊磚）的單塊磚寬度"
+  },
+  "complexity": {
+    "time": "O(total_bricks)",
+    "space": "O(unique_edges)"
+  },
+  "summary": "要使垂直線穿過的磚塊數量最少，等價於讓垂直線通過最多的磚塊縫隙（邊界），因為穿過的磚塊數等於「總列數減去該垂直線經過的縫隙數」。由於題目規定垂直線不能沿著磚牆最左或最右的外側邊界繪製，我們針對每一列依序累加磚塊寬度以計算內部前綴邊界座標，但刻意略過每列最後一塊磚（避免計入右側外邊界），並用雜湊表統計每個內部邊界座標出現的頻率。遍歷完所有列後，若雜湊表為空（例如每列都只有一塊磚），則無任何內部縫隙可走，最大縫隙數預設為 0；最終回傳 len(wall) - max(edges.values(), default=0)。演算法僅需對每塊磚掃描一次，時間複雜度為 O(total_bricks)，空間複雜度為 O(unique_edges)。",
+  "entryPoint": "leastBricks",
+  "devPreview": [
+    "from collections import defaultdict  # <- [NEW] 匯入 defaultdict 以簡潔統計各內部邊界的出現頻率",
+    "",
+    "class Solution:",
+    "    def leastBricks(self, wall: list[list[int]]) -> int:",
+    "        edges: dict[int, int] = defaultdict(int)  # <- [NEW] 初始化雜湊表，記錄每個內部前綴邊界座標的出現次數",
+    "        for row in wall:  # <- [NEW] 逐列遍歷磚牆中的每一層",
+    "            pos = 0  # <- [NEW] 在目前列起始處重設累計前綴寬度",
+    "            for brick in row[:-1]:  # <- [NEW] 遍歷該列除最後一塊以外的所有磚塊，以排除牆壁最右側的外邊界",
+    "                pos += brick  # <- [NEW] 累加目前磚塊寬度以取得其右側的內部邊界座標",
+    "                edges[pos] += 1  # <- [NEW] 將該邊界座標的縫隙計數加一",
+    "        return len(wall) - max(edges.values(), default=0)  # <- [NEW] 以總列數減去最多的對齊縫隙數（無內部縫隙時預設為 0），即為最少穿過磚塊數"
+  ],
+  "annotatedCode": "[[new|from collections import defaultdict|Import defaultdict to tally internal edge frequencies cleanly|匯入 defaultdict 以簡潔統計各內部邊界的出現頻率]]\n\nclass Solution:\n    def leastBricks(self, wall: list[list[int]]) -> int:\n        [[new|edges: dict[int, int] = defaultdict(int)|Initialize a hash map counting occurrences of each internal prefix edge position|初始化雜湊表，記錄每個內部前綴邊界座標的出現次數]]\n        [[new|for row in wall:|Iterate over each horizontal row of bricks in the wall|逐列遍歷磚牆中的每一層]]\n            [[new|pos = 0|Reset cumulative prefix width at the start of the current row|在目前列起始處重設累計前綴寬度]]\n            [[new|for brick in row[:-1]:|Traverse all bricks except the last one to exclude the outer right edge of the wall|遍歷該列除最後一塊以外的所有磚塊，以排除牆壁最右側的外邊界]]\n                [[new|pos += brick|Advance prefix width to the right boundary of the current brick|累加目前磚塊寬度以取得其右側的內部邊界座標]]\n                [[new|edges[pos] += 1|Increment the edge frequency at this prefix position|將該邊界座標的縫隙計數加一]]\n        [[new|return len(wall) - max(edges.values(), default=0)|Subtract the maximum aligned edges from total rows (defaulting to 0 when no internal edges exist)|以總列數減去最多的對齊縫隙數（無內部縫隙時預設為 0），即為最少穿過磚塊數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "wall": [
+          [
+            1,
+            2,
+            2,
+            1
+          ],
+          [
+            3,
+            1,
+            2
+          ],
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            1,
+            2
+          ],
+          [
+            1,
+            3,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "wall": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "wall": [
+          [
+            1,
+            1
+          ],
+          [
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "wall": [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "wall": [
+          [
+            5
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "wall": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "wall": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "wall": [
+          [
+            1000000000,
+            1000000000
+          ],
+          [
+            1000000000,
+            1000000000
+          ]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

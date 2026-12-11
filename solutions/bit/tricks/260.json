@@ -1,0 +1,139 @@
+{
+  "problemId": 260,
+  "titleSlug": "single-number-iii",
+  "title": "Single Number III",
+  "titleZh": "只出現一次的數字 III",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/single-number-iii/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "bit/tricks"
+  ],
+  "templateVariant": "patterns/bit/tricks_1.py",
+  "variableMapping": {
+    "nums": "輸入整數陣列，其中恰好有兩個元素只出現一次，其餘所有元素皆恰好出現兩次",
+    "xor_all": "陣列所有元素的位元互斥或（XOR）結果，成對元素抵銷後即為兩個目標數字的 XOR（a ^ b）",
+    "diff": "xor_all 的最低位 1（lowbit = xor_all & -xor_all），代表兩個目標數字在該位元上相異，用來將陣列分成兩組",
+    "a": "在 diff 位元上為 1 的分組之 XOR 累加器，遍歷結束後即為第一個只出現一次的數字",
+    "b": "在 diff 位元上為 0 的分組之 XOR 累加器，遍歷結束後即為第二個只出現一次的數字",
+    "num": "當前遍歷到的陣列元素"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "利用位元互斥或（XOR）與最低位 1（lowbit）分組技巧，在線性時間與常數額外空間內找出兩個只出現一次的數字。首先遍歷整個陣列計算所有元素的 XOR 值 xor_all，所有出現兩次的元素都會因 x ^ x = 0 而抵銷，最終得到 xor_all = a ^ b。由於 a ≠ b，xor_all 必不為 0，透過 diff = xor_all & -xor_all 可取出最低位為 1 的位元（在 Python 任意精度整數下亦無 INT_MIN 取負溢位問題），代表 a 與 b 在該位元上必定一個為 1、一個為 0。接著第二次遍歷陣列，依據 num & diff 是否非零將所有元素劃分為兩組並各自執行 XOR 累加：相同的成對元素必然落入同一組並兩兩抵銷，而 a 與 b 則分別落入不同組，最終兩組累加器即為所求答案。時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "singleNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def singleNumber(self, nums: list[int]) -> list[int]:",
+    "        xor_all = 0  # <- [NEW] 初始化所有元素的 XOR 累加器",
+    "        for num in nums:  # <- [NEW] 第一次遍歷：對所有元素執行 XOR，成對元素會兩兩抵銷",
+    "            xor_all ^= num  # <- [NEW] 最終 xor_all 等於兩個只出現一次的數字之 XOR（a ^ b）",
+    "        diff = xor_all & -xor_all  # <- [NEW] 擷取 xor_all 的最低位 1（lowbit），找出兩目標數字相異的位元",
+    "        a = b = 0  # <- [NEW] 初始化兩個分組各自的 XOR 累加器",
+    "        for num in nums:  # <- [NEW] 第二次遍歷：依 diff 位元將元素分成兩組，確保兩個目標數字落入不同組",
+    "            if num & diff:  # <- [NEW] 第一組：該位元為 1 的元素",
+    "                a ^= num  # <- [NEW] 組內成對元素兩兩抵銷，最終留下其中一個目標數字",
+    "            else:",
+    "                b ^= num  # <- [NEW] 第二組：該位元為 0 的元素，成對抵銷後留下另一個目標數字",
+    "        return [a, b]"
+  ],
+  "annotatedCode": "class Solution:\n    def singleNumber(self, nums: list[int]) -> list[int]:\n        [[new|xor_all = 0|Initialize XOR accumulator for all elements|初始化所有元素的 XOR 累加器]]\n        [[new|for num in nums:|First pass: XOR every element so duplicate pairs cancel out|第一次遍歷：對所有元素執行 XOR，成對元素會兩兩抵銷]]\n            [[new|xor_all ^= num|Resulting xor_all equals a ^ b (the two unique numbers)|最終 xor_all 等於兩個只出現一次的數字之 XOR（a ^ b）]]\n        [[new|diff = xor_all & -xor_all|Isolate the lowest set bit (lowbit) where a and b differ|擷取 xor_all 的最低位 1（lowbit），找出兩目標數字相異的位元]]\n        [[new|a = b = 0|Initialize separate XOR accumulators for the two partitioned groups|初始化兩個分組各自的 XOR 累加器]]\n        [[new|for num in nums:|Second pass: partition elements by the diff bit so a and b fall into different groups|第二次遍歷：依 diff 位元將元素分成兩組，確保兩個目標數字落入不同組]]\n            [[new|if num & diff:|Group 1: elements whose diff bit is 1|第一組：該位元為 1 的元素]]\n                [[new|a ^= num|Pairs cancel out within Group 1, leaving one unique number|組內成對元素兩兩抵銷，最終留下其中一個目標數字]]\n            else:\n                [[new|b ^= num|Group 2: elements whose diff bit is 0; pairs cancel out leaving the other unique number|第二組：該位元為 0 的元素，成對抵銷後留下另一個目標數字]]\n        return [a, b]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          3,
+          2,
+          5
+        ]
+      },
+      "expected": [
+        3,
+        5
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          0
+        ]
+      },
+      "expected": [
+        -1,
+        0
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        0
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          2,
+          3,
+          4,
+          1
+        ]
+      },
+      "expected": [
+        3,
+        4
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          -2147483648,
+          0
+        ]
+      },
+      "expected": [
+        -2147483648,
+        0
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -5,
+          -10,
+          7,
+          7,
+          2147483647
+        ]
+      },
+      "expected": [
+        -10,
+        2147483647
+      ],
+      "unordered": true
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "problemId": 432,
+  "titleSlug": "all-oone-data-structure",
+  "title": "All O`one Data Structure",
+  "titleZh": "全 O(1) 的資料結構",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/all-oone-data-structure/",
+  "officialTags": [
+    "Hash Table",
+    "Linked List",
+    "Design",
+    "Doubly-Linked List"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "head": "雙向鏈結串列左端哨兵節點（count = 0），其下一個節點即為目前計數最小的桶",
+    "tail": "雙向鏈結串列右端哨兵節點（count = 0），其前一個節點即為目前計數最大的桶",
+    "key_to_node": "雜湊表，將每個字串鍵映射到其所在的計數桶節點，實現 O(1) 查詢與更新",
+    "count": "桶節點所代表的計數值，沿著雙向鏈結串列由左至右嚴格遞增",
+    "keys": "該計數桶內所有擁有相同出現次數的字串集合，支援 O(1) 新增、移除與取任意元素",
+    "cur": "當前操作鍵原本所在的桶節點（新增鍵時以 head 作為起點）",
+    "nxt": "inc 操作時目標鍵移入的 count + 1 計數桶節點",
+    "prev_node": "dec 操作時目標鍵移入的 count - 1 計數桶節點"
+  },
+  "complexity": {
+    "time": "O(1) average per operation",
+    "space": "O(n)"
+  },
+  "summary": "結合雙向鏈結串列與雜湊表達成所有操作平均 O(1) 時間複雜度。雙向鏈結串列的每個節點為一個計數桶 _Bucket，依 count 由小到大排列，並於兩端設置哨兵節點 head 與 tail，桶內以 set 儲存所有相同次數的字串鍵；雜湊表 key_to_node 則記錄每個鍵目前所在的桶節點。呼叫 inc(key) 時，將鍵自原桶移至 count + 1 的相鄰後繼桶（若不存在則立即新建並插入），並移除已清空的原桶；呼叫 dec(key) 時，若原計數為 1 則直接自雜湊表刪除，否則移至 count - 1 的相鄰前驅桶（若不存在則新建並插入），同樣清理空桶。由於串列中僅保留非空桶，getMinKey() 與 getMaxKey() 只需在 O(1) 時間內從 head.next 與 tail.prev 取出任一鍵即可。",
+  "entryPoint": "AllOne",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class _Bucket:",
+    "    def __init__(self, count: int = 0):",
+    "        self.count = count  # <- [NEW] 記錄此桶節點所代表的出現次數",
+    "        self.keys: set[str] = set()  # <- [NEW] 儲存所有擁有此出現次數的字串鍵，支援 O(1) 新增與移除",
+    "        self.prev: Optional[\"_Bucket\"] = None",
+    "        self.next: Optional[\"_Bucket\"] = None",
+    "",
+    "",
+    "class AllOne:",
+    "    def __init__(self):",
+    "        self.head = _Bucket(0)  # <- [NEW] 左端哨兵節點，head.next 永遠指向目前計數最小的桶",
+    "        self.tail = _Bucket(0)  # <- [NEW] 右端哨兵節點，tail.prev 永遠指向目前計數最大的桶",
+    "        self.head.next = self.tail",
+    "        self.tail.prev = self.head",
+    "        self.key_to_node: dict[str, _Bucket] = {}  # <- [NEW] 雜湊表，將每個鍵映射至其所在的計數桶節點以達成 O(1) 定位",
+    "",
+    "    def _insert_after(self, node: _Bucket, new_node: _Bucket) -> None:",
+    "        nxt = node.next  # <- [NEW] 在 O(1) 時間內將 new_node 插入至 node 之後",
+    "        new_node.prev = node",
+    "        new_node.next = nxt",
+    "        node.next = new_node",
+    "        nxt.prev = new_node",
+    "",
+    "    def _remove_node(self, node: _Bucket) -> None:",
+    "        prev_node = node.prev  # <- [NEW] 在 O(1) 時間內將已清空的桶節點自雙向鏈結串列中移除",
+    "        next_node = node.next",
+    "        prev_node.next = next_node",
+    "        next_node.prev = prev_node",
+    "",
+    "    def inc(self, key: str) -> None:",
+    "        if key not in self.key_to_node:",
+    "            cur = self.head  # <- [NEW] 新鍵以哨兵 head（count = 0）作為起點，使目標計數為 1",
+    "        else:",
+    "            cur = self.key_to_node[key]",
+    "            cur.keys.remove(key)",
+    "",
+    "        target_count = cur.count + 1",
+    "        if cur.next is self.tail or cur.next.count != target_count:  # <- [NEW] 若緊鄰的後繼桶不存在或計數不符，則新建 count + 1 的桶並插入",
+    "            nxt = _Bucket(target_count)",
+    "            self._insert_after(cur, nxt)",
+    "        else:",
+    "            nxt = cur.next",
+    "",
+    "        nxt.keys.add(key)",
+    "        self.key_to_node[key] = nxt",
+    "",
+    "        if cur is not self.head and not cur.keys:  # <- [NEW] 原桶若已清空且非哨兵則立即移除，確保最小與最大桶永遠非空",
+    "            self._remove_node(cur)",
+    "",
+    "    def dec(self, key: str) -> None:",
+    "        cur = self.key_to_node[key]",
+    "        cur.keys.remove(key)",
+    "",
+    "        if cur.count == 1:",
+    "            del self.key_to_node[key]  # <- [NEW] 當鍵的計數減至 0 時直接從雜湊表中刪除",
+    "        else:",
+    "            target_count = cur.count - 1",
+    "            if cur.prev is self.head or cur.prev.count != target_count:  # <- [NEW] 若緊鄰的前驅桶不存在或計數不符，則在 cur 之前新建 count - 1 的桶",
+    "                prev_node = _Bucket(target_count)",
+    "                self._insert_after(cur.prev, prev_node)",
+    "            else:",
+    "                prev_node = cur.prev",
+    "            prev_node.keys.add(key)",
+    "            self.key_to_node[key] = prev_node",
+    "",
+    "        if not cur.keys:",
+    "            self._remove_node(cur)",
+    "",
+    "    def getMaxKey(self) -> str:",
+    "        if self.tail.prev is self.head:",
+    "            return \"\"",
+    "        return next(iter(self.tail.prev.keys))  # <- [NEW] 於 O(1) 時間內從最右側（計數最大）的桶取出任意一個鍵",
+    "",
+    "    def getMinKey(self) -> str:",
+    "        if self.head.next is self.tail:",
+    "            return \"\"",
+    "        return next(iter(self.head.next.keys))  # <- [NEW] 於 O(1) 時間內從最左側（計數最小）的桶取出任意一個鍵"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass _Bucket:\n    def __init__(self, count: int = 0):\n        [[new|self.count = count|Store the frequency represented by this bucket node|記錄此桶節點所代表的出現次數]]\n        [[new|self.keys: set[str] = set()|Set of all keys currently having this frequency for O(1) add/remove|儲存所有擁有此出現次數的字串鍵，支援 O(1) 新增與移除]]\n        self.prev: Optional[\"_Bucket\"] = None\n        self.next: Optional[\"_Bucket\"] = None\n\n\nclass AllOne:\n    def __init__(self):\n        [[new|self.head = _Bucket(0)|Sentinel head node; head.next always points to the minimum-count bucket|左端哨兵節點，head.next 永遠指向目前計數最小的桶]]\n        [[new|self.tail = _Bucket(0)|Sentinel tail node; tail.prev always points to the maximum-count bucket|右端哨兵節點，tail.prev 永遠指向目前計數最大的桶]]\n        self.head.next = self.tail\n        self.tail.prev = self.head\n        [[new|self.key_to_node: dict[str, _Bucket] = {}|Hash map from each key to its current bucket node for O(1) lookup|雜湊表，將每個鍵映射至其所在的計數桶節點以達成 O(1) 定位]]\n\n    def _insert_after(self, node: _Bucket, new_node: _Bucket) -> None:\n        [[new|nxt = node.next|Splice new_node immediately after node in O(1) time|在 O(1) 時間內將 new_node 插入至 node 之後]]\n        new_node.prev = node\n        new_node.next = nxt\n        node.next = new_node\n        nxt.prev = new_node\n\n    def _remove_node(self, node: _Bucket) -> None:\n        [[new|prev_node = node.prev|Unlink an emptied bucket from the doubly linked list in O(1) time|在 O(1) 時間內將已清空的桶節點自雙向鏈結串列中移除]]\n        next_node = node.next\n        prev_node.next = next_node\n        next_node.prev = prev_node\n\n    def inc(self, key: str) -> None:\n        if key not in self.key_to_node:\n            [[new|cur = self.head|New keys start from sentinel head (count 0) so target_count becomes 1|新鍵以哨兵 head（count = 0）作為起點，使目標計數為 1]]\n        else:\n            cur = self.key_to_node[key]\n            cur.keys.remove(key)\n\n        target_count = cur.count + 1\n        [[new|if cur.next is self.tail or cur.next.count != target_count:|Create a new bucket for count + 1 only if the immediate next bucket does not match|若緊鄰的後繼桶不存在或計數不符，則新建 count + 1 的桶並插入]]\n            nxt = _Bucket(target_count)\n            self._insert_after(cur, nxt)\n        else:\n            nxt = cur.next\n\n        nxt.keys.add(key)\n        self.key_to_node[key] = nxt\n\n        [[new|if cur is not self.head and not cur.keys:|Prune the old bucket when empty so head.next and tail.prev are always non-empty|原桶若已清空且非哨兵則立即移除，確保最小與最大桶永遠非空]]\n            self._remove_node(cur)\n\n    def dec(self, key: str) -> None:\n        cur = self.key_to_node[key]\n        cur.keys.remove(key)\n\n        if cur.count == 1:\n            [[new|del self.key_to_node[key]|Remove the key completely when its count drops to 0|當鍵的計數減至 0 時直接從雜湊表中刪除]]\n        else:\n            target_count = cur.count - 1\n            [[new|if cur.prev is self.head or cur.prev.count != target_count:|Create a new bucket for count - 1 right before cur if missing|若緊鄰的前驅桶不存在或計數不符，則在 cur 之前新建 count - 1 的桶]]\n                prev_node = _Bucket(target_count)\n                self._insert_after(cur.prev, prev_node)\n            else:\n                prev_node = cur.prev\n            prev_node.keys.add(key)\n            self.key_to_node[key] = prev_node\n\n        if not cur.keys:\n            self._remove_node(cur)\n\n    def getMaxKey(self) -> str:\n        if self.tail.prev is self.head:\n            return \"\"\n        [[new|return next(iter(self.tail.prev.keys))|Return an arbitrary key from the rightmost (maximum-count) bucket in O(1)|於 O(1) 時間內從最右側（計數最大）的桶取出任意一個鍵]]\n\n    def getMinKey(self) -> str:\n        if self.head.next is self.tail:\n            return \"\"\n        [[new|return next(iter(self.head.next.keys))|Return an arbitrary key from the leftmost (minimum-count) bucket in O(1)|於 O(1) 時間內從最左側（計數最小）的桶取出任意一個鍵]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "AllOne",
+          "inc",
+          "inc",
+          "getMaxKey",
+          "getMinKey",
+          "inc",
+          "getMaxKey",
+          "getMinKey"
+        ],
+        "args": [
+          [],
+          [
+            "hello"
+          ],
+          [
+            "hello"
+          ],
+          [],
+          [],
+          [
+            "leet"
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        "hello",
+        "hello",
+        null,
+        "hello",
+        "leet"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "AllOne",
+          "getMaxKey",
+          "getMinKey",
+          "inc",
+          "dec",
+          "getMaxKey",
+          "getMinKey",
+          "inc",
+          "getMaxKey",
+          "getMinKey"
+        ],
+        "args": [
+          [],
+          [],
+          [],
+          [
+            "a"
+          ],
+          [
+            "a"
+          ],
+          [],
+          [],
+          [
+            "b"
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        "",
+        "",
+        null,
+        null,
+        "",
+        "",
+        null,
+        "b",
+        "b"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "AllOne",
+          "inc",
+          "inc",
+          "inc",
+          "inc",
+          "getMaxKey",
+          "getMinKey",
+          "dec",
+          "getMaxKey",
+          "getMinKey",
+          "dec",
+          "dec",
+          "getMaxKey",
+          "getMinKey"
+        ],
+        "args": [
+          [],
+          [
+            "a"
+          ],
+          [
+            "a"
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [],
+          [],
+          [
+            "a"
+          ],
+          [],
+          [],
+          [
+            "b"
+          ],
+          [
+            "a"
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "a",
+        "b",
+        null,
+        "a",
+        "b",
+        null,
+        null,
+        "a",
+        "a"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "AllOne",
+          "inc",
+          "inc",
+          "inc",
+          "inc",
+          "inc",
+          "getMaxKey",
+          "getMinKey",
+          "inc",
+          "getMaxKey",
+          "getMinKey",
+          "dec",
+          "dec",
+          "getMaxKey",
+          "getMinKey"
+        ],
+        "args": [
+          [],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "c"
+          ],
+          [],
+          [],
+          [
+            "a"
+          ],
+          [],
+          [],
+          [
+            "b"
+          ],
+          [
+            "b"
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "b",
+        "a",
+        null,
+        "a",
+        "a",
+        null,
+        null,
+        "a",
+        "a"
+      ],
+      "expectedStepSets": {
+        "6": [
+          "b",
+          "c"
+        ],
+        "9": [
+          "a",
+          "b",
+          "c"
+        ],
+        "10": [
+          "a",
+          "b",
+          "c"
+        ],
+        "13": [
+          "a",
+          "c"
+        ],
+        "14": [
+          "a",
+          "c"
+        ]
+      }
+    }
+  ]
+}

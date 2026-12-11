@@ -1,0 +1,171 @@
+{
+  "problemId": 473,
+  "titleSlug": "matchsticks-to-square",
+  "title": "Matchsticks to Square",
+  "titleZh": "火柴拼正方形",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/matchsticks-to-square/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "backtracking/constraint"
+  ],
+  "templateVariant": "patterns/backtracking/constraint_1.py",
+  "variableMapping": {
+    "total": "所有火柴的總長度，必須能被 4 整除才可能組成正方形",
+    "target": "正方形的目標邊長（total // 4）",
+    "sides": "長度為 4 的陣列，記錄目前四條邊各自累積的長度（對應模板中的約束狀態）",
+    "idx": "目前正在嘗試分配的火柴索引（對應模板的遞迴深度 row）",
+    "stick": "目前待放置的火柴長度 matchsticks[idx]",
+    "i": "候選邊索引 0..3，表示嘗試將火柴放入第 i 條邊（對應模板的候選選擇 col）"
+  },
+  "complexity": {
+    "time": "O(4^n) worst-case (n <= 15, heavily pruned by descending sort and symmetry checks)",
+    "space": "O(n) recursion stack depth plus O(1) side-length array"
+  },
+  "summary": "採用約束滿足回溯（Constraint Backtracking: Place & Undo）模板求解火柴拼正方形問題。先進行兩項提前剪枝：若火柴總長度無法被 4 整除，或最長火柴大於目標邊長 target = total // 4，直接回傳 False。接著將 matchsticks 由大到小排序，使較長火柴優先放置以提早觸發超長剪枝，並以長度為 4 的陣列 sides 追蹤四條邊目前累積長度。在回溯函數 backtrack(idx) 中，當所有火柴皆已分配（idx == len(matchsticks)）即回傳 True 短路結束；否則枚舉四條邊 i，跳過加入後超過 target 或與前一條邊目前長度相同（去重剪枝）的邊，放入火柴後遞迴下一根並於失敗時還原，若還原後該邊仍為 0（空邊對稱剪枝）則直接中斷迴圈。",
+  "entryPoint": "makesquare",
+  "devPreview": [
+    "class Solution:",
+    "    def makesquare(self, matchsticks: list[int]) -> bool:",
+    "        total = sum(matchsticks)  # <- [NEW] 計算所有火柴總長以判斷能否均分為四條邊",
+    "        if total % 4 != 0:  # <- [NEW] 總長無法被 4 整除時提前回傳 False",
+    "            return False",
+    "        target = total // 4  # <- [NEW] 計算每條邊的目標長度",
+    "        if max(matchsticks) > target:  # <- [NEW] 最長火柴超過目標邊長時無解，提前剪枝",
+    "            return False",
+    "        matchsticks.sort(reverse=True)  # <- [NEW] 由大到小排序讓長火柴優先放置，大幅提前觸發剪枝",
+    "        sides = [0] * 4  # <- [MOD] 以長度 4 的邊長陣列取代集合來追蹤四條邊的約束狀態",
+    "",
+    "        def backtrack(idx: int) -> bool:",
+    "            if idx == len(matchsticks):",
+    "                return True  # <- [MOD] 所有火柴皆合法放置時立即回傳 True 短路結束",
+    "            stick = matchsticks[idx]",
+    "            for i in range(4):  # <- [MOD] 枚舉四條候選邊（0..3）嘗試放入目前火柴",
+    "                if sides[i] + stick > target or (i > 0 and sides[i] == sides[i - 1]):  # <- [MOD] 超出目標邊長或與前一條邊長度相同時剪枝跳過",
+    "                    continue",
+    "                sides[i] += stick  # <- [MOD] 將目前火柴累加至第 i 條邊",
+    "                if backtrack(idx + 1):  # <- [MOD] 遞迴放置下一根火柴，找到可行解即回傳 True",
+    "                    return True",
+    "                sides[i] -= stick  # <- [MOD] 回溯時自第 i 條邊扣除目前火柴長度",
+    "                if sides[i] == 0:  # <- [NEW] 空邊對稱剪枝：放進空邊失敗則其餘空邊必定同樣無解",
+    "                    break",
+    "            return False",
+    "",
+    "        return backtrack(0)"
+  ],
+  "annotatedCode": "class Solution:\n    def makesquare(self, matchsticks: list[int]) -> bool:\n        [[new|total = sum(matchsticks)|Compute total length of all matchsticks|計算所有火柴總長以判斷能否均分為四條邊]]\n        [[new|if total % 4 != 0:|Early exit when total length is not divisible by 4|總長無法被 4 整除時提前回傳 False]]\n            return False\n        [[new|target = total // 4|Compute target side length of the square|計算每條邊的目標長度]]\n        [[new|if max(matchsticks) > target:|Early exit when the longest matchstick exceeds target side length|最長火柴超過目標邊長時無解，提前剪枝]]\n            return False\n        [[new|matchsticks.sort(reverse=True)|Sort matchsticks descending so longer sticks trigger pruning earlier|由大到小排序讓長火柴優先放置，大幅提前觸發剪枝]]\n        [[mod|sides = [0] * 4|Track current accumulated lengths of the 4 sides instead of attack sets|以長度 4 的邊長陣列取代集合來追蹤四條邊的約束狀態]]\n\n        def backtrack(idx: int) -> bool:\n            if idx == len(matchsticks):\n                [[mod|return True|Short-circuit and return True once all matchsticks are placed|所有火柴皆合法放置時立即回傳 True 短路結束]]\n            stick = matchsticks[idx]\n            [[mod|for i in range(4):|Try placing the current stick onto each of the 4 candidate sides|枚舉四條候選邊（0..3）嘗試放入目前火柴]]\n                [[mod|if sides[i] + stick > target or (i > 0 and sides[i] == sides[i - 1]):|Skip if exceeding target length or duplicating the previous side state|超出目標邊長或與前一條邊長度相同時剪枝跳過]]\n                    continue\n                [[mod|sides[i] += stick|Place the current matchstick on side i|將目前火柴累加至第 i 條邊]]\n                [[mod|if backtrack(idx + 1):|Recurse to the next stick and propagate True immediately on success|遞迴放置下一根火柴，找到可行解即回傳 True]]\n                    return True\n                [[mod|sides[i] -= stick|Undo placement of the current matchstick from side i|回溯時自第 i 條邊扣除目前火柴長度]]\n                [[new|if sides[i] == 0:|Symmetry pruning: failing in an empty side means remaining empty sides also fail|空邊對稱剪枝：放進空邊失敗則其餘空邊必定同樣無解]]\n                    break\n            return False\n\n        return backtrack(0)\n",
+  "testCases": [
+    {
+      "input": {
+        "matchsticks": [
+          1,
+          1,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "matchsticks": [
+          3,
+          3,
+          3,
+          3,
+          4
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "matchsticks": [
+          5,
+          5,
+          5,
+          5,
+          4,
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "matchsticks": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "matchsticks": [
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "matchsticks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          102
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "matchsticks": [
+          10,
+          6,
+          5,
+          5,
+          5,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": true
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "problemId": 214,
+  "titleSlug": "shortest-palindrome",
+  "title": "Shortest Palindrome",
+  "titleZh": "最短回文串",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-palindrome/",
+  "officialTags": [
+    "String",
+    "Rolling Hash",
+    "String Matching",
+    "Hash Function",
+    "Manacher",
+    "Z Algorithm",
+    "Knuth–Morris–Pratt Algorithm"
+  ],
+  "patternIds": [
+    "sliding-window/rolling-hash"
+  ],
+  "templateVariant": "patterns/sliding-window/rolling-hash_1.py",
+  "variableMapping": {
+    "nums": "s (輸入字串，僅包含小寫英文字母)",
+    "base": "base (多項式滾動雜湊基數 131313)",
+    "mod": "mod (大質數模數 10**9 + 7)",
+    "power": "power (當前字元位置的權重 base^i % mod，用於 O(1) 更新反向雜湊)",
+    "h": "h (前綴 s[0..i] 的正向多項式滾動雜湊值)",
+    "counts": "rev_h / best (改為同步維護反向雜湊 rev_h 與最長回文前綴結尾索引 best，而非統計雜湊出現次數)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用多項式滾動雜湊（Rolling Hash / Rabin-Karp）模板求解最短回文串。要在字串 s 前端補上最少字元使其成為回文，等價於找出 s 的最長回文前綴 s[0..best]，再將剩餘後綴 s[best + 1:] 反轉並拼接到 s 前端。使用與模板相同的基數 base = 131313 與大質數模數 mod = 10**9 + 7，單次掃描 i = 0..n-1 時同步維護前綴 s[0..i] 的正向雜湊 h = (h * base + ord(s[i])) % mod 與反向雜湊 rev_h = (rev_h + ord(s[i]) * power) % mod（其中 power = base^i % mod）。每當 h == rev_h 時即代表 s[0..i] 為回文前綴，更新 best = i。掃描結束後回傳 s[best + 1:][::-1] + s。時間複雜度為 O(n)，額外輔助空間為 O(1)（計入回傳字串為 O(n)）。",
+  "entryPoint": "shortestPalindrome",
+  "devPreview": [
+    "class Solution:",
+    "    def shortestPalindrome(self, s: str) -> str:",
+    "        base = 131313",
+    "        mod = 10**9 + 7",
+    "        power = 1  # <- [MOD] 將 power 初始化為 1 並逐位累乘 base，用於計算反轉前綴的雜湊權重",
+    "        h = 0",
+    "        rev_h = 0  # <- [NEW] 同步維護前綴 s[0..i] 反轉後的多項式雜湊值",
+    "        best = -1  # <- [NEW] 記錄目前找到的最長回文前綴結尾索引",
+    "",
+    "        for i in range(len(s)):  # <- [MOD] 掃描所有前綴 s[0..i]，取代模板中的固定長度 k 滑動視窗",
+    "            val = ord(s[i])  # <- [NEW] 透過 ord() 將字元轉為整數編碼",
+    "            h = (h * base + val) % mod  # <- [MOD] 將字元編碼加入正向滾動雜湊 h，取代模板中直接使用整數元素",
+    "            rev_h = (rev_h + val * power) % mod  # <- [NEW] 以當前權重 power = base^i 將字元加入反向滾動雜湊 rev_h",
+    "            power = (power * base) % mod  # <- [NEW] 將權重更新為 base^(i + 1) % mod 供下一字元使用",
+    "            if h == rev_h:  # <- [MOD] 以正向與反向雜湊相等判斷當前前綴是否為回文，取代模板中的雜湊計數",
+    "                best = i  # <- [NEW] 更新最長回文前綴的結尾索引",
+    "",
+    "        return s[best + 1:][::-1] + s  # <- [MOD] 將最長回文前綴之後的剩餘後綴反轉並拼接到 s 前端，即得最短回文串"
+  ],
+  "annotatedCode": "class Solution:\n    def shortestPalindrome(self, s: str) -> str:\n        base = 131313\n        mod = 10**9 + 7\n        [[mod|power = 1|Start power at base^0 = 1 and grow it per step to weight the reverse prefix hash|將 power 初始化為 1 並逐位累乘 base，用於計算反轉前綴的雜湊權重]]\n        h = 0\n        [[new|rev_h = 0|Maintain polynomial hash of the reversed prefix s[0..i] simultaneously|同步維護前綴 s[0..i] 反轉後的多項式雜湊值]]\n        [[new|best = -1|Track the ending index of the longest palindromic prefix found so far|記錄目前找到的最長回文前綴結尾索引]]\n\n        [[mod|for i in range(len(s)):|Scan all prefixes s[0..i] instead of a fixed-size window k|掃描所有前綴 s[0..i]，取代模板中的固定長度 k 滑動視窗]]\n            [[new|val = ord(s[i])|Encode character s[i] as an integer via ord()|透過 ord() 將字元轉為整數編碼]]\n            [[mod|h = (h * base + val) % mod|Append character to the forward prefix hash using ord()|將字元編碼加入正向滾動雜湊 h，取代模板中直接使用整數元素]]\n            [[new|rev_h = (rev_h + val * power) % mod|Prepend character to the reversed prefix hash using current base^i weight|以當前權重 power = base^i 將字元加入反向滾動雜湊 rev_h]]\n            [[new|power = (power * base) % mod|Advance power to base^(i + 1) % mod for the next position|將權重更新為 base^(i + 1) % mod 供下一字元使用]]\n            [[mod|if h == rev_h:|Compare forward and reverse prefix hashes to detect a palindromic prefix instead of counting frequencies|以正向與反向雜湊相等判斷當前前綴是否為回文，取代模板中的雜湊計數]]\n                [[new|best = i|Update the longest palindromic prefix ending index|更新最長回文前綴的結尾索引]]\n\n        [[mod|return s[best + 1:][::-1] + s|Reverse the non-palindromic suffix and prepend it to s to form the shortest palindrome|將最長回文前綴之後的剩餘後綴反轉並拼接到 s 前端，即得最短回文串]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aacecaaa"
+      },
+      "expected": "aaacecaaa"
+    },
+    {
+      "input": {
+        "s": "abcd"
+      },
+      "expected": "dcbabcd"
+    },
+    {
+      "input": {
+        "s": ""
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s": "aba"
+      },
+      "expected": "aba"
+    },
+    {
+      "input": {
+        "s": "aabba"
+      },
+      "expected": "abbaabba"
+    },
+    {
+      "input": {
+        "s": "abbacd"
+      },
+      "expected": "dcabbacd"
+    },
+    {
+      "input": {
+        "s": "aaaa"
+      },
+      "expected": "aaaa"
+    }
+  ]
+}

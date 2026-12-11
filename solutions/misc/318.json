@@ -1,0 +1,126 @@
+{
+  "problemId": 318,
+  "titleSlug": "maximum-product-of-word-lengths",
+  "title": "Maximum Product of Word Lengths",
+  "titleZh": "最大單詞長度乘積",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-product-of-word-lengths/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "mask_to_len": "雜湊表，鍵為單字對應的 26 位元字母遮罩，值為擁有該遮罩的最大單字長度",
+    "word": "當前遍歷到的單字字串",
+    "mask": "以 26 位元整數表示當前單字所含小寫英文字母集合的位元遮罩",
+    "ch": "當前單字中的單一小寫英文字母",
+    "best": "目前找到無共同字母單字對的最大長度乘積",
+    "items": "由 mask_to_len 轉成的（位元遮罩、最大長度）列表，供兩兩枚舉使用",
+    "m1": "第一個候選單字群的 26 位元字母遮罩",
+    "len1": "第一個候選單字群的最大長度",
+    "m2": "第二個候選單字群的 26 位元字母遮罩",
+    "len2": "第二個候選單字群的最大長度"
+  },
+  "complexity": {
+    "time": "O(L + n^2)",
+    "space": "O(n)"
+  },
+  "summary": "由於單字僅包含 26 個小寫英文字母，可將每個單字的字母集合壓縮成一個 26 位元整數遮罩（第 k 位為 1 代表出現過第 k 個字母）。兩個單字沒有共同字母的充要條件即為兩者的位元遮罩做位元 AND 結果為 0（m1 & m2 == 0）。此外，若多個單字擁有相同的字母集合（相同遮罩），僅需在雜湊表 mask_to_len 中保留長度最長者即可去重並加速後續比對。最後將去重後的（遮罩、最大長度）項目兩兩枚舉，凡滿足 m1 & m2 == 0 者便以 len1 * len2 更新最大值 best。設 L 為所有單字的總字元數、n 為單字數量，建立遮罩耗時 O(L)、兩兩比對最壞耗時 O(n^2)，總時間複雜度為 O(L + n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "maxProduct",
+  "devPreview": [
+    "class Solution:",
+    "    def maxProduct(self, words: list[str]) -> int:",
+    "        mask_to_len: dict[int, int] = {}  # <- [NEW] 建立雜湊表，將每個 26 位元字母遮罩映射到擁有該遮罩的最大單字長度",
+    "        for word in words:  # <- [NEW] 遍歷每個單字，將其壓縮為 26 位元遮罩並保留同遮罩的最大長度",
+    "            mask = 0",
+    "            for ch in word:  # <- [NEW] 逐字元將對應的英文字母位元設為 1",
+    "                mask |= 1 << (ord(ch) - ord(\"a\"))",
+    "            if len(word) > mask_to_len.get(mask, 0):  # <- [NEW] 相同字母集合僅保留長度最長的單字",
+    "                mask_to_len[mask] = len(word)",
+    "",
+    "        best = 0  # <- [NEW] 記錄無共同字母單字對的最大長度乘積",
+    "        items = list(mask_to_len.items())  # <- [NEW] 將去重後的（位元遮罩、最大長度）轉為列表以便兩兩枚舉",
+    "        for i, (m1, len1) in enumerate(items):  # <- [NEW] 枚舉所有相異的位元遮罩配對",
+    "            for j in range(i + 1, len(items)):",
+    "                m2, len2 = items[j]",
+    "                if m1 & m2 == 0:  # <- [NEW] 位元 AND 為 0 代表兩個單字完全沒有共同字母",
+    "                    best = max(best, len1 * len2)  # <- [NEW] 更新最大長度乘積",
+    "        return best  # <- [NEW] 回傳最大長度乘積（若無合法配對則為 0）"
+  ],
+  "annotatedCode": "class Solution:\n    def maxProduct(self, words: list[str]) -> int:\n        [[new|mask_to_len: dict[int, int] = {}|Map each distinct 26-bit letter bitmask to the maximum word length sharing it|建立雜湊表，將每個 26 位元字母遮罩映射到擁有該遮罩的最大單字長度]]\n        [[new|for word in words:|Encode every word into a 26-bit bitmask and deduplicate by keeping max length|遍歷每個單字，將其壓縮為 26 位元遮罩並保留同遮罩的最大長度]]\n            mask = 0\n            [[new|for ch in word:|Set the bit corresponding to each lowercase letter in the word|逐字元將對應的英文字母位元設為 1]]\n                mask |= 1 << (ord(ch) - ord(\"a\"))\n            [[new|if len(word) > mask_to_len.get(mask, 0):|Keep only the longest word for identical letter sets|相同字母集合僅保留長度最長的單字]]\n                mask_to_len[mask] = len(word)\n\n        [[new|best = 0|Track the maximum length product of disjoint-letter word pairs|記錄無共同字母單字對的最大長度乘積]]\n        [[new|items = list(mask_to_len.items())|Convert unique (bitmask, max_length) pairs to a list for pairwise iteration|將去重後的（位元遮罩、最大長度）轉為列表以便兩兩枚舉]]\n        [[new|for i, (m1, len1) in enumerate(items):|Enumerate all distinct pairs of bitmasks|枚舉所有相異的位元遮罩配對]]\n            for j in range(i + 1, len(items)):\n                m2, len2 = items[j]\n                [[new|if m1 & m2 == 0:|Bitwise AND equals 0 means the two words share no common letters|位元 AND 為 0 代表兩個單字完全沒有共同字母]]\n                    [[new|best = max(best, len1 * len2)|Update maximum product of lengths|更新最大長度乘積]]\n        [[new|return best|Return the maximum valid product (0 if no disjoint pair exists)|回傳最大長度乘積（若無合法配對則為 0）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "abcw",
+          "baz",
+          "foo",
+          "bar",
+          "xtfn",
+          "abcdef"
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "ab",
+          "abc",
+          "d",
+          "cd",
+          "bcd",
+          "abcd"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "aa",
+          "aaa",
+          "aaaa"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "def"
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "words": [
+          "aa",
+          "bb"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "aaa",
+          "b",
+          "bbbb"
+        ]
+      },
+      "expected": 12
+    }
+  ]
+}

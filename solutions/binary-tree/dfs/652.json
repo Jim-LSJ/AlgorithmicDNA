@@ -1,0 +1,213 @@
+{
+  "problemId": 652,
+  "titleSlug": "find-duplicate-subtrees",
+  "title": "Find Duplicate Subtrees",
+  "titleZh": "尋找重複的子樹",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/find-duplicate-subtrees/",
+  "officialTags": [
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "node": "node (當前拜訪的二元樹節點)",
+    "postorder": "postorder (後序遞迴函式，自底向上計算並回傳以 node 為根的子樹唯一編號 uid)",
+    "subtrees": "雜湊表，將子樹三元組 (node.val, left_id, right_id) 映射為唯一的整數編號 uid",
+    "freq": "雜湊計數表，記錄每個子樹編號 uid 出現的次數",
+    "res": "結果陣列，收集所有重複子樹的其中一個根節點",
+    "left_id": "左子樹對應的唯一整數編號（空節點為 0）",
+    "right_id": "右子樹對應的唯一整數編號（空節點為 0）",
+    "key": "代表當前子樹結構與節點值的三元組 (node.val, left_id, right_id)",
+    "uid": "當前子樹在 subtrees 中對應的唯一整數編號"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "沿用二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)），透過「子樹結構整數編號雜湊」在 O(n) 時間內找出所有重複子樹。若直接將子樹序列化成字串作為雜湊鍵，總字串長度最壞可達 O(n^2)；改以整數編號表示每種不同的子樹結構（空節點編號為 0），則任意非空子樹皆可唯一表示為固定長度的三元組 key = (node.val, left_id, right_id)。後序遍歷先遞迴取得左右子樹編號 left_id 與 right_id，查詢或指派新編號 uid 存入 subtrees，並遞增 freq[uid]；僅在 freq[uid] 恰好等於 2 時將當前節點 node 加入 res，確保每種重複子樹只回傳一次。每個節點僅處理常數大小的三元組與雜湊操作，總時間複雜度與空間複雜度皆為 O(n)。",
+  "entryPoint": "findDuplicateSubtrees",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def findDuplicateSubtrees(self, root: Optional[TreeNode]) -> List[Optional[TreeNode]]:",
+    "        subtrees: dict[tuple[int, int, int], int] = {}  # <- [NEW] 紀錄 (node.val, left_id, right_id) 對應的唯一子樹編號",
+    "        freq: dict[int, int] = defaultdict(int)  # <- [NEW] 統計每個子樹編號出現的次數",
+    "        res: List[Optional[TreeNode]] = []  # <- [NEW] 收集每種重複子樹的一個根節點",
+    "",
+    "        def postorder(node: Optional[TreeNode]) -> int:",
+    "            if not node:",
+    "                return 0  # <- [MOD] 終止條件：空節點統一回傳編號 0（取代原本的空回傳）",
+    "            left_id = postorder(node.left)",
+    "            right_id = postorder(node.right)",
+    "            key = (node.val, left_id, right_id)  # <- [NEW] 以 (節點值, 左子樹編號, 右子樹編號) 唯一表示當前子樹",
+    "            if key not in subtrees:",
+    "                subtrees[key] = len(subtrees) + 1  # <- [NEW] 首次出現的子樹結構指派新的遞增整數編號",
+    "            uid = subtrees[key]  # <- [NEW] 取得當前子樹的唯一編號",
+    "            freq[uid] += 1  # <- [NEW] 累加該子樹編號的出現次數",
+    "            if freq[uid] == 2:",
+    "                res.append(node)  # <- [NEW] 僅在第二次出現時加入結果，避免重複收集",
+    "            return uid  # <- [MOD] 後序回傳當前子樹編號給父節點使用（取代 print(node.val)）",
+    "",
+    "        postorder(root)",
+    "        return res  # <- [NEW] 回傳所有重複子樹的根節點列表"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List, Optional\n\n\nclass Solution:\n    def findDuplicateSubtrees(self, root: Optional[TreeNode]) -> List[Optional[TreeNode]]:\n        [[new|subtrees: dict[tuple[int, int, int], int] = {}|Map each unique (val, left_id, right_id) subtree signature to an integer ID|紀錄 (node.val, left_id, right_id) 對應的唯一子樹編號]]\n        [[new|freq: dict[int, int] = defaultdict(int)|Count occurrences of each subtree ID|統計每個子樹編號出現的次數]]\n        [[new|res: List[Optional[TreeNode]] = []|Collect one root node for each duplicate subtree|收集每種重複子樹的一個根節點]]\n\n        def postorder(node: Optional[TreeNode]) -> int:\n            if not node:\n                [[mod|return 0|Base case: empty node maps to ID 0 instead of returning None|終止條件：空節點統一回傳編號 0（取代原本的空回傳）]]\n            left_id = postorder(node.left)\n            right_id = postorder(node.right)\n            [[new|key = (node.val, left_id, right_id)|Represent current subtree uniquely as a 3-tuple of value and child IDs|以 (節點值, 左子樹編號, 右子樹編號) 唯一表示當前子樹]]\n            if key not in subtrees:\n                [[new|subtrees[key] = len(subtrees) + 1|Assign a new unique positive integer ID to an unseen subtree structure|首次出現的子樹結構指派新的遞增整數編號]]\n            [[new|uid = subtrees[key]|Retrieve the unique ID for this subtree|取得當前子樹的唯一編號]]\n            [[new|freq[uid] += 1|Increment frequency count for this subtree ID|累加該子樹編號的出現次數]]\n            if freq[uid] == 2:\n                [[new|res.append(node)|Record the subtree root only on its second occurrence to avoid duplicates|僅在第二次出現時加入結果，避免重複收集]]\n            [[mod|return uid|Postorder step: return subtree ID to parent instead of printing node.val|後序回傳當前子樹編號給父節點使用（取代 print(node.val)）]]\n\n        postorder(root)\n        [[new|return res|Return the list of duplicate subtree roots|回傳所有重複子樹的根節點列表]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          null,
+          2,
+          4,
+          null,
+          null,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [
+        [
+          2,
+          4
+        ],
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          1,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          2,
+          2,
+          3,
+          null,
+          3,
+          null
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [
+        [
+          2,
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          0,
+          0,
+          null,
+          null,
+          0,
+          null,
+          null,
+          null,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [
+        [
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1
+        ]
+      ]
+    }
+  ]
+}

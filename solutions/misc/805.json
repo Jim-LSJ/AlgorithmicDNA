@@ -1,0 +1,208 @@
+{
+  "problemId": 805,
+  "titleSlug": "split-array-with-same-average",
+  "title": "Split Array With Same Average",
+  "titleZh": "陣列的均值分割",
+  "difficulty": "Hard",
+  "rating": 1982.5,
+  "contest": "Weekly Contest 77",
+  "leetcodeUrl": "https://leetcode.com/problems/split-array-with-same-average/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Meet in the Middle",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列",
+    "n": "輸入陣列的長度",
+    "total": "輸入陣列所有元素的總和",
+    "k": "早期剪枝時枚舉的子集合大小",
+    "shifted": "將每個元素轉換為 x * n - total 後的平移陣列，使原問題等價於找非空真子集和為 0",
+    "x": "陣列中的單一元素值",
+    "mid": "將平移陣列拆分為左右兩半的中點索引",
+    "left": "平移陣列的左半部子陣列",
+    "right": "平移陣列的右半部子陣列",
+    "arr": "輔助函式接收的半部子陣列",
+    "dp": "依序展開所有子集合總和的串列，首項為空集合、末項為完整集合",
+    "s": "枚舉子集合總和時的單一總和值",
+    "left_proper": "左半部所有非空真子集合的總和集合",
+    "right_proper": "右半部所有非空真子集合的總和集合",
+    "left_total": "左半部所有元素的總和",
+    "right_total": "右半部所有元素的總和"
+  },
+  "complexity": {
+    "time": "O(2^(n/2))",
+    "space": "O(2^(n/2))"
+  },
+  "summary": "利用線性平移化簡搭配折半枚舉（Meet-in-the-Middle）求解。若將陣列拆分為兩個非空子集 A 與 B 且平均數相等，則兩者平均數必皆等於整體平均數 total / n；因此對每個元素執行變換 b[i] = nums[i] * n - total 後，原問題完全等價於在 shifted 中尋找一個非空真子集（長度介於 1 與 n - 1 之間）使其總和為 0。先以必要整除條件（存在 1 <= k <= n // 2 使得 (total * k) % n == 0）進行早期剪枝，再將 shifted 均分為 left 與 right 兩半（各至多 15 個元素）。輔助函式 proper_subset_sums 透過 dp += [s + x for s in dp] 展開所有 2^m 個子集總和，並切片 dp[1:-1] 精確排除空集合與完整半部，同時保留與其總和恰好相等的真子集。最後檢查七種合法的非空真子集組合：單獨取完整半部（left_total == 0，亦涵蓋 right_total == 0）、單獨取任一半部的真子集（0 在 left_proper 或 right_proper 中）、完整一半配另一半的真子集（-right_total in left_proper 或 -left_total in right_proper），以及左右各取真子集互為相反數（-s in left_proper），唯獨排除「兩半全空」與「兩半全滿」。即使面對 n = 30 且數值高達 10000 的最壞情況，時間與空間複雜度皆穩定控制在 O(2^(n/2))。",
+  "entryPoint": "splitArraySameAverage",
+  "devPreview": [
+    "class Solution:",
+    "    def splitArraySameAverage(self, nums: list[int]) -> bool:",
+    "        n = len(nums)",
+    "        if n == 1:",
+    "            return False",
+    "        total = sum(nums)",
+    "        if not any((total * k) % n == 0 for k in range(1, n // 2 + 1)):  # <- [NEW] 早期剪枝：若不存在大小 k <= n // 2 使 total * k 可被 n 整除，則必無解",
+    "            return False",
+    "",
+    "        shifted = [x * n - total for x in nums]  # <- [NEW] 平移縮放為 x * n - total，將等均值分割轉化為找非空真子集和為 0",
+    "        mid = n // 2",
+    "        left, right = shifted[:mid], shifted[mid:]",
+    "",
+    "        def proper_subset_sums(arr: list[int]) -> set[int]:",
+    "            dp = [0]",
+    "            for x in arr:",
+    "                dp += [s + x for s in dp]  # <- [NEW] 依序展開半部陣列所有子集合總和（索引 0 為空集、末項為全集）",
+    "            return set(dp[1:-1])  # <- [NEW] 切片排除空集與全集，精確取得所有非空真子集合的總和",
+    "",
+    "        left_proper = proper_subset_sums(left)",
+    "        right_proper = proper_subset_sums(right)",
+    "        left_total = sum(left)",
+    "        right_total = sum(right)",
+    "",
+    "        if left_total == 0 or 0 in left_proper or 0 in right_proper:  # <- [NEW] 檢查僅由左半部或右半部單獨構成的總和為 0 非空真子集",
+    "            return True",
+    "        if -right_total in left_proper or -left_total in right_proper:  # <- [NEW] 檢查完整一半搭配另一半真子集的總和為 0 組合（排除兩半全滿）",
+    "            return True",
+    "        return any(-s in left_proper for s in right_proper)  # <- [NEW] 折半查表：檢查左右兩半的真子集是否存在總和互為相反數的配對"
+  ],
+  "annotatedCode": "class Solution:\n    def splitArraySameAverage(self, nums: list[int]) -> bool:\n        n = len(nums)\n        if n == 1:\n            return False\n        total = sum(nums)\n        [[new|if not any((total * k) % n == 0 for k in range(1, n // 2 + 1)):|Early pruning: no valid split exists if total * k is never divisible by n for 1 <= k <= n // 2|早期剪枝：若不存在大小 k <= n // 2 使 total * k 可被 n 整除，則必無解]]\n            return False\n\n        [[new|shifted = [x * n - total for x in nums]|Shift and scale each element to x * n - total so equal-average split becomes a zero-sum proper subset|平移縮放為 x * n - total，將等均值分割轉化為找非空真子集和為 0]]\n        mid = n // 2\n        left, right = shifted[:mid], shifted[mid:]\n\n        def proper_subset_sums(arr: list[int]) -> set[int]:\n            dp = [0]\n            for x in arr:\n                [[new|dp += [s + x for s in dp]|Expand all subset sums of the half-array in mask order (index 0 is empty, last index is full)|依序展開半部陣列所有子集合總和（索引 0 為空集、末項為全集）]]\n            [[new|return set(dp[1:-1])|Slice off the empty and full subsets to keep every non-empty proper subset sum|切片排除空集與全集，精確取得所有非空真子集合的總和]]\n\n        left_proper = proper_subset_sums(left)\n        right_proper = proper_subset_sums(right)\n        left_total = sum(left)\n        right_total = sum(right)\n\n        [[new|if left_total == 0 or 0 in left_proper or 0 in right_proper:|Check zero-sum non-empty proper subsets formed entirely within one half|檢查僅由左半部或右半部單獨構成的總和為 0 非空真子集]]\n            return True\n        [[new|if -right_total in left_proper or -left_total in right_proper:|Check combinations of one full half plus a proper subset of the other half (excluding both full)|檢查完整一半搭配另一半真子集的總和為 0 組合（排除兩半全滿）]]\n            return True\n        [[new|return any(-s in left_proper for s in right_proper)|Meet-in-the-middle lookup: check if any proper subset sum in right cancels one in left|折半查表：檢查左右兩半的真子集是否存在總和互為相反數的配對]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          8,
+          18,
+          3,
+          1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          0,
+          5,
+          6,
+          16,
+          12,
+          15,
+          12,
+          4
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          2,
+          3
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          360,
+          780,
+          1260,
+          1410,
+          2010,
+          2280,
+          2610,
+          3000,
+          3060,
+          3570,
+          3750,
+          3990,
+          4290,
+          4650,
+          5070,
+          5550,
+          5700,
+          6300,
+          6570,
+          6900,
+          7290,
+          7350,
+          7860,
+          8040,
+          8280,
+          8580,
+          8940,
+          9360,
+          9840,
+          9992
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

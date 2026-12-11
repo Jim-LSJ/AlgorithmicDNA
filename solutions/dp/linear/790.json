@@ -1,0 +1,94 @@
+{
+  "problemId": 790,
+  "titleSlug": "domino-and-tromino-tiling",
+  "title": "Domino and Tromino Tiling",
+  "titleZh": "多米諾和托米諾平鋪",
+  "difficulty": "Medium",
+  "rating": 1830.1,
+  "contest": "Weekly Contest 73",
+  "leetcodeUrl": "https://leetcode.com/problems/domino-and-tromino-tiling/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "n": "n (棋盤寬度，目標為計算鋪滿 2 x n 棋盤的方法數，1 <= n <= 1000)",
+    "MOD": "MOD (題目指定的取模常數 10^9 + 7)",
+    "prev3": "prev3 (滾動狀態 dp[i - 3]，初始為 dp[0] = 1)",
+    "prev2": "prev2 (滾動狀態 dp[i - 2]，初始為 dp[1] = 1)",
+    "prev1": "prev1 (滾動狀態 dp[i - 1]，初始為 dp[2] = 2，迴圈結束後即為最終答案 dp[n])",
+    "curr": "curr (當前狀態 dp[i]，由 (2 * prev1 + prev3) % MOD 計算而得)"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "採用一維線性動態規劃（1D Linear DP）搭配三變數滾動壓縮空間求解 2 x n 棋盤的多米諾與托米諾平鋪方法數。設 dp[i] 為完全鋪滿 2 x i 棋盤的方法數，由最右側擺放直立多米諾、一對橫放多米諾、或成對互補的托米諾（中間可夾若干橫放多米諾）可得完整遞迴式 dp[i] = dp[i - 1] + dp[i - 2] + 2 * (dp[i - 3] + ... + dp[0])；將 dp[i] 與 dp[i - 1] 相減消去前綴和項後，即可化簡為三階常係數線性遞迴 dp[i] = (2 * dp[i - 1] + dp[i - 3]) % MOD（MOD = 10^9 + 7），基底條件為 dp[0] = 1、dp[1] = 1、dp[2] = 2。當 n <= 2 時直接回傳 n；其餘情況只需維護 prev3、prev2、prev1 三個滾動變數由 3 迭代至 n 並同步取餘，最終回傳 prev1。時間複雜度 O(N)，空間複雜度 O(1)。",
+  "entryPoint": "numTilings",
+  "devPreview": [
+    "class Solution:",
+    "    def numTilings(self, n: int) -> int:",
+    "        if n <= 2:",
+    "            return n",
+    "        MOD = 10**9 + 7  # <- [NEW] 定義模數 10^9 + 7 以符合題目取餘要求",
+    "        prev3, prev2, prev1 = 1, 1, 2  # <- [MOD] 擴充為三個滾動狀態 prev3、prev2、prev1（對應 dp[0]=1、dp[1]=1、dp[2]=2），因轉移依賴前第 3 項",
+    "        for _ in range(3, n + 1):",
+    "            curr = (2 * prev1 + prev3) % MOD  # <- [MOD] 改用化簡後的平鋪遞迴式 dp[i] = (2 * dp[i - 1] + dp[i - 3]) % MOD",
+    "            prev3, prev2, prev1 = prev2, prev1, curr  # <- [MOD] 將三個滾動狀態變數整體向前推移一步",
+    "        return prev1"
+  ],
+  "annotatedCode": "class Solution:\n    def numTilings(self, n: int) -> int:\n        if n <= 2:\n            return n\n        [[new|MOD = 10**9 + 7|Define modulus 10^9 + 7 to match the output modulo requirement|定義模數 10^9 + 7 以符合題目取餘要求]]\n        [[mod|prev3, prev2, prev1 = 1, 1, 2|Track three rolling states dp[0]=1, dp[1]=1, dp[2]=2 since recurrence depends on i - 3|擴充為三個滾動狀態 prev3、prev2、prev1（對應 dp[0]=1、dp[1]=1、dp[2]=2），因轉移依賴前第 3 項]]\n        for _ in range(3, n + 1):\n            [[mod|curr = (2 * prev1 + prev3) % MOD|Apply simplified tiling recurrence dp[i] = (2 * dp[i - 1] + dp[i - 3]) % MOD|改用化簡後的平鋪遞迴式 dp[i] = (2 * dp[i - 1] + dp[i - 3]) % MOD]]\n            [[mod|prev3, prev2, prev1 = prev2, prev1, curr|Shift all three rolling state variables forward by one step|將三個滾動狀態變數整體向前推移一步]]\n        return prev1\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "n": 6
+      },
+      "expected": 53
+    },
+    {
+      "input": {
+        "n": 30
+      },
+      "expected": 312342182
+    },
+    {
+      "input": {
+        "n": 1000
+      },
+      "expected": 979232805
+    }
+  ]
+}

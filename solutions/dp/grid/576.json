@@ -1,0 +1,134 @@
+{
+  "problemId": 576,
+  "titleSlug": "out-of-boundary-paths",
+  "title": "Out of Boundary Paths",
+  "titleZh": "出界的路徑數",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/out-of-boundary-paths/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "m": "網格列數（高度）",
+    "n": "網格欄數（寬度）",
+    "maxMove": "允許移動的最大步數上限",
+    "startRow": "球體初始所在的列索引",
+    "startColumn": "球體初始所在的欄索引",
+    "MOD": "取模常數 10^9 + 7，避免路徑總數溢位",
+    "dp": "當前步數的二維 DP 表格，dp[r][c] 表示走完當前步數後停留在 (r, c) 的路徑數",
+    "next_dp": "下一步的滾動二維 DP 表格，用來累積從當前層往四個方向推送後的格內路徑數",
+    "ans": "累計所有在 maxMove 步內移出網格邊界的路徑總數（對 MOD 取模）",
+    "r": "當前遍歷的列索引（範圍 0..m-1）",
+    "c": "當前遍歷的欄索引（範圍 0..n-1）",
+    "ways": "當前格子 dp[r][c] 的路徑數，為 0 時可直接跳過以節省運算",
+    "nr": "往四方向移動後的目標列索引",
+    "nc": "往四方向移動後的目標欄索引"
+  },
+  "complexity": {
+    "time": "O(maxMove * m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）搭配滾動陣列求解在最多 maxMove 步內將球移出 m × n 網格邊界的路徑總數。定義 dp[r][c] 為走完當前步數後停留在座標 (r, c) 的路徑數，初始僅起點 dp[startRow][startColumn] = 1。每一步建立新的二維陣列 next_dp，遍歷所有具正路徑數 ways = dp[r][c] 的格子並向四個相鄰方向 (nr, nc) 推送：若跨出邊界則將 ways 累加至 ans（對 10^9 + 7 取模），否則累加至 next_dp[nr][nc]（對 10^9 + 7 取模）；步數結束後以 dp = next_dp 推進狀態。最終回傳 ans，時間複雜度為 O(maxMove * m * n)，空間複雜度為 O(m * n)。",
+  "entryPoint": "findPaths",
+  "devPreview": [
+    "class Solution:",
+    "    def findPaths(self, m: int, n: int, maxMove: int, startRow: int, startColumn: int) -> int:",
+    "        MOD = 10**9 + 7  # <- [NEW] 題目要求結果對 10^9 + 7 取模",
+    "        dp = [[0] * n for _ in range(m)]",
+    "        dp[startRow][startColumn] = 1  # <- [MOD] 改為僅將球體起點初始化為 1，而非第 0 列與第 0 欄全設為 1",
+    "        ans = 0  # <- [NEW] 累計所有跨出網格邊界的路徑總數",
+    "        for _ in range(maxMove):  # <- [NEW] 外層依步數迭代，逐層推進滾動二維 DP",
+    "            next_dp = [[0] * n for _ in range(m)]  # <- [NEW] 配置下一步的滾動二維 DP 表格",
+    "            for r in range(m):",
+    "                for c in range(n):",
+    "                    ways = dp[r][c]  # <- [NEW] 取出當前格子的路徑數，若為 0 則跳過",
+    "                    if ways == 0:",
+    "                        continue",
+    "                    for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):  # <- [MOD] 由單向右/下轉移改為四方向狀態推送",
+    "                        nr, nc = r + dr, c + dc",
+    "                        if nr < 0 or nr >= m or nc < 0 or nc >= n:  # <- [NEW] 越界代表成功出界，將路徑數累加至答案",
+    "                            ans = (ans + ways) % MOD",
+    "                        else:",
+    "                            next_dp[nr][nc] = (next_dp[nr][nc] + ways) % MOD  # <- [MOD] 仍在網格內則累加至下一步對應格子並取模",
+    "            dp = next_dp  # <- [NEW] 滾動更新 DP 表格進入下一步",
+    "        return ans  # <- [MOD] 回傳累計出界路徑總數而非右下角終點值"
+  ],
+  "annotatedCode": "class Solution:\n    def findPaths(self, m: int, n: int, maxMove: int, startRow: int, startColumn: int) -> int:\n        [[new|MOD = 10**9 + 7|Define modulo constant 10^9 + 7 as required by the problem|題目要求結果對 10^9 + 7 取模]]\n        dp = [[0] * n for _ in range(m)]\n        [[mod|dp[startRow][startColumn] = 1|Initialize only the ball's starting cell to 1 instead of the first row and column|改為僅將球體起點初始化為 1，而非第 0 列與第 0 欄全設為 1]]\n        [[new|ans = 0|Accumulate total paths that exit the grid boundary|累計所有跨出網格邊界的路徑總數]]\n        [[new|for _ in range(maxMove):|Iterate over each move step for rolling 2D grid DP|外層依步數迭代，逐層推進滾動二維 DP]]\n            [[new|next_dp = [[0] * n for _ in range(m)]|Allocate rolling 2D DP table for the next move|配置下一步的滾動二維 DP 表格]]\n            for r in range(m):\n                for c in range(n):\n                    [[new|ways = dp[r][c]|Read current cell path count and skip unreachable cells|取出當前格子的路徑數，若為 0 則跳過]]\n                    if ways == 0:\n                        continue\n                    [[mod|for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):|Push transitions in all 4 directions instead of pulling from top and left|由單向右/下轉移改為四方向狀態推送]]\n                        nr, nc = r + dr, c + dc\n                        [[new|if nr < 0 or nr >= m or nc < 0 or nc >= n:|Check if neighbor is out of bounds and add ways to answer|越界代表成功出界，將路徑數累加至答案]]\n                            ans = (ans + ways) % MOD\n                        else:\n                            [[mod|next_dp[nr][nc] = (next_dp[nr][nc] + ways) % MOD|Accumulate ways into in-bounds neighbor for the next step modulo MOD|仍在網格內則累加至下一步對應格子並取模]]\n            [[new|dp = next_dp|Advance rolling DP table to the next move|滾動更新 DP 表格進入下一步]]\n        [[mod|return ans|Return total out-of-boundary paths instead of bottom-right cell dp[m - 1][n - 1]|回傳累計出界路徑總數而非右下角終點值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "m": 2,
+        "n": 2,
+        "maxMove": 2,
+        "startRow": 0,
+        "startColumn": 0
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 3,
+        "maxMove": 3,
+        "startRow": 0,
+        "startColumn": 1
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 1,
+        "maxMove": 0,
+        "startRow": 0,
+        "startColumn": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 1,
+        "maxMove": 1,
+        "startRow": 0,
+        "startColumn": 0
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 3,
+        "maxMove": 2,
+        "startRow": 1,
+        "startColumn": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "m": 8,
+        "n": 50,
+        "maxMove": 23,
+        "startRow": 5,
+        "startColumn": 26
+      },
+      "expected": 914783380
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 1,
+        "maxMove": 50,
+        "startRow": 0,
+        "startColumn": 0
+      },
+      "expected": 4
+    }
+  ]
+}

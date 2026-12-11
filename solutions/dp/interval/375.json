@@ -1,0 +1,94 @@
+{
+  "problemId": 375,
+  "titleSlug": "guess-number-higher-or-lower-ii",
+  "title": "Guess Number Higher or Lower II",
+  "titleZh": "猜數字大小 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/guess-number-higher-or-lower-ii/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Minimax",
+    "Game Theory"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "n": "猜數字範圍上限，目標數字位於閉區間 [1, n]",
+    "dfs": "帶 @lru_cache(None) 記憶化的區間遞迴函式，回傳在閉區間 [left, right] 內保證獲勝所需的最小金額",
+    "left": "目前候選數字閉區間的左邊界（含）",
+    "right": "目前候選數字閉區間的右邊界（含）",
+    "k": "目前區間 [left, right] 中枚舉的第一個猜測數字",
+    "left_res": "若目標數字小於 k，在左側子區間 [left, k - 1] 保證獲勝所需的最小金額",
+    "right_res": "若目標數字大於 k，在右側子區間 [k + 1, right] 保證獲勝所需的最小金額",
+    "res": "目前閉區間 [left, right] 枚舉所有猜測點 k 後，最壞情況下的最小花費"
+  },
+  "complexity": {
+    "time": "O(n^3)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用由上而下記憶化區間動態規劃（Interval DP with @lru_cache(None)）結合極小極大（Minimax）思維求解。定義 dfs(left, right) 為在閉區間 [left, right] 中保證猜中目標數字所需的最小花費。當 left >= right 時，區間內只剩 0 或 1 個數字，直接猜中不需任何花費，回傳 0。否則枚舉當前猜測的數字 k（left <= k <= right）：若未猜中，需支付金額 k，且對手會將問題導向花費較大的子區間，即 max(dfs(left, k - 1), dfs(k + 1, right))。為使保證獲勝的成本最低，我們對所有可能的猜測點 k 取最小值：res = min(res, k + max(left_res, right_res))。狀態總數為 O(n^2)，每個狀態枚舉 O(n) 個切分點 k，總時間複雜度 O(n^3)，空間複雜度 O(n^2)。",
+  "entryPoint": "getMoneyAmount",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def getMoneyAmount(self, n: int) -> int:",
+    "        @lru_cache(None)",
+    "        def dfs(left: int, right: int) -> int:",
+    "            if left >= right:  # <- [MOD] 當區間內僅剩 0 或 1 個數字時，無須花費即可保證獲勝",
+    "                return 0",
+    "",
+    "            res = float(\"inf\")  # <- [MOD] 將最壞情況下的最小花費初始化為無窮大",
+    "            for k in range(left, right + 1):",
+    "                left_res = dfs(left, k - 1)",
+    "                right_res = dfs(k + 1, right)",
+    "                res = min(res, k + max(left_res, right_res))  # <- [MOD] 猜錯 k 需付 k 元並進入較貴的子區間，對所有猜測點 k 取最小最壞花費",
+    "            return res",
+    "",
+    "        return dfs(1, n)  # <- [MOD] 求解完整閉區間 [1, n] 的最小保證獲勝花費"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def getMoneyAmount(self, n: int) -> int:\n        @lru_cache(None)\n        def dfs(left: int, right: int) -> int:\n            [[mod|if left >= right:|When 0 or 1 number remains in the range, no payment is needed to guarantee a win|當區間內僅剩 0 或 1 個數字時，無須花費即可保證獲勝]]\n                return 0\n\n            [[mod|res = float(\"inf\")|Initialize minimum worst-case cost to infinity|將最壞情況下的最小花費初始化為無窮大]]\n            for k in range(left, right + 1):\n                left_res = dfs(left, k - 1)\n                right_res = dfs(k + 1, right)\n                [[mod|res = min(res, k + max(left_res, right_res))|Pay k plus the costlier sub-interval in the worst case, minimizing over all guesses k|猜錯 k 需付 k 元並進入較貴的子區間，對所有猜測點 k 取最小最壞花費]]\n            return res\n\n        [[mod|return dfs(1, n)|Solve for the full closed range [1, n]|求解完整閉區間 [1, n] 的最小保證獲勝花費]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 20
+      },
+      "expected": 49
+    }
+  ]
+}

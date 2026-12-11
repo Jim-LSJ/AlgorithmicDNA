@@ -1,0 +1,254 @@
+{
+  "problemId": 106,
+  "titleSlug": "construct-binary-tree-from-inorder-and-postorder-traversal",
+  "title": "Construct Binary Tree from Inorder and Postorder Traversal",
+  "titleZh": "從中序與後序遍歷序列構造二元樹",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Divide and Conquer",
+    "Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/construct"
+  ],
+  "templateVariant": "patterns/binary-tree/construct_2.py",
+  "variableMapping": {
+    "inorder": "inorder (輸入的中序遍歷陣列，順序為 左子樹 -> 根 -> 右子樹)",
+    "postorder": "postorder (輸入的後序遍歷陣列，順序為 左子樹 -> 右子樹 -> 根)",
+    "in_idx": "in_idx (雜湊表，將中序遍歷的值映射至對應索引，達成 O(1) 定位根節點切分點)",
+    "post_idx": "post_idx (指向 postorder 當前待建立根節點的遞減游標，從 len(postorder) - 1 往前移動)",
+    "dfs": "dfs (分治遞迴函式，依左閉右開中序區間 [left, right) 重建對應子樹)",
+    "left": "left (當前子樹在 inorder 中的左邊界索引，包含)",
+    "right": "right (當前子樹在 inorder 中的右邊界索引，不包含)",
+    "val": "val (由 postorder[post_idx] 取出的當前子樹根節點數值)",
+    "mid": "mid (val 在 inorder 中的索引，將 [left, right) 切分為左子樹 [left, mid) 與右子樹 [mid + 1, right))",
+    "node": "node (建立完成的當前子樹根節點 TreeNode)"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "本題採用分治法搭配雜湊表索引映射（binary-tree/construct 的 construct_2 變體）重建二元樹。後序遍歷（左 -> 右 -> 根）的尾端元素必然是當前子樹的根節點，而中序遍歷（左 -> 根 -> 右）中該根節點左右兩側恰好分別對應左子樹與右子樹的所有節點。預先建立雜湊表 in_idx 記錄 inorder 每個數值的索引，即可在 O(1) 時間內找到根節點切分點 mid，避免每次線性搜尋或切片複製陣列。透過游標 post_idx 從陣列尾端往前依序消耗 postorder 中的根節點值（逆序對應 根 -> 右 -> 左），並以左閉右開區間 [left, right) 遞迴建構子樹；關鍵在於必須先建構右子樹 dfs(mid + 1, right)，再建構左子樹 dfs(left, mid)，才能與 post_idx 遞減消耗的順序完全一致。每個節點僅建立一次且查詢為 O(1)，總時間複雜度為 O(N)，雜湊表與遞迴堆疊空間複雜度為 O(N)。",
+  "entryPoint": "buildTree",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def buildTree(self, inorder: List[int], postorder: List[int]) -> Optional[TreeNode]:",
+    "        in_idx = {val: i for i, val in enumerate(inorder)}",
+    "        post_idx = len(postorder) - 1",
+    "",
+    "        def dfs(left: int, right: int) -> Optional[TreeNode]:",
+    "            nonlocal post_idx",
+    "            if left == right:",
+    "                return None",
+    "",
+    "            val = postorder[post_idx]",
+    "            post_idx -= 1",
+    "            mid = in_idx[val]",
+    "",
+    "            node = TreeNode(val)",
+    "            node.right = dfs(mid + 1, right)",
+    "            node.left = dfs(left, mid)",
+    "            return node",
+    "",
+    "        return dfs(0, len(inorder))"
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def buildTree(self, inorder: List[int], postorder: List[int]) -> Optional[TreeNode]:\n        in_idx = {val: i for i, val in enumerate(inorder)}\n        post_idx = len(postorder) - 1\n\n        def dfs(left: int, right: int) -> Optional[TreeNode]:\n            nonlocal post_idx\n            if left == right:\n                return None\n\n            val = postorder[post_idx]\n            post_idx -= 1\n            mid = in_idx[val]\n\n            node = TreeNode(val)\n            node.right = dfs(mid + 1, right)\n            node.left = dfs(left, mid)\n            return node\n\n        return dfs(0, len(inorder))\n",
+  "testCases": [
+    {
+      "input": {
+        "inorder": [
+          9,
+          3,
+          15,
+          20,
+          7
+        ],
+        "postorder": [
+          9,
+          15,
+          7,
+          20,
+          3
+        ]
+      },
+      "expected": [
+        3,
+        9,
+        20,
+        null,
+        null,
+        15,
+        7
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "inorder": [
+          -1
+        ],
+        "postorder": [
+          -1
+        ]
+      },
+      "expected": [
+        -1
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "inorder": [
+          4,
+          3,
+          2,
+          1
+        ],
+        "postorder": [
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        null,
+        3,
+        null,
+        4
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "inorder": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "postorder": [
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        null,
+        2,
+        null,
+        3,
+        null,
+        4
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "inorder": [
+          4,
+          2,
+          5,
+          1,
+          6,
+          3,
+          7
+        ],
+        "postorder": [
+          4,
+          5,
+          2,
+          6,
+          7,
+          3,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "inorder": [
+          -2,
+          5,
+          0,
+          -3,
+          10
+        ],
+        "postorder": [
+          5,
+          -2,
+          10,
+          -3,
+          0
+        ]
+      },
+      "expected": [
+        0,
+        -2,
+        -3,
+        null,
+        5,
+        null,
+        10
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "inorder": [
+          2,
+          1
+        ],
+        "postorder": [
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "inorder": [
+          1,
+          2
+        ],
+        "postorder": [
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        null,
+        2
+      ],
+      "treeOutput": true
+    }
+  ]
+}

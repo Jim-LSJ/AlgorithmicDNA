@@ -1,0 +1,153 @@
+{
+  "problemId": 229,
+  "titleSlug": "majority-element-ii",
+  "title": "Majority Element II",
+  "titleZh": "多數元素 II",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/majority-element-ii/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sorting",
+    "Counting",
+    "Boyer–Moore Majority Vote Algorithm"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "cand1": "第一位候選多數元素（初始化為 None 避免與陣列中的 0 或負數衝突）",
+    "cand2": "第二位候選多數元素（初始化為 None，且與 cand1 永遠保持相異）",
+    "cnt1": "第一位候選元素的淨票數",
+    "cnt2": "第二位候選元素的淨票數",
+    "num": "當前遍歷到的陣列元素",
+    "threshold": "多數元素的出現次數門檻 ⌊n / 3⌋",
+    "res": "最終通過第二階段驗證的所有多數元素列表"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用推廣版摩爾投票演算法（Boyer-Moore Majority Vote Algorithm）在線性時間與常數空間內找出所有出現次數嚴格大於 ⌊n / 3⌋ 的元素。由於一個長度為 n 的陣列中，出現次數超過 ⌊n / 3⌋ 的元素最多只會有 2 個，因此維護兩組候選變數 (cand1, cnt1) 與 (cand2, cnt2)。第一階段遍歷陣列時，先判斷當前元素是否與任一候選人相同並累加票數；若皆不同再檢查是否有淨票數歸零的空位可供替換（此判斷順序確保 cand1 與 cand2 永不重複）；若兩組候選人皆不匹配且票數皆大於 0，則執行「三方互抵」同時將 cnt1 與 cnt2 各減 1。由於題目不保證一定存在多數元素，第二階段需針對最終留下的至多兩位候選人重新計數，僅將實際出現次數嚴格大於 ⌊n / 3⌋ 者加入結果。整體僅需常數次線性掃描與常數個變數，時間複雜度 O(n)，額外空間複雜度 O(1)。",
+  "entryPoint": "majorityElement",
+  "devPreview": [
+    "class Solution:",
+    "    def majorityElement(self, nums: list[int]) -> list[int]:",
+    "        cand1 = None  # <- [NEW] 第一位候選元素，初始化為 None 避免與陣列值衝突",
+    "        cand2 = None  # <- [NEW] 第二位候選元素，保證與 cand1 相異",
+    "        cnt1 = cnt2 = 0  # <- [NEW] 兩位候選元素的淨票數",
+    "        for num in nums:",
+    "            if num == cand1:  # <- [NEW] 優先比對現有候選人再檢查空位，確保兩候選值永不重複",
+    "                cnt1 += 1",
+    "            elif num == cand2:",
+    "                cnt2 += 1",
+    "            elif cnt1 == 0:  # <- [NEW] 第一位候選淨票數歸零時，由當前元素遞補",
+    "                cand1, cnt1 = num, 1",
+    "            elif cnt2 == 0:",
+    "                cand2, cnt2 = num, 1",
+    "            else:  # <- [NEW] 三方互抵：與兩候選皆不同時，雙方票數同時減 1",
+    "                cnt1 -= 1",
+    "                cnt2 -= 1",
+    "        threshold = len(nums) // 3  # <- [NEW] 出現次數須嚴格大於 ⌊n / 3⌋ 才算多數元素",
+    "        res = [cand for cand in (cand1, cand2) if cand is not None and nums.count(cand) > threshold]  # <- [NEW] 第二階段實際計數驗證，篩選出真正超過門檻的候選元素",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def majorityElement(self, nums: list[int]) -> list[int]:\n        [[new|cand1 = None|First candidate slot initialized to None to avoid colliding with valid array values|第一位候選元素，初始化為 None 避免與陣列值衝突]]\n        [[new|cand2 = None|Second candidate slot, guaranteed distinct from cand1|第二位候選元素，保證與 cand1 相異]]\n        [[new|cnt1 = cnt2 = 0|Net vote counts for the two candidates|兩位候選元素的淨票數]]\n        for num in nums:\n            [[new|if num == cand1:|Check candidate matches before zero-count slots so cand1 and cand2 never hold the same value|優先比對現有候選人再檢查空位，確保兩候選值永不重複]]\n                cnt1 += 1\n            elif num == cand2:\n                cnt2 += 1\n            [[new|elif cnt1 == 0:|Assign current element to the first slot when its net votes drop to zero|第一位候選淨票數歸零時，由當前元素遞補]]\n                cand1, cnt1 = num, 1\n            elif cnt2 == 0:\n                cand2, cnt2 = num, 1\n            [[new|else:|Three-way cancellation: decrement both counts when num differs from both candidates|三方互抵：與兩候選皆不同時，雙方票數同時減 1]]\n                cnt1 -= 1\n                cnt2 -= 1\n        [[new|threshold = len(nums) // 3|Minimum count (strictly greater than floor(n / 3)) required to qualify|出現次數須嚴格大於 ⌊n / 3⌋ 才算多數元素]]\n        [[new|res = [cand for cand in (cand1, cand2) if cand is not None and nums.count(cand) > threshold]|Second-pass verification to filter out candidates that do not exceed floor(n / 3) occurrences|第二階段實際計數驗證，篩選出真正超過門檻的候選元素]]\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          3
+        ]
+      },
+      "expected": [
+        3
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": [
+        1
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          1,
+          3
+        ]
+      },
+      "expected": [
+        2
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": [
+        0
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -1,
+          2,
+          -1,
+          2,
+          2,
+          3
+        ]
+      },
+      "expected": [
+        -1,
+        2
+      ],
+      "unordered": true
+    }
+  ]
+}

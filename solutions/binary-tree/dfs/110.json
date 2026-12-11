@@ -1,0 +1,185 @@
+{
+  "problemId": 110,
+  "titleSlug": "balanced-binary-tree",
+  "title": "Balanced Binary Tree",
+  "titleZh": "平衡二元樹",
+  "difficulty": "Easy",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/balanced-binary-tree/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "node": "node (當前拜訪的二元樹節點)",
+    "postorder": "postorder (後序遞迴計算子樹高度的函式，若子樹失衡則回傳 -1 哨兵值)",
+    "left": "左子樹高度，若左子樹已失衡則為 -1（postorder(node.left) 的回傳值）",
+    "right": "右子樹高度，若右子樹已失衡則為 -1（postorder(node.right) 的回傳值）"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(H) (recursion stack, O(N) worst case for skewed trees, O(log N) for balanced trees)"
+  },
+  "summary": "嚴格沿用二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)），採用自底向上（bottom-up）方式在單次遍歷中同時計算子樹高度並檢查平衡性：空節點終止條件改為回傳 0；先遞迴求得左子樹高度 left，若為 -1 則立即提前剪枝回傳 -1；再遞迴求得右子樹高度 right，若 right == -1 或左右高度差 abs(left - right) > 1 則回傳 -1 哨兵值；否則在後序階段回傳 1 + max(left, right)。最後僅需檢查 postorder(root) != -1 即可得知整棵樹是否高度平衡。每個節點最多拜訪一次，避免自頂向下重複計算高度的 O(N^2) 退化，時間複雜度為 O(N)，遞迴堆疊空間複雜度為 O(H)。",
+  "entryPoint": "isBalanced",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def isBalanced(self, root: Optional[TreeNode]) -> bool:",
+    "        def postorder(node):",
+    "            if not node:",
+    "                return 0  # <- [MOD] 終止條件：空子樹高度為 0（取代原本的空回傳）",
+    "            left = postorder(node.left)",
+    "            if left == -1: return -1  # <- [NEW] 提前剪枝：若左子樹已失衡，直接向上傳遞 -1 哨兵值",
+    "            right = postorder(node.right)",
+    "            if right == -1 or abs(left - right) > 1: return -1  # <- [NEW] 平衡檢查：若右子樹已失衡或左右高度差超過 1，回傳 -1 哨兵值",
+    "            return 1 + max(left, right)  # <- [MOD] 後序合併：回傳左右子樹較大高度加 1（取代 print(node.val)）",
+    "",
+    "        return postorder(root) != -1  # <- [MOD] 若根節點回傳值不為 -1 哨兵值則代表整棵樹高度平衡"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def isBalanced(self, root: Optional[TreeNode]) -> bool:\n        def postorder(node):\n            if not node:\n                [[mod|return 0|Base case: empty subtree has height 0 instead of returning None|終止條件：空子樹高度為 0（取代原本的空回傳）]]\n            left = postorder(node.left)\n            [[new|if left == -1: return -1|Early exit: propagate -1 sentinel immediately if left subtree is unbalanced|提前剪枝：若左子樹已失衡，直接向上傳遞 -1 哨兵值]]\n            right = postorder(node.right)\n            [[new|if right == -1 or abs(left - right) > 1: return -1|Balance check: return -1 sentinel if right subtree is unbalanced or height diff exceeds 1|平衡檢查：若右子樹已失衡或左右高度差超過 1，回傳 -1 哨兵值]]\n            [[mod|return 1 + max(left, right)|Postorder combine: return 1 plus taller subtree height instead of printing node.val|後序合併：回傳左右子樹較大高度加 1（取代 print(node.val)）]]\n\n        [[mod|return postorder(root) != -1|Return True if root height is valid (not -1 sentinel), else False|若根節點回傳值不為 -1 哨兵值則代表整棵樹高度平衡]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          3,
+          9,
+          20,
+          null,
+          null,
+          15,
+          7
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": true
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          null,
+          null,
+          4,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": []
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": true
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": true
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": true
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          null,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          2,
+          null,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          2,
+          3,
+          null,
+          null,
+          3,
+          4,
+          null,
+          null,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": true
+    }
+  ]
+}

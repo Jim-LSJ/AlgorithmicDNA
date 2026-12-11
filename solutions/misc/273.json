@@ -1,0 +1,124 @@
+{
+  "problemId": 273,
+  "titleSlug": "integer-to-english-words",
+  "title": "Integer to English Words",
+  "titleZh": "整數轉換英文表示",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/integer-to-english-words/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Recursion"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "num": "輸入的非負 32 位元整數（範圍 0 至 2^31 - 1）",
+    "below_20": "1 至 19 的英文單字對照表（索引 0 為空字串以方便直接查表）",
+    "tens": "20 至 90 整十數的英文單字對照表（索引 2 至 9 對應 Twenty 至 Ninety）",
+    "thousands": "每三位一組的進位單位表（空字串、Thousand、Million、Billion）",
+    "helper": "遞迴輔助函式，將 1 至 999 內的三位數區段轉成不含多餘空白的英文單字列表",
+    "parts": "由高位至低位累積的最終英文單字列表，最後統一以單一空白拼接",
+    "unit_idx": "目前正在處理的三位數區段索引（0=個位組、1=千位組、2=百萬組、3=十億組）",
+    "chunk": "目前由 num % 1000 切出的三位數數值（0 至 999）"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "採用英文數字「每三位一組（Billion、Million、Thousand、個位組）」的進位規則進行分治轉換。先特判 num == 0 直接回傳 \"Zero\"，並建立 1..19（below_20）、20..90（tens）與千進位單位（thousands）的查表陣列。輔助函式 helper(n) 遞迴將任意 1..999 區段拆分為百位與十個位並回傳單字列表；主迴圈每次透過 num % 1000 取出低三位區段，若非零則轉換並視單位索引附加千進位單字，最後以 \" \".join(parts) 統一拼接，徹底避免開頭、結尾或中間連續空白的問題。由於輸入為 32 位元有號整數，最多僅有 4 組三位數，時間與額外空間複雜度皆為常數 O(1)。",
+  "entryPoint": "numberToWords",
+  "devPreview": [
+    "class Solution:",
+    "    def numberToWords(self, num: int) -> str:",
+    "        if num == 0:  # <- [NEW] 特判 0，直接回傳 \"Zero\"",
+    "            return \"Zero\"",
+    "",
+    "        below_20 = [\"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\", \"Eight\", \"Nine\", \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\", \"Fourteen\", \"Fifteen\", \"Sixteen\", \"Seventeen\", \"Eighteen\", \"Nineteen\"]  # <- [NEW] 1 至 19 的英文單字查表",
+    "        tens = [\"\", \"\", \"Twenty\", \"Thirty\", \"Forty\", \"Fifty\", \"Sixty\", \"Seventy\", \"Eighty\", \"Ninety\"]  # <- [NEW] 20 至 90 整十數的英文單字查表",
+    "        thousands = [\"\", \"Thousand\", \"Million\", \"Billion\"]  # <- [NEW] 每三位一組的進位單位表",
+    "",
+    "        def helper(n: int) -> list[str]:  # <- [NEW] 將 1..999 轉為英文單字列表，避免產生空字串與多餘空白",
+    "            if n == 0:",
+    "                return []",
+    "            if n < 20:",
+    "                return [below_20[n]]",
+    "            if n < 100:",
+    "                return [tens[n // 10]] + helper(n % 10)",
+    "            return [below_20[n // 100], \"Hundred\"] + helper(n % 100)",
+    "",
+    "        parts: list[str] = []",
+    "        unit_idx = 0",
+    "        while num > 0:  # <- [NEW] 由低位至高位每三位一組切分並加上對應進位單位",
+    "            chunk = num % 1000",
+    "            if chunk != 0:",
+    "                chunk_words = helper(chunk)",
+    "                if thousands[unit_idx]:",
+    "                    chunk_words.append(thousands[unit_idx])",
+    "                parts = chunk_words + parts",
+    "            num //= 1000",
+    "            unit_idx += 1",
+    "",
+    "        return \" \".join(parts)  # <- [NEW] 將所有非空單字以單一空白拼接成最終結果"
+  ],
+  "annotatedCode": "class Solution:\n    def numberToWords(self, num: int) -> str:\n        [[new|if num == 0:|Special-case zero since chunk loop skips zero groups|特判 0，直接回傳 \"Zero\"]]\n            return \"Zero\"\n\n        [[new|below_20 = [\"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\", \"Eight\", \"Nine\", \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\", \"Fourteen\", \"Fifteen\", \"Sixteen\", \"Seventeen\", \"Eighteen\", \"Nineteen\"]|Lookup table for numbers 1..19|1 至 19 的英文單字查表]]\n        [[new|tens = [\"\", \"\", \"Twenty\", \"Thirty\", \"Forty\", \"Fifty\", \"Sixty\", \"Seventy\", \"Eighty\", \"Ninety\"]|Lookup table for multiples of ten (20..90)|20 至 90 整十數的英文單字查表]]\n        [[new|thousands = [\"\", \"Thousand\", \"Million\", \"Billion\"]|Scale names for each 3-digit group|每三位一組的進位單位表]]\n\n        [[new|def helper(n: int) -> list[str]:|Convert 1..999 into a list of non-empty English word tokens|將 1..999 轉為英文單字列表，避免產生空字串與多餘空白]]\n            if n == 0:\n                return []\n            if n < 20:\n                return [below_20[n]]\n            if n < 100:\n                return [tens[n // 10]] + helper(n % 10)\n            return [below_20[n // 100], \"Hundred\"] + helper(n % 100)\n\n        parts: list[str] = []\n        unit_idx = 0\n        [[new|while num > 0:|Process 3-digit chunks from least to most significant|由低位至高位每三位一組切分並加上對應進位單位]]\n            chunk = num % 1000\n            if chunk != 0:\n                chunk_words = helper(chunk)\n                if thousands[unit_idx]:\n                    chunk_words.append(thousands[unit_idx])\n                parts = chunk_words + parts\n            num //= 1000\n            unit_idx += 1\n\n        [[new|return \" \".join(parts)|Join collected word tokens with a single space|將所有非空單字以單一空白拼接成最終結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "num": 0
+      },
+      "expected": "Zero"
+    },
+    {
+      "input": {
+        "num": 20
+      },
+      "expected": "Twenty"
+    },
+    {
+      "input": {
+        "num": 100
+      },
+      "expected": "One Hundred"
+    },
+    {
+      "input": {
+        "num": 123
+      },
+      "expected": "One Hundred Twenty Three"
+    },
+    {
+      "input": {
+        "num": 12345
+      },
+      "expected": "Twelve Thousand Three Hundred Forty Five"
+    },
+    {
+      "input": {
+        "num": 1234567
+      },
+      "expected": "One Million Two Hundred Thirty Four Thousand Five Hundred Sixty Seven"
+    },
+    {
+      "input": {
+        "num": 1000000
+      },
+      "expected": "One Million"
+    },
+    {
+      "input": {
+        "num": 1000010
+      },
+      "expected": "One Million Ten"
+    },
+    {
+      "input": {
+        "num": 2147483647
+      },
+      "expected": "Two Billion One Hundred Forty Seven Million Four Hundred Eighty Three Thousand Six Hundred Forty Seven"
+    }
+  ]
+}

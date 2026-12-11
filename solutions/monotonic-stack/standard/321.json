@@ -1,0 +1,229 @@
+{
+  "problemId": 321,
+  "titleSlug": "create-maximum-number",
+  "title": "Create Maximum Number",
+  "titleZh": "拼接最大數",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/create-maximum-number/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Stack",
+    "Greedy",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "nums": "傳入 max_subsequence 的數字陣列（nums1 或 nums2）",
+    "stack": "單調遞減堆疊，維護目前挑選出的最大子序列",
+    "num": "當前掃描到的數字"
+  },
+  "complexity": {
+    "time": "O(k * (m + n + k^2))",
+    "space": "O(m + n)"
+  },
+  "summary": "將問題拆解為三個步驟：枚舉從 nums1 取 i 個、從 nums2 取 k - i 個的所有合法切分（i 介於 max(0, k - n) 與 min(k, m) 之間）。對每個切分，先以單調遞減堆疊配合剩餘刪除配額 drop = len(nums) - length，各自求出長度為 i 與 k - i 的字典序最大子序列；再利用雙指標合併兩子序列，每次比較剩餘後綴 a[i:] > b[j:] 以正確處理相同數字的平手情形；最後在所有切分候選中取字典序最大者即為解答。",
+  "entryPoint": "maxNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def maxNumber(self, nums1: list[int], nums2: list[int], k: int) -> list[int]:",
+    "        def max_subsequence(nums: list[int], length: int) -> list[int]:  # <- [NEW] 從陣列中選出指定長度的字典序最大子序列",
+    "            drop = len(nums) - length  # <- [NEW] 最多可捨棄的元素數量",
+    "            stack = []",
+    "            for num in nums:",
+    "                while drop and stack and stack[-1] < num:  # <- [MOD] 在尚有刪除配額時維護單調遞減堆疊",
+    "                    stack.pop()",
+    "                    drop -= 1  # <- [NEW] 消耗一次刪除配額",
+    "                stack.append(num)",
+    "            return stack[:length]  # <- [MOD] 若刪除配額未用完，截取前 length 個元素",
+    "",
+    "        def merge(a: list[int], b: list[int]) -> list[int]:  # <- [NEW] 將兩子序列合併為字典序最大的序列",
+    "            res = []",
+    "            i = j = 0",
+    "            while i < len(a) or j < len(b):",
+    "                if a[i:] > b[j:]:  # <- [NEW] 比較剩餘後綴字典序，以正確處理相同數字平手",
+    "                    res.append(a[i])",
+    "                    i += 1",
+    "                else:",
+    "                    res.append(b[j])",
+    "                    j += 1",
+    "            return res",
+    "",
+    "        best = []",
+    "        start = max(0, k - len(nums2))  # <- [NEW] 至少須從 nums1 選取的位數",
+    "        end = min(k, len(nums1))  # <- [NEW] 最多可從 nums1 選取的位數",
+    "        for i in range(start, end + 1):",
+    "            candidate = merge(max_subsequence(nums1, i), max_subsequence(nums2, k - i))  # <- [NEW] 合併切分 (i, k - i) 對應的兩個最大子序列",
+    "            if candidate > best:",
+    "                best = candidate",
+    "        return best"
+  ],
+  "annotatedCode": "class Solution:\n    def maxNumber(self, nums1: list[int], nums2: list[int], k: int) -> list[int]:\n        [[new|def max_subsequence(nums: list[int], length: int) -> list[int]:|Pick the lexicographically largest subsequence of given length|從陣列中選出指定長度的字典序最大子序列]]\n            [[new|drop = len(nums) - length|Number of elements allowed to discard|最多可捨棄的元素數量]]\n            stack = []\n            for num in nums:\n                [[mod|while drop and stack and stack[-1] < num:|Maintain a decreasing stack while deletion budget remains|在尚有刪除配額時維護單調遞減堆疊]]\n                    stack.pop()\n                    [[new|drop -= 1|Consume one deletion from the budget|消耗一次刪除配額]]\n                stack.append(num)\n            [[mod|return stack[:length]|Trim to exact length if drop budget was not exhausted|若刪除配額未用完，截取前 length 個元素]]\n\n        [[new|def merge(a: list[int], b: list[int]) -> list[int]:|Merge two subsequences into the lexicographically largest sequence|將兩子序列合併為字典序最大的序列]]\n            res = []\n            i = j = 0\n            while i < len(a) or j < len(b):\n                [[new|if a[i:] > b[j:]:|Compare remaining suffixes to break equal-digit ties|比較剩餘後綴字典序，以正確處理相同數字平手]]\n                    res.append(a[i])\n                    i += 1\n                else:\n                    res.append(b[j])\n                    j += 1\n            return res\n\n        best = []\n        [[new|start = max(0, k - len(nums2))|Minimum digits that must be taken from nums1|至少須從 nums1 選取的位數]]\n        [[new|end = min(k, len(nums1))|Maximum digits that can be taken from nums1|最多可從 nums1 選取的位數]]\n        for i in range(start, end + 1):\n            [[new|candidate = merge(max_subsequence(nums1, i), max_subsequence(nums2, k - i))|Merge optimal subsequences for split (i, k - i)|合併切分 (i, k - i) 對應的兩個最大子序列]]\n            if candidate > best:\n                best = candidate\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          3,
+          4,
+          6,
+          5
+        ],
+        "nums2": [
+          9,
+          1,
+          2,
+          5,
+          8,
+          3
+        ],
+        "k": 5
+      },
+      "expected": [
+        9,
+        8,
+        6,
+        5,
+        3
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          6,
+          7
+        ],
+        "nums2": [
+          6,
+          0,
+          4
+        ],
+        "k": 5
+      },
+      "expected": [
+        6,
+        7,
+        6,
+        0,
+        4
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          3,
+          9
+        ],
+        "nums2": [
+          8,
+          9
+        ],
+        "k": 3
+      },
+      "expected": [
+        9,
+        8,
+        9
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          2,
+          5,
+          6,
+          4,
+          4,
+          0
+        ],
+        "nums2": [
+          7,
+          3,
+          8,
+          0,
+          6,
+          5,
+          7,
+          6,
+          2
+        ],
+        "k": 15
+      },
+      "expected": [
+        7,
+        3,
+        8,
+        2,
+        5,
+        6,
+        4,
+        4,
+        0,
+        6,
+        5,
+        7,
+        6,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          5,
+          5,
+          1
+        ],
+        "nums2": [
+          4,
+          0,
+          1
+        ],
+        "k": 3
+      },
+      "expected": [
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          8,
+          9
+        ],
+        "nums2": [
+          3,
+          9
+        ],
+        "k": 3
+      },
+      "expected": [
+        9,
+        8,
+        9
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          6,
+          7
+        ],
+        "nums2": [
+          6,
+          0,
+          4
+        ],
+        "k": 1
+      },
+      "expected": [
+        7
+      ]
+    }
+  ]
+}

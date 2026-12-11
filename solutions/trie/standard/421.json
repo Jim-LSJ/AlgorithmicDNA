@@ -1,0 +1,164 @@
+{
+  "problemId": 421,
+  "titleSlug": "maximum-xor-of-two-numbers-in-an-array",
+  "title": "Maximum XOR of Two Numbers in an Array",
+  "titleZh": "陣列中兩個數的最大異或值",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Bit Manipulation",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "二進位字典樹節點，僅以 children 雜湊表儲存位元分支 0 與 1",
+    "children": "node.children (dict[int, TrieNode]，將位元值 0 或 1 映射至下一層 TrieNode)",
+    "root": "二進位字典樹的空根節點 TrieNode",
+    "nums": "輸入的非負整數陣列（元素範圍 0 <= nums[i] <= 2^31 - 1）",
+    "num": "目前正在插入字典樹並查詢最大異或配對的整數",
+    "bit": "num 在第 i 個位元位置的值（0 或 1）",
+    "opp": "bit 的相反位元（1 - bit），貪心優先選擇以讓該位元異或結果為 1",
+    "curr_xor": "目前數字 num 與字典樹中既有數字所能達成的最大異或值",
+    "max_xor": "全域記錄的最大異或值"
+  },
+  "complexity": {
+    "time": "O(32n)",
+    "space": "O(32n)"
+  },
+  "summary": "將標準字典樹（trie/standard）改造成二進位字典樹（Bitwise Trie），每個 TrieNode 的 children 雜湊表以位元值 0 或 1 作為鍵。由於題目限制 0 <= nums[i] <= 2^31 - 1，對陣列中每個數字 num 皆從最高位（第 30 位）到最低位（第 0 位）逐位插入字典樹；接著立即從 root 出發再次由高位到低位查詢，在每一位貪心優先選擇相反位元 opp = 1 - bit 的分支（若存在則將 1 << i 累加至 curr_xor），否則只能走相同位元 bit 的分支。先插入再查詢可自然涵蓋 i == j（如單一元素陣列）且因異或具備對稱性而不遺漏任何數對。總時間複雜度與空間複雜度皆為 O(32n)。",
+  "entryPoint": "findMaximumXOR",
+  "devPreview": [
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[int, TrieNode] = {}  # <- [MOD] 將子節點鍵型別由字元改為位元值（0 或 1），建構二進位字典樹",
+    "",
+    "",
+    "class Solution:  # <- [MOD] 將二進位字典樹插入與貪心查詢封裝於 Solution.findMaximumXOR 中",
+    "    def findMaximumXOR(self, nums: list[int]) -> int:  # <- [MOD] 依題目介面改寫為 findMaximumXOR，計算陣列中任兩數的最大異或值",
+    "        root = TrieNode()",
+    "        max_xor = 0  # <- [NEW] 記錄目前找到的全域最大異或值",
+    "",
+    "        for num in nums:  # <- [NEW] 逐一處理陣列中的數字，先插入字典樹再查詢最佳異或配對",
+    "            node = root",
+    "            for i in range(30, -1, -1):  # <- [MOD] 改以高位到低位（第 30 位至第 0 位）遍歷 31 個位元，取代遍歷字串字元",
+    "                bit = (num >> i) & 1  # <- [NEW] 擷取 num 的第 i 個位元（0 或 1）",
+    "                if bit not in node.children:",
+    "                    node.children[bit] = TrieNode()",
+    "                node = node.children[bit]",
+    "",
+    "            node = root",
+    "            curr_xor = 0  # <- [NEW] 累積目前數字 num 能達成的最大異或結果",
+    "            for i in range(30, -1, -1):  # <- [MOD] 從高位到低位遍歷字典樹，貪心優先讓高位異或結果為 1",
+    "                bit = (num >> i) & 1  # <- [NEW] 擷取 num 的第 i 個位元以進行貪心配對",
+    "                opp = 1 - bit  # <- [NEW] 計算可讓異或結果為 1 的相反位元",
+    "                if opp in node.children:  # <- [MOD] 若相反位元的子節點存在，優先走該分支以最大化異或值",
+    "                    curr_xor += 1 << i  # <- [NEW] 配對到相反位元時，將第 i 位元的權重 1 << i 加進 curr_xor",
+    "                    node = node.children[opp]",
+    "                else:",
+    "                    node = node.children[bit]",
+    "",
+    "            if curr_xor > max_xor:  # <- [NEW] 若本次查詢的異或值更大，更新全域最大值",
+    "                max_xor = curr_xor  # <- [NEW] 儲存新的最大異或值",
+    "",
+    "        return max_xor  # <- [NEW] 回傳陣列中任兩數的最大異或值"
+  ],
+  "annotatedCode": "class TrieNode:\n    def __init__(self):\n        [[mod|self.children: dict[int, TrieNode] = {}|Use binary bit keys (0 or 1) instead of characters for a bitwise Trie|將子節點鍵型別由字元改為位元值（0 或 1），建構二進位字典樹]]\n\n\nclass [[mod|Solution|Wrap bitwise Trie insertion and greedy XOR query inside Solution.findMaximumXOR|將二進位字典樹插入與貪心查詢封裝於 Solution.findMaximumXOR 中]]:\n    def [[mod|findMaximumXOR(self, nums: list[int]) -> int|Entry point replacing standalone Trie methods to compute maximum pairwise XOR|依題目介面改寫為 findMaximumXOR，計算陣列中任兩數的最大異或值]]:\n        root = TrieNode()\n        [[new|max_xor = 0|Track the global maximum XOR value found across all pairs|記錄目前找到的全域最大異或值]]\n\n        [[new|for num in nums:|Process each number by inserting its bits and querying its best XOR partner|逐一處理陣列中的數字，先插入字典樹再查詢最佳異或配對]]\n            node = root\n            [[mod|for i in range(30, -1, -1):|Iterate through 31 bit positions from MSB (30) to LSB (0) instead of string characters|改以高位到低位（第 30 位至第 0 位）遍歷 31 個位元，取代遍歷字串字元]]\n                [[new|bit = (num >> i) & 1|Extract the i-th bit (0 or 1) of num|擷取 num 的第 i 個位元（0 或 1）]]\n                if bit not in node.children:\n                    node.children[bit] = TrieNode()\n                node = node.children[bit]\n\n            node = root\n            [[new|curr_xor = 0|Accumulate the maximum achievable XOR for the current num|累積目前數字 num 能達成的最大異或結果]]\n            [[mod|for i in range(30, -1, -1):|Traverse the Trie from MSB to LSB to greedily maximize higher-order XOR bits|從高位到低位遍歷字典樹，貪心優先讓高位異或結果為 1]]\n                [[new|bit = (num >> i) & 1|Extract the i-th bit of num for greedy matching|擷取 num 的第 i 個位元以進行貪心配對]]\n                [[new|opp = 1 - bit|Compute the opposite bit that yields 1 under XOR|計算可讓異或結果為 1 的相反位元]]\n                [[mod|if opp in node.children:|Prefer the opposite-bit branch whenever it exists in the Trie|若相反位元的子節點存在，優先走該分支以最大化異或值]]\n                    [[new|curr_xor += 1 << i|Set the i-th bit of curr_xor by adding 2^i when opposite bit matches|配對到相反位元時，將第 i 位元的權重 1 << i 加進 curr_xor]]\n                    node = node.children[opp]\n                else:\n                    node = node.children[bit]\n\n            [[new|if curr_xor > max_xor:|Update global maximum XOR if current pair achieves a higher value|若本次查詢的異或值更大，更新全域最大值]]\n                [[new|max_xor = curr_xor|Store the new maximum XOR value|儲存新的最大異或值]]\n\n        [[new|return max_xor|Return the maximum XOR of any two numbers in nums|回傳陣列中任兩數的最大異或值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          10,
+          5,
+          25,
+          2,
+          8
+        ]
+      },
+      "expected": 28
+    },
+    {
+      "input": {
+        "nums": [
+          14,
+          70,
+          53,
+          83,
+          49,
+          91,
+          36,
+          80,
+          92,
+          51,
+          66,
+          70
+        ]
+      },
+      "expected": 127
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          8,
+          10,
+          2
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          2147483647,
+          0
+        ]
+      },
+      "expected": 2147483647
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}

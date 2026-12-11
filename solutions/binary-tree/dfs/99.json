@@ -1,0 +1,215 @@
+{
+  "problemId": 99,
+  "titleSlug": "recover-binary-search-tree",
+  "title": "Recover Binary Search Tree",
+  "titleZh": "恢復二元搜尋樹",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/recover-binary-search-tree/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_1.py",
+  "variableMapping": {
+    "root": "root (待恢復的二元搜尋樹根節點)",
+    "node": "node (當前中序遞迴造訪的節點)",
+    "prev": "prev (中序遍歷中前一個造訪的節點)",
+    "first": "first (第一個被錯誤交換的節點，來自首次逆序的前驅節點)",
+    "second": "second (第二個被錯誤交換的節點，來自最後一次逆序的當前節點)"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(H) (recursion stack, O(N) worst case for skewed tree)"
+  },
+  "summary": "利用二元搜尋樹中序遍歷必為嚴格遞增序列的性質，直接套用 binary-tree/dfs_1 的遞迴 inorder(node) 模板。在遍歷過程中以 prev 追蹤前一個節點，將原本的 print(node.val) 改為檢查是否出現逆序（prev.val > node.val）：首次發現逆序時記錄 first = prev，每次發現逆序都更新 second = node（同時涵蓋相鄰與不相鄰兩節點交換的情況），遍歷結束後原地交換 first.val 與 second.val 即可恢復整棵 BST。",
+  "entryPoint": "recoverTree",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def recoverTree(self, root: Optional[TreeNode]) -> None:",
+    "        prev = first = second = None  # <- [NEW] 追蹤前一個造訪的節點以及兩個被錯誤交換的節點",
+    "",
+    "        def inorder(node):",
+    "            nonlocal prev, first, second  # <- [NEW] 允許在遞迴內更新外層的追蹤指標",
+    "            if not node:",
+    "                return",
+    "            inorder(node.left)",
+    "            if prev and prev.val > node.val:  # <- [MOD] 將印出節點值改為偵測中序遞增序列中的逆序對",
+    "                if not first:  # <- [NEW] 於第一次出現逆序時記錄第一個被交換的節點",
+    "                    first = prev  # <- [NEW] 第一個錯置節點必為逆序對中較大的前驅節點",
+    "                second = node  # <- [NEW] 更新第二個錯置節點為當前較小的節點",
+    "            prev = node  # <- [NEW] 推進前驅指標以供下一個中序節點比較",
+    "            inorder(node.right)",
+    "",
+    "        inorder(root)",
+    "        first.val, second.val = second.val, first.val  # <- [NEW] 原地交換兩個錯置節點的值以還原 BST"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def recoverTree(self, root: Optional[TreeNode]) -> None:\n        [[new|prev = first = second = None|Track previous visited node and the two swapped nodes|追蹤前一個造訪的節點以及兩個被錯誤交換的節點]]\n\n        def inorder(node):\n            [[new|nonlocal prev, first, second|Allow updating outer tracking pointers inside recursion|允許在遞迴內更新外層的追蹤指標]]\n            if not node:\n                return\n            inorder(node.left)\n            [[mod|if prev and prev.val > node.val:|Detect inorder inversion instead of printing node.val|將印出節點值改為偵測中序遞增序列中的逆序對]]\n                [[new|if not first:|Record the first swapped node on the first inversion|於第一次出現逆序時記錄第一個被交換的節點]]\n                    [[new|first = prev|First misplaced node is always the larger predecessor|第一個錯置節點必為逆序對中較大的前驅節點]]\n                [[new|second = node|Update second misplaced node to the smaller current node|更新第二個錯置節點為當前較小的節點]]\n            [[new|prev = node|Advance previous node pointer for next inorder comparison|推進前驅指標以供下一個中序節點比較]]\n            inorder(node.right)\n\n        inorder(root)\n        [[new|first.val, second.val = second.val, first.val|Swap the two misplaced node values in-place to restore BST|原地交換兩個錯置節點的值以還原 BST]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          3,
+          null,
+          null,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        3,
+        1,
+        null,
+        null,
+        2
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          3,
+          1,
+          4,
+          null,
+          null,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        2,
+        1,
+        4,
+        null,
+        null,
+        3
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        2,
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          null,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        1,
+        null,
+        2
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          4,
+          2,
+          6,
+          7,
+          3,
+          5,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        4,
+        2,
+        6,
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          3,
+          2,
+          6,
+          1,
+          4,
+          5,
+          7
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        4,
+        2,
+        6,
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          2147483647,
+          -2147483648
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "inPlaceArg": "root",
+      "treeOutput": true,
+      "expected": [
+        0,
+        -2147483648,
+        2147483647
+      ]
+    }
+  ]
+}
