@@ -1,0 +1,380 @@
+{
+  "problemId": 895,
+  "titleSlug": "maximum-frequency-stack",
+  "title": "Maximum Frequency Stack",
+  "titleZh": "最大頻率堆疊",
+  "difficulty": "Hard",
+  "rating": 2027.9,
+  "contest": "Weekly Contest 99",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-frequency-stack/",
+  "officialTags": [
+    "Hash Table",
+    "Stack",
+    "Design",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "freq": "記錄每個元素目前出現次數的雜湊表（val -> 頻率）",
+    "group": "頻率分桶堆疊雜湊表（頻率 -> 達到該頻率的元素堆疊，依推入順序排列）",
+    "max_freq": "目前堆疊中所有元素的最高出現頻率",
+    "val": "本次推入或彈出的目標整數值",
+    "f": "元素 val 推入後的新出現頻率"
+  },
+  "complexity": {
+    "time": "O(1) per push and pop",
+    "space": "O(n) where n is the number of push operations"
+  },
+  "summary": "透過「頻率計數雜湊表 + 頻率分桶堆疊」實現嚴格 O(1) 的 push 與 pop 操作：以 self.freq 記錄每個元素目前的出現次數，以 self.group[f] 維護所有「曾達到頻率 f」的元素堆疊，並用 self.max_freq 追蹤當前最高頻率。執行 push(val) 時，先將 val 的頻率 f 遞增並更新 self.max_freq，再將 val 推入 self.group[f] 頂端而不移除其在較低頻率桶中的舊記錄，藉此完整保留同頻率下的最近推入順序。執行 pop() 時，直接從 self.group[self.max_freq] 彈出頂端元素（即頻率最高且最接近堆疊頂端者），將其頻率減 1；若最高頻率桶已清空，由於元素頻率每次只變化 1，只需將 self.max_freq 減 1 即可定位下一個有效最高頻率。",
+  "entryPoint": "FreqStack",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class FreqStack:",
+    "    def __init__(self):",
+    "        self.freq: dict[int, int] = defaultdict(int)  # <- [NEW] 記錄每個元素目前的出現頻率",
+    "        self.group: dict[int, list[int]] = defaultdict(list)  # <- [NEW] 將每個頻率層級映射至對應的後進先出堆疊，保留最近推入順序",
+    "        self.max_freq = 0  # <- [NEW] 維護目前堆疊中的最高出現頻率",
+    "",
+    "    def push(self, val: int) -> None:",
+    "        f = self.freq[val] + 1",
+    "        self.freq[val] = f",
+    "        if f > self.max_freq:  # <- [NEW] 若新頻率超過目前最高頻率，則更新 max_freq",
+    "            self.max_freq = f",
+    "        self.group[f].append(val)  # <- [NEW] 將 val 推入頻率 f 對應的堆疊頂端，保留較低頻率層的歷史記錄",
+    "",
+    "    def pop(self) -> int:",
+    "        val = self.group[self.max_freq].pop()  # <- [NEW] 從最高頻率對應的堆疊頂端彈出最近推入的元素",
+    "        self.freq[val] -= 1",
+    "        if not self.group[self.max_freq]:  # <- [NEW] 若最高頻率對應的堆疊已清空，將 max_freq 減 1",
+    "            self.max_freq -= 1",
+    "        return val"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass FreqStack:\n    def __init__(self):\n        [[new|self.freq: dict[int, int] = defaultdict(int)|Track current occurrence count of each pushed value|記錄每個元素目前的出現頻率]]\n        [[new|self.group: dict[int, list[int]] = defaultdict(list)|Map each frequency level to a LIFO stack of values reaching that frequency|將每個頻率層級映射至對應的後進先出堆疊，保留最近推入順序]]\n        [[new|self.max_freq = 0|Maintain the current highest frequency present in the stack|維護目前堆疊中的最高出現頻率]]\n\n    def push(self, val: int) -> None:\n        f = self.freq[val] + 1\n        self.freq[val] = f\n        [[new|if f > self.max_freq:|Update max frequency when the new count exceeds the current maximum|若新頻率超過目前最高頻率，則更新 max_freq]]\n            self.max_freq = f\n        [[new|self.group[f].append(val)|Push val onto the stack for frequency f without removing lower-frequency copies|將 val 推入頻率 f 對應的堆疊頂端，保留較低頻率層的歷史記錄]]\n\n    def pop(self) -> int:\n        [[new|val = self.group[self.max_freq].pop()|Pop the most recently pushed value from the highest-frequency bucket|從最高頻率對應的堆疊頂端彈出最近推入的元素]]\n        self.freq[val] -= 1\n        [[new|if not self.group[self.max_freq]:|Decrement max_freq once the highest-frequency bucket becomes empty|若最高頻率對應的堆疊已清空，將 max_freq 減 1]]\n            self.max_freq -= 1\n        return val\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FreqStack",
+          "push",
+          "push",
+          "push",
+          "push",
+          "push",
+          "push",
+          "pop",
+          "pop",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [],
+          [
+            5
+          ],
+          [
+            7
+          ],
+          [
+            5
+          ],
+          [
+            7
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        5,
+        7,
+        5,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FreqStack",
+          "push",
+          "push",
+          "push",
+          "push",
+          "push",
+          "push",
+          "pop",
+          "pop",
+          "pop",
+          "pop",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        3,
+        2,
+        1,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FreqStack",
+          "push",
+          "push",
+          "push",
+          "pop",
+          "pop",
+          "pop",
+          "push",
+          "push",
+          "push",
+          "pop",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [],
+          [
+            10
+          ],
+          [
+            20
+          ],
+          [
+            10
+          ],
+          [],
+          [],
+          [],
+          [
+            1000000000
+          ],
+          [
+            1000000000
+          ],
+          [
+            10
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        10,
+        20,
+        10,
+        null,
+        null,
+        null,
+        1000000000,
+        10,
+        1000000000
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FreqStack",
+          "push",
+          "push",
+          "push",
+          "push",
+          "pop",
+          "pop",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FreqStack",
+          "push",
+          "push",
+          "push",
+          "push",
+          "push",
+          "push",
+          "pop",
+          "push",
+          "pop",
+          "push",
+          "pop",
+          "push",
+          "push",
+          "pop",
+          "pop",
+          "pop",
+          "pop",
+          "pop",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [],
+          [
+            4
+          ],
+          [
+            0
+          ],
+          [
+            9
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            2
+          ],
+          [],
+          [
+            6
+          ],
+          [],
+          [
+            1
+          ],
+          [],
+          [
+            1
+          ],
+          [
+            4
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        4,
+        null,
+        6,
+        null,
+        1,
+        null,
+        null,
+        4,
+        1,
+        2,
+        3,
+        9,
+        0,
+        4
+      ]
+    }
+  ]
+}

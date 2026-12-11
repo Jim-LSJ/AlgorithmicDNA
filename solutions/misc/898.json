@@ -1,0 +1,127 @@
+{
+  "problemId": 898,
+  "titleSlug": "bitwise-ors-of-subarrays",
+  "title": "Bitwise ORs of Subarrays",
+  "titleZh": "子陣列位元或操作",
+  "difficulty": "Medium",
+  "rating": 2133.1,
+  "contest": "Weekly Contest 100",
+  "leetcodeUrl": "https://leetcode.com/problems/bitwise-ors-of-subarrays/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "arr": "輸入的非負整數陣列",
+    "ans": "雜湊集合，紀錄所有非空連續子陣列產生過的不重複位元或結果",
+    "curr": "雜湊集合，維護所有以上一個索引結尾的子陣列位元或結果（大小不超過 30）",
+    "num": "目前走訪到的陣列元素",
+    "next_curr": "雜湊集合，存放所有以目前元素 num 結尾的子陣列位元或結果",
+    "prev": "以上一個索引結尾的其中一個子陣列位元或值"
+  },
+  "complexity": {
+    "time": "O(n * 30)",
+    "space": "O(n * 30)"
+  },
+  "summary": "採用前緣集合動態規劃（Frontier-Set DP）結合位元或的單調性求解所有非空連續子陣列的不重複位元或總數。關鍵性質在於：對任意固定的結尾索引 i，當子陣列起點從 i 往左延伸時，其位元或值會單調不減，且每次數值嚴格變大至少會將一個位元由 0 轉為 1；因為題目保證 0 <= arr[i] <= 10^9 < 2^30，最多只有 30 個位元可被設為 1，因此以同一索引結尾的所有子陣列最多只會產生 30 種不同的位元或值。演算法以集合 curr 維護以上一個位置結尾的所有不重複位元或值，當掃描到新元素 num 時，建立 next_curr = {num} 並將 curr 中每個 prev 與 num 做位元或後加入 next_curr，隨後更新 curr = next_curr 並將其併入全域答案集合 ans，最後回傳 len(ans)。設陣列長度為 n，每個元素最多展開 30 次轉移，時間複雜度為 O(n * 30)，儲存所有不重複結果的空間複雜度亦為 O(n * 30)。",
+  "entryPoint": "subarrayBitwiseORs",
+  "devPreview": [
+    "class Solution:",
+    "    def subarrayBitwiseORs(self, arr: list[int]) -> int:",
+    "        ans: set[int] = set()  # <- [NEW] 以全域集合收集所有子陣列的不重複位元或結果",
+    "        curr: set[int] = set()  # <- [NEW] 維護以上一個索引結尾的所有子陣列位元或集合（因位元只會由 0 變 1，大小最多 30）",
+    "        for num in arr:",
+    "            next_curr = {num}  # <- [NEW] 建立以目前元素結尾的單元素子陣列位元或初始集合",
+    "            for prev in curr:",
+    "                next_curr.add(prev | num)",
+    "            curr = next_curr  # <- [NEW] 將前緣集合推進至目前索引，供下一個元素延展使用",
+    "            ans.update(curr)  # <- [NEW] 將以目前索引結尾的所有位元或結果併入全域答案集合",
+    "        return len(ans)"
+  ],
+  "annotatedCode": "class Solution:\n    def subarrayBitwiseORs(self, arr: list[int]) -> int:\n        [[new|ans: set[int] = set()|Track all distinct bitwise OR values across every non-empty subarray|以全域集合收集所有子陣列的不重複位元或結果]]\n        [[new|curr: set[int] = set()|Maintain the frontier set of bitwise ORs ending at the previous index (at most 30 values since bits only flip 0 to 1)|維護以上一個索引結尾的所有子陣列位元或集合（因位元只會由 0 變 1，大小最多 30）]]\n        for num in arr:\n            [[new|next_curr = {num}|Start the new frontier with the single-element subarray containing num|建立以目前元素結尾的單元素子陣列位元或初始集合]]\n            for prev in curr:\n                next_curr.add(prev | num)\n            [[new|curr = next_curr|Advance the frontier set to the current index for the next iteration|將前緣集合推進至目前索引，供下一個元素延展使用]]\n            [[new|ans.update(curr)|Merge all bitwise ORs ending at the current index into the global answer set|將以目前索引結尾的所有位元或結果併入全域答案集合]]\n        return len(ans)\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          4
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "arr": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          5
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "arr": [
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          11,
+          6,
+          11
+        ]
+      },
+      "expected": 4
+    }
+  ]
+}
