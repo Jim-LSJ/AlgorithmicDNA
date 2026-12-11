@@ -1,0 +1,245 @@
+{
+  "problemId": 879,
+  "titleSlug": "profitable-schemes",
+  "title": "Profitable Schemes",
+  "titleZh": "盈利计划",
+  "difficulty": "Hard",
+  "rating": 2204.4,
+  "contest": "Weekly Contest 95",
+  "leetcodeUrl": "https://leetcode.com/problems/profitable-schemes/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Knapsack Problem",
+    "0-1 Knapsack"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_2.py",
+  "variableMapping": {
+    "n": "可用的員工總數上限，對應二維 0-1 背包的第一維容量上限",
+    "minProfit": "盈利計畫需達成的最低利潤門檻，對應第二維利潤狀態的截斷上限",
+    "group": "各項工作所需人數陣列，對應 0-1 背包中各物品的第一維消耗重量",
+    "profit": "各項工作可產生的利潤陣列，對應 0-1 背包中各物品的第二維利潤貢獻",
+    "MOD": "題目指定的取模常數 10^9 + 7",
+    "dp": "二維整數動態規劃表，dp[j][k] 表示恰好使用 j 名員工且累積利潤至少為 k（超過 minProfit 皆截斷計入 minProfit）的方案數",
+    "g": "當前枚舉的工作所需員工數（對應模板中的 item 重量）",
+    "p": "當前枚舉的工作可產生的利潤",
+    "j": "當前更新的使用員工數維度索引（反向遍歷以確保每項工作最多選取一次）",
+    "k": "當前更新的既有累積利潤維度索引（反向遍歷以安全轉移）",
+    "next_profit": "選取當前工作後的新利潤狀態，以 min(minProfit, k + p) 截斷至門檻上限"
+  },
+  "complexity": {
+    "time": "O(len(group) * n * minProfit)",
+    "space": "O(n * minProfit)"
+  },
+  "summary": "本題為二維計數型 0-1 背包（0-1 Knapsack）問題：每項工作 (g, p) 最多只能選取一次，需在總人數不超過 n 的限制下計算總利潤至少達 minProfit 的方案數。由於任何超過 minProfit 的利潤對最終判定皆等價，可將利潤維度截斷在 [0, minProfit]，定義 dp[j][k] 為恰好使用 j 名員工且累積利潤至少為 k 的方案數，並初始化 dp[0][0] = 1（代表不選任何工作的空方案）。外層逐一枚舉工作 (g, p)，內層對人數維度 j 從 n 反向遍歷至 g、對利潤維度 k 從 minProfit 反向遍歷至 0，確保每項工作僅使用一次，並將 dp[j - g][k] 累加至 dp[j][min(minProfit, k + p)] 後對 10^9 + 7 取模。最後加總所有合法使用人數 j（0 至 n）的 dp[j][minProfit] 並取模即為答案。時間複雜度為 O(len(group) * n * minProfit)，空間複雜度為 O(n * minProfit)。",
+  "entryPoint": "profitableSchemes",
+  "devPreview": [
+    "class Solution:",
+    "    def profitableSchemes(self, n: int, minProfit: int, group: list[int], profit: list[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        dp = [[0] * (minProfit + 1) for _ in range(n + 1)]  # <- [MOD] 將一維布林 DP 擴充為二維計數 DP，記錄使用人數與截斷利潤下的方案數",
+    "        dp[0][0] = 1",
+    "",
+    "        for g, p in zip(group, profit):",
+    "            for j in range(n, g - 1, -1):",
+    "                for k in range(minProfit, -1, -1):  # <- [NEW] 反向遍歷利潤維度，安全更新所有利潤狀態",
+    "                    next_profit = min(minProfit, k + p)  # <- [NEW] 將利潤上限截斷至 minProfit，因超過門檻的利潤狀態皆等價",
+    "                    dp[j][next_profit] = (dp[j][next_profit] + dp[j - g][k]) % MOD  # <- [MOD] 將布林或運算改為方案數累加並對 10^9 + 7 取模",
+    "",
+    "        return sum(dp[j][minProfit] for j in range(n + 1)) % MOD  # <- [MOD] 加總所有合法使用人數下達到至少 minProfit 的方案數並取模"
+  ],
+  "annotatedCode": "class Solution:\n    def profitableSchemes(self, n: int, minProfit: int, group: list[int], profit: list[int]) -> int:\n        MOD = 10**9 + 7\n        [[mod|dp = [[0] * (minProfit + 1) for _ in range(n + 1)]|Extend 1D boolean DP to 2D counting DP tracking schemes by members used and capped profit|將一維布林 DP 擴充為二維計數 DP，記錄使用人數與截斷利潤下的方案數]]\n        dp[0][0] = 1\n\n        for g, p in zip(group, profit):\n            for j in range(n, g - 1, -1):\n                [[new|for k in range(minProfit, -1, -1):|Iterate profit dimension backward to update all profit states safely|反向遍歷利潤維度，安全更新所有利潤狀態]]\n                    [[new|next_profit = min(minProfit, k + p)|Clamp profit at minProfit since all profits above minProfit are equivalent|將利潤上限截斷至 minProfit，因超過門檻的利潤狀態皆等價]]\n                    [[mod|dp[j][next_profit] = (dp[j][next_profit] + dp[j - g][k]) % MOD|Accumulate scheme counts modulo 10^9 + 7 instead of boolean OR|將布林或運算改為方案數累加並對 10^9 + 7 取模]]\n\n        [[mod|return sum(dp[j][minProfit] for j in range(n + 1)) % MOD|Sum schemes achieving at least minProfit across all valid member counts|加總所有合法使用人數下達到至少 minProfit 的方案數並取模]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "minProfit": 3,
+        "group": [
+          2,
+          2
+        ],
+        "profit": [
+          2,
+          3
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 10,
+        "minProfit": 5,
+        "group": [
+          2,
+          3,
+          5
+        ],
+        "profit": [
+          6,
+          7,
+          8
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 10,
+        "minProfit": 0,
+        "group": [
+          2,
+          3,
+          5
+        ],
+        "profit": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 5,
+        "minProfit": 2,
+        "group": [
+          1,
+          2,
+          2
+        ],
+        "profit": [
+          0,
+          2,
+          0
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 3,
+        "minProfit": 10,
+        "group": [
+          2,
+          2
+        ],
+        "profit": [
+          4,
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 5,
+        "minProfit": 3,
+        "group": [
+          5
+        ],
+        "profit": [
+          3
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "minProfit": 3,
+        "group": [
+          5
+        ],
+        "profit": [
+          3
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 40,
+        "minProfit": 5,
+        "group": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "profit": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 359678594
+    }
+  ]
+}

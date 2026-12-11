@@ -1,0 +1,138 @@
+{
+  "problemId": 877,
+  "titleSlug": "stone-game",
+  "title": "Stone Game",
+  "titleZh": "石子遊戲",
+  "difficulty": "Medium",
+  "rating": 1590.0,
+  "contest": "Weekly Contest 95",
+  "leetcodeUrl": "https://leetcode.com/problems/stone-game/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Minimax",
+    "Game Theory",
+    "Zero-Sum Game"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "piles": "輸入的石子堆陣列，兩位玩家輪流從左端或右端取走整堆石子",
+    "n": "石子堆的總數 len(piles)",
+    "dp": "二維區間動態規劃表，dp[left][right] 表示在閉區間 [left, right] 上當前先手玩家相對對手的最大淨勝石子數",
+    "i": "初始化長度為 1 的基底區間時所使用的索引",
+    "length": "由下而上遞推時枚舉的子區間長度，範圍為 2 到 n",
+    "left": "目前閉區間的左邊界索引（含）",
+    "right": "目前閉區間的右邊界索引（含），等於 left + length - 1"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用通用的由下而上區間動態規劃（Bottom-Up Interval DP）搭配零和賽局極小極大（Minimax）思維求解。定義 dp[left][right] 為在剩餘閉區間 piles[left..right] 中，輪到當前玩家行動時所能取得的最大淨勝石子數（己方得分減去對手得分）。當區間僅剩 1 堆時，基底狀態為 dp[i][i] = piles[i]；對於長度 length 由 2 遞增至 n 的每個區間 [left, right]，當前玩家可取左端 piles[left] 或右端 piles[right]，取完後對手會在剩餘子區間取得其最佳淨勝數，因此轉移式為 dp[left][right] = max(piles[left] - dp[left + 1][right], piles[right] - dp[left][right - 1])，最後判斷 dp[0][n - 1] > 0 即為 Alice 是否獲勝，時間與空間複雜度皆為 O(n^2)。值得一提的是，在本題「堆數 n 為偶數且石子總數為奇數」的特殊限制下，先手 Alice 永遠可以透過黑白著色（全取偶數索引堆或全取奇數索引堆中總和較大者）必勝，因此存在 O(1) 時間與空間的數學解（直接 return True）；但採用此區間 DP 模板能直接推廣至任意堆數、允許平手或一般化計分規則的博弈題（如 LC #486 Predict the Winner）。",
+  "entryPoint": "stoneGame",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def stoneGame(self, piles: List[int]) -> bool:",
+    "        n = len(piles)",
+    "        dp = [[0] * n for _ in range(n)]  # <- [NEW] 建立 n x n 二維表，dp[left][right] 表示當前玩家在區間 piles[left..right] 的最大淨勝石子數",
+    "",
+    "        for i in range(n):",
+    "            dp[i][i] = piles[i]  # <- [MOD] 基底狀態：僅剩單一堆石子時，當前玩家的淨勝數即為該堆石子數",
+    "",
+    "        for length in range(2, n + 1):  # <- [MOD] 改以區間長度由 2 至 n 由下而上遞推，取代由上而下的記憶化遞迴",
+    "            for left in range(n - length + 1):",
+    "                right = left + length - 1",
+    "                dp[left][right] = max(piles[left] - dp[left + 1][right], piles[right] - dp[left][right - 1])  # <- [MOD] 選擇左端或右端石子堆並扣除對手在剩餘子區間的最佳淨勝數，取較大值",
+    "",
+    "        return dp[0][n - 1] > 0  # <- [MOD] 當完整區間的先手最大淨勝數嚴格大於 0 時，Alice 獲勝"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def stoneGame(self, piles: List[int]) -> bool:\n        n = len(piles)\n        [[new|dp = [[0] * n for _ in range(n)]|Allocate an n x n table where dp[left][right] stores the current player's optimal net stone advantage on piles[left..right]|建立 n x n 二維表，dp[left][right] 表示當前玩家在區間 piles[left..right] 的最大淨勝石子數]]\n\n        for i in range(n):\n            [[mod|dp[i][i] = piles[i]|Base case: a single pile gives the current player a net advantage of piles[i]|基底狀態：僅剩單一堆石子時，當前玩家的淨勝數即為該堆石子數]]\n\n        [[mod|for length in range(2, n + 1):|Fill intervals bottom-up by increasing length from 2 to n instead of top-down recursion|改以區間長度由 2 至 n 由下而上遞推，取代由上而下的記憶化遞迴]]\n            for left in range(n - length + 1):\n                right = left + length - 1\n                [[mod|dp[left][right] = max(piles[left] - dp[left + 1][right], piles[right] - dp[left][right - 1])|Pick either end pile and subtract the opponent's optimal advantage on the remaining sub-interval|選擇左端或右端石子堆並扣除對手在剩餘子區間的最佳淨勝數，取較大值]]\n\n        [[mod|return dp[0][n - 1] > 0|Alice wins if and only if her optimal net stone advantage over [0, n - 1] is strictly positive|當完整區間的先手最大淨勝數嚴格大於 0 時，Alice 獲勝]]\n",
+  "testCases": [
+    {
+      "input": {
+        "piles": [
+          5,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "piles": [
+          3,
+          7,
+          2,
+          3
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "piles": [
+          1,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "piles": [
+          5,
+          4
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "piles": [
+          7,
+          7,
+          12,
+          16,
+          41,
+          48,
+          41,
+          48
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "piles": [
+          1,
+          100,
+          1,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "piles": [
+          10,
+          1,
+          1,
+          10,
+          1,
+          2
+        ]
+      },
+      "expected": true
+    }
+  ]
+}
