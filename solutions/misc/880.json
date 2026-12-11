@@ -1,0 +1,115 @@
+{
+  "problemId": 880,
+  "titleSlug": "decoded-string-at-index",
+  "title": "Decoded String at Index",
+  "titleZh": "索引處的解碼字串",
+  "difficulty": "Medium",
+  "rating": 2010.6,
+  "contest": "Weekly Contest 96",
+  "leetcodeUrl": "https://leetcode.com/problems/decoded-string-at-index/",
+  "officialTags": [
+    "String",
+    "Stack"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的編碼字串（由小寫英文字母與數字 2 至 9 組成）",
+    "k": "目標字元在解碼字串中的 1-indexed 位置，逆向回推時持續對當前區塊長度取餘數",
+    "size": "目前前綴對應的解碼後總長度",
+    "ch": "正向計算長度與逆向定位時當前走訪的字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用「正向計算總長度 + 逆向取模回推」（Reverse Modulo）策略，完全避免構造高達 2^63 長度的解碼字串。第一階段正向掃描編碼字串 s，累計解碼後的總長度 size：遇到數字 ch 時代表整段前綴重複 int(ch) 次，故 size *= int(ch)；遇到字母時則長度加 1。第二階段從尾端逆向掃描 s，每步先令 k %= size：由於將長度為 L 的字串重複 d 次後，第 k 個字元與第 (k mod L) 個字元相同（當餘數為 0 時對應區塊最後一個字元），此操作能將索引摺疊回當前有效前綴內；若此時 k == 0 且 ch 為字母，該字母正是解碼字串的第 k 個字元，直接回傳。否則依字元類型還原前一步的長度：數字時 size //= int(ch)，字母時 size -= 1。正逆向各掃描字串一次且僅使用常數額外變數，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "decodeAtIndex",
+  "devPreview": [
+    "class Solution:",
+    "    def decodeAtIndex(self, s: str, k: int) -> str:",
+    "        size = 0",
+    "        for ch in s:  # <- [NEW] 正向掃描編碼字串，計算完整解碼後的總長度而不實際展開字串",
+    "            if ch.isdigit():",
+    "                size *= int(ch)  # <- [NEW] 遇到數字 d 時，將目前解碼長度倍增為 d 倍",
+    "            else:",
+    "                size += 1",
+    "        for ch in reversed(s):  # <- [NEW] 從尾端逆向回推，透過取模將第 k 個位置逐步摺疊回原始字元",
+    "            k %= size  # <- [NEW] 利用重複區塊的週期性將 k 映射回當前長度範圍內（0 代表該區塊末字元）",
+    "            if k == 0 and ch.isalpha():  # <- [NEW] 當餘數歸零且當前字元為字母時，即為目標解碼字元",
+    "                return ch",
+    "            if ch.isdigit():",
+    "                size //= int(ch)  # <- [NEW] 遇到數字時除以重複次數，還原重複展開前的區塊長度",
+    "            else:",
+    "                size -= 1",
+    "        return \"\""
+  ],
+  "annotatedCode": "class Solution:\n    def decodeAtIndex(self, s: str, k: int) -> str:\n        size = 0\n        [[new|for ch in s:|Compute total decoded length in a forward pass without materializing the tape|正向掃描編碼字串，計算完整解碼後的總長度而不實際展開字串]]\n            if ch.isdigit():\n                [[new|size *= int(ch)|Multiply current decoded length by digit d for d-fold repetition|遇到數字 d 時，將目前解碼長度倍增為 d 倍]]\n            else:\n                size += 1\n        [[new|for ch in reversed(s):|Walk backward from the end to fold k onto the originating letter|從尾端逆向回推，透過取模將第 k 個位置逐步摺疊回原始字元]]\n            [[new|k %= size|Reduce k modulo current decoded size using periodicity (0 means the last character)|利用重複區塊的週期性將 k 映射回當前長度範圍內（0 代表該區塊末字元）]]\n            [[new|if k == 0 and ch.isalpha():|Return ch when k lands at the end of the current prefix and ch is a letter|當餘數歸零且當前字元為字母時，即為目標解碼字元]]\n                return ch\n            if ch.isdigit():\n                [[new|size //= int(ch)|Undo the digit repetition by dividing size by int(ch)|遇到數字時除以重複次數，還原重複展開前的區塊長度]]\n            else:\n                size -= 1\n        return \"\"\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "leet2code3",
+        "k": 10
+      },
+      "expected": "o"
+    },
+    {
+      "input": {
+        "s": "ha22",
+        "k": 5
+      },
+      "expected": "h"
+    },
+    {
+      "input": {
+        "s": "a2345678999999999999999",
+        "k": 1
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s": "abc2d3",
+        "k": 1
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s": "ab23",
+        "k": 4
+      },
+      "expected": "b"
+    },
+    {
+      "input": {
+        "s": "a2345678999999999999999",
+        "k": 1000000000
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s": "abcdef",
+        "k": 4
+      },
+      "expected": "d"
+    },
+    {
+      "input": {
+        "s": "leet2code3",
+        "k": 36
+      },
+      "expected": "e"
+    },
+    {
+      "input": {
+        "s": "abc2def3",
+        "k": 16
+      },
+      "expected": "d"
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "problemId": 882,
+  "titleSlug": "reachable-nodes-in-subdivided-graph",
+  "title": "Reachable Nodes In Subdivided Graph",
+  "titleZh": "細分圖中的可到達節點",
+  "difficulty": "Hard",
+  "rating": 2328.4,
+  "contest": "Weekly Contest 96",
+  "leetcodeUrl": "https://leetcode.com/problems/reachable-nodes-in-subdivided-graph/",
+  "officialTags": [
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Shortest Path",
+    "Dijkstra's Algorithm"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "edges": "輸入的無向邊清單，每條邊為 (u, v, cnt) 表示原始端點 u 與 v 之間細分出 cnt 個新節點",
+    "maxMoves": "從節點 0 出發允許移動的最大步數上限",
+    "n": "原始圖中的節點總數（編號 0 到 n - 1）",
+    "graph": "無向加權鄰接表，graph[u] 儲存 (相鄰原始節點, 邊權重 cnt + 1) 元組，對應模板中的 graph",
+    "u": "無向邊的其中一個原始端點編號",
+    "v": "無向邊的另一個原始端點編號",
+    "cnt": "原始邊 (u, v) 上細分出來的新節點總數",
+    "min_dist": "從起點 0 到各原始節點的最短步數陣列，對應模板中的 min_dist",
+    "heap": "最小堆，儲存 (累計距離, 原始節點編號)，對應模板中的 heap",
+    "prev_dist": "從最小堆彈出的當前原始節點累計最短距離，對應模板中的 prev_dist",
+    "node": "從最小堆彈出的當前處理原始節點，對應模板中的 node",
+    "next_node": "當前節點的相鄰原始節點，對應模板中的 next_node",
+    "dist": "從 node 到 next_node 的邊權重（即 cnt + 1），對應模板中的 dist",
+    "ans": "累計在 maxMoves 步內可抵達的原始節點與細分節點總數",
+    "d": "走訪 min_dist 時單一原始節點的最短距離",
+    "from_u": "抵達端點 u 後剩餘步數可沿該邊覆蓋的細分節點數",
+    "from_v": "抵達端點 v 後剩餘步數可沿該邊覆蓋的細分節點數"
+  },
+  "complexity": {
+    "time": "O((V + E) log V)",
+    "space": "O(V + E)"
+  },
+  "summary": "本題可將細分圖壓縮回原始加權無向圖求解：每條包含 cnt 個細分節點的邊 (u, v, cnt) 在原始節點 u 與 v 之間需要走 cnt + 1 步，因此建立無向加權鄰接表 graph（邊權重為 cnt + 1），再從起點 0 執行標準 Dijkstra 演算法（搭配最小堆 heap 與延遲刪除 if min_dist[node] < prev_dist: continue）求得所有原始節點的最短距離 min_dist。接著先計算滿足 d <= maxMoves 的可達原始節點數，再針對每條邊 (u, v, cnt) 分別由兩端剩餘步數 from_u = max(0, maxMoves - min_dist[u]) 與 from_v = max(0, maxMoves - min_dist[v]) 計算向內覆蓋的細分節點數（若端點不可達則 min_dist 為 math.inf，取 max 後自動歸零），並以 min(cnt, from_u + from_v) 避免兩端重疊重複計數。設 V = n、E = len(edges)，時間複雜度為 O((V + E) log V)，空間複雜度為 O(V + E)。",
+  "entryPoint": "reachableNodes",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def reachableNodes(self, edges: list[list[int]], maxMoves: int, n: int) -> int:",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 建立無向加權鄰接表，將細分圖壓縮為原始節點間的加權邊",
+    "        for u, v, cnt in edges:",
+    "            graph[u].append((v, cnt + 1))  # <- [NEW] 邊 (u, v) 中間有 cnt 個細分節點，穿越此邊需花費 cnt + 1 步",
+    "            graph[v].append((u, cnt + 1))",
+    "",
+    "        min_dist = [math.inf] * n",
+    "        min_dist[0] = 0",
+    "        heap = [(0, 0)]",
+    "",
+    "        while heap:",
+    "            prev_dist, node = heapq.heappop(heap)",
+    "            if min_dist[node] < prev_dist:",
+    "                continue",
+    "            for next_node, dist in graph[node]:",
+    "                if min_dist[next_node] > prev_dist + dist:",
+    "                    min_dist[next_node] = prev_dist + dist",
+    "                    heapq.heappush(heap, (prev_dist + dist, next_node))",
+    "",
+    "        ans = sum(1 for d in min_dist if d <= maxMoves)  # <- [NEW] 統計在 maxMoves 步內可抵達的原始節點數量",
+    "        for u, v, cnt in edges:",
+    "            from_u = max(0, maxMoves - min_dist[u])  # <- [NEW] 計算抵達端點 u 後剩餘可沿邊走進細分節點的步數（不可達時自動為 0）",
+    "            from_v = max(0, maxMoves - min_dist[v])",
+    "            ans += min(cnt, from_u + from_v)  # <- [NEW] 兩端點覆蓋的細分節點數相加並以 cnt 為上限，避免重疊重複計數",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\nimport math\n\n\nclass Solution:\n    def reachableNodes(self, edges: list[list[int]], maxMoves: int, n: int) -> int:\n        [[new|graph = [[] for _ in range(n)]|Build undirected weighted adjacency list compressing subdivided edges|建立無向加權鄰接表，將細分圖壓縮為原始節點間的加權邊]]\n        for u, v, cnt in edges:\n            [[new|graph[u].append((v, cnt + 1))|Traversing cnt subdivided nodes between u and v costs cnt + 1 moves|邊 (u, v) 中間有 cnt 個細分節點，穿越此邊需花費 cnt + 1 步]]\n            graph[v].append((u, cnt + 1))\n\n        min_dist = [math.inf] * n\n        min_dist[0] = 0\n        heap = [(0, 0)]\n\n        while heap:\n            prev_dist, node = heapq.heappop(heap)\n            if min_dist[node] < prev_dist:\n                continue\n            for next_node, dist in graph[node]:\n                if min_dist[next_node] > prev_dist + dist:\n                    min_dist[next_node] = prev_dist + dist\n                    heapq.heappush(heap, (prev_dist + dist, next_node))\n\n        [[new|ans = sum(1 for d in min_dist if d <= maxMoves)|Count original nodes reachable within maxMoves steps|統計在 maxMoves 步內可抵達的原始節點數量]]\n        for u, v, cnt in edges:\n            [[new|from_u = max(0, maxMoves - min_dist[u])|Remaining moves from u into subdivided nodes (0 if unreachable)|計算抵達端點 u 後剩餘可沿邊走進細分節點的步數（不可達時自動為 0）]]\n            from_v = max(0, maxMoves - min_dist[v])\n            [[new|ans += min(cnt, from_u + from_v)|Cap combined reach from both endpoints at cnt to avoid double counting|兩端點覆蓋的細分節點數相加並以 cnt 為上限，避免重疊重複計數]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1,
+            10
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ]
+        ],
+        "maxMoves": 6,
+        "n": 3
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            1,
+            2,
+            6
+          ],
+          [
+            0,
+            2,
+            8
+          ],
+          [
+            1,
+            3,
+            1
+          ]
+        ],
+        "maxMoves": 10,
+        "n": 4
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            1,
+            4,
+            5
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ],
+        "maxMoves": 17,
+        "n": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "maxMoves": 0,
+        "n": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            2,
+            3,
+            5
+          ]
+        ],
+        "maxMoves": 2,
+        "n": 4
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "maxMoves": 1,
+        "n": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "maxMoves": 5,
+        "n": 3
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "edges": [],
+        "maxMoves": 100,
+        "n": 1
+      },
+      "expected": 1
+    }
+  ]
+}
