@@ -1,0 +1,124 @@
+{
+  "problemId": 866,
+  "titleSlug": "prime-palindrome",
+  "title": "Prime Palindrome",
+  "titleZh": "迴文質數",
+  "difficulty": "Medium",
+  "rating": 1938.2,
+  "contest": "Weekly Contest 92",
+  "leetcodeUrl": "https://leetcode.com/problems/prime-palindrome/",
+  "officialTags": [
+    "Math",
+    "Number Theory",
+    "Primality Test"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "題目給定的下界正整數",
+    "p": "不大於 11 的候選迴文質數（2, 3, 5, 7, 11）",
+    "x": "傳入質數判定函式的待檢驗正整數",
+    "d": "試除法枚舉的因數，採用 6k ± 1 步進加速",
+    "root": "奇數長度迴文數的左半部整數根（含正中間位數），範圍 10 至 19999",
+    "s": "左半部整數根 root 對應的十進位字串",
+    "cand": "由 root 鏡像拼接構造出的奇數長度候選迴文數"
+  },
+  "complexity": {
+    "time": "O(M)",
+    "space": "O(log M)"
+  },
+  "summary": "結合數論整除性質與迴文根構造法求解。關鍵數論觀察在於：任何偶數長度的十進位迴文數，其奇數位與偶數位的數字和必相等（交錯和為 0），依 11 的倍數判別法必能被 11 整除；因此除了 11 本身之外，不存在任何偶數長度的迴文質數。據此，演算法先直接針對 n <= 11 檢查小迴文質數序列 (2, 3, 5, 7, 11)；對於 n > 11，只需按嚴格遞增順序枚舉奇數長度的迴文數。具體作法為由小到大枚舉左半部整數根 root（從 10 至 19999，對應 3、5、7、9 位數且上限涵蓋答案範圍 2 * 10^8），將字串 s = str(root) 與去掉最末位後的反轉 s[-2::-1] 拼接得到候選迴文數 cand，並在 cand >= n 時以 6k ± 1 試除法檢查質數性，首個通過檢驗者即為最小迴文質數。設答案為 M（題目保證 M <= 2 * 10^8），至多枚舉 O(sqrt(M)) 個迴文根且每次質數檢驗最壞為 O(sqrt(M))，時間複雜度上界為 O(M)（實務上因僅對 >= n 的候選數驗質數且質數分布密集，極快收斂），空間複雜度為 O(log M)。",
+  "entryPoint": "primePalindrome",
+  "devPreview": [
+    "class Solution:",
+    "    def primePalindrome(self, n: int) -> int:",
+    "        def is_prime(x: int) -> bool:",
+    "            if x < 2:",
+    "                return False",
+    "            if x % 2 == 0 or x % 3 == 0:",
+    "                return x in (2, 3)",
+    "            d = 5",
+    "            while d * d <= x:  # <- [NEW] 以 6k ± 1 試除法在 O(sqrt(x)) 時間內判斷候選數是否為質數",
+    "                if x % d == 0 or x % (d + 2) == 0:",
+    "                    return False",
+    "                d += 6",
+    "            return True",
+    "",
+    "        for p in (2, 3, 5, 7, 11):  # <- [NEW] 11 是唯一的偶數長度迴文質數，先直接處理 n <= 11 的所有情況",
+    "            if p >= n:",
+    "                return p",
+    "",
+    "        for root in range(10, 20000):  # <- [NEW] 依序枚舉左半部根 root，僅構造嚴格遞增的奇數長度迴文數（跳過所有大於 11 的偶數長度迴文數）",
+    "            s = str(root)",
+    "            cand = int(s + s[-2::-1])  # <- [NEW] 將左半部字串與去除中心位後的反轉拼接，構造奇數長度迴文數",
+    "            if cand >= n and is_prime(cand):  # <- [NEW] 首個大於等於 n 且為質數的奇數長度迴文數即為答案",
+    "                return cand",
+    "",
+    "        return -1"
+  ],
+  "annotatedCode": "class Solution:\n    def primePalindrome(self, n: int) -> int:\n        def is_prime(x: int) -> bool:\n            if x < 2:\n                return False\n            if x % 2 == 0 or x % 3 == 0:\n                return x in (2, 3)\n            d = 5\n            [[new|while d * d <= x:|Test primality in O(sqrt(x)) using 6k +/- 1 trial division|以 6k ± 1 試除法在 O(sqrt(x)) 時間內判斷候選數是否為質數]]\n                if x % d == 0 or x % (d + 2) == 0:\n                    return False\n                d += 6\n            return True\n\n        [[new|for p in (2, 3, 5, 7, 11):|Handle n <= 11 directly since 11 is the only even-length prime palindrome|11 是唯一的偶數長度迴文質數，先直接處理 n <= 11 的所有情況]]\n            if p >= n:\n                return p\n\n        [[new|for root in range(10, 20000):|Enumerate left-half roots in ascending order to generate only odd-length palindromes|依序枚舉左半部根 root，僅構造嚴格遞增的奇數長度迴文數（跳過所有大於 11 的偶數長度迴文數）]]\n            s = str(root)\n            [[new|cand = int(s + s[-2::-1])|Mirror the root without duplicating its middle digit to form an odd-length palindrome|將左半部字串與去除中心位後的反轉拼接，構造奇數長度迴文數]]\n            [[new|if cand >= n and is_prime(cand):|Return the first odd-length palindrome >= n that is prime|首個大於等於 n 且為質數的奇數長度迴文數即為答案]]\n                return cand\n\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 8
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "n": 13
+      },
+      "expected": 101
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 11
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "n": 12
+      },
+      "expected": 101
+    },
+    {
+      "input": {
+        "n": 102
+      },
+      "expected": 131
+    },
+    {
+      "input": {
+        "n": 9989900
+      },
+      "expected": 100030001
+    },
+    {
+      "input": {
+        "n": 100000000
+      },
+      "expected": 100030001
+    }
+  ]
+}

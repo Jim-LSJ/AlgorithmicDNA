@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `865`
-- **Solved Problems**: `675` (total solution entries: `676`)
+- **Next Problem ID**: `870`
+- **Solved Problems**: `680` (total solution entries: `681`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `189`
 - **Registered Patterns**: `61`
 
@@ -106,7 +106,7 @@
 | Binary Tree | `binary-tree/bfs` | [bfs_1](patterns/binary-tree/bfs_1.py), [bfs_2](patterns/binary-tree/bfs_2.py) | 13 | - | [#102](solutions/binary-tree/bfs/102.json), [#103](solutions/binary-tree/bfs/103.json), [#107](solutions/binary-tree/bfs/107.json), [#111](solutions/binary-tree/bfs/111.json), [#116](solutions/binary-tree/bfs/116.json), [#117](solutions/binary-tree/bfs/117.json), [#199](solutions/binary-tree/bfs/199.json), [#429](solutions/binary-tree/bfs/429.json), [#513](solutions/binary-tree/bfs/513.json), [#515](solutions/binary-tree/bfs/515.json), [#623](solutions/binary-tree/bfs/623.json), [#637](solutions/binary-tree/bfs/637.json), [#662](solutions/binary-tree/bfs/662.json) |
 | Binary Tree | `binary-tree/dfs` | [dfs_1](patterns/binary-tree/dfs_1.py), [dfs_2](patterns/binary-tree/dfs_2.py), [dfs_3](patterns/binary-tree/dfs_3.py) | 40 | 1342 (1303–1380) | [#94](solutions/binary-tree/dfs/94.json), [#98](solutions/binary-tree/dfs/98.json), [#99](solutions/binary-tree/dfs/99.json), [#100](solutions/binary-tree/dfs/100.json), [#101](solutions/binary-tree/dfs/101.json), [#104](solutions/binary-tree/dfs/104.json), [#110](solutions/binary-tree/dfs/110.json), [#114](solutions/binary-tree/dfs/114.json), [#144](solutions/binary-tree/dfs/144.json), [#145](solutions/binary-tree/dfs/145.json), [#173](solutions/binary-tree/dfs/173.json), [#222](solutions/binary-tree/dfs/222.json), [#226](solutions/binary-tree/dfs/226.json), [#230](solutions/binary-tree/dfs/230.json), [#257](solutions/binary-tree/dfs/257.json), [#297](solutions/binary-tree/dfs/297.json), [#337](solutions/binary-tree/dfs/337.json), [#404](solutions/binary-tree/dfs/404.json), [#501](solutions/binary-tree/dfs/501.json), [#508](solutions/binary-tree/dfs/508.json), [#530](solutions/binary-tree/dfs/530.json), [#538](solutions/binary-tree/dfs/538.json), [#543](solutions/binary-tree/dfs/543.json), [#559](solutions/binary-tree/dfs/559.json), [#563](solutions/binary-tree/dfs/563.json), [#572](solutions/binary-tree/dfs/572.json), [#589](solutions/binary-tree/dfs/589.json), [#590](solutions/binary-tree/dfs/590.json), [#606](solutions/binary-tree/dfs/606.json), [#617](solutions/binary-tree/dfs/617.json), [#652](solutions/binary-tree/dfs/652.json), [#653](solutions/binary-tree/dfs/653.json), [#655](solutions/binary-tree/dfs/655.json), [#669](solutions/binary-tree/dfs/669.json), [#671](solutions/binary-tree/dfs/671.json), [#687](solutions/binary-tree/dfs/687.json), [#700](solutions/binary-tree/dfs/700.json), [#701](solutions/binary-tree/dfs/701.json), [#783](solutions/binary-tree/dfs/783.json), [#814](solutions/binary-tree/dfs/814.json) |
 | Binary Tree | `binary-tree/preorder-bst` | [preorder-bst_1](patterns/binary-tree/preorder-bst_1.py) | 1 | - | [#449](solutions/binary-tree/preorder-bst/449.json) |
-| Binary Tree | `binary-tree/lca` | [lca_1](patterns/binary-tree/lca_1.py), [lca_2](patterns/binary-tree/lca_2.py) | 2 | - | [#235](solutions/binary-tree/lca/235.json), [#236](solutions/binary-tree/lca/236.json) |
+| Binary Tree | `binary-tree/lca` | [lca_1](patterns/binary-tree/lca_1.py), [lca_2](patterns/binary-tree/lca_2.py) | 3 | 1534 (1534–1534) | [#235](solutions/binary-tree/lca/235.json), [#236](solutions/binary-tree/lca/236.json), [#865](solutions/binary-tree/lca/865.json) |
 | Binary Tree | `binary-tree/path-sum` | [path-sum_1](patterns/binary-tree/path-sum_1.py), [path-sum_2](patterns/binary-tree/path-sum_2.py), [path-sum_3](patterns/binary-tree/path-sum_3.py), [path-sum_4](patterns/binary-tree/path-sum_4.py) | 5 | - | [#112](solutions/binary-tree/path-sum/112.json), [#113](solutions/binary-tree/path-sum/113.json), [#124](solutions/binary-tree/path-sum/124.json), [#129](solutions/binary-tree/path-sum/129.json), [#437](solutions/binary-tree/path-sum/437.json) |
 | Prefix Sum | `prefix-sum/subarray-sum` | [subarray-sum_1](patterns/prefix-sum/subarray-sum_1.py) | 3 | - | [#523](solutions/prefix-sum/subarray-sum/523.json), [#525](solutions/prefix-sum/subarray-sum/525.json), [#560](solutions/prefix-sum/subarray-sum/560.json) |
 | Quick Select | `quick-select/partition` | [partition_1](patterns/quick-select/partition_1.py), [partition_2](patterns/quick-select/partition_2.py) | 2 | - | [#75](solutions/quick-select/partition/75.json), [#215](solutions/quick-select/partition/215.json) |
@@ -142,7 +142,7 @@
 | Priority Queue (Heap) | `heap/two-heaps` `[auto_added]` | [two-heaps_1](patterns/heap/two-heaps_1.py)* | 2 | - | [#295](solutions/heap/two-heaps/295.json), [#480](solutions/heap/two-heaps/480.json) |
 | Prefix Sum | `prefix-sum/range-sum` `[auto_added]` | [range-sum_1](patterns/prefix-sum/range-sum_1.py)*, [range-sum_2](patterns/prefix-sum/range-sum_2.py)* | 6 | 1913 (1697–2130) | [#303](solutions/prefix-sum/range-sum/303.json), [#304](solutions/prefix-sum/range-sum/304.json), [#689](solutions/prefix-sum/range-sum/689.json), [#724](solutions/prefix-sum/range-sum/724.json), [#798](solutions/prefix-sum/range-sum/798.json), [#825](solutions/prefix-sum/range-sum/825.json) |
 | Graph | `graph/dfs` `[auto_added]` | [dfs_1](patterns/graph/dfs_1.py)*, [dfs_2](patterns/graph/dfs_2.py)*, [dfs_3](patterns/graph/dfs_3.py)* | 13 | 1831 (1382–2277) | [#329](solutions/graph/dfs/329.json), [#399](solutions/graph/dfs/399.json), [#417](solutions/graph/dfs/417.json), [#529](solutions/graph/dfs/529.json), [#690](solutions/graph/dfs/690.json), [#695](solutions/graph/dfs/695.json), [#733](solutions/graph/dfs/733.json), [#749](solutions/graph/dfs/749.json), [#797](solutions/graph/dfs/797.json), [#827](solutions/graph/dfs/827.json), [#834](solutions/graph/dfs/834.json), [#841](solutions/graph/dfs/841.json), [#851](solutions/graph/dfs/851.json) |
-| Bit Manipulation | `bit/tricks` `[auto_added]` | [tricks_1](patterns/bit/tricks_1.py)*, [tricks_2](patterns/bit/tricks_2.py)* | 15 | 1765 (1383–2342) | [#136](solutions/bit/tricks/136.json), [#191](solutions/bit/tricks/191.json), [#201](solutions/bit/tricks/201.json), [#231](solutions/bit/tricks/231.json), [#260](solutions/bit/tricks/260.json), [#268](solutions/bit/tricks/268.json), [#342](solutions/bit/tricks/342.json), [#389](solutions/bit/tricks/389.json), [#401](solutions/bit/tricks/401.json), [#461](solutions/bit/tricks/461.json), [#476](solutions/bit/tricks/476.json), [#693](solutions/bit/tricks/693.json), [#762](solutions/bit/tricks/762.json), [#779](solutions/bit/tricks/779.json), [#810](solutions/bit/tricks/810.json) |
+| Bit Manipulation | `bit/tricks` `[auto_added]` | [tricks_1](patterns/bit/tricks_1.py)*, [tricks_2](patterns/bit/tricks_2.py)* | 16 | 1651 (1307–2342) | [#136](solutions/bit/tricks/136.json), [#191](solutions/bit/tricks/191.json), [#201](solutions/bit/tricks/201.json), [#231](solutions/bit/tricks/231.json), [#260](solutions/bit/tricks/260.json), [#268](solutions/bit/tricks/268.json), [#342](solutions/bit/tricks/342.json), [#389](solutions/bit/tricks/389.json), [#401](solutions/bit/tricks/401.json), [#461](solutions/bit/tricks/461.json), [#476](solutions/bit/tricks/476.json), [#693](solutions/bit/tricks/693.json), [#762](solutions/bit/tricks/762.json), [#779](solutions/bit/tricks/779.json), [#810](solutions/bit/tricks/810.json), [#868](solutions/bit/tricks/868.json) |
 
 ## Combined Patterns
 
@@ -158,7 +158,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 258 | **Rating Avg (Min–Max)**: 1605 (1165–2863)
+- **Count**: 261 | **Rating Avg (Min–Max)**: 1603 (1165–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -418,3 +418,6 @@
 - [#859 Buddy Strings](solutions/misc/859.json) (Rating: 1341.3)
 - [#860 Lemonade Change](solutions/misc/860.json) (Rating: 1285.7)
 - [#861 Score After Flipping Matrix](solutions/misc/861.json) (Rating: 1818.0)
+- [#866 Prime Palindrome](solutions/misc/866.json) (Rating: 1938.2)
+- [#867 Transpose Matrix](solutions/misc/867.json) (Rating: 1258.8)
+- [#869 Reordered Power of 2](solutions/misc/869.json) (Rating: 1504.8)
