@@ -1,0 +1,119 @@
+{
+  "problemId": 988,
+  "titleSlug": "smallest-string-starting-from-leaf",
+  "title": "Smallest String Starting From Leaf",
+  "titleZh": "從葉節點開始的最小字串",
+  "difficulty": "Medium",
+  "rating": 1429.2,
+  "contest": "Weekly Contest 122",
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-string-starting-from-leaf/",
+  "officialTags": [
+    "String",
+    "Backtracking",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_2.py",
+  "variableMapping": {
+    "root": "輸入二元樹的根節點",
+    "best": "記錄目前找到字典序最小的葉到根字串",
+    "path": "記錄當前從根節點到當前節點路徑上的字元串列",
+    "preorder": "執行前序深度優先搜尋並維護路徑字元的遞迴函式（對應模板的 preorder）",
+    "node": "當前前序遞迴拜訪的樹節點（對應模板的 node）",
+    "candidate": "在葉節點將 path 反轉組成的完整葉到根候選字串"
+  },
+  "complexity": {
+    "time": "O(n * h)",
+    "space": "O(h)"
+  },
+  "summary": "沿用二元樹前序遍歷遞迴模板（binary-tree/dfs_2 的 preorder(node)），由上而下累積從根節點到當前節點的字元路徑 path，並以 best 維護全域字典序最小的葉到根字串。本題不可採用由下而上局部比較子樹字串的做法，因為較短字串在局部比較時雖較小（例如 \"a\" < \"aba\"），但加上共同祖先後綴後字典序可能反轉（例如 \"abz\" > \"ababz\"）；因此必須在抵達葉節點（not node.left and not node.right）時，將完整路徑 path 反轉組合成 candidate 再與 best 比較更新。每次遞迴結束後呼叫 path.pop() 回溯路徑。設節點數為 n、樹高為 h，最多有 O(n) 個葉節點且每個葉節點反轉與比較字串耗時 O(h)，故時間複雜度為 O(n * h)（最差為 O(n^2)），遞迴堆疊與路徑空間複雜度為 O(h)。",
+  "entryPoint": "smallestFromLeaf",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def smallestFromLeaf(self, root: Optional[TreeNode]) -> str:",
+    "        best: Optional[str] = None  # <- [NEW] 追蹤目前為止字典序最小的葉到根字串",
+    "        path: List[str] = []  # <- [NEW] 維護當前從根到節點路徑上的字元串列",
+    "",
+    "        def preorder(node: Optional[TreeNode]) -> None:",
+    "            nonlocal best",
+    "            if not node:",
+    "                return",
+    "            path.append(chr(ord(\"a\") + node.val))  # <- [MOD] 將節點數值 0-25 轉為小寫字母並加入路徑（取代原模板印出）",
+    "            if not node.left and not node.right:  # <- [NEW] 在每個葉節點反轉完整路徑並更新最小字串，避免由下而上局部比較出錯",
+    "                candidate = \"\".join(reversed(path))",
+    "                if best is None or candidate < best:",
+    "                    best = candidate",
+    "            preorder(node.left)",
+    "            preorder(node.right)",
+    "            path.pop()  # <- [NEW] 左右子樹走訪完畢後彈出當前字元以回溯路徑",
+    "",
+    "        preorder(root)",
+    "        return best or \"\""
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def smallestFromLeaf(self, root: Optional[TreeNode]) -> str:\n        [[new|best: Optional[str] = None|Track the lexicographically smallest leaf-to-root string seen so far|追蹤目前為止字典序最小的葉到根字串]]\n        [[new|path: List[str] = []|Maintain characters along the current root-to-leaf path|維護當前從根到節點路徑上的字元串列]]\n\n        def preorder(node: Optional[TreeNode]) -> None:\n            nonlocal best\n            if not node:\n                return\n            [[mod|path.append(chr(ord(\"a\") + node.val))|Convert node value 0-25 to lowercase letter and append to path|將節點數值 0-25 轉為小寫字母並加入路徑（取代原模板印出）]]\n            [[new|if not node.left and not node.right:|Compare full reversed path at each leaf to avoid bottom-up prefix bugs|在每個葉節點反轉完整路徑並更新最小字串，避免由下而上局部比較出錯]]\n                candidate = \"\".join(reversed(path))\n                if best is None or candidate < best:\n                    best = candidate\n            preorder(node.left)\n            preorder(node.right)\n            [[new|path.pop()|Backtrack by removing current character after exploring both subtrees|左右子樹走訪完畢後彈出當前字元以回溯路徑]]\n\n        preorder(root)\n        return best or \"\"\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [0, 1, 2, 3, 4, 3, 4]
+      },
+      "treeInputs": ["root"],
+      "expected": "dba"
+    },
+    {
+      "input": {
+        "root": [25, 1, 3, 1, 3, 0, 2]
+      },
+      "treeInputs": ["root"],
+      "expected": "adz"
+    },
+    {
+      "input": {
+        "root": [2, 2, 1, null, 1, 0, null, 0]
+      },
+      "treeInputs": ["root"],
+      "expected": "abc"
+    },
+    {
+      "input": {
+        "root": [25, 1, null, 0, 0, 1, null, null, null, 0]
+      },
+      "treeInputs": ["root"],
+      "expected": "ababz"
+    },
+    {
+      "input": {
+        "root": [0]
+      },
+      "treeInputs": ["root"],
+      "expected": "a"
+    },
+    {
+      "input": {
+        "root": [25]
+      },
+      "treeInputs": ["root"],
+      "expected": "z"
+    },
+    {
+      "input": {
+        "root": [3, 2, null, 1, null, 0]
+      },
+      "treeInputs": ["root"],
+      "expected": "abcd"
+    },
+    {
+      "input": {
+        "root": [0, 0, 0, 0]
+      },
+      "treeInputs": ["root"],
+      "expected": "aa"
+    }
+  ]
+}
