@@ -1,0 +1,179 @@
+{
+  "problemId": 992,
+  "titleSlug": "subarrays-with-k-different-integers",
+  "title": "Subarrays with K Different Integers",
+  "titleZh": "K 個不同整數的子陣列",
+  "difficulty": "Hard",
+  "rating": 2210.4,
+  "contest": "Weekly Contest 123",
+  "leetcodeUrl": "https://leetcode.com/problems/subarrays-with-k-different-integers/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sliding Window",
+    "Counting"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "k": "題目要求子陣列內恰應包含的不同整數個數",
+    "limit": "輔助函式 count_at_most 允許的不同整數個數上限",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "window": "記錄目前視窗 [left, right] 內各整數出現次數的雜湊表",
+    "left_val": "收縮視窗時準備移出的左邊界元素值",
+    "count": "目前累計最多包含 limit 個不同整數的連續子陣列數量"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(k)"
+  },
+  "summary": "本題要求計算陣列中「恰包含 k 個不同整數」的連續子陣列數量。由於視窗內不同整數的種類數隨視窗擴張具單調遞增性，無法直接以單一滑動視窗精準維護「恰為 k」，但可套用可變長度滑動視窗的計數模板（variable_1.py），搭配排容原理拆解為 count_at_most(k) - count_at_most(k - 1)。在輔助函式 count_at_most(limit) 中，使用雜湊表 window 統計視窗內各整數出現次數：右指標 right 擴張並累加次數；當 len(window) > limit 時收縮左指標 left，並於元素計數歸零時刪除對應鍵值以維持 len(window) 的正確性；最後將以 right 結尾的合法子陣列數 right - left + 1 累加至 count。整體僅需兩次線性掃描，時間複雜度為 O(n)，空間複雜度為 O(k)。",
+  "entryPoint": "subarraysWithKDistinct",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def subarraysWithKDistinct(self, nums: list[int], k: int) -> int:",
+    "        def count_at_most(limit: int) -> int:  # <- [NEW] 定義輔助函式，計算最多包含 limit 個不同整數的子陣列數量",
+    "            left = 0",
+    "            window = defaultdict(int)  # <- [MOD] 改用雜湊表 window 記錄視窗內各整數的出現次數，取代原本的數值總和",
+    "            count = 0",
+    "",
+    "            for right in range(len(nums)):",
+    "                # expand",
+    "                window[nums[right]] += 1",
+    "",
+    "                # shrink",
+    "                while len(window) > limit:  # <- [MOD] 當視窗內不同整數種類數超過 limit 時收縮左邊界",
+    "                    left_val = nums[left]",
+    "                    window[left_val] -= 1",
+    "                    if window[left_val] == 0:",
+    "                        del window[left_val]  # <- [NEW] 當計數歸零時刪除鍵值，確保 len(window) 準確反映不同整數種類數",
+    "                    left += 1",
+    "",
+    "                # update",
+    "                count += (right - left + 1)",
+    "",
+    "            return count",
+    "",
+    "        return count_at_most(k) - count_at_most(k - 1)  # <- [NEW] 透過排容原理相減：恰有 k 個不同整數的子陣列數等於最多 k 個減去最多 k - 1 個"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def subarraysWithKDistinct(self, nums: list[int], k: int) -> int:\n        [[new|def count_at_most(limit: int) -> int:|Define helper counting subarrays with at most limit distinct integers|定義輔助函式，計算最多包含 limit 個不同整數的子陣列數量]]\n            left = 0\n            [[mod|window = defaultdict(int)|Track element frequencies in the window instead of a running sum|改用雜湊表 window 記錄視窗內各整數的出現次數，取代原本的數值總和]]\n            count = 0\n\n            for right in range(len(nums)):\n                # expand\n                window[nums[right]] += 1\n\n                # shrink\n                [[mod|while len(window) > limit:|Shrink window while distinct integer count exceeds limit|當視窗內不同整數種類數超過 limit 時收縮左邊界]]\n                    left_val = nums[left]\n                    window[left_val] -= 1\n                    if window[left_val] == 0:\n                        [[new|del window[left_val]|Remove key when its frequency drops to zero so len(window) tracks distinct count|當計數歸零時刪除鍵值，確保 len(window) 準確反映不同整數種類數]]\n                    left += 1\n\n                # update\n                count += (right - left + 1)\n\n            return count\n\n        [[new|return count_at_most(k) - count_at_most(k - 1)|Use inclusion-exclusion: exactly k distinct equals at most k minus at most k - 1|透過排容原理相減：恰有 k 個不同整數的子陣列數等於最多 k 個減去最多 k - 1 個]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          2,
+          3
+        ],
+        "k": 2
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          3,
+          4
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 4
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          2,
+          3
+        ],
+        "k": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3
+        ],
+        "k": 2
+      },
+      "expected": 8
+    }
+  ]
+}

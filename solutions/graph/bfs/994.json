@@ -1,0 +1,204 @@
+{
+  "problemId": 994,
+  "titleSlug": "rotting-oranges",
+  "title": "Rotting Oranges",
+  "titleZh": "腐爛的橘子",
+  "difficulty": "Medium",
+  "rating": 1432.9,
+  "contest": "Weekly Contest 124",
+  "leetcodeUrl": "https://leetcode.com/problems/rotting-oranges/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 網格（0 表空格、1 表新鮮橘子、2 表腐爛橘子，並就地兼作已造訪標記）",
+    "rows": "網格列數 m",
+    "cols": "網格行數 n",
+    "level": "level（當前分鐘正在向外擴散的腐爛橘子座標列表，初始為所有腐爛橘子的多源起點）",
+    "next_level": "next_level（下一分鐘新被感染而腐爛的橘子座標列表）",
+    "fresh": "尚未腐爛的新鮮橘子剩餘數量",
+    "minutes": "已歷經的分鐘數（即 BFS 逐層展開的層數）",
+    "r": "當前展開的腐爛橘子列索引（對應模板 node）",
+    "c": "當前展開的腐爛橘子行索引（對應模板 node）",
+    "nr": "四方向相鄰格的列索引（對應模板 neighbor）",
+    "nc": "四方向相鄰格的行索引（對應模板 neighbor）"
+  },
+  "complexity": {
+    "time": "O(m * n) where m = len(grid) and n = len(grid[0]) (initial scan visits every cell once, and each cell enters level at most once with 4 constant-time neighbor checks)",
+    "space": "O(m * n) (level and next_level store at most m * n cell coordinates in the worst case; visited state is tracked in-place in grid)"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level）並擴充為多源 BFS：先掃描整個 m x n 網格，將所有初始腐爛橘子（值為 2）的座標一次加入 level 作為多源起點，同時累計新鮮橘子（值為 1）的總數 fresh。接著在 while level and fresh > 0 條件下逐層展開：每一層代表經過 1 分鐘，對當前層的每個座標 (r, c) 檢查四方向鄰居 (nr, nc)，若未越界且為新鮮橘子（grid[nr][nc] == 1），便就地改為 2（兼作已造訪標記）、將 fresh 減 1 並加入 next_level；整層展開完畢後令 level = next_level 並將 minutes 加 1。條件中加入 fresh > 0 可在所有新鮮橘子剛腐爛完畢時立即停止，避免多計一層空轉時間。迴圈結束後若 fresh == 0 則回傳 minutes，否則表示仍有孤立的新鮮橘子無法觸及，回傳 -1。時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "orangesRotting",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def orangesRotting(self, grid: List[List[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        level = []  # <- [MOD] 以多源 BFS 收集所有初始腐爛橘子座標作為起始層，取代單一起點",
+    "        fresh = 0  # <- [NEW] 追蹤剩餘新鮮橘子數量，用於判斷擴散完成或存在無法腐爛的橘子",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if grid[r][c] == 2:",
+    "                    level.append((r, c))",
+    "                elif grid[r][c] == 1:",
+    "                    fresh += 1",
+    "",
+    "        minutes = 0  # <- [NEW] 以展開的 BFS 層數記錄經過的分鐘數",
+    "        while level and fresh > 0:  # <- [MOD] 當新鮮橘子歸零時提前結束迴圈，避免多計一次無效分鐘數",
+    "            next_level = []",
+    "            for r, c in level:",
+    "                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):  # <- [MOD] 遍歷上下左右四方向網格鄰居，取代鄰接表遍歷",
+    "                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:  # <- [MOD] 檢查座標邊界並判斷該格是否為尚未腐爛的新鮮橘子",
+    "                        grid[nr][nc] = 2  # <- [MOD] 就地將新鮮橘子標記為腐爛，兼作已造訪狀態",
+    "                        fresh -= 1  # <- [NEW] 每感染一顆新鮮橘子即遞減剩餘計數",
+    "                        next_level.append((nr, nc))",
+    "            level = next_level",
+    "            minutes += 1  # <- [NEW] 完成一整層同步擴散後將分鐘數加 1",
+    "",
+    "        return minutes if fresh == 0 else -1  # <- [NEW] 若所有新鮮橘子皆已腐爛則回傳分鐘數，否則回傳 -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def orangesRotting(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        [[mod|level = []|Seed multi-source BFS level with all initial rotten oranges instead of a single source|以多源 BFS 收集所有初始腐爛橘子座標作為起始層，取代單一起點]]\n        [[new|fresh = 0|Track remaining fresh orange count to detect completion and unreachable cells|追蹤剩餘新鮮橘子數量，用於判斷擴散完成或存在無法腐爛的橘子]]\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 2:\n                    level.append((r, c))\n                elif grid[r][c] == 1:\n                    fresh += 1\n\n        [[new|minutes = 0|Count elapsed minutes as the number of BFS levels expanded|以展開的 BFS 層數記錄經過的分鐘數]]\n        [[mod|while level and fresh > 0:|Stop early once all fresh oranges have rotted to avoid counting an extra empty minute|當新鮮橘子歸零時提前結束迴圈，避免多計一次無效分鐘數]]\n            next_level = []\n            for r, c in level:\n                [[mod|for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):|Explore 4-directional grid neighbors instead of an adjacency list|遍歷上下左右四方向網格鄰居，取代鄰接表遍歷]]\n                    [[mod|if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:|Check bounds and whether the neighbor cell is an unvisited fresh orange|檢查座標邊界並判斷該格是否為尚未腐爛的新鮮橘子]]\n                        [[mod|grid[nr][nc] = 2|Mark fresh orange as rotten in-place to serve as the visited state|就地將新鮮橘子標記為腐爛，兼作已造訪狀態]]\n                        [[new|fresh -= 1|Decrement remaining fresh orange count upon infection|每感染一顆新鮮橘子即遞減剩餘計數]]\n                        next_level.append((nr, nc))\n            level = next_level\n            [[new|minutes += 1|Increment elapsed minutes after expanding one full BFS layer|完成一整層同步擴散後將分鐘數加 1]]\n\n        [[new|return minutes if fresh == 0 else -1|Return elapsed minutes if all fresh oranges rotted, otherwise -1|若所有新鮮橘子皆已腐爛則回傳分鐘數，否則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            1,
+            1,
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}
