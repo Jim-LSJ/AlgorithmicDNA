@@ -1,0 +1,137 @@
+{
+  "problemId": 910,
+  "titleSlug": "smallest-range-ii",
+  "title": "Smallest Range II",
+  "titleZh": "最小差值 II",
+  "difficulty": "Medium",
+  "rating": 2134.5,
+  "contest": "Weekly Contest 103",
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-range-ii/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列（原地遞增排序後枚舉分割點）",
+    "k": "每個元素必須選擇加上或減去的固定幅度",
+    "ans": "目前找到的最小可能極差（初始為全體同向移動時的原始極差）",
+    "i": "貪心分割點索引，將前綴 nums[0..i] 加上 k、後綴 nums[i+1..n-1] 減去 k",
+    "high": "在分割點 i 處調整後的陣列新最大值",
+    "low": "在分割點 i 處調整後的陣列新最小值"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用「排序後枚舉貪心分割點」求解。由於每個元素必須恰好加上 k 或減去 k，先將陣列遞增排序後，最優解必然存在某個分割方式：將某段前綴全部加上 k、對應的後綴全部減去 k（若存在較小元素減 k 而較大元素加 k，交換兩者操作只會縮小極差）。首先將初始答案設為全體同向移動時的原始極差 nums[-1] - nums[0]（涵蓋全體加 k 或全體減 k 的情況，例如 k 很大時同向移動優於分割）。接著枚舉每個分割點 i（0 <= i < n - 1），令 nums[0..i] 加上 k、nums[i+1..n-1] 減去 k，此時調整後的新最大值必為 max(nums[-1] - k, nums[i] + k)，新最小值必為 min(nums[0] + k, nums[i + 1] - k)，不斷更新 ans = min(ans, high - low) 即可得到全域最小極差。排序耗時 O(n log n)，線性枚舉分割點耗時 O(n)，總時間複雜度為 O(n log n)；Python Timsort 排序所需輔助空間為 O(n)。",
+  "entryPoint": "smallestRangeII",
+  "devPreview": [
+    "class Solution:",
+    "    def smallestRangeII(self, nums: list[int], k: int) -> int:",
+    "        nums.sort()  # <- [NEW] 先將陣列遞增排序，確保最優解必為「前綴加 k、後綴減 k」的單調分割",
+    "        ans = nums[-1] - nums[0]  # <- [NEW] 初始化為所有元素同向移動（全加 k 或全減 k）時的極差基準",
+    "        for i in range(len(nums) - 1):",
+    "            high = max(nums[-1] - k, nums[i] + k)  # <- [NEW] 分割點 i 處的新最大值只能出現在前綴右端點 + k 或後綴右端點 - k",
+    "            low = min(nums[0] + k, nums[i + 1] - k)  # <- [NEW] 分割點 i 處的新最小值只能出現在前綴左端點 + k 或後綴左端點 - k",
+    "            ans = min(ans, high - low)  # <- [NEW] 以當前分割點形成的新極差更新全域最小值",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def smallestRangeII(self, nums: list[int], k: int) -> int:\n        [[new|nums.sort()|Sort nums ascending so an optimal assignment splits into a +k prefix and a -k suffix|先將陣列遞增排序，確保最優解必為「前綴加 k、後綴減 k」的單調分割]]\n        [[new|ans = nums[-1] - nums[0]|Initialize baseline with shifting all elements in the same direction|初始化為所有元素同向移動（全加 k 或全減 k）時的極差基準]]\n        for i in range(len(nums) - 1):\n            [[new|high = max(nums[-1] - k, nums[i] + k)|New maximum is either the shifted suffix end or the shifted prefix end|分割點 i 處的新最大值只能出現在前綴右端點 + k 或後綴右端點 - k]]\n            [[new|low = min(nums[0] + k, nums[i + 1] - k)|New minimum is either the shifted prefix start or the shifted suffix start|分割點 i 處的新最小值只能出現在前綴左端點 + k 或後綴左端點 - k]]\n            [[new|ans = min(ans, high - low)|Update global minimum score with the range at split i|以當前分割點形成的新極差更新全域最小值]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          10
+        ],
+        "k": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          6
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          1,
+          9,
+          2
+        ],
+        "k": 0
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "k": 7
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3
+        ],
+        "k": 10
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          8,
+          8,
+          5,
+          2
+        ],
+        "k": 4
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          8,
+          2,
+          8,
+          2
+        ],
+        "k": 3
+      },
+      "expected": 0
+    }
+  ]
+}

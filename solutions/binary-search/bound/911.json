@@ -1,0 +1,386 @@
+{
+  "problemId": 911,
+  "titleSlug": "online-election",
+  "title": "Online Election",
+  "titleZh": "線上選舉",
+  "difficulty": "Medium",
+  "rating": 2000.8,
+  "contest": "Weekly Contest 103",
+  "leetcodeUrl": "https://leetcode.com/problems/online-election/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Design"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_2.py",
+  "variableMapping": {
+    "persons": "依投票順序記錄的候選人編號陣列",
+    "times": "嚴格遞增的投票時間戳陣列，對應上界二分模板中的 nums",
+    "leaders": "預處理後的領先者陣列，leaders[i] 表示第 i 票投出當下的領先候選人",
+    "counts": "記錄每位候選人累計得票數的雜湊表",
+    "leader": "掃描投票過程中目前的領先候選人編號",
+    "max_votes": "掃描投票過程中目前的最高得票數",
+    "p": "目前處理的該筆投票所投給的候選人編號",
+    "t": "查詢時間點，對應上界二分模板中的 target",
+    "left": "半開區間 [left, right) 的下界，迴圈結束後指向首個滿足 self.times[i] > t 的索引",
+    "right": "半開區間 [left, right) 的不含端點上界，初始化為 len(self.times)",
+    "mid": "二分搜尋的中點索引 left + (right - left) // 2"
+  },
+  "complexity": {
+    "time": "O(N) init, O(log N) per query",
+    "space": "O(N)"
+  },
+  "summary": "結合「初始化預處理領先者快照」與「上界二分搜尋（Upper Bound）」：在 __init__ 中依時間順序掃描 persons，以雜湊表 counts 累計各候選人得票數，並以 max_votes 與 leader 維護當前領先者；比較時使用 counts[p] >= max_votes（含等號）即可自動處理平手由最近一票勝出的規則，將每次投票後的領先者存入 self.leaders。查詢 q(t) 時，對嚴格遞增的 self.times 套用上界二分模板尋找首個嚴格大於 t 的時間戳索引 left，因題目保證 t >= times[0]，left - 1 必為不大於 t 的最後一筆投票索引，直接回傳 self.leaders[left - 1]。初始化時間複雜度 O(N)，單次查詢時間複雜度 O(log N)，空間複雜度 O(N)。",
+  "entryPoint": "TopVotedCandidate",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class TopVotedCandidate:",
+    "    def __init__(self, persons: list[int], times: list[int]):",
+    "        self.times = times",
+    "        self.leaders: list[int] = []  # <- [NEW] 預處理並記錄每個投票時間點後的當前領先候選人",
+    "        counts: dict[int, int] = defaultdict(int)",
+    "        leader = -1",
+    "        max_votes = 0",
+    "",
+    "        for p in persons:",
+    "            counts[p] += 1",
+    "            if counts[p] >= max_votes:  # <- [NEW] 使用 >= 讓平手時以最近一票的候選人勝出",
+    "                max_votes = counts[p]",
+    "                leader = p",
+    "            self.leaders.append(leader)  # <- [NEW] 記錄當前投票索引對應的領先者快照",
+    "",
+    "    def q(self, t: int) -> int:",
+    "        left, right = 0, len(self.times)",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if self.times[mid] <= t:",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "",
+    "        return self.leaders[left - 1]  # <- [MOD] left 為首個嚴格大於 t 的時間戳索引，故 left - 1 即為不大於 t 的最新投票對應的領先者"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass TopVotedCandidate:\n    def __init__(self, persons: list[int], times: list[int]):\n        self.times = times\n        [[new|self.leaders: list[int] = []|Precompute the leading candidate after each vote timestamp|預處理並記錄每個投票時間點後的當前領先候選人]]\n        counts: dict[int, int] = defaultdict(int)\n        leader = -1\n        max_votes = 0\n\n        for p in persons:\n            counts[p] += 1\n            [[new|if counts[p] >= max_votes:|Use >= so ties are broken in favor of the most recent vote|使用 >= 讓平手時以最近一票的候選人勝出]]\n                max_votes = counts[p]\n                leader = p\n            [[new|self.leaders.append(leader)|Record the leader snapshot for the current vote index|記錄當前投票索引對應的領先者快照]]\n\n    def q(self, t: int) -> int:\n        left, right = 0, len(self.times)\n        while left < right:\n            mid = left + (right - left) // 2\n            if self.times[mid] <= t:\n                left = mid + 1\n            else:\n                right = mid\n\n        return [[mod|self.leaders[left - 1]|left is the first timestamp strictly greater than t, so left - 1 is the latest vote at or before t|left 為首個嚴格大於 t 的時間戳索引，故 left - 1 即為不大於 t 的最新投票對應的領先者]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TopVotedCandidate",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q"
+        ],
+        "args": [
+          [
+            [
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              5,
+              10,
+              15,
+              20,
+              25,
+              30
+            ]
+          ],
+          [
+            3
+          ],
+          [
+            12
+          ],
+          [
+            25
+          ],
+          [
+            15
+          ],
+          [
+            24
+          ],
+          [
+            8
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TopVotedCandidate",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q"
+        ],
+        "args": [
+          [
+            [
+              0,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              5,
+              10,
+              15,
+              20,
+              25,
+              30
+            ]
+          ],
+          [
+            0
+          ],
+          [
+            5
+          ],
+          [
+            10
+          ],
+          [
+            20
+          ],
+          [
+            30
+          ],
+          [
+            100
+          ],
+          [
+            1000000000
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TopVotedCandidate",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q"
+        ],
+        "args": [
+          [
+            [
+              0,
+              1,
+              2,
+              0,
+              1,
+              2
+            ],
+            [
+              10,
+              20,
+              30,
+              40,
+              50,
+              60
+            ]
+          ],
+          [
+            10
+          ],
+          [
+            19
+          ],
+          [
+            20
+          ],
+          [
+            29
+          ],
+          [
+            30
+          ],
+          [
+            45
+          ],
+          [
+            50
+          ],
+          [
+            59
+          ],
+          [
+            60
+          ],
+          [
+            999
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        0,
+        1,
+        1,
+        2,
+        0,
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TopVotedCandidate",
+          "q",
+          "q",
+          "q"
+        ],
+        "args": [
+          [
+            [
+              0
+            ],
+            [
+              42
+            ]
+          ],
+          [
+            42
+          ],
+          [
+            43
+          ],
+          [
+            1000000000
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TopVotedCandidate",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q",
+          "q"
+        ],
+        "args": [
+          [
+            [
+              2,
+              2,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [
+            6
+          ],
+          [
+            7
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        2,
+        2,
+        2,
+        2,
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

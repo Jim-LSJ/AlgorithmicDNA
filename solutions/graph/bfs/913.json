@@ -1,0 +1,408 @@
+{
+  "problemId": 913,
+  "titleSlug": "cat-and-mouse",
+  "title": "Cat and Mouse",
+  "titleZh": "貓和老鼠",
+  "difficulty": "Hard",
+  "rating": 2566.6,
+  "contest": "Weekly Contest 104",
+  "leetcodeUrl": "https://leetcode.com/problems/cat-and-mouse/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Graph Theory",
+    "Topological Sort",
+    "Memoization",
+    "Minimax",
+    "Game Theory",
+    "Zero-Sum Game"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "graph": "輸入的無向圖鄰接表，graph[i] 為節點 i 的所有相鄰節點",
+    "n": "圖中節點總數（節點 0 為洞口，老鼠起點為 1，貓起點為 2）",
+    "DRAW": "平局狀態常數 0",
+    "MOUSE_WIN": "老鼠必勝狀態常數 1",
+    "CAT_WIN": "貓必勝狀態常數 2",
+    "color": "visited（三維陣列 color[m][c][turn]，記錄鼠在 m、貓在 c、輪到 turn 行動時的勝負狀態）",
+    "degree": "三維陣列 degree[m][c][turn]，記錄該博弈狀態尚未判定勝負的合法出邊數",
+    "m": "老鼠當前所在的節點編號",
+    "c": "貓當前所在的節點編號",
+    "queue": "queue（雙端佇列，儲存已確定勝負、待逆向展開前驅狀態的 (m, c, turn, result) 四元組）",
+    "i": "初始化所有終局狀態時遍歷的非洞口節點索引（1 至 n-1）",
+    "turn": "當前輪到誰行動的標記（0 代表老鼠回合，1 代表貓回合）",
+    "result": "當前狀態已確定的最終勝負結果（MOUSE_WIN 或 CAT_WIN）",
+    "prev_turn": "上一回合的行動者標記（1 - turn）",
+    "parents": "可透過單步合法移動抵達當前狀態 (m, c, turn) 的所有前驅座標 (pm, pc) 列表",
+    "pm": "前驅狀態中老鼠所在的節點編號",
+    "pc": "前驅狀態中貓所在的節點編號（不可為洞口 0）"
+  },
+  "complexity": {
+    "time": "O(n^3) (there are O(n^2) game states (m, c, turn), each enqueued at most once and iterating over O(n) parent neighbors)",
+    "space": "O(n^2) (color and degree 3D tables of size n × n × 2 and BFS queue holding at most 2n^2 states)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 deque 與 queue 的佇列展開核心架構，並擴充為拓撲逆推博弈著色（Retrograde BFS）以正確處理含環博弈圖中的平局狀態。將每個遊戲局面編碼為狀態 (m, c, turn)（鼠在 m、貓在 c、輪到 turn 行動），由於 2n 步數上限的記憶化 DFS 在部分複雜圖中會誤判，改從所有已知終局狀態由後往前進行多源拓撲逆推。相較於原模板的關鍵調整包括：以三維勝負表 color[m][c][turn] 取代一維 visited 陣列並新增未定出邊計數表 degree[m][c][turn]（貓回合需扣除洞口節點 0，因貓不可進洞）；將所有鼠進洞 (0, i, *) 標記為 MOUSE_WIN、貓抓鼠 (i, i, *) 標記為 CAT_WIN 並作為多源起點入隊；每次從 queue 彈出已確定勝負的狀態後，反向枚舉上一回合的前驅狀態 (pm, pc, prev_turn)（跳過貓位於洞口 0 的非法狀態），若該結果對上一行動者必勝則立即標記並入隊，否則遞減 degree 並在歸零（所有合法走法皆必敗）時才標記敗局並入隊；佇列耗盡後，仍維持 DRAW (0) 的狀態即為雙方最佳策略下的平局，最後回傳 color[1][2][0]。時間複雜度為 O(n^3)，空間複雜度為 O(n^2)。",
+  "entryPoint": "catMouseGame",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def catMouseGame(self, graph: List[List[int]]) -> int:",
+    "        n = len(graph)",
+    "        DRAW, MOUSE_WIN, CAT_WIN = 0, 1, 2",
+    "        color = [[[DRAW] * 2 for _ in range(n)] for _ in range(n)]  # <- [MOD] 以三維博弈狀態勝負表 color[m][c][turn] 取代原模板一維 visited 陣列",
+    "        degree = [[[0] * 2 for _ in range(n)] for _ in range(n)]  # <- [NEW] 追蹤每個狀態尚未判定勝負的合法出邊數，供拓撲逆推使用",
+    "",
+    "        for m in range(n):",
+    "            for c in range(1, n):",
+    "                degree[m][c][0] = len(graph[m])",
+    "                degree[m][c][1] = len(graph[c]) - (1 if 0 in graph[c] else 0)  # <- [NEW] 扣除洞口節點 0，因貓不可移動至節點 0",
+    "",
+    "        queue = deque()",
+    "        for i in range(1, n):  # <- [MOD] 以所有已知終局狀態（鼠進洞或貓抓鼠）作為多源起點入隊，取代原模板單一起點",
+    "            color[0][i][0] = color[0][i][1] = MOUSE_WIN",
+    "            color[i][i][0] = color[i][i][1] = CAT_WIN",
+    "            queue.append((0, i, 0, MOUSE_WIN))",
+    "            queue.append((0, i, 1, MOUSE_WIN))",
+    "            queue.append((i, i, 0, CAT_WIN))",
+    "            queue.append((i, i, 1, CAT_WIN))",
+    "",
+    "        while queue:",
+    "            m, c, turn, result = queue.popleft()",
+    "            prev_turn = 1 - turn",
+    "            parents = [(pm, c) for pm in graph[m]] if prev_turn == 0 else [(m, pc) for pc in graph[c] if pc != 0]  # <- [MOD] 反向枚舉上一回合的前驅狀態（貓不可來自洞口 0），取代原模板正向遍歷鄰居",
+    "            for pm, pc in parents:",
+    "                if color[pm][pc][prev_turn] != DRAW:",
+    "                    continue",
+    "                if (prev_turn == 0 and result == MOUSE_WIN) or (prev_turn == 1 and result == CAT_WIN):  # <- [NEW] 必勝轉移：若上一行動者可主動走入對自己必勝的子狀態，立即標記勝負並入隊",
+    "                    color[pm][pc][prev_turn] = result",
+    "                    queue.append((pm, pc, prev_turn, result))",
+    "                else:",
+    "                    degree[pm][pc][prev_turn] -= 1  # <- [NEW] 必敗收斂：遞減未定出邊數，僅當所有合法走法皆通往必敗時才標記勝負並入隊",
+    "                    if degree[pm][pc][prev_turn] == 0:",
+    "                        color[pm][pc][prev_turn] = result",
+    "                        queue.append((pm, pc, prev_turn, result))",
+    "",
+    "        return color[1][2][0]  # <- [NEW] 回傳初始狀態 (鼠=1, 貓=2, 鼠先手) 的最佳結局；未被逆推著色者即為平局 0"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def catMouseGame(self, graph: List[List[int]]) -> int:\n        n = len(graph)\n        DRAW, MOUSE_WIN, CAT_WIN = 0, 1, 2\n        [[mod|color = [[[DRAW] * 2 for _ in range(n)] for _ in range(n)]|Replace 1D visited array with 3D game-state outcome table color[m][c][turn]|以三維博弈狀態勝負表 color[m][c][turn] 取代原模板一維 visited 陣列]]\n        [[new|degree = [[[0] * 2 for _ in range(n)] for _ in range(n)]|Track remaining undecided outgoing moves per state for topological retrograde propagation|追蹤每個狀態尚未判定勝負的合法出邊數，供拓撲逆推使用]]\n\n        for m in range(n):\n            for c in range(1, n):\n                degree[m][c][0] = len(graph[m])\n                [[new|degree[m][c][1] = len(graph[c]) - (1 if 0 in graph[c] else 0)|Exclude hole node 0 from the cat's legal move count|扣除洞口節點 0，因貓不可移動至節點 0]]\n\n        queue = deque()\n        [[mod|for i in range(1, n):|Seed BFS queue with all known terminal win states (mouse at hole or cat catches mouse) instead of a single source|以所有已知終局狀態（鼠進洞或貓抓鼠）作為多源起點入隊，取代原模板單一起點]]\n            color[0][i][0] = color[0][i][1] = MOUSE_WIN\n            color[i][i][0] = color[i][i][1] = CAT_WIN\n            queue.append((0, i, 0, MOUSE_WIN))\n            queue.append((0, i, 1, MOUSE_WIN))\n            queue.append((i, i, 0, CAT_WIN))\n            queue.append((i, i, 1, CAT_WIN))\n\n        while queue:\n            m, c, turn, result = queue.popleft()\n            prev_turn = 1 - turn\n            [[mod|parents = [(pm, c) for pm in graph[m]] if prev_turn == 0 else [(m, pc) for pc in graph[c] if pc != 0]|Enumerate predecessor game states in reverse (skipping hole 0 for cat) instead of forward graph neighbors|反向枚舉上一回合的前驅狀態（貓不可來自洞口 0），取代原模板正向遍歷鄰居]]\n            for pm, pc in parents:\n                if color[pm][pc][prev_turn] != DRAW:\n                    continue\n                [[new|if (prev_turn == 0 and result == MOUSE_WIN) or (prev_turn == 1 and result == CAT_WIN):|Immediate winning move: if the previous player can force a win, color and enqueue the parent state|必勝轉移：若上一行動者可主動走入對自己必勝的子狀態，立即標記勝負並入隊]]\n                    color[pm][pc][prev_turn] = result\n                    queue.append((pm, pc, prev_turn, result))\n                else:\n                    [[new|degree[pm][pc][prev_turn] -= 1|Mandatory loss check: decrement undecided out-degree and only mark as losing when all moves lose|必敗收斂：遞減未定出邊數，僅當所有合法走法皆通往必敗時才標記勝負並入隊]]\n                    if degree[pm][pc][prev_turn] == 0:\n                        color[pm][pc][prev_turn] = result\n                        queue.append((pm, pc, prev_turn, result))\n\n        [[new|return color[1][2][0]|Return optimal outcome from initial state (mouse=1, cat=2, mouse's turn); uncolored states remain DRAW (0)|回傳初始狀態 (鼠=1, 貓=2, 鼠先手) 的最佳結局；未被逆推著色者即為平局 0]]\n",
+  "testCases": [
+    {
+      "input": {
+        "graph": [
+          [
+            2,
+            5
+          ],
+          [
+            3
+          ],
+          [
+            0,
+            4,
+            5
+          ],
+          [
+            1,
+            4,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1,
+            3
+          ],
+          [
+            0
+          ],
+          [
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            0,
+            2,
+            5
+          ],
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            1,
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            6
+          ],
+          [
+            4
+          ],
+          [
+            9
+          ],
+          [
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            4,
+            6
+          ],
+          [
+            0,
+            5,
+            10
+          ],
+          [
+            8,
+            9,
+            10
+          ],
+          [
+            7
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "graph": [
+          [
+            2,
+            9,
+            14
+          ],
+          [
+            2,
+            5,
+            7
+          ],
+          [
+            0,
+            1,
+            3,
+            8,
+            9,
+            11,
+            14
+          ],
+          [
+            2,
+            12
+          ],
+          [
+            5,
+            11,
+            18
+          ],
+          [
+            1,
+            4,
+            18
+          ],
+          [
+            9,
+            17,
+            19
+          ],
+          [
+            1,
+            11,
+            12,
+            13,
+            14,
+            17,
+            19
+          ],
+          [
+            2,
+            16,
+            17
+          ],
+          [
+            0,
+            2,
+            6,
+            12,
+            14,
+            18
+          ],
+          [
+            14
+          ],
+          [
+            2,
+            4,
+            7
+          ],
+          [
+            3,
+            7,
+            9,
+            13
+          ],
+          [
+            7,
+            12,
+            14
+          ],
+          [
+            0,
+            2,
+            7,
+            9,
+            10,
+            13,
+            17
+          ],
+          [
+            18
+          ],
+          [
+            8,
+            19
+          ],
+          [
+            6,
+            7,
+            8,
+            14,
+            19
+          ],
+          [
+            4,
+            5,
+            9,
+            15
+          ],
+          [
+            6,
+            7,
+            16,
+            17
+          ]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

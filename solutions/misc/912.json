@@ -1,0 +1,214 @@
+{
+  "problemId": 912,
+  "titleSlug": "sort-an-array",
+  "title": "Sort an Array",
+  "titleZh": "排序陣列",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/sort-an-array/",
+  "officialTags": [
+    "Array",
+    "Divide and Conquer",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Merge Sort",
+    "Bucket Sort",
+    "Radix Sort",
+    "Counting Sort"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "待排序的輸入整數陣列，透過歸併排序原地更新並回傳",
+    "buf": "預先配置的共用輔助陣列，避免遞迴合併過程中反覆配置記憶體",
+    "left": "當前分治子陣列的左邊界索引（含）",
+    "right": "當前分治子陣列的右邊界索引（含）",
+    "mid": "將當前區間分為左半 [left, mid] 與右半 [mid + 1, right] 的中點索引",
+    "p1": "二路合併階段指向左半排序區間當前元素的指標",
+    "p2": "二路合併階段指向右半排序區間當前元素的指標",
+    "k": "二路合併階段寫入輔助陣列 buf 的當前位置索引"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求不使用內建排序函式，在最壞情況下也保證 O(n log n) 時間複雜度將整數陣列升序排序。採用由上而下的歸併排序（Merge Sort）分治策略：首先預先配置一個長度與 nums 相同的輔助陣列 buf 供所有合併步驟重複使用，避免遞迴時反覆切片或配置新陣列造成額外開銷。遞迴函式 merge_sort(left, right) 在 left >= right 時結束，否則取中點 mid = (left + right) // 2，分別遞迴排序左半區間 [left, mid] 與右半區間 [mid + 1, right]。接著使用雙指標 p1、p2 進行穩定的二路合併（使用 <= 保留相等元素的相對順序），將較小元素依序寫入 buf[k]，最後將 buf[left:right + 1] 寫回 nums[left:right + 1]。由於每次切分均勻對半，遞迴樹高度固定為 O(log n)，每層合併合計 O(n)，因此不論輸入已排序、逆序或大量重複元素，最壞時間複雜度皆嚴格保證為 O(n log n)，空間複雜度為 O(n)（輔助陣列與 O(log n) 遞迴堆疊）。",
+  "entryPoint": "sortArray",
+  "devPreview": [
+    "class Solution:",
+    "    def sortArray(self, nums: list[int]) -> list[int]:",
+    "        buf = [0] * len(nums)  # <- [NEW] 預先配置共用輔助陣列，避免遞迴合併時反覆配置記憶體",
+    "",
+    "        def merge_sort(left: int, right: int) -> None:",
+    "            if left >= right:  # <- [NEW] 區間長度小於等於 1 時已自然有序，直接返回",
+    "                return",
+    "            mid = (left + right) // 2  # <- [NEW] 取中點將區間均勻切分為左右兩半",
+    "            merge_sort(left, mid)",
+    "            merge_sort(mid + 1, right)",
+    "",
+    "            p1, p2, k = left, mid + 1, left  # <- [NEW] 初始化二路合併指標，將兩個有序半區穩定合併至 buf",
+    "            while p1 <= mid and p2 <= right:",
+    "                if nums[p1] <= nums[p2]:",
+    "                    buf[k] = nums[p1]",
+    "                    p1 += 1",
+    "                else:",
+    "                    buf[k] = nums[p2]",
+    "                    p2 += 1",
+    "                k += 1",
+    "            while p1 <= mid:",
+    "                buf[k] = nums[p1]",
+    "                p1 += 1",
+    "                k += 1",
+    "            while p2 <= right:",
+    "                buf[k] = nums[p2]",
+    "                p2 += 1",
+    "                k += 1",
+    "            nums[left:right + 1] = buf[left:right + 1]  # <- [NEW] 將合併完成的有序區間寫回原陣列",
+    "",
+    "        merge_sort(0, len(nums) - 1)  # <- [NEW] 對整個陣列執行保證最壞 O(n log n) 的歸併排序",
+    "        return nums"
+  ],
+  "annotatedCode": "class Solution:\n    def sortArray(self, nums: list[int]) -> list[int]:\n        [[new|buf = [0] * len(nums)|Pre-allocate a single reusable auxiliary buffer for all merge steps|預先配置共用輔助陣列，避免遞迴合併時反覆配置記憶體]]\n\n        def merge_sort(left: int, right: int) -> None:\n            [[new|if left >= right:|Base case: subarray with at most one element is already sorted|區間長度小於等於 1 時已自然有序，直接返回]]\n                return\n            [[new|mid = (left + right) // 2|Split the current range evenly into left and right halves|取中點將區間均勻切分為左右兩半]]\n            merge_sort(left, mid)\n            merge_sort(mid + 1, right)\n\n            [[new|p1, p2, k = left, mid + 1, left|Initialize two-way merge pointers to stably merge both sorted halves into buf|初始化二路合併指標，將兩個有序半區穩定合併至 buf]]\n            while p1 <= mid and p2 <= right:\n                if nums[p1] <= nums[p2]:\n                    buf[k] = nums[p1]\n                    p1 += 1\n                else:\n                    buf[k] = nums[p2]\n                    p2 += 1\n                k += 1\n            while p1 <= mid:\n                buf[k] = nums[p1]\n                p1 += 1\n                k += 1\n            while p2 <= right:\n                buf[k] = nums[p2]\n                p2 += 1\n                k += 1\n            [[new|nums[left:right + 1] = buf[left:right + 1]|Copy the merged sorted segment back into nums|將合併完成的有序區間寫回原陣列]]\n\n        [[new|merge_sort(0, len(nums) - 1)|Run guaranteed worst-case O(n log n) merge sort over the entire array|對整個陣列執行保證最壞 O(n log n) 的歸併排序]]\n        return nums\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          5,
+          2,
+          3,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          1,
+          1,
+          2,
+          0,
+          0
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          -4,
+          0,
+          7,
+          4,
+          9,
+          -5,
+          -1,
+          0,
+          -7,
+          -1
+        ]
+      },
+      "expected": [
+        -7,
+        -5,
+        -4,
+        -1,
+        -1,
+        0,
+        0,
+        4,
+        7,
+        9
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          50000,
+          -50000
+        ]
+      },
+      "expected": [
+        -50000,
+        50000
+      ]
+    }
+  ]
+}
