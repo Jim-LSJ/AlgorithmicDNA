@@ -1,0 +1,220 @@
+{
+  "problemId": 927,
+  "titleSlug": "three-equal-parts",
+  "title": "Three Equal Parts",
+  "titleZh": "三等分",
+  "difficulty": "Hard",
+  "rating": 1994.4,
+  "contest": "Weekly Contest 107",
+  "leetcodeUrl": "https://leetcode.com/problems/three-equal-parts/",
+  "officialTags": [
+    "Array",
+    "Math"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "arr": "由 0 與 1 組成的輸入二進位陣列",
+    "n": "輸入陣列 arr 的長度",
+    "total_ones": "整個陣列中 1 的總出現次數",
+    "ones_per_part": "每個等分區段所必須包含的 1 的個數（total_ones // 3）",
+    "first": "第一段首個 1 的起始索引，並在同步比對時作為第一段指標前進",
+    "second": "第二段首個 1 的起始索引，並在同步比對時作為第二段指標前進",
+    "third": "第三段首個 1 的起始索引，並在同步比對時作為第三段指標前進至陣列尾端",
+    "count": "單趟掃描陣列時累計已遇到的 1 的個數",
+    "idx": "掃描陣列定位三段起始 1 時的當前索引",
+    "bit": "掃描陣列時的當前位元值（0 或 1）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "利用三指標同步比對法，在 O(n) 時間與 O(1) 額外空間內將二進位陣列三等分。由於三個區段代表的二進位數值必須相同，其包含的 1 的總數 total_ones 必為 3 的倍數；若無法被 3 整除則直接回傳 [-1, -1]，若 total_ones == 0（全零陣列）則任意合法切點皆成立，確定性回傳 [0, n - 1]。否則令每段應包含 ones_per_part = total_ones // 3 個 1，掃描陣列找出三段各自第一個 1 的索引 first、second、third（忽略前導零）。關鍵觀察在於第三段必須一路延伸至陣列尾端 n - 1，因此其尾端 0 的個數與完整有效位元序列 arr[third..n-1] 是唯一固定的。我們以三指標同步向右比對 arr[first] == arr[second] == arr[third] 直到 third 抵達 n 或出現不匹配；由於各段恰好有 ones_per_part 個 1，三指標在匹配過程中絕不會互相越界。若最終 third == n，代表三段有效位元（含尾端零）完全一致，切點即為 [first - 1, second]，其中段間多餘的 0 自動歸入下一段作為前導零；否則回傳 [-1, -1]。",
+  "entryPoint": "threeEqualParts",
+  "devPreview": [
+    "class Solution:",
+    "    def threeEqualParts(self, arr: list[int]) -> list[int]:",
+    "        n = len(arr)",
+    "        total_ones = sum(arr)",
+    "        if total_ones % 3 != 0:",
+    "            return [-1, -1]",
+    "        if total_ones == 0:  # <- [NEW] 全零陣列任一合法切分皆等值，確定性回傳首尾切點",
+    "            return [0, n - 1]",
+    "",
+    "        ones_per_part = total_ones // 3  # <- [NEW] 每個區段必須恰好包含相同數量的 1",
+    "        first = second = third = -1",
+    "        count = 0",
+    "        for idx, bit in enumerate(arr):",
+    "            if bit == 1:",
+    "                count += 1",
+    "                if count == 1:  # <- [NEW] 定位三段忽略前導零後各自第一個 1 的起始位置",
+    "                    first = idx",
+    "                elif count == ones_per_part + 1:",
+    "                    second = idx",
+    "                elif count == 2 * ones_per_part + 1:",
+    "                    third = idx",
+    "",
+    "        while third < n and arr[first] == arr[second] == arr[third]:  # <- [NEW] 以第三段至尾端的位元序列為基準，三指標同步向右逐位比對",
+    "            first += 1",
+    "            second += 1",
+    "            third += 1",
+    "",
+    "        if third == n:",
+    "            return [first - 1, second]  # <- [NEW] 三段有效位元完全匹配至尾端，回傳第一段結尾與第三段起點索引",
+    "        return [-1, -1]"
+  ],
+  "annotatedCode": "class Solution:\n    def threeEqualParts(self, arr: list[int]) -> list[int]:\n        n = len(arr)\n        total_ones = sum(arr)\n        if total_ones % 3 != 0:\n            return [-1, -1]\n        [[new|if total_ones == 0:|Handle all-zero array by returning deterministic boundary split|全零陣列任一合法切分皆等值，確定性回傳首尾切點]]\n            return [0, n - 1]\n\n        [[new|ones_per_part = total_ones // 3|Each part must contain the exact same number of 1-bits|每個區段必須恰好包含相同數量的 1]]\n        first = second = third = -1\n        count = 0\n        for idx, bit in enumerate(arr):\n            if bit == 1:\n                count += 1\n                [[new|if count == 1:|Locate the first 1-bit index of each of the three parts ignoring leading zeros|定位三段忽略前導零後各自第一個 1 的起始位置]]\n                    first = idx\n                elif count == ones_per_part + 1:\n                    second = idx\n                elif count == 2 * ones_per_part + 1:\n                    third = idx\n\n        [[new|while third < n and arr[first] == arr[second] == arr[third]:|Match all three parts bit by bit anchored to the suffix starting at third|以第三段至尾端的位元序列為基準，三指標同步向右逐位比對]]\n            first += 1\n            second += 1\n            third += 1\n\n        if third == n:\n            [[new|return [first - 1, second]|All three canonical bit patterns match through the end; return split indices|三段有效位元完全匹配至尾端，回傳第一段結尾與第三段起點索引]]\n        return [-1, -1]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "expected": [
+        0,
+        3
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          0,
+          1,
+          1
+        ]
+      },
+      "expected": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": [
+        0,
+        4
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "expected": [
+        1,
+        4
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      "expected": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "expected": [
+        4,
+        11
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ]
+      },
+      "expected": [
+        -1,
+        -1
+      ]
+    }
+  ]
+}

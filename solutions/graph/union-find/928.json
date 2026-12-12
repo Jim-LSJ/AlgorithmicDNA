@@ -1,0 +1,206 @@
+{
+  "problemId": 928,
+  "titleSlug": "minimize-malware-spread-ii",
+  "title": "Minimize Malware Spread II",
+  "titleZh": "盡量減少惡意軟體的傳播 II",
+  "difficulty": "Hard",
+  "rating": 1985.3,
+  "contest": "Weekly Contest 107",
+  "leetcodeUrl": "https://leetcode.com/problems/minimize-malware-spread-ii/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_2.py",
+  "variableMapping": {
+    "size": "並查集節點總數，以及記錄各連通分量大小的陣列 self.size",
+    "parent": "並查集的父節點陣列 self.parent，初始時每個節點各自為根節點",
+    "i": "並查集查詢或合併時的第一個節點編號，亦作為乾淨節點合併的外層索引",
+    "j": "並查集合併時的第二個節點編號，亦作為內層鄰居節點索引",
+    "root_i": "節點 i 所屬連通分量的根節點",
+    "root_j": "節點 j 所屬連通分量的根節點",
+    "graph": "輸入的 n x n 無向圖鄰接矩陣，1 表示兩節點直接相連",
+    "initial": "初始感染惡意軟體的節點索引清單",
+    "n": "網路中的節點總數",
+    "infected_set": "初始感染節點的集合，用於 O(1) 判斷節點是否為乾淨節點",
+    "dsu": "僅合併乾淨節點並維護各乾淨連通分量大小的並查集實例",
+    "source": "記錄每個乾淨連通分量根節點相鄰的唯一感染源索引，-1 表示未相鄰任何感染源，-2 表示相鄰 2 個以上感染源",
+    "node": "目前遍歷的初始感染節點編號",
+    "root": "乾淨節點所屬連通分量的根節點",
+    "saved": "記錄移除各初始感染節點後，能挽救的乾淨節點總數之陣列",
+    "ans": "目前找到可使最終感染數最小的最佳移除節點索引，預設為 initial 中的最小索引",
+    "max_saved": "移除單一初始感染節點所能挽救的最大乾淨節點數量"
+  },
+  "complexity": {
+    "time": "O(n^2 * alpha(n))",
+    "space": "O(n)"
+  },
+  "summary": "由於本題移除初始感染節點時會連同其所有邊一併刪除，因此先將所有初始感染節點排除，僅對乾淨（非 initial）節點使用維護連通分量大小的並查集（Union-Find）建立乾淨連通分量。接著遍歷每個初始感染節點 node 與其相鄰的乾淨節點，在 source 陣列中記錄每個乾淨連通分量根節點所接觸到的唯一感染源（-1 表示尚未接觸，-2 表示接觸 2 個以上不同感染源）。只有恰與 1 個初始感染源相鄰的乾淨連通分量，在移除該感染源時才能被挽救，因此將這些分量的大小 dsu.size[root] 累加至對應感染源的 saved[node]。最後遍歷 initial 找出可挽救最多乾淨節點的候選者，若挽救數相同則回傳索引最小的節點。",
+  "entryPoint": "minMalwareSpread",
+  "devPreview": [
+    "class DSU:",
+    "    def __init__(self, size: int):",
+    "        self.parent = [i for i in range(size)]",
+    "        self.size = [1] * size  # <- [NEW] 維護各連通分量大小，以支援按大小合併並累加可挽救的乾淨節點數",
+    "",
+    "    def find(self, i: int) -> int:",
+    "        if self.parent[i] != i:",
+    "            self.parent[i] = self.find(self.parent[i])",
+    "        return self.parent[i]",
+    "",
+    "    def union(self, i: int, j: int) -> None:",
+    "        root_i, root_j = self.find(i), self.find(j)  # <- [MOD] 先取得兩節點根節點，避免重複合併並支援按大小合併",
+    "        if root_i == root_j:",
+    "            return",
+    "        if self.size[root_i] < self.size[root_j]:",
+    "            root_i, root_j = root_j, root_i",
+    "        self.parent[root_j] = root_i",
+    "        self.size[root_i] += self.size[root_j]  # <- [NEW] 合併後將子樹大小累加至新根節點",
+    "",
+    "",
+    "class Solution:",
+    "    def minMalwareSpread(self, graph: list[list[int]], initial: list[int]) -> int:",
+    "        n = len(graph)",
+    "        infected_set = set(initial)",
+    "        dsu = DSU(n)",
+    "        for i in range(n):",
+    "            if i in infected_set:  # <- [NEW] 跳過初始感染節點，僅對乾淨節點建立連通分量",
+    "                continue",
+    "            for j in range(i + 1, n):",
+    "                if j not in infected_set and graph[i][j] == 1:",
+    "                    dsu.union(i, j)",
+    "",
+    "        source = [-1] * n  # <- [NEW] 記錄每個乾淨連通分量根節點相鄰的唯一感染源（-1 表示無，-2 表示多個）",
+    "        for node in initial:",
+    "            for j in range(n):",
+    "                if j not in infected_set and graph[node][j] == 1:",
+    "                    root = dsu.find(j)",
+    "                    if source[root] == -1:",
+    "                        source[root] = node",
+    "                    elif source[root] != node:",
+    "                        source[root] = -2",
+    "",
+    "        saved = [0] * n",
+    "        for root in range(n):",
+    "            if source[root] >= 0:  # <- [NEW] 僅當乾淨連通分量恰相鄰 1 個初始感染源時，移除該感染源才能挽救此分量",
+    "                saved[source[root]] += dsu.size[root]",
+    "",
+    "        ans = min(initial)",
+    "        max_saved = 0",
+    "        for node in initial:",
+    "            if saved[node] > max_saved or (saved[node] == max_saved and node < ans):  # <- [NEW] 最大化可挽救的乾淨節點數，若挽救數相同則取索引最小者",
+    "                max_saved = saved[node]",
+    "                ans = node",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "class DSU:\n    def __init__(self, size: int):\n        self.parent = [i for i in range(size)]\n        [[new|self.size = [1] * size|Track each component size for union-by-size and summing saved clean nodes|維護各連通分量大小，以支援按大小合併並累加可挽救的乾淨節點數]]\n\n    def find(self, i: int) -> int:\n        if self.parent[i] != i:\n            self.parent[i] = self.find(self.parent[i])\n        return self.parent[i]\n\n    def union(self, i: int, j: int) -> None:\n        [[mod|root_i, root_j = self.find(i), self.find(j)|Cache roots to skip redundant merges and merge smaller component into larger|先取得兩節點根節點，避免重複合併並支援按大小合併]]\n        if root_i == root_j:\n            return\n        if self.size[root_i] < self.size[root_j]:\n            root_i, root_j = root_j, root_i\n        self.parent[root_j] = root_i\n        [[new|self.size[root_i] += self.size[root_j]|Accumulate merged component size into the new root|合併後將子樹大小累加至新根節點]]\n\n\nclass Solution:\n    def minMalwareSpread(self, graph: list[list[int]], initial: list[int]) -> int:\n        n = len(graph)\n        infected_set = set(initial)\n        dsu = DSU(n)\n        for i in range(n):\n            [[new|if i in infected_set:|Skip infected nodes so DSU only connects clean components without crossing malware|跳過初始感染節點，僅對乾淨節點建立連通分量]]\n                continue\n            for j in range(i + 1, n):\n                if j not in infected_set and graph[i][j] == 1:\n                    dsu.union(i, j)\n\n        [[new|source = [-1] * n|Track unique adjacent infected source per clean root (-1 none, -2 multiple)|記錄每個乾淨連通分量根節點相鄰的唯一感染源（-1 表示無，-2 表示多個）]]\n        for node in initial:\n            for j in range(n):\n                if j not in infected_set and graph[node][j] == 1:\n                    root = dsu.find(j)\n                    if source[root] == -1:\n                        source[root] = node\n                    elif source[root] != node:\n                        source[root] = -2\n\n        saved = [0] * n\n        for root in range(n):\n            [[new|if source[root] >= 0:|Only clean components adjacent to exactly one infected node can be saved|僅當乾淨連通分量恰相鄰 1 個初始感染源時，移除該感染源才能挽救此分量]]\n                saved[source[root]] += dsu.size[root]\n\n        ans = min(initial)\n        max_saved = 0\n        for node in initial:\n            [[new|if saved[node] > max_saved or (saved[node] == max_saved and node < ans):|Maximize saved clean nodes and break ties by smallest node index|最大化可挽救的乾淨節點數，若挽救數相同則取索引最小者]]\n                max_saved = saved[node]\n                ans = node\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "graph": [
+          [1, 1, 0],
+          [1, 1, 0],
+          [0, 0, 1]
+        ],
+        "initial": [0, 1]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "graph": [
+          [1, 1, 0],
+          [1, 1, 1],
+          [0, 1, 1]
+        ],
+        "initial": [0, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "graph": [
+          [1, 1, 0, 0],
+          [1, 1, 1, 0],
+          [0, 1, 1, 1],
+          [0, 0, 1, 1]
+        ],
+        "initial": [0, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "graph": [
+          [1, 0, 0, 0, 1],
+          [0, 1, 1, 1, 0],
+          [0, 1, 1, 0, 0],
+          [0, 1, 0, 1, 0],
+          [1, 0, 0, 0, 1]
+        ],
+        "initial": [0, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "graph": [
+          [1, 0, 1, 0],
+          [0, 1, 1, 0],
+          [1, 1, 1, 1],
+          [0, 0, 1, 1]
+        ],
+        "initial": [1, 0]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "graph": [
+          [1, 1, 0],
+          [1, 1, 1],
+          [0, 1, 1]
+        ],
+        "initial": [2]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "graph": [
+          [1, 0, 1, 0, 0, 0],
+          [0, 1, 0, 0, 1, 0],
+          [1, 0, 1, 1, 0, 0],
+          [0, 0, 1, 1, 0, 0],
+          [0, 1, 0, 0, 1, 1],
+          [0, 0, 0, 0, 1, 1]
+        ],
+        "initial": [1, 0]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "graph": [
+          [1, 0, 1, 1, 0, 0, 0],
+          [0, 1, 0, 0, 1, 0, 0],
+          [1, 0, 1, 1, 0, 0, 0],
+          [1, 0, 1, 1, 0, 0, 0],
+          [0, 1, 0, 0, 1, 1, 0],
+          [0, 0, 0, 0, 1, 1, 1],
+          [0, 0, 0, 0, 0, 1, 1]
+        ],
+        "initial": [0, 1]
+      },
+      "expected": 1
+    }
+  ]
+}
