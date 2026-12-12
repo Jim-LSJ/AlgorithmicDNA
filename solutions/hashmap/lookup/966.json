@@ -1,0 +1,108 @@
+{
+  "problemId": 966,
+  "titleSlug": "vowel-spellchecker",
+  "title": "Vowel Spellchecker",
+  "titleZh": "元音拼寫檢查器",
+  "difficulty": "Medium",
+  "rating": 1795.0,
+  "contest": "Weekly Contest 117",
+  "leetcodeUrl": "https://leetcode.com/problems/vowel-spellchecker/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_1.py",
+  "variableMapping": {
+    "wordlist": "輸入的正確單字詞庫列表",
+    "queries": "待檢查拼寫的查詢單字列表",
+    "mask_vowels": "輔助函數，將小寫單字中的母音字元統一替換為星號以產生遮罩鍵",
+    "exact": "雜湊集合，儲存詞庫原始單字以供第一順位精確比對",
+    "lower_map": "雜湊表，將小寫鍵對應至詞庫中首次出現的原始單字（第二順位）",
+    "vowel_map": "雜湊表，將母音遮罩鍵對應至詞庫中首次出現的原始單字（第三順位）",
+    "word": "建表時當前遍歷到的詞庫單字",
+    "low": "轉為全小寫後的單字字串",
+    "ans": "對應各查詢單字的拼寫檢查結果列表",
+    "query": "當前正在處理的查詢單字"
+  },
+  "complexity": {
+    "time": "O((n + m) * L)",
+    "space": "O(n * L)"
+  },
+  "summary": "依題目三層優先順序建立三個雜湊結構：精確比對集合 exact、小寫映射表 lower_map 與母音遮罩映射表 vowel_map。遍歷詞庫 wordlist 時使用 setdefault 確保每個小寫鍵與母音遮罩鍵只保留首次出現的原始單字；查詢階段對每個 query 依序檢查精確匹配、小寫匹配與母音遮罩匹配，皆未命中則回傳空字串。時間複雜度為 O((n + m) * L)，輔助空間複雜度為 O(n * L)，其中 n、m 分別為詞庫與查詢長度，L 為單字最大長度。",
+  "entryPoint": "spellchecker",
+  "devPreview": [
+    "class Solution:",
+    "    def spellchecker(self, wordlist: list[str], queries: list[str]) -> list[str]:",
+    "        def mask_vowels(word: str) -> str:  # <- [NEW] 將母音統一替換為萬用字元以建立母音錯誤查詢鍵",
+    "            return \"\".join(\"*\" if ch in \"aeiou\" else ch for ch in word)",
+    "",
+    "        exact = set(wordlist)  # <- [MOD] 建立精確比對雜湊集合以提供最高優先權的大小寫敏感查詢",
+    "        lower_map = {}",
+    "        vowel_map = {}",
+    "        for word in wordlist:",
+    "            low = word.lower()",
+    "            lower_map.setdefault(low, word)  # <- [NEW] 每個小寫鍵僅保留詞庫中首次出現的單字以符合優先規則",
+    "            vowel_map.setdefault(mask_vowels(low), word)  # <- [NEW] 每個母音遮罩鍵僅保留首次出現的單字以供第三順位比對",
+    "",
+    "        ans = []",
+    "        for query in queries:",
+    "            if query in exact:",
+    "                ans.append(query)",
+    "            else:",
+    "                low = query.lower()",
+    "                if low in lower_map:",
+    "                    ans.append(lower_map[low])",
+    "                else:",
+    "                    ans.append(vowel_map.get(mask_vowels(low), \"\"))  # <- [MOD] 精確與大小寫比對皆未命中時，退回母音遮罩查詢或回傳空字串",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def spellchecker(self, wordlist: list[str], queries: list[str]) -> list[str]:\n        [[new|def mask_vowels(word: str) -> str:|Normalize vowels to wildcards for vowel-error lookup|將母音統一替換為萬用字元以建立母音錯誤查詢鍵]]\n            return \"\".join(\"*\" if ch in \"aeiou\" else ch for ch in word)\n\n        [[mod|exact = set(wordlist)|Build exact-match hash set for highest-priority case-sensitive lookup|建立精確比對雜湊集合以提供最高優先權的大小寫敏感查詢]]\n        lower_map = {}\n        vowel_map = {}\n        for word in wordlist:\n            low = word.lower()\n            [[new|lower_map.setdefault(low, word)|Record only the first occurrence per lowercase key to enforce precedence|每個小寫鍵僅保留詞庫中首次出現的單字以符合優先規則]]\n            [[new|vowel_map.setdefault(mask_vowels(low), word)|Record only the first occurrence per vowel-masked key for third-tier fallback|每個母音遮罩鍵僅保留首次出現的單字以供第三順位比對]]\n\n        ans = []\n        for query in queries:\n            if query in exact:\n                ans.append(query)\n            else:\n                low = query.lower()\n                if low in lower_map:\n                    ans.append(lower_map[low])\n                else:\n                    [[mod|ans.append(vowel_map.get(mask_vowels(low), \"\"))|Fall back to vowel-masked lookup or empty string when exact and case matches fail|精確與大小寫比對皆未命中時，退回母音遮罩查詢或回傳空字串]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "wordlist": ["KiTe", "kite", "hare", "Hare"],
+        "queries": ["kite", "Kite", "KiTe", "Hare", "HARE", "Hear", "hear", "keti", "keet", "keto"]
+      },
+      "expected": ["kite", "KiTe", "KiTe", "Hare", "hare", "", "", "KiTe", "", "KiTe"]
+    },
+    {
+      "input": {
+        "wordlist": ["yellow"],
+        "queries": ["YellOw"]
+      },
+      "expected": ["yellow"]
+    },
+    {
+      "input": {
+        "wordlist": ["YellOw", "yellow", "yollow", "YALLOW"],
+        "queries": ["yellow", "YELLOW", "yulluw", "yollow", "yeellow", "yllw"]
+      },
+      "expected": ["yellow", "YellOw", "YellOw", "yollow", "", ""]
+    },
+    {
+      "input": {
+        "wordlist": ["A", "e", "I", "O", "u", "AEIOU"],
+        "queries": ["a", "E", "i", "o", "U", "aeiou", "uuuuu", "b"]
+      },
+      "expected": ["A", "e", "I", "O", "u", "AEIOU", "AEIOU", ""]
+    },
+    {
+      "input": {
+        "wordlist": ["bcdf", "BCDF", "bcdf", "xyz"],
+        "queries": ["bcdf", "BCDF", "BcDf", "xyZ", "xyza"]
+      },
+      "expected": ["bcdf", "BCDF", "bcdf", "xyz", ""]
+    },
+    {
+      "input": {
+        "wordlist": ["zeo", "Zuo"],
+        "queries": ["zuo", "Zeo", "zaa", "Zuo"]
+      },
+      "expected": ["Zuo", "zeo", "zeo", "Zuo"]
+    }
+  ]
+}

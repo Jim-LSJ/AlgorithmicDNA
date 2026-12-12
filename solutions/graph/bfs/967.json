@@ -1,0 +1,175 @@
+{
+  "problemId": 967,
+  "titleSlug": "numbers-with-same-consecutive-differences",
+  "title": "Numbers With Same Consecutive Differences",
+  "titleZh": "連續差相同的數字",
+  "difficulty": "Medium",
+  "rating": 1433.0,
+  "contest": "Weekly Contest 117",
+  "leetcodeUrl": "https://leetcode.com/problems/numbers-with-same-consecutive-differences/",
+  "officialTags": [
+    "Backtracking",
+    "Breadth-First Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "n": "目標整數的位數長度（BFS 需從 1 位數展開 n - 1 層）",
+    "k": "相鄰兩位數字之間必須滿足的絕對差值",
+    "level": "level（目前層級所構造出的所有合法前綴整數列表，初始為 1 至 9）",
+    "next_level": "next_level（由目前層級所有整數向尾端延伸一位後得到的下一層整數列表）",
+    "node": "node（目前正在展開的合法前綴整數）",
+    "tail_digit": "當前整數 node 的個位數（node % 10），用於推算下一位數字",
+    "next_digits": "與 tail_digit 相差 k 的候選下一位數字集合，兼具 k == 0 時自動去重的效果",
+    "digit": "從 next_digits 中取出的候選個位數，檢查合法範圍 0..9 後拼接成下一層鄰居 node * 10 + digit"
+  },
+  "complexity": {
+    "time": "O(2^n) (starting from 9 non-zero leading digits, each of the n - 1 levels branches at most twice per number with O(1) arithmetic, generating at most 9 * 2^(n - 1) numbers)",
+    "space": "O(2^n) (level and next_level lists hold at most 9 * 2^(n - 1) integers)"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），保留 level、next_level 與 node 逐層推進的核心結構。本題將每個合法前綴整數視為隱式圖節點、在尾端追加一個與個位數相差 k 的合法數字視為有向邊：初始將 level 設為 1 至 9（排除前導零），接著固定展開 n - 1 層即可構造出所有長度為 n 的答案。對每個前綴 node 取出個位數 tail_digit = node % 10，透過集合 next_digits = {tail_digit + k, tail_digit - k} 產生候選下一位數字，在 k == 0 時可自動避免重複產生相同整數；再篩選 0 <= digit <= 9 並將 node * 10 + digit 加入 next_level。由於前綴展開形成樹狀結構且不會產生重複狀態，無須維護 visited 陣列，迴圈結束後直接回傳 level 即可。時間與空間複雜度皆為 O(2^n)。",
+  "entryPoint": "numsSameConsecDiff",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numsSameConsecDiff(self, n: int, k: int) -> List[int]:",
+    "        level = list(range(1, 10))  # <- [MOD] 以 1 至 9 作為初始層節點（排除前導零），取代原模板單一起點",
+    "",
+    "        for _ in range(n - 1):  # <- [MOD] 固定展開 n - 1 層以構造長度為 n 的整數，取代原模板 while level 直到佇列為空",
+    "            next_level = []",
+    "            for node in level:",
+    "                tail_digit = node % 10  # <- [NEW] 取出當前數字的個位數，作為計算下一位數字的基準",
+    "                next_digits = {tail_digit + k, tail_digit - k}  # <- [MOD] 以集合產生 +-k 兩種候選個位數作為隱式圖鄰居，並在 k == 0 時自動去重",
+    "                for digit in next_digits:",
+    "                    if 0 <= digit <= 9:  # <- [NEW] 僅保留 0 至 9 的合法數字並接續於尾端；因前綴展開呈樹狀無重複狀態，無須 visited",
+    "                        next_level.append(node * 10 + digit)",
+    "            level = next_level",
+    "",
+    "        return level  # <- [NEW] 回傳最後一層所收集的所有長度為 n 的合法整數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def numsSameConsecDiff(self, n: int, k: int) -> List[int]:\n        [[mod|level = list(range(1, 10))|Seed the first BFS level with non-zero leading digits 1..9 instead of a single source|以 1 至 9 作為初始層節點（排除前導零），取代原模板單一起點]]\n\n        [[mod|for _ in range(n - 1):|Expand exactly n - 1 levels to reach n-digit numbers instead of looping until empty|固定展開 n - 1 層以構造長度為 n 的整數，取代原模板 while level 直到佇列為空]]\n            next_level = []\n            for node in level:\n                [[new|tail_digit = node % 10|Extract the last digit of the current prefix number to compute valid next digits|取出當前數字的個位數，作為計算下一位數字的基準]]\n                [[mod|next_digits = {tail_digit + k, tail_digit - k}|Generate implicit neighbors via +-k in a set to deduplicate when k == 0|以集合產生 +-k 兩種候選個位數作為隱式圖鄰居，並在 k == 0 時自動去重]]\n                for digit in next_digits:\n                    [[new|if 0 <= digit <= 9:|Filter candidate digits within 0..9 and append node * 10 + digit without needing visited since prefixes form a tree|僅保留 0 至 9 的合法數字並接續於尾端；因前綴展開呈樹狀無重複狀態，無須 visited]]\n                        next_level.append(node * 10 + digit)\n            level = next_level\n\n        [[new|return level|Return all n-digit integers collected in the final BFS level|回傳最後一層所收集的所有長度為 n 的合法整數]]\n",
+  "testCases": [
+    {
+      "unordered": true,
+      "input": {
+        "n": 3,
+        "k": 7
+      },
+      "expected": [
+        181,
+        292,
+        707,
+        818,
+        929
+      ]
+    },
+    {
+      "unordered": true,
+      "input": {
+        "n": 2,
+        "k": 1
+      },
+      "expected": [
+        10,
+        12,
+        21,
+        23,
+        32,
+        34,
+        43,
+        45,
+        54,
+        56,
+        65,
+        67,
+        76,
+        78,
+        87,
+        89,
+        98
+      ]
+    },
+    {
+      "unordered": true,
+      "input": {
+        "n": 2,
+        "k": 0
+      },
+      "expected": [
+        11,
+        22,
+        33,
+        44,
+        55,
+        66,
+        77,
+        88,
+        99
+      ]
+    },
+    {
+      "unordered": true,
+      "input": {
+        "n": 4,
+        "k": 0
+      },
+      "expected": [
+        1111,
+        2222,
+        3333,
+        4444,
+        5555,
+        6666,
+        7777,
+        8888,
+        9999
+      ]
+    },
+    {
+      "unordered": true,
+      "input": {
+        "n": 3,
+        "k": 9
+      },
+      "expected": [
+        909
+      ]
+    },
+    {
+      "unordered": true,
+      "input": {
+        "n": 2,
+        "k": 9
+      },
+      "expected": [
+        90
+      ]
+    },
+    {
+      "unordered": true,
+      "input": {
+        "n": 3,
+        "k": 8
+      },
+      "expected": [
+        191,
+        808,
+        919
+      ]
+    },
+    {
+      "unordered": true,
+      "input": {
+        "n": 9,
+        "k": 9
+      },
+      "expected": [
+        909090909
+      ]
+    }
+  ]
+}
