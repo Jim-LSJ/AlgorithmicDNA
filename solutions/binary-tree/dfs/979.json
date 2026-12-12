@@ -1,0 +1,168 @@
+{
+  "problemId": 979,
+  "titleSlug": "distribute-coins-in-binary-tree",
+  "title": "Distribute Coins in Binary Tree",
+  "titleZh": "在二元樹中分配硬幣",
+  "difficulty": "Medium",
+  "rating": 1709.1,
+  "contest": "Weekly Contest 120",
+  "leetcodeUrl": "https://leetcode.com/problems/distribute-coins-in-binary-tree/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "moves": "累計所有邊上發生的硬幣移動總次數，初始化為 0",
+    "postorder": "後序遞迴函式（對應模板的 postorder），回傳以 node 為根的子樹硬幣淨盈虧量（正數表示多出需上送，負數表示缺少需下補）",
+    "node": "當前進行後序走訪的二元樹節點（對應模板的 node）",
+    "left": "左子樹的硬幣淨盈虧量",
+    "right": "右子樹的硬幣淨盈虧量"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h) (recursion stack, where h is the height of the tree, O(n) worst case for skewed trees)"
+  },
+  "summary": "每條連接父節點與子樹的邊，其上必須經過的硬幣數量恰好等於該子樹內「硬幣總數與節點總數之差」的絕對值（多出則向上移出，缺少則向下補入），且不同邊的流量互不重複。因此沿用二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)），自底向上計算每棵子樹的淨盈虧量：空節點回傳 0；對於非空節點，先遞迴取得左右子樹的淨盈虧 left 與 right，將經過兩條子邊的移動次數 abs(left) + abs(right) 累加至 moves，最後回傳當前子樹的總淨盈虧 node.val - 1 + left + right 給父節點。每個節點僅拜訪一次，時間複雜度為 O(n)，遞迴堆疊空間複雜度為 O(h)。",
+  "entryPoint": "distributeCoins",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def distributeCoins(self, root: Optional[TreeNode]) -> int:",
+    "        moves = 0  # <- [NEW] 累計所有邊上的硬幣移動總次數",
+    "",
+    "        def postorder(node: Optional[TreeNode]) -> int:",
+    "            nonlocal moves",
+    "            if not node:",
+    "                return 0  # <- [MOD] 空子樹的硬幣淨盈虧為 0",
+    "            left = postorder(node.left)",
+    "            right = postorder(node.right)",
+    "            moves += abs(left) + abs(right)  # <- [MOD] 累計進出左右子樹所需的硬幣移動次數",
+    "            return node.val - 1 + left + right  # <- [NEW] 回傳以當前節點為根的子樹硬幣淨盈虧給父節點",
+    "",
+    "        postorder(root)",
+    "        return moves"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def distributeCoins(self, root: Optional[TreeNode]) -> int:\n        [[new|moves = 0|Track total coin moves across all edges|累計所有邊上的硬幣移動總次數]]\n\n        def postorder(node: Optional[TreeNode]) -> int:\n            nonlocal moves\n            if not node:\n                [[mod|return 0|Empty subtree has zero net coin balance|空子樹的硬幣淨盈虧為 0]]\n            left = postorder(node.left)\n            right = postorder(node.right)\n            [[mod|moves += abs(left) + abs(right)|Count coins flowing across the edges to left and right subtrees|累計進出左右子樹所需的硬幣移動次數]]\n            [[new|return node.val - 1 + left + right|Return net coin excess or deficit of this subtree to its parent|回傳以當前節點為根的子樹硬幣淨盈虧給父節點]]\n\n        postorder(root)\n        return moves\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          3,
+          0,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          3,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 3
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          1,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          0,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          0,
+          0,
+          null,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 4
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          null,
+          0,
+          null,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 6
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 16
+    }
+  ]
+}
