@@ -1,0 +1,166 @@
+{
+  "problemId": 902,
+  "titleSlug": "numbers-at-most-n-given-digit-set",
+  "title": "Numbers At Most N Given Digit Set",
+  "titleZh": "最大為 N 的數字組合",
+  "difficulty": "Hard",
+  "rating": 1989.5,
+  "contest": "Weekly Contest 101",
+  "leetcodeUrl": "https://leetcode.com/problems/numbers-at-most-n-given-digit-set/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "String",
+    "Binary Search",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/digit"
+  ],
+  "templateVariant": "patterns/dp/digit_1.py",
+  "variableMapping": {
+    "digits": "輸入的可用數字字元陣列（嚴格遞增且不含 0）",
+    "n": "輸入的正整數上限，統計區間 [1, n] 內僅由 digits 組成的正整數個數",
+    "s": "將整數 n 轉為十進位字串，用於從最高位至低位逐位比較上界",
+    "allowed": "將 digits 轉為整數列表，方便與目前數位上限 limit 進行大小比較",
+    "dfs": "記憶化遞迴函數，計算從目前狀態出發能構造出的合法正整數總數",
+    "pos": "目前正在決策的數位索引（由最高位 0 往最低位遞增）",
+    "tight": "布林旗標，表示目前前綴是否貼齊 n 的前綴（為 True 時本位受限於 s[pos]，否則可填至 9）",
+    "is_num": "布林旗標，表示先前是否已填入至少一個有效數字（用於處理位數少於 n 的前導跳過狀態）",
+    "limit": "本位可填寫的最大數字（若 tight 為 True 則為 int(s[pos])，否則為 9）",
+    "d": "目前數位嘗試填入的合法數字（取自 allowed）",
+    "total": "從目前狀態出發，累計所有合法後綴填法的有效正整數個數"
+  },
+  "complexity": {
+    "time": "O(log n)",
+    "space": "O(log n)"
+  },
+  "summary": "採用數位動態規劃（Digit DP）搭配由上而下記憶化遞迴（@lru_cache），先將上界 n 轉為十進位字串 s，並將可用字元陣列 digits 轉為整數列表 allowed。由於題目允許構造位數小於 n 的正整數且可用集合不含 0，狀態定義為 dfs(pos, tight, is_num)，分別記錄目前數位索引 pos、是否貼齊 n 的前綴上界 tight，以及先前是否已開始填入數字 is_num。當尚未開始填數（not is_num）時，可選擇跳過本位並轉移至 dfs(pos + 1, False, False)，以枚舉位數較短的正整數；接著計算本位上限 limit（若 tight 為 True 則為 int(s[pos])，否則為 9），枚舉 allowed 中不超過 limit 的數字 d，轉移至 dfs(pos + 1, tight and (d == limit), True)（因 digits 已排序，遇到 d > limit 可直接中斷）。當 pos == len(s) 時，僅在 is_num 為 True 時回傳 1，排除全數跳過的空數字。設數位長度為 L = O(log n)、可用數字數為 K <= 9，總狀態數為 L × 2 × 2 = O(log n)，每個狀態至多枚舉 K 個數字，因此時間與空間複雜度皆為 O(log n)。",
+  "entryPoint": "atMostNGivenDigitSet",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def atMostNGivenDigitSet(self, digits: List[str], n: int) -> int:",
+    "        s = str(n)",
+    "        allowed = [int(ch) for ch in digits]  # <- [NEW] 將可用數字字元預先轉為整數列表，方便與上界 limit 比較",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(pos: int, tight: bool, is_num: bool) -> int:  # <- [MOD] 以 is_num 取代計數狀態，記錄是否已開始填入有效數字",
+    "            if pos == len(s):",
+    "                return 1 if is_num else 0  # <- [MOD] 終止條件：僅當至少填入一位數字時才計為 1 個有效正整數",
+    "",
+    "            total = 0",
+    "            if not is_num:  # <- [NEW] 若尚未開始填數，可跳過本位以構造位數少於 n 的正整數，同時解除上界限制",
+    "                total += dfs(pos + 1, False, False)",
+    "",
+    "            limit = int(s[pos]) if tight else 9",
+    "            for d in allowed:  # <- [MOD] 僅枚舉題目允許的數字集合，遇到大於本位上限 limit 即提前結束",
+    "                if d > limit:",
+    "                    break",
+    "                total += dfs(pos + 1, tight and (d == limit), True)  # <- [MOD] 狀態轉移：填入合法數字後標記 is_num 為 True，並更新上界限制 tight",
+    "            return total",
+    "",
+    "        return dfs(0, True, False)"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def atMostNGivenDigitSet(self, digits: List[str], n: int) -> int:\n        s = str(n)\n        [[new|allowed = [int(ch) for ch in digits]|Pre-convert allowed digit strings to integers for direct upper-bound comparison|將可用數字字元預先轉為整數列表，方便與上界 limit 比較]]\n\n        @lru_cache(None)\n        [[mod|def dfs(pos: int, tight: bool, is_num: bool) -> int:|Replace count state with is_num to track whether any digit has been placed|以 is_num 取代計數狀態，記錄是否已開始填入有效數字]]\n            if pos == len(s):\n                [[mod|return 1 if is_num else 0|Base case: count as 1 valid positive integer only if at least one digit was placed|終止條件：僅當至少填入一位數字時才計為 1 個有效正整數]]\n\n            total = 0\n            [[new|if not is_num:|Allow skipping the current position before starting a number to form shorter integers|若尚未開始填數，可跳過本位以構造位數少於 n 的正整數，同時解除上界限制]]\n                total += dfs(pos + 1, False, False)\n\n            limit = int(s[pos]) if tight else 9\n            [[mod|for d in allowed:|Iterate only over the sorted allowed digits instead of 0..limit|僅枚舉題目允許的數字集合，遇到大於本位上限 limit 即提前結束]]\n                if d > limit:\n                    break\n                [[mod|total += dfs(pos + 1, tight and (d == limit), True)|Transition with is_num=True and propagate tight only when matching limit|狀態轉移：填入合法數字後標記 is_num 為 True，並更新上界限制 tight]]\n            return total\n\n        return dfs(0, True, False)\n",
+  "testCases": [
+    {
+      "input": {
+        "digits": [
+          "1",
+          "3",
+          "5",
+          "7"
+        ],
+        "n": 100
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "digits": [
+          "1",
+          "4",
+          "9"
+        ],
+        "n": 1000000000
+      },
+      "expected": 29523
+    },
+    {
+      "input": {
+        "digits": [
+          "7"
+        ],
+        "n": 8
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "digits": [
+          "1"
+        ],
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "digits": [
+          "2"
+        ],
+        "n": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "digits": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "n": 99
+      },
+      "expected": 90
+    },
+    {
+      "input": {
+        "digits": [
+          "1",
+          "3",
+          "5"
+        ],
+        "n": 135
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "digits": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "n": 1000000000
+      },
+      "expected": 435848049
+    }
+  ]
+}

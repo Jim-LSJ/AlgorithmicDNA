@@ -1,0 +1,292 @@
+{
+  "problemId": 900,
+  "titleSlug": "rle-iterator",
+  "title": "RLE Iterator",
+  "titleZh": "RLE 迭代器",
+  "difficulty": "Medium",
+  "rating": 1532.3,
+  "contest": "Weekly Contest 101",
+  "leetcodeUrl": "https://leetcode.com/problems/rle-iterator/",
+  "officialTags": [
+    "Array",
+    "Design",
+    "Counting",
+    "Iterator"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "encoding": "傳入的游程編碼陣列，偶數索引為重複次數、奇數索引為對應元素值",
+    "idx": "目前指向游程編碼中計數欄位的偶數游標索引",
+    "used": "目前區段中已經消耗掉的元素數量",
+    "n": "本次呼叫欲連續消耗的元素個數",
+    "remaining": "目前區段中尚未被消耗的剩餘元素數量"
+  },
+  "complexity": {
+    "time": "O(N + Q) total where N is len(encoding) and Q is the number of next calls",
+    "space": "O(1) auxiliary space"
+  },
+  "summary": "由於編碼中的重複次數與每次消耗量 n 可高達 10^9，不可直接展開原陣列，改以「偶數游標 idx + 區段已消耗計數 used」進行惰性推進。初始化時保留 encoding 引用並將 self.idx 與 self.used 設為 0；每次呼叫 next(n) 時，計算當前區段剩餘量 remaining = self.encoding[self.idx] - self.used：若 n > remaining，表示本區段（包含長度為 0 的區段）不足以滿足需求，直接從 n 扣除 remaining，將 self.idx 前進 2 步並重置 self.used = 0；一旦 n <= remaining，則將 self.used 累加 n 並回傳對應元素 self.encoding[self.idx + 1]。若游標走完整個陣列仍未滿足 n，代表序列已耗盡，回傳 -1。整個過程 self.idx 單調遞增，總時間複雜度為 O(N + Q)。",
+  "entryPoint": "RLEIterator",
+  "devPreview": [
+    "class RLEIterator:",
+    "    def __init__(self, encoding: list[int]):",
+    "        self.encoding = encoding",
+    "        self.idx = 0  # <- [NEW] 指向目前游程區段計數位置的偶數索引",
+    "        self.used = 0  # <- [NEW] 記錄目前區段已消耗的元素數量，避免修改原陣列",
+    "",
+    "    def next(self, n: int) -> int:",
+    "        while self.idx < len(self.encoding):",
+    "            remaining = self.encoding[self.idx] - self.used  # <- [NEW] 計算目前區段尚未消耗的剩餘元素數量",
+    "            if n > remaining:  # <- [NEW] 若目前區段剩餘量不足（含 0 次區段），整段跳過並扣除剩餘量",
+    "                n -= remaining",
+    "                self.idx += 2",
+    "                self.used = 0",
+    "            else:",
+    "                self.used += n  # <- [NEW] 在目前區段內消耗 n 個元素並回傳該區段對應數值",
+    "                return self.encoding[self.idx + 1]",
+    "        return -1"
+  ],
+  "annotatedCode": "class RLEIterator:\n    def __init__(self, encoding: list[int]):\n        self.encoding = encoding\n        [[new|self.idx = 0|Even index pointing to the count of the current RLE segment|指向目前游程區段計數位置的偶數索引]]\n        [[new|self.used = 0|Track how many elements have been consumed in the current segment without mutating input|記錄目前區段已消耗的元素數量，避免修改原陣列]]\n\n    def next(self, n: int) -> int:\n        while self.idx < len(self.encoding):\n            [[new|remaining = self.encoding[self.idx] - self.used|Compute unconsumed elements left in the current segment|計算目前區段尚未消耗的剩餘元素數量]]\n            [[new|if n > remaining:|Skip the entire segment (including zero-count segments) when remaining elements are insufficient|若目前區段剩餘量不足（含 0 次區段），整段跳過並扣除剩餘量]]\n                n -= remaining\n                self.idx += 2\n                self.used = 0\n            else:\n                [[new|self.used += n|Consume n elements within the current segment and return its value|在目前區段內消耗 n 個元素並回傳該區段對應數值]]\n                return self.encoding[self.idx + 1]\n        return -1\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RLEIterator",
+          "next",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [
+            [
+              3,
+              8,
+              0,
+              9,
+              2,
+              5
+            ]
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        8,
+        8,
+        5,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RLEIterator",
+          "next",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [
+            [
+              0,
+              5,
+              2,
+              9,
+              0,
+              3,
+              1,
+              7
+            ]
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        9,
+        9,
+        7,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RLEIterator",
+          "next",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [
+            [
+              2,
+              10,
+              3,
+              20
+            ]
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        10,
+        20,
+        -1,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RLEIterator",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [
+            [
+              500000000,
+              1,
+              500000000,
+              2,
+              1000000000,
+              3
+            ]
+          ],
+          [
+            1000000000
+          ],
+          [
+            1000000000
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        2,
+        3,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RLEIterator",
+          "next",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [
+            [
+              4,
+              99
+            ]
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        99,
+        99,
+        99,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RLEIterator",
+          "next",
+          "next"
+        ],
+        "args": [
+          [
+            [
+              0,
+              1,
+              0,
+              2
+            ]
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        -1
+      ]
+    }
+  ]
+}

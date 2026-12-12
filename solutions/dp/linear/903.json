@@ -1,0 +1,120 @@
+{
+  "problemId": 903,
+  "titleSlug": "valid-permutations-for-di-sequence",
+  "title": "Valid Permutations for DI Sequence",
+  "titleZh": "DI 序列的有效排列",
+  "difficulty": "Hard",
+  "rating": 2433.4,
+  "contest": "Weekly Contest 101",
+  "leetcodeUrl": "https://leetcode.com/problems/valid-permutations-for-di-sequence/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "s": "s (長度為 n 的 DI 序列字串，'I' 表示遞增、'D' 表示遞減)",
+    "MOD": "MOD (題目要求的取餘常數 10**9 + 7)",
+    "dp": "dp (滾動一維 DP 陣列，dp[j] 表示前 i + 1 個數的合法排列中，最後一個數相對排名為 j 的方案數)",
+    "i": "i (當前處理到的序列步驟編號，範圍 1 至 n，亦為本層最大相對排名)",
+    "ch": "ch (當前步驟對應的條件字元 'I' 或 'D')",
+    "new_dp": "new_dp (長度為 i + 1 的下一層滾動 DP 陣列)",
+    "curr": "curr (動態維護的前綴和或後綴和累加變數，用於將單點轉移由 O(n) 優化至 O(1))",
+    "j": "j (新加入元素的相對排名，範圍 0 至 i)"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維滾動動態規劃（dp/linear 的 linear_2 變體）搭配前綴和與後綴和優化，將原本 O(n^3) 的轉移降至 O(n^2) 時間與 O(n) 空間。關鍵洞察在於「相對排名（relative rank）」：考慮前 i + 1 個元素的任意排列時，其大小關係完全等同於 0..i 的排列。定義 dp[j] 為處理至第 i 步時，合法排列最後一個元素的相對排名為 j（0 <= j <= i）的方案數，初始 i = 0 時 dp = [1]。當處理第 i 個字元 ch 時，若於尾端插入相對排名為 j 的新元素（並將先前大於等於 j 的元素皆加 1）：若 ch == 'I'，新元素須大於前一位，故前一位的相對排名須落於 [0, j - 1]，可由左至右以累加變數 curr 維護前綴和計算 new_dp[j]；若 ch == 'D'，新元素須小於前一位，原排名大於等於 j 的元素加 1 後皆大於 j，故前一位的相對排名須落於 [j, i - 1]，可由右至左以 curr 維護後綴和計算 new_dp[j]。每步更新 dp = new_dp，最終回傳 sum(dp) % MOD。",
+  "entryPoint": "numPermsDISequence",
+  "devPreview": [
+    "class Solution:",
+    "    def numPermsDISequence(self, s: str) -> int:",
+    "        MOD = 10**9 + 7  # <- [NEW] 因有效排列數量龐大，依題意定義模數 10^9 + 7 進行取餘",
+    "        dp = [1]  # <- [MOD] 改以滾動一維陣列 dp[j] 記錄 0..i 排列中結尾相對排名為 j 的合法方案數，初始長度為 1 僅有 1 種排列",
+    "",
+    "        for i, ch in enumerate(s, 1):",
+    "            new_dp = [0] * (i + 1)  # <- [NEW] 配置下一層 DP 陣列，對應插入第 i 個元素後可能的相對排名 0..i",
+    "            if ch == 'I':  # <- [MOD] 依字元為 'I'（前一位排名須小於 j）或 'D'（前一位排名須大於等於 j）決定前綴或後綴累加方向",
+    "                curr = 0",
+    "                for j in range(1, i + 1):",
+    "                    curr = (curr + dp[j - 1]) % MOD  # <- [MOD] 由左向右累加前一層排名 0..j-1 的前綴和並取餘，將單點轉移優化至 O(1)",
+    "                    new_dp[j] = curr",
+    "            else:",
+    "                curr = 0",
+    "                for j in range(i - 1, -1, -1):",
+    "                    curr = (curr + dp[j]) % MOD  # <- [MOD] 由右向左累加前一層排名 j..i-1 的後綴和並取餘，將單點轉移優化至 O(1)",
+    "                    new_dp[j] = curr",
+    "            dp = new_dp",
+    "",
+    "        return sum(dp) % MOD  # <- [MOD] 加總所有合法結尾相對排名的方案數並對 10^9 + 7 取餘"
+  ],
+  "annotatedCode": "class Solution:\n    def numPermsDISequence(self, s: str) -> int:\n        [[new|MOD = 10**9 + 7|Apply modulo 10^9 + 7 as required by the problem since permutation counts grow rapidly|因有效排列數量龐大，依題意定義模數 10^9 + 7 進行取餘]]\n        [[mod|dp = [1]|Rolling 1D DP where dp[j] counts valid permutations of 0..i ending at relative rank j, initialized to [1] for length 1|改以滾動一維陣列 dp[j] 記錄 0..i 排列中結尾相對排名為 j 的合法方案數，初始長度為 1 僅有 1 種排列]]\n\n        for i, ch in enumerate(s, 1):\n            [[new|new_dp = [0] * (i + 1)|Allocate the next DP layer for relative ranks 0..i after inserting the i-th element|配置下一層 DP 陣列，對應插入第 i 個元素後可能的相對排名 0..i]]\n            [[mod|if ch == 'I':|Branch on 'I' (previous rank < j) vs 'D' (previous rank >= j) to decide summation direction|依字元為 'I'（前一位排名須小於 j）或 'D'（前一位排名須大於等於 j）決定前綴或後綴累加方向]]\n                curr = 0\n                for j in range(1, i + 1):\n                    [[mod|curr = (curr + dp[j - 1]) % MOD|Accumulate prefix sum left-to-right over previous ranks 0..j-1 in O(1) per state|由左向右累加前一層排名 0..j-1 的前綴和並取餘，將單點轉移優化至 O(1)]]\n                    new_dp[j] = curr\n            else:\n                curr = 0\n                for j in range(i - 1, -1, -1):\n                    [[mod|curr = (curr + dp[j]) % MOD|Accumulate suffix sum right-to-left over previous ranks j..i-1 in O(1) per state|由右向左累加前一層排名 j..i-1 的後綴和並取餘，將單點轉移優化至 O(1)]]\n                    new_dp[j] = curr\n            dp = new_dp\n\n        [[mod|return sum(dp) % MOD|Sum valid counts across all possible final relative ranks modulo 10^9 + 7|加總所有合法結尾相對排名的方案數並對 10^9 + 7 取餘]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "DID"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "D"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "I"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "III"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "DDD"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "IDID"
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "s": "IDDII"
+      },
+      "expected": 26
+    },
+    {
+      "input": {
+        "s": "DIDIDI"
+      },
+      "expected": 272
+    },
+    {
+      "input": {
+        "s": "IDIDIDIDIDIDIDIDIDID"
+      },
+      "expected": 18463610
+    },
+    {
+      "input": {
+        "s": "IIDDDIIIDDIIDDIIIDDDIDID"
+      },
+      "expected": 588643010
+    }
+  ]
+}

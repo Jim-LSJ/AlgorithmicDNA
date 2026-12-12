@@ -1,0 +1,285 @@
+{
+  "problemId": 901,
+  "titleSlug": "online-stock-span",
+  "title": "Online Stock Span",
+  "titleZh": "股票價格跨度",
+  "difficulty": "Medium",
+  "rating": 1708.9,
+  "contest": "Weekly Contest 101",
+  "leetcodeUrl": "https://leetcode.com/problems/online-stock-span/",
+  "officialTags": [
+    "Stack",
+    "Design",
+    "Monotonic Stack",
+    "Data Stream"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "stack": "stack（實例屬性，維護價格嚴格遞減的 (price, span) 單調堆疊，對應模板中的 stack）",
+    "price": "price（當日傳入的股票價格，對應模板中的 num）",
+    "span": "span（當日股票價格的連續跨度天數，累加所有被彈出項目的跨度）"
+  },
+  "complexity": {
+    "time": "O(1) amortized per next call (O(n) total for n calls)",
+    "space": "O(n)"
+  },
+  "summary": "採用單調嚴格遞減堆疊（Monotonic Stack）處理線上股票價格串流，在均攤 O(1) 時間內回傳每日跨度。類別初始化時建立實例堆疊 self.stack，儲存 (price, span) 數對並維持價格由底至頂嚴格遞減。每次呼叫 next(price) 時，先將當日跨度 span 設為 1；只要堆疊非空且頂端價格小於等於 price，代表該舊紀錄及其已涵蓋的歷史天數皆不超過今日價格，於是將其彈出並把對應跨度累加至 span。最後將 (price, span) 壓入堆疊並回傳 span。由於每一筆價格至多入棧與出棧各一次，n 次呼叫總時間與空間複雜度皆為 O(n)，單次呼叫均攤時間為 O(1)。",
+  "entryPoint": "StockSpanner",
+  "devPreview": [
+    "class StockSpanner:",
+    "    def __init__(self):",
+    "        self.stack: list[tuple[int, int]] = []  # <- [MOD] 改以實例屬性堆疊存放 (價格, 跨度) 數對以支援線上串流查詢",
+    "",
+    "    def next(self, price: int) -> int:",
+    "        span = 1  # <- [NEW] 初始化當日跨度為 1（包含今天本身）",
+    "        while self.stack and self.stack[-1][0] <= price:  # <- [MOD] 改為維護嚴格遞減的價格堆疊，遇到小於等於今日價格的項目即彈出",
+    "            span += self.stack.pop()[1]  # <- [MOD] 彈出被覆蓋的舊紀錄並將其跨度累加至今日跨度",
+    "        self.stack.append((price, span))",
+    "        return span"
+  ],
+  "annotatedCode": "class StockSpanner:\n    def __init__(self):\n        [[mod|self.stack: list[tuple[int, int]] = []|Store (price, span) pairs in a persistent instance stack for online queries|改以實例屬性堆疊存放 (價格, 跨度) 數對以支援線上串流查詢]]\n\n    def next(self, price: int) -> int:\n        [[new|span = 1|Initialize current day span to 1 (counting today itself)|初始化當日跨度為 1（包含今天本身）]]\n        [[mod|while self.stack and self.stack[-1][0] <= price:|Maintain a strictly decreasing price stack by popping entries less than or equal to price|改為維護嚴格遞減的價格堆疊，遇到小於等於今日價格的項目即彈出]]\n            [[mod|span += self.stack.pop()[1]|Accumulate popped spans into today's span while discarding dominated entries|彈出被覆蓋的舊紀錄並將其跨度累加至今日跨度]]\n        self.stack.append((price, span))\n        return span\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockSpanner",
+          "next",
+          "next",
+          "next",
+          "next",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [],
+          [
+            100
+          ],
+          [
+            80
+          ],
+          [
+            60
+          ],
+          [
+            70
+          ],
+          [
+            60
+          ],
+          [
+            75
+          ],
+          [
+            85
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        1,
+        1,
+        2,
+        1,
+        4,
+        6
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockSpanner",
+          "next",
+          "next",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [],
+          [
+            10
+          ],
+          [
+            20
+          ],
+          [
+            30
+          ],
+          [
+            40
+          ],
+          [
+            50
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockSpanner",
+          "next",
+          "next",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [],
+          [
+            50
+          ],
+          [
+            40
+          ],
+          [
+            30
+          ],
+          [
+            20
+          ],
+          [
+            10
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockSpanner",
+          "next",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ],
+          [
+            42
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockSpanner",
+          "next",
+          "next",
+          "next",
+          "next",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [],
+          [
+            30
+          ],
+          [
+            10
+          ],
+          [
+            20
+          ],
+          [
+            30
+          ],
+          [
+            15
+          ],
+          [
+            25
+          ],
+          [
+            30
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        1,
+        2,
+        4,
+        1,
+        2,
+        7
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockSpanner",
+          "next",
+          "next",
+          "next"
+        ],
+        "args": [
+          [],
+          [
+            100000
+          ],
+          [
+            1
+          ],
+          [
+            100000
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        1,
+        3
+      ]
+    }
+  ]
+}
