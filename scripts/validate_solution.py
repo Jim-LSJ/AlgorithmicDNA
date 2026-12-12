@@ -1105,6 +1105,28 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and sorted(actual) == sorted(_src)
                 and all(actual[i] % 2 == i % 2 for i in range(len(actual)))
             )
+        elif tc.get("beautifulArrayTest"):
+            _n = inp["n"]
+            if (
+                isinstance(actual, list)
+                and len(actual) == _n
+                and all(type(x) is int for x in actual)
+                and sorted(actual) == list(range(1, _n + 1))
+            ):
+                _pos = {v: i for i, v in enumerate(actual)}
+                matched = True
+                for i in range(_n):
+                    for j in range(i + 2, _n):
+                        s = actual[i] + actual[j]
+                        if s % 2 == 0:
+                            mid = s // 2
+                            if mid in _pos and i < _pos[mid] < j:
+                                matched = False
+                                break
+                    if not matched:
+                        break
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
