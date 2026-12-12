@@ -1,0 +1,312 @@
+{
+  "problemId": 909,
+  "titleSlug": "snakes-and-ladders",
+  "title": "Snakes and Ladders",
+  "titleZh": "蛇梯棋",
+  "difficulty": "Medium",
+  "rating": 2019.5,
+  "contest": "Weekly Contest 103",
+  "leetcodeUrl": "https://leetcode.com/problems/snakes-and-ladders/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "board": "輸入的 n×n 蛇梯棋盤面，-1 代表一般方格，正整數代表蛇或梯子的傳送目標編號",
+    "n": "棋盤邊長（列數與欄數）",
+    "target": "終點方格編號 n*n",
+    "get_rc": "將 1-indexed 蛇形編號換算為棋盤二維座標 (r, c) 的輔助函式",
+    "square": "欲換算座標的 1-indexed 棋盤方格編號",
+    "row_from_bottom": "方格自棋盤最底列往上數的 0-indexed 列偏移量",
+    "col_offset": "方格在該列中的正向欄偏移量（由左至右）",
+    "r": "換算後的二維陣列列索引（由上至下）",
+    "c": "依奇偶列方向翻轉後的二維陣列欄索引",
+    "visited": "visited（長度為 target + 1 的布林陣列，記錄已造訪的方格編號以防止重複搜尋）",
+    "queue": "queue（雙端佇列，儲存待逐層展開的目前方格編號）",
+    "steps": "從起點方格 1 移動到當前層級方格所需的最少擲骰次數",
+    "curr": "node（當前從佇列前端彈出的方格編號）",
+    "nxt": "擲骰 1 至 6 點後初步落下的方格編號（不超過 target）",
+    "dest": "neighbor（若落點存在蛇或梯子則傳送一次後的最終目標方格編號）"
+  },
+  "complexity": {
+    "time": "O(n^2) (at most n^2 squares are enqueued and visited once, each exploring at most 6 dice outcomes in O(1) time)",
+    "space": "O(n^2) (visited boolean array of size n^2 + 1 and BFS queue holding at most n^2 squares)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 visited 布林陣列、queue 與 deque 的無權最短路徑核心架構。將 1 至 n^2 的每個棋盤方格視為圖中節點、每次擲骰 1 至 6 點（含最多一次蛇或梯子傳送）視為無權有向邊，從起點方格 1 出發進行逐層 BFS，首次展開至終點 target = n*n 即保證為最少擲骰次數。相較於原模板的關鍵調整包括：新增輔助函式 get_rc(square) 透過 divmod(square - 1, n) 與列奇偶性判斷將 1-indexed 牛耕式（Boustrophedon）編號轉回二維座標 (r, c)；將 visited 陣列大小設為 target + 1 以配合 1-indexed 編號；外層以 steps 搭配逐層迴圈展開佇列，對每個 curr 枚舉 nxt ∈ [curr + 1, min(curr + 6, target)] 動態產生隱式圖鄰居，若 board[r][c] != -1 則單次傳送至 dest = board[r][c]（不連鎖觸發第二次蛇梯），首次抵達 target 即回傳 steps，若佇列耗盡仍無法到達則回傳 -1。時間複雜度為 O(n^2)，空間複雜度為 O(n^2)。",
+  "entryPoint": "snakesAndLadders",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def snakesAndLadders(self, board: List[List[int]]) -> int:",
+    "        n = len(board)",
+    "        target = n * n",
+    "",
+    "        def get_rc(square: int) -> tuple[int, int]:  # <- [NEW] 將 1-indexed 的牛耕式（蛇形）編號轉換為棋盤二維座標 (r, c)",
+    "            row_from_bottom, col_offset = divmod(square - 1, n)",
+    "            r = n - 1 - row_from_bottom",
+    "            c = col_offset if row_from_bottom % 2 == 0 else n - 1 - col_offset",
+    "            return r, c",
+    "",
+    "        visited = [False] * (target + 1)  # <- [MOD] 將 visited 布林陣列長度設為 target + 1，以對應 1 至 n^2 的棋盤編號",
+    "        visited[1] = True",
+    "        queue = deque([1])",
+    "        steps = 0",
+    "",
+    "        while queue:",
+    "            steps += 1",
+    "            for _ in range(len(queue)):  # <- [NEW] 逐層展開目前佇列中的所有狀態，使 steps 精確對應最少擲骰次數",
+    "                curr = queue.popleft()",
+    "                for nxt in range(curr + 1, min(curr + 6, target) + 1):  # <- [MOD] 枚舉擲骰點數 1 至 6（上限為 target）動態產生隱式圖鄰居，取代原模板遍歷鄰接表",
+    "                    r, c = get_rc(nxt)",
+    "                    dest = board[r][c] if board[r][c] != -1 else nxt  # <- [NEW] 若落點有蛇或梯子則強制傳送至 board[r][c]，每次擲骰最多傳送一次不連鎖",
+    "                    if not visited[dest]:",
+    "                        if dest == target: return steps  # <- [NEW] 首次抵達終點格 n^2 時立即回傳最少擲骰次數",
+    "                        visited[dest] = True",
+    "                        queue.append(dest)",
+    "        return -1  # <- [NEW] 若所有可達方格皆搜尋完畢仍無法抵達終點，回傳 -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def snakesAndLadders(self, board: List[List[int]]) -> int:\n        n = len(board)\n        target = n * n\n\n        [[new|def get_rc(square: int) -> tuple[int, int]:|Convert 1-indexed Boustrophedon square number to board (r, c) coordinates|將 1-indexed 的牛耕式（蛇形）編號轉換為棋盤二維座標 (r, c)]]\n            row_from_bottom, col_offset = divmod(square - 1, n)\n            r = n - 1 - row_from_bottom\n            c = col_offset if row_from_bottom % 2 == 0 else n - 1 - col_offset\n            return r, c\n\n        [[mod|visited = [False] * (target + 1)|Size visited array to target + 1 for 1-indexed board squares 1..n^2|將 visited 布林陣列長度設為 target + 1，以對應 1 至 n^2 的棋盤編號]]\n        visited[1] = True\n        queue = deque([1])\n        steps = 0\n\n        while queue:\n            steps += 1\n            [[new|for _ in range(len(queue)):|Expand BFS level by level so steps tracks the minimum dice rolls|逐層展開目前佇列中的所有狀態，使 steps 精確對應最少擲骰次數]]\n                curr = queue.popleft()\n                [[mod|for nxt in range(curr + 1, min(curr + 6, target) + 1):|Simulate 6-sided die rolls to generate implicit graph neighbors instead of reading graph[node]|枚舉擲骰點數 1 至 6（上限為 target）動態產生隱式圖鄰居，取代原模板遍歷鄰接表]]\n                    r, c = get_rc(nxt)\n                    [[new|dest = board[r][c] if board[r][c] != -1 else nxt|Follow a snake or ladder at most once per roll without chaining|若落點有蛇或梯子則強制傳送至 board[r][c]，每次擲骰最多傳送一次不連鎖]]\n                    if not visited[dest]:\n                        [[new|if dest == target: return steps|Return minimum dice rolls immediately upon first reaching square n^2|首次抵達終點格 n^2 時立即回傳最少擲骰次數]]\n                        visited[dest] = True\n                        queue.append(dest)\n        [[new|return -1|Return -1 if BFS exhausts all reachable squares without reaching target|若所有可達方格皆搜尋完畢仍無法抵達終點，回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            35,
+            -1,
+            -1,
+            13,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            15,
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "board": [
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            3
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "board": [
+          [
+            1,
+            1,
+            -1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            -1,
+            -1,
+            1
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            10,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          [
+            25,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            25,
+            -1,
+            -1,
+            15,
+            1
+          ],
+          [
+            -1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "board": [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            16,
+            -1,
+            -1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "board": [
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -1
+          ]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

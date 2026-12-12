@@ -1,0 +1,123 @@
+{
+  "problemId": 906,
+  "titleSlug": "super-palindromes",
+  "title": "Super Palindromes",
+  "titleZh": "超級迴文數",
+  "difficulty": "Hard",
+  "rating": 2140.0,
+  "contest": "Weekly Contest 102",
+  "leetcodeUrl": "https://leetcode.com/problems/super-palindromes/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "left": "題目給定的區間下界十進位字串",
+    "right": "題目給定的區間上界十進位字串",
+    "lo": "轉換為整數後的區間下界",
+    "hi": "轉換為整數後的區間上界",
+    "limit": "左半部整數根 k 的枚舉上界（100000，涵蓋所有 p < 10^9 的迴文根）",
+    "ans": "區間 [lo, hi] 內的超級迴文數累計個數",
+    "k": "用來構造迴文根 p 的左半部整數",
+    "s": "整數 k 轉成的十進位字串",
+    "p": "由 s 鏡像拼接構造出的迴文數（平方根候選值）",
+    "sq": "迴文根 p 的平方值 p * p"
+  },
+  "complexity": {
+    "time": "O(R^(1/4) * log R)",
+    "space": "O(log R)"
+  },
+  "summary": "採用「迴文根左半部枚舉法」求解。由於題目保證 right < 10^18，任何落在區間內的超級迴文數 sq = p^2 必滿足其迴文平方根 p < 10^9（最多 9 位數），因此只需枚舉 p 的左半部整數 k ∈ [1, 99999] 即可完整構造所有候選迴文根。演算法分兩趟獨立枚舉：第一趟構造奇數長度迴文根 p = int(s + s[-2::-1])，第二趟構造偶數長度迴文根 p = int(s + s[::-1])；由於各趟中 p 隨 k 嚴格遞增，一旦 sq = p * p > hi 即可立即提前中止該趟迴圈。若 sq >= lo 且十進位字串 str(sq) 與其反轉相等，則計入答案。設 R = int(right)，左半部枚舉次數為 O(R^(1/4))（不超過 10^5），每次字串轉換與迴文檢查耗時 O(log R)，總時間複雜度為 O(R^(1/4) * log R)，空間複雜度為 O(log R)。",
+  "entryPoint": "superpalindromesInRange",
+  "devPreview": [
+    "class Solution:",
+    "    def superpalindromesInRange(self, left: str, right: str) -> int:",
+    "        lo, hi = int(left), int(right)",
+    "        limit = 100000  # <- [NEW] right < 10^18 代表迴文平方根 p < 10^9，左半部 k 只需枚舉到 99999",
+    "        ans = 0",
+    "",
+    "        for k in range(1, limit):  # <- [NEW] 第一趟：依遞增順序枚舉所有奇數長度的迴文根",
+    "            s = str(k)",
+    "            p = int(s + s[-2::-1])  # <- [NEW] 將左半部字串與去除中心位後的反轉拼接，構造奇數長度迴文數",
+    "            sq = p * p",
+    "            if sq > hi:  # <- [NEW] 奇數長度迴文根隨 k 嚴格遞增，平方超過上界即可提前結束",
+    "                break",
+    "            if sq >= lo and str(sq) == str(sq)[::-1]:  # <- [NEW] 檢查平方值落在區間內且本身也是迴文數",
+    "                ans += 1",
+    "",
+    "        for k in range(1, limit):  # <- [NEW] 第二趟：依遞增順序枚舉所有偶數長度的迴文根",
+    "            s = str(k)",
+    "            p = int(s + s[::-1])  # <- [NEW] 將左半部字串與完整反轉拼接，構造偶數長度迴文數",
+    "            sq = p * p",
+    "            if sq > hi:  # <- [NEW] 偶數長度迴文根隨 k 嚴格遞增，平方超過上界即可提前結束",
+    "                break",
+    "            if sq >= lo and str(sq) == str(sq)[::-1]:",
+    "                ans += 1",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def superpalindromesInRange(self, left: str, right: str) -> int:\n        lo, hi = int(left), int(right)\n        [[new|limit = 100000|Since right < 10^18, palindrome root p < 10^9 so left half k is at most 99999|right < 10^18 代表迴文平方根 p < 10^9，左半部 k 只需枚舉到 99999]]\n        ans = 0\n\n        [[new|for k in range(1, limit):|First pass enumerating odd-length palindrome roots in ascending order|第一趟：依遞增順序枚舉所有奇數長度的迴文根]]\n            s = str(k)\n            [[new|p = int(s + s[-2::-1])|Mirror left half without repeating the middle digit to form an odd-length palindrome|將左半部字串與去除中心位後的反轉拼接，構造奇數長度迴文數]]\n            sq = p * p\n            [[new|if sq > hi:|Break early once squared odd-length palindrome exceeds upper bound|奇數長度迴文根隨 k 嚴格遞增，平方超過上界即可提前結束]]\n                break\n            [[new|if sq >= lo and str(sq) == str(sq)[::-1]:|Count if square lies in range and is itself a palindrome|檢查平方值落在區間內且本身也是迴文數]]\n                ans += 1\n\n        [[new|for k in range(1, limit):|Second pass enumerating even-length palindrome roots in ascending order|第二趟：依遞增順序枚舉所有偶數長度的迴文根]]\n            s = str(k)\n            [[new|p = int(s + s[::-1])|Mirror left half completely to form an even-length palindrome|將左半部字串與完整反轉拼接，構造偶數長度迴文數]]\n            sq = p * p\n            [[new|if sq > hi:|Break early once squared even-length palindrome exceeds upper bound|偶數長度迴文根隨 k 嚴格遞增，平方超過上界即可提前結束]]\n                break\n            if sq >= lo and str(sq) == str(sq)[::-1]:\n                ans += 1\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "left": "4",
+        "right": "1000"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "left": "1",
+        "right": "2"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "left": "1",
+        "right": "1"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "left": "10",
+        "right": "100"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "left": "1",
+        "right": "1000000000000000000"
+      },
+      "expected": 70
+    },
+    {
+      "input": {
+        "left": "40000000000000000",
+        "right": "50000000000000000"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "left": "121",
+        "right": "484"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "left": "676",
+        "right": "676"
+      },
+      "expected": 0
+    }
+  ]
+}
