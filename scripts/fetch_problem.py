@@ -137,11 +137,15 @@ def lookup_slug_by_id(problem_id: int) -> Optional[Dict[str, Any]]:
 
 
 def fetch_problem_detail(problem_id: int, ratings: Dict[int, Dict[str, Any]]) -> Dict[str, Any]:
-    summary = lookup_slug_by_id(problem_id)
-    if not summary:
-        return {"problemId": problem_id, "status": "not_found"}
+    rating_info = ratings.get(problem_id, {})
+    slug = rating_info.get("TitleSlug")
+    if not slug:
+        summary = lookup_slug_by_id(problem_id)
+        if not summary:
+            return {"problemId": problem_id, "status": "not_found"}
+        slug = summary["titleSlug"]
 
-    detail = gql_request(DETAIL_QUERY, {"titleSlug": summary["titleSlug"]})["question"]
+    detail = gql_request(DETAIL_QUERY, {"titleSlug": slug})["question"]
     if not detail:
         return {"problemId": problem_id, "status": "not_found"}
 
