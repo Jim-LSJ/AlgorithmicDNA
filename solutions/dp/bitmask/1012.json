@@ -1,0 +1,127 @@
+{
+  "problemId": 1012,
+  "titleSlug": "numbers-with-repeated-digits",
+  "title": "Numbers With Repeated Digits",
+  "titleZh": "至少有 1 位重複的數字",
+  "difficulty": "Hard",
+  "rating": 2230.2,
+  "contest": "Weekly Contest 128",
+  "leetcodeUrl": "https://leetcode.com/problems/numbers-with-repeated-digits/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "n": "輸入的正整數上限，統計區間 [1, n] 內至少有 1 位重複數字的正整數個數",
+    "s": "將整數 n 轉為十進位字串，用於由高位至低位逐位決定數字上限",
+    "dfs": "帶 @lru_cache(None) 記憶化的數位位元遮罩遞迴函式，回傳各位數字皆相異的合法正整數個數",
+    "pos": "目前正在決策的數位索引（由最高位 0 往最低位遞增）",
+    "mask": "長度為 10 的位元遮罩，第 d 個位元為 1 表示數字 d 已在先前數位中使用過",
+    "tight": "布林旗標，表示目前前綴是否貼齊 n 的前綴（為 True 時本位不得超過 s[pos]）",
+    "started": "布林旗標，表示先前是否已開始填入非零數字（用於區分前導零與實際數字 0）",
+    "limit": "目前數位可填入的最大數字（若 tight 為 True 則為 int(s[pos])，否則為 9）",
+    "total": "從目前狀態出發，累計所有各位數字皆相異的合法正整數數量",
+    "d": "目前數位嘗試填入的候選數字（0 到 limit）",
+    "next_tight": "填入數字 d 後傳遞給下一位數的上界貼齊旗標",
+    "unique_count": "區間 [1, n] 內所有數位皆不重複的正整數總數"
+  },
+  "complexity": {
+    "time": "O(D * 2^D * log n)",
+    "space": "O(2^D * log n)"
+  },
+  "summary": "本題採用補集思維搭配由上而下記憶化位元遮罩數位動態規劃（Bitmask Digit DP with @lru_cache(None)）求解。直接統計「至少有一位重複數字」較繁瑣，反向計算區間 [1, n] 內「所有數位皆不重複」的正整數數量 unique_count，最終回傳 n - unique_count 即可。先將上限 n 轉為十進位字串 s，定義狀態 dfs(pos, mask, tight, started)，分別記錄目前數位索引 pos、已使用數字集合的 10 位元遮罩 mask、前綴是否貼齊 n 上界的旗標 tight，以及是否已填入首位非零數字的旗標 started。當 pos == len(s) 時，僅在 started 為 True 時回傳 1，藉此排除全為前導零的 0。在每一位中，依 tight 決定上限 limit（int(s[pos]) 或 9），枚舉候選數字 d：若尚未開始填數且 d == 0，視為前導零並保持 mask 不變且 started = False；否則僅在 mask & (1 << d) == 0（數字 d 尚未出現）時，將第 d 位設為 1 並轉移至下一位。設十進位基數 D = 10、位數 L = O(log n)，狀態數至多為 L * 2^D * 4，每個狀態枚舉至多 D 個數字，故時間複雜度為 O(D * 2^D * log n)，記憶化空間複雜度為 O(2^D * log n)。",
+  "entryPoint": "numDupDigitsAtMostN",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def numDupDigitsAtMostN(self, n: int) -> int:",
+    "        s = str(n)  # <- [NEW] 將上限 n 轉為十進位字串以逐位進行數位動態規劃",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(pos: int, mask: int, tight: bool, started: bool) -> int:  # <- [MOD] 擴充位元遮罩狀態，加入數位索引、上界貼齊旗標與前導零旗標",
+    "            if pos == len(s):",
+    "                return 1 if started else 0  # <- [MOD] 僅當已填入至少一位非零數字時才計為 1 個合法正整數",
+    "",
+    "            limit = int(s[pos]) if tight else 9  # <- [NEW] 若前綴貼齊 n 則本位上限為 s[pos]，否則可自由填至 9",
+    "            total = 0",
+    "            for d in range(limit + 1):",
+    "                next_tight = tight and (d == limit)",
+    "                if not started and d == 0:  # <- [NEW] 跳過前導零且不將 0 標記為已使用，以正確統計位數較短的正整數",
+    "                    total += dfs(pos + 1, mask, next_tight, False)",
+    "                elif mask & (1 << d) == 0:",
+    "                    total += dfs(pos + 1, mask | (1 << d), next_tight, True)",
+    "            return total",
+    "",
+    "        unique_count = dfs(0, 0, True, False)",
+    "        return n - unique_count  # <- [MOD] 利用補集思維，以總數 n 減去各位相異的正整數個數即得至少含重複數字的數量"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def numDupDigitsAtMostN(self, n: int) -> int:\n        [[new|s = str(n)|Convert upper bound n to a decimal string for digit-by-digit DP|將上限 n 轉為十進位字串以逐位進行數位動態規劃]]\n\n        @lru_cache(None)\n        [[mod|def dfs(pos: int, mask: int, tight: bool, started: bool) -> int:|Extend bitmask DP state with digit index, upper-bound tight flag, and started flag|擴充位元遮罩狀態，加入數位索引、上界貼齊旗標與前導零旗標]]\n            if pos == len(s):\n                [[mod|return 1 if started else 0|Count 1 valid distinct-digit positive integer only when at least one non-zero digit was placed|僅當已填入至少一位非零數字時才計為 1 個合法正整數]]\n\n            [[new|limit = int(s[pos]) if tight else 9|Cap current digit by s[pos] when tight to n's prefix, otherwise allow up to 9|若前綴貼齊 n 則本位上限為 s[pos]，否則可自由填至 9]]\n            total = 0\n            for d in range(limit + 1):\n                next_tight = tight and (d == limit)\n                [[new|if not started and d == 0:|Skip leading zeros without setting bit 0 in mask so shorter numbers are counted|跳過前導零且不將 0 標記為已使用，以正確統計位數較短的正整數]]\n                    total += dfs(pos + 1, mask, next_tight, False)\n                elif mask & (1 << d) == 0:\n                    total += dfs(pos + 1, mask | (1 << d), next_tight, True)\n            return total\n\n        unique_count = dfs(0, 0, True, False)\n        [[mod|return n - unique_count|Use complementary counting: subtract distinct-digit count from n to get repeated-digit count|利用補集思維，以總數 n 減去各位相異的正整數個數即得至少含重複數字的數量]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 20
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 100
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 1000
+      },
+      "expected": 262
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 9
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 11
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 99
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 12345
+      },
+      "expected": 6685
+    },
+    {
+      "input": {
+        "n": 1000000000
+      },
+      "expected": 994388230
+    }
+  ]
+}
