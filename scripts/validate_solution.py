@@ -1127,6 +1127,24 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                         break
             else:
                 matched = False
+        elif tc.get("stampingSequenceTest"):
+            _stamp = inp["stamp"]
+            _target = inp["target"]
+            _m, _n = len(_stamp), len(_target)
+            if expected == []:
+                matched = actual == []
+            else:
+                if (
+                    isinstance(actual, list)
+                    and 0 < len(actual) <= 10 * _n
+                    and all(type(idx_s) is int and 0 <= idx_s <= _n - _m for idx_s in actual)
+                ):
+                    _buf = ["?"] * _n
+                    for idx_s in actual:
+                        _buf[idx_s : idx_s + _m] = list(_stamp)
+                    matched = "".join(_buf) == _target
+                else:
+                    matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
