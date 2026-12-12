@@ -1179,6 +1179,16 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 matched = _cur == sorted(_arr)
             else:
                 matched = False
+        elif tc.get("strWithout3a3bTest"):
+            _a, _b = inp["a"], inp["b"]
+            matched = (
+                isinstance(actual, str)
+                and len(actual) == _a + _b
+                and actual.count("a") == _a
+                and actual.count("b") == _b
+                and "aaa" not in actual
+                and "bbb" not in actual
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
