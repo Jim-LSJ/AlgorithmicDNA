@@ -1,0 +1,121 @@
+{
+  "problemId": 952,
+  "titleSlug": "largest-component-size-by-common-factor",
+  "title": "Largest Component Size by Common Factor",
+  "titleZh": "按公因數計算最大元件大小",
+  "difficulty": "Hard",
+  "rating": 2272.1,
+  "contest": "Weekly Contest 113",
+  "leetcodeUrl": "https://leetcode.com/problems/largest-component-size-by-common-factor/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Union-Find",
+    "Number Theory",
+    "Prime Factorization"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列，所有元素互不相同",
+    "parent": "並查集的父節點陣列，索引涵蓋 0 至 max(nums) 的所有數字與質因數",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "num": "目前正在進行質因數分解的輸入數字",
+    "x": "質因數分解過程中不斷除以質因數後的剩餘商數",
+    "f": "試除法枚舉的候選質因數",
+    "count": "記錄每個連通分量根節點包含多少個輸入數字的雜湊計數表"
+  },
+  "complexity": {
+    "time": "O(n * sqrt(M) * alpha(M))",
+    "space": "O(M + n)"
+  },
+  "summary": "兩數共享大於 1 的公因數，等價於兩數共享至少一個質因數。以 max(nums) + 1 建立並查集（Union-Find）父節點陣列，對陣列中每個數字 num 以試除法分解至 sqrt(num)，將 num 與其每個質因數 f（包含最後剩餘大於 1 的質因數 x）合併至同一集合。合併完成後，僅針對原始陣列 nums 中的每個數字查詢其根節點 find(num) 並統計出現次數，最大頻率即為最大連通分量的大小。",
+  "entryPoint": "largestComponentSize",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "",
+    "class Solution:",
+    "    def largestComponentSize(self, nums: list[int]) -> int:",
+    "        parent = [i for i in range(max(nums) + 1)]  # <- [MOD] 以 max(nums) + 1 初始化父節點陣列，讓數字與質因數皆可直接作為並查集節點",
+    "",
+    "        def find(i: int) -> int:",
+    "            while parent[i] != i:  # <- [MOD] 改用迭代式路徑減半，避免質因數合併鏈過深時觸發遞迴深度上限",
+    "                parent[i] = parent[parent[i]]",
+    "                i = parent[i]",
+    "            return i",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for num in nums:",
+    "            x = num",
+    "            f = 2",
+    "            while f * f <= x:  # <- [NEW] 以試除法對 num 進行質因數分解，並將 num 與其每個質因數合併",
+    "                if x % f == 0:",
+    "                    union(num, f)",
+    "                    while x % f == 0:",
+    "                        x //= f",
+    "                f += 1",
+    "            if x > 1:  # <- [NEW] 若分解後剩餘商數大於 1，代表其本身即為一個質因數，須一併合併",
+    "                union(num, x)",
+    "",
+    "        count = Counter(find(num) for num in nums)  # <- [MOD] 改為統計每個根節點對應到的輸入數字個數，而非僅計算連通分量總數",
+    "        return max(count.values())"
+  ],
+  "annotatedCode": "from collections import Counter\n\n\nclass Solution:\n    def largestComponentSize(self, nums: list[int]) -> int:\n        [[mod|parent = [i for i in range(max(nums) + 1)]|Size parent array to max(nums) + 1 so numbers and prime factors share the same node space|以 max(nums) + 1 初始化父節點陣列，讓數字與質因數皆可直接作為並查集節點]]\n\n        def find(i: int) -> int:\n            [[mod|while parent[i] != i:|Use iterative path halving to avoid recursion limits on deep factor chains|改用迭代式路徑減半，避免質因數合併鏈過深時觸發遞迴深度上限]]\n                parent[i] = parent[parent[i]]\n                i = parent[i]\n            return i\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for num in nums:\n            x = num\n            f = 2\n            [[new|while f * f <= x:|Factorize num via trial division and union it with each prime factor|以試除法對 num 進行質因數分解，並將 num 與其每個質因數合併]]\n                if x % f == 0:\n                    union(num, f)\n                    while x % f == 0:\n                        x //= f\n                f += 1\n            [[new|if x > 1:|Union the remaining factor when x is still greater than 1 (a prime factor > sqrt(num))|若分解後剩餘商數大於 1，代表其本身即為一個質因數，須一併合併]]\n                union(num, x)\n\n        [[mod|count = Counter(find(num) for num in nums)|Count how many input numbers belong to each root instead of counting distinct roots|改為統計每個根節點對應到的輸入數字個數，而非僅計算連通分量總數]]\n        return max(count.values())\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [4, 6, 15, 35]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [20, 50, 9, 63]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [2, 3, 6, 7, 4, 12, 21, 39]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 5, 7, 11]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 4, 8, 12, 7]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [26, 39, 65, 13]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [2, 5, 11, 10, 55]
+      },
+      "expected": 5
+    }
+  ]
+}

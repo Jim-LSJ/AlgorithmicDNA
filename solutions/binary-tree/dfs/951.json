@@ -1,0 +1,236 @@
+{
+  "problemId": 951,
+  "titleSlug": "flip-equivalent-binary-trees",
+  "title": "Flip Equivalent Binary Trees",
+  "titleZh": "翻轉等價二元樹",
+  "difficulty": "Medium",
+  "rating": 1477.5,
+  "contest": "Weekly Contest 113",
+  "leetcodeUrl": "https://leetcode.com/problems/flip-equivalent-binary-trees/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_2.py",
+  "variableMapping": {
+    "root1": "node (第一棵二元樹的根節點)",
+    "root2": "node (第二棵二元樹的根節點)",
+    "node1": "node (第一棵二元樹當前遍歷的節點)",
+    "node2": "node (第二棵二元樹當前遍歷的節點)",
+    "preorder": "preorder (同步前序遍歷兩棵樹並判斷翻轉等價性的遞迴函式)"
+  },
+  "complexity": {
+    "time": "O(min(N, M))",
+    "space": "O(min(H1, H2)) (recursion stack, O(min(N, M)) worst case for skewed trees)"
+  },
+  "summary": "沿用二元樹前序遍歷遞迴模板（binary-tree/dfs_2 的 preorder），將單樹遍歷擴充為兩棵樹的同步前序遍歷 preorder(node1, node2)：先處理雙節點空值終止條件（皆空回傳 True、單空回傳 False），接著在前序階段比對 node1.val != node2.val 以提前剪枝；最後分別檢查「不翻轉」（左對左且右對右）與「翻轉」（左對右且右對左）兩種子樹對應方式，任一成立即回傳 True。由於題目保證每棵樹的節點值皆唯一，每層至多只有一種對應方式能繼續向下遞迴，因此每個節點最多被造訪常數次，時間複雜度為 O(min(N, M))，遞迴堆疊空間複雜度為 O(min(H1, H2))（最壞退化為鏈狀樹時為 O(min(N, M))）。",
+  "entryPoint": "flipEquiv",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def flipEquiv(self, root1: Optional[TreeNode], root2: Optional[TreeNode]) -> bool:",
+    "        def preorder(node1, node2):",
+    "            if not node1 and not node2:  # <- [MOD] 兩節點皆為空，視為翻轉等價的空子樹",
+    "                return True",
+    "            if not node1 or not node2:  # <- [NEW] 僅單邊節點為空，結構無法翻轉等價",
+    "                return False",
+    "            if node1.val != node2.val:  # <- [MOD] 前序階段改為比對當前節點值，不等則提前剪枝回傳 False",
+    "                return False",
+    "            if preorder(node1.left, node2.left) and preorder(node1.right, node2.right):  # <- [MOD] 先檢查不翻轉時的左右子樹對應",
+    "                return True",
+    "            return preorder(node1.left, node2.right) and preorder(node1.right, node2.left)  # <- [NEW] 若不翻轉不成立，改檢查翻轉後的交叉子樹對應",
+    "",
+    "        return preorder(root1, root2)"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def flipEquiv(self, root1: Optional[TreeNode], root2: Optional[TreeNode]) -> bool:\n        def preorder(node1, node2):\n            [[mod|if not node1 and not node2:|Both nodes are null — matching empty subtrees|兩節點皆為空，視為翻轉等價的空子樹]]\n                return True\n            [[new|if not node1 or not node2:|Only one node is null — structural mismatch|僅單邊節點為空，結構無法翻轉等價]]\n                return False\n            [[mod|if node1.val != node2.val:|Compare current node values in preorder instead of printing|前序階段改為比對當前節點值，不等則提前剪枝回傳 False]]\n                return False\n            [[mod|if preorder(node1.left, node2.left) and preorder(node1.right, node2.right):|Check unflipped child alignment first|先檢查不翻轉時的左右子樹對應]]\n                return True\n            [[new|return preorder(node1.left, node2.right) and preorder(node1.right, node2.left)|Fallback to flipped child alignment (left with right, right with left)|若不翻轉不成立，改檢查翻轉後的交叉子樹對應]]\n\n        return preorder(root1, root2)\n",
+  "testCases": [
+    {
+      "input": {
+        "root1": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          null,
+          null,
+          null,
+          7,
+          8
+        ],
+        "root2": [
+          1,
+          3,
+          2,
+          null,
+          6,
+          4,
+          5,
+          null,
+          null,
+          null,
+          null,
+          8,
+          7
+        ]
+      },
+      "treeInputs": [
+        "root1",
+        "root2"
+      ],
+      "expected": true
+    },
+    {
+      "input": {
+        "root1": [],
+        "root2": []
+      },
+      "treeInputs": [
+        "root1",
+        "root2"
+      ],
+      "expected": true
+    },
+    {
+      "input": {
+        "root1": [],
+        "root2": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root1",
+        "root2"
+      ],
+      "expected": false
+    },
+    {
+      "input": {
+        "root1": [
+          0
+        ],
+        "root2": [
+          0
+        ]
+      },
+      "treeInputs": [
+        "root1",
+        "root2"
+      ],
+      "expected": true
+    },
+    {
+      "input": {
+        "root1": [
+          0
+        ],
+        "root2": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root1",
+        "root2"
+      ],
+      "expected": false
+    },
+    {
+      "input": {
+        "root1": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "root2": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "treeInputs": [
+        "root1",
+        "root2"
+      ],
+      "expected": true
+    },
+    {
+      "input": {
+        "root1": [
+          1,
+          2,
+          null
+        ],
+        "root2": [
+          1,
+          null,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root1",
+        "root2"
+      ],
+      "expected": true
+    },
+    {
+      "input": {
+        "root1": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "root2": [
+          1,
+          2,
+          3,
+          4,
+          null,
+          5
+        ]
+      },
+      "treeInputs": [
+        "root1",
+        "root2"
+      ],
+      "expected": false
+    },
+    {
+      "input": {
+        "root1": [
+          0,
+          1,
+          null,
+          2,
+          null,
+          3
+        ],
+        "root2": [
+          0,
+          null,
+          1,
+          null,
+          2,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root1",
+        "root2"
+      ],
+      "expected": true
+    }
+  ]
+}
