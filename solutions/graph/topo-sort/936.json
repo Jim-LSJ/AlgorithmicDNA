@@ -1,0 +1,157 @@
+{
+  "problemId": 936,
+  "titleSlug": "stamping-the-sequence",
+  "title": "Stamping The Sequence",
+  "titleZh": "戳印序列",
+  "difficulty": "Hard",
+  "rating": 2583.4,
+  "contest": "Weekly Contest 109",
+  "leetcodeUrl": "https://leetcode.com/problems/stamping-the-sequence/",
+  "officialTags": [
+    "String",
+    "Stack",
+    "Greedy",
+    "Queue"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "stamp": "題目輸入的印章字串，長度為 m",
+    "target": "題目輸入的目標字串，長度為 n",
+    "m": "印章字串 stamp 的長度",
+    "n": "目標字串 target 的長度，共有 n - m + 1 個合法蓋章起點視窗",
+    "graph": "反向依賴鄰接表，graph[pos] 記錄在位置 pos 上與 stamp 不符的蓋章視窗起點，對應模板中的 graph",
+    "in_degree": "各蓋章視窗目前尚未匹配（且尚未被覆蓋為萬用字元）的字元數量，對應模板中的 in_degree",
+    "order": "逆向拓撲排序依序拆解（還原為萬用字元）的蓋章起點串列，對應模板中的 order",
+    "done": "布林陣列，記錄目標字串各位置是否已被還原為萬用字元",
+    "queue": "存放剩餘不匹配字元數已降為 0 的蓋章視窗起點之雙端佇列，對應模板中的 queue",
+    "curr_node": "目前從佇列取出並進行逆向拆解的蓋章視窗起點，對應模板中的 curr_node",
+    "pos": "目前視窗所涵蓋之目標字串索引位置",
+    "next_node": "依賴位置 pos 被還原為萬用字元的相鄰蓋章視窗起點，對應模板中的 next_node"
+  },
+  "complexity": {
+    "time": "O(N * M)",
+    "space": "O(N * M)"
+  },
+  "summary": "採用逆向思維結合 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py）：將正向由全 '?' 蓋章成 target 的過程反轉，視為從 target 逐步將完全匹配的視窗還原為萬用字元 '?'。對每個起點為 i（0 <= i <= n - m）的蓋章視窗，統計其與 stamp 不相符的字元數作為 in_degree[i]，並在不相符的位置 i + j 建立反向依賴邊 graph[i + j].append(i)。所有初始 in_degree 為 0（完全等於 stamp）的視窗即可作為最後一次蓋章並率先加入佇列 queue。每次從佇列取出視窗 curr_node 記錄於 order，並將其覆蓋區間內尚未還原的位置 pos 標記為 done[pos] = True，同時遞減依賴該位置的視窗入度 in_degree[next_node]；當某視窗入度歸零即代表其所有非萬用字元皆與 stamp 吻合，可入隊繼續拆解。最後若 all(done) 為真，將逆向順序反轉回傳 order[::-1]（總步數至多 n - m + 1 <= 10 * n），否則回傳空陣列 []。",
+  "entryPoint": "movesToStamp",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class Solution:",
+    "    def movesToStamp(self, stamp: str, target: str) -> list[int]:",
+    "        m, n = len(stamp), len(target)",
+    "        graph = [[] for _ in range(n)]",
+    "        in_degree = [0 for _ in range(n - m + 1)]",
+    "        for i in range(n - m + 1):  # <- [MOD] 枚舉每個蓋章視窗，對不匹配字元建立「位置 -> 視窗」依賴邊並累計入度",
+    "            for j in range(m):",
+    "                if target[i + j] != stamp[j]:",
+    "                    graph[i + j].append(i)",
+    "                    in_degree[i] += 1",
+    "",
+    "        order = []",
+    "        done = [False] * n  # <- [NEW] 記錄目標字串各位置是否已被逆向還原為萬用字元 '?'",
+    "        queue = deque([i for i in range(n - m + 1) if in_degree[i] == 0])",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            order.append(curr_node)",
+    "            for pos in range(curr_node, curr_node + m):  # <- [MOD] 將視窗涵蓋的新位置標記為已還原，並透過該位置通知所有依賴視窗遞減入度",
+    "                if not done[pos]:",
+    "                    done[pos] = True",
+    "                    for next_node in graph[pos]:",
+    "                        in_degree[next_node] -= 1",
+    "                        if in_degree[next_node] == 0:",
+    "                            queue.append(next_node)",
+    "",
+    "        return order[::-1] if all(done) else []  # <- [MOD] 若所有位置皆已還原為 '?'，反轉逆向拆解順序即為合法正向蓋章序列"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass Solution:\n    def movesToStamp(self, stamp: str, target: str) -> list[int]:\n        m, n = len(stamp), len(target)\n        graph = [[] for _ in range(n)]\n        in_degree = [0 for _ in range(n - m + 1)]\n        [[mod|for i in range(n - m + 1):|Enumerate each stamp window and link mismatched positions to window in_degree|枚舉每個蓋章視窗，對不匹配字元建立「位置 -> 視窗」依賴邊並累計入度]]\n            for j in range(m):\n                if target[i + j] != stamp[j]:\n                    graph[i + j].append(i)\n                    in_degree[i] += 1\n\n        order = []\n        [[new|done = [False] * n|Track which target indices have been unstamped to wildcards|記錄目標字串各位置是否已被逆向還原為萬用字元 '?']]\n        queue = deque([i for i in range(n - m + 1) if in_degree[i] == 0])\n        while queue:\n            curr_node = queue.popleft()\n            order.append(curr_node)\n            [[mod|for pos in range(curr_node, curr_node + m):|Erase newly covered positions in the window and relax dependent windows via graph[pos]|將視窗涵蓋的新位置標記為已還原，並透過該位置通知所有依賴視窗遞減入度]]\n                if not done[pos]:\n                    done[pos] = True\n                    for next_node in graph[pos]:\n                        in_degree[next_node] -= 1\n                        if in_degree[next_node] == 0:\n                            queue.append(next_node)\n\n        [[mod|return order[::-1] if all(done) else []|Reverse unstamping order into forward moves if every position was erased|若所有位置皆已還原為 '?'，反轉逆向拆解順序即為合法正向蓋章序列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "stamp": "abc",
+        "target": "ababc"
+      },
+      "expected": [
+        0,
+        2
+      ],
+      "stampingSequenceTest": true
+    },
+    {
+      "input": {
+        "stamp": "abca",
+        "target": "aabcaca"
+      },
+      "expected": [
+        3,
+        0,
+        1
+      ],
+      "stampingSequenceTest": true
+    },
+    {
+      "input": {
+        "stamp": "abc",
+        "target": "ababd"
+      },
+      "expected": [],
+      "stampingSequenceTest": true
+    },
+    {
+      "input": {
+        "stamp": "ab",
+        "target": "ba"
+      },
+      "expected": [],
+      "stampingSequenceTest": true
+    },
+    {
+      "input": {
+        "stamp": "xyz",
+        "target": "xyz"
+      },
+      "expected": [
+        0
+      ],
+      "stampingSequenceTest": true
+    },
+    {
+      "input": {
+        "stamp": "a",
+        "target": "aaaa"
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "stampingSequenceTest": true
+    },
+    {
+      "input": {
+        "stamp": "oz",
+        "target": "ooozz"
+      },
+      "expected": [
+        0,
+        1,
+        3,
+        2
+      ],
+      "stampingSequenceTest": true
+    },
+    {
+      "input": {
+        "stamp": "abc",
+        "target": "abccba"
+      },
+      "expected": [],
+      "stampingSequenceTest": true
+    }
+  ]
+}
