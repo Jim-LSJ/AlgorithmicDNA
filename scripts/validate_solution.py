@@ -1096,6 +1096,15 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and sorted(actual) == sorted(_src)
                 and all((actual[i] % 2) <= (actual[i + 1] % 2) for i in range(len(actual) - 1))
             )
+        elif tc.get("sortParity2Test"):
+            _src = inp["nums"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == len(_src)
+                and all(type(x) is int for x in actual)
+                and sorted(actual) == sorted(_src)
+                and all(actual[i] % 2 == i % 2 for i in range(len(actual)))
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
