@@ -1145,6 +1145,26 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                     matched = "".join(_buf) == _target
                 else:
                     matched = False
+        elif tc.get("diStringMatchTest"):
+            _s = inp["s"]
+            _n = len(_s)
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == _n + 1
+                and all(type(x) is int for x in actual)
+                and sorted(actual) == list(range(_n + 1))
+                and all(
+                    (actual[i] < actual[i + 1] if _s[i] == "I" else actual[i] > actual[i + 1])
+                    for i in range(_n)
+                )
+            )
+        elif tc.get("shortestSuperstringTest"):
+            _words = inp["words"]
+            matched = (
+                isinstance(actual, str)
+                and len(actual) == expected
+                and all(w in actual for w in _words)
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
