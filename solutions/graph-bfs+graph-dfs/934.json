@@ -1,0 +1,161 @@
+{
+  "problemId": 934,
+  "titleSlug": "shortest-bridge",
+  "title": "Shortest Bridge",
+  "titleZh": "最短的橋",
+  "difficulty": "Medium",
+  "rating": 1825.8,
+  "contest": "Weekly Contest 109",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-bridge/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs",
+    "graph/dfs"
+  ],
+  "templateVariant": [
+    "patterns/graph/bfs_2.py",
+    "patterns/graph/dfs_3.py"
+  ],
+  "variableMapping": {
+    "grid": "輸入的 n x n 二元矩陣，1 代表陸地、0 代表水域，包含恰好兩座島嶼",
+    "rows": "網格的列數 n（對應 dfs_3 的 rows）",
+    "cols": "網格的行數 n（對應 dfs_3 的 cols）",
+    "directions": "上下左右四個相鄰方向的座標偏移量（對應 dfs_3 的 directions）",
+    "visited": "已走訪網格座標集合，第一階段先存滿第一座島嶼，第二階段供 BFS 去重（對應 dfs_3 與 bfs_2 的 visited）",
+    "dfs": "迭代式四方向洪水填充函式，用以找出第一座島嶼的所有陸地格（對應 dfs_3 的 dfs）",
+    "stack": "迭代式 DFS 使用的座標堆疊，避免大網格遞迴深度溢位",
+    "cr": "從堆疊彈出的當前格子列索引",
+    "cc": "從堆疊彈出的當前格子行索引",
+    "dr": "四方向偏移量的列位移",
+    "dc": "四方向偏移量的行位移",
+    "nr": "相鄰格子的列索引",
+    "nc": "相鄰格子的行索引",
+    "start": "掃描網格找到的第一座島嶼起始陸地座標 (r, c)",
+    "level": "當前 BFS 層的所有網格座標清單，初始為第一座島嶼的全部格子（對應 bfs_2 的 level）",
+    "next_level": "下一層待展開的未走訪水域座標清單（對應 bfs_2 的 next_level）",
+    "steps": "已擴展的水域層數，即連接兩座島嶼所需翻轉的最少 0 的數量"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題為組合模板題（graph/dfs + graph/bfs）：目標是找出連接二維矩陣中兩座島嶼所需翻轉的最少水域格（0）數量。第一階段套用網格洪水填充模板（dfs_3），先定位第一座島嶼的任一陸地格 start，再以迭代式四方向 DFS 將第一座島嶼的所有陸地格加入 visited 集合（避免 100x100 蛇形島嶼觸發遞迴深度上限）。第二階段套用逐層廣度優先搜尋模板（bfs_2），將 visited 中的全部第一座島嶼格子作為多源 BFS 初始層 level，以 steps 記錄已翻轉的水域層數；每層向四方向擴展未走訪的鄰格，一旦首次觸及 grid[nr][nc] == 1 即代表抵達第二座島嶼，直接回傳 steps 即為最短橋長。每個格子最多進入 DFS 與 BFS 各一次，整體時間與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "shortestBridge",
+  "devPreview": [
+    "class Solution:",
+    "    def shortestBridge(self, grid: list[list[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "        visited: set[tuple[int, int]] = set()",
+    "",
+    "        def dfs(r: int, c: int) -> None:",
+    "            stack = [(r, c)]  # <- [MOD] 改用迭代式堆疊執行洪水填充 DFS，避免 100x100 網格上出現遞迴深度溢位",
+    "            visited.add((r, c))",
+    "            while stack:",
+    "                cr, cc = stack.pop()",
+    "                for dr, dc in directions:",
+    "                    nr, nc = cr + dr, cc + dc",
+    "                    if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited and grid[nr][nc] == 1:",
+    "                        visited.add((nr, nc))",
+    "                        stack.append((nr, nc))",
+    "",
+    "        start = next((r, c) for r in range(rows) for c in range(cols) if grid[r][c] == 1)  # <- [NEW] 定位第一座島嶼的任一陸地格作為洪水填充起點",
+    "        dfs(*start)",
+    "",
+    "        level = list(visited)  # <- [MOD] 將第一座島嶼的所有格子作為多源 BFS 的初始層",
+    "        steps = 0  # <- [NEW] 記錄已翻轉的水域層數（BFS 擴展步數）",
+    "        while level:",
+    "            next_level = []",
+    "            for r, c in level:",
+    "                for dr, dc in directions:  # <- [MOD] 改為在二維網格上向四方向展開相鄰格",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited:",
+    "                        if grid[nr][nc] == 1: return steps  # <- [NEW] 首次觸及未走訪的陸地格即為第二座島嶼，立即回傳最短橋長",
+    "                        visited.add((nr, nc))",
+    "                        next_level.append((nr, nc))",
+    "            level = next_level",
+    "            steps += 1  # <- [NEW] 每完整擴展完一層水域後將橋長加 1",
+    "        return steps"
+  ],
+  "annotatedCode": "class Solution:\n    def shortestBridge(self, grid: list[list[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n        visited: set[tuple[int, int]] = set()\n\n        def dfs(r: int, c: int) -> None:\n            [[mod|stack = [(r, c)]|Use an iterative stack for flood-fill DFS to avoid recursion limit on 100x100 grids|改用迭代式堆疊執行洪水填充 DFS，避免 100x100 網格上出現遞迴深度溢位]]\n            visited.add((r, c))\n            while stack:\n                cr, cc = stack.pop()\n                for dr, dc in directions:\n                    nr, nc = cr + dr, cc + dc\n                    if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited and grid[nr][nc] == 1:\n                        visited.add((nr, nc))\n                        stack.append((nr, nc))\n\n        [[new|start = next((r, c) for r in range(rows) for c in range(cols) if grid[r][c] == 1)|Locate any land cell belonging to the first island as the DFS seed|定位第一座島嶼的任一陸地格作為洪水填充起點]]\n        dfs(*start)\n\n        [[mod|level = list(visited)|Seed multi-source BFS frontier with all cells of the first island|將第一座島嶼的所有格子作為多源 BFS 的初始層]]\n        [[new|steps = 0|Track the number of water cells flipped (BFS layers expanded)|記錄已翻轉的水域層數（BFS 擴展步數）]]\n        while level:\n            next_level = []\n            for r, c in level:\n                [[mod|for dr, dc in directions:|Expand 4-directionally on the 2D grid instead of an adjacency list|改為在二維網格上向四方向展開相鄰格]]\n                    nr, nc = r + dr, c + dc\n                    if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited:\n                        [[new|if grid[nr][nc] == 1: return steps|First unvisited land cell reached belongs to the second island; return bridge length|首次觸及未走訪的陸地格即為第二座島嶼，立即回傳最短橋長]]\n                        visited.add((nr, nc))\n                        next_level.append((nr, nc))\n            level = next_level\n            [[new|steps += 1|Increment bridge length after expanding one full water layer|每完整擴展完一層水域後將橋長加 1]]\n        return steps\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [0, 1],
+          [1, 0]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 0],
+          [0, 0, 0],
+          [0, 0, 1]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1, 1, 1],
+          [1, 0, 0, 0, 1],
+          [1, 0, 1, 0, 1],
+          [1, 0, 0, 0, 1],
+          [1, 1, 1, 1, 1]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 0, 1]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1, 1],
+          [0, 0, 0, 0],
+          [0, 0, 0, 0],
+          [1, 1, 1, 1]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 0, 0],
+          [1, 0, 0, 0],
+          [0, 0, 0, 1],
+          [0, 0, 1, 1]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0],
+          [0, 1]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

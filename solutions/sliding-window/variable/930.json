@@ -1,0 +1,171 @@
+{
+  "problemId": 930,
+  "titleSlug": "binary-subarrays-with-sum",
+  "title": "Binary Subarrays With Sum",
+  "titleZh": "和相同的二元子陣列",
+  "difficulty": "Medium",
+  "rating": 1591.5,
+  "contest": "Weekly Contest 108",
+  "leetcodeUrl": "https://leetcode.com/problems/binary-subarrays-with-sum/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sliding Window",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "nums": "輸入的二元陣列，元素僅為 0 或 1",
+    "goal": "目標子陣列總和",
+    "target": "輔助函式 count_at_most 的子陣列總和上限",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "total": "目前視窗 [left, right] 內的元素總和",
+    "count": "目前累計總和不超過 target 的連續子陣列數量"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求計算二元陣列中總和恰為 goal 的非空連續子陣列數量。由於陣列元素僅為 0 或 1（皆為非負整數），子陣列總和隨視窗擴張具單調遞增性，可直接套用可變長度滑動視窗的「計算合法子陣列數量」模板（variable_1.py），並搭配排容原理將「總和恰為 goal」拆解為 count_at_most(goal) - count_at_most(goal - 1)。在輔助函式 count_at_most(target) 中，若 target < 0（對應 goal == 0 時的 goal - 1）直接回傳 0；否則透過右指標 right 擴張視窗累加 total，當 total > target 時收縮左指標 left，並將以 right 結尾的合法子陣列數 right + 1 - left 累加至 count。相較前綴和搭配雜湊表的 O(n) 空間解法，此滑動視窗作法僅需兩次線性掃描，時間複雜度為 O(n)，空間複雜度最佳化至 O(1)。",
+  "entryPoint": "numSubarraysWithSum",
+  "devPreview": [
+    "class Solution:",
+    "    def numSubarraysWithSum(self, nums: list[int], goal: int) -> int:",
+    "        def count_at_most(target: int) -> int:  # <- [NEW] 定義輔助函式，計算總和不超過 target 的連續子陣列總數",
+    "            if target < 0:  # <- [NEW] 當 target 小於 0 時（例如 goal == 0 的 goal - 1）無合法子陣列，直接回傳 0",
+    "                return 0",
+    "            left = 0",
+    "            total = 0",
+    "            count = 0",
+    "",
+    "            for right in range(len(nums)):",
+    "                # expand",
+    "                total += nums[right]",
+    "",
+    "                # shrink",
+    "                while total > target:",
+    "                    total -= nums[left]",
+    "                    left += 1",
+    "",
+    "                # update",
+    "                count += (right + 1 - left)",
+    "",
+    "            return count",
+    "",
+    "        return count_at_most(goal) - count_at_most(goal - 1)  # <- [NEW] 透過排容原理相減：總和恰為 goal 的子陣列數等於總和 <= goal 減去總和 <= goal - 1"
+  ],
+  "annotatedCode": "class Solution:\n    def numSubarraysWithSum(self, nums: list[int], goal: int) -> int:\n        [[new|def count_at_most(target: int) -> int:|Define helper counting subarrays with sum at most target|定義輔助函式，計算總和不超過 target 的連續子陣列總數]]\n            [[new|if target < 0:|Return 0 when target is negative (e.g. goal - 1 when goal == 0)|當 target 小於 0 時（例如 goal == 0 的 goal - 1）無合法子陣列，直接回傳 0]]\n                return 0\n            left = 0\n            total = 0\n            count = 0\n\n            for right in range(len(nums)):\n                # expand\n                total += nums[right]\n\n                # shrink\n                while total > target:\n                    total -= nums[left]\n                    left += 1\n\n                # update\n                count += (right + 1 - left)\n\n            return count\n\n        [[new|return count_at_most(goal) - count_at_most(goal - 1)|Use inclusion-exclusion: subarrays with sum == goal equal sum <= goal minus sum <= goal - 1|透過排容原理相減：總和恰為 goal 的子陣列數等於總和 <= goal 減去總和 <= goal - 1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "goal": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goal": 0
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "goal": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "goal": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "goal": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "goal": 4
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "goal": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "goal": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "goal": 1
+      },
+      "expected": 12
+    }
+  ]
+}

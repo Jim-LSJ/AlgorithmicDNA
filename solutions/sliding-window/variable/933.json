@@ -1,0 +1,197 @@
+{
+  "problemId": 933,
+  "titleSlug": "number-of-recent-calls",
+  "title": "Number of Recent Calls",
+  "titleZh": "最近的請求次數",
+  "difficulty": "Easy",
+  "rating": 1337.8,
+  "contest": "Weekly Contest 109",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-recent-calls/",
+  "officialTags": [
+    "Design",
+    "Queue",
+    "Data Stream"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "queue": "雙端佇列（實例屬性，維護時間區間 [t - 3000, t] 內的嚴格遞增請求時間戳，對應模板中的滑動視窗）",
+    "t": "本次 ping 呼叫傳入的請求時間戳（毫秒），保證嚴格遞增，對應模板中新加入的右端點"
+  },
+  "complexity": {
+    "time": "O(1) amortized per ping call (O(N) total for N calls)",
+    "space": "O(W) where W <= 3001 is the maximum number of requests within a 3000 ms window"
+  },
+  "summary": "由於每次呼叫 ping(t) 傳入的時間戳 t 保證嚴格遞增，所有落在閉區間 [t - 3000, t] 內的請求天然構成一個右端擴張、左端收縮的線上滑動視窗。類別初始化時建立雙端佇列 self.queue；每次呼叫 ping(t) 時先將 t 加入隊尾以擴展視窗右端，接著只要隊首元素小於 t - 3000 就持續從隊首彈出過期請求以收縮視窗左端，最後回傳 len(self.queue) 即為最近 3000 毫秒內的請求總數。每個時間戳至多入隊與出隊各一次，單次呼叫均攤時間複雜度為 O(1)，佇列中最多同時保存 3001 筆請求，空間複雜度為 O(W)（W <= 3001）。",
+  "entryPoint": "RecentCounter",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class RecentCounter:",
+    "    def __init__(self):",
+    "        self.queue: deque[int] = deque()  # <- [MOD] 改以實例雙端佇列維護線上時間滑動視窗，取代靜態陣列左右指標",
+    "",
+    "    def ping(self, t: int) -> int:",
+    "        self.queue.append(t)",
+    "        while self.queue[0] < t - 3000:  # <- [MOD] 當隊首時間戳早於 t - 3000 時持續自左端移除過期請求",
+    "            self.queue.popleft()",
+    "        return len(self.queue)  # <- [MOD] 回傳目前佇列長度作為區間 [t - 3000, t] 內的最近請求次數"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass RecentCounter:\n    def __init__(self):\n        [[mod|self.queue: deque[int] = deque()|Use a persistent deque to represent the online sliding time window instead of array indices|改以實例雙端佇列維護線上時間滑動視窗，取代靜態陣列左右指標]]\n\n    def ping(self, t: int) -> int:\n        self.queue.append(t)\n        [[mod|while self.queue[0] < t - 3000:|Evict expired timestamps strictly older than t - 3000 from the left of the window|當隊首時間戳早於 t - 3000 時持續自左端移除過期請求]]\n            self.queue.popleft()\n        [[mod|return len(self.queue)|Return the current window size as the count of recent calls in [t - 3000, t]|回傳目前佇列長度作為區間 [t - 3000, t] 內的最近請求次數]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RecentCounter",
+          "ping",
+          "ping",
+          "ping",
+          "ping"
+        ],
+        "args": [
+          [],
+          [1],
+          [100],
+          [3001],
+          [3002]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RecentCounter",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping"
+        ],
+        "args": [
+          [],
+          [1],
+          [3000],
+          [3001],
+          [3002],
+          [6001],
+          [6002],
+          [6003]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RecentCounter",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping"
+        ],
+        "args": [
+          [],
+          [10],
+          [20],
+          [30],
+          [5000],
+          [8000],
+          [8001],
+          [12000]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        1,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RecentCounter",
+          "ping"
+        ],
+        "args": [
+          [],
+          [1000000000]
+        ]
+      },
+      "expected": [
+        null,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RecentCounter",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping",
+          "ping"
+        ],
+        "args": [
+          [],
+          [1000],
+          [1500],
+          [2000],
+          [2500],
+          [3000],
+          [4500],
+          [4501],
+          [5501]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        5,
+        5,
+        5,
+        4
+      ]
+    }
+  ]
+}

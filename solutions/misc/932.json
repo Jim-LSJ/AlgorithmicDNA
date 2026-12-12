@@ -1,0 +1,158 @@
+{
+  "problemId": 932,
+  "titleSlug": "beautiful-array",
+  "title": "Beautiful Array",
+  "titleZh": "漂亮陣列",
+  "difficulty": "Medium",
+  "rating": 2294.1,
+  "contest": "Weekly Contest 108",
+  "leetcodeUrl": "https://leetcode.com/problems/beautiful-array/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Divide and Conquer"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "目標漂亮陣列的長度，元素須為 1 到 n 的一個排列",
+    "memo": "記憶化雜湊表，快取各子問題規模 m 對應的漂亮陣列，避免重複計算",
+    "m": "當前分治子問題的陣列長度（代表排列範圍 1 到 m）",
+    "odds": "由規模 (m + 1) // 2 的子漂亮陣列經線性映射 2x - 1 產生的左半奇數段",
+    "evens": "由規模 m // 2 的子漂亮陣列經線性映射 2x 產生的右半偶數段",
+    "x": "子問題漂亮陣列中的元素值，用於仿射變換映射至奇數或偶數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "利用奇偶分離與仿射變換（Affine Transformation）不變性，透過記憶化分治在 O(n) 時間與 O(n) 空間內構造長度為 n 的漂亮陣列。核心數學觀察有二：（1）奇偶分離性質：若將 [1, m] 中的所有奇數置於左半部、所有偶數置於右半部，則任意跨越左右兩半的數對 nums[i] + nums[j] 必為奇數，絕不可能等於偶數 2 * nums[k]，因此只需分別保證左半奇數段與右半偶數段內部各自滿足漂亮陣列條件；（2）仿射變換不變性：若陣列 A 為漂亮陣列，則對每個元素套用線性映射 a * x + b（a ≠ 0）後仍為漂亮陣列，因為等差中項關係在線性變換下完全等價。因此對於規模 m，我們遞迴取得規模 (m + 1) // 2 與 m // 2 的子漂亮陣列，分別透過 2x - 1 與 2x 映射為 [1, m] 內的奇數段與偶數段後串接即可。由於每次切分產生的相鄰規模至多相差 1，遞迴樹每一層最多只會出現兩種不同的子問題規模，配合 memo 記憶化後各層總長度呈幾何級數遞減，總時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "beautifulArray",
+  "devPreview": [
+    "class Solution:",
+    "    def beautifulArray(self, n: int) -> list[int]:",
+    "        memo = {1: [1]}  # <- [NEW] 記憶化基底表，每層遞迴最多只會存取兩種相鄰規模，使總時間複雜度降至 O(n)",
+    "",
+    "        def build(m: int) -> list[int]:",
+    "            if m in memo:",
+    "                return memo[m]",
+    "            odds = [2 * x - 1 for x in build((m + 1) // 2)]  # <- [NEW] 線性變換 2x - 1 保持漂亮陣列性質，產生 [1, m] 中所有奇數並置於左半部",
+    "            evens = [2 * x for x in build(m // 2)]  # <- [NEW] 線性變換 2x 保持漂亮陣列性質，產生 [1, m] 中所有偶數並置於右半部",
+    "            memo[m] = odds + evens  # <- [NEW] 將奇數段置於偶數段之前，跨半部任兩數之和必為奇數，不可能等於 2 * nums[k]（偶數）",
+    "            return memo[m]",
+    "",
+    "        return build(n)"
+  ],
+  "annotatedCode": "class Solution:\n    def beautifulArray(self, n: int) -> list[int]:\n        [[new|memo = {1: [1]}|Base case memoization table; each recursion level visits at most two distinct sizes, yielding O(n) total work|記憶化基底表，每層遞迴最多只會存取兩種相鄰規模，使總時間複雜度降至 O(n)]]\n\n        def build(m: int) -> list[int]:\n            if m in memo:\n                return memo[m]\n            [[new|odds = [2 * x - 1 for x in build((m + 1) // 2)]|Affine map 2x - 1 preserves the beautiful property and generates all odd values in [1, m]|線性變換 2x - 1 保持漂亮陣列性質，產生 [1, m] 中所有奇數並置於左半部]]\n            [[new|evens = [2 * x for x in build(m // 2)]|Affine map 2x preserves the beautiful property and generates all even values in [1, m]|線性變換 2x 保持漂亮陣列性質，產生 [1, m] 中所有偶數並置於右半部]]\n            [[new|memo[m] = odds + evens|Concatenating odds before evens ensures any cross-half pair has an odd sum and can never equal 2 * nums[k]|將奇數段置於偶數段之前，跨半部任兩數之和必為奇數，不可能等於 2 * nums[k]（偶數）]]\n            return memo[m]\n\n        return build(n)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": [
+        1,
+        3,
+        2,
+        4
+      ],
+      "beautifulArrayTest": true
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": [
+        1,
+        5,
+        3,
+        2,
+        4
+      ],
+      "beautifulArrayTest": true
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": [
+        1
+      ],
+      "beautifulArrayTest": true
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": [
+        1,
+        2
+      ],
+      "beautifulArrayTest": true
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": [
+        1,
+        3,
+        2
+      ],
+      "beautifulArrayTest": true
+    },
+    {
+      "input": {
+        "n": 7
+      },
+      "expected": [
+        1,
+        5,
+        3,
+        7,
+        2,
+        6,
+        4
+      ],
+      "beautifulArrayTest": true
+    },
+    {
+      "input": {
+        "n": 8
+      },
+      "expected": [
+        1,
+        5,
+        3,
+        7,
+        2,
+        6,
+        4,
+        8
+      ],
+      "beautifulArrayTest": true
+    },
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": true,
+      "beautifulArrayTest": true
+    },
+    {
+      "input": {
+        "n": 50
+      },
+      "expected": true,
+      "beautifulArrayTest": true
+    },
+    {
+      "input": {
+        "n": 100
+      },
+      "expected": true,
+      "beautifulArrayTest": true
+    }
+  ]
+}
