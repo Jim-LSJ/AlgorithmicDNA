@@ -1,0 +1,188 @@
+{
+  "problemId": 968,
+  "titleSlug": "binary-tree-cameras",
+  "title": "Binary Tree Cameras",
+  "titleZh": "監控二元樹",
+  "difficulty": "Hard",
+  "rating": 2124.1,
+  "contest": "Weekly Contest 117",
+  "leetcodeUrl": "https://leetcode.com/problems/binary-tree-cameras/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "cameras": "累計安裝的攝影機總數，初始化為 0",
+    "postorder": "後序遞迴函式（對應模板的 postorder），回傳節點狀態：0 表示未監控、1 表示已裝攝影機、2 表示已被監控",
+    "node": "當前進行後序走訪的二元樹節點（對應模板的 node）",
+    "left": "左子節點回傳的監控狀態（0、1 或 2）",
+    "right": "右子節點回傳的監控狀態（0、1 或 2）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h) (recursion stack, where h is the height of the tree, O(n) worst case for skewed trees)"
+  },
+  "summary": "要以最少的攝影機監控整棵二元樹，貪心策略是由葉節點往根節點自底向上決策：盡量不在葉節點放置攝影機，而是放在其父節點上以同時覆蓋更多節點。因此沿用二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)），定義三種狀態：0 代表尚未被監控、1 代表已安裝攝影機、2 代表已被監控（但本身無攝影機）。空節點視為狀態 2，讓葉節點不需安裝攝影機並回傳 0；在後序位置，若左右子節點任一為 0，則當前節點必須安裝攝影機（cameras += 1）並回傳 1；否則若任一子節點為 1，當前節點已被覆蓋並回傳 2；否則兩子節點皆為 2，當前節點回傳 0 交由父節點覆蓋。最後若根節點回傳 0，額外補裝一台攝影機即可。時間複雜度為 O(n)，空間複雜度為 O(h)。",
+  "entryPoint": "minCameraCover",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def minCameraCover(self, root: Optional[TreeNode]) -> int:",
+    "        cameras = 0  # <- [NEW] 記錄最少需要安裝的攝影機數量",
+    "",
+    "        def postorder(node: Optional[TreeNode]) -> int:",
+    "            nonlocal cameras",
+    "            if not node:",
+    "                return 2  # <- [MOD] 空節點視為已被監控（狀態 2），避免在葉節點浪費攝影機",
+    "            left = postorder(node.left)",
+    "            right = postorder(node.right)",
+    "            if left == 0 or right == 0:  # <- [MOD] 後序貪心判斷：若任一子節點未被監控（狀態 0），必須在當前節點安裝攝影機",
+    "                cameras += 1",
+    "                return 1",
+    "            if left == 1 or right == 1:  # <- [NEW] 若任一子節點已安裝攝影機（狀態 1），當前節點即被監控（狀態 2）",
+    "                return 2",
+    "            return 0  # <- [NEW] 左右子節點皆已被監控但無攝影機，當前節點標記為未監控（狀態 0）交由父節點處理",
+    "",
+    "        if postorder(root) == 0:  # <- [NEW] 若根節點走訪後仍處於未監控狀態，則需額外在根節點安裝一台攝影機",
+    "            cameras += 1",
+    "        return cameras"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def minCameraCover(self, root: Optional[TreeNode]) -> int:\n        [[new|cameras = 0|Track the minimum number of cameras installed|記錄最少需要安裝的攝影機數量]]\n\n        def postorder(node: Optional[TreeNode]) -> int:\n            nonlocal cameras\n            if not node:\n                [[mod|return 2|Treat null node as covered so leaves do not place cameras|空節點視為已被監控（狀態 2），避免在葉節點浪費攝影機]]\n            left = postorder(node.left)\n            right = postorder(node.right)\n            [[mod|if left == 0 or right == 0:|Greedy postorder check: place camera here if either child is uncovered|後序貪心判斷：若任一子節點未被監控（狀態 0），必須在當前節點安裝攝影機]]\n                cameras += 1\n                return 1\n            [[new|if left == 1 or right == 1:|Current node is covered if either child has a camera|若任一子節點已安裝攝影機（狀態 1），當前節點即被監控（狀態 2）]]\n                return 2\n            [[new|return 0|Both children are covered without cameras, leaving current node uncovered|左右子節點皆已被監控但無攝影機，當前節點標記為未監控（狀態 0）交由父節點處理]]\n\n        [[new|if postorder(root) == 0:|Install an extra camera if the root itself remains uncovered|若根節點走訪後仍處於未監控狀態，則需額外在根節點安裝一台攝影機]]\n            cameras += 1\n        return cameras\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          null,
+          0,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          null,
+          0,
+          null,
+          0,
+          null,
+          null,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          null,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          null,
+          0,
+          null,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          0,
+          0,
+          0,
+          0,
+          null,
+          null,
+          0,
+          0,
+          null,
+          null,
+          0
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 3
+    }
+  ]
+}

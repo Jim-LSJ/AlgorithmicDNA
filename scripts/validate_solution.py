@@ -1165,6 +1165,30 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and len(actual) == expected
                 and all(w in actual for w in _words)
             )
+        elif tc.get("pancakeSortTest"):
+            _arr = list(inp["arr"])
+            _n = len(_arr)
+            if (
+                isinstance(actual, list)
+                and len(actual) <= 10 * _n
+                and all(type(k) is int and 1 <= k <= _n for k in actual)
+            ):
+                _cur = list(_arr)
+                for k in actual:
+                    _cur[:k] = reversed(_cur[:k])
+                matched = _cur == sorted(_arr)
+            else:
+                matched = False
+        elif tc.get("strWithout3a3bTest"):
+            _a, _b = inp["a"], inp["b"]
+            matched = (
+                isinstance(actual, str)
+                and len(actual) == _a + _b
+                and actual.count("a") == _a
+                and actual.count("b") == _b
+                and "aaa" not in actual
+                and "bbb" not in actual
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)

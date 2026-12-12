@@ -1,0 +1,163 @@
+{
+  "problemId": 956,
+  "titleSlug": "tallest-billboard",
+  "title": "Tallest Billboard",
+  "titleZh": "最高的广告牌",
+  "difficulty": "Hard",
+  "rating": 2381.5,
+  "contest": "Weekly Contest 114",
+  "leetcodeUrl": "https://leetcode.com/problems/tallest-billboard/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Meet in the Middle",
+    "Knapsack Problem",
+    "0-1 Knapsack"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_2.py",
+  "variableMapping": {
+    "rods": "輸入的鋼筋長度陣列，對應 0-1 背包中每根最多使用一次的物品清單 items",
+    "dp": "以兩側支架高度差 diff 為鍵的動態規劃雜湊表，dp[diff] 表示達成高度差 diff 時較矮支架的最大高度",
+    "rod": "當前枚舉的鋼筋長度（對應模板中的 item）",
+    "next_dp": "當前鋼筋的下一層動態規劃表副本，預先保留不選該鋼筋的狀態並避免同層重複使用",
+    "diff": "兩側支架當前的高度差（高側減矮側），對應 0-1 背包的狀態索引",
+    "shorter": "在高度差 diff 下較矮一側支架的最大高度",
+    "taller_diff": "將當前鋼筋焊在較高支架後的新高度差 diff + rod",
+    "shorter_diff": "將當前鋼筋焊在較矮支架後的新高度差 abs(diff - rod)",
+    "new_shorter": "將當前鋼筋焊在較矮支架後的新較矮側高度 shorter + min(diff, rod)"
+  },
+  "complexity": {
+    "time": "O(n * sum(rods))",
+    "space": "O(sum(rods))"
+  },
+  "summary": "本題可視為以「兩側支架高度差」為狀態索引的 0-1 背包（0-1 Knapsack）動態規劃問題。每根鋼筋 rod 最多只能使用一次，且有三種決策：不使用、焊在較高支架上、或焊在較矮支架上。定義雜湊表 dp[diff] 表示當兩側支架高度差為 diff（高側減矮側）時，較矮支架所能達成的最大高度，初始化 dp = {0: 0}。外層逐一枚舉每根鋼筋 rod，先複製一份 next_dp = dp.copy() 保留「不選該鋼筋」的結果並避免同層重複轉移；接著遍歷上一層所有 (diff, shorter)：若焊在較高側，高度差變為 diff + rod 且較矮側維持 shorter；若焊在較矮側，新高度差為 abs(diff - rod)，新較矮側高度則為 shorter + min(diff, rod)（當 rod <= diff 時矮側增加 rod，當 rod > diff 時原較高側 shorter + diff 成為新的較矮側）。最終高度差為 0 時的 dp[0] 即為兩側等高的最大廣告牌高度。時間複雜度為 O(n * sum(rods))，空間複雜度為 O(sum(rods))。",
+  "entryPoint": "tallestBillboard",
+  "devPreview": [
+    "class Solution:",
+    "    def tallestBillboard(self, rods: list[int]) -> int:",
+    "        dp = {0: 0}  # <- [MOD] 改用雜湊表以兩側支架高度差為鍵，記錄較矮支架的最大高度",
+    "",
+    "        for rod in rods:",
+    "            next_dp = dp.copy()  # <- [NEW] 複製上一層狀態以保留不選當前鋼筋的選擇，並確保每根鋼筋最多使用一次",
+    "            for diff, shorter in dp.items():",
+    "                taller_diff = diff + rod  # <- [MOD] 將鋼筋焊在較高支架上，使兩側高度差增加 rod",
+    "                next_dp[taller_diff] = max(next_dp.get(taller_diff, 0), shorter)",
+    "",
+    "                shorter_diff = abs(diff - rod)  # <- [NEW] 將鋼筋焊在較矮支架上，高度差縮小或反轉為 abs(diff - rod)",
+    "                new_shorter = shorter + min(diff, rod)  # <- [NEW] 更新較矮支架高度：未反超時增加 rod，反超時原較高側成為新較矮側",
+    "                next_dp[shorter_diff] = max(next_dp.get(shorter_diff, 0), new_shorter)",
+    "            dp = next_dp",
+    "",
+    "        return dp[0]  # <- [MOD] 回傳高度差為 0 時兩側支架能達成的最大等高"
+  ],
+  "annotatedCode": "class Solution:\n    def tallestBillboard(self, rods: list[int]) -> int:\n        [[mod|dp = {0: 0}|Index DP by height difference between supports storing max shorter height|改用雜湊表以兩側支架高度差為鍵，記錄較矮支架的最大高度]]\n\n        for rod in rods:\n            [[new|next_dp = dp.copy()|Snapshot previous DP layer to preserve skipping the rod and prevent reuse|複製上一層狀態以保留不選當前鋼筋的選擇，並確保每根鋼筋最多使用一次]]\n            for diff, shorter in dp.items():\n                [[mod|taller_diff = diff + rod|Add rod to the taller support, increasing the height difference|將鋼筋焊在較高支架上，使兩側高度差增加 rod]]\n                next_dp[taller_diff] = max(next_dp.get(taller_diff, 0), shorter)\n\n                [[new|shorter_diff = abs(diff - rod)|Add rod to the shorter support, shrinking or flipping the height difference|將鋼筋焊在較矮支架上，高度差縮小或反轉為 abs(diff - rod)]]\n                [[new|new_shorter = shorter + min(diff, rod)|Update shorter support height whether rod surpasses the taller side or not|更新較矮支架高度：未反超時增加 rod，反超時原較高側成為新較矮側]]\n                next_dp[shorter_diff] = max(next_dp.get(shorter_diff, 0), new_shorter)\n            dp = next_dp\n\n        [[mod|return dp[0]|Return max equal support height when height difference is zero|回傳高度差為 0 時兩側支架能達成的最大等高]]\n",
+  "testCases": [
+    {
+      "input": {
+        "rods": [
+          1,
+          2,
+          3,
+          6
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "rods": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "rods": [
+          1,
+          2
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "rods": [
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "rods": [
+          7,
+          7
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "rods": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "rods": [
+          3,
+          4,
+          3,
+          3,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "rods": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      "expected": 1000
+    }
+  ]
+}

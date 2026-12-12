@@ -1,0 +1,128 @@
+{
+  "problemId": 964,
+  "titleSlug": "least-operators-to-express-number",
+  "title": "Least Operators to Express Number",
+  "titleZh": "表示數字的最少運算符",
+  "difficulty": "Hard",
+  "rating": 2594.1,
+  "contest": "Weekly Contest 116",
+  "leetcodeUrl": "https://leetcode.com/problems/least-operators-to-express-number/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Memoization"
+  ],
+  "patternIds": [
+    "dp/state-machine"
+  ],
+  "templateVariant": "patterns/dp/state-machine_1.py",
+  "variableMapping": {
+    "x": "x (給定的基底正整數，2 <= x <= 100)",
+    "target": "target (待表示的目標正整數，隨迴圈逐位除以 x 拆解為 x 進位數字)",
+    "pos": "pos (處理至當前位數且無向高位進位時，精確湊出低位前綴所需的最少運算符數，含首項符號，初始為 0)",
+    "neg": "neg (處理至當前位數且向高位借位 1 單位 x^(k+1) 時，以補數相減湊出低位所需的最少運算符數，初始為 math.inf)",
+    "k": "k (當前處理的 x 進位冪次索引，從 0 起算)",
+    "r": "r (target 除以 x 的當前位餘數，滿足 0 <= r < x)",
+    "cost": "cost (建構單一 ±x^k 項含前置正負號所需的運算符數：k = 0 時 x/x 耗費 2，k >= 1 時耗費 k)",
+    "prev_pos": "prev_pos (暫存上一位數的 pos 狀態值，避免更新 pos 後覆蓋 neg 狀態的轉移來源)"
+  },
+  "complexity": {
+    "time": "O(log_x(target))",
+    "space": "O(1)"
+  },
+  "summary": "將 target 展開為 x 進位表示，由於乘除優先於加減且無括號，每個加減項必為 ±x^k（k >= 0）。若先將每個項目的前置加減號一併計入，建構單一 ±x^0（即 x/x）需 2 個運算符，單一 ±x^k（k >= 1）需 k 個運算符，最後再扣除首項不需前置正號的 1 個運算符。套用雙狀態滾動狀態機動態規劃（state-machine_1.py）模板，由低位 k = 0 往高位推進並維護兩個狀態：pos 表示不向高位進位（精確湊出當前低位）的最小成本，初始為 0；neg 表示向高位借 1 單位 x^(k+1)（改用負項補數湊出當前低位）的最小成本，初始為 math.inf。每位拆出餘數 r = target % x 後，pos 可由前一位 pos 補 r 項或前一位 neg 吸收進位補 r + 1 項轉移；neg 則由前一位 prev_pos 減 (x - r) 項或前一位 neg 減 (x - r - 1) 項轉移。迴圈結束後比較不補高位項 pos 與補 1 項 x^k 的 neg + k，取較小值減 1 即為答案，時間複雜度 O(log_x(target))，空間複雜度 O(1)。",
+  "entryPoint": "leastOpsExpressTarget",
+  "devPreview": [
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def leastOpsExpressTarget(self, x: int, target: int) -> int:",
+    "        pos = 0",
+    "        neg = math.inf",
+    "        k = 0",
+    "",
+    "        while target > 0:",
+    "            target, r = divmod(target, x)  # <- [NEW] 由低位至高位逐位拆解 target 的 x 進位數字 r",
+    "            cost = 2 if k == 0 else k  # <- [NEW] 單一 ±x^k 項（含前置正負號）的運算符成本：k=0 為 2（x/x），其餘為 k",
+    "            prev_pos = pos",
+    "            pos = min(pos + r * cost, neg + (r + 1) * cost)  # <- [MOD] 無進位狀態：由 pos 補 r 項，或由 neg 吸收進位補 r + 1 項",
+    "            neg = min(prev_pos + (x - r) * cost, neg + (x - r - 1) * cost)  # <- [MOD] 借位狀態：由 prev_pos 減 (x - r) 項，或由 neg 減 (x - r - 1) 項以向高位進位 1",
+    "            k += 1",
+    "",
+    "        return min(pos, neg + k) - 1  # <- [MOD] 結算最高位是否需補 1 項 x^k，並扣除首項不需前置正號的 1 個運算符"
+  ],
+  "annotatedCode": "import math\n\n\nclass Solution:\n    def leastOpsExpressTarget(self, x: int, target: int) -> int:\n        pos = 0\n        neg = math.inf\n        k = 0\n\n        while target > 0:\n            [[new|target, r = divmod(target, x)|Extract base-x digit r at power k from least to most significant|由低位至高位逐位拆解 target 的 x 進位數字 r]]\n            [[new|cost = 2 if k == 0 else k|Unit operator cost per x^k term including sign: 2 for x/x, k for x^k|單一 ±x^k 項（含前置正負號）的運算符成本：k=0 為 2（x/x），其餘為 k]]\n            prev_pos = pos\n            [[mod|pos = min(pos + r * cost, neg + (r + 1) * cost)|No-carry state: add r terms from pos or r + 1 terms absorbing incoming carry from neg|無進位狀態：由 pos 補 r 項，或由 neg 吸收進位補 r + 1 項]]\n            [[mod|neg = min(prev_pos + (x - r) * cost, neg + (x - r - 1) * cost)|Borrow state: subtract (x - r) from prev_pos or (x - r - 1) from neg to carry +1 to x^(k+1)|借位狀態：由 prev_pos 減 (x - r) 項，或由 neg 減 (x - r - 1) 項以向高位進位 1]]\n            k += 1\n\n        [[mod|return min(pos, neg + k) - 1|Resolve optional final carry of 1 * x^k and subtract 1 for the leading term without sign|結算最高位是否需補 1 項 x^k，並扣除首項不需前置正號的 1 個運算符]]\n",
+  "testCases": [
+    {
+      "input": {
+        "x": 3,
+        "target": 19
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "x": 5,
+        "target": 501
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "x": 100,
+        "target": 100000000
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "x": 2,
+        "target": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "x": 2,
+        "target": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "x": 2,
+        "target": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "x": 2,
+        "target": 200000000
+      },
+      "expected": 113
+    },
+    {
+      "input": {
+        "x": 100,
+        "target": 200000000
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "x": 3,
+        "target": 929
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "x": 5,
+        "target": 123456789
+      },
+      "expected": 101
+    }
+  ]
+}

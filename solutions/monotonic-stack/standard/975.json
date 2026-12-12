@@ -1,0 +1,142 @@
+{
+  "problemId": 975,
+  "titleSlug": "odd-even-jump",
+  "title": "Odd Even Jump",
+  "titleZh": "奇偶跳",
+  "difficulty": "Hard",
+  "rating": 2079.2,
+  "contest": "Weekly Contest 119",
+  "leetcodeUrl": "https://leetcode.com/problems/odd-even-jump/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Stack",
+    "Sorting",
+    "Monotonic Stack",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "arr": "輸入整數陣列",
+    "n": "陣列長度",
+    "make_next_jump": "利用單調堆疊由排序後的索引序列預計算下一跳目標陣列的輔助函式",
+    "order": "依數值與索引排序後的索引序列（對應模板中的 nums）",
+    "next_jump": "記錄每個索引在指定跳躍規則下的下一個合法目標索引（無合法跳躍則為 -1）",
+    "stack": "維護遞減索引的單調堆疊（對應模板中的 stack）",
+    "idx": "排序序列中當前掃描到的索引（對應模板中的 num）",
+    "order_odd": "依 (arr[i], i) 升序排列的索引序列，用於計算奇數跳目標",
+    "order_even": "依 (-arr[i], i) 降序排列的索引序列，用於計算偶數跳目標",
+    "next_higher": "每個索引執行奇數跳時的下一個目標索引陣列",
+    "next_lower": "每個索引執行偶數跳時的下一個目標索引陣列",
+    "higher": "布林 DP 陣列，higher[i] 表示從索引 i 以奇數跳出發能否到達終點",
+    "lower": "布林 DP 陣列，lower[i] 表示從索引 i 以偶數跳出發能否到達終點",
+    "i": "反向 DP 迴圈中的當前起始索引",
+    "hi": "索引 i 執行奇數跳的目標索引 next_higher[i]",
+    "lo": "索引 i 執行偶數跳的目標索引 next_lower[i]"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序結合單調堆疊（Monotonic Stack）預計算跳躍目標，再以反向雙狀態動態規劃求解可到達終點的起始索引數。第一階段將所有索引分別依 (arr[i], i) 升序與 (-arr[i], i) 降序排列，由於同值時依索引升序排列，掃描排序後的索引序列並維護單調遞減索引堆疊 stack：每當當前索引 idx 大於棧頂索引時，idx 即是棧頂索引在該排序規則下首次出現的右側合法目標，彈出並記錄於 next_higher（奇數跳）或 next_lower（偶數跳）。第二階段建立雙狀態布林陣列 higher 與 lower，終點 n - 1 兩者皆為 True，接著由 n - 2 倒推至 0：若奇數跳目標 hi 存在則 higher[i] = lower[hi]，若偶數跳目標 lo 存在則 lower[i] = higher[lo]。最後因所有起點的第一步皆為奇數跳，回傳 sum(higher)。排序耗時 O(n log n)，單調堆疊與 DP 各為 O(n)，總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "oddEvenJumps",
+  "devPreview": [
+    "class Solution:",
+    "    def oddEvenJumps(self, arr: list[int]) -> int:",
+    "        n = len(arr)",
+    "",
+    "        def make_next_jump(order: list[int]) -> list[int]:",
+    "            next_jump = [-1] * n",
+    "            stack = []",
+    "            for idx in order:",
+    "                while stack and stack[-1] < idx:  # <- [MOD] 改為單調遞減索引堆疊，當較大索引出現時即找到棧頂元素的下一個合法跳躍目標",
+    "                    next_jump[stack.pop()] = idx  # <- [MOD] 將當前索引 idx 記錄為被彈出索引的下一個跳躍目標",
+    "                stack.append(idx)",
+    "            return next_jump",
+    "",
+    "        order_odd = sorted(range(n), key=lambda i: (arr[i], i))  # <- [NEW] 依數值升序、同值依索引升序排序，用於求奇數跳的最小大於等於目標",
+    "        order_even = sorted(range(n), key=lambda i: (-arr[i], i))  # <- [NEW] 依數值降序、同值依索引升序排序，用於求偶數跳的最大小於等於目標",
+    "        next_higher = make_next_jump(order_odd)",
+    "        next_lower = make_next_jump(order_even)",
+    "",
+    "        higher = [False] * n",
+    "        lower = [False] * n",
+    "        higher[n - 1] = lower[n - 1] = True  # <- [NEW] 邊界條件：位於終點索引 n - 1 時，無論奇數跳或偶數跳皆已到達終點",
+    "",
+    "        for i in range(n - 2, -1, -1):  # <- [NEW] 由後往前進行雙狀態 DP，從終點倒推每個起始索引的可達性",
+    "            hi = next_higher[i]",
+    "            if hi != -1:",
+    "                higher[i] = lower[hi]  # <- [NEW] 從 i 執行奇數跳後，下一跳必須在 hi 執行偶數跳",
+    "            lo = next_lower[i]",
+    "            if lo != -1:",
+    "                lower[i] = higher[lo]  # <- [NEW] 從 i 執行偶數跳後，下一跳必須在 lo 執行奇數跳",
+    "",
+    "        return sum(higher)"
+  ],
+  "annotatedCode": "class Solution:\n    def oddEvenJumps(self, arr: list[int]) -> int:\n        n = len(arr)\n\n        def make_next_jump(order: list[int]) -> list[int]:\n            next_jump = [-1] * n\n            stack = []\n            for idx in order:\n                while stack and [[mod|stack[-1] < idx|Maintain a monotonic decreasing stack of indices so each popped index finds its next larger index|改為單調遞減索引堆疊，當較大索引出現時即找到棧頂元素的下一個合法跳躍目標]]:\n                    [[mod|next_jump[stack.pop()] = idx|Record idx as the next jump target for each popped smaller index|將當前索引 idx 記錄為被彈出索引的下一個跳躍目標]]\n                stack.append(idx)\n            return next_jump\n\n        [[new|order_odd = sorted(range(n), key=lambda i: (arr[i], i))|Sort indices by ascending value then index to resolve odd-jump targets|依數值升序、同值依索引升序排序，用於求奇數跳的最小大於等於目標]]\n        [[new|order_even = sorted(range(n), key=lambda i: (-arr[i], i))|Sort indices by descending value then index to resolve even-jump targets|依數值降序、同值依索引升序排序，用於求偶數跳的最大小於等於目標]]\n        next_higher = make_next_jump(order_odd)\n        next_lower = make_next_jump(order_even)\n\n        higher = [False] * n\n        lower = [False] * n\n        [[new|higher[n - 1] = lower[n - 1] = True|Base case: starting at the last index already reaches the end|邊界條件：位於終點索引 n - 1 時，無論奇數跳或偶數跳皆已到達終點]]\n\n        [[new|for i in range(n - 2, -1, -1):|Backward 2-state DP propagating reachability from n - 1 down to 0|由後往前進行雙狀態 DP，從終點倒推每個起始索引的可達性]]\n            hi = next_higher[i]\n            if hi != -1:\n                [[new|higher[i] = lower[hi]|An odd jump from i transitions to an even-jump state at hi|從 i 執行奇數跳後，下一跳必須在 hi 執行偶數跳]]\n            lo = next_lower[i]\n            if lo != -1:\n                [[new|lower[i] = higher[lo]|An even jump from i transitions to an odd-jump state at lo|從 i 執行偶數跳後，下一跳必須在 lo 執行奇數跳]]\n\n        return sum(higher)\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [10, 13, 12, 14, 15]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [2, 3, 1, 1, 4]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [5, 1, 3, 4, 2]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [42]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [1, 2]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [2, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [5, 5, 5, 5]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [5, 4, 3, 2, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [1, 2, 3, 4, 5]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [1, 2, 3, 2, 1, 4, 4, 5]
+      },
+      "expected": 6
+    }
+  ]
+}

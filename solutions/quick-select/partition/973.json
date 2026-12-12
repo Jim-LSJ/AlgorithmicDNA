@@ -1,0 +1,337 @@
+{
+  "problemId": 973,
+  "titleSlug": "k-closest-points-to-origin",
+  "title": "K Closest Points to Origin",
+  "titleZh": "最接近原點的 K 個點",
+  "difficulty": "Medium",
+  "rating": 1213.8,
+  "contest": "Weekly Contest 119",
+  "leetcodeUrl": "https://leetcode.com/problems/k-closest-points-to-origin/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Divide and Conquer",
+    "Geometry",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Quickselect",
+    "K-D Tree"
+  ],
+  "patternIds": [
+    "quick-select/partition"
+  ],
+  "templateVariant": "patterns/quick-select/partition_2.py",
+  "variableMapping": {
+    "points": "points (輸入的二維座標點陣列，每個元素為 [x, y])",
+    "k": "k (需回傳最接近原點的點數量，1 <= k <= len(points))",
+    "dist_sq": "dist_sq (輔助函式，計算點到原點的歐氏距離平方 x^2 + y^2，避免開根號誤差)",
+    "target": "target (第 k 近點在按距離升序排列後對應的 0-indexed 索引 k - 1)",
+    "left": "left (當前 Quick Select 搜尋區間的左邊界)",
+    "right": "right (當前 Quick Select 搜尋區間的右邊界)",
+    "random_idx": "random_idx (隨機選取的樞軸索引，避免最壞情況退化)",
+    "pivot_value": "pivot_value (當前三路分區的樞軸距離平方值)",
+    "lt_idx": "lt_idx (等於 pivot_value 區間的左邊界，[left, lt_idx - 1] 的距離皆嚴格小於 pivot_value)",
+    "i": "i (三路分區的當前掃描指標)",
+    "gt_idx": "gt_idx (等於 pivot_value 區間的右邊界，[gt_idx + 1, right] 的距離皆嚴格大於 pivot_value)",
+    "curr_dist": "curr_dist (當前掃描點 points[i] 到原點的距離平方)"
+  },
+  "complexity": {
+    "time": "O(n) average, O(n^2) worst",
+    "space": "O(1)"
+  },
+  "summary": "採用隨機化三路分區快速選擇（Quick Select with Dutch National Flag 3-way partition，對應 partition_2.py）求解最接近原點的 k 個點。由於開根號單調遞增，直接以歐氏距離平方 x^2 + y^2 作為比較鍵值即可避免浮點數精度問題。每次在 [left, right] 內隨機挑選樞軸距離 pivot_value 並原地劃分為小於、等於、大於樞軸三段，使多個距離相同的點一次歸位而不會退化為 O(n^2)。當目標索引 target = k - 1 落入等於樞軸的區間 [lt_idx, gt_idx] 時，陣列前 k 個元素即為最接近原點的 k 個點，直接回傳 points[:k]。期望時間複雜度為 O(n)，原地疊代寫法空間複雜度為 O(1)。",
+  "entryPoint": "kClosest",
+  "devPreview": [
+    "import random",
+    "",
+    "",
+    "class Solution:",
+    "    def kClosest(self, points: list[list[int]], k: int) -> list[list[int]]:",
+    "        def dist_sq(pt):",
+    "            return pt[0] * pt[0] + pt[1] * pt[1]  # <- [NEW] 計算點到原點的歐氏距離平方，省略開根號並避免浮點數誤差",
+    "",
+    "        def swap(i, j):",
+    "            points[i], points[j] = points[j], points[i]",
+    "",
+    "        def partition(left, right):",
+    "            random_idx = random.randint(left, right)",
+    "            swap(random_idx, right)",
+    "",
+    "            pivot_value = dist_sq(points[right])  # <- [MOD] 以點到原點的距離平方作為樞軸比較鍵值（原模板直接比較元素數值）",
+    "            lt_idx, i, gt_idx = left, left, right",
+    "            while i <= gt_idx:",
+    "                curr_dist = dist_sq(points[i])",
+    "                if curr_dist < pivot_value:",
+    "                    swap(i, lt_idx)",
+    "                    i, lt_idx = i + 1, lt_idx + 1",
+    "                elif curr_dist > pivot_value:",
+    "                    swap(i, gt_idx)",
+    "                    gt_idx -= 1",
+    "                else:",
+    "                    i += 1",
+    "",
+    "            return lt_idx, gt_idx",
+    "",
+    "        target = k - 1",
+    "        left, right = 0, len(points) - 1",
+    "        while left <= right:",
+    "            lt_idx, gt_idx = partition(left, right)",
+    "            if lt_idx > target:",
+    "                right = lt_idx - 1",
+    "            elif gt_idx < target:",
+    "                left = gt_idx + 1",
+    "            else:",
+    "                return points[:k]  # <- [MOD] 回傳前 k 個已分區完成的最近點（原模板僅回傳單一第 k 小元素）"
+  ],
+  "annotatedCode": "import random\n\n\nclass Solution:\n    def kClosest(self, points: list[list[int]], k: int) -> list[list[int]]:\n        def dist_sq(pt):\n            [[new|return pt[0] * pt[0] + pt[1] * pt[1]|Compute squared Euclidean distance to origin to avoid floating-point sqrt|計算點到原點的歐氏距離平方，省略開根號並避免浮點數誤差]]\n\n        def swap(i, j):\n            points[i], points[j] = points[j], points[i]\n\n        def partition(left, right):\n            random_idx = random.randint(left, right)\n            swap(random_idx, right)\n\n            [[mod|pivot_value = dist_sq(points[right])|Partition by squared distance to origin instead of raw element values|以點到原點的距離平方作為樞軸比較鍵值（原模板直接比較元素數值）]]\n            lt_idx, i, gt_idx = left, left, right\n            while i <= gt_idx:\n                curr_dist = dist_sq(points[i])\n                if curr_dist < pivot_value:\n                    swap(i, lt_idx)\n                    i, lt_idx = i + 1, lt_idx + 1\n                elif curr_dist > pivot_value:\n                    swap(i, gt_idx)\n                    gt_idx -= 1\n                else:\n                    i += 1\n\n            return lt_idx, gt_idx\n\n        target = k - 1\n        left, right = 0, len(points) - 1\n        while left <= right:\n            lt_idx, gt_idx = partition(left, right)\n            if lt_idx > target:\n                right = lt_idx - 1\n            elif gt_idx < target:\n                left = gt_idx + 1\n            else:\n                [[mod|return points[:k]|Return the first k partitioned closest points instead of only the k-th element|回傳前 k 個已分區完成的最近點（原模板僅回傳單一第 k 小元素）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            3
+          ],
+          [
+            -2,
+            2
+          ]
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          -2,
+          2
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "points": [
+          [
+            3,
+            3
+          ],
+          [
+            5,
+            -1
+          ],
+          [
+            -2,
+            4
+          ]
+        ],
+        "k": 2
+      },
+      "expected": [
+        [
+          3,
+          3
+        ],
+        [
+          -2,
+          4
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          0,
+          0
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            2
+          ],
+          [
+            -1,
+            -2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "k": 3
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          -1,
+          -2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "k": 4
+      },
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          -1,
+          0
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "points": [
+          [
+            -5,
+            4
+          ],
+          [
+            -6,
+            -5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "k": 2
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          -5,
+          4
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "points": [
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            -3,
+            -4
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "k": 2
+      },
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "points": [
+          [
+            10000,
+            10000
+          ],
+          [
+            -10000,
+            0
+          ],
+          [
+            0,
+            -9999
+          ]
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          0,
+          -9999
+        ]
+      ],
+      "unordered": true
+    }
+  ]
+}

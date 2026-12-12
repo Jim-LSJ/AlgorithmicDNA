@@ -1,0 +1,163 @@
+{
+  "problemId": 959,
+  "titleSlug": "regions-cut-by-slashes",
+  "title": "Regions Cut By Slashes",
+  "titleZh": "由斜槓劃分區域",
+  "difficulty": "Medium",
+  "rating": 2135.6,
+  "contest": "Weekly Contest 115",
+  "leetcodeUrl": "https://leetcode.com/problems/regions-cut-by-slashes/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix",
+    "Planar Graph"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "grid": "輸入的 n x n 字串陣列，每個字元為 '/'、'\\' 或空格 ' '",
+    "n": "網格的邊長（列數與行數）",
+    "parent": "並查集的父節點陣列，共有 4 * n * n 個三角形節點",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "r": "目前處理的網格列索引",
+    "c": "目前處理的網格行索引",
+    "base": "格子 (r, c) 對應的四個三角形（0:上、1:右、2:下、3:左）之起始節點編號",
+    "ch": "目前格子 (r, c) 中的斜槓或空格字元",
+    "unique_root": "儲存所有三角形節點所屬連通分量根節點的集合",
+    "p": "遍歷 parent 陣列時的節點父指標"
+  },
+  "complexity": {
+    "time": "O(n^2 * alpha(n^2))",
+    "space": "O(n^2)"
+  },
+  "summary": "將每個 1x1 格子沿兩條對角線細分為 4 個三角形區域（0:上、1:右、2:下、3:左），使整個 n x n 網格轉化為 4 * n * n 個節點的圖。遍歷每個格子時，依字元 '/'、'\\' 或空格 ' ' 合併格子內部相通的三角形，並將當前格子的下三角形 (2) 與下方相鄰格子的上三角形 (0) 合併、右三角形 (1) 與右方相鄰格子的左三角形 (3) 合併。最後以並查集統計不重複的連通分量根節點數，即為被斜槓劃分出的總區域數。",
+  "entryPoint": "regionsBySlashes",
+  "devPreview": [
+    "class Solution:",
+    "    def regionsBySlashes(self, grid: list[str]) -> int:",
+    "        n = len(grid)",
+    "        parent = [i for i in range(4 * n * n)]  # <- [MOD] 將每個 1x1 格子細分為上(0)、右(1)、下(2)、左(3)四個三角形，共建立 4*n*n 個節點",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for r in range(n):",
+    "            for c in range(n):",
+    "                base = 4 * (r * n + c)  # <- [NEW] 將二維格子座標 (r, c) 映射至其四個三角形節點的起始編號",
+    "                ch = grid[r][c]",
+    "                if ch == \"/\":  # <- [MOD] 依格子字元 '/'、'\\' 或空格 ' ' 合併格子內部相通的三角形，取代遍歷顯式邊表",
+    "                    union(base, base + 3)",
+    "                    union(base + 1, base + 2)",
+    "                elif ch == \"\\\\\":",
+    "                    union(base, base + 1)",
+    "                    union(base + 2, base + 3)",
+    "                else:",
+    "                    union(base, base + 1)",
+    "                    union(base + 1, base + 2)",
+    "                    union(base + 2, base + 3)",
+    "                if r + 1 < n:  # <- [NEW] 合併相鄰格子彼此接觸的邊界三角形（下接上、右接左）",
+    "                    union(base + 2, base + 4 * n)",
+    "                if c + 1 < n:",
+    "                    union(base + 1, base + 4 + 3)",
+    "",
+    "        unique_root = set()",
+    "        for p in parent:",
+    "            unique_root.add(find(p))",
+    "",
+    "        return len(unique_root)"
+  ],
+  "annotatedCode": "class Solution:\n    def regionsBySlashes(self, grid: list[str]) -> int:\n        n = len(grid)\n        [[mod|parent = [i for i in range(4 * n * n)]|Subdivide each cell into 4 triangles (0:top, 1:right, 2:bottom, 3:left) for 4*n*n nodes|將每個 1x1 格子細分為上(0)、右(1)、下(2)、左(3)四個三角形，共建立 4*n*n 個節點]]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for r in range(n):\n            for c in range(n):\n                [[new|base = 4 * (r * n + c)|Map 2D cell (r, c) to the starting node ID of its 4 triangles|將二維格子座標 (r, c) 映射至其四個三角形節點的起始編號]]\n                ch = grid[r][c]\n                [[mod|if ch == \"/\":|Union intra-cell triangles based on '/', '\\', or ' ' instead of iterating explicit edges|依格子字元 '/'、'\\' 或空格 ' ' 合併格子內部相通的三角形，取代遍歷顯式邊表]]\n                    union(base, base + 3)\n                    union(base + 1, base + 2)\n                elif ch == \"\\\\\":\n                    union(base, base + 1)\n                    union(base + 2, base + 3)\n                else:\n                    union(base, base + 1)\n                    union(base + 1, base + 2)\n                    union(base + 2, base + 3)\n                [[new|if r + 1 < n:|Union touching triangles across adjacent cells (bottom-to-top and right-to-left)|合併相鄰格子彼此接觸的邊界三角形（下接上、右接左）]]\n                    union(base + 2, base + 4 * n)\n                if c + 1 < n:\n                    union(base + 1, base + 4 + 3)\n\n        unique_root = set()\n        for p in parent:\n            unique_root.add(find(p))\n\n        return len(unique_root)\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          " /",
+          "/ "
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          " /",
+          "  "
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          "/\\",
+          "\\/"
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "grid": [
+          " "
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          "/"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          "\\"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          "//",
+          "/ "
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          "\\/",
+          "/\\"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          " /\\",
+          "/ /",
+          "\\/ "
+        ]
+      },
+      "expected": 5
+    }
+  ]
+}

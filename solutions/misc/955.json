@@ -1,0 +1,131 @@
+{
+  "problemId": 955,
+  "titleSlug": "delete-columns-to-make-sorted-ii",
+  "title": "Delete Columns to Make Sorted II",
+  "titleZh": "刪列造序 II",
+  "difficulty": "Medium",
+  "rating": 1876.4,
+  "contest": "Weekly Contest 114",
+  "leetcodeUrl": "https://leetcode.com/problems/delete-columns-to-make-sorted-ii/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Greedy"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "strs": "輸入的等長字串陣列",
+    "rows": "字串陣列的列數（字串總數 N）",
+    "cols": "每個字串的長度（總欄數 M）",
+    "is_sorted": "布林陣列，標記相鄰兩列是否已由先前保留的欄位確認嚴格遞增",
+    "deletions": "需要刪除的欄位總數",
+    "col": "目前正在檢查的欄位索引",
+    "row": "目前正在比較的相鄰列組索引（對應 strs[row] 與 strs[row + 1]）"
+  },
+  "complexity": {
+    "time": "O(N * M)",
+    "space": "O(N)"
+  },
+  "summary": "採用由左至右的逐欄貪婪掃描（Column-by-Column Greedy），搭配布林陣列 is_sorted 追蹤每一對相鄰列 (row, row + 1) 是否已由先前保留的欄位確定滿足嚴格遞增（strs[row] < strs[row + 1]）。由於較靠左的欄位在字典序比較中具有絕對優先權，掃描到第 col 欄時，先檢查是否存在任何尚未確定順序（not is_sorted[row]）卻出現逆序（strs[row][col] > strs[row + 1][col]）的相鄰列：若存在衝突，此欄必定無法保留，將 deletions 加 1 並跳過更新 is_sorted；若無衝突，貪婪保留此欄絕不會使後續變差，隨即將本欄中形成嚴格遞增（strs[row][col] < strs[row + 1][col]）的相鄰列標記為已排序。總共掃描 M 欄、每欄最多檢查 2 * (N - 1) 次，時間複雜度為 O(N * M)，額外使用長度為 N - 1 的 is_sorted 陣列，空間複雜度為 O(N)。",
+  "entryPoint": "minDeletionSize",
+  "devPreview": [
+    "class Solution:",
+    "    def minDeletionSize(self, strs: list[str]) -> int:",
+    "        rows = len(strs)",
+    "        cols = len(strs[0])",
+    "        is_sorted = [False] * (rows - 1)  # <- [NEW] 記錄哪些相鄰兩列已由先前保留的欄位確定嚴格遞增",
+    "        deletions = 0",
+    "        for col in range(cols):",
+    "            if any(not is_sorted[row] and strs[row][col] > strs[row + 1][col] for row in range(rows - 1)):  # <- [NEW] 若任一尚未確定順序的相鄰列在目前欄位出現逆序，則必須刪除此欄",
+    "                deletions += 1",
+    "                continue",
+    "            for row in range(rows - 1):",
+    "                if strs[row][col] < strs[row + 1][col]:  # <- [NEW] 保留此欄後，將在此欄形成嚴格遞增的相鄰列標記為已排序",
+    "                    is_sorted[row] = True",
+    "        return deletions"
+  ],
+  "annotatedCode": "class Solution:\n    def minDeletionSize(self, strs: list[str]) -> int:\n        rows = len(strs)\n        cols = len(strs[0])\n        [[new|is_sorted = [False] * (rows - 1)|Track adjacent row pairs already confirmed strictly ordered by earlier kept columns|記錄哪些相鄰兩列已由先前保留的欄位確定嚴格遞增]]\n        deletions = 0\n        for col in range(cols):\n            [[new|if any(not is_sorted[row] and strs[row][col] > strs[row + 1][col] for row in range(rows - 1)):|Delete the column if any undecided adjacent pair violates lexicographic order|若任一尚未確定順序的相鄰列在目前欄位出現逆序，則必須刪除此欄]]\n                deletions += 1\n                continue\n            for row in range(rows - 1):\n                [[new|if strs[row][col] < strs[row + 1][col]:|Lock in newly resolved strictly increasing adjacent pairs after keeping the column|保留此欄後，將在此欄形成嚴格遞增的相鄰列標記為已排序]]\n                    is_sorted[row] = True\n        return deletions\n",
+  "testCases": [
+    {
+      "input": {
+        "strs": [
+          "ca",
+          "bb",
+          "ac"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "strs": [
+          "xc",
+          "yb",
+          "za"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "strs": [
+          "zyx",
+          "wvu",
+          "tsr"
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "strs": [
+          "xga",
+          "xfb",
+          "yfa"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "strs": [
+          "abz",
+          "aga",
+          "bgc",
+          "bfc"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "strs": [
+          "zyx"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "strs": [
+          "aaa",
+          "aaa",
+          "aaa"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "strs": [
+          "b",
+          "a"
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

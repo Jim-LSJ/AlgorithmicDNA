@@ -1,0 +1,157 @@
+{
+  "problemId": 963,
+  "titleSlug": "minimum-area-rectangle-ii",
+  "title": "Minimum Area Rectangle II",
+  "titleZh": "最小面積矩形 II",
+  "difficulty": "Medium",
+  "rating": 1990.8,
+  "contest": "Weekly Contest 116",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-area-rectangle-ii/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Geometry"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_2.py",
+  "variableMapping": {
+    "points": "輸入的二維平面點座標陣列，每個元素為 [x, y]",
+    "groups": "defaultdict(list)，以對角線的整數化兩倍中點座標與長度平方為鍵，分組儲存所有候選對角線",
+    "n": "輸入點座標的總數",
+    "key": "候選對角線的標準化整數鍵 (x1 + x2, y1 + y2, (x1 - x2) ** 2 + (y1 - y2) ** 2)",
+    "min_area": "目前找到的最小矩形面積，初始為無窮大",
+    "diags": "同一雜湊群組內共享相同中點與長度的對角線清單",
+    "area": "當前配對的兩條對角線所構成矩形的面積"
+  },
+  "complexity": {
+    "time": "O(n^3)",
+    "space": "O(n^2)"
+  },
+  "summary": "任意角度的矩形可由兩條「中點相同且長度相等」的對角線唯一決定。我們套用雜湊分組模板（defaultdict(list)），枚舉所有無序點對 (x1, y1) 與 (x2, y2) 作為候選對角線，並以整數三元組 (x1 + x2, y1 + y2, (x1 - x2) ** 2 + (y1 - y2) ** 2) 作為分組鍵——直接儲存兩倍中點座標與長度平方，徹底避免浮點數作為雜湊鍵時的精度誤差。分組完成後，同一群組內任取兩條對角線必構成一個有效矩形（因所有點互異，對角線不會共享端點），以 math.hypot 計算其中一端點到另一條對角線兩端點的垂直相鄰邊長乘積即得面積，取最小值即可；若無有效矩形則回傳 0.0。共有 O(n^2) 條對角線，每個群組最多 O(n) 條，時間複雜度上界為 O(n^3)，空間複雜度為 O(n^2)。",
+  "entryPoint": "minAreaFreeRect",
+  "devPreview": [
+    "from collections import defaultdict",
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def minAreaFreeRect(self, points: list[list[int]]) -> float:",
+    "        groups = defaultdict(list)",
+    "        n = len(points)",
+    "        for i in range(n):",
+    "            x1, y1 = points[i]",
+    "            for j in range(i + 1, n):  # <- [NEW] 枚舉所有無序點對作為候選矩形對角線",
+    "                x2, y2 = points[j]",
+    "                key = (x1 + x2, y1 + y2, (x1 - x2) ** 2 + (y1 - y2) ** 2)  # <- [MOD] 以整數化的兩倍中點座標與對角線長度平方作為分組鍵，避免浮點數精度誤差",
+    "                groups[key].append((x1, y1, x2, y2))",
+    "",
+    "        min_area = float(\"inf\")  # <- [NEW] 記錄所有對角線群組中找到的最小矩形面積",
+    "        for diags in groups.values():",
+    "            for i in range(len(diags)):",
+    "                x1, y1, _, _ = diags[i]",
+    "                for j in range(i + 1, len(diags)):",
+    "                    x3, y3, x4, y4 = diags[j]",
+    "                    area = math.hypot(x1 - x3, y1 - y3) * math.hypot(x1 - x4, y1 - y4)  # <- [NEW] 計算兩條相鄰垂直邊長的乘積作為該矩形面積",
+    "                    min_area = min(min_area, area)",
+    "        return 0.0 if min_area == float(\"inf\") else min_area  # <- [MOD] 若無法構成任何矩形則回傳 0.0，否則回傳最小面積"
+  ],
+  "annotatedCode": "from collections import defaultdict\nimport math\n\n\nclass Solution:\n    def minAreaFreeRect(self, points: list[list[int]]) -> float:\n        groups = defaultdict(list)\n        n = len(points)\n        for i in range(n):\n            x1, y1 = points[i]\n            [[new|for j in range(i + 1, n):|Enumerate all unordered pairs of points as candidate rectangle diagonals|枚舉所有無序點對作為候選矩形對角線]]\n                x2, y2 = points[j]\n                key = [[mod|(x1 + x2, y1 + y2, (x1 - x2) ** 2 + (y1 - y2) ** 2)|Key each diagonal by integer doubled midpoint and squared length to avoid float precision issues|以整數化的兩倍中點座標與對角線長度平方作為分組鍵，避免浮點數精度誤差]]\n                groups[key].append((x1, y1, x2, y2))\n\n        [[new|min_area = float(\"inf\")|Track the minimum rectangle area across all diagonal groups|記錄所有對角線群組中找到的最小矩形面積]]\n        for diags in groups.values():\n            for i in range(len(diags)):\n                x1, y1, _, _ = diags[i]\n                for j in range(i + 1, len(diags)):\n                    x3, y3, x4, y4 = diags[j]\n                    [[new|area = math.hypot(x1 - x3, y1 - y3) * math.hypot(x1 - x4, y1 - y4)|Compute rectangle area as the product of two perpendicular adjacent sides|計算兩條相鄰垂直邊長的乘積作為該矩形面積]]\n                    min_area = min(min_area, area)\n        return [[mod|0.0 if min_area == float(\"inf\") else min_area|Return 0.0 when no valid rectangle exists, otherwise the minimum area|若無法構成任何矩形則回傳 0.0，否則回傳最小面積]]\n",
+  "testCases": [
+    {
+      "input": {
+        "points": [
+          [1, 2],
+          [2, 1],
+          [1, 0],
+          [0, 1]
+        ]
+      },
+      "expected": 2.0
+    },
+    {
+      "input": {
+        "points": [
+          [0, 1],
+          [2, 1],
+          [1, 1],
+          [1, 0],
+          [2, 0]
+        ]
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "points": [
+          [0, 3],
+          [1, 2],
+          [3, 1],
+          [1, 3],
+          [2, 1]
+        ]
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "points": [
+          [2, 0],
+          [4, 1],
+          [0, 4],
+          [2, 5]
+        ]
+      },
+      "expected": 10.0
+    },
+    {
+      "input": {
+        "points": [
+          [0, 0],
+          [0, 4],
+          [4, 0],
+          [4, 4],
+          [2, 0],
+          [4, 2],
+          [2, 4],
+          [0, 2]
+        ]
+      },
+      "expected": 8.0
+    },
+    {
+      "input": {
+        "points": [
+          [0, 0],
+          [1, 1],
+          [2, 2]
+        ]
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "points": [
+          [0, 0],
+          [1, 1],
+          [2, 2],
+          [3, 3]
+        ]
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "points": [
+          [0, 0],
+          [40000, 0],
+          [0, 40000],
+          [40000, 40000]
+        ]
+      },
+      "expected": 1600000000.0
+    }
+  ]
+}

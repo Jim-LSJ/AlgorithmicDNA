@@ -1,0 +1,108 @@
+{
+  "problemId": 957,
+  "titleSlug": "prison-cells-after-n-days",
+  "title": "Prison Cells After N Days",
+  "titleZh": "N 天後的牢房",
+  "difficulty": "Medium",
+  "rating": 1392.1,
+  "contest": "Weekly Contest 115",
+  "leetcodeUrl": "https://leetcode.com/problems/prison-cells-after-n-days/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Bit Manipulation",
+    "Floyd's Cycle Finding Algorithm"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "cells": "輸入並每日更新的 8 格牢房狀態陣列（1 代表有人、0 代表空房）",
+    "n": "尚待模擬的剩餘天數",
+    "seen": "雜湊表，記錄已出現過的牢房狀態元組對應當下的剩餘天數，用於偵測狀態循環週期",
+    "state": "當前牢房狀態轉為不可變元組後的雜湊鍵",
+    "i": "遍歷內部牢房索引（1 至 6）的迴圈變數"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "採用狀態機循環偵測模擬（State-Machine Cycle Detection Simulation）。題目有 8 格牢房，且第 0 格與第 7 格因缺乏兩側相鄰牢房，從第 1 天起必定永遠為 0，因此第 1 天之後至多只存在 2^6 = 64 種可能狀態（實際週期為 14 的因數），由鴿籠原理可知狀態必然迅速進入循環。我們以雜湊表 seen 記錄每個狀態元組 state 首次出現時的剩餘天數 n；當模擬過程中再次遇到相同狀態時，循環週期即為 seen[state] - n，於是直接將剩餘天數取餘數 n %= seen[state] - n 以跳過所有完整週期（若餘數為 0 則立即中止回傳當前狀態），再模擬剩餘的少數天數即可。由於牢房數固定為 8，總模擬步數與雜湊表大小皆受常數上界限制，時間與空間複雜度均為 O(1)。",
+  "entryPoint": "prisonAfterNDays",
+  "devPreview": [
+    "class Solution:",
+    "    def prisonAfterNDays(self, cells: list[int], n: int) -> list[int]:",
+    "        seen = {}  # <- [NEW] 以雜湊表記錄狀態元組對應的剩餘天數，用於偵測狀態循環",
+    "        while n > 0:",
+    "            state = tuple(cells)",
+    "            if state in seen:",
+    "                n %= seen[state] - n  # <- [NEW] 偵測到重複狀態時，以週期長度取餘數快速跳過所有完整循環",
+    "                if n == 0:",
+    "                    break",
+    "            seen[state] = n",
+    "            cells = [0] + [1 if cells[i - 1] == cells[i + 1] else 0 for i in range(1, 7)] + [0]  # <- [NEW] 依相鄰兩格是否相同計算隔日狀態，頭尾兩格恆為 0",
+    "            n -= 1",
+    "        return cells"
+  ],
+  "annotatedCode": "class Solution:\n    def prisonAfterNDays(self, cells: list[int], n: int) -> list[int]:\n        [[new|seen = {}|Map each visited state tuple to remaining days for cycle detection|以雜湊表記錄狀態元組對應的剩餘天數，用於偵測狀態循環]]\n        while n > 0:\n            state = tuple(cells)\n            if state in seen:\n                [[new|n %= seen[state] - n|Fast-forward remaining days modulo the detected cycle length|偵測到重複狀態時，以週期長度取餘數快速跳過所有完整循環]]\n                if n == 0:\n                    break\n            seen[state] = n\n            [[new|cells = [0] + [1 if cells[i - 1] == cells[i + 1] else 0 for i in range(1, 7)] + [0]|Compute next day state from adjacent neighbors with both ends set to 0|依相鄰兩格是否相同計算隔日狀態，頭尾兩格恆為 0]]\n            n -= 1\n        return cells\n",
+  "testCases": [
+    {
+      "input": {
+        "cells": [0, 1, 0, 1, 1, 0, 0, 1],
+        "n": 7
+      },
+      "expected": [0, 0, 1, 1, 0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "cells": [1, 0, 0, 1, 0, 0, 1, 0],
+        "n": 1000000000
+      },
+      "expected": [0, 0, 1, 1, 1, 1, 1, 0]
+    },
+    {
+      "input": {
+        "cells": [0, 1, 0, 1, 1, 0, 0, 1],
+        "n": 1
+      },
+      "expected": [0, 1, 1, 0, 0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "cells": [0, 1, 0, 1, 1, 0, 0, 1],
+        "n": 14
+      },
+      "expected": [0, 0, 0, 0, 1, 1, 0, 0]
+    },
+    {
+      "input": {
+        "cells": [0, 1, 0, 1, 1, 0, 0, 1],
+        "n": 15
+      },
+      "expected": [0, 1, 1, 0, 0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "cells": [0, 0, 0, 0, 0, 0, 0, 0],
+        "n": 100
+      },
+      "expected": [0, 0, 1, 1, 1, 1, 0, 0]
+    },
+    {
+      "input": {
+        "cells": [1, 1, 1, 1, 1, 1, 1, 1],
+        "n": 100
+      },
+      "expected": [0, 0, 1, 1, 1, 1, 0, 0]
+    },
+    {
+      "input": {
+        "cells": [1, 0, 1, 0, 1, 0, 1, 0],
+        "n": 29
+      },
+      "expected": [0, 1, 1, 1, 1, 1, 1, 0]
+    }
+  ]
+}

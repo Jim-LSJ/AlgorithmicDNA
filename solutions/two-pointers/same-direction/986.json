@@ -1,0 +1,109 @@
+{
+  "problemId": 986,
+  "titleSlug": "interval-list-intersections",
+  "title": "Interval List Intersections",
+  "titleZh": "區間列表的交集",
+  "difficulty": "Medium",
+  "rating": 1541.7,
+  "contest": "Weekly Contest 122",
+  "leetcodeUrl": "https://leetcode.com/problems/interval-list-intersections/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Sweep Line"
+  ],
+  "patternIds": [
+    "two-pointers/same-direction"
+  ],
+  "templateVariant": "patterns/two-pointers/same-direction_1.py",
+  "variableMapping": {
+    "firstList": "第一組已依起點遞增排序且互不重疊的閉區間串列",
+    "secondList": "第二組已依起點遞增排序且互不重疊的閉區間串列",
+    "res": "存放所有重疊交集區間的結果陣列",
+    "i": "指向 firstList 當前待比對區間的同向指標（對應模板中的 slow）",
+    "j": "指向 secondList 當前待比對區間的同向指標（對應模板中的 fast）",
+    "lo": "當前兩區間的候選交集左端點",
+    "hi": "當前兩區間的候選交集右端點"
+  },
+  "complexity": {
+    "time": "O(m + n)",
+    "space": "O(1)"
+  },
+  "summary": "採用同向雙指標（Same-Direction Two Pointers）線性求取兩組已排序且各自互不重疊之閉區間串列的交集。維護兩個同向指標 i 與 j 分別從頭掃描 firstList 與 secondList：每輪計算當前兩區間的候選交集左端點 lo = max(firstList[i][0], secondList[j][0]) 與右端點 hi = min(firstList[i][1], secondList[j][1])；若 lo <= hi，代表兩閉區間存在重疊（包含端點剛好相接的單點區間），將 [lo, hi] 加入結果陣列 res。接著比較兩區間的終點，將終點較小者的指標向前推進一格，因為該區間已不可能與另一串列的任何後續區間產生交集（另一串列的後續區間起點嚴格大於當前終點）。當任一指標抵達尾端時迴圈結束。設 m、n 分別為兩串列長度，每輪至少推進一個指標，總時間複雜度為 O(m + n)，不含輸出陣列的額外空間複雜度為 O(1)。",
+  "entryPoint": "intervalIntersection",
+  "devPreview": [
+    "class Solution:",
+    "    def intervalIntersection(self, firstList: list[list[int]], secondList: list[list[int]]) -> list[list[int]]:",
+    "        res = []",
+    "        i = j = 0",
+    "        while i < len(firstList) and j < len(secondList):",
+    "            lo = max(firstList[i][0], secondList[j][0])  # <- [NEW] 取兩區間起點的最大值作為候選交集左端點",
+    "            hi = min(firstList[i][1], secondList[j][1])  # <- [NEW] 取兩區間終點的最小值作為候選交集右端點",
+    "            if lo <= hi:  # <- [MOD] 當左端點不大於右端點時代表兩區間有交集（含單點相接），加入結果陣列",
+    "                res.append([lo, hi])",
+    "            if firstList[i][1] < secondList[j][1]:  # <- [MOD] 推進終點較小的區間指標，因為該區間已不可能與另一串列的後續區間相交",
+    "                i += 1",
+    "            else:",
+    "                j += 1",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def intervalIntersection(self, firstList: list[list[int]], secondList: list[list[int]]) -> list[list[int]]:\n        res = []\n        i = j = 0\n        while i < len(firstList) and j < len(secondList):\n            [[new|lo = max(firstList[i][0], secondList[j][0])|Compute the candidate intersection start as the later of the two interval starts|取兩區間起點的最大值作為候選交集左端點]]\n            [[new|hi = min(firstList[i][1], secondList[j][1])|Compute the candidate intersection end as the earlier of the two interval ends|取兩區間終點的最小值作為候選交集右端點]]\n            [[mod|if lo <= hi:|Record closed interval [lo, hi] whenever the two intervals overlap including single-point touch|當左端點不大於右端點時代表兩區間有交集（含單點相接），加入結果陣列]]\n                res.append([lo, hi])\n            [[mod|if firstList[i][1] < secondList[j][1]:|Advance the pointer whose interval ends earlier since it cannot intersect any later interval|推進終點較小的區間指標，因為該區間已不可能與另一串列的後續區間相交]]\n                i += 1\n            else:\n                j += 1\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "firstList": [[0, 2], [5, 10], [13, 23], [24, 25]],
+        "secondList": [[1, 5], [8, 12], [15, 24], [25, 26]]
+      },
+      "expected": [[1, 2], [5, 5], [8, 10], [15, 23], [24, 24], [25, 25]]
+    },
+    {
+      "input": {
+        "firstList": [[1, 3], [5, 9]],
+        "secondList": []
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "firstList": [],
+        "secondList": [[4, 8], [10, 12]]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "firstList": [[1, 2], [5, 6]],
+        "secondList": [[3, 4], [7, 8]]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "firstList": [[1, 5], [10, 15]],
+        "secondList": [[1, 5], [10, 15]]
+      },
+      "expected": [[1, 5], [10, 15]]
+    },
+    {
+      "input": {
+        "firstList": [[0, 100]],
+        "secondList": [[1, 2], [10, 20], [50, 60], [99, 120]]
+      },
+      "expected": [[1, 2], [10, 20], [50, 60], [99, 100]]
+    },
+    {
+      "input": {
+        "firstList": [[1, 3], [5, 7]],
+        "secondList": [[3, 5], [7, 9]]
+      },
+      "expected": [[3, 3], [5, 5], [7, 7]]
+    },
+    {
+      "input": {
+        "firstList": [[0, 1000000000]],
+        "secondList": [[500000000, 1000000000]]
+      },
+      "expected": [[500000000, 1000000000]]
+    }
+  ]
+}
