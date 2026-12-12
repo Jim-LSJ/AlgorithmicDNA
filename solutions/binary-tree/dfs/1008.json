@@ -1,0 +1,116 @@
+{
+  "problemId": 1008,
+  "titleSlug": "construct-binary-search-tree-from-preorder-traversal",
+  "title": "Construct Binary Search Tree from Preorder Traversal",
+  "titleZh": "前序遍歷建構二元搜尋樹",
+  "difficulty": "Medium",
+  "rating": 1563.0,
+  "contest": "Weekly Contest 127",
+  "leetcodeUrl": "https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/",
+  "officialTags": [
+    "Array",
+    "Stack",
+    "Tree",
+    "Binary Search Tree",
+    "Monotonic Stack",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_2.py",
+  "variableMapping": {
+    "preorder": "輸入的二元搜尋樹前序遍歷陣列",
+    "idx": "目前在前序陣列中待建立節點的索引指標",
+    "preorder_build": "依上界限制執行前序遞迴並建構子樹的函式（對應模板的 preorder）",
+    "bound": "當前子樹所有節點值必須嚴格小於的上界",
+    "val": "當前前序位置取出的節點值",
+    "node": "當前前序階段新建立的樹節點（對應模板的 node）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "summary": "沿用二元樹前序遍歷遞迴模板（binary-tree/dfs_2 的 preorder），搭配全局索引 idx 與上界參數 bound 在 O(n) 時間內重建二元搜尋樹。因為前序遍歷順序為「根 -> 左子樹 -> 右子樹」，且 BST 中左子樹所有節點皆小於根節點值、右子樹所有節點皆大於根節點值且受限於祖先傳下的上界 bound：每次遞迴先檢查 idx 是否越界或 preorder[idx] > bound，若是則回傳 None；否則取出 val = preorder[idx] 並推進 idx，在前序階段建立 TreeNode(val)，接著以 val 作為新上界遞迴建構左子樹、沿用 bound 遞迴建構右子樹。由於左子樹已將所有小於 val 的節點消費完畢，接下來進入右子樹時不需額外維護下界。每個元素僅被消費一次，時間複雜度為 O(n)，遞迴堆疊空間複雜度為 O(h)（h 為樹高，最差歪斜樹為 O(n)）。",
+  "entryPoint": "bstFromPreorder",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def bstFromPreorder(self, preorder: List[int]) -> Optional[TreeNode]:",
+    "        idx = 0  # <- [NEW] 追蹤前序陣列 preorder 目前消費到的索引位置",
+    "",
+    "        def preorder_build(bound: float) -> Optional[TreeNode]:",
+    "            nonlocal idx",
+    "            if idx == len(preorder) or preorder[idx] > bound:  # <- [MOD] 當前序陣列已讀完或下一個值超過當前子樹上界 bound 時，代表此處為空節點",
+    "                return None",
+    "            val = preorder[idx]",
+    "            idx += 1",
+    "            node = TreeNode(val)  # <- [MOD] 在前序階段先建立當前節點 TreeNode(val)，再依序建構左右子樹",
+    "            node.left = preorder_build(val)  # <- [MOD] 以當前節點值 val 作為新上界遞迴建構左子樹",
+    "            node.right = preorder_build(bound)  # <- [MOD] 沿用當前上界 bound 遞迴建構右子樹",
+    "            return node",
+    "",
+    "        return preorder_build(float(\"inf\"))"
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def bstFromPreorder(self, preorder: List[int]) -> Optional[TreeNode]:\n        [[new|idx = 0|Track current index in preorder array|追蹤前序陣列 preorder 目前消費到的索引位置]]\n\n        def preorder_build(bound: float) -> Optional[TreeNode]:\n            nonlocal idx\n            [[mod|if idx == len(preorder) or preorder[idx] > bound:|Stop when array is exhausted or next value exceeds BST upper bound|當前序陣列已讀完或下一個值超過當前子樹上界 bound 時，代表此處為空節點]]\n                return None\n            val = preorder[idx]\n            idx += 1\n            [[mod|node = TreeNode(val)|Construct current BST node in preorder before recursing into children|在前序階段先建立當前節點 TreeNode(val)，再依序建構左右子樹]]\n            [[mod|node.left = preorder_build(val)|Build left subtree with upper bound narrowed to val|以當前節點值 val 作為新上界遞迴建構左子樹]]\n            [[mod|node.right = preorder_build(bound)|Build right subtree inheriting current upper bound|沿用當前上界 bound 遞迴建構右子樹]]\n            return node\n\n        return preorder_build(float(\"inf\"))\n",
+  "testCases": [
+    {
+      "input": {
+        "preorder": [8, 5, 1, 7, 10, 12]
+      },
+      "treeOutput": true,
+      "expected": [8, 5, 10, 1, 7, null, 12]
+    },
+    {
+      "input": {
+        "preorder": [1, 3]
+      },
+      "treeOutput": true,
+      "expected": [1, null, 3]
+    },
+    {
+      "input": {
+        "preorder": [42]
+      },
+      "treeOutput": true,
+      "expected": [42]
+    },
+    {
+      "input": {
+        "preorder": [5, 4, 3, 2, 1]
+      },
+      "treeOutput": true,
+      "expected": [5, 4, null, 3, null, 2, null, 1]
+    },
+    {
+      "input": {
+        "preorder": [1, 2, 3, 4, 5]
+      },
+      "treeOutput": true,
+      "expected": [1, null, 2, null, 3, null, 4, null, 5]
+    },
+    {
+      "input": {
+        "preorder": [10, 2, 8, 4, 6]
+      },
+      "treeOutput": true,
+      "expected": [10, 2, null, null, 8, 4, null, null, 6]
+    },
+    {
+      "input": {
+        "preorder": [4, 2, 1, 3, 6, 5, 7]
+      },
+      "treeOutput": true,
+      "expected": [4, 2, 6, 1, 3, 5, 7]
+    },
+    {
+      "input": {
+        "preorder": [15, 10, 5, 12, 11, 20, 18, 25]
+      },
+      "treeOutput": true,
+      "expected": [15, 10, 20, 5, 12, 18, 25, null, null, 11]
+    }
+  ]
+}
