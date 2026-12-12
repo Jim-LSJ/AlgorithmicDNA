@@ -1,0 +1,110 @@
+{
+  "problemId": 1019,
+  "titleSlug": "next-greater-node-in-linked-list",
+  "title": "Next Greater Node In Linked List",
+  "titleZh": "鏈結串列中的下一個更大節點",
+  "difficulty": "Medium",
+  "rating": 1570.8,
+  "contest": "Weekly Contest 130",
+  "leetcodeUrl": "https://leetcode.com/problems/next-greater-node-in-linked-list/",
+  "officialTags": [
+    "Array",
+    "Linked List",
+    "Stack",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "head": "輸入單向鏈結串列的頭節點",
+    "res": "儲存每個節點下一個更大節點值的結果陣列，動態追加預設值 0",
+    "stack": "維護數值單調遞減的堆疊，存放尚未找到下一個更大節點的 (索引, 數值) 元組（對應模板中的 stack）",
+    "curr": "單次走訪鏈結串列的當前節點指標",
+    "prev_idx": "從堆疊彈出、已找到下一個更大節點的先前節點索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用單調遞減堆疊（Monotonic Stack）在單次走訪鏈結串列中求得每個節點的下一個嚴格更大節點值。走訪過程中同步動態擴展結果陣列 res（每個新節點先補上預設值 0），並以堆疊 stack 存放尚未找到更大節點的 (索引, 數值) 元組。每當到達當前節點 curr 時，只要堆疊非空且棧頂數值 stack[-1][1] < curr.val，代表 curr.val 即為棧頂節點索引 prev_idx 的下一個更大值，立即彈出並設定 res[prev_idx] = curr.val；接著將 (len(res), curr.val) 壓入堆疊並在 res 尾端追加 0。走訪結束後，仍留在堆疊中的節點皆無右側更大節點，維持預設值 0。每個節點至多入棧與出棧各一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "nextLargerNodes",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def nextLargerNodes(self, head: Optional[ListNode]) -> list[int]:",
+    "        res = []",
+    "        stack = []",
+    "        curr = head",
+    "        while curr:  # <- [MOD] 單次走訪單向鏈結串列，取代模板對陣列的遍歷",
+    "            while stack and stack[-1][1] < curr.val:  # <- [MOD] 改為單調遞減堆疊存放 (索引, 數值)，遇到嚴格更大的節點值時彈出",
+    "                prev_idx, _ = stack.pop()",
+    "                res[prev_idx] = curr.val  # <- [NEW] 將當前節點值 curr.val 填入被彈出節點索引對應的答案位置",
+    "            stack.append((len(res), curr.val))  # <- [MOD] 壓入當前節點的索引與數值，隨後在結果陣列尾端補上預設值 0",
+    "            res.append(0)",
+    "            curr = curr.next",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def nextLargerNodes(self, head: Optional[ListNode]) -> list[int]:\n        res = []\n        stack = []\n        curr = head\n        [[mod|while curr:|Traverse the singly-linked list in a single pass instead of iterating over an array|單次走訪單向鏈結串列，取代模板對陣列的遍歷]]\n            while stack and [[mod|stack[-1][1] < curr.val|Maintain a monotonic decreasing stack of (index, value) pairs and pop whenever a strictly larger node value arrives|改為單調遞減堆疊存放 (索引, 數值)，遇到嚴格更大的節點值時彈出]]:\n                prev_idx, _ = stack.pop()\n                [[new|res[prev_idx] = curr.val|Record curr.val as the next greater node value for the popped index|將當前節點值 curr.val 填入被彈出節點索引對應的答案位置]]\n            [[mod|stack.append((len(res), curr.val))|Push the current node's index and value onto the stack before appending its default 0 result|壓入當前節點的索引與數值，隨後在結果陣列尾端補上預設值 0]]\n            res.append(0)\n            curr = curr.next\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "head": [2, 1, 5]
+      },
+      "linkedListInputs": ["head"],
+      "expected": [5, 5, 0]
+    },
+    {
+      "input": {
+        "head": [2, 7, 4, 3, 5]
+      },
+      "linkedListInputs": ["head"],
+      "expected": [7, 0, 5, 5, 0]
+    },
+    {
+      "input": {
+        "head": [1]
+      },
+      "linkedListInputs": ["head"],
+      "expected": [0]
+    },
+    {
+      "input": {
+        "head": [1, 2, 3, 4, 5]
+      },
+      "linkedListInputs": ["head"],
+      "expected": [2, 3, 4, 5, 0]
+    },
+    {
+      "input": {
+        "head": [5, 4, 3, 2, 1]
+      },
+      "linkedListInputs": ["head"],
+      "expected": [0, 0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "head": [3, 3, 3, 3]
+      },
+      "linkedListInputs": ["head"],
+      "expected": [0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "head": [1, 7, 5, 1, 9, 2, 5, 1]
+      },
+      "linkedListInputs": ["head"],
+      "expected": [7, 9, 9, 9, 0, 5, 0, 0]
+    },
+    {
+      "input": {
+        "head": [1000000000, 1, 1000000000, 2, 3]
+      },
+      "linkedListInputs": ["head"],
+      "expected": [0, 1000000000, 0, 3, 0]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "problemId": 1016,
+  "titleSlug": "binary-string-with-substrings-representing-1-to-n",
+  "title": "Binary String With Substrings Representing 1 To N",
+  "titleZh": "子字串能表示從 1 到 N 數字的二進位串",
+  "difficulty": "Medium",
+  "rating": 1779.4,
+  "contest": "Weekly Contest 129",
+  "leetcodeUrl": "https://leetcode.com/problems/binary-string-with-substrings-representing-1-to-n/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Bit Manipulation",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的二進位字串，長度不超過 1000",
+    "n": "目標正整數上界，需檢查 [1, n] 內所有整數的二進位表示是否皆為 s 的子字串",
+    "seen": "記錄所有已出現在 s 中且落在 [1, n] 範圍內的不重複正整數集合",
+    "m": "輸入字串 s 的長度",
+    "i": "枚舉子字串的起始索引",
+    "ch": "索引 i 處的當前字元，用於跳過前導 '0'",
+    "val": "從索引 i 向右延伸解析出的當前二進位整數值",
+    "j": "枚舉子字串的結束索引"
+  },
+  "complexity": {
+    "time": "O(m log n)",
+    "space": "O(min(n, m log n))"
+  },
+  "summary": "採用起點枚舉結合剪枝與雜湊集合收集。若直接枚舉 1 到 n 的每個整數並檢查其二進位是否為 s 的子字串，當 n 高達 10^9 時會逾時；反過來從字串 s 出發，由於 s.length <= 1000 且任何正整數的標準二進位表示必以 '1' 開頭，我們只需枚舉所有 s[i] == '1' 的起始位置，向右逐位累加數值 val = (val << 1) + int(s[j])。一旦 val > n 即立即跳出內層迴圈（每個起點最多走訪 O(log n) 步，即使 n = 10^9 也最多 30 步），並將所有合法數值加入集合 seen。最後因 seen 僅包含 [1, n] 內的正整數，只需判斷 len(seen) == n 即可。時間複雜度為 O(m log n)，空間複雜度為 O(min(n, m log n))，其中 m = len(s)。",
+  "entryPoint": "queryString",
+  "devPreview": [
+    "class Solution:",
+    "    def queryString(self, s: str, n: int) -> bool:",
+    "        seen = set()",
+    "        m = len(s)",
+    "        for i, ch in enumerate(s):",
+    "            if ch == \"0\":  # <- [NEW] 跳過前導零，因正整數的標準二進位表示必以 '1' 開頭",
+    "                continue",
+    "            val = 0",
+    "            for j in range(i, m):",
+    "                val = (val << 1) + int(s[j])  # <- [NEW] 逐位左移並加上當前位元，以線性時間遞推子字串對應的二進位數值",
+    "                if val > n:  # <- [NEW] 數值超過 n 時立即中止內層迴圈，將每個起點的掃描長度限制在 O(log n) 內",
+    "                    break",
+    "                seen.add(val)",
+    "        return len(seen) == n  # <- [NEW] 由於集合僅收錄 [1, n] 範圍內的正整數，總數等於 n 即代表全部涵蓋"
+  ],
+  "annotatedCode": "class Solution:\n    def queryString(self, s: str, n: int) -> bool:\n        seen = set()\n        m = len(s)\n        for i, ch in enumerate(s):\n            [[new|if ch == \"0\":|Skip leading zeros since binary representations of positive integers start with '1'|跳過前導零，因正整數的標準二進位表示必以 '1' 開頭]]\n                continue\n            val = 0\n            for j in range(i, m):\n                [[new|val = (val << 1) + int(s[j])|Shift left and append current bit to incrementally parse the substring value|逐位左移並加上當前位元，以線性時間遞推子字串對應的二進位數值]]\n                [[new|if val > n:|Stop extending once value exceeds n, bounding inner loop to O(log n) steps|數值超過 n 時立即中止內層迴圈，將每個起點的掃描長度限制在 O(log n) 內]]\n                    break\n                seen.add(val)\n        [[new|return len(seen) == n|All integers in [1, n] appear iff exactly n distinct valid values were found|由於集合僅收錄 [1, n] 範圍內的正整數，總數等於 n 即代表全部涵蓋]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "0110",
+        "n": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0110",
+        "n": 4
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "1",
+        "n": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0000",
+        "n": 1
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "110101011011000011011111000000",
+        "n": 15
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "10010111100001110010",
+        "n": 10
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "1111000101",
+        "n": 5
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0110100111",
+        "n": 1000000000
+      },
+      "expected": false
+    }
+  ]
+}
