@@ -613,7 +613,10 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                     obj = target_cls(*conv_arg)
                     out.append(None)
                 else:
-                    out.append(getattr(obj, cmd)(*arg))
+                    res = getattr(obj, cmd)(*arg)
+                    if isinstance(res, TreeNode):
+                        res = tree_to_list(res)
+                    out.append(res)
             return out
 
         entry_fn = run_class_commands
