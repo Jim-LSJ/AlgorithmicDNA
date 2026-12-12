@@ -1,0 +1,214 @@
+{
+  "problemId": 916,
+  "titleSlug": "word-subsets",
+  "title": "Word Subsets",
+  "titleZh": "單字子集",
+  "difficulty": "Medium",
+  "rating": 1624.5,
+  "contest": "Weekly Contest 104",
+  "leetcodeUrl": "https://leetcode.com/problems/word-subsets/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "words1": "候選單字字串陣列，需從中找出所有通用單字",
+    "words2": "目標子集單字陣列，每個單字皆須為通用單字的子集",
+    "max_req": "合併 words2 後每個字母所需最高出現次數的雜湊計數器",
+    "b": "目前遍歷的 words2 目標單字",
+    "cnt": "目前單字中各小寫字母出現次數的雜湊計數器",
+    "ch": "檢查或更新字母頻率時的字元鍵值",
+    "freq": "字母 ch 在目前單字或需求表中的出現次數",
+    "res": "收集所有符合條件之通用單字的結果陣列",
+    "a": "目前遍歷檢查的 words1 候選單字"
+  },
+  "complexity": {
+    "time": "O(N + M)",
+    "space": "O(1)"
+  },
+  "summary": "利用字元頻率需求合併（Frequency Lower-Bound Aggregation）將多目標子集檢查壓縮為單一比對。單字 a 成為通用單字（universal）的充要條件，是對 words2 中的每個單字 b 與每個字母 ch 皆滿足 count(a)[ch] >= count(b)[ch]，這等價於 count(a)[ch] >= max_{b in words2} count(b)[ch]。因此先掃描 words2，對每個字母記錄它在所有目標單字中出現次數的最大值，建立合併需求表 max_req；接著遍歷 words1 中每個候選單字 a，統計其字母頻率 cnt，只要對 max_req 中的每個字母皆滿足 cnt[ch] >= freq，即可將 a 加入結果陣列 res。設 N、M 分別為 words1 與 words2 的總字元數，由於字元集固定為 26 個小寫英文字母，每次頻率比對為 O(1)，整體時間複雜度為 O(N + M)，不含回傳陣列的額外空間複雜度為 O(1)。",
+  "entryPoint": "wordSubsets",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "",
+    "class Solution:",
+    "    def wordSubsets(self, words1: list[str], words2: list[str]) -> list[str]:",
+    "        max_req = Counter()  # <- [NEW] 將 words2 中所有單字的字母頻率需求合併為單一最大頻率需求表",
+    "        for b in words2:",
+    "            cnt = Counter(b)",
+    "            for ch, freq in cnt.items():",
+    "                if freq > max_req[ch]:  # <- [NEW] 記錄每個字母在 words2 所有單字中出現次數的最大值作為下界",
+    "                    max_req[ch] = freq",
+    "",
+    "        res = []",
+    "        for a in words1:",
+    "            cnt = Counter(a)",
+    "            if all(cnt[ch] >= freq for ch, freq in max_req.items()):  # <- [NEW] 檢查單字 a 是否對每個必要字母皆滿足合併後的最低頻率需求",
+    "                res.append(a)",
+    "        return res"
+  ],
+  "annotatedCode": "from collections import Counter\n\n\nclass Solution:\n    def wordSubsets(self, words1: list[str], words2: list[str]) -> list[str]:\n        [[new|max_req = Counter()|Merge all words2 constraints into a single max letter frequency table|將 words2 中所有單字的字母頻率需求合併為單一最大頻率需求表]]\n        for b in words2:\n            cnt = Counter(b)\n            for ch, freq in cnt.items():\n                [[new|if freq > max_req[ch]:|Record the maximum required frequency of each letter across words2|記錄每個字母在 words2 所有單字中出現次數的最大值作為下界]]\n                    max_req[ch] = freq\n\n        res = []\n        for a in words1:\n            cnt = Counter(a)\n            [[new|if all(cnt[ch] >= freq for ch, freq in max_req.items()):|Check whether word a satisfies the merged frequency lower bound for every letter|檢查單字 a 是否對每個必要字母皆滿足合併後的最低頻率需求]]\n                res.append(a)\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "words1": [
+          "amazon",
+          "apple",
+          "facebook",
+          "google",
+          "leetcode"
+        ],
+        "words2": [
+          "e",
+          "o"
+        ]
+      },
+      "expected": [
+        "facebook",
+        "google",
+        "leetcode"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words1": [
+          "amazon",
+          "apple",
+          "facebook",
+          "google",
+          "leetcode"
+        ],
+        "words2": [
+          "lc",
+          "eo"
+        ]
+      },
+      "expected": [
+        "leetcode"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words1": [
+          "acaac",
+          "cccbb",
+          "aacbb",
+          "caacc",
+          "bcbbb"
+        ],
+        "words2": [
+          "c",
+          "cc",
+          "b"
+        ]
+      },
+      "expected": [
+        "cccbb"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words1": [
+          "amazon",
+          "apple",
+          "facebook",
+          "google",
+          "leetcode"
+        ],
+        "words2": [
+          "lo",
+          "eo"
+        ]
+      },
+      "expected": [
+        "google",
+        "leetcode"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words1": [
+          "amazon",
+          "apple",
+          "facebook",
+          "google",
+          "leetcode"
+        ],
+        "words2": [
+          "e",
+          "oo"
+        ]
+      },
+      "expected": [
+        "facebook",
+        "google"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words1": [
+          "abc",
+          "def",
+          "ghi"
+        ],
+        "words2": [
+          "a",
+          "d"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words1": [
+          "a",
+          "aa",
+          "ab",
+          "ba"
+        ],
+        "words2": [
+          "a"
+        ]
+      },
+      "expected": [
+        "a",
+        "aa",
+        "ab",
+        "ba"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "words1": [
+          "aabb",
+          "ab",
+          "aab",
+          "abb",
+          "baabz"
+        ],
+        "words2": [
+          "aab",
+          "abb"
+        ]
+      },
+      "expected": [
+        "aabb",
+        "baabz"
+      ],
+      "unordered": true
+    }
+  ]
+}

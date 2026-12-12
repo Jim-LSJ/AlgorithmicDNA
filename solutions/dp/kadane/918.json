@@ -1,0 +1,115 @@
+{
+  "problemId": 918,
+  "titleSlug": "maximum-sum-circular-subarray",
+  "title": "Maximum Sum Circular Subarray",
+  "titleZh": "環形子陣列的最大和",
+  "difficulty": "Medium",
+  "rating": 1777.4,
+  "contest": "Weekly Contest 105",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-sum-circular-subarray/",
+  "officialTags": [
+    "Array",
+    "Divide and Conquer",
+    "Dynamic Programming",
+    "Queue",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "dp/kadane"
+  ],
+  "templateVariant": "patterns/dp/kadane_1.py",
+  "variableMapping": {
+    "nums": "nums (輸入環形整數陣列，長度至少為 1，首尾相連)",
+    "curr_sum": "curr_sum (以當前索引 i 結尾的非環形連續子陣列最大和，對應模板中的 curr_sum)",
+    "max_sum": "max_sum (迄今為止所有非空非環形子陣列的全域最大和，對應模板中的 max_sum)",
+    "curr_min": "curr_min (以當前索引 i 結尾的連續子陣列最小和，用於對偶 Kadane 轉移)",
+    "min_sum": "min_sum (迄今為止所有非空連續子陣列的全域最小和，用於計算跨首尾補集和)",
+    "total_sum": "total_sum (整個陣列的元素總和，使跨首尾最大子陣列和等價於 total_sum - min_sum)",
+    "i": "i (由索引 1 開始向右掃描陣列的迴圈索引)",
+    "num": "num (當前索引位置的元素值 nums[i])"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(1)"
+  },
+  "summary": "採用 Kadane 演算法（1D 滾動狀態動態規劃）的對偶變體求解環形最大子陣列和。非空環形子陣列僅有兩種情況：（1）未跨首尾：答案即標準 Kadane 演算法求得的全域最大子陣列和 max_sum；（2）跨越首尾：其補集必為陣列內部的連續子陣列，故最大跨首尾和等價於陣列總和 total_sum 減去全域最小子陣列和 min_sum。單次遍歷中同步以 curr_sum、curr_min 維護最大與最小子陣列和，並累計 total_sum。特別處理全負數（或 max_sum <= 0）的邊界情況：此時 total_sum - min_sum 會得到空子陣列的和 0，必須直接回傳 max_sum；否則回傳 max(max_sum, total_sum - min_sum)。時間複雜度 O(N)，額外空間複雜度 O(1)。",
+  "entryPoint": "maxSubarraySumCircular",
+  "devPreview": [
+    "class Solution:",
+    "    def maxSubarraySumCircular(self, nums: list[int]) -> int:",
+    "        curr_sum = nums[0]",
+    "        max_sum = nums[0]",
+    "        curr_min = min_sum = total_sum = nums[0]  # <- [NEW] 同步追蹤最小子陣列和與陣列總和，以計算跨首尾的環形子陣列和",
+    "        for i in range(1, len(nums)):",
+    "            num = nums[i]",
+    "            curr_sum = max(num, curr_sum + num)",
+    "            max_sum = max(max_sum, curr_sum)",
+    "            curr_min = min(num, curr_min + num)  # <- [NEW] 對偶 Kadane 轉移式，維護以當前索引結尾的最小子陣列和",
+    "            min_sum = min(min_sum, curr_min)  # <- [NEW] 維護全域最小子陣列和，供環形補集計算使用",
+    "            total_sum += num",
+    "        return max(max_sum, total_sum - min_sum) if max_sum > 0 else max_sum  # <- [MOD] 比較非環形最大和與跨首尾補集和，全非正數時直接回傳 max_sum 避免空子陣列"
+  ],
+  "annotatedCode": "class Solution:\n    def maxSubarraySumCircular(self, nums: list[int]) -> int:\n        curr_sum = nums[0]\n        max_sum = nums[0]\n        [[new|curr_min = min_sum = total_sum = nums[0]|Track running/global min subarray sum and total sum for wrap-around cases|同步追蹤最小子陣列和與陣列總和，以計算跨首尾的環形子陣列和]]\n        for i in range(1, len(nums)):\n            num = nums[i]\n            curr_sum = max(num, curr_sum + num)\n            max_sum = max(max_sum, curr_sum)\n            [[new|curr_min = min(num, curr_min + num)|Dual Kadane recurrence for minimum subarray sum ending at i|對偶 Kadane 轉移式，維護以當前索引結尾的最小子陣列和]]\n            [[new|min_sum = min(min_sum, curr_min)|Track global minimum subarray sum to subtract from total_sum|維護全域最小子陣列和，供環形補集計算使用]]\n            total_sum += num\n        [[mod|return max(max_sum, total_sum - min_sum) if max_sum > 0 else max_sum|Take best of non-wrapping and wrap-around sums; guard against empty subarray when all elements are non-positive|比較非環形最大和與跨首尾補集和，全非正數時直接回傳 max_sum 避免空子陣列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, -2, 3, -2]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [5, -3, 5]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [-3, -2, -3]
+      },
+      "expected": -2
+    },
+    {
+      "input": {
+        "nums": [3, -1, 2, -1]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [3, -2, 2, -3]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [-2, -3, -1]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [5]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [-5]
+      },
+      "expected": -5
+    },
+    {
+      "input": {
+        "nums": [0, 0, 0]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [8, -1, -3, 8, -2, 1]
+      },
+      "expected": 15
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "problemId": 919,
+  "titleSlug": "complete-binary-tree-inserter",
+  "title": "Complete Binary Tree Inserter",
+  "titleZh": "完全二元樹插入器",
+  "difficulty": "Medium",
+  "rating": 1690.9,
+  "contest": "Weekly Contest 105",
+  "leetcodeUrl": "https://leetcode.com/problems/complete-binary-tree-inserter/",
+  "officialTags": [
+    "Tree",
+    "Breadth-First Search",
+    "Design",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/bfs"
+  ],
+  "templateVariant": "patterns/binary-tree/bfs_1.py",
+  "variableMapping": {
+    "root": "root (完全二元樹的根節點)",
+    "candidates": "self.candidates (依層序儲存尚缺左或右子節點的候選父節點佇列)",
+    "queue": "queue (初始化時執行層序 BFS 遍歷的輔助佇列)",
+    "node": "node (初始化 BFS 過程中當前彈出檢查的節點)",
+    "parent": "parent (本次插入時位於 candidates 隊首的目標父節點)",
+    "child": "child (以 val 建立並掛載至 parent 下的新節點)"
+  },
+  "complexity": {
+    "time": "O(n) for __init__, O(1) for insert and get_root",
+    "space": "O(n) (initial BFS queue and candidates deque store at most O(n) nodes)"
+  },
+  "summary": "沿用二元樹佇列 BFS 模板（binary-tree/bfs_1 的 tree_bfs_queue），在初始化 CBTInserter 時以層序遍歷整棵完全二元樹，將所有尚缺左子節點或右子節點的節點依序收入候選佇列 self.candidates。呼叫 insert(val) 時，隊首節點 parent 即為下一個應補齊的位置：若 parent.left 為空則掛載於左側，否則掛載於右側並將已補滿的 parent 自隊首彈出；新建立的葉節點 child 同時加入隊尾成為後續候選父節點，最後回傳 parent.val。get_root() 直接回傳 self.root。初始化需遍歷所有節點為 O(n)，每次 insert 與 get_root 皆為 O(1)，空間複雜度為 O(n)。",
+  "entryPoint": "CBTInserter",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import Optional",
+    "",
+    "",
+    "class CBTInserter:",
+    "    def __init__(self, root: Optional[TreeNode]):",
+    "        self.root = root  # <- [NEW] 保存根節點以供 get_root 查詢回傳",
+    "        self.candidates: deque[TreeNode] = deque()  # <- [NEW] 維護尚有空子節點位置的候選父節點佇列",
+    "        queue = deque([root])",
+    "        while queue:",
+    "            node = queue.popleft()",
+    "            if not node.left or not node.right: self.candidates.append(node)  # <- [MOD] 以層序收集缺少左或右子節點的候選父節點，取代模板的印出動作",
+    "",
+    "            if node.left:",
+    "                queue.append(node.left)",
+    "            if node.right:",
+    "                queue.append(node.right)",
+    "",
+    "    def insert(self, val: int) -> int:  # <- [NEW] 在 O(1) 時間內將新節點掛載到最早出現的未滿父節點下",
+    "        parent = self.candidates[0]",
+    "        child = TreeNode(val)",
+    "        if not parent.left:",
+    "            parent.left = child",
+    "        else:",
+    "            parent.right = child",
+    "            self.candidates.popleft()",
+    "        self.candidates.append(child)",
+    "        return parent.val",
+    "",
+    "    def get_root(self) -> Optional[TreeNode]:",
+    "        return self.root"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import Optional\n\n\nclass CBTInserter:\n    def __init__(self, root: Optional[TreeNode]):\n        [[new|self.root = root|Store the tree root for get_root queries|保存根節點以供 get_root 查詢回傳]]\n        [[new|self.candidates: deque[TreeNode] = deque()|Maintain a FIFO queue of nodes that still have an empty child slot|維護尚有空子節點位置的候選父節點佇列]]\n        queue = deque([root])\n        while queue:\n            node = queue.popleft()\n            [[mod|if not node.left or not node.right: self.candidates.append(node)|Collect incomplete nodes in level order instead of printing values|以層序收集缺少左或右子節點的候選父節點，取代模板的印出動作]]\n\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n\n    [[new|def insert(self, val: int) -> int:|Attach a new node to the earliest incomplete parent in O(1) time|在 O(1) 時間內將新節點掛載到最早出現的未滿父節點下]]\n        parent = self.candidates[0]\n        child = TreeNode(val)\n        if not parent.left:\n            parent.left = child\n        else:\n            parent.right = child\n            self.candidates.popleft()\n        self.candidates.append(child)\n        return parent.val\n\n    def get_root(self) -> Optional[TreeNode]:\n        return self.root\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "constructorTreeArgs": [
+        0
+      ],
+      "input": {
+        "commands": [
+          "CBTInserter",
+          "insert",
+          "insert",
+          "get_root"
+        ],
+        "args": [
+          [
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorTreeArgs": [
+        0
+      ],
+      "input": {
+        "commands": [
+          "CBTInserter",
+          "insert",
+          "insert",
+          "insert",
+          "insert",
+          "get_root"
+        ],
+        "args": [
+          [
+            [
+              1
+            ]
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        1,
+        2,
+        2,
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorTreeArgs": [
+        0
+      ],
+      "input": {
+        "commands": [
+          "CBTInserter",
+          "get_root",
+          "insert",
+          "insert",
+          "insert",
+          "get_root"
+        ],
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          [],
+          [
+            4
+          ],
+          [
+            5
+          ],
+          [
+            6
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        [
+          1,
+          2,
+          3
+        ],
+        2,
+        2,
+        3,
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "constructorTreeArgs": [
+        0
+      ],
+      "input": {
+        "commands": [
+          "CBTInserter",
+          "insert",
+          "insert",
+          "insert",
+          "get_root"
+        ],
+        "args": [
+          [
+            [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          ],
+          [
+            7
+          ],
+          [
+            0
+          ],
+          [
+            8
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        3,
+        4,
+        4,
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          0,
+          8
+        ]
+      ]
+    }
+  ]
+}
