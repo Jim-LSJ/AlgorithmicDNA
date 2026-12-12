@@ -1,0 +1,149 @@
+{
+  "problemId": 947,
+  "titleSlug": "most-stones-removed-with-same-row-or-column",
+  "title": "Most Stones Removed with Same Row or Column",
+  "titleZh": "移除最多的同行或同列石頭",
+  "difficulty": "Medium",
+  "rating": 2034.7,
+  "contest": "Weekly Contest 112",
+  "leetcodeUrl": "https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/",
+  "officialTags": [
+    "Hash Table",
+    "Depth-First Search",
+    "Union-Find",
+    "Graph Theory",
+    "Bipartite Graph"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "stones": "輸入的石頭座標陣列，每個元素 [r, c] 代表一顆石頭的列與行位置",
+    "parent": "並查集的稀疏父節點雜湊表，同時儲存列節點（非負整數）與行節點（負整數 ~c）",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "r": "當前石頭所在的列座標，直接作為列節點編號",
+    "c": "當前石頭所在的行座標，經位元反轉 ~c 後作為行節點編號",
+    "unique_root": "儲存所有已出現列與行節點所屬連通分量根節點的集合",
+    "p": "遍歷 parent 鍵值時的列或行節點編號"
+  },
+  "complexity": {
+    "time": "O(n * alpha(n))",
+    "space": "O(n)"
+  },
+  "summary": "將每顆石頭 [r, c] 視為連接列節點 r 與行節點 ~c（位元反轉為負數以與非負列編號區隔）的一條邊，使用稀疏雜湊表實作並查集（Union-Find）將共享同一列或同一行的石頭合併至同一個連通分量。在任意一個連通分量中，總能依序移除石頭直到僅剩最後 1 顆無法移除；因此最多可移除的石頭數量即為石頭總數 len(stones) 減去連通分量總數 len(unique_root)。",
+  "entryPoint": "removeStones",
+  "devPreview": [
+    "class Solution:",
+    "    def removeStones(self, stones: list[list[int]]) -> int:",
+    "        parent: dict[int, int] = {}  # <- [MOD] 改用稀疏雜湊表取代固定長度陣列，以動態儲存出現過的列與行節點",
+    "",
+    "        def find(i: int) -> int:",
+    "            if i not in parent:  # <- [NEW] 首次存取未出現過的列或行節點時延遲初始化其父節點",
+    "                parent[i] = i",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for r, c in stones:",
+    "            union(r, ~c)  # <- [MOD] 將行索引 c 以位元反轉 ~c 編碼為負數，使列節點與行節點編號互不衝突並予以合併",
+    "",
+    "        unique_root = set()",
+    "        for p in parent:",
+    "            unique_root.add(find(p))",
+    "",
+    "        return len(stones) - len(unique_root)  # <- [MOD] 每個連通分量最終僅需保留 1 顆石頭，故最多可移除石頭數為總數減去連通分量數"
+  ],
+  "annotatedCode": "class Solution:\n    def removeStones(self, stones: list[list[int]]) -> int:\n        [[mod|parent: dict[int, int] = {}|Use a sparse hash map instead of a fixed-size list for dynamic row and column nodes|改用稀疏雜湊表取代固定長度陣列，以動態儲存出現過的列與行節點]]\n\n        def find(i: int) -> int:\n            [[new|if i not in parent:|Lazily initialize unseen row or column nodes on first access|首次存取未出現過的列或行節點時延遲初始化其父節點]]\n                parent[i] = i\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for r, c in stones:\n            [[mod|union(r, ~c)|Encode column c as bitwise complement ~c so row and column node IDs stay disjoint|將行索引 c 以位元反轉 ~c 編碼為負數，使列節點與行節點編號互不衝突並予以合併]]\n\n        unique_root = set()\n        for p in parent:\n            unique_root.add(find(p))\n\n        [[mod|return len(stones) - len(unique_root)|Each connected component retains 1 stone, so removable stones equal total minus components|每個連通分量最終僅需保留 1 顆石頭，故最多可移除石頭數為總數減去連通分量數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "stones": [
+          [0, 0],
+          [0, 1],
+          [1, 0],
+          [1, 2],
+          [2, 1],
+          [2, 2]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "stones": [
+          [0, 0],
+          [0, 2],
+          [1, 1],
+          [2, 0],
+          [2, 2]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "stones": [
+          [0, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "stones": [
+          [0, 0],
+          [1, 1],
+          [2, 2],
+          [3, 3]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "stones": [
+          [5, 0],
+          [5, 1],
+          [5, 2],
+          [5, 3]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "stones": [
+          [0, 7],
+          [1, 7],
+          [2, 7]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "stones": [
+          [0, 0],
+          [1, 1],
+          [0, 1]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "stones": [
+          [0, 10000],
+          [10000, 10000],
+          [10000, 0]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}
