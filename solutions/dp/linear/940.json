@@ -1,0 +1,108 @@
+{
+  "problemId": 940,
+  "titleSlug": "distinct-subsequences-ii",
+  "title": "Distinct Subsequences II",
+  "titleZh": "不同的子序列 II",
+  "difficulty": "Hard",
+  "rating": 1985.2,
+  "contest": "Weekly Contest 110",
+  "leetcodeUrl": "https://leetcode.com/problems/distinct-subsequences-ii/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "s": "s (僅含小寫英文字母的輸入字串，長度為 n)",
+    "MOD": "MOD (題目要求的取餘常數 10**9 + 7)",
+    "n": "n (字串 s 的長度)",
+    "dp": "dp (長度為 n + 1 的一維前綴 DP 陣列，dp[i] 表示前綴 s[:i] 的不同子序列數量，包含空子序列)",
+    "last": "last (雜湊表，記錄每個字元最後一次出現的 0-based 索引位置)",
+    "i": "i (當前處理的前綴長度，範圍 1 至 n)",
+    "ch": "ch (當前加入的新字元 s[i - 1])"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維前綴動態規劃（dp/linear 的 linear_2 變體）搭配雜湊表去重，在 O(n) 時間內計算所有不同非空子序列數量。定義 dp[i] 為前綴 s[:i] 所能構成的不同子序列總數（含空子序列），基底為 dp[0] = 1（僅空子序列）。當遍歷至第 i 個字元 ch = s[i - 1] 時，前綴 s[:i - 1] 的每一個子序列皆可選擇不接或接上 ch，故先令 dp[i] = 2 * dp[i - 1]。然而若 ch 先前已在索引 last[ch] 出現過，則所有在索引 last[ch] 之前形成的子序列（共 dp[last[ch]] 個）在先前接上 ch 與本次接上 ch 會產生完全相同的子序列，因此必須扣除 dp[last[ch]] 以消除重複計數；接著更新 last[ch] = i - 1。過程中對 10^9 + 7 取餘，最後扣除空子序列並回傳 (dp[n] - 1) % MOD。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "distinctSubseqII",
+  "devPreview": [
+    "class Solution:",
+    "    def distinctSubseqII(self, s: str) -> int:",
+    "        MOD = 10**9 + 7  # <- [NEW] 因不同子序列數量呈指數成長，依題意定義模數 10^9 + 7 進行取餘",
+    "        n = len(s)",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改以整數陣列 dp[i] 記錄前綴 s[:i] 的不同子序列數量（含空子序列），取代布林狀態",
+    "        dp[0] = 1",
+    "        last = {}  # <- [NEW] 以雜湊表 last 記錄每個字元前一次出現的索引，以便在 O(1) 時間扣除重複子序列",
+    "",
+    "        for i in range(1, n + 1):",
+    "            ch = s[i - 1]",
+    "            dp[i] = (2 * dp[i - 1]) % MOD  # <- [MOD] 前綴 s[:i - 1] 的每個子序列皆可選擇不接或接上字元 ch，使總數翻倍並取餘",
+    "            if ch in last:  # <- [NEW] 若字元 ch 曾出現過，須扣除其前一次出現之前的所有子序列數，以消除重複計數",
+    "                dp[i] = (dp[i] - dp[last[ch]]) % MOD",
+    "            last[ch] = i - 1",
+    "",
+    "        return (dp[n] - 1) % MOD  # <- [MOD] 扣除 1 以排除題目不計入的空子序列，並對模數取餘"
+  ],
+  "annotatedCode": "class Solution:\n    def distinctSubseqII(self, s: str) -> int:\n        [[new|MOD = 10**9 + 7|Define modulo 10^9 + 7 since the count of distinct subsequences grows exponentially|因不同子序列數量呈指數成長，依題意定義模數 10^9 + 7 進行取餘]]\n        n = len(s)\n        [[mod|dp = [0] * (n + 1)|Store integer subsequence counts (including empty subsequence) for prefix s[:i] instead of booleans|改以整數陣列 dp[i] 記錄前綴 s[:i] 的不同子序列數量（含空子序列），取代布林狀態]]\n        dp[0] = 1\n        [[new|last = {}|Track the previous 0-based index of each character to subtract duplicate subsequences in O(1)|以雜湊表 last 記錄每個字元前一次出現的索引，以便在 O(1) 時間扣除重複子序列]]\n\n        for i in range(1, n + 1):\n            ch = s[i - 1]\n            [[mod|dp[i] = (2 * dp[i - 1]) % MOD|Each previous subsequence can either exclude or append s[i - 1], doubling the count|前綴 s[:i - 1] 的每個子序列皆可選擇不接或接上字元 ch，使總數翻倍並取餘]]\n            [[new|if ch in last:|When ch appeared before, subtract subsequences formed before its previous occurrence to remove duplicates|若字元 ch 曾出現過，須扣除其前一次出現之前的所有子序列數，以消除重複計數]]\n                dp[i] = (dp[i] - dp[last[ch]]) % MOD\n            last[ch] = i - 1\n\n        [[mod|return (dp[n] - 1) % MOD|Subtract 1 to exclude the empty subsequence as required by the problem|扣除 1 以排除題目不計入的空子序列，並對模數取餘]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abc"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "s": "aba"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "aaa"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abab"
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "s": "abacaba"
+      },
+      "expected": 77
+    },
+    {
+      "input": {
+        "s": "lee"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyz"
+      },
+      "expected": 67108863
+    },
+    {
+      "input": {
+        "s": "zchmliaqdgvwncfatcfivphddpzjkgyygueikthqzyeeiebczqbqhdytkoawkehkbizdmcnilcjjlpoeoqqoqpswtqdpvszfaksn"
+      },
+      "expected": 97915677
+    }
+  ]
+}

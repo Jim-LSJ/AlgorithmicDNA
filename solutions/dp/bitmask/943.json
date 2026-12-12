@@ -1,0 +1,190 @@
+{
+  "problemId": 943,
+  "titleSlug": "find-the-shortest-superstring",
+  "title": "Find the Shortest Superstring",
+  "titleZh": "最短超級串",
+  "difficulty": "Hard",
+  "rating": 2185.5,
+  "contest": "Weekly Contest 111",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-shortest-superstring/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Bitmask",
+    "Hamiltonian Path"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "words": "輸入字串陣列，保證無任何字串為另一字串的子字串",
+    "n": "字串總數，同時為位元遮罩的位元長度（不超過 12）",
+    "overlap": "二維陣列，overlap[i][j] 表示 words[i] 的後綴與 words[j] 的前綴的最大重疊長度",
+    "max_k": "計算兩字串重疊長度時的最大可能檢查長度",
+    "next_choice": "字典，記錄狀態 (used_mask, curr_idx) 下達成最短長度的最佳下一個字串索引",
+    "dp": "帶 @lru_cache(None) 記憶化的狀態壓縮遞迴函式，回傳從狀態 (used_mask, curr_idx) 接完剩餘字串所需的最少額外字元數",
+    "used_mask": "位元遮罩，第 i 個位元為 1 表示 words[i] 已被放入超級串中",
+    "curr_idx": "目前超級串結尾所使用的字串索引，尚未放入任何字串時為 -1",
+    "min_cost": "從當前狀態出發完成所有剩餘字串所需的最少額外字元數",
+    "add_len": "將候選字串 words[i] 接在 words[curr_idx] 後方時實際新增的字元長度",
+    "suffix_cost": "選取 words[i] 後，完成其餘未選字串所需的最少額外字元數",
+    "res": "依序收集各段拼接子字串的列表，最後合併為最短超級串",
+    "nxt": "回溯重建路徑時，從 next_choice 取出的下一個最佳字串索引"
+  },
+  "complexity": {
+    "time": "O(n^2 * 2^n + n^2 * L^2)",
+    "space": "O(n * 2^n + n^2)"
+  },
+  "summary": "本題等價於在有向完全圖上求解最短哈密頓路徑（旅行推銷員問題 TSP 變體），採用由上而下記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）求解。由於題目保證無任一字串是另一字串的子字串，最短超級串必然對應 words 的某種排列，且相鄰兩字串 words[i] 與 words[j] 可省去的最大長度即為 words[i] 後綴與 words[j] 前綴的最大重疊長度 overlap[i][j]。先以 O(n^2 * L^2) 預處理所有有序字串對的 overlap 矩陣（L 為單字最大長度），接著定義 dp(used_mask, curr_idx) 表示已使用集合為 used_mask、且最後一個字串為 words[curr_idx] 時，接完剩餘所有字串所需的最少額外字元數（初始狀態為 (0, -1)）。枚舉尚未使用的字串 i，將其接在後方的新增長度為 add_len = len(words[i]) - overlap[curr_idx][i]（當 curr_idx == -1 時為完整長度 len(words[i])），同時在 next_choice[(used_mask, curr_idx)] 記錄使總長度最小的轉移索引 i。完成 dp(0, -1) 後，沿著 next_choice 從 (0, -1) 逐步拼接各字串扣除重疊前綴後的剩餘部分即可還原最短超級串。狀態數為 O(n * 2^n)，每個狀態枚舉 n 個轉移，總時間複雜度為 O(n^2 * 2^n + n^2 * L^2)，空間複雜度為 O(n * 2^n + n^2)。",
+  "entryPoint": "shortestSuperstring",
+  "devPreview": [
+    "from functools import lru_cache",
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def shortestSuperstring(self, words: list[str]) -> str:",
+    "        n = len(words)",
+    "        overlap = [[0] * n for _ in range(n)]  # <- [NEW] 預先計算任意兩字串前後綴的最大重疊長度",
+    "        for i in range(n):",
+    "            for j in range(n):",
+    "                if i != j:",
+    "                    max_k = min(len(words[i]), len(words[j]))",
+    "                    for k in range(max_k, 0, -1):",
+    "                        if words[i].endswith(words[j][:k]):",
+    "                            overlap[i][j] = k",
+    "                            break",
+    "",
+    "        next_choice: dict[tuple[int, int], int] = {}  # <- [NEW] 記錄每個狀態的最佳下一個字串索引，用於最後回溯重建最短超級串",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int, curr_idx: int) -> int:",
+    "            if used_mask == ((1 << n) - 1):",
+    "                return 0",
+    "",
+    "            min_cost = math.inf",
+    "            for i in range(n):  # <- [MOD] 枚舉所有尚未使用的字串，因超級串可為任意排列而非僅限遞增索引",
+    "                if used_mask & (1 << i) == 0:",
+    "                    add_len = len(words[i]) if curr_idx == -1 else len(words[i]) - overlap[curr_idx][i]  # <- [NEW] 計算將 words[i] 接在 words[curr_idx] 後方所需新增的字元長度",
+    "                    suffix_cost = dp(used_mask | (1 << i), i)",
+    "                    if add_len + suffix_cost < min_cost:  # <- [MOD] 更新最短總長度並記錄最佳轉移選擇以便重建路徑",
+    "                        min_cost = add_len + suffix_cost",
+    "                        next_choice[(used_mask, curr_idx)] = i",
+    "            return min_cost",
+    "",
+    "        dp(0, -1)",
+    "        res = []",
+    "        used_mask = 0",
+    "        curr_idx = -1",
+    "        while used_mask != ((1 << n) - 1):  # <- [NEW] 從初始狀態 (0, -1) 依序沿著記錄的最佳選擇拼接出最短超級串",
+    "            nxt = next_choice[(used_mask, curr_idx)]",
+    "            if curr_idx == -1:",
+    "                res.append(words[nxt])",
+    "            else:",
+    "                res.append(words[nxt][overlap[curr_idx][nxt]:])",
+    "            used_mask |= 1 << nxt",
+    "            curr_idx = nxt",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "from functools import lru_cache\nimport math\n\n\nclass Solution:\n    def shortestSuperstring(self, words: list[str]) -> str:\n        n = len(words)\n        [[new|overlap = [[0] * n for _ in range(n)]|Precompute maximum suffix-prefix overlap length between every ordered pair of words|預先計算任意兩字串前後綴的最大重疊長度]]\n        for i in range(n):\n            for j in range(n):\n                if i != j:\n                    max_k = min(len(words[i]), len(words[j]))\n                    for k in range(max_k, 0, -1):\n                        if words[i].endswith(words[j][:k]):\n                            overlap[i][j] = k\n                            break\n\n        [[new|next_choice: dict[tuple[int, int], int] = {}|Record optimal next word index for each DP state to reconstruct the superstring|記錄每個狀態的最佳下一個字串索引，用於最後回溯重建最短超級串]]\n\n        @lru_cache(None)\n        def dp(used_mask: int, curr_idx: int) -> int:\n            if used_mask == ((1 << n) - 1):\n                return 0\n\n            min_cost = math.inf\n            [[mod|for i in range(n):|Try every unused word since superstring order is an arbitrary permutation rather than increasing indices|枚舉所有尚未使用的字串，因超級串可為任意排列而非僅限遞增索引]]\n                if used_mask & (1 << i) == 0:\n                    [[new|add_len = len(words[i]) if curr_idx == -1 else len(words[i]) - overlap[curr_idx][i]|Compute incremental characters appended after placing words[i] following words[curr_idx]|計算將 words[i] 接在 words[curr_idx] 後方所需新增的字元長度]]\n                    suffix_cost = dp(used_mask | (1 << i), i)\n                    [[mod|if add_len + suffix_cost < min_cost:|Update minimum total length and record the best next word for path reconstruction|更新最短總長度並記錄最佳轉移選擇以便重建路徑]]\n                        min_cost = add_len + suffix_cost\n                        next_choice[(used_mask, curr_idx)] = i\n            return min_cost\n\n        dp(0, -1)\n        res = []\n        used_mask = 0\n        curr_idx = -1\n        [[new|while used_mask != ((1 << n) - 1):|Reconstruct the shortest superstring by following recorded optimal transitions from (0, -1)|從初始狀態 (0, -1) 依序沿著記錄的最佳選擇拼接出最短超級串]]\n            nxt = next_choice[(used_mask, curr_idx)]\n            if curr_idx == -1:\n                res.append(words[nxt])\n            else:\n                res.append(words[nxt][overlap[curr_idx][nxt]:])\n            used_mask |= 1 << nxt\n            curr_idx = nxt\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "alex",
+          "loves",
+          "leetcode"
+        ]
+      },
+      "expected": 17,
+      "shortestSuperstringTest": true
+    },
+    {
+      "input": {
+        "words": [
+          "catg",
+          "ctaagt",
+          "gcta",
+          "ttca",
+          "atgcatc"
+        ]
+      },
+      "expected": 16,
+      "shortestSuperstringTest": true
+    },
+    {
+      "input": {
+        "words": [
+          "abc"
+        ]
+      },
+      "expected": 3,
+      "shortestSuperstringTest": true
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "bcd",
+          "cde"
+        ]
+      },
+      "expected": 5,
+      "shortestSuperstringTest": true
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "ba"
+        ]
+      },
+      "expected": 3,
+      "shortestSuperstringTest": true
+    },
+    {
+      "input": {
+        "words": [
+          "cedef",
+          "defgh",
+          "abcde",
+          "ghijk"
+        ]
+      },
+      "expected": 15,
+      "shortestSuperstringTest": true
+    },
+    {
+      "input": {
+        "words": [
+          "ift",
+          "efd",
+          "dnete",
+          "tef",
+          "fdn"
+        ]
+      },
+      "expected": 10,
+      "shortestSuperstringTest": true
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "bc",
+          "cd",
+          "de",
+          "ef",
+          "fg",
+          "gh",
+          "ha"
+        ]
+      },
+      "expected": 9,
+      "shortestSuperstringTest": true
+    }
+  ]
+}
