@@ -1,0 +1,138 @@
+{
+  "problemId": 972,
+  "titleSlug": "equal-rational-numbers",
+  "title": "Equal Rational Numbers",
+  "titleZh": "相等的有理數",
+  "difficulty": "Hard",
+  "rating": 2121.3,
+  "contest": "Weekly Contest 118",
+  "leetcodeUrl": "https://leetcode.com/problems/equal-rational-numbers/",
+  "officialTags": [
+    "Math",
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "第一個表示非負有理數的輸入字串",
+    "t": "第二個表示非負有理數的輸入字串",
+    "num": "待轉換為精確分數的單一有理數字串",
+    "int_part": "小數點前的整數部分字串",
+    "frac_part": "小數點後包含非循環與循環小數的子字串",
+    "total": "累加整數、非循環與循環部分後的精確分數值",
+    "non_rep": "小數點後且括號前的非循環小數部分字串",
+    "rep": "括號內的循環小數部分字串"
+  },
+  "complexity": {
+    "time": "O(N + M)",
+    "space": "O(N + M)"
+  },
+  "summary": "採用精確有理數分數化簡（Exact Rational Conversion via fractions.Fraction）來徹底避免浮點數精度誤差與 0.(9) == 1 等邊界陷阱。將輸入字串拆解為整數部分 int_part、非循環小數部分 non_rep（長度為 k）與循環小數部分 rep（長度為 r）：整數部分直接轉為 Fraction(int(int_part))；若存在非循環部分則加上 int(non_rep) / 10^k；若存在循環部分，依據無窮等比級數公式 0.(rep) = int(rep) / (10^r - 1)，再右移 k 位小數，加上 int(rep) / ((10^r - 1) * 10^k)。Python 的 Fraction 會自動以最大公因數約分至最簡分數，因此 0.(52) 與 0.5(25)、0.9(9) 與 1. 等不同寫法都會化簡為完全相同的分子與分母，最後直接比較兩者是否相等即可。題目限制各區段長度不超過 4，大數分數運算為常數級，整體時間與空間複雜度皆為 O(N + M)（其中 N、M 分別為字串 s 與 t 的長度）。",
+  "entryPoint": "isRationalEqual",
+  "devPreview": [
+    "from fractions import Fraction  # <- [NEW] 引入 Fraction 進行精確有理數運算，避免浮點數誤差與 0.(9) == 1 等陷阱",
+    "",
+    "",
+    "class Solution:",
+    "    def isRationalEqual(self, s: str, t: str) -> bool:",
+    "        def to_fraction(num: str) -> Fraction:",
+    "            if \".\" not in num:",
+    "                return Fraction(int(num))",
+    "            int_part, frac_part = num.split(\".\")",
+    "            total = Fraction(int(int_part))",
+    "            if \"(\" in frac_part:",
+    "                non_rep, rep = frac_part.split(\"(\")",
+    "                rep = rep[:-1]",
+    "            else:",
+    "                non_rep, rep = frac_part, \"\"",
+    "            if non_rep:",
+    "                total += Fraction(int(non_rep), 10 ** len(non_rep))  # <- [NEW] 將有限非循環小數部分轉為精確分數並累加",
+    "            if rep:",
+    "                total += Fraction(int(rep), (10 ** len(rep) - 1) * (10 ** len(non_rep)))  # <- [NEW] 利用等比級數公式將循環小數轉為精確分數 int(rep) / ((10^r - 1) * 10^k)",
+    "            return total",
+    "",
+    "        return to_fraction(s) == to_fraction(t)  # <- [NEW] 直接比對化簡後的精確分數是否相等"
+  ],
+  "annotatedCode": "[[new|from fractions import Fraction|Use exact rational arithmetic to avoid floating-point precision errors|引入 Fraction 進行精確有理數運算，避免浮點數誤差與 0.(9) == 1 等陷阱]]\n\n\nclass Solution:\n    def isRationalEqual(self, s: str, t: str) -> bool:\n        def to_fraction(num: str) -> Fraction:\n            if \".\" not in num:\n                return Fraction(int(num))\n            int_part, frac_part = num.split(\".\")\n            total = Fraction(int(int_part))\n            if \"(\" in frac_part:\n                non_rep, rep = frac_part.split(\"(\")\n                rep = rep[:-1]\n            else:\n                non_rep, rep = frac_part, \"\"\n            if non_rep:\n                [[new|total += Fraction(int(non_rep), 10 ** len(non_rep))|Add the finite non-repeating decimal part as an exact fraction|將有限非循環小數部分轉為精確分數並累加]]\n            if rep:\n                [[new|total += Fraction(int(rep), (10 ** len(rep) - 1) * (10 ** len(non_rep)))|Convert the repeating part via geometric series formula int(rep) / ((10^r - 1) * 10^k)|利用等比級數公式將循環小數轉為精確分數 int(rep) / ((10^r - 1) * 10^k)]]\n            return total\n\n        [[new|return to_fraction(s) == to_fraction(t)|Compare reduced exact fractions directly for equality|直接比對化簡後的精確分數是否相等]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "0.(52)",
+        "t": "0.5(25)"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0.1666(6)",
+        "t": "0.166(66)"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0.9(9)",
+        "t": "1."
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0.(0)",
+        "t": "0"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0.00(0)",
+        "t": "0."
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "1.9(9)",
+        "t": "2"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0.1(9)",
+        "t": "0.2(0)"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "999.(9)",
+        "t": "1000"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0.(52)",
+        "t": "0.5(26)"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "123.00(1212)",
+        "t": "123.0012(12)"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0.9999",
+        "t": "1."
+      },
+      "expected": false
+    }
+  ]
+}

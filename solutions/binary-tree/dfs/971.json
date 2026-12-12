@@ -1,0 +1,140 @@
+{
+  "problemId": 971,
+  "titleSlug": "flip-binary-tree-to-match-preorder-traversal",
+  "title": "Flip Binary Tree To Match Preorder Traversal",
+  "titleZh": "翻轉二元樹以匹配前序遍歷",
+  "difficulty": "Medium",
+  "rating": 1786.5,
+  "contest": "Weekly Contest 118",
+  "leetcodeUrl": "https://leetcode.com/problems/flip-binary-tree-to-match-preorder-traversal/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_2.py",
+  "variableMapping": {
+    "root": "輸入二元樹的根節點",
+    "voyage": "目標前序遍歷的節點值序列",
+    "idx": "目前比對到 voyage 序列的索引位置",
+    "flipped": "記錄所有被翻轉節點值的結果清單",
+    "preorder": "執行前序深度優先搜尋並動態決定是否翻轉子樹的遞迴函式（對應模板的 preorder）",
+    "node": "當前前序遞迴拜訪的樹節點（對應模板的 node）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "summary": "沿用二元樹前序遍歷遞迴模板（binary-tree/dfs_2 的 preorder），搭配全局索引 idx 同步比對目標前序序列 voyage 與清單 flipped 記錄翻轉節點。在前序階段先驗證 node.val == voyage[idx]，若不相等則立即剪枝回傳 False；匹配成功後推進 idx，由於樹中節點值皆唯一，僅當左子節點存在且 node.left.val != voyage[idx] 時才必須翻轉當前節點（將 node.val 加入 flipped 並改為先遞迴右子樹再遞迴左子樹），若左子節點為空則翻轉不會改變前序結果故不需翻轉。每個節點至多被拜訪一次，時間複雜度為 O(n)，遞迴堆疊空間複雜度為 O(h)（h 為樹高，最差歪斜樹為 O(n)）。",
+  "entryPoint": "flipMatchVoyage",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def flipMatchVoyage(self, root: Optional[TreeNode], voyage: List[int]) -> List[int]:",
+    "        idx = 0  # <- [NEW] 追蹤目標前序陣列 voyage 的當前比對索引",
+    "        flipped: List[int] = []  # <- [NEW] 記錄需要翻轉的節點值清單",
+    "",
+    "        def preorder(node: Optional[TreeNode]) -> bool:",
+    "            nonlocal idx",
+    "            if not node:",
+    "                return True",
+    "            if node.val != voyage[idx]:  # <- [MOD] 前序階段檢查當前節點值是否等於 voyage[idx]，不符即剪枝回傳 False",
+    "                return False",
+    "            idx += 1",
+    "            if node.left and node.left.val != voyage[idx]:  # <- [NEW] 當左子節點存在且不等於下一個目標值時，翻轉當前節點",
+    "                flipped.append(node.val)",
+    "                return preorder(node.right) and preorder(node.left)  # <- [MOD] 翻轉後改為先走訪右子樹、再走訪左子樹",
+    "            return preorder(node.left) and preorder(node.right)",
+    "",
+    "        return flipped if preorder(root) else [-1]  # <- [MOD] 若前序遍歷成功匹配則回傳翻轉清單，否則回傳 [-1] 表示無解"
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def flipMatchVoyage(self, root: Optional[TreeNode], voyage: List[int]) -> List[int]:\n        [[new|idx = 0|Track current position in target voyage sequence|追蹤目標前序陣列 voyage 的當前比對索引]]\n        [[new|flipped: List[int] = []|Collect values of nodes that must be flipped|記錄需要翻轉的節點值清單]]\n\n        def preorder(node: Optional[TreeNode]) -> bool:\n            nonlocal idx\n            if not node:\n                return True\n            [[mod|if node.val != voyage[idx]:|Validate current node against voyage[idx] in preorder|前序階段檢查當前節點值是否等於 voyage[idx]，不符即剪枝回傳 False]]\n                return False\n            idx += 1\n            [[new|if node.left and node.left.val != voyage[idx]:|Flip current node when left child mismatches next expected value|當左子節點存在且不等於下一個目標值時，翻轉當前節點]]\n                flipped.append(node.val)\n                [[mod|return preorder(node.right) and preorder(node.left)|Traverse right subtree before left after flipping|翻轉後改為先走訪右子樹、再走訪左子樹]]\n            return preorder(node.left) and preorder(node.right)\n\n        [[mod|return flipped if preorder(root) else [-1]|Return flipped nodes on full match, otherwise [-1]|若前序遍歷成功匹配則回傳翻轉清單，否則回傳 [-1] 表示無解]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [1, 2],
+        "voyage": [2, 1]
+      },
+      "treeInputs": ["root"],
+      "unordered": true,
+      "expected": [-1]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3],
+        "voyage": [1, 3, 2]
+      },
+      "treeInputs": ["root"],
+      "unordered": true,
+      "expected": [1]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3],
+        "voyage": [1, 2, 3]
+      },
+      "treeInputs": ["root"],
+      "unordered": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [1],
+        "voyage": [1]
+      },
+      "treeInputs": ["root"],
+      "unordered": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [1, 2, null, 3],
+        "voyage": [1, 3, 2]
+      },
+      "treeInputs": ["root"],
+      "unordered": true,
+      "expected": [-1]
+    },
+    {
+      "input": {
+        "root": [1, null, 2, 3, 4],
+        "voyage": [1, 2, 4, 3]
+      },
+      "treeInputs": ["root"],
+      "unordered": true,
+      "expected": [2]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7],
+        "voyage": [1, 3, 7, 6, 2, 5, 4]
+      },
+      "treeInputs": ["root"],
+      "unordered": true,
+      "expected": [1, 3, 2]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7],
+        "voyage": [1, 3, 6, 7, 2, 4, 5]
+      },
+      "treeInputs": ["root"],
+      "unordered": true,
+      "expected": [1]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7],
+        "voyage": [1, 3, 6, 4, 2, 7, 5]
+      },
+      "treeInputs": ["root"],
+      "unordered": true,
+      "expected": [-1]
+    }
+  ]
+}
