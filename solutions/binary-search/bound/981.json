@@ -1,0 +1,298 @@
+{
+  "problemId": 981,
+  "titleSlug": "time-based-key-value-store",
+  "title": "Time Based Key-Value Store",
+  "titleZh": "基於時間的鍵值儲存",
+  "difficulty": "Medium",
+  "rating": 1574.8,
+  "contest": "Weekly Contest 121",
+  "leetcodeUrl": "https://leetcode.com/problems/time-based-key-value-store/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Binary Search",
+    "Design"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_2.py",
+  "variableMapping": {
+    "store": "記錄每個鍵對應之 (時間戳, 值) 遞增串列的雜湊表",
+    "key": "寫入或查詢的目標鍵名",
+    "value": "與鍵及時間戳關聯的字串值",
+    "timestamp": "寫入或查詢的時間戳，對應上界二分模板中的 target",
+    "entries": "目標鍵所對應的 (時間戳, 值) 有序串列，對應上界二分模板中的 nums",
+    "left": "半開區間 [left, right) 的下界，迴圈結束後指向首個時間戳嚴格大於 timestamp 的索引",
+    "right": "半開區間 [left, right) 的不含端點上界，初始化為 len(entries)",
+    "mid": "二分搜尋的中點索引 left + (right - left) // 2"
+  },
+  "complexity": {
+    "time": "O(1) set, O(log N) get",
+    "space": "O(N)"
+  },
+  "summary": "結合「雜湊表分鍵儲存」與「上界二分搜尋（Upper Bound）」：以 defaultdict(list) 為每個鍵維護 (timestamp, value) 串列，因題目保證 set 的時間戳嚴格遞增，每次寫入只需 O(1) 尾端附加即可維持有序。執行 get(key, timestamp) 時，若該鍵不存在則回傳空字串；否則對該鍵的串列套用上界二分模板，尋找首個時間戳嚴格大於 timestamp 的索引 left。迴圈結束後若 left > 0，則 left - 1 必為不大於 timestamp 的最大時間戳索引，回傳 entries[left - 1][1]；若 left == 0 表示所有紀錄皆晚於查詢時間，回傳空字串。單次 set 時間複雜度 O(1)，單次 get 時間複雜度 O(log N)，空間複雜度 O(N)。",
+  "entryPoint": "TimeMap",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class TimeMap:",
+    "    def __init__(self):",
+    "        self.store = defaultdict(list)  # <- [NEW] 以雜湊表將每個鍵對應至依時間遞增排列的 (時間戳, 值) 串列",
+    "",
+    "    def set(self, key: str, value: str, timestamp: int) -> None:",
+    "        self.store[key].append((timestamp, value))  # <- [NEW] set 的時間戳嚴格遞增，直接尾端附加即可在 O(1) 維持有序",
+    "",
+    "    def get(self, key: str, timestamp: int) -> str:",
+    "        entries = self.store.get(key)",
+    "        if not entries:",
+    "            return \"\"",
+    "",
+    "        left, right = 0, len(entries)",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if entries[mid][0] <= timestamp:  # <- [MOD] 比較每筆紀錄中的時間戳欄位與查詢時間戳",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "",
+    "        return entries[left - 1][1] if left > 0 else \"\"  # <- [MOD] left 為首個時間戳嚴格大於 timestamp 的索引，故 left - 1 為不大於 timestamp 的最新值，若 left 為 0 則回傳空字串"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass TimeMap:\n    def __init__(self):\n        [[new|self.store = defaultdict(list)|Map each key to a chronologically sorted list of (timestamp, value) pairs|以雜湊表將每個鍵對應至依時間遞增排列的 (時間戳, 值) 串列]]\n\n    def set(self, key: str, value: str, timestamp: int) -> None:\n        [[new|self.store[key].append((timestamp, value))|Timestamps in set are strictly increasing, so appending preserves sorted order in O(1)|set 的時間戳嚴格遞增，直接尾端附加即可在 O(1) 維持有序]]\n\n    def get(self, key: str, timestamp: int) -> str:\n        entries = self.store.get(key)\n        if not entries:\n            return \"\"\n\n        left, right = 0, len(entries)\n        while left < right:\n            mid = left + (right - left) // 2\n            if [[mod|entries[mid][0] <= timestamp|Compare the stored timestamp in each pair against the query timestamp|比較每筆紀錄中的時間戳欄位與查詢時間戳]]:\n                left = mid + 1\n            else:\n                right = mid\n\n        return [[mod|entries[left - 1][1] if left > 0 else \"\"|left is the first index with ts > timestamp, so left - 1 gives the latest value at or before timestamp or empty string if none|left 為首個時間戳嚴格大於 timestamp 的索引，故 left - 1 為不大於 timestamp 的最新值，若 left 為 0 則回傳空字串]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TimeMap",
+          "set",
+          "get",
+          "get",
+          "set",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "foo",
+            "bar",
+            1
+          ],
+          [
+            "foo",
+            1
+          ],
+          [
+            "foo",
+            3
+          ],
+          [
+            "foo",
+            "bar2",
+            4
+          ],
+          [
+            "foo",
+            4
+          ],
+          [
+            "foo",
+            5
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        "bar",
+        "bar",
+        null,
+        "bar2",
+        "bar2"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TimeMap",
+          "get",
+          "set",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "missing",
+            1
+          ],
+          [
+            "love",
+            "high",
+            10
+          ],
+          [
+            "love",
+            5
+          ],
+          [
+            "love",
+            10
+          ],
+          [
+            "other",
+            10
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        "",
+        null,
+        "",
+        "high",
+        ""
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TimeMap",
+          "set",
+          "set",
+          "get",
+          "get",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "love",
+            "high",
+            10
+          ],
+          [
+            "love",
+            "low",
+            20
+          ],
+          [
+            "love",
+            5
+          ],
+          [
+            "love",
+            10
+          ],
+          [
+            "love",
+            15
+          ],
+          [
+            "love",
+            20
+          ],
+          [
+            "love",
+            25
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        "",
+        "high",
+        "high",
+        "low",
+        "low"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TimeMap",
+          "set",
+          "set",
+          "set",
+          "set",
+          "get",
+          "get",
+          "get",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "a",
+            "v1",
+            1
+          ],
+          [
+            "b",
+            "x1",
+            2
+          ],
+          [
+            "a",
+            "v2",
+            5
+          ],
+          [
+            "b",
+            "x2",
+            10
+          ],
+          [
+            "a",
+            1
+          ],
+          [
+            "a",
+            4
+          ],
+          [
+            "a",
+            5
+          ],
+          [
+            "a",
+            10000000
+          ],
+          [
+            "b",
+            1
+          ],
+          [
+            "b",
+            9
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "v1",
+        "v1",
+        "v2",
+        "v2",
+        "",
+        "x1"
+      ]
+    }
+  ]
+}

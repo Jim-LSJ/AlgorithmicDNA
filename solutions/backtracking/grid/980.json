@@ -1,0 +1,143 @@
+{
+  "problemId": 980,
+  "titleSlug": "unique-paths-iii",
+  "title": "Unique Paths III",
+  "titleZh": "不同路徑 III",
+  "difficulty": "Hard",
+  "rating": 1830.3,
+  "contest": "Weekly Contest 120",
+  "leetcodeUrl": "https://leetcode.com/problems/unique-paths-iii/",
+  "officialTags": [
+    "Array",
+    "Backtracking",
+    "Bit Manipulation",
+    "Matrix",
+    "Hamiltonian Path"
+  ],
+  "patternIds": [
+    "backtracking/grid"
+  ],
+  "templateVariant": "patterns/backtracking/grid_1.py",
+  "variableMapping": {
+    "grid": "grid (輸入的 m x n 整數網格，1 為起點、2 為終點、0 為空地、-1 為障礙物；DFS 過程中原地標記為 -1 並於回溯時還原)",
+    "rows": "rows (網格總列數 m)",
+    "cols": "cols (網格總行數 n)",
+    "directions": "directions (四方向位移向量 [(-1, 0), (1, 0), (0, -1), (0, 1)]，分別對應上、下、左、右)",
+    "remain": "尚待走訪的非障礙物格子總數，包含起點、空地與終點",
+    "start_r": "起點格子 1 所在的列索引",
+    "start_c": "起點格子 1 所在的行索引",
+    "dfs": "dfs (二維網格深度優先回溯函式，回傳從 (r, c) 出發且剩餘 remain 格時可抵達終點 2 的合法路徑總數)",
+    "r": "r (目前搜尋所在的列索引)",
+    "c": "c (目前搜尋所在的行索引)",
+    "saved": "saved (暫存當前格子原始數值，以便原地標記為 -1 後於回溯時復原)",
+    "total": "累計從當前格子沿四方向探索所能形成的合法路徑總數"
+  },
+  "complexity": {
+    "time": "O(3^(M * N))",
+    "space": "O(M * N)"
+  },
+  "summary": "本題套用二維網格 DFS 回溯模板（2D Grid DFS Backtracking）求網格上的哈密頓路徑總數。啟動搜尋前先掃描一次網格，統計所有非障礙物格子數 remain（包含起點 1、空地 0 與終點 2），並記下起點座標 (start_r, start_c)。遞迴函式 dfs(r, c, remain) 每次踏入合法格子時，若遇到終點 2 則檢查 remain == 1（代表所有非障礙物格子恰好各走過一次），成立才回傳 1，否則直接回傳 0 提前剪枝；若非終點則以 saved 暫存原值並原地覆寫為 -1 標記已訪問，沿四方向遞迴累加路徑總數 total，探索完畢後還原 grid[r][c] = saved 完成回溯。由於 m * n <= 20 且每步除來路外至多有 3 個分支，時間複雜度為 O(3^(M * N))，遞迴堆疊空間複雜度為 O(M * N)。",
+  "entryPoint": "uniquePathsIII",
+  "devPreview": [
+    "class Solution:",
+    "    def uniquePathsIII(self, grid: list[list[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "        remain = 0",
+    "        start_r = start_c = 0",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if grid[r][c] != -1: remain += 1  # <- [NEW] 統計所有非障礙物格子數，作為走完所有空地的步數目標",
+    "                if grid[r][c] == 1:",
+    "                    start_r, start_c = r, c",
+    "",
+    "        def dfs(r: int, c: int, remain: int) -> int:",
+    "            if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == -1:",
+    "                return 0",
+    "            if grid[r][c] == 2: return 1 if remain == 1 else 0  # <- [MOD] 抵達終點 2 時，僅在剩餘步數 remain == 1（所有非障礙格皆走過）才計為 1 條合法路徑",
+    "",
+    "            saved = grid[r][c]",
+    "            grid[r][c] = -1  # <- [MOD] 將當前格子暫時標記為障礙物 -1 避免重複走訪",
+    "            total = 0",
+    "            for dr, dc in directions:",
+    "                total += dfs(r + dr, c + dc, remain - 1)  # <- [MOD] 累加四方向所有合法路徑總數，而非找到第一條即提前回傳",
+    "            grid[r][c] = saved",
+    "            return total",
+    "",
+    "        return dfs(start_r, start_c, remain)"
+  ],
+  "annotatedCode": "class Solution:\n    def uniquePathsIII(self, grid: list[list[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n        remain = 0\n        start_r = start_c = 0\n        for r in range(rows):\n            for c in range(cols):\n                [[new|if grid[r][c] != -1: remain += 1|Count total non-obstacle cells that must be visited|統計所有非障礙物格子數，作為走完所有空地的步數目標]]\n                if grid[r][c] == 1:\n                    start_r, start_c = r, c\n\n        def dfs(r: int, c: int, remain: int) -> int:\n            if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == -1:\n                return 0\n            [[mod|if grid[r][c] == 2: return 1 if remain == 1 else 0|Count valid path only when reaching target cell on the final step|抵達終點 2 時，僅在剩餘步數 remain == 1（所有非障礙格皆走過）才計為 1 條合法路徑]]\n\n            saved = grid[r][c]\n            [[mod|grid[r][c] = -1|Mark current cell as obstacle -1 to prevent revisiting|將當前格子暫時標記為障礙物 -1 避免重複走訪]]\n            total = 0\n            for dr, dc in directions:\n                [[mod|total += dfs(r + dr, c + dc, remain - 1)|Accumulate all valid path counts instead of short-circuiting on first match|累加四方向所有合法路徑總數，而非找到第一條即提前回傳]]\n            grid[r][c] = saved\n            return total\n\n        return dfs(start_r, start_c, remain)\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [1, 0, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 2, -1]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 0, 2]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1],
+          [2, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, -1, 2]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0, 0, 2]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0],
+          [0, 2]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0, 0],
+          [0, 0, 2]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}
