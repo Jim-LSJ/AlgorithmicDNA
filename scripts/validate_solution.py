@@ -302,6 +302,29 @@ def list_to_tree(arr: Optional[List[Any]]) -> Optional[TreeNode]:
 def tree_to_list(root: Optional[TreeNode]) -> List[Any]:
     if not root:
         return []
+    # 3-color DFS cycle guard (permits valid shared-subtree DAGs like LC #894 while rejecting true cycles)
+    state: Dict[int, int] = {}
+    stack: List[tuple] = [(root, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if node is None:
+            continue
+        nid = id(node)
+        if expanded:
+            state[nid] = 2
+            continue
+        st = state.get(nid, 0)
+        if st == 1:
+            raise ValueError("Cycle detected in TreeNode")
+        if st == 2:
+            continue
+        state[nid] = 1
+        stack.append((node, True))
+        if node.right is not None:
+            stack.append((node.right, False))
+        if node.left is not None:
+            stack.append((node.left, False))
+
     out: List[Any] = []
     queue = deque([root])
     while queue:
