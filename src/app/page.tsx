@@ -1,9 +1,17 @@
 import React from 'react';
-import { allPatterns } from '@/data/patterns';
+import { getLibraryDashboardData } from '@/lib/library';
 import HomeClient from '@/components/HomeClient';
 
 export default function Home() {
-  const totalVariations = allPatterns.reduce((acc, p) => acc + p.variations.length, 0);
-  
-  return <HomeClient patterns={allPatterns} totalVariations={totalVariations} />;
+  const data = getLibraryDashboardData();
+
+  return (
+    <HomeClient
+      patterns={data.patterns}
+      searchableProblems={data.searchableProblems}
+      totalCanonicalPatterns={data.totalCanonicalPatterns}
+      totalVariants={data.totalVariants}
+      totalUniqueProblems={data.totalUniqueProblems}
+    />
+  );
 }

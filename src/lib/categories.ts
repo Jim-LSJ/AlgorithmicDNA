@@ -40,6 +40,8 @@ export const CATEGORY_TRANSLATION_MAP: Record<string, TranslationKey> = {
   "Bit Manipulation": "cat_bit",
   "Two Pointers": "cat_two_pointers",
   "Array": "cat_array",
+  "Combined Patterns": "cat_combined",
+  "Misc & Ad-hoc": "cat_misc",
 };
 
 /**
@@ -82,12 +84,23 @@ export const CATEGORY_IMAGE_MAP: Record<string, string> = {
   "Bit Manipulation": "/patterns/bit.svg",
   "Two Pointers": "/patterns/two-pointers.png",
   "Array": "/patterns/array.svg",
+  "Combined Patterns": "/patterns/graph.png",
+  "Misc & Ad-hoc": "/patterns/math.png",
 };
+
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
+export function withBasePath(assetPath?: string): string | undefined {
+  if (!assetPath) return undefined;
+  if (assetPath.startsWith('http://') || assetPath.startsWith('https://')) return assetPath;
+  if (BASE_PATH && assetPath.startsWith(BASE_PATH)) return assetPath;
+  return `${BASE_PATH}${assetPath}`;
+}
 
 export function getCategoryTranslationKey(category: string): TranslationKey | undefined {
   return CATEGORY_TRANSLATION_MAP[category];
 }
 
 export function getCategoryImageUrl(category: string): string | undefined {
-  return CATEGORY_IMAGE_MAP[category];
+  return withBasePath(CATEGORY_IMAGE_MAP[category]);
 }
