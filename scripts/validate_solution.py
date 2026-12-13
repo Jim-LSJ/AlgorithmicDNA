@@ -505,6 +505,30 @@ class MountainArray:
         return len(self._arr)
 
 
+class CustomFunction:
+    _FUNCS = {
+        1: lambda x, y: x + y,
+        2: lambda x, y: x * y,
+        3: lambda x, y: x * x + y,
+        4: lambda x, y: x + y * y,
+        5: lambda x, y: x * x + y * y,
+        6: lambda x, y: (x + y) * (x + y),
+        7: lambda x, y: x * x * x + y * y * y,
+        8: lambda x, y: x * x * y,
+        9: lambda x, y: x * y * y,
+    }
+
+    def __init__(self, function_id: int):
+        if function_id not in self._FUNCS:
+            raise ValueError(f"Unsupported CustomFunction id: {function_id}")
+        self._fn = self._FUNCS[function_id]
+
+    def f(self, x: int, y: int) -> int:
+        if x < 1 or y < 1:
+            raise ValueError(f"CustomFunction.f requires positive integers, got ({x}, {y})")
+        return self._fn(x, y)
+
+
 def strip_annotations(annotated_code: str) -> str:
     return ANNO_RE.sub(lambda m: m.group(2), annotated_code)
 
@@ -602,6 +626,7 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
         "Master": Master,
         "NestedInteger": NestedInteger,
         "MountainArray": MountainArray,
+        "CustomFunction": CustomFunction,
         "list_to_linked": list_to_linked,
         "linked_to_list": linked_to_list,
         "list_to_tree": list_to_tree,
@@ -887,6 +912,7 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
         random_list_output = bool(tc.get("randomListOutput", False))
         cyclic_linked_inputs = set(tc.get("cyclicLinkedListInputs", []))
         mountain_array_inputs = set(tc.get("mountainArrayInputs", []))
+        custom_function_inputs = set(tc.get("customFunctionInputs", []))
         cycle_pos = tc.get("cyclePos", -1)
         cycle_node_index_output = bool(tc.get("cycleNodeIndexOutput", False))
         intersect_cfg = tc.get("intersectLinkedLists")
@@ -949,6 +975,8 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 orig_random_list = kwargs[k]
             elif k in mountain_array_inputs:
                 kwargs[k] = MountainArray(v, int(tc.get("maxGetCalls", 100)))
+            elif k in custom_function_inputs:
+                kwargs[k] = CustomFunction(int(v))
             elif isinstance(v, list):
                 kwargs[k] = copy.deepcopy(v)
             else:
@@ -1418,6 +1446,23 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                         _seen_groups.add(_g)
                     _prev_g = _g
                 matched = _deps_ok and _contig_ok
+            else:
+                matched = False
+        elif tc.get("circularPermutationTest"):
+            _n = inp["n"]
+            _start = inp["start"]
+            _size = 1 << _n
+            if (
+                isinstance(actual, list)
+                and len(actual) == _size
+                and all(type(x) is int for x in actual)
+                and actual[0] == _start
+                and sorted(actual) == list(range(_size))
+            ):
+                matched = all(
+                    bin(actual[i] ^ actual[(i + 1) % _size]).count("1") == 1
+                    for i in range(_size)
+                )
             else:
                 matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
