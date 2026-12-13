@@ -1313,6 +1313,16 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 matched = _ok and _bal[0] == 0 and _bal[1] == 0 and max(_max_d) == expected
             else:
                 matched = False
+        elif tc.get("smallestSufficientTeamTest"):
+            _req = set(inp["req_skills"])
+            _people = inp["people"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == expected
+                and all(type(i) is int and 0 <= i < len(_people) for i in actual)
+                and len(set(actual)) == len(actual)
+                and {s for i in actual for s in _people[i]} >= _req
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
