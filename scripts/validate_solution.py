@@ -487,6 +487,24 @@ def nested_to_raw(ni: NestedInteger):
     return [nested_to_raw(x) for x in ni.getList()]
 
 
+class MountainArray:
+    def __init__(self, arr: List[int], max_calls: int = 100):
+        self._arr = list(arr)
+        self._calls = 0
+        self._max_calls = max_calls
+
+    def get(self, index: int) -> int:
+        self._calls += 1
+        if self._calls > self._max_calls:
+            raise AssertionError(
+                f"Exceeded MountainArray.get() call limit ({self._calls} > {self._max_calls})"
+            )
+        return self._arr[index]
+
+    def length(self) -> int:
+        return len(self._arr)
+
+
 def strip_annotations(annotated_code: str) -> str:
     return ANNO_RE.sub(lambda m: m.group(2), annotated_code)
 
@@ -583,6 +601,7 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
         "Employee": Employee,
         "Master": Master,
         "NestedInteger": NestedInteger,
+        "MountainArray": MountainArray,
         "list_to_linked": list_to_linked,
         "linked_to_list": linked_to_list,
         "list_to_tree": list_to_tree,
@@ -867,6 +886,7 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
         random_list_inputs = set(tc.get("randomListInputs", []))
         random_list_output = bool(tc.get("randomListOutput", False))
         cyclic_linked_inputs = set(tc.get("cyclicLinkedListInputs", []))
+        mountain_array_inputs = set(tc.get("mountainArrayInputs", []))
         cycle_pos = tc.get("cyclePos", -1)
         cycle_node_index_output = bool(tc.get("cycleNodeIndexOutput", False))
         intersect_cfg = tc.get("intersectLinkedLists")
@@ -927,6 +947,8 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
             elif k in random_list_inputs:
                 kwargs[k] = list_to_random_list(v)
                 orig_random_list = kwargs[k]
+            elif k in mountain_array_inputs:
+                kwargs[k] = MountainArray(v, int(tc.get("maxGetCalls", 100)))
             elif isinstance(v, list):
                 kwargs[k] = copy.deepcopy(v)
             else:
@@ -1259,6 +1281,17 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and all(type(x) is int for x in actual)
                 and sorted(actual) == sorted(_src)
                 and all(actual[i] != actual[i + 1] for i in range(len(actual) - 1))
+            )
+        elif tc.get("shortestCommonSupersequenceTest"):
+            _s1, _s2 = inp["str1"], inp["str2"]
+            def _is_subseq(sub: str, full: str) -> bool:
+                it = iter(full)
+                return all(ch in it for ch in sub)
+            matched = (
+                isinstance(actual, str)
+                and len(actual) == expected
+                and _is_subseq(_s1, actual)
+                and _is_subseq(_s2, actual)
             )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
