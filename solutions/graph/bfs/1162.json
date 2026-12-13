@@ -1,0 +1,141 @@
+{
+  "problemId": 1162,
+  "titleSlug": "as-far-from-land-as-possible",
+  "title": "As Far from Land as Possible",
+  "titleZh": "地圖分析",
+  "difficulty": "Medium",
+  "rating": 1666.3,
+  "contest": "Weekly Contest 150",
+  "leetcodeUrl": "https://leetcode.com/problems/as-far-from-land-as-possible/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "grid": "輸入的 n x n 網格（0 表海洋、1 表陸地，並就地兼作已造訪標記）",
+    "n": "網格的邊長（列數與行數皆為 n）",
+    "level": "level（當前 BFS 層待展開的儲存格座標列表，初始為所有陸地的多源起點）",
+    "next_level": "next_level（下一層新探索到的海洋儲存格座標列表）",
+    "dist": "從最近陸地出發向外擴展的曼哈頓距離層數（初始為 -1，每完整展開一層遞增 1）",
+    "r": "當前展開儲存格的列索引（對應模板 node）",
+    "c": "當前展開儲存格的行索引（對應模板 node）",
+    "nr": "四方向相鄰儲存格的列索引（對應模板 neighbor）",
+    "nc": "四方向相鄰儲存格的行索引（對應模板 neighbor）"
+  },
+  "complexity": {
+    "time": "O(n^2) where n = len(grid) (initial scan visits every cell once, and each cell enters level at most once with 4 constant-time neighbor checks)",
+    "space": "O(n^2) (level and next_level store at most n^2 cell coordinates; visited state is marked in-place in grid)"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level）並擴充為多源 BFS：要求每個海洋儲存格到最近陸地的最大曼哈頓距離，可反向從所有陸地（grid[r][c] == 1）同時出發向外進行四方向逐層擴散，最後一層被觸及的海洋格即距離所有陸地最遠。首先掃描整個 n x n 網格，將所有陸地座標加入初始層 level；若網格全為海洋（not level）或全為陸地（len(level) == n * n），直接回傳 -1。接著將距離計數器 dist 初始化為 -1，每輪迴圈展開當前層所有座標 (r, c) 的上下左右鄰居 (nr, nc)，若未越界且為未造訪海洋（grid[nr][nc] == 0），便就地改為 1 兼作已造訪標記並加入 next_level。整層展開完畢後更新 level = next_level 並將 dist 加 1（因第 0 層為陸地本身，最後一層展開完畢時 dist 恰好等於最大曼哈頓距離）。時間與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "maxDistance",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxDistance(self, grid: List[List[int]]) -> int:",
+    "        n = len(grid)",
+    "        level = []  # <- [MOD] 以多源 BFS 收集所有陸地座標作為起始層，取代單一起點",
+    "        for r in range(n):",
+    "            for c in range(n):",
+    "                if grid[r][c] == 1:",
+    "                    level.append((r, c))",
+    "",
+    "        if not level or len(level) == n * n:  # <- [NEW] 若網格全為海洋或全為陸地，直接回傳 -1",
+    "            return -1",
+    "",
+    "        dist = -1  # <- [NEW] 初始化擴展層數為 -1，使陸地起始層展開後距離從 0 起算",
+    "        while level:",
+    "            next_level = []",
+    "            for r, c in level:",
+    "                for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):  # <- [MOD] 遍歷上下左右四方向網格鄰居，取代鄰接表遍歷",
+    "                    if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == 0:  # <- [MOD] 檢查網格邊界並確認相鄰儲存格為尚未造訪的海洋 0",
+    "                        grid[nr][nc] = 1  # <- [MOD] 就地將海洋標記為 1 兼作已造訪狀態，避免重複入層",
+    "                        next_level.append((nr, nc))",
+    "            level = next_level",
+    "            dist += 1  # <- [NEW] 每完成一整層向外擴散即遞增曼哈頓距離",
+    "",
+    "        return dist"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxDistance(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        [[mod|level = []|Seed multi-source BFS level with all land cells instead of a single source|以多源 BFS 收集所有陸地座標作為起始層，取代單一起點]]\n        for r in range(n):\n            for c in range(n):\n                if grid[r][c] == 1:\n                    level.append((r, c))\n\n        [[new|if not level or len(level) == n * n:|Return -1 immediately if the grid has no land or no water|若網格全為海洋或全為陸地，直接回傳 -1]]\n            return -1\n\n        [[new|dist = -1|Initialize distance to -1 so the initial land layer corresponds to distance 0|初始化擴展層數為 -1，使陸地起始層展開後距離從 0 起算]]\n        while level:\n            next_level = []\n            for r, c in level:\n                [[mod|for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):|Explore 4-directional grid neighbors instead of an adjacency list|遍歷上下左右四方向網格鄰居，取代鄰接表遍歷]]\n                    [[mod|if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == 0:|Check matrix bounds and verify the neighbor is an unvisited water cell 0|檢查網格邊界並確認相鄰儲存格為尚未造訪的海洋 0]]\n                        [[mod|grid[nr][nc] = 1|Mark the water cell as 1 in-place to serve as the visited state|就地將海洋標記為 1 兼作已造訪狀態，避免重複入層]]\n                        next_level.append((nr, nc))\n            level = next_level\n            [[new|dist += 1|Increment Manhattan distance after expanding one full BFS level|每完成一整層向外擴散即遞增曼哈頓距離]]\n\n        return dist\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [1, 0, 1],
+          [0, 0, 0],
+          [1, 0, 1]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0, 0],
+          [0, 0, 0],
+          [0, 0, 0]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0],
+          [0, 0]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1],
+          [1, 1]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [0]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [1]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0],
+          [0, 0]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0],
+          [0, 1]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

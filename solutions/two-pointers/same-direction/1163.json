@@ -1,0 +1,100 @@
+{
+  "problemId": 1163,
+  "titleSlug": "last-substring-in-lexicographical-order",
+  "title": "Last Substring in Lexicographical Order",
+  "titleZh": "按字典序排在最後的子字串",
+  "difficulty": "Hard",
+  "rating": 1864.1,
+  "contest": "Weekly Contest 150",
+  "leetcodeUrl": "https://leetcode.com/problems/last-substring-in-lexicographical-order/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Lyndon Factorization"
+  ],
+  "patternIds": [
+    "two-pointers/same-direction"
+  ],
+  "templateVariant": "patterns/two-pointers/same-direction_1.py",
+  "variableMapping": {
+    "s": "輸入的小寫英文字母字串（對應模板中的 nums）",
+    "n": "字串 s 的總長度",
+    "i": "目前最佳候選後綴的起始索引（對應模板中的 slow）",
+    "j": "當前挑戰候選後綴的起始索引（對應模板中的 fast）",
+    "k": "從 i 與 j 出發已比對相等的共同前綴長度位移量"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "首先觀察到字典序最大的子字串必定是某個後綴（因為任何非後綴子字串往右延伸後字典序必嚴格變大），因此問題等價於找出字典序最大的後綴起點。採用同向雙指標（Same-Direction Two Pointers）維護目前最佳候選起點 i（初始 0）、挑戰者起點 j（初始 1）以及共同前綴長度位移量 k（初始 0），並在 j + k < n 時逐字比對 s[i + k] 與 s[j + k]：若兩者相等，代表前綴仍一致，將 k 遞增 1；若 s[i + k] < s[j + k]，代表對任意 t ∈ [0, k] 皆有後綴 s[i + t:] < s[j + t:]，區間 [i, i + k] 內的所有起點皆可一次淘汰，令 i = max(i + k + 1, j)、j = i + 1 並重置 k = 0；反之若 s[i + k] > s[j + k]，則區間 [j, j + k] 內的起點皆劣於對應的 i + t，直接令 j += k + 1 並重置 k = 0。每次失配都會使 i + j 嚴格推進至少 k + 1，故總比對次數為線性，時間複雜度 O(n)，不含回傳切片的額外空間複雜度為 O(1)。",
+  "entryPoint": "lastSubstring",
+  "devPreview": [
+    "class Solution:",
+    "    def lastSubstring(self, s: str) -> str:",
+    "        n = len(s)",
+    "        i, j, k = 0, 1, 0  # <- [MOD] 維護兩個候選後綴起點指標 i、j，以及目前相等前綴的位移量 k",
+    "        while j + k < n:",
+    "            if s[i + k] == s[j + k]:",
+    "                k += 1",
+    "            elif s[i + k] < s[j + k]:  # <- [NEW] 從 i 開始的後綴在第 k 位較小，區間 [i, i + k] 內的所有起點皆不可能成為答案",
+    "                i = max(i + k + 1, j)  # <- [MOD] 將 i 跳過已被淘汰的 [i, i + k] 區間，並確保不落後於目前的 j",
+    "                j = i + 1",
+    "                k = 0",
+    "            else:",
+    "                j += k + 1  # <- [MOD] 從 j 開始的後綴較小，直接跳過已被淘汰的 [j, j + k] 區間",
+    "                k = 0",
+    "        return s[i:]"
+  ],
+  "annotatedCode": "class Solution:\n    def lastSubstring(self, s: str) -> str:\n        n = len(s)\n        [[mod|i, j, k = 0, 1, 0|Maintain two candidate suffix starts i, j and their matched prefix offset k|維護兩個候選後綴起點指標 i、j，以及目前相等前綴的位移量 k]]\n        while j + k < n:\n            if s[i + k] == s[j + k]:\n                k += 1\n            [[new|elif s[i + k] < s[j + k]:|Suffix from i loses at offset k, so all starts in [i, i + k] can be pruned|從 i 開始的後綴在第 k 位較小，區間 [i, i + k] 內的所有起點皆不可能成為答案]]\n                [[mod|i = max(i + k + 1, j)|Jump i past the eliminated range [i, i + k] while staying at least at j|將 i 跳過已被淘汰的 [i, i + k] 區間，並確保不落後於目前的 j]]\n                j = i + 1\n                k = 0\n            else:\n                [[mod|j += k + 1|Suffix from j loses at offset k, so skip all eliminated starts in [j, j + k]|從 j 開始的後綴較小，直接跳過已被淘汰的 [j, j + k] 區間]]\n                k = 0\n        return s[i:]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abab"
+      },
+      "expected": "bab"
+    },
+    {
+      "input": {
+        "s": "leetcode"
+      },
+      "expected": "tcode"
+    },
+    {
+      "input": {
+        "s": "aaaaa"
+      },
+      "expected": "aaaaa"
+    },
+    {
+      "input": {
+        "s": "cacacb"
+      },
+      "expected": "cb"
+    },
+    {
+      "input": {
+        "s": "zrziy"
+      },
+      "expected": "zrziy"
+    },
+    {
+      "input": {
+        "s": "banana"
+      },
+      "expected": "nana"
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s": "xbylisvborylklftlkcioajuxwdhahdgezvyjbgaznzayfwsaumeccpfwamfzmkinezzwobllyxktqeibfoupcpptncggrdqbkji"
+      },
+      "expected": "zzwobllyxktqeibfoupcpptncggrdqbkji"
+    }
+  ]
+}

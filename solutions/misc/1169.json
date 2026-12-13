@@ -1,0 +1,165 @@
+{
+  "problemId": 1169,
+  "titleSlug": "invalid-transactions",
+  "title": "Invalid Transactions",
+  "titleZh": "查詢無效交易",
+  "difficulty": "Medium",
+  "rating": 1658.7,
+  "contest": "Weekly Contest 151",
+  "leetcodeUrl": "https://leetcode.com/problems/invalid-transactions/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "transactions": "輸入的交易紀錄字串陣列，格式為 name,time,amount,city",
+    "by_name": "依交易者姓名分組的雜湊表，記錄該姓名的所有 (時間, 城市) 清單",
+    "parsed": "依原始索引保存解析後的 (姓名, 時間, 金額, 城市) 清單",
+    "tx": "當前解析的原始交易字串",
+    "name": "交易者姓名",
+    "time_str": "字串型態的交易時間",
+    "amount_str": "字串型態的交易金額",
+    "city": "交易發生的城市",
+    "time": "整數型態的交易時間（分鐘）",
+    "amount": "整數型態的交易金額",
+    "invalid": "收集所有無效交易原始字串的結果陣列",
+    "i": "當前檢查的交易索引（用於精準保留重複的無效交易）",
+    "other_time": "同姓名另一筆交易的時間",
+    "other_city": "同姓名另一筆交易的城市"
+  },
+  "complexity": {
+    "time": "O(N^2)",
+    "space": "O(N)"
+  },
+  "summary": "先逐筆解析所有交易字串為 (name, time, amount, city)，並以雜湊表 by_name 將同姓名的 (time, city) 分組。接著依原始索引 i 檢查每筆交易：若金額嚴格大於 1000 即判為無效；否則掃描 by_name[name] 中所有同姓名交易，只要存在任一筆不同城市且時間差不超過 60 分鐘（含 60 分鐘）的紀錄即判為無效。因改以原始索引 i 逐筆加入結果陣列而非使用字串集合去重，即使輸入包含多筆完全相同的無效交易字串，也能精準保留正確次數。時間複雜度最壞為 O(N^2)（所有交易皆同姓名時），空間複雜度為 O(N)。",
+  "entryPoint": "invalidTransactions",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def invalidTransactions(self, transactions: list[str]) -> list[str]:",
+    "        by_name = defaultdict(list)  # <- [NEW] 依交易者姓名分組儲存 (時間, 城市) 以縮小比對範圍",
+    "        parsed = []",
+    "        for tx in transactions:",
+    "            name, time_str, amount_str, city = tx.split(\",\")",
+    "            time, amount = int(time_str), int(amount_str)",
+    "            parsed.append((name, time, amount, city))",
+    "            by_name[name].append((time, city))",
+    "",
+    "        invalid = []",
+    "        for i, (name, time, amount, city) in enumerate(parsed):  # <- [NEW] 依原始索引逐筆檢查，確保重複的無效交易字串被完整保留",
+    "            if amount > 1000:  # <- [NEW] 規則一：交易金額嚴格超過 1000 即為無效",
+    "                invalid.append(transactions[i])",
+    "                continue",
+    "            for other_time, other_city in by_name[name]:",
+    "                if other_city != city and abs(other_time - time) <= 60:  # <- [NEW] 規則二：同姓名於 60 分鐘內（含）在不同城市有另一筆交易即為無效",
+    "                    invalid.append(transactions[i])",
+    "                    break",
+    "        return invalid"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def invalidTransactions(self, transactions: list[str]) -> list[str]:\n        [[new|by_name = defaultdict(list)|Group (time, city) records by transaction name to narrow comparisons|依交易者姓名分組儲存 (時間, 城市) 以縮小比對範圍]]\n        parsed = []\n        for tx in transactions:\n            name, time_str, amount_str, city = tx.split(\",\")\n            time, amount = int(time_str), int(amount_str)\n            parsed.append((name, time, amount, city))\n            by_name[name].append((time, city))\n\n        invalid = []\n        [[new|for i, (name, time, amount, city) in enumerate(parsed):|Iterate by original index so duplicate identical invalid transactions are preserved|依原始索引逐筆檢查，確保重複的無效交易字串被完整保留]]\n            [[new|if amount > 1000:|Rule 1: transaction is invalid if amount strictly exceeds 1000|規則一：交易金額嚴格超過 1000 即為無效]]\n                invalid.append(transactions[i])\n                continue\n            for other_time, other_city in by_name[name]:\n                [[new|if other_city != city and abs(other_time - time) <= 60:|Rule 2: invalid if another same-name transaction occurs within 60 min (inclusive) in a different city|規則二：同姓名於 60 分鐘內（含）在不同城市有另一筆交易即為無效]]\n                    invalid.append(transactions[i])\n                    break\n        return invalid\n",
+  "testCases": [
+    {
+      "input": {
+        "transactions": [
+          "alice,20,800,mtv",
+          "alice,50,100,beijing"
+        ]
+      },
+      "expected": [
+        "alice,20,800,mtv",
+        "alice,50,100,beijing"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "transactions": [
+          "alice,20,800,mtv",
+          "alice,50,1200,mtv"
+        ]
+      },
+      "expected": [
+        "alice,50,1200,mtv"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "transactions": [
+          "alice,20,800,mtv",
+          "bob,50,1200,mtv"
+        ]
+      },
+      "expected": [
+        "bob,50,1200,mtv"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "transactions": [
+          "alice,20,800,mtv",
+          "alice,20,800,mtv",
+          "alice,50,100,beijing",
+          "bob,10,1200,nyc",
+          "bob,10,1200,nyc"
+        ]
+      },
+      "expected": [
+        "alice,20,800,mtv",
+        "alice,20,800,mtv",
+        "alice,50,100,beijing",
+        "bob,10,1200,nyc",
+        "bob,10,1200,nyc"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "transactions": [
+          "alice,20,1000,mtv",
+          "alice,80,500,beijing",
+          "bob,0,1000,mtv"
+        ]
+      },
+      "expected": [
+        "alice,20,1000,mtv",
+        "alice,80,500,beijing"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "transactions": [
+          "alice,20,800,mtv",
+          "alice,81,100,beijing"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "transactions": [
+          "alice,20,800,mtv",
+          "alice,50,500,mtv",
+          "bob,10,1500,nyc",
+          "bob,70,200,la"
+        ]
+      },
+      "expected": [
+        "bob,10,1500,nyc",
+        "bob,70,200,la"
+      ],
+      "unordered": true
+    }
+  ]
+}
