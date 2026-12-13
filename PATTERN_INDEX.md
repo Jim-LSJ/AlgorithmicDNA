@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1329`
-- **Solved Problems**: `1015` (total solution entries: `1016`)
+- **Next Problem ID**: `1334`
+- **Solved Problems**: `1020` (total solution entries: `1021`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `313`
 - **Registered Patterns**: `61`
 
@@ -113,7 +113,7 @@
 | Linked List | `linked-list/basic` | [basic_1](patterns/linked-list/basic_1.py), [basic_2](patterns/linked-list/basic_2.py) | 8 | - | [#2](solutions/linked-list/basic/2.json), [#21](solutions/linked-list/basic/21.json), [#82](solutions/linked-list/basic/82.json), [#83](solutions/linked-list/basic/83.json), [#86](solutions/linked-list/basic/86.json), [#138](solutions/linked-list/basic/138.json), [#147](solutions/linked-list/basic/147.json), [#203](solutions/linked-list/basic/203.json) |
 | Linked List | `linked-list/reverse` | [reverse_1](patterns/linked-list/reverse_1.py), [reverse_2](patterns/linked-list/reverse_2.py) | 4 | - | [#24](solutions/linked-list/reverse/24.json), [#25](solutions/linked-list/reverse/25.json), [#92](solutions/linked-list/reverse/92.json), [#206](solutions/linked-list/reverse/206.json) |
 | Linked List | `linked-list/slow-fast` | [slow-fast_1](patterns/linked-list/slow-fast_1.py), [slow-fast_2](patterns/linked-list/slow-fast_2.py) | 9 | 1232 (1232–1232) | [#19](solutions/linked-list/slow-fast/19.json), [#61](solutions/linked-list/slow-fast/61.json), [#141](solutions/linked-list/slow-fast/141.json), [#142](solutions/linked-list/slow-fast/142.json), [#160](solutions/linked-list/slow-fast/160.json), [#202](solutions/linked-list/slow-fast/202.json), [#287](solutions/linked-list/slow-fast/287.json), [#457](solutions/linked-list/slow-fast/457.json), [#876](solutions/linked-list/slow-fast/876.json) |
-| Palindrome | `palindrome/standard` | [standard_1](patterns/palindrome/standard_1.py), [standard_2](patterns/palindrome/standard_2.py), [standard_3](patterns/palindrome/standard_3.py) | 8 | - | [#5](solutions/palindrome/standard/5.json), [#9](solutions/palindrome/standard/9.json), [#125](solutions/palindrome/standard/125.json), [#132](solutions/palindrome/standard/132.json), [#516](solutions/palindrome/standard/516.json), [#647](solutions/palindrome/standard/647.json), [#680](solutions/palindrome/standard/680.json), [#730](solutions/palindrome/standard/730.json) |
+| Palindrome | `palindrome/standard` | [standard_1](patterns/palindrome/standard_1.py), [standard_2](patterns/palindrome/standard_2.py), [standard_3](patterns/palindrome/standard_3.py) | 9 | 1628 (1628–1628) | [#5](solutions/palindrome/standard/5.json), [#9](solutions/palindrome/standard/9.json), [#125](solutions/palindrome/standard/125.json), [#132](solutions/palindrome/standard/132.json), [#516](solutions/palindrome/standard/516.json), [#647](solutions/palindrome/standard/647.json), [#680](solutions/palindrome/standard/680.json), [#730](solutions/palindrome/standard/730.json), [#1332](solutions/palindrome/standard/1332.json) |
 | Math | `math/prime-gcd` | [prime-gcd_1](patterns/math/prime-gcd_1.py), [prime-gcd_2](patterns/math/prime-gcd_2.py) | 6 | 1560 (1371–1983) | [#204](solutions/math/prime-gcd/204.json), [#365](solutions/math/prime-gcd/365.json), [#914](solutions/math/prime-gcd/914.json), [#1071](solutions/math/prime-gcd/1071.json), [#1175](solutions/math/prime-gcd/1175.json), [#1250](solutions/math/prime-gcd/1250.json) |
 | Backtracking | `backtracking/permutation` | [permutation_1](patterns/backtracking/permutation_1.py), [permutation_2](patterns/backtracking/permutation_2.py) | 5 | 1723 (1495–1932) | [#46](solutions/backtracking/permutation/46.json), [#47](solutions/backtracking/permutation/47.json), [#949](solutions/backtracking/permutation/949.json), [#996](solutions/backtracking/permutation/996.json), [#1079](solutions/backtracking/permutation/1079.json) |
 | Backtracking | `backtracking/combination` | [combination_1](patterns/backtracking/combination_1.py), [combination_2](patterns/backtracking/combination_2.py), [combination_3](patterns/backtracking/combination_3.py) | 17 | 1663 (1342–1882) | [#17](solutions/backtracking/combination/17.json), [#22](solutions/backtracking/combination/22.json), [#39](solutions/backtracking/combination/39.json), [#40](solutions/backtracking/combination/40.json), [#77](solutions/backtracking/combination/77.json), [#78](solutions/backtracking/combination/78.json), [#90](solutions/backtracking/combination/90.json), [#93](solutions/backtracking/combination/93.json), [#140](solutions/backtracking/combination/140.json), [#216](solutions/backtracking/combination/216.json), [#282](solutions/backtracking/combination/282.json), [#491](solutions/backtracking/combination/491.json), [#784](solutions/backtracking/combination/784.json), [#842](solutions/backtracking/combination/842.json), [#1239](solutions/backtracking/combination/1239.json), [#1255](solutions/backtracking/combination/1255.json), [#1286](solutions/backtracking/combination/1286.json) |
@@ -159,7 +159,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 377 | **Rating Avg (Min–Max)**: 1542 (1084–2863)
+- **Count**: 381 | **Rating Avg (Min–Max)**: 1545 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -538,3 +538,7 @@
 - [#1323 Maximum 69 Number](solutions/misc/1323.json) (Rating: 1194.0)
 - [#1324 Print Words Vertically](solutions/misc/1324.json) (Rating: 1328.7)
 - [#1328 Break a Palindrome](solutions/misc/1328.json) (Rating: 1473.9)
+- [#1329 Sort the Matrix Diagonally](solutions/misc/1329.json) (Rating: 1548.5)
+- [#1330 Reverse Subarray To Maximize Array Value](solutions/misc/1330.json) (Rating: 2481.7)
+- [#1331 Rank Transform of an Array](solutions/misc/1331.json) (Rating: 1356.0)
+- [#1333 Filter Restaurants by Vegan-Friendly, Price and Distance](solutions/misc/1333.json) (Rating: 1423.1)
