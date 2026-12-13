@@ -1,0 +1,170 @@
+{
+  "problemId": 1301,
+  "titleSlug": "number-of-paths-with-max-score",
+  "title": "Number of Paths with Max Score",
+  "titleZh": "最大得分的路徑數目",
+  "difficulty": "Hard",
+  "rating": 1853.1,
+  "contest": "Biweekly Contest 16",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-paths-with-max-score/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "board": "輸入的 n × n 字元棋盤陣列，包含起點 'S'、終點 'E'、障礙物 'X' 與數字字元 '1'–'9'",
+    "MOD": "路徑數取模常數 10^9 + 7",
+    "n": "正方形棋盤的邊長 len(board)",
+    "dp_score": "大小為 n × n 的二維 DP 表，dp_score[i][j] 表示從起點 'S' 走到 (i, j) 的最大得分，-1 表示不可達",
+    "dp_ways": "大小為 n × n 的二維 DP 表，dp_ways[i][j] 表示從起點 'S' 走到 (i, j) 且取得最大得分的路徑數目（對 MOD 取模）",
+    "i": "目前列索引（由 n - 1 遞減至 0）",
+    "j": "目前欄索引（由 n - 1 遞減至 0）",
+    "best_score": "目前格子三個合法前驅狀態中的最大得分",
+    "total_ways": "達到 best_score 的前驅路徑數目總和（對 MOD 取模）",
+    "ni": "前驅格子的列索引（i + 1 或 i）",
+    "nj": "前驅格子的欄索引（j 或 j + 1）",
+    "val": "目前格子的數值得分（終點 'E' 為 0，其餘為 int(board[i][j])）"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）模板，由右下角起點 'S' 反向推導至左上角終點 'E'，同步追蹤每個格子的最大得分與對應路徑數目。建立兩張 n × n 的二維表：dp_score[i][j] 記錄從 'S' 抵達 (i, j) 的最大累積得分（初始化為 -1 表示不可達，起點設為 0），dp_ways[i][j] 記錄取得該最大得分的路徑數（初始化為 0，起點設為 1）。按列與欄皆由 n - 1 遞減至 0 的順序遍歷棋盤，跳過起點與障礙物 'X'；對於每個合法格子 (i, j)，檢查下方 (i + 1, j)、右方 (i, j + 1) 與右下方 (i + 1, j + 1) 三個可達前驅狀態（dp_score >= 0），找出最大得分 best_score 並將所有等於 best_score 的前驅路徑數累加對 10^9 + 7 取模。若至少存在一個可達前驅，則加上當前格子的數值（'E' 視為 0）更新 dp_score[i][j] 與 dp_ways[i][j]。最後若 dp_ways[0][0] == 0 回傳 [0, 0]，否則回傳 [dp_score[0][0], dp_ways[0][0]]。時間與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "pathsWithMaxScore",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def pathsWithMaxScore(self, board: List[str]) -> List[int]:",
+    "        MOD = 10**9 + 7",
+    "        n = len(board)",
+    "        dp_score = [[-1] * n for _ in range(n)]",
+    "        dp_ways = [[0] * n for _ in range(n)]",
+    "        dp_score[n - 1][n - 1] = 0",
+    "        dp_ways[n - 1][n - 1] = 1  # <- [NEW] 雙 DP 表於右下角起點 'S' 初始化路徑數為 1（得分為 0）",
+    "",
+    "        for i in range(n - 1, -1, -1):  # <- [MOD] 由右下角往左上角反向遍歷，對應向上、向左與左上三個移動方向",
+    "            for j in range(n - 1, -1, -1):",
+    "                if (i == n - 1 and j == n - 1) or board[i][j] == \"X\":  # <- [NEW] 跳過障礙物 'X'，使其維持不可達狀態（-1）",
+    "                    continue",
+    "",
+    "                best_score = -1",
+    "                total_ways = 0",
+    "                for ni, nj in ((i + 1, j), (i, j + 1), (i + 1, j + 1)):  # <- [MOD] 檢查下方、右方與右下方三個前驅狀態",
+    "                    if ni < n and nj < n and dp_score[ni][nj] >= 0:",
+    "                        if dp_score[ni][nj] > best_score:",
+    "                            best_score = dp_score[ni][nj]",
+    "                            total_ways = dp_ways[ni][nj]",
+    "                        elif dp_score[ni][nj] == best_score:",
+    "                            total_ways = (total_ways + dp_ways[ni][nj]) % MOD  # <- [NEW] 當得分與目前最大值相同時，累加路徑數並對 10^9 + 7 取模",
+    "",
+    "                if best_score >= 0:",
+    "                    val = 0 if board[i][j] == \"E\" else int(board[i][j])  # <- [NEW] 終點 'E' 視為 0 分，其餘數字格轉換為對應整數得分",
+    "                    dp_score[i][j] = best_score + val",
+    "                    dp_ways[i][j] = total_ways",
+    "",
+    "        if dp_ways[0][0] == 0:  # <- [NEW] 若無法從起點 'S' 抵達左上角終點 'E'，回傳 [0, 0] 表示無可行路徑",
+    "            return [0, 0]",
+    "        return [dp_score[0][0], dp_ways[0][0]]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def pathsWithMaxScore(self, board: List[str]) -> List[int]:\n        MOD = 10**9 + 7\n        n = len(board)\n        dp_score = [[-1] * n for _ in range(n)]\n        dp_ways = [[0] * n for _ in range(n)]\n        dp_score[n - 1][n - 1] = 0\n        [[new|dp_ways[n - 1][n - 1] = 1|Initialize bottom-right start 'S' with 1 way alongside score 0 in dual DP tables|雙 DP 表於右下角起點 'S' 初始化路徑數為 1（得分為 0）]]\n\n        for i in [[mod|range(n - 1, -1, -1)|Traverse bottom-right to top-left since moves go up, left, or up-left|由右下角往左上角反向遍歷，對應向上、向左與左上三個移動方向]]:\n            for j in range(n - 1, -1, -1):\n                if (i == n - 1 and j == n - 1) or [[new|board[i][j] == \"X\"|Skip obstacle cells marked 'X' so they remain unreachable (-1)|跳過障礙物 'X'，使其維持不可達狀態（-1）]]:\n                    continue\n\n                best_score = -1\n                total_ways = 0\n                for ni, nj in [[mod|((i + 1, j), (i, j + 1), (i + 1, j + 1))|Inspect down, right, and diagonal down-right predecessors|檢查下方、右方與右下方三個前驅狀態]]:\n                    if ni < n and nj < n and dp_score[ni][nj] >= 0:\n                        if dp_score[ni][nj] > best_score:\n                            best_score = dp_score[ni][nj]\n                            total_ways = dp_ways[ni][nj]\n                        elif dp_score[ni][nj] == best_score:\n                            total_ways = [[new|(total_ways + dp_ways[ni][nj]) % MOD|Accumulate path count modulo 10^9 + 7 when matching best_score|當得分與目前最大值相同時，累加路徑數並對 10^9 + 7 取模]]\n\n                if best_score >= 0:\n                    val = [[new|0 if board[i][j] == \"E\" else int(board[i][j])|Treat end cell 'E' as 0 and digit cells as their integer value|終點 'E' 視為 0 分，其餘數字格轉換為對應整數得分]]\n                    dp_score[i][j] = best_score + val\n                    dp_ways[i][j] = total_ways\n\n        [[new|if dp_ways[0][0] == 0:|Return [0, 0] if top-left 'E' is unreachable from 'S'|若無法從起點 'S' 抵達左上角終點 'E'，回傳 [0, 0] 表示無可行路徑]]\n            return [0, 0]\n        return [dp_score[0][0], dp_ways[0][0]]\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          "E23",
+          "2X2",
+          "12S"
+        ]
+      },
+      "expected": [
+        7,
+        1
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          "E12",
+          "1X1",
+          "21S"
+        ]
+      },
+      "expected": [
+        4,
+        2
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          "E11",
+          "XXX",
+          "11S"
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          "E1",
+          "1S"
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          "EX",
+          "XS"
+        ]
+      },
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          "E3283",
+          "47715",
+          "31479",
+          "X1X32",
+          "721XS"
+        ]
+      },
+      "expected": [
+        40,
+        1
+      ]
+    },
+    {
+      "input": {
+        "board": [
+          "E11",
+          "111",
+          "11S"
+        ]
+      },
+      "expected": [
+        3,
+        6
+      ]
+    }
+  ]
+}

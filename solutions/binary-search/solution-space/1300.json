@@ -1,0 +1,149 @@
+{
+  "problemId": 1300,
+  "titleSlug": "sum-of-mutated-array-closest-to-target",
+  "title": "Sum of Mutated Array Closest to Target",
+  "titleZh": "轉變陣列後最接近目標值的陣列和",
+  "difficulty": "Medium",
+  "rating": 1607.0,
+  "contest": "Biweekly Contest 16",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-mutated-array-closest-to-target/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "mutated_sum": "計算將陣列中大於 value 的元素截斷為 value 後的總和函式",
+    "value": "候選截斷上限值",
+    "is_feasible": "單調可行性驗算函式，判斷以 value 截斷後的陣列總和是否至少為 target",
+    "low": "二分搜尋下界 0（最小可能的非負整數候選值）",
+    "high": "二分搜尋上界 max(arr)（超過 max(arr) 不會改變陣列總和，且平手時取較小值）",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於使截斷總和 >= target 的最小候選值",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分測試的候選截斷值"
+  },
+  "complexity": {
+    "time": "O(n log M)",
+    "space": "O(1)"
+  },
+  "summary": "在候選值域 [0, max(arr)] 上套用最小可行解二分搜尋（solution-space_1）。將所有大於 value 的元素改為 value 後的陣列總和 mutated_sum(value) 隨 value 單調遞增，先以二分搜尋找出使 mutated_sum(value) >= target 的最小整數 left（若整個陣列總和仍小於 target，則 left 會收斂至 max(arr) + 1）。最接近 target 的候選值必為 left 或 left - 1，最後比較兩者與 target 的絕對差值，並以 <= 在平手時優先回傳較小的 left - 1（當 sum(arr) < target 時亦自然回傳 max(arr)）。每次驗算需 O(n) 時間，整體時間複雜度為 O(n log M)（其中 M = max(arr)），額外空間複雜度為 O(1)。",
+  "entryPoint": "findBestValue",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findBestValue(self, arr: List[int], target: int) -> int:",
+    "        def mutated_sum(value: int) -> int:",
+    "            return sum(min(x, value) for x in arr)  # <- [NEW] 將超過 value 的元素截斷為 value 後計算總和",
+    "",
+    "        def is_feasible(value: int) -> bool:",
+    "            return mutated_sum(value) >= target  # <- [NEW] 可行性檢查：截斷後總和是否達到或超過 target",
+    "",
+    "        low, high = 0, max(arr)  # <- [MOD] 設定候選值搜尋上下界 [0, max(arr)]，涵蓋所有可能答案",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "",
+    "        if left > 0 and abs(mutated_sum(left - 1) - target) <= abs(mutated_sum(left) - target):  # <- [NEW] 比較 left - 1 與 left 距目標的差值，平手時以 <= 優先取較小值",
+    "            return left - 1  # <- [NEW] 若 left - 1 更接近或同距，回傳較小的 left - 1",
+    "        return left"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def findBestValue(self, arr: List[int], target: int) -> int:\n        def mutated_sum(value: int) -> int:\n            return [[new|sum(min(x, value) for x in arr)|Compute mutated array sum by capping each element at value|將超過 value 的元素截斷為 value 後計算總和]]\n\n        def is_feasible(value: int) -> bool:\n            return [[new|mutated_sum(value) >= target|Feasibility check: mutated sum reaches or exceeds target|可行性檢查：截斷後總和是否達到或超過 target]]\n\n        [[mod|low, high = 0, max(arr)|Set search bounds [0, max(arr)] for the candidate value|設定候選值搜尋上下界 [0, max(arr)]，涵蓋所有可能答案]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n\n        if left > 0 and [[new|abs(mutated_sum(left - 1) - target) <= abs(mutated_sum(left) - target)|Compare left - 1 and left; tie-break (<=) favors the smaller value|比較 left - 1 與 left 距目標的差值，平手時以 <= 優先取較小值]]:\n            [[new|return left - 1|Return left - 1 when it is closer or tied with left|若 left - 1 更接近或同距，回傳較小的 left - 1]]\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          4,
+          9,
+          3
+        ],
+        "target": 10
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          3,
+          5
+        ],
+        "target": 10
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "arr": [
+          60864,
+          25176,
+          27249,
+          21296,
+          20204
+        ],
+        "target": 56803
+      },
+      "expected": 11361
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          3,
+          5
+        ],
+        "target": 7
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [
+          4,
+          4
+        ],
+        "target": 5
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          3,
+          5
+        ],
+        "target": 100
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "arr": [
+          10,
+          10
+        ],
+        "target": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [
+          10
+        ],
+        "target": 6
+      },
+      "expected": 6
+    }
+  ]
+}
