@@ -1,0 +1,236 @@
+{
+  "problemId": 1235,
+  "titleSlug": "maximum-profit-in-job-scheduling",
+  "title": "Maximum Profit in Job Scheduling",
+  "titleZh": "規劃兼職工作",
+  "difficulty": "Hard",
+  "rating": 2022.9,
+  "contest": "Weekly Contest 159",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-profit-in-job-scheduling/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "startTime": "輸入的各份工作開始時間陣列",
+    "endTime": "輸入的各份工作結束時間陣列",
+    "profit": "輸入的各份工作對應利潤陣列",
+    "jobs": "依結束時間遞增排序後的工作元組串列 (endTime, startTime, profit)",
+    "n": "工作總數",
+    "ends": "排序後各份工作的結束時間陣列，供二分搜尋使用",
+    "dp": "前綴動態規劃陣列，dp[i] 表示前 i 份工作中可獲得的最大利潤",
+    "i": "目前考慮的前綴工作數量（對應工作 jobs[i - 1]）",
+    "s": "當前工作的開始時間",
+    "p": "當前工作的利潤",
+    "j": "透過 bisect_right 找到結束時間不大於 s 的相容前驅工作數量"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為經典的加權區間排程問題，採用前綴線性動態規劃（dp/linear 的 linear_2 變體）搭配上界二分搜尋（bisect_right）求解。先將所有工作依結束時間 endTime 由小到大排序，並抽出對應的結束時間陣列 ends。定義 dp[i] 為僅考慮前 i 份工作時所能獲得的最大利潤總和，初始 dp[0] = 0。對第 i 份工作（即 jobs[i - 1]，開始時間 s、利潤 p），有兩種決策：不選此工作，利潤為 dp[i - 1]；或選取此工作，此時只能銜接結束時間不大於 s 的前驅工作，透過 j = bisect_right(ends, s, 0, i - 1) 在 O(log n) 時間內找出所有相容工作構成的最大前綴長度 j，並取得利潤 dp[j] + p。由於 dp 單調不減，dp[j] 即為前 j 份相容工作的最優解。遍歷結束後回傳 dp[n]，總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "jobScheduling",
+  "devPreview": [
+    "from bisect import bisect_right",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def jobScheduling(self, startTime: List[int], endTime: List[int], profit: List[int]) -> int:",
+    "        jobs = sorted(zip(endTime, startTime, profit))  # <- [NEW] 依結束時間排序所有工作，使不重疊的前驅工作形成連續前綴",
+    "        n = len(jobs)",
+    "        ends = [job[0] for job in jobs]",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改為記錄前 i 份工作的最大利潤總和，取代原本的布林可達狀態",
+    "",
+    "        for i in range(1, n + 1):",
+    "            _, s, p = jobs[i - 1]",
+    "            j = bisect_right(ends, s, 0, i - 1)  # <- [NEW] 改以二分搜尋找出結束時間不大於 s 的最後一份相容工作，取代線性掃描",
+    "            dp[i] = max(dp[i - 1], dp[j] + p)  # <- [MOD] 轉移取不選當前工作 dp[i - 1] 與選取當前工作 dp[j] + p 的較大值",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from bisect import bisect_right\nfrom typing import List\n\n\nclass Solution:\n    def jobScheduling(self, startTime: List[int], endTime: List[int], profit: List[int]) -> int:\n        [[new|jobs = sorted(zip(endTime, startTime, profit))|Sort jobs by end time so non-overlapping predecessors form a prefix|依結束時間排序所有工作，使不重疊的前驅工作形成連續前綴]]\n        n = len(jobs)\n        ends = [job[0] for job in jobs]\n        [[mod|dp = [0] * (n + 1)|Track maximum profit over the first i jobs instead of boolean reachability|改為記錄前 i 份工作的最大利潤總和，取代原本的布林可達狀態]]\n\n        for i in range(1, n + 1):\n            _, s, p = jobs[i - 1]\n            [[new|j = bisect_right(ends, s, 0, i - 1)|Binary search the last job ending at or before s instead of linear scan|改以二分搜尋找出結束時間不大於 s 的最後一份相容工作，取代線性掃描]]\n            [[mod|dp[i] = max(dp[i - 1], dp[j] + p)|Take the better of skipping job i - 1 or taking it with best compatible prefix dp[j]|轉移取不選當前工作 dp[i - 1] 與選取當前工作 dp[j] + p 的較大值]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "startTime": [
+          1,
+          2,
+          3,
+          3
+        ],
+        "endTime": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "profit": [
+          50,
+          10,
+          40,
+          70
+        ]
+      },
+      "expected": 120
+    },
+    {
+      "input": {
+        "startTime": [
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "endTime": [
+          3,
+          5,
+          10,
+          6,
+          9
+        ],
+        "profit": [
+          20,
+          20,
+          100,
+          70,
+          60
+        ]
+      },
+      "expected": 150
+    },
+    {
+      "input": {
+        "startTime": [
+          1,
+          1,
+          1
+        ],
+        "endTime": [
+          2,
+          3,
+          4
+        ],
+        "profit": [
+          5,
+          6,
+          4
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "startTime": [
+          5
+        ],
+        "endTime": [
+          10
+        ],
+        "profit": [
+          42
+        ]
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "startTime": [
+          1,
+          3,
+          5,
+          7
+        ],
+        "endTime": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "profit": [
+          10,
+          20,
+          30,
+          40
+        ]
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "startTime": [
+          1,
+          2,
+          3,
+          1
+        ],
+        "endTime": [
+          10,
+          9,
+          8,
+          5
+        ],
+        "profit": [
+          30,
+          50,
+          40,
+          20
+        ]
+      },
+      "expected": 50
+    },
+    {
+      "input": {
+        "startTime": [
+          4,
+          1,
+          2,
+          4
+        ],
+        "endTime": [
+          6,
+          4,
+          4,
+          6
+        ],
+        "profit": [
+          50,
+          30,
+          40,
+          60
+        ]
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "startTime": [
+          1,
+          500000000,
+          500000000,
+          999999999
+        ],
+        "endTime": [
+          500000000,
+          999999999,
+          1000000000,
+          1000000000
+        ],
+        "profit": [
+          10000,
+          10000,
+          15000,
+          10000
+        ]
+      },
+      "expected": 30000
+    }
+  ]
+}

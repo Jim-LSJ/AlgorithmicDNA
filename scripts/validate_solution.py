@@ -1351,6 +1351,75 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 matched = _ok and "".join(_out) == _target
             else:
                 matched = False
+        elif tc.get("removeZeroSumSublistsTest"):
+            _head = inp["head"]
+            if isinstance(actual, list) and all(type(x) is int for x in actual):
+                _p = [0]
+                for _v in _head:
+                    _p.append(_p[-1] + _v)
+                _q = [0]
+                for _v in actual:
+                    _q.append(_q[-1] + _v)
+                if len(set(_q)) == len(_q) and _p[-1] == _q[-1]:
+                    _pos = 0
+                    _ok = True
+                    for _t, _v in enumerate(actual):
+                        while _pos < len(_head) and not (_p[_pos] == _q[_t] and _head[_pos] == _v):
+                            _pos += 1
+                        if _pos >= len(_head):
+                            _ok = False
+                            break
+                        _pos += 1
+                    matched = _ok
+                else:
+                    matched = False
+            else:
+                matched = False
+        elif tc.get("criticalConnectionsTest"):
+            if (
+                isinstance(actual, list)
+                and all(
+                    isinstance(e, list) and len(e) == 2 and type(e[0]) is int and type(e[1]) is int
+                    for e in actual
+                )
+            ):
+                _act_edges = sorted((min(u, v), max(u, v)) for u, v in actual)
+                _exp_edges = sorted((min(u, v), max(u, v)) for u, v in expected)
+                matched = len(_act_edges) == len(set(_act_edges)) and _act_edges == _exp_edges
+            else:
+                matched = False
+        elif tc.get("sortItemsTest"):
+            _n = inp["n"]
+            _group = inp["group"]
+            _before = inp["beforeItems"]
+            if expected == []:
+                matched = actual == []
+            elif (
+                isinstance(actual, list)
+                and len(actual) == _n
+                and all(type(x) is int for x in actual)
+                and sorted(actual) == list(range(_n))
+            ):
+                _pos = {item: idx_p for idx_p, item in enumerate(actual)}
+                _deps_ok = all(
+                    _pos[u] < _pos[v]
+                    for v, preds in enumerate(_before)
+                    for u in preds
+                )
+                _seen_groups = set()
+                _prev_g = None
+                _contig_ok = True
+                for item in actual:
+                    _g = _group[item]
+                    if _g != -1 and _g != _prev_g:
+                        if _g in _seen_groups:
+                            _contig_ok = False
+                            break
+                        _seen_groups.add(_g)
+                    _prev_g = _g
+                matched = _deps_ok and _contig_ok
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)

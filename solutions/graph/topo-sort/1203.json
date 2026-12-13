@@ -1,0 +1,157 @@
+{
+  "problemId": 1203,
+  "titleSlug": "sort-items-by-groups-respecting-dependencies",
+  "title": "Sort Items by Groups Respecting Dependencies",
+  "titleZh": "專案管理",
+  "difficulty": "Hard",
+  "rating": 2418.6,
+  "contest": "Weekly Contest 155",
+  "leetcodeUrl": "https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "n": "項目總數（編號 0 至 n - 1），對應項目層級拓撲排序的節點數 n",
+    "m": "原始小組數量，作為未分組項目分配新獨立群組編號的起始值",
+    "group": "各項目所屬小組陣列，將 -1 改派為獨立的新群組編號 group_id",
+    "beforeItems": "前置依賴串列，beforeItems[curr] 列出所有須排在 curr 之前的前置項目 prev",
+    "group_id": "動態遞增的新群組編號計數器，最終值為群組層級拓撲排序的總群組數",
+    "item_graph": "項目層級鄰接表，記錄所有項目間的前置依賴邊 prev -> curr，對應模板中的 graph",
+    "item_indegree": "項目層級入度陣列，統計各項目尚未滿足的前置項目數，對應模板中的 in_degree",
+    "group_graph": "群組層級鄰接表，僅記錄跨群組依賴邊 group[prev] -> group[curr]，對應模板中的 graph",
+    "group_indegree": "群組層級入度陣列，統計各群組尚未滿足的跨群組前置依賴數，對應模板中的 in_degree",
+    "topo_sort": "可重用的 Kahn's BFS 拓撲排序輔助函式，對項目圖與群組圖各自回傳合法拓撲序或空陣列",
+    "item_order": "項目層級拓撲排序結果，對應模板中的 order",
+    "group_order": "群組層級拓撲排序結果，對應模板中的 order",
+    "grouped_items": "依群組編號分桶的串列，在各群組桶內保持 item_order 的合法相對順序",
+    "result": "依 group_order 串接各群組桶後的最終排序結果"
+  },
+  "complexity": {
+    "time": "O(n + m + E)",
+    "space": "O(n + m + E)"
+  },
+  "summary": "本題同時要求「同組項目必須相鄰」與「滿足所有項目間的前置依賴」，可拆解為雙層 Kahn's BFS 拓撲排序（topo-sort_1.py）。首先將每個未分組項目（group[i] == -1）各自分派一個全新的獨立群組編號（從 m 起遞增），使所有項目都歸屬於明確群組；接著同時建構項目層級有向圖（item_graph / item_indegree）與跨群組有向圖（group_graph / group_indegree，略過同組內部的依賴邊）。以可重用的 topo_sort 輔助函式分別對項目圖與群組圖執行 Kahn's BFS，若任一層級存在環（回傳空陣列）則無解回傳 []。最後將已排好序的 item_order 依所屬群組分桶存入 grouped_items（自然保留組內拓撲順序），再依 group_order 依序串接各群組桶，即可同時滿足同組相鄰與跨組依賴限制。時間與空間複雜度皆為 O(n + m + E)，其中 E 為前置依賴總邊數。",
+  "entryPoint": "sortItems",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class Solution:",
+    "    def sortItems(self, n: int, m: int, group: list[int], beforeItems: list[list[int]]) -> list[int]:",
+    "        group_id = m",
+    "        for i in range(n):",
+    "            if group[i] == -1:  # <- [MOD] 為每個未分組項目分配獨立的新群組編號，統一納入群組層級拓撲排序",
+    "                group[i] = group_id",
+    "                group_id += 1",
+    "",
+    "        item_graph = [[] for _ in range(n)]",
+    "        item_indegree = [0] * n",
+    "        group_graph = [[] for _ in range(group_id)]",
+    "        group_indegree = [0] * group_id",
+    "",
+    "        for curr in range(n):",
+    "            for prev in beforeItems[curr]:",
+    "                item_graph[prev].append(curr)",
+    "                item_indegree[curr] += 1",
+    "                if group[prev] != group[curr]:  # <- [MOD] 僅針對不同群組間的前置依賴建立群組層級有向邊",
+    "                    group_graph[group[prev]].append(group[curr])",
+    "                    group_indegree[group[curr]] += 1",
+    "",
+    "        def topo_sort(graph: list[list[int]], in_degree: list[int]) -> list[int]:",
+    "            order = []",
+    "            queue = deque([i for i in range(len(graph)) if in_degree[i] == 0])",
+    "            while queue:",
+    "                curr_node = queue.popleft()",
+    "                order.append(curr_node)",
+    "                for next_node in graph[curr_node]:",
+    "                    in_degree[next_node] -= 1",
+    "                    if in_degree[next_node] == 0:",
+    "                        queue.append(next_node)",
+    "            return order if len(order) == len(graph) else []",
+    "",
+    "        item_order = topo_sort(item_graph, item_indegree)",
+    "        group_order = topo_sort(group_graph, group_indegree)",
+    "        if not item_order or not group_order:  # <- [MOD] 項目層級或群組層級任一存在循環依賴即無解",
+    "            return []",
+    "",
+    "        grouped_items = [[] for _ in range(group_id)]",
+    "        for item in item_order:",
+    "            grouped_items[group[item]].append(item)  # <- [MOD] 依項目拓撲順序分桶至所屬群組，保留組內先後關係",
+    "",
+    "        result = []",
+    "        for g in group_order:",
+    "            result.extend(grouped_items[g])  # <- [MOD] 依群組拓撲順序串接各組項目，確保同組相鄰且滿足跨組依賴",
+    "        return result"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass Solution:\n    def sortItems(self, n: int, m: int, group: list[int], beforeItems: list[list[int]]) -> list[int]:\n        group_id = m\n        for i in range(n):\n            [[mod|if group[i] == -1:|Assign each ungrouped item a fresh unique group ID so all items participate in group-level topo sort|為每個未分組項目分配獨立的新群組編號，統一納入群組層級拓撲排序]]\n                group[i] = group_id\n                group_id += 1\n\n        item_graph = [[] for _ in range(n)]\n        item_indegree = [0] * n\n        group_graph = [[] for _ in range(group_id)]\n        group_indegree = [0] * group_id\n\n        for curr in range(n):\n            for prev in beforeItems[curr]:\n                item_graph[prev].append(curr)\n                item_indegree[curr] += 1\n                [[mod|if group[prev] != group[curr]:|Add a group-level directed edge only for cross-group dependencies|僅針對不同群組間的前置依賴建立群組層級有向邊]]\n                    group_graph[group[prev]].append(group[curr])\n                    group_indegree[group[curr]] += 1\n\n        def topo_sort(graph: list[list[int]], in_degree: list[int]) -> list[int]:\n            order = []\n            queue = deque([i for i in range(len(graph)) if in_degree[i] == 0])\n            while queue:\n                curr_node = queue.popleft()\n                order.append(curr_node)\n                for next_node in graph[curr_node]:\n                    in_degree[next_node] -= 1\n                    if in_degree[next_node] == 0:\n                        queue.append(next_node)\n            return order if len(order) == len(graph) else []\n\n        item_order = topo_sort(item_graph, item_indegree)\n        group_order = topo_sort(group_graph, group_indegree)\n        [[mod|if not item_order or not group_order:|Return empty list if a cycle exists at either item level or group level|項目層級或群組層級任一存在循環依賴即無解]]\n            return []\n\n        grouped_items = [[] for _ in range(group_id)]\n        for item in item_order:\n            [[mod|grouped_items[group[item]].append(item)|Bucket topologically sorted items by group to preserve intra-group order|依項目拓撲順序分桶至所屬群組，保留組內先後關係]]\n\n        result = []\n        for g in group_order:\n            [[mod|result.extend(grouped_items[g])|Concatenate group buckets in group topological order to keep groups contiguous|依群組拓撲順序串接各組項目，確保同組相鄰且滿足跨組依賴]]\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 8,
+        "m": 2,
+        "group": [-1, -1, 1, 0, 0, 1, 0, -1],
+        "beforeItems": [[], [6], [5], [6], [3, 6], [], [], []]
+      },
+      "expected": [6, 3, 4, 1, 5, 2, 0, 7],
+      "sortItemsTest": true
+    },
+    {
+      "input": {
+        "n": 8,
+        "m": 2,
+        "group": [-1, -1, 1, 0, 0, 1, 0, -1],
+        "beforeItems": [[], [6], [5], [6], [3], [], [4], []]
+      },
+      "expected": [],
+      "sortItemsTest": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "m": 2,
+        "group": [0, 0, 1, 1],
+        "beforeItems": [[], [3], [0], []]
+      },
+      "expected": [],
+      "sortItemsTest": true
+    },
+    {
+      "input": {
+        "n": 3,
+        "m": 1,
+        "group": [-1, -1, -1],
+        "beforeItems": [[2], [0], []]
+      },
+      "expected": [2, 0, 1],
+      "sortItemsTest": true
+    },
+    {
+      "input": {
+        "n": 1,
+        "m": 1,
+        "group": [0],
+        "beforeItems": [[]]
+      },
+      "expected": [0],
+      "sortItemsTest": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "m": 3,
+        "group": [0, 0, 2, 2],
+        "beforeItems": [[1], [], [3, 0], []]
+      },
+      "expected": [1, 0, 3, 2],
+      "sortItemsTest": true
+    }
+  ]
+}

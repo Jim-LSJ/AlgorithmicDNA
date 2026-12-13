@@ -1,0 +1,116 @@
+{
+  "problemId": 1155,
+  "titleSlug": "number-of-dice-rolls-with-target-sum",
+  "title": "Number of Dice Rolls With Target Sum",
+  "titleZh": "擲骰子的 N 種方法",
+  "difficulty": "Medium",
+  "rating": 1653.7,
+  "contest": "Weekly Contest 149",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-dice-rolls-with-target-sum/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_3.py",
+  "variableMapping": {
+    "n": "骰子總數（分組背包的組數，外層迴圈迭代次數）",
+    "k": "每顆骰子的面數上限（每組可選點數為 1 到 k）",
+    "target": "目標點數總和，對應模板中的目標容量 target",
+    "MOD": "題目指定的取模常數 10^9 + 7",
+    "dp": "一維整數計數動態規劃陣列，dp[x] 表示擲完當前骰子後點數總和恰好為 x 的方法數",
+    "x": "當前更新的目標點數總和（反向遍歷至 0，確保讀取的是前一顆骰子的狀態並讓 dp[0] 在擲出骰子後歸零）",
+    "ways": "暫存當前骰子湊出點數總和 x 的累計方案數",
+    "face": "當前骰子擲出的點數（範圍 1 到 min(k, x)）"
+  },
+  "complexity": {
+    "time": "O(n * target * k)",
+    "space": "O(target)"
+  },
+  "summary": "本題為計數型分組背包（Grouped Knapsack）動態規劃問題，屬於背包 DP 的經典變形：共有 n 顆骰子（n 個分組），每顆骰子必須恰好擲出 1 到 k 之間的其中一個點數，求總點數恰好為 target 的方法數並對 10^9 + 7 取模。延續計數背包模板 knapsack_3.py 的一維陣列定義，令 dp[x] 表示擲完目前骰子後點數總和恰好為 x 的方案數，初始化 dp[0] = 1（0 顆骰子湊出總和 0 有 1 種方式），其餘為 0。外層迭代 n 顆骰子；內層將目標和 x 從 target 反向遍歷至 0，確保計算 dp[x] 時所讀取的 dp[x - face] 皆來自前一顆骰子（同時自然將 dp[0] 更新為 0，因擲出至少一顆骰子後總和不可能為 0），再枚舉當前骰子所有合法點數 face ∈ [1, min(k, x)] 累加方案數並取模。最終回傳 dp[target]。時間複雜度為 O(n * target * k)，空間複雜度為 O(target)。",
+  "entryPoint": "numRollsToTarget",
+  "devPreview": [
+    "class Solution:",
+    "    def numRollsToTarget(self, n: int, k: int, target: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        dp = [0] * (target + 1)",
+    "        dp[0] = 1",
+    "",
+    "        for _ in range(n):",
+    "            for x in range(target, -1, -1):  # <- [MOD] 反向遍歷目標和至 0，確保每顆骰子恰好擲一次並將 dp[0] 重設為 0",
+    "                ways = 0",
+    "                for face in range(1, min(k, x) + 1):  # <- [NEW] 枚舉當前骰子所有合法點數 1..k（分組背包）",
+    "                    ways = (ways + dp[x - face]) % MOD  # <- [MOD] 從前一顆骰子狀態累加方案數並對 10^9 + 7 取模",
+    "                dp[x] = ways",
+    "",
+    "        return dp[target]"
+  ],
+  "annotatedCode": "class Solution:\n    def numRollsToTarget(self, n: int, k: int, target: int) -> int:\n        MOD = 10**9 + 7\n        dp = [0] * (target + 1)\n        dp[0] = 1\n\n        for _ in range(n):\n            [[mod|for x in range(target, -1, -1):|Iterate target sum backward down to 0 so each die is used exactly once and dp[0] resets to 0|反向遍歷目標和至 0，確保每顆骰子恰好擲一次並將 dp[0] 重設為 0]]\n                ways = 0\n                [[new|for face in range(1, min(k, x) + 1):|Enumerate all valid face values 1..k for the current die (grouped knapsack)|枚舉當前骰子所有合法點數 1..k（分組背包）]]\n                    [[mod|ways = (ways + dp[x - face]) % MOD|Accumulate ways from previous die state modulo 10^9 + 7|從前一顆骰子狀態累加方案數並對 10^9 + 7 取模]]\n                dp[x] = ways\n\n        return dp[target]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1,
+        "k": 6,
+        "target": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 6,
+        "target": 7
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 30,
+        "k": 30,
+        "target": 500
+      },
+      "expected": 222616187
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 6,
+        "target": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 6,
+        "target": 13
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 6,
+        "target": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 6,
+        "target": 18
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 2,
+        "target": 5
+      },
+      "expected": 3
+    }
+  ]
+}

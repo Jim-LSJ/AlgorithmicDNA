@@ -1,0 +1,113 @@
+{
+  "problemId": 1156,
+  "titleSlug": "swap-for-longest-repeated-character-substring",
+  "title": "Swap For Longest Repeated Character Substring",
+  "titleZh": "單字元重複子字串的最大長度",
+  "difficulty": "Medium",
+  "rating": 1787.5,
+  "contest": "Weekly Contest 149",
+  "leetcodeUrl": "https://leetcode.com/problems/swap-for-longest-repeated-character-substring/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "text": "輸入字串（僅含小寫英文字母）",
+    "total": "整個字串中各字元的總出現次數（Counter），用於確認視窗外是否仍有可交換的同字元",
+    "left": "滑動視窗左邊界索引",
+    "right": "滑動視窗右邊界索引",
+    "window_count": "目前視窗內各字元的出現次數（計數歸零時刪除鍵以維護相異字元數）",
+    "ch": "驗證視窗合法性時枚舉的候選主字元",
+    "cnt": "候選主字元 ch 在目前視窗內的出現次數",
+    "max_len": "至多交換一次字元後可得到的最長重複字元子字串長度"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題允許至多交換字串中任意兩個字元一次，求能形成的最長單一字元重複子字串長度。套用可變長度滑動視窗模板（variable_2.py），先以 Counter 預先統計整個字串各字元總頻率 total，再以 [left, right] 維護視窗內字元頻率表 window_count（計數歸零時刪除該鍵）。長度為 L = right - left + 1 的視窗合法，若且唯若視窗內相異字元不超過 2 種，且存在某字元 ch 滿足其視窗計數 cnt >= L - 1（至多 1 個相異字元待替換）與總頻率 total[ch] >= L（確保字串他處有足夠的 ch 可換入）。由於合法性對收縮左邊界具單調性，右指標擴張後若不合法即收縮左指標並更新 max_len；字元集僅 26 個小寫字母，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "maxRepOpt1",
+  "devPreview": [
+    "from collections import Counter, defaultdict  # <- [MOD] 額外引入 Counter 統計全字串各字元總次數",
+    "",
+    "",
+    "class Solution:",
+    "    def maxRepOpt1(self, text: str) -> int:",
+    "        total = Counter(text)  # <- [NEW] 預先統計每個字元在整個字串中的總出現次數",
+    "        left = 0",
+    "        window_count = defaultdict(int)",
+    "        max_len = 0",
+    "",
+    "        for right in range(len(text)):",
+    "            # expand",
+    "            window_count[text[right]] += 1",
+    "",
+    "            # shrink while invalid",
+    "            while not (len(window_count) <= 2 and any(cnt >= right - left and total[ch] >= right - left + 1 for ch, cnt in window_count.items())):  # <- [MOD] 視窗合法條件：相異字元不超過 2 種，且存在主字元至多差 1 個且全字串總數足夠交換",
+    "                window_count[text[left]] -= 1",
+    "                if window_count[text[left]] == 0:  # <- [NEW] 歸零時移除該字元鍵，使 len(window_count) 精確反映視窗內相異字元數",
+    "                    del window_count[text[left]]  # <- [NEW] 刪除計數為 0 的鍵以維持 O(1) 檢查",
+    "                left += 1",
+    "",
+    "            # update",
+    "            max_len = max(max_len, right + 1 - left)",
+    "",
+    "        return max_len"
+  ],
+  "annotatedCode": "[[mod|from collections import Counter, defaultdict|Import Counter alongside defaultdict to precompute global character frequencies|額外引入 Counter 統計全字串各字元總次數]]\n\n\nclass Solution:\n    def maxRepOpt1(self, text: str) -> int:\n        [[new|total = Counter(text)|Precompute total occurrences of each character in text to verify swap availability|預先統計每個字元在整個字串中的總出現次數]]\n        left = 0\n        window_count = defaultdict(int)\n        max_len = 0\n\n        for right in range(len(text)):\n            # expand\n            window_count[text[right]] += 1\n\n            # shrink while invalid\n            [[mod|while not (len(window_count) <= 2 and any(cnt >= right - left and total[ch] >= right - left + 1 for ch, cnt in window_count.items())):|Shrink while window cannot become uniform with at most one swap from outside|視窗合法條件：相異字元不超過 2 種，且存在主字元至多差 1 個且全字串總數足夠交換]]\n                window_count[text[left]] -= 1\n                [[new|if window_count[text[left]] == 0:|Remove zero-count keys so len(window_count) tracks distinct active characters|歸零時移除該字元鍵，使 len(window_count) 精確反映視窗內相異字元數]]\n                    [[new|del window_count[text[left]]|Delete exhausted key to keep distinct-character check O(1)|刪除計數為 0 的鍵以維持 O(1) 檢查]]\n                left += 1\n\n            # update\n            max_len = max(max_len, right + 1 - left)\n\n        return max_len\n",
+  "testCases": [
+    {
+      "input": {
+        "text": "ababa"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "text": "aaabaaa"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "text": "aaaaa"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "text": "aaabaaacaa"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "text": "abcdef"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "text": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "text": "bbaababbba"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "text": "abcb"
+      },
+      "expected": 2
+    }
+  ]
+}

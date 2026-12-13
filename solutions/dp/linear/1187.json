@@ -1,0 +1,190 @@
+{
+  "problemId": 1187,
+  "titleSlug": "make-array-strictly-increasing",
+  "title": "Make Array Strictly Increasing",
+  "titleZh": "使陣列嚴格遞增",
+  "difficulty": "Hard",
+  "rating": 2315.6,
+  "contest": "Weekly Contest 153",
+  "leetcodeUrl": "https://leetcode.com/problems/make-array-strictly-increasing/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Dynamic Programming",
+    "Sorting",
+    "Longest Increasing Subsequence"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "arr1": "arr1 (目標轉換為嚴格遞增的整數陣列)",
+    "arr2": "arr2 (經排序與去重後的候選替換值陣列)",
+    "m": "m (去重排序後 arr2 的長度)",
+    "INF": "INF (代表尚未可達狀態的無窮大哨兵值)",
+    "dp": "dp (滾動字典 DP，鍵為前一位結尾數值 prev，值為達成該結尾所需的最少替換次數)",
+    "x": "x (當前遍歷到的 arr1 元素值)",
+    "next_dp": "next_dp (處理完當前元素 x 後的下一層滾動字典 DP)",
+    "prev": "prev (上一層合法前綴的結尾數值)",
+    "ops": "ops (上一層結尾為 prev 所需的最小操作次數)",
+    "idx": "idx (透過 bisect_right 在 arr2 中找到第一個嚴格大於 prev 的最小元素索引)"
+  },
+  "complexity": {
+    "time": "O(n^2 log m)",
+    "space": "O(n + m)"
+  },
+  "summary": "本題採用滾動狀態字典的一維動態規劃（dp/linear 的 linear_2 變體）結合上界二分搜尋（binary-search/bound 的 bisect_right）求解。先將 arr2 排序並去重，因每次替換為了給後續保留最大空間，貪心地選擇大於前一位結尾數值 prev 的最小候選值必然最優。定義滾動字典 dp 映射「當前嚴格遞增前綴的結尾數值 -> 最少替換次數」，初始為 {-1: 0}（因所有元素均 >= 0）。對 arr1 中每個元素 x，枚舉前一層所有 (prev, ops) 進行兩種轉移：若 x > prev 則可選擇保留 x（操作數不變）；同時以 idx = bisect_right(arr2, prev) 在 O(log m) 內找到 arr2 中第一個嚴格大於 prev 的最小元素，若 idx < m 則可將 x 替換為 arr2[idx]（操作數加 1）。每步以 next_dp 覆蓋 dp，若中途字典為空代表無解直接回傳 -1；遍歷結束後回傳 min(dp.values())。因每層狀態數最多增加 1（至多 O(n)），總時間複雜度為 O(n^2 log m)，空間複雜度為 O(n + m)。",
+  "entryPoint": "makeArrayIncreasing",
+  "devPreview": [
+    "from bisect import bisect_right",
+    "",
+    "",
+    "class Solution:",
+    "    def makeArrayIncreasing(self, arr1: list[int], arr2: list[int]) -> int:",
+    "        arr2 = sorted(set(arr2))  # <- [NEW] 將 arr2 排序去重，以利二分搜尋大於 prev 的最小替換值",
+    "        m = len(arr2)",
+    "        INF = float('inf')",
+    "        dp = {-1: 0}  # <- [MOD] 改用滾動字典映射「結尾數值 -> 最少替換次數」，哨兵 -1 小於所有非負元素",
+    "",
+    "        for x in arr1:",
+    "            next_dp = {}",
+    "            for prev, ops in dp.items():",
+    "                if x > prev:",
+    "                    next_dp[x] = min(next_dp.get(x, INF), ops)  # <- [MOD] 保留轉移：若 x 嚴格大於 prev，不增加操作數",
+    "                idx = bisect_right(arr2, prev)  # <- [NEW] 上界二分搜尋 arr2 中嚴格大於 prev 的最小候選元素",
+    "                if idx < m:",
+    "                    next_dp[arr2[idx]] = min(next_dp.get(arr2[idx], INF), ops + 1)  # <- [MOD] 替換轉移：貪心選最小可行值並使操作數加 1",
+    "            dp = next_dp",
+    "            if not dp:",
+    "                return -1",
+    "",
+    "        return min(dp.values())"
+  ],
+  "annotatedCode": "from bisect import bisect_right\n\n\nclass Solution:\n    def makeArrayIncreasing(self, arr1: list[int], arr2: list[int]) -> int:\n        [[new|arr2 = sorted(set(arr2))|Sort and deduplicate arr2 to binary search the smallest valid replacement|將 arr2 排序去重，以利二分搜尋大於 prev 的最小替換值]]\n        m = len(arr2)\n        INF = float('inf')\n        [[mod|dp = {-1: 0}|Use rolling dict mapping ending value to min operations; -1 is below all valid values|改用滾動字典映射「結尾數值 -> 最少替換次數」，哨兵 -1 小於所有非負元素]]\n\n        for x in arr1:\n            next_dp = {}\n            for prev, ops in dp.items():\n                if x > prev:\n                    [[mod|next_dp[x] = min(next_dp.get(x, INF), ops)|Keep transition: retain x with no extra operation when x > prev|保留轉移：若 x 嚴格大於 prev，不增加操作數]]\n                [[new|idx = bisect_right(arr2, prev)|Binary search upper bound for the smallest value in arr2 strictly greater than prev|上界二分搜尋 arr2 中嚴格大於 prev 的最小候選元素]]\n                if idx < m:\n                    [[mod|next_dp[arr2[idx]] = min(next_dp.get(arr2[idx], INF), ops + 1)|Replace transition: greedily assign smallest feasible arr2[idx] with ops + 1|替換轉移：貪心選最小可行值並使操作數加 1]]\n            dp = next_dp\n            if not dp:\n                return -1\n\n        return min(dp.values())\n",
+  "testCases": [
+    {
+      "input": {
+        "arr1": [
+          1,
+          5,
+          3,
+          6,
+          7
+        ],
+        "arr2": [
+          1,
+          3,
+          2,
+          4
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr1": [
+          1,
+          5,
+          3,
+          6,
+          7
+        ],
+        "arr2": [
+          4,
+          3,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr1": [
+          1,
+          5,
+          3,
+          6,
+          7
+        ],
+        "arr2": [
+          1,
+          6,
+          3,
+          3
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "arr1": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "arr2": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr1": [
+          5
+        ],
+        "arr2": [
+          1,
+          2
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr1": [
+          0,
+          0,
+          0
+        ],
+        "arr2": [
+          1,
+          2
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr1": [
+          0,
+          0,
+          0
+        ],
+        "arr2": [
+          0,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "arr1": [
+          10,
+          2,
+          3
+        ],
+        "arr2": [
+          1
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

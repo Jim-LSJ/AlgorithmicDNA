@@ -1,0 +1,164 @@
+{
+  "problemId": 1170,
+  "titleSlug": "compare-strings-by-frequency-of-the-smallest-character",
+  "title": "Compare Strings by Frequency of the Smallest Character",
+  "titleZh": "比較字串最小字母出現頻次",
+  "difficulty": "Medium",
+  "rating": 1431.7,
+  "contest": "Weekly Contest 151",
+  "leetcodeUrl": "https://leetcode.com/problems/compare-strings-by-frequency-of-the-smallest-character/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_2.py",
+  "variableMapping": {
+    "queries": "查詢字串陣列",
+    "words": "單字字串陣列",
+    "f": "計算字串中字典序最小字元出現頻次的輔助函式",
+    "s": "傳入輔助函式 f 的單一字串",
+    "word_freqs": "排序後的單字最小字元頻次陣列，對應上界二分模板中的 nums",
+    "w": "遍歷 words 時的單一單字字串",
+    "n": "word_freqs 的長度，即 words 中的單字總數",
+    "ans": "儲存每個查詢對應結果的答案陣列",
+    "q": "遍歷 queries 時的單一查詢字串",
+    "target": "當前查詢字串的最小字元頻次 f(q)，對應上界二分模板中的 target",
+    "left": "半開區間 [left, right) 的下界，迴圈結束後指向首個滿足 word_freqs[i] > target 的索引",
+    "right": "半開區間 [left, right) 的不含端點上界，初始化為 n",
+    "mid": "二分搜尋的中點索引 left + (right - left) // 2"
+  },
+  "complexity": {
+    "time": "O((W + Q) * (L + log W))",
+    "space": "O(W)"
+  },
+  "summary": "先定義輔助函式 f(s) = s.count(min(s)) 計算字串中字典序最小字元的出現頻次，並預先計算 words 中所有單字的頻次且由小到大排序存入 word_freqs。接著針對 queries 中的每個查詢字串 q，計算其頻次 target = f(q)，並在半開區間 [0, n) 上直接套用上界二分搜尋（Upper Bound / bisect_right）模板尋找首個滿足 word_freqs[i] > target 的索引 left。由於 word_freqs 已排序，索引範圍 [left, n) 內的所有元素皆嚴格大於 target（相等頻次不會被計入），故直接將 n - left 加入答案陣列。時間複雜度 O((W + Q) * (L + log W))，額外空間複雜度 O(W)。",
+  "entryPoint": "numSmallerByFrequency",
+  "devPreview": [
+    "class Solution:",
+    "    def numSmallerByFrequency(self, queries: list[str], words: list[str]) -> list[int]:",
+    "        def f(s: str) -> int:",
+    "            return s.count(min(s))  # <- [NEW] 計算字串 s 中字典序最小字元的出現次數",
+    "",
+    "        word_freqs = sorted(f(w) for w in words)  # <- [NEW] 預先計算所有單字的 f(w) 並排序，以利後續套用上界二分搜尋",
+    "        n = len(word_freqs)",
+    "        ans = []",
+    "        for q in queries:",
+    "            target = f(q)  # <- [NEW] 計算當前查詢字串的最小字元頻次作為搜尋目標 target",
+    "            left, right = 0, n",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if word_freqs[mid] <= target:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "",
+    "            ans.append(n - left)  # <- [MOD] left 為首個滿足 word_freqs[i] > target 的索引，故有 n - left 個單字嚴格大於 target",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def numSmallerByFrequency(self, queries: list[str], words: list[str]) -> list[int]:\n        def f(s: str) -> int:\n            [[new|return s.count(min(s))|Compute frequency of the lexicographically smallest character in string s|計算字串 s 中字典序最小字元的出現次數]]\n\n        [[new|word_freqs = sorted(f(w) for w in words)|Precompute and sort f(w) for all words so upper-bound binary search applies|預先計算所有單字的 f(w) 並排序，以利後續套用上界二分搜尋]]\n        n = len(word_freqs)\n        ans = []\n        for q in queries:\n            [[new|target = f(q)|Compute the query frequency as the search target|計算當前查詢字串的最小字元頻次作為搜尋目標 target]]\n            left, right = 0, n\n            while left < right:\n                mid = left + (right - left) // 2\n                if word_freqs[mid] <= target:\n                    left = mid + 1\n                else:\n                    right = mid\n\n            [[mod|ans.append(n - left)|left is the first index with word_freqs[i] > target, so n - left words strictly exceed target|left 為首個滿足 word_freqs[i] > target 的索引，故有 n - left 個單字嚴格大於 target]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "queries": [
+          "cbd"
+        ],
+        "words": [
+          "zaaaz"
+        ]
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          "bbb",
+          "cc"
+        ],
+        "words": [
+          "a",
+          "aa",
+          "aaa",
+          "aaaa"
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          "aaaa"
+        ],
+        "words": [
+          "a",
+          "aa",
+          "aaa"
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          "z",
+          "bc"
+        ],
+        "words": [
+          "aa",
+          "bbb",
+          "cccc"
+        ]
+      },
+      "expected": [
+        3,
+        3
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          "aa",
+          "bb",
+          "c"
+        ],
+        "words": [
+          "dd",
+          "ee",
+          "fff"
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        3
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          "dcce"
+        ],
+        "words": [
+          "ab",
+          "cc",
+          "zz"
+        ]
+      },
+      "expected": [
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "problemId": 1223,
+  "titleSlug": "dice-roll-simulation",
+  "title": "Dice Roll Simulation",
+  "titleZh": "擲骰子模擬",
+  "difficulty": "Hard",
+  "rating": 2008.4,
+  "contest": "Weekly Contest 158",
+  "leetcodeUrl": "https://leetcode.com/problems/dice-roll-simulation/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/state-machine"
+  ],
+  "templateVariant": "patterns/dp/state-machine_1.py",
+  "variableMapping": {
+    "n": "總共擲骰子的次數",
+    "rollMax": "長度為 6 的整數陣列，rollMax[i] 表示點數 i + 1 最多可連續出現的次數上限",
+    "MOD": "取模常數 10**9 + 7，用於避免方案數溢位",
+    "dp": "二維滾動狀態陣列，dp[face][k] 代表目前結尾為點數 face + 1 且連續出現 k + 1 次的合法序列數",
+    "limit": "初始化狀態時遍歷 rollMax 取得的單一點數最大連續出現次數",
+    "total": "上一步所有點數與連續次數狀態的合法序列總和（取模後）",
+    "next_dp": "暫存下一步各點數對應連續次數的狀態陣列，避免滾動更新時覆蓋前一步數值",
+    "face": "當前枚舉的骰子點數索引（0 到 5，對應點數 1 到 6）",
+    "other_ways": "前一步結尾不為 face 的合法序列數，作為本步新起一段連續長度 1 的轉移來源",
+    "row": "加總狀態時遍歷 dp 中單一點數對應的連續次數陣列"
+  },
+  "complexity": {
+    "time": "O(n * M)",
+    "space": "O(M)"
+  },
+  "summary": "本題要求計算連續擲骰子 n 次且點數 i + 1 最多連續出現 rollMax[i] 次的合法序列總數（對 10^9 + 7 取模）。套用狀態機動態規劃（state-machine_1.py）的滾動狀態思維，將原本的雙純量狀態擴展為 6 個骰子點數各自的連續次數狀態陣列 dp[face]，長度為 rollMax[face]，其中 dp[face][k] 表示當前結尾為點數 face + 1 且已連續出現 k + 1 次的合法序列數。首次擲骰時每個點數皆有 1 種連續長度 1 的序列，故初始化 dp[face] = [1] + [0] * (rollMax[face] - 1)。接著執行 n - 1 次狀態轉移：每步先算出總方案數 total，對每個點數 face，由其他點數切換而來的新連續長度 1 方案數為 other_ways = (total - sum(dp[face])) % MOD，而延續相同點數的狀態則直接將 dp[face] 右移一位並捨棄超過上限的尾端（即 [other_ways] + dp[face][:-1]）。迴圈結束後將所有狀態加總取模即為答案。令 M = max(rollMax) <= 15，因點數固定為 6 種，時間複雜度為 O(n * M)，空間複雜度為 O(M)。",
+  "entryPoint": "dieSimulator",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def dieSimulator(self, n: int, rollMax: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        dp = []",
+    "        for limit in rollMax:",
+    "            dp.append([1] + [0] * (limit - 1))  # <- [MOD] 為每個點數建立對應 rollMax 長度的連續次數狀態陣列，初始為第 1 次擲骰連續 1 次有 1 種方案",
+    "",
+    "        for _ in range(n - 1):",
+    "            total = sum(sum(row) for row in dp) % MOD",
+    "            next_dp = []",
+    "            for face in range(6):",
+    "                other_ways = (total - sum(dp[face])) % MOD  # <- [NEW] 計算前一步結尾不為當前點數的方案總數，作為切換至新點數且連續長度歸 1 的來源",
+    "                next_dp.append([other_ways] + dp[face][:-1])  # <- [MOD] 在前端補上連續長度 1 的方案並右移既有連續狀態，自動捨棄超過 rollMax 上限的狀態",
+    "            dp = next_dp",
+    "",
+    "        return sum(sum(row) for row in dp) % MOD  # <- [MOD] 加總所有點數與合法連續次數的終止狀態並取模回傳"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def dieSimulator(self, n: int, rollMax: List[int]) -> int:\n        MOD = 10**9 + 7\n        dp = []\n        for limit in rollMax:\n            [[mod|dp.append([1] + [0] * (limit - 1))|Initialize each dice face streak array of length rollMax with 1 way for a single roll|為每個點數建立對應 rollMax 長度的連續次數狀態陣列，初始為第 1 次擲骰連續 1 次有 1 種方案]]\n\n        for _ in range(n - 1):\n            total = sum(sum(row) for row in dp) % MOD\n            next_dp = []\n            for face in range(6):\n                [[new|other_ways = (total - sum(dp[face])) % MOD|Count sequences ending in any other face that can start a fresh streak of length 1 for this face|計算前一步結尾不為當前點數的方案總數，作為切換至新點數且連續長度歸 1 的來源]]\n                [[mod|next_dp.append([other_ways] + dp[face][:-1])|Prepend streak-1 transitions and right-shift existing streaks, dropping states exceeding rollMax|在前端補上連續長度 1 的方案並右移既有連續狀態，自動捨棄超過 rollMax 上限的狀態]]\n            dp = next_dp\n\n        [[mod|return sum(sum(row) for row in dp) % MOD|Sum all valid ending face and consecutive-streak states modulo MOD|加總所有點數與合法連續次數的終止狀態並取模回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "rollMax": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          3
+        ]
+      },
+      "expected": 34
+    },
+    {
+      "input": {
+        "n": 2,
+        "rollMax": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "n": 3,
+        "rollMax": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          3
+        ]
+      },
+      "expected": 181
+    },
+    {
+      "input": {
+        "n": 1,
+        "rollMax": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 4,
+        "rollMax": [
+          2,
+          1,
+          1,
+          3,
+          3,
+          2
+        ]
+      },
+      "expected": 1082
+    },
+    {
+      "input": {
+        "n": 20,
+        "rollMax": [
+          8,
+          5,
+          10,
+          8,
+          7,
+          2
+        ]
+      },
+      "expected": 822005673
+    },
+    {
+      "input": {
+        "n": 50,
+        "rollMax": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": 799667566
+    },
+    {
+      "input": {
+        "n": 5000,
+        "rollMax": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "expected": 549903798
+    }
+  ]
+}

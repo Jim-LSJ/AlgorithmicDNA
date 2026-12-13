@@ -1,0 +1,150 @@
+{
+  "problemId": 1202,
+  "titleSlug": "smallest-string-with-swaps",
+  "title": "Smallest String With Swaps",
+  "titleZh": "交換字串中的元素",
+  "difficulty": "Medium",
+  "rating": 1855.4,
+  "contest": "Weekly Contest 155",
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-string-with-swaps/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Sorting"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "pairs": "可任意次數交換的索引對陣列，每個元素 [a, b] 代表可互換的兩個索引",
+    "n": "字串 s 的長度，亦即並查集節點總數",
+    "parent": "並查集的父節點陣列，初始時每個索引各自指向自己",
+    "i": "並查集查詢或遍歷字串時使用的索引編號",
+    "j": "並查集合併時的第二個索引節點編號",
+    "a": "當前可交換索引對的第一個索引",
+    "b": "當前可交換索引對的第二個索引",
+    "groups": "以連通分量根節點為鍵、該分量所有索引（依序遞增）為值的雜湊表",
+    "res": "存放各索引重排後字元的結果陣列",
+    "idxs": "單一連通分量內所有已遞增排列的索引列表",
+    "chars": "單一連通分量內所有字元依字典序升序排序後的列表",
+    "idx": "將排序字元寫回結果陣列時的目標索引",
+    "ch": "依序填入目標索引的排序後字元"
+  },
+  "complexity": {
+    "time": "O((n + m) * alpha(n) + n log n)",
+    "space": "O(n)"
+  },
+  "summary": "將每個可交換索引對 [a, b] 視為無向邊，利用迭代路徑減半的並查集（Union-Find）將彼此可達的索引合併為同一個連通分量。同一連通分量內的字元可經由有限次交換達成任意排列，因此將各連通分量的索引依根節點分組（遍歷 0 到 n-1 自然遞增），把該分量對應的字元依字典序升序排序後依序放回對應位置，即可得到字典序最小的字串。",
+  "entryPoint": "smallestStringWithSwaps",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def smallestStringWithSwaps(self, s: str, pairs: list[list[int]]) -> str:",
+    "        n = len(s)",
+    "        parent = [i for i in range(n)]",
+    "",
+    "        def find(i: int) -> int:",
+    "            while parent[i] != i:  # <- [MOD] 改用迭代路徑減半取代遞迴壓縮，避免 n = 10^5 長鏈觸發 RecursionError",
+    "                parent[i] = parent[parent[i]]",
+    "                i = parent[i]",
+    "            return i",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for a, b in pairs:",
+    "            union(a, b)",
+    "",
+    "        groups: dict[int, list[int]] = defaultdict(list)  # <- [MOD] 改用雜湊表依連通分量根節點收集各分量索引（自然保持遞增）",
+    "        for i in range(n):",
+    "            groups[find(i)].append(i)",
+    "",
+    "        res = [\"\"] * n  # <- [NEW] 建立結果字元陣列以承接各連通分量排序後的字元",
+    "        for idxs in groups.values():",
+    "            chars = sorted(s[i] for i in idxs)  # <- [NEW] 同連通分量可任意置換，將字元依字典序升序排列後配回索引",
+    "            for idx, ch in zip(idxs, chars):",
+    "                res[idx] = ch",
+    "",
+    "        return \"\".join(res)  # <- [MOD] 組合所有重排字元回傳字典序最小字串"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def smallestStringWithSwaps(self, s: str, pairs: list[list[int]]) -> str:\n        n = len(s)\n        parent = [i for i in range(n)]\n\n        def find(i: int) -> int:\n            [[mod|while parent[i] != i:|Use iterative path halving instead of recursive compression to prevent RecursionError when n = 10^5|改用迭代路徑減半取代遞迴壓縮，避免 n = 10^5 長鏈觸發 RecursionError]]\n                parent[i] = parent[parent[i]]\n                i = parent[i]\n            return i\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for a, b in pairs:\n            union(a, b)\n\n        [[mod|groups: dict[int, list[int]] = defaultdict(list)|Group indices by component root in ascending order instead of counting unique roots|改用雜湊表依連通分量根節點收集各分量索引（自然保持遞增）]]\n        for i in range(n):\n            groups[find(i)].append(i)\n\n        [[new|res = [\"\"] * n|Allocate result character buffer for placing sorted characters per component|建立結果字元陣列以承接各連通分量排序後的字元]]\n        for idxs in groups.values():\n            [[new|chars = sorted(s[i] for i in idxs)|Characters within a connected component can be freely permuted, so sort them ascending|同連通分量可任意置換，將字元依字典序升序排列後配回索引]]\n            for idx, ch in zip(idxs, chars):\n                res[idx] = ch\n\n        [[mod|return \"\".join(res)|Join placed characters to form the lexicographically smallest string|組合所有重排字元回傳字典序最小字串]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "dcab",
+        "pairs": [
+          [0, 3],
+          [1, 2]
+        ]
+      },
+      "expected": "bacd"
+    },
+    {
+      "input": {
+        "s": "dcab",
+        "pairs": [
+          [0, 3],
+          [1, 2],
+          [0, 2]
+        ]
+      },
+      "expected": "abcd"
+    },
+    {
+      "input": {
+        "s": "cba",
+        "pairs": [
+          [0, 1],
+          [1, 2]
+        ]
+      },
+      "expected": "abc"
+    },
+    {
+      "input": {
+        "s": "dcba",
+        "pairs": []
+      },
+      "expected": "dcba"
+    },
+    {
+      "input": {
+        "s": "z",
+        "pairs": []
+      },
+      "expected": "z"
+    },
+    {
+      "input": {
+        "s": "fedcba",
+        "pairs": [
+          [0, 2],
+          [2, 4],
+          [1, 5]
+        ]
+      },
+      "expected": "badcfe"
+    },
+    {
+      "input": {
+        "s": "qdwyt",
+        "pairs": [
+          [2, 3],
+          [3, 2],
+          [0, 1],
+          [4, 0],
+          [3, 2]
+        ]
+      },
+      "expected": "dqwyt"
+    }
+  ]
+}

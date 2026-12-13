@@ -1,0 +1,316 @@
+{
+  "problemId": 1210,
+  "titleSlug": "minimum-moves-to-reach-target-with-rotations",
+  "title": "Minimum Moves to Reach Target with Rotations",
+  "titleZh": "穿過迷宮的最少移動次數",
+  "difficulty": "Hard",
+  "rating": 2022.5,
+  "contest": "Weekly Contest 156",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-moves-to-reach-target-with-rotations/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "grid": "輸入的 n x n 迷宮網格（0 表空格、1 表障礙物）",
+    "n": "網格的邊長（列數與行數皆為 n）",
+    "target": "終點狀態 (n - 1, n - 2, 0)，代表蛇尾在 (n - 1, n - 2) 且呈水平方向",
+    "visited": "visited（已造訪狀態集合，記錄 (r, c, ori) 避免重複展開）",
+    "level": "level（當前 BFS 層待展開的蛇狀態列表，初始為起點 (0, 0, 0)）",
+    "next_level": "next_level（下一層新探索到的合法蛇狀態列表）",
+    "steps": "從起點出發抵達當前 BFS 層所需的最少移動次數",
+    "r": "蛇尾所在儲存格的列索引（與 c、ori 共同對應模板 node）",
+    "c": "蛇尾所在儲存格的行索引（與 r、ori 共同對應模板 node）",
+    "ori": "蛇身方向（0 表水平佔據 (r, c) 與 (r, c + 1)；1 表垂直佔據 (r, c) 與 (r + 1, c)）",
+    "neighbors": "當前狀態依水平或垂直移動與旋轉規則產生的合法下一步狀態列表",
+    "neighbor": "neighbor（待檢查是否已造訪的下一步狀態三元組）"
+  },
+  "complexity": {
+    "time": "O(n^2) where n = len(grid) (at most 2 * n^2 (r, c, ori) states are visited and each expands up to 3 O(1) transitions)",
+    "space": "O(n^2) (visited set and BFS level lists hold at most 2 * n^2 states)"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），將迷宮中的蛇狀態編碼為三元組 (r, c, ori) 進行無權狀態空間最短路徑搜尋。其中 (r, c) 為蛇尾座標，ori = 0 表示水平（佔據 (r, c) 與 (r, c + 1)），ori = 1 表示垂直（佔據 (r, c) 與 (r + 1, c)）。起點狀態為 (0, 0, 0)，終點狀態為 target = (n - 1, n - 2, 0)。每層展開狀態 (r, c, ori) 時，若等於 target 即回傳當前步數 steps；否則依 ori 分流產生最多三種合法鄰居狀態：水平時可右移（需 (r, c + 2) 為空），或在下側兩格 (r + 1, c) 與 (r + 1, c + 1) 皆空時下移或順時針旋轉；垂直時可下移（需 (r + 2, c) 為空），或在右側兩格 (r, c + 1) 與 (r + 1, c + 1) 皆空時右移或逆時針旋轉。未造訪的鄰居加入 visited 與 next_level，每展開完一層將 steps 加 1；若所有可達狀態展開完畢仍未抵達終點則回傳 -1。時間與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "minimumMoves",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumMoves(self, grid: List[List[int]]) -> int:",
+    "        n = len(grid)",
+    "        target = (n - 1, n - 2, 0)  # <- [NEW] 定義右下角水平放置的終點狀態 (n - 1, n - 2, 0)",
+    "        visited = {(0, 0, 0)}  # <- [MOD] 改以集合記錄 (r, c, ori) 三元組狀態造訪與否，取代一維布林陣列",
+    "        level = [(0, 0, 0)]",
+    "        steps = 0  # <- [NEW] 以 BFS 層數記錄從起點出發的最少移動次數",
+    "",
+    "        while level:",
+    "            next_level = []",
+    "            for r, c, ori in level:",
+    "                if (r, c, ori) == target:  # <- [NEW] 首次展開至終點狀態時立即回傳最少移動次數",
+    "                    return steps",
+    "                neighbors = []",
+    "                if ori == 0:  # <- [MOD] 依蛇身水平或垂直方向分流產生合法移動與旋轉狀態，取代鄰接表查詢",
+    "                    if c + 2 < n and grid[r][c + 2] == 0:",
+    "                        neighbors.append((r, c + 1, 0))",
+    "                    if r + 1 < n and grid[r + 1][c] == 0 and grid[r + 1][c + 1] == 0:  # <- [NEW] 水平下移與順時針旋轉皆需確認蛇身下方兩格皆為空格",
+    "                        neighbors.append((r + 1, c, 0))",
+    "                        neighbors.append((r, c, 1))",
+    "                else:",
+    "                    if r + 2 < n and grid[r + 2][c] == 0:",
+    "                        neighbors.append((r + 1, c, 1))",
+    "                    if c + 1 < n and grid[r][c + 1] == 0 and grid[r + 1][c + 1] == 0:  # <- [NEW] 垂直右移與逆時針旋轉皆需確認蛇身右側兩格皆為空格",
+    "                        neighbors.append((r, c + 1, 1))",
+    "                        neighbors.append((r, c, 0))",
+    "                for neighbor in neighbors:",
+    "                    if neighbor not in visited:",
+    "                        visited.add(neighbor)",
+    "                        next_level.append(neighbor)",
+    "            level = next_level",
+    "            steps += 1  # <- [NEW] 完成一整層狀態展開後將移動次數遞增 1",
+    "",
+    "        return -1  # <- [NEW] 若所有可達狀態展開完畢仍無法抵達終點則回傳 -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumMoves(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        [[new|target = (n - 1, n - 2, 0)|Define the target horizontal snake state at the bottom-right corner|定義右下角水平放置的終點狀態 (n - 1, n - 2, 0)]]\n        [[mod|visited = {(0, 0, 0)}|Track visited (r, c, ori) snake states in a hash set instead of a 1D boolean array|改以集合記錄 (r, c, ori) 三元組狀態造訪與否，取代一維布林陣列]]\n        level = [(0, 0, 0)]\n        [[new|steps = 0|Track the minimum number of moves via BFS level depth|以 BFS 層數記錄從起點出發的最少移動次數]]\n\n        while level:\n            next_level = []\n            for r, c, ori in level:\n                [[new|if (r, c, ori) == target:|Return steps immediately upon reaching the target state|首次展開至終點狀態時立即回傳最少移動次數]]\n                    return steps\n                neighbors = []\n                [[mod|if ori == 0:|Branch on horizontal vs vertical orientation to generate valid snake moves instead of adjacency list lookup|依蛇身水平或垂直方向分流產生合法移動與旋轉狀態，取代鄰接表查詢]]\n                    if c + 2 < n and grid[r][c + 2] == 0:\n                        neighbors.append((r, c + 1, 0))\n                    [[new|if r + 1 < n and grid[r + 1][c] == 0 and grid[r + 1][c + 1] == 0:|Moving down or rotating clockwise horizontally requires both cells below the snake to be empty|水平下移與順時針旋轉皆需確認蛇身下方兩格皆為空格]]\n                        neighbors.append((r + 1, c, 0))\n                        neighbors.append((r, c, 1))\n                else:\n                    if r + 2 < n and grid[r + 2][c] == 0:\n                        neighbors.append((r + 1, c, 1))\n                    [[new|if c + 1 < n and grid[r][c + 1] == 0 and grid[r + 1][c + 1] == 0:|Moving right or rotating counterclockwise vertically requires both cells to the right to be empty|垂直右移與逆時針旋轉皆需確認蛇身右側兩格皆為空格]]\n                        neighbors.append((r, c + 1, 1))\n                        neighbors.append((r, c, 0))\n                for neighbor in neighbors:\n                    if neighbor not in visited:\n                        visited.add(neighbor)\n                        next_level.append(neighbor)\n            level = next_level\n            [[new|steps += 1|Increment move count after expanding a full BFS level|完成一整層狀態展開後將移動次數遞增 1]]\n\n        [[new|return -1|Return -1 if all reachable states are exhausted without reaching the target|若所有可達狀態展開完畢仍無法抵達終點則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

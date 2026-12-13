@@ -1,0 +1,348 @@
+{
+  "problemId": 1157,
+  "titleSlug": "online-majority-element-in-subarray",
+  "title": "Online Majority Element In Subarray",
+  "titleZh": "子陣列中占絕大多數的元素",
+  "difficulty": "Hard",
+  "rating": 2205.4,
+  "contest": "Weekly Contest 149",
+  "leetcodeUrl": "https://leetcode.com/problems/online-majority-element-in-subarray/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Design",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Sqrt Decomposition",
+    "Boyer–Moore Majority Vote Algorithm"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "arr": "初始化傳入的原始整數陣列",
+    "n": "原始陣列 arr 的長度，決定線段樹根節點涵蓋的區間 [0, n - 1]",
+    "tree": "1-indexed 陣列線段樹（長度 4 * n），每個節點儲存 (候選值, 抵銷後票數) 二元組",
+    "pos": "雜湊表，將每個數值映射至其在 arr 中由小到大排序的出現索引串列",
+    "left_node": "線段樹合併時的左子區間 Boyer-Moore 投票狀態 (候選值, 票數)",
+    "right_node": "線段樹合併時的右子區間 Boyer-Moore 投票狀態 (候選值, 票數)",
+    "c1": "左子區間的 Boyer-Moore 候選元素值",
+    "k1": "左子區間候選元素 c1 抵銷後的剩餘票數",
+    "c2": "右子區間的 Boyer-Moore 候選元素值",
+    "k2": "右子區間候選元素 c2 抵銷後的剩餘票數",
+    "node": "線段樹當前節點編號（根節點為 1，左子節點為 node * 2，右子節點為 node * 2 + 1）",
+    "l": "遞迴查詢時當前線段樹節點涵蓋區間的左端點",
+    "r": "遞迴查詢時當前線段樹節點涵蓋區間的右端點",
+    "left": "建樹時為當前區間左端點；查詢時為目標子陣列的左端點",
+    "right": "建樹時為當前區間右端點；查詢時為目標子陣列的右端點",
+    "mid": "當前線段樹區間的中點，將區間分為左半與右半子樹",
+    "threshold": "查詢要求多數元素在 [left, right] 中至少需出現的次數門檻（保證嚴格大於區間長度的一半）",
+    "cand": "由線段樹區間查詢透過 Boyer-Moore 投票合併得到的唯一可能多數元素候選值",
+    "indices": "候選元素 cand 在原始陣列中所有出現位置的遞增索引串列",
+    "occ": "透過二分搜尋計算出 cand 在查詢區間 [left, right] 內的實際出現次數"
+  },
+  "complexity": {
+    "time": "O(n) init, O(log n) query",
+    "space": "O(n)"
+  },
+  "summary": "採用 100% 確定性的 Boyer-Moore 多數投票線段樹（segment-tree/standard 模板）搭配二分搜尋驗證。由於題目保證 2 * threshold > right - left + 1，任何滿足門檻的絕對多數元素必為區間內唯一可能倖存的 Boyer-Moore 候選者，且 Boyer-Moore 投票合併具備結合律（同候選則票數相加，異候選則票數相減取大者）。初始化時以 O(n) 建構線段樹（每節點儲存 (cand, count)）並記錄各數值的遞增索引串列 self.pos。每次 query(left, right, threshold) 先於 O(log n) 查詢線段樹取得唯一候選值 cand，再以 bisect_right(indices, right) - bisect_left(indices, left) 於 O(log n) 計算其在 [left, right] 的精確出現次數，若達 threshold 則回傳 cand，否則回傳 -1。空間複雜度為 O(n)。",
+  "entryPoint": "MajorityChecker",
+  "devPreview": [
+    "from bisect import bisect_left, bisect_right",
+    "from collections import defaultdict",
+    "",
+    "",
+    "class MajorityChecker:  # <- [MOD] 將模板類別名稱 SegmentTree 調整為題目指定的 MajorityChecker",
+    "    def __init__(self, arr: list[int]):",
+    "        self.n = len(arr)",
+    "        self.tree = [(0, 0)] * (4 * self.n)  # <- [MOD] 節點改存 Boyer-Moore 投票狀態 (候選值, 抵銷後票數)",
+    "        self.pos = defaultdict(list)  # <- [NEW] 記錄各數值的所有出現索引，供查詢階段二分搜尋驗證精確出現次數",
+    "        for i, v in enumerate(arr):",
+    "            self.pos[v].append(i)",
+    "        self._build(arr, 1, 0, self.n - 1)",
+    "",
+    "    def _merge(self, left_node: tuple[int, int], right_node: tuple[int, int]) -> tuple[int, int]:  # <- [NEW] 實作具結合律的 Boyer-Moore 投票合併規則（同值相加、異值相抵）",
+    "        c1, k1 = left_node",
+    "        c2, k2 = right_node",
+    "        if c1 == c2:",
+    "            return (c1, k1 + k2)",
+    "        if k1 >= k2:",
+    "            return (c1, k1 - k2)",
+    "        return (c2, k2 - k1)",
+    "",
+    "    def _build(self, data: list[int], node: int, left: int, right: int) -> None:",
+    "        if left == right:",
+    "            self.tree[node] = (data[left], 1)  # <- [MOD] 葉節點初始化為單一元素候選 (data[left], 1)",
+    "        else:",
+    "            mid = left + (right - left) // 2",
+    "            self._build(data, node * 2, left, mid)",
+    "            self._build(data, node * 2 + 1, mid + 1, right)",
+    "            self.tree[node] = self._merge(self.tree[node * 2], self.tree[node * 2 + 1])  # <- [MOD] 改以 Boyer-Moore _merge 合併左右子樹，取代模板的加法",
+    "",
+    "    def query(self, left: int, right: int, threshold: int) -> int:  # <- [MOD] 公開查詢介面加入門檻參數 threshold",
+    "        cand, _ = self._query(1, 0, self.n - 1, left, right)  # <- [MOD] 查詢線段樹取得區間 [left, right] 的唯一多數候選值",
+    "        indices = self.pos[cand]",
+    "        occ = bisect_right(indices, right) - bisect_left(indices, left)  # <- [NEW] 利用二分搜尋計算候選值在 [left, right] 內的精確出現次數",
+    "        return cand if occ >= threshold else -1  # <- [NEW] 驗證精確出現次數是否達到門檻 threshold，否則回傳 -1",
+    "",
+    "    def _query(self, node: int, l: int, r: int, left: int, right: int) -> tuple[int, int]:",
+    "        if right < l or left > r:",
+    "            return (0, 0)  # <- [MOD] 不相交區間回傳 Boyer-Moore 單位元素 (0, 0)",
+    "        if left <= l and r <= right:",
+    "            return self.tree[node]",
+    "",
+    "        mid = (l + r) // 2",
+    "        return self._merge(  # <- [MOD] 以 Boyer-Moore _merge 合併左右子區間查詢結果",
+    "            self._query(node * 2, l, mid, left, right),",
+    "            self._query(node * 2 + 1, mid + 1, r, left, right),",
+    "        )"
+  ],
+  "annotatedCode": "from bisect import bisect_left, bisect_right\nfrom collections import defaultdict\n\n\n[[mod|class MajorityChecker:|Rename SegmentTree class to LeetCode's required MajorityChecker entry point|將模板類別名稱 SegmentTree 調整為題目指定的 MajorityChecker]]\n    def __init__(self, arr: list[int]):\n        self.n = len(arr)\n        [[mod|self.tree = [(0, 0)] * (4 * self.n)|Store Boyer-Moore (candidate, count) pairs in each segment tree node|節點改存 Boyer-Moore 投票狀態 (候選值, 抵銷後票數)]]\n        [[new|self.pos = defaultdict(list)|Record sorted occurrence indices per value for O(log n) frequency verification|記錄各數值的所有出現索引，供查詢階段二分搜尋驗證精確出現次數]]\n        for i, v in enumerate(arr):\n            self.pos[v].append(i)\n        self._build(arr, 1, 0, self.n - 1)\n\n    [[new|def _merge(self, left_node: tuple[int, int], right_node: tuple[int, int]) -> tuple[int, int]:|Define associative Boyer-Moore majority vote merge for two intervals|實作具結合律的 Boyer-Moore 投票合併規則（同值相加、異值相抵）]]\n        c1, k1 = left_node\n        c2, k2 = right_node\n        if c1 == c2:\n            return (c1, k1 + k2)\n        if k1 >= k2:\n            return (c1, k1 - k2)\n        return (c2, k2 - k1)\n\n    def _build(self, data: list[int], node: int, left: int, right: int) -> None:\n        if left == right:\n            [[mod|self.tree[node] = (data[left], 1)|Initialize leaf node as single-element candidate with count 1|葉節點初始化為單一元素候選 (data[left], 1)]]\n        else:\n            mid = left + (right - left) // 2\n            self._build(data, node * 2, left, mid)\n            self._build(data, node * 2 + 1, mid + 1, right)\n            [[mod|self.tree[node] = self._merge(self.tree[node * 2], self.tree[node * 2 + 1])|Merge child nodes via Boyer-Moore voting instead of addition|改以 Boyer-Moore _merge 合併左右子樹，取代模板的加法]]\n\n    [[mod|def query(self, left: int, right: int, threshold: int) -> int:|Extend public query signature with threshold parameter|公開查詢介面加入門檻參數 threshold]]\n        [[mod|cand, _ = self._query(1, 0, self.n - 1, left, right)|Query segment tree for the unique majority candidate in [left, right]|查詢線段樹取得區間 [left, right] 的唯一多數候選值]]\n        indices = self.pos[cand]\n        [[new|occ = bisect_right(indices, right) - bisect_left(indices, left)|Count exact occurrences of cand in [left, right] via binary search|利用二分搜尋計算候選值在 [left, right] 內的精確出現次數]]\n        [[new|return cand if occ >= threshold else -1|Return candidate if its exact frequency meets threshold, otherwise -1|驗證精確出現次數是否達到門檻 threshold，否則回傳 -1]]\n\n    def _query(self, node: int, l: int, r: int, left: int, right: int) -> tuple[int, int]:\n        if right < l or left > r:\n            [[mod|return (0, 0)|Return Boyer-Moore identity element (0, 0) for disjoint ranges|不相交區間回傳 Boyer-Moore 單位元素 (0, 0)]]\n        if left <= l and r <= right:\n            return self.tree[node]\n\n        mid = (l + r) // 2\n        [[mod|return self._merge(|Combine left and right sub-queries using Boyer-Moore merge|以 Boyer-Moore _merge 合併左右子區間查詢結果]]\n            self._query(node * 2, l, mid, left, right),\n            self._query(node * 2 + 1, mid + 1, r, left, right),\n        )\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MajorityChecker",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              1,
+              1,
+              2,
+              2,
+              1,
+              1
+            ]
+          ],
+          [
+            0,
+            5,
+            4
+          ],
+          [
+            0,
+            3,
+            3
+          ],
+          [
+            2,
+            3,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        -1,
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MajorityChecker",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              42
+            ]
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        42
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MajorityChecker",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              3,
+              1,
+              3,
+              2,
+              3
+            ]
+          ],
+          [
+            0,
+            4,
+            3
+          ],
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            2,
+            4,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        3,
+        -1,
+        3,
+        -1,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MajorityChecker",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              1,
+              2,
+              1,
+              2,
+              3,
+              4,
+              3,
+              4
+            ]
+          ],
+          [
+            0,
+            3,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            4,
+            7,
+            3
+          ],
+          [
+            0,
+            7,
+            5
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        1,
+        2,
+        -1,
+        -1,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MajorityChecker",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              7,
+              7,
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          [
+            0,
+            5,
+            6
+          ],
+          [
+            0,
+            5,
+            4
+          ],
+          [
+            2,
+            4,
+            2
+          ],
+          [
+            5,
+            5,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        7,
+        7,
+        7,
+        7
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "problemId": 1191,
+  "titleSlug": "k-concatenation-maximum-sum",
+  "title": "K-Concatenation Maximum Sum",
+  "titleZh": "K 次串聯後最大子陣列之和",
+  "difficulty": "Medium",
+  "rating": 1747.7,
+  "contest": "Weekly Contest 154",
+  "leetcodeUrl": "https://leetcode.com/problems/k-concatenation-maximum-sum/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/kadane"
+  ],
+  "templateVariant": "patterns/dp/kadane_1.py",
+  "variableMapping": {
+    "arr": "arr (輸入整數陣列，將被重複串聯 k 次)",
+    "k": "k (陣列重複串聯的次數)",
+    "MOD": "MOD (題目指定的取餘數常數 10^9 + 7)",
+    "nums": "nums (實際執行 Kadane 演算法的目標陣列：k == 1 時為 arr，否則為兩份串聯 arr + arr)",
+    "curr_sum": "curr_sum (以當前索引 i 結尾的連續子陣列最大和，初始為 0 以允許空子陣列)",
+    "max_sum": "max_sum (迄今為止掃描過的所有連續子陣列全域最大和，初始為 0，最後加上中間正總和區段)",
+    "i": "i (由索引 0 開始向右掃描 nums 的迴圈索引)",
+    "num": "num (當前索引位置的元素值 nums[i])",
+    "total": "total (單份原陣列 arr 的所有元素總和 sum(arr))"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "採用 Kadane 演算法（1D 滾動狀態動態規劃）結合重複串聯性質求解 K 次串聯後的最大連續子陣列和。由於題目允許空子陣列（和為 0），將 curr_sum 與 max_sum 皆初始化為 0，並依 k == 1 或 k >= 2 分別在 arr 或兩份串聯陣列 arr + arr 上執行標準 Kadane 掃描，以涵蓋所有單份內部與跨相鄰兩份邊界的候選子陣列。設單份陣列總和為 total = sum(arr)：若 total <= 0，中間插入完整陣列只會使總和減少或不變，因此答案即為至多兩份的 Kadane 最大值；若 k > 2 且 total > 0，跨邊界的最大後綴加最大前綴必嚴格大於單份內部子陣列，故將中間 (k - 2) 份完整陣列的總和 (k - 2) * total 直接加入 max_sum，最後對 10^9 + 7 取餘數。時間複雜度 O(N)，空間複雜度 O(N)。",
+  "entryPoint": "kConcatenationMaxSum",
+  "devPreview": [
+    "class Solution:",
+    "    def kConcatenationMaxSum(self, arr: list[int], k: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        nums = arr if k == 1 else arr + arr  # <- [NEW] 若 k >= 2 則串聯兩份 arr 以涵蓋跨邊界子陣列，k == 1 則僅掃描原陣列",
+    "        curr_sum = 0  # <- [MOD] 初始化為 0（搭配 max_sum = 0 與從 0 開始遍歷）以允許空子陣列回傳 0",
+    "        max_sum = 0",
+    "        for i in range(len(nums)):",
+    "            num = nums[i]",
+    "            curr_sum = max(num, curr_sum + num)",
+    "            max_sum = max(max_sum, curr_sum)",
+    "        total = sum(arr)",
+    "        if k > 2 and total > 0:",
+    "            max_sum += (k - 2) * total  # <- [NEW] 當單份陣列總和為正且 k > 2 時，將中間 (k - 2) 份完整陣列總和計入最大和",
+    "        return max_sum % MOD  # <- [MOD] 依題意對 10^9 + 7 取餘數後回傳"
+  ],
+  "annotatedCode": "class Solution:\n    def kConcatenationMaxSum(self, arr: list[int], k: int) -> int:\n        MOD = 10**9 + 7\n        [[new|nums = arr if k == 1 else arr + arr|Build at most 2 copies of arr to capture wrap-around subarrays|若 k >= 2 則串聯兩份 arr 以涵蓋跨邊界子陣列，k == 1 則僅掃描原陣列]]\n        [[mod|curr_sum = 0|Initialize to 0 (with max_sum = 0) to allow empty subarray of sum 0|初始化為 0（搭配 max_sum = 0 與從 0 開始遍歷）以允許空子陣列回傳 0]]\n        max_sum = 0\n        for i in range(len(nums)):\n            num = nums[i]\n            curr_sum = max(num, curr_sum + num)\n            max_sum = max(max_sum, curr_sum)\n        total = sum(arr)\n        if k > 2 and total > 0:\n            [[new|max_sum += (k - 2) * total|Add (k - 2) full middle copies when total sum is positive|當單份陣列總和為正且 k > 2 時，將中間 (k - 2) 份完整陣列總和計入最大和]]\n        [[mod|return max_sum % MOD|Return result modulo 10^9 + 7|依題意對 10^9 + 7 取餘數後回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [1, 2],
+        "k": 3
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "arr": [1, -2, 1],
+        "k": 5
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [-1, -2],
+        "k": 7
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [-5, 4, -1, 7],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "arr": [1, -2, 3],
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "arr": [-5, 10, -4],
+        "k": 3
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "arr": [10000],
+        "k": 100000
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "arr": [10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000],
+        "k": 100000
+      },
+      "expected": 999999937
+    }
+  ]
+}

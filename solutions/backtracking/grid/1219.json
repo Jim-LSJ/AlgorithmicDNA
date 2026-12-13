@@ -1,0 +1,207 @@
+{
+  "problemId": 1219,
+  "titleSlug": "path-with-maximum-gold",
+  "title": "Path with Maximum Gold",
+  "titleZh": "黃金礦工",
+  "difficulty": "Medium",
+  "rating": 1663.3,
+  "contest": "Weekly Contest 157",
+  "leetcodeUrl": "https://leetcode.com/problems/path-with-maximum-gold/",
+  "officialTags": [
+    "Array",
+    "Backtracking",
+    "Matrix"
+  ],
+  "patternIds": [
+    "backtracking/grid"
+  ],
+  "templateVariant": "patterns/backtracking/grid_1.py",
+  "variableMapping": {
+    "grid": "grid (輸入的 m x n 黃金礦場整數網格，0 代表無黃金不可通行；DFS 過程中原地暫時設為 0 標記已訪問並於回溯時還原)",
+    "rows": "rows (網格總列數 m)",
+    "cols": "cols (網格總行數 n)",
+    "directions": "directions (四方向位移向量 [(-1, 0), (1, 0), (0, -1), (0, 1)]，分別對應上、下、左、右)",
+    "dfs": "dfs (二維網格深度優先回溯函式，回傳從座標 (r, c) 出發所能收集的最大黃金總量)",
+    "r": "r (目前搜尋所在的列索引)",
+    "c": "c (目前搜尋所在的行索引)",
+    "saved": "saved (暫存當前格子原始黃金數值，供原地設為 0 後於回溯時復原)",
+    "best": "從當前格子沿四個相鄰方向繼續探索所能獲得的最大黃金總量",
+    "dr": "列方向位移量",
+    "dc": "行方向位移量",
+    "ans": "枚舉所有含黃金格子作為起點所求得的全局最大黃金總量"
+  },
+  "complexity": {
+    "time": "O(M * N + G * 3^G)",
+    "space": "O(G)"
+  },
+  "summary": "本題套用二維網格 DFS 回溯模板（2D Grid DFS Backtracking），枚舉網格中每一個黃金量大於 0 的格子作為起點，沿上、下、左、右四個方向深度優先探索所有不重複經過同一格且不踏入 0 格的路徑。進入格子 (r, c) 時先以 saved 暫存原始黃金量，再原地將 grid[r][c] 設為 0 標記為已走訪；接著遞迴取得四個相鄰方向的最大延伸黃金量 best，探索完成後還原 grid[r][c] = saved 完成回溯並回傳 saved + best。設 G 為含黃金格子總數（題目保證 G <= 25），每步除來路外至多有 3 個分支，時間複雜度為 O(M * N + G * 3^G)，遞迴堆疊空間複雜度為 O(G)。",
+  "entryPoint": "getMaximumGold",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def getMaximumGold(self, grid: List[List[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "",
+    "        def dfs(r: int, c: int) -> int:",
+    "            if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == 0:",
+    "                return 0",
+    "",
+    "            saved = grid[r][c]",
+    "            grid[r][c] = 0  # <- [MOD] 將當前格子原地暫時設為 0，避免同一路徑重複走訪",
+    "            best = 0",
+    "            for dr, dc in directions:",
+    "                best = max(best, dfs(r + dr, c + dc))  # <- [MOD] 在四個方向中取可收集黃金的最大值，而非找到即提前回傳",
+    "            grid[r][c] = saved",
+    "            return saved + best  # <- [MOD] 回傳當前格子的黃金值加上四方向最佳子路徑總和",
+    "",
+    "        ans = 0",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if grid[r][c] > 0:",
+    "                    ans = max(ans, dfs(r, c))  # <- [MOD] 以每個含黃金格子為起點進行搜尋並更新全局最大總量",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def getMaximumGold(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n\n        def dfs(r: int, c: int) -> int:\n            if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] == 0:\n                return 0\n\n            saved = grid[r][c]\n            [[mod|grid[r][c] = 0|Mark current cell as 0 in-place to prevent revisiting|將當前格子原地暫時設為 0，避免同一路徑重複走訪]]\n            best = 0\n            for dr, dc in directions:\n                [[mod|best = max(best, dfs(r + dr, c + dc))|Track maximum gold collectible among all four directions|在四個方向中取可收集黃金的最大值，而非找到即提前回傳]]\n            grid[r][c] = saved\n            [[mod|return saved + best|Return current cell gold plus the best subpath total|回傳當前格子的黃金值加上四方向最佳子路徑總和]]\n\n        ans = 0\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] > 0:\n                    [[mod|ans = max(ans, dfs(r, c))|Update global maximum gold across all positive-gold starting cells|以每個含黃金格子為起點進行搜尋並更新全局最大總量]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            6,
+            0
+          ],
+          [
+            5,
+            8,
+            7
+          ],
+          [
+            0,
+            9,
+            0
+          ]
+        ]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            7
+          ],
+          [
+            2,
+            0,
+            6
+          ],
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            0,
+            3,
+            0
+          ],
+          [
+            9,
+            0,
+            20
+          ]
+        ]
+      },
+      "expected": 28
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            42
+          ]
+        ]
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            2,
+            0,
+            10
+          ],
+          [
+            3,
+            4,
+            0,
+            15
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            8,
+            9
+          ]
+        ]
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 10
+    }
+  ]
+}

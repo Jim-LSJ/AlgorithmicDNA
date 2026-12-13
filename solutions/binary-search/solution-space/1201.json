@@ -1,0 +1,148 @@
+{
+  "problemId": 1201,
+  "titleSlug": "ugly-number-iii",
+  "title": "Ugly Number III",
+  "titleZh": "醜數 III",
+  "difficulty": "Medium",
+  "rating": 2039.1,
+  "contest": "Weekly Contest 155",
+  "leetcodeUrl": "https://leetcode.com/problems/ugly-number-iii/",
+  "officialTags": [
+    "Math",
+    "Binary Search",
+    "Combinatorics",
+    "Number Theory",
+    "Least Common Multiple",
+    "Euclidean Algorithm",
+    "Greatest Common Divisor",
+    "Inclusion-Exclusion Principle"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "lcm": "計算兩正整數最小公倍數的輔助函式",
+    "ab": "a 與 b 的最小公倍數，用於扣除同時被 a、b 整除的重複計數",
+    "ac": "a 與 c 的最小公倍數，用於扣除同時被 a、c 整除的重複計數",
+    "bc": "b 與 c 的最小公倍數，用於扣除同時被 b、c 整除的重複計數",
+    "abc": "a、b、c 三者的最小公倍數，用於加回被重複扣除的共同倍數",
+    "can_achieve": "單調可行性驗算函式，以排容原理判斷 [1, mid] 內醜數個數是否至少為 n",
+    "count": "區間 [1, mid] 內能被 a、b 或 c 整除的醜數總數",
+    "left": "二分搜尋左邊界，最終收斂於第 n 個醜數",
+    "right": "二分搜尋右邊界，初始為題目保證的答案上界 2 * 10^9",
+    "mid": "當前二分測試的候選正整數"
+  },
+  "complexity": {
+    "time": "O(log(max(a, b, c)) + log(2 * 10^9))",
+    "space": "O(1)"
+  },
+  "summary": "區間 [1, mid] 內能被 a、b 或 c 整除的醜數個數可由三集合排容原理計算為 count = mid // a + mid // b + mid // c - mid // ab - mid // ac - mid // bc + mid // abc，其中 ab、ac、bc、abc 分別為對應最小公倍數。由於 count 隨 mid 單調非遞減，第 n 個醜數即為滿足 count >= n 的最小正整數。題目保證答案落於 [1, 2 * 10^9]，套用最小可行解二分搜尋模板（solution-space_1）即可在 O(log(max(a, b, c)) + log(2 * 10^9)) 時間與 O(1) 空間內收斂求得答案。",
+  "entryPoint": "nthUglyNumber",
+  "devPreview": [
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def nthUglyNumber(self, n: int, a: int, b: int, c: int) -> int:",
+    "        def lcm(x: int, y: int) -> int:  # <- [NEW] 以最大公因數計算兩數的最小公倍數",
+    "            return x * y // math.gcd(x, y)",
+    "",
+    "        ab = lcm(a, b)  # <- [NEW] 預先計算兩兩與三數的最小公倍數供排容原理使用",
+    "        ac = lcm(a, c)",
+    "        bc = lcm(b, c)",
+    "        abc = lcm(ab, c)",
+    "",
+    "        def can_achieve(mid: int) -> bool:  # <- [NEW] 排容原理計算 [1, mid] 內醜數個數是否至少為 n",
+    "            count = (",
+    "                mid // a + mid // b + mid // c",
+    "                - mid // ab - mid // ac - mid // bc",
+    "                + mid // abc",
+    "            )",
+    "            return count >= n",
+    "",
+    "        left, right = 1, 2 * 10**9  # <- [MOD] 依題目保證將搜尋範圍設為 1 至 2 * 10^9",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if can_achieve(mid):  # <- [MOD] 單調可行性判斷：不超過 mid 的醜數是否已達 n 個",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "import math\n\n\nclass Solution:\n    def nthUglyNumber(self, n: int, a: int, b: int, c: int) -> int:\n        [[new|def lcm(x: int, y: int) -> int:|Helper to compute least common multiple via GCD|以最大公因數計算兩數的最小公倍數]]\n            return x * y // math.gcd(x, y)\n\n        [[new|ab = lcm(a, b)|Precompute pairwise and triple LCMs for inclusion-exclusion|預先計算兩兩與三數的最小公倍數供排容原理使用]]\n        ac = lcm(a, c)\n        bc = lcm(b, c)\n        abc = lcm(ab, c)\n\n        [[new|def can_achieve(mid: int) -> bool:|Count ugly numbers in [1, mid] via inclusion-exclusion and check >= n|排容原理計算 [1, mid] 內醜數個數是否至少為 n]]\n            count = (\n                mid // a + mid // b + mid // c\n                - mid // ab - mid // ac - mid // bc\n                + mid // abc\n            )\n            return count >= n\n\n        [[mod|left, right = 1, 2 * 10**9|Set search bounds to 1..2 * 10^9 per problem guarantee|依題目保證將搜尋範圍設為 1 至 2 * 10^9]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if [[mod|can_achieve(mid)|Monotonic check: whether at least n ugly numbers exist <= mid|單調可行性判斷：不超過 mid 的醜數是否已達 n 個]]:\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "a": 2,
+        "b": 3,
+        "c": 5
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 4,
+        "a": 2,
+        "b": 3,
+        "c": 4
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 5,
+        "a": 2,
+        "b": 11,
+        "c": 13
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 1000000000,
+        "a": 2,
+        "b": 217983653,
+        "c": 336916467
+      },
+      "expected": 1999999984
+    },
+    {
+      "input": {
+        "n": 5,
+        "a": 3,
+        "b": 3,
+        "c": 3
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "n": 1,
+        "a": 7,
+        "b": 5,
+        "c": 9
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 1000000000,
+        "a": 2,
+        "b": 2,
+        "c": 2
+      },
+      "expected": 2000000000
+    },
+    {
+      "input": {
+        "n": 1,
+        "a": 1,
+        "b": 1,
+        "c": 1
+      },
+      "expected": 1
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "problemId": 1146,
+  "titleSlug": "snapshot-array",
+  "title": "Snapshot Array",
+  "titleZh": "快照陣列",
+  "difficulty": "Medium",
+  "rating": 1770.9,
+  "contest": "Weekly Contest 148",
+  "leetcodeUrl": "https://leetcode.com/problems/snapshot-array/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Design",
+    "Persistent Data Structure"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_2.py",
+  "variableMapping": {
+    "length": "快照陣列的初始長度",
+    "snap_id": "目前快照編號或查詢目標快照編號，對應上界二分模板中的 target",
+    "history": "記錄每個索引之 (快照編號, 數值) 遞增歷史串列的二維陣列，初始皆含哨兵 (0, 0)",
+    "index": "寫入或查詢的目標陣列索引",
+    "val": "寫入指定索引的新數值",
+    "records": "目標索引對應的 (快照編號, 數值) 有序歷史串列，對應上界二分模板中的 nums",
+    "left": "半開區間 [left, right) 的下界，迴圈結束後指向首個快照編號嚴格大於 snap_id 的索引",
+    "right": "半開區間 [left, right) 的不含端點上界，初始化為 len(records)",
+    "mid": "二分搜尋的中點索引 left + (right - left) // 2"
+  },
+  "complexity": {
+    "time": "O(L) init, O(1) set/snap, O(log S) get",
+    "space": "O(L + S)"
+  },
+  "summary": "結合「每索引版本歷史串列」與「上界二分搜尋（Upper Bound）」：初始化時為每個索引建立含哨兵 (0, 0) 的歷史串列，避免每次 snap() 複製整個陣列。執行 set(index, val) 時，因 self.snap_id 單調遞增，若該索引最後一筆紀錄的快照編號等於當前 self.snap_id 則直接原地覆寫，否則尾端附加 (self.snap_id, val)，以 O(1) 維持快照編號嚴格遞增。執行 snap() 只需遞增 self.snap_id 並回傳舊編號。查詢 get(index, snap_id) 時，對該索引的歷史串列套用上界二分模板，找到首個快照編號嚴格大於 snap_id 的位置 left，因哨兵 (0, 0) 保證 left >= 1，故 records[left - 1][1] 即為該快照當下的最新數值。初始化時間 O(L)，單次 set 與 snap 時間 O(1)，單次 get 時間 O(log S)，總空間 O(L + S)。",
+  "entryPoint": "SnapshotArray",
+  "devPreview": [
+    "class SnapshotArray:",
+    "    def __init__(self, length: int):",
+    "        self.snap_id = 0",
+    "        self.history = [[(0, 0)] for _ in range(length)]  # <- [NEW] 為每個索引維護 (快照編號, 數值) 歷史串列並預置哨兵 (0, 0)",
+    "",
+    "    def set(self, index: int, val: int) -> None:",
+    "        records = self.history[index]",
+    "        if records[-1][0] == self.snap_id:  # <- [NEW] 同一快照編號內多次寫入時原地覆寫，維持快照編號嚴格遞增",
+    "            records[-1] = (self.snap_id, val)",
+    "        else:",
+    "            records.append((self.snap_id, val))",
+    "",
+    "    def snap(self) -> int:",
+    "        self.snap_id += 1",
+    "        return self.snap_id - 1  # <- [NEW] 遞增快照計數器並回傳本次快照編號（呼叫次數減 1）",
+    "",
+    "    def get(self, index: int, snap_id: int) -> int:",
+    "        records = self.history[index]",
+    "        left, right = 0, len(records)",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if records[mid][0] <= snap_id:  # <- [MOD] 比較歷史紀錄中的快照編號與查詢的 snap_id",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "",
+    "        return records[left - 1][1]  # <- [MOD] left 為首個編號大於 snap_id 的位置，哨兵保證 left >= 1，故 left - 1 為該快照對應值"
+  ],
+  "annotatedCode": "class SnapshotArray:\n    def __init__(self, length: int):\n        self.snap_id = 0\n        [[new|self.history = [[(0, 0)] for _ in range(length)]|Maintain a per-index (snap_id, val) history list seeded with sentinel (0, 0)|為每個索引維護 (快照編號, 數值) 歷史串列並預置哨兵 (0, 0)]]\n\n    def set(self, index: int, val: int) -> None:\n        records = self.history[index]\n        if [[new|records[-1][0] == self.snap_id|Overwrite in place when updated multiple times in the same snap_id to keep snap_ids strictly increasing|同一快照編號內多次寫入時原地覆寫，維持快照編號嚴格遞增]]:\n            records[-1] = (self.snap_id, val)\n        else:\n            records.append((self.snap_id, val))\n\n    def snap(self) -> int:\n        self.snap_id += 1\n        [[new|return self.snap_id - 1|Increment snapshot counter and return the current snap_id (total snaps minus 1)|遞增快照計數器並回傳本次快照編號（呼叫次數減 1）]]\n\n    def get(self, index: int, snap_id: int) -> int:\n        records = self.history[index]\n        left, right = 0, len(records)\n        while left < right:\n            mid = left + (right - left) // 2\n            if [[mod|records[mid][0] <= snap_id|Compare the stored snap_id in each history entry against the queried snap_id|比較歷史紀錄中的快照編號與查詢的 snap_id]]:\n                left = mid + 1\n            else:\n                right = mid\n\n        return [[mod|records[left - 1][1]|left is the first index with snap > snap_id and sentinel guarantees left >= 1, so left - 1 holds the value at snap_id|left 為首個編號大於 snap_id 的位置，哨兵保證 left >= 1，故 left - 1 為該快照對應值]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SnapshotArray",
+          "set",
+          "snap",
+          "set",
+          "get"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            0,
+            5
+          ],
+          [],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        0,
+        null,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SnapshotArray",
+          "set",
+          "set",
+          "set",
+          "snap",
+          "set",
+          "set",
+          "snap",
+          "get",
+          "get"
+        ],
+        "args": [
+          [
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            9
+          ],
+          [],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            7
+          ],
+          [],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        0,
+        null,
+        null,
+        1,
+        9,
+        7
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SnapshotArray",
+          "snap",
+          "set",
+          "snap",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [
+            4
+          ],
+          [],
+          [
+            2,
+            10
+          ],
+          [],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        null,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SnapshotArray",
+          "set",
+          "snap",
+          "snap",
+          "snap",
+          "set",
+          "snap",
+          "get",
+          "get",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [
+            2
+          ],
+          [
+            1,
+            42
+          ],
+          [],
+          [],
+          [],
+          [
+            1,
+            99
+          ],
+          [],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        0,
+        1,
+        2,
+        null,
+        3,
+        42,
+        42,
+        42,
+        99,
+        0
+      ]
+    }
+  ]
+}

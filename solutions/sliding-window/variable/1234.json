@@ -1,0 +1,112 @@
+{
+  "problemId": 1234,
+  "titleSlug": "replace-the-substring-for-balanced-string",
+  "title": "Replace the Substring for Balanced String",
+  "titleZh": "替換子字串得到平衡字串",
+  "difficulty": "Medium",
+  "rating": 1877.9,
+  "contest": "Weekly Contest 159",
+  "leetcodeUrl": "https://leetcode.com/problems/replace-the-substring-for-balanced-string/",
+  "officialTags": [
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "s": "輸入的長度為 4 的倍數、僅含 Q/W/E/R 的字串",
+    "target": "平衡狀態下每個字元應出現的次數上限（len(s) // 4）",
+    "counts": "記錄當前滑動視窗外部各字元出現次數的雜湊表",
+    "left": "滑動視窗（待替換子字串）的左邊界索引",
+    "right": "滑動視窗（待替換子字串）的右邊界索引",
+    "ch": "右邊界進入替換視窗的字元 s[right]",
+    "left_ch": "左邊界移出替換視窗的字元 s[left]",
+    "min_len": "使整個字串平衡所需替換的最短連續子字串長度"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題給定長度為 4 的倍數、僅包含 Q/W/E/R 四種字元的字串 s，要求找出最短的連續子字串長度，使得將該子字串替換為任意等長字串後，四種字元各恰好出現 target = len(s) // 4 次。關鍵觀察在於：若將滑動視窗 [left, right] 視為待替換區間，則該視窗可補齊成平衡字串的充要條件為「視窗外部的所有字元出現次數皆不超過 target」。因此先以 Counter(s) 統計全字串字元頻率 counts；若原本即滿足 max(counts.values()) <= target 則直接回傳 0。接著套用可變長度滑動視窗模板（variable_1.py）：右指標 right 向右擴張並從 counts 扣除進入視窗的字元 ch；一旦窗外計數滿足 max(counts.values()) <= target，便在收縮迴圈中更新最短長度 min_len，同時補回移出視窗的字元 left_ch 並右移 left。左右指標各最多移動 n 次且字元種類固定為 4 種，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "balancedString",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "",
+    "class Solution:",
+    "    def balancedString(self, s: str) -> int:",
+    "        target = len(s) // 4",
+    "        counts = Counter(s)  # <- [NEW] 統計替換視窗外的字元出現次數",
+    "        if max(counts.values()) <= target:",
+    "            return 0",
+    "",
+    "        left = 0",
+    "        min_len = len(s)",
+    "",
+    "        for right, ch in enumerate(s):",
+    "            # expand",
+    "            counts[ch] -= 1  # <- [MOD] 將右端字元納入替換視窗，從窗外計數扣除",
+    "",
+    "            # shrink",
+    "            while max(counts.values()) <= target:  # <- [MOD] 當窗外所有字元次數皆不超過 n // 4 時收縮左邊界",
+    "                min_len = min(min_len, right - left + 1)  # <- [MOD] 在收縮過程中更新最短合法替換視窗長度",
+    "                left_ch = s[left]",
+    "                counts[left_ch] += 1  # <- [MOD] 將左端字元移出替換視窗，補回窗外計數",
+    "                left += 1",
+    "",
+    "        return min_len"
+  ],
+  "annotatedCode": "from collections import Counter\n\n\nclass Solution:\n    def balancedString(self, s: str) -> int:\n        target = len(s) // 4\n        [[new|counts = Counter(s)|Count character frequencies outside the replacement window|統計替換視窗外的字元出現次數]]\n        if max(counts.values()) <= target:\n            return 0\n\n        left = 0\n        min_len = len(s)\n\n        for right, ch in enumerate(s):\n            # expand\n            [[mod|counts[ch] -= 1|Remove right character from outside-window counts as it enters the replacement window|將右端字元納入替換視窗，從窗外計數扣除]]\n\n            # shrink\n            [[mod|while max(counts.values()) <= target:|Shrink window while all outside character counts do not exceed n // 4|當窗外所有字元次數皆不超過 n // 4 時收縮左邊界]]\n                [[mod|min_len = min(min_len, right - left + 1)|Record minimum valid replacement window length while shrinking|在收縮過程中更新最短合法替換視窗長度]]\n                left_ch = s[left]\n                [[mod|counts[left_ch] += 1|Restore left character to outside-window counts as it leaves the window|將左端字元移出替換視窗，補回窗外計數]]\n                left += 1\n\n        return min_len\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "QWER"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "QQWE"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "QQQW"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "QQQQ"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "WWEQERQWQWWRWWERQWEQ"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "QQWWEERR"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "QWQQQQER"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "WQWRQQQW"
+      },
+      "expected": 3
+    }
+  ]
+}
