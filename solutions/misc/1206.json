@@ -1,0 +1,332 @@
+{
+  "problemId": 1206,
+  "titleSlug": "design-skiplist",
+  "title": "Design Skiplist",
+  "titleZh": "設計跳表",
+  "difficulty": "Hard",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/design-skiplist/",
+  "officialTags": [
+    "Linked List",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "MAX_LEVEL": "跳表允許的最大層數上限（設為 16）",
+    "P": "節點隨機晉升至上一層的機率常數（0.5）",
+    "head": "跳表的虛擬頭節點（哨兵，高度為 MAX_LEVEL）",
+    "level": "目前跳表實際使用中的最高層數",
+    "forward": "節點在各層指向下一個節點的指標陣列",
+    "curr": "由高層往低層向右遍歷的當前指標節點",
+    "update": "記錄各層最後一個嚴格小於目標值的前驅節點陣列",
+    "lv": "隨機決定的新節點層高",
+    "target": "search 欲查詢的目標整數值",
+    "num": "add 或 erase 欲插入或刪除的整數數值",
+    "node": "新建立的跳表節點或待刪除的目標節點"
+  },
+  "complexity": {
+    "time": "O(log n) expected per search, add, and erase; O(n) worst case",
+    "space": "O(n) expected across all skiplist levels"
+  },
+  "summary": "實作經典多層機率型跳表（Skiplist）：設定最大層數 MAX_LEVEL = 16 與晉升機率 P = 0.5，以虛擬頭節點 self.head 串聯所有層級的有序單向鏈結串列，每個 _Node 維護長度等於其層高的 forward 指標陣列。執行 search(target) 時，從目前最高層 self.level - 1 逐層向下，在每層盡可能向右移動至下一個節點值大於等於 target 為止，最後檢查第 0 層的後繼節點是否等於 target。執行 add(num) 時，同樣由高至低記錄每層前驅節點至 update 陣列，再以 _random_level() 隨機決定新節點高度 lv、更新 self.level，並於 0..lv-1 層將新節點插入前驅之後（天然支援重複值）。執行 erase(num) 時，定位第 0 層首個值等於 num 的節點 node，自底向上僅斷開指向該特定 node（以 is 比對物件身分）的指標，確保重複值只刪除一筆，最後若最高層已空則遞減 self.level。",
+  "entryPoint": "Skiplist",
+  "devPreview": [
+    "import random",
+    "",
+    "",
+    "class _Node:",
+    "    def __init__(self, val: int, level: int):",
+    "        self.val = val",
+    "        self.forward = [None] * level  # <- [NEW] 各層指向下一個節點的指標陣列",
+    "",
+    "",
+    "class Skiplist:",
+    "    MAX_LEVEL = 16",
+    "    P = 0.5",
+    "",
+    "    def __init__(self):",
+    "        self.head = _Node(-1, self.MAX_LEVEL)  # <- [NEW] 建立高度為 MAX_LEVEL 的虛擬頭節點",
+    "        self.level = 1  # <- [NEW] 目前實際使用中的最高層數",
+    "",
+    "    def _random_level(self) -> int:",
+    "        lv = 1",
+    "        while lv < self.MAX_LEVEL and random.random() < self.P:  # <- [NEW] 以機率 P 逐層向上晉升，期望層高為 O(1)",
+    "            lv += 1",
+    "        return lv",
+    "",
+    "    def search(self, target: int) -> bool:",
+    "        curr = self.head",
+    "        for i in range(self.level - 1, -1, -1):  # <- [NEW] 自頂層向下逐層跳躍逼近 target",
+    "            while curr.forward[i] and curr.forward[i].val < target:",
+    "                curr = curr.forward[i]",
+    "        curr = curr.forward[0]",
+    "        return curr is not None and curr.val == target",
+    "",
+    "    def add(self, num: int) -> None:",
+    "        update = [self.head] * self.MAX_LEVEL  # <- [NEW] 記錄各層小於 num 的最後前驅節點",
+    "        curr = self.head",
+    "        for i in range(self.level - 1, -1, -1):",
+    "            while curr.forward[i] and curr.forward[i].val < num:",
+    "                curr = curr.forward[i]",
+    "            update[i] = curr",
+    "        lv = self._random_level()",
+    "        self.level = max(self.level, lv)",
+    "        node = _Node(num, lv)",
+    "        for i in range(lv):  # <- [NEW] 在 0..lv-1 層將新節點接入對應前驅之後（支援重複值）",
+    "            node.forward[i] = update[i].forward[i]",
+    "            update[i].forward[i] = node",
+    "",
+    "    def erase(self, num: int) -> bool:",
+    "        update = [self.head] * self.level",
+    "        curr = self.head",
+    "        for i in range(self.level - 1, -1, -1):",
+    "            while curr.forward[i] and curr.forward[i].val < num:",
+    "                curr = curr.forward[i]",
+    "            update[i] = curr",
+    "        node = curr.forward[0]",
+    "        if node is None or node.val != num:",
+    "            return False",
+    "        for i in range(self.level):  # <- [NEW] 以物件身分比對，只斷開該單一節點在各層的連結",
+    "            if update[i].forward[i] is not node:",
+    "                break",
+    "            update[i].forward[i] = node.forward[i]",
+    "        while self.level > 1 and self.head.forward[self.level - 1] is None:  # <- [NEW] 若頂層已無節點則收縮目前層數",
+    "            self.level -= 1",
+    "        return True"
+  ],
+  "annotatedCode": "import random\n\n\nclass _Node:\n    def __init__(self, val: int, level: int):\n        self.val = val\n        [[new|self.forward = [None] * level|Forward pointer array for each level of this node|各層指向下一個節點的指標陣列]]\n\n\nclass Skiplist:\n    MAX_LEVEL = 16\n    P = 0.5\n\n    def __init__(self):\n        [[new|self.head = _Node(-1, self.MAX_LEVEL)|Sentinel head node spanning MAX_LEVEL layers|建立高度為 MAX_LEVEL 的虛擬頭節點]]\n        [[new|self.level = 1|Current highest active level in the skiplist|目前實際使用中的最高層數]]\n\n    def _random_level(self) -> int:\n        lv = 1\n        [[new|while lv < self.MAX_LEVEL and random.random() < self.P:|Promote node level geometrically with probability P|以機率 P 逐層向上晉升，期望層高為 O(1)]]\n            lv += 1\n        return lv\n\n    def search(self, target: int) -> bool:\n        curr = self.head\n        [[new|for i in range(self.level - 1, -1, -1):|Descend from top level, advancing right while next value < target|自頂層向下逐層跳躍逼近 target]]\n            while curr.forward[i] and curr.forward[i].val < target:\n                curr = curr.forward[i]\n        curr = curr.forward[0]\n        return curr is not None and curr.val == target\n\n    def add(self, num: int) -> None:\n        [[new|update = [self.head] * self.MAX_LEVEL|Record the last predecessor < num at each level|記錄各層小於 num 的最後前驅節點]]\n        curr = self.head\n        for i in range(self.level - 1, -1, -1):\n            while curr.forward[i] and curr.forward[i].val < num:\n                curr = curr.forward[i]\n            update[i] = curr\n        lv = self._random_level()\n        self.level = max(self.level, lv)\n        node = _Node(num, lv)\n        [[new|for i in range(lv):|Splice the new node into levels 0..lv-1 (naturally supports duplicates)|在 0..lv-1 層將新節點接入對應前驅之後（支援重複值）]]\n            node.forward[i] = update[i].forward[i]\n            update[i].forward[i] = node\n\n    def erase(self, num: int) -> bool:\n        update = [self.head] * self.level\n        curr = self.head\n        for i in range(self.level - 1, -1, -1):\n            while curr.forward[i] and curr.forward[i].val < num:\n                curr = curr.forward[i]\n            update[i] = curr\n        node = curr.forward[0]\n        if node is None or node.val != num:\n            return False\n        [[new|for i in range(self.level):|Unlink only this exact node instance across its levels|以物件身分比對，只斷開該單一節點在各層的連結]]\n            if update[i].forward[i] is not node:\n                break\n            update[i].forward[i] = node.forward[i]\n        [[new|while self.level > 1 and self.head.forward[self.level - 1] is None:|Shrink active height if top levels become empty|若頂層已無節點則收縮目前層數]]\n            self.level -= 1\n        return True\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Skiplist",
+          "add",
+          "add",
+          "add",
+          "search",
+          "add",
+          "search",
+          "erase",
+          "erase",
+          "search"
+        ],
+        "args": [
+          [],
+          [1],
+          [2],
+          [3],
+          [0],
+          [4],
+          [1],
+          [0],
+          [1],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        false,
+        null,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Skiplist",
+          "add",
+          "add",
+          "search",
+          "erase",
+          "search",
+          "erase",
+          "search",
+          "erase"
+        ],
+        "args": [
+          [],
+          [5],
+          [5],
+          [5],
+          [5],
+          [5],
+          [5],
+          [5],
+          [5]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Skiplist",
+          "search",
+          "erase",
+          "add",
+          "erase",
+          "erase",
+          "search"
+        ],
+        "args": [
+          [],
+          [10],
+          [10],
+          [10],
+          [10],
+          [10],
+          [10]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        false,
+        null,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Skiplist",
+          "add",
+          "add",
+          "add",
+          "search",
+          "search",
+          "search",
+          "erase",
+          "search",
+          "erase",
+          "search",
+          "erase",
+          "search"
+        ],
+        "args": [
+          [],
+          [0],
+          [20000],
+          [0],
+          [0],
+          [20000],
+          [10000],
+          [0],
+          [0],
+          [20000],
+          [20000],
+          [0],
+          [0]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Skiplist",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add",
+          "search",
+          "erase",
+          "search",
+          "erase",
+          "add",
+          "search",
+          "erase",
+          "erase",
+          "erase",
+          "erase",
+          "erase",
+          "search"
+        ],
+        "args": [
+          [],
+          [50],
+          [20],
+          [80],
+          [10],
+          [30],
+          [20],
+          [30],
+          [20],
+          [20],
+          [80],
+          [25],
+          [25],
+          [10],
+          [20],
+          [25],
+          [30],
+          [50],
+          [50]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true,
+        true,
+        true,
+        true,
+        null,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ]
+    }
+  ]
+}
