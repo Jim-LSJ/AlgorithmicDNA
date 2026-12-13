@@ -1,0 +1,183 @@
+{
+  "problemId": 1326,
+  "titleSlug": "minimum-number-of-taps-to-open-to-water-a-garden",
+  "title": "Minimum Number of Taps to Open to Water a Garden",
+  "titleZh": "灌溉花園的最少水龍頭數目",
+  "difficulty": "Hard",
+  "rating": 1885.0,
+  "contest": "Weekly Contest 172",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Greedy"
+  ],
+  "patternIds": [
+    "interval/min-cover"
+  ],
+  "templateVariant": "patterns/interval/min-cover_1.py",
+  "variableMapping": {
+    "n": "花園總長度，目標需完整覆蓋的區間為 [0, n]",
+    "ranges": "各水龍頭的灌溉半徑陣列，長度為 n + 1",
+    "max_reach": "以截斷後的左端點為索引的分桶陣列，記錄從每個起點出發最遠可覆蓋的右端點",
+    "idx": "當前遍歷的水龍頭位置索引",
+    "r": "當前水龍頭的灌溉半徑 ranges[idx]",
+    "left": "當前水龍頭覆蓋區間截斷至 0 後的左端點 max(0, idx - r)",
+    "right": "當前水龍頭覆蓋區間截斷至 n 後的右端點 min(n, idx + r)",
+    "num_intervals": "已開啟的最少水龍頭數量（即選取的區間數）",
+    "end": "目前已連續覆蓋到的最遠花園位置",
+    "i": "單調遞增掃描 max_reach 各起點索引的指標",
+    "max_end": "從所有起點 i <= end 的候選水龍頭中，下一步能延伸到的最遠右端點"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為最少區間覆蓋（Min Intervals to Cover Range）模板的線性時間優化變形。每個有效水龍頭（r > 0）覆蓋區間 [max(0, idx - r), min(n, idx + r)]；由於所有起點皆落於整數範圍 [0, n]，可預先建立長度為 n + 1 的分桶陣列 max_reach，針對每個起點 left 僅保留其最遠可達右端點 right，藉此省去模板中 O(n log n) 的排序步驟。接著套用標準區間覆蓋貪婪掃描：維護目前已連續覆蓋的邊界 end 與單調指標 i，當 end < n 時掃描所有 i <= end 的起點並以 max_reach[i] 更新最遠可達邊界 max_end；若 max_end == end 代表存在無法銜接的乾旱斷層，回傳 -1；否則推進 end = max_end 並將 num_intervals 加 1。前處理與單調掃描各遍歷一次陣列，整體時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "minTaps",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minTaps(self, n: int, ranges: List[int]) -> int:",
+    "        max_reach = [0] * (n + 1)  # <- [NEW] 以截斷後的左端點為索引建立桶陣列 max_reach，記錄每個起點最遠可覆蓋的右端點，省去 O(n log n) 排序",
+    "        for idx, r in enumerate(ranges):",
+    "            if r > 0:",
+    "                left = max(0, idx - r)",
+    "                right = min(n, idx + r)",
+    "                max_reach[left] = max(max_reach[left], right)  # <- [NEW] 將每個有效水龍頭的覆蓋區間截斷至 [0, n] 後，更新起點 left 可延伸的最遠右端點",
+    "",
+    "        num_intervals = 0",
+    "        end = 0",
+    "        i = 0",
+    "        while end < n:",
+    "            max_end = end",
+    "            while i < len(max_reach) and i <= end:  # <- [MOD] 直接以索引 i <= end 單調掃描已按起點分桶的 max_reach，取代模板中對排序後 intervals[i][0] 的檢查",
+    "                max_end = max(max_end, max_reach[i])  # <- [MOD] 改由 max_reach[i] 取得起點 i 的最遠右端點以更新 max_end",
+    "                i += 1",
+    "",
+    "            if max_end == end:",
+    "                return -1",
+    "            end = max_end",
+    "            num_intervals += 1",
+    "",
+    "        return num_intervals"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minTaps(self, n: int, ranges: List[int]) -> int:\n        [[new|max_reach = [0] * (n + 1)|Bucket intervals by clamped left endpoint so each start position stores its farthest reachable right endpoint in O(n) without sorting|以截斷後的左端點為索引建立桶陣列 max_reach，記錄每個起點最遠可覆蓋的右端點，省去 O(n log n) 排序]]\n        for idx, r in enumerate(ranges):\n            if r > 0:\n                left = max(0, idx - r)\n                right = min(n, idx + r)\n                [[new|max_reach[left] = max(max_reach[left], right)|Record the farthest clamped right endpoint reachable from left for each active tap|將每個有效水龍頭的覆蓋區間截斷至 [0, n] 後，更新起點 left 可延伸的最遠右端點]]\n\n        num_intervals = 0\n        end = 0\n        i = 0\n        while end < n:\n            max_end = end\n            [[mod|while i < len(max_reach) and i <= end:|Scan sorted start indices i <= end directly via max_reach instead of intervals[i][0] <= end|直接以索引 i <= end 單調掃描已按起點分桶的 max_reach，取代模板中對排序後 intervals[i][0] 的檢查]]\n                [[mod|max_end = max(max_end, max_reach[i])|Update farthest reachable boundary using max_reach[i] instead of intervals[i][1]|改由 max_reach[i] 取得起點 i 的最遠右端點以更新 max_end]]\n                i += 1\n\n            if max_end == end:\n                return -1\n            end = max_end\n            num_intervals += 1\n\n        return num_intervals\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "ranges": [
+          3,
+          4,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 3,
+        "ranges": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 7,
+        "ranges": [
+          1,
+          2,
+          1,
+          0,
+          2,
+          1,
+          0,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 8,
+        "ranges": [
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 8,
+        "ranges": [
+          4,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          4
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 1,
+        "ranges": [
+          1,
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "ranges": [
+          1,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 5,
+        "ranges": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}
