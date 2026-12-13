@@ -1,0 +1,164 @@
+{
+  "problemId": 1335,
+  "titleSlug": "minimum-difficulty-of-a-job-schedule",
+  "title": "Minimum Difficulty of a Job Schedule",
+  "titleZh": "工作計畫的最低難度",
+  "difficulty": "Hard",
+  "rating": 2034.9,
+  "contest": "Weekly Contest 173",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-difficulty-of-a-job-schedule/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "jobDifficulty": "jobDifficulty（輸入的工作難度陣列，長度為 n）",
+    "d": "d（必須恰好完成所有工作的天數）",
+    "n": "n（工作總數 len(jobDifficulty)）",
+    "dp": "dp（長度為 n + 1 的滾動一維 DP 陣列，dp[i] 表示在當前天數內完成前 i 項工作的最低難度總和）",
+    "day": "day（外層枚舉的當前累計天數，範圍 1 至 d）",
+    "i": "i（當前考慮完成的前綴工作數量，倒序從 n 枚舉至 day）",
+    "day_max": "day_max（最後一天區間 jobDifficulty[j:i] 內的最大單項工作難度）",
+    "j": "j（最後一天工作的起始索引，倒序從 i - 1 枚舉至 day - 1）",
+    "cand": "cand（以 j 為最後一天起點時計算出的候選最低難度總和）"
+  },
+  "complexity": {
+    "time": "O(d * n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維前綴動態規劃（dp/linear 的 linear_2 變體）搭配倒序滾動陣列將空間壓縮至 O(n)。若工作數 n < d 則無法每天至少完成一項工作，直接回傳 -1。定義 dp[i] 為在當前天數 day 內完成前 i 項工作（jobDifficulty[:i]）的最低難度總和，初始設 dp[0] = 0、其餘為無窮大。外層依序枚舉天數 day 從 1 至 d；中層倒序遍歷前綴長度 i 從 n 降至 day，確保讀取到的 dp[j]（j < i）仍保有前一天 day - 1 的狀態，並先將 dp[i] 重置為無窮大以符合恰好 day 天的限制；內層倒序枚舉最後一天起點 j 從 i - 1 降至 day - 1，同時以 O(1) 維護區間最大值 day_max = max(jobDifficulty[j:i])，以 dp[i] = min(dp[i], dp[j] + day_max) 更新最佳解。最終回傳 dp[n]，時間複雜度 O(d * n^2)，空間複雜度 O(n)。",
+  "entryPoint": "minDifficulty",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minDifficulty(self, jobDifficulty: List[int], d: int) -> int:",
+    "        n = len(jobDifficulty)",
+    "        if n < d:  # <- [NEW] 若工作總數少於天數 d，無法每天至少完成一項工作，直接回傳 -1",
+    "            return -1",
+    "",
+    "        dp = [float(\"inf\")] * (n + 1)  # <- [MOD] 改以數值陣列儲存前 i 項工作的最低難度總和，初始設為無窮大",
+    "        dp[0] = 0",
+    "",
+    "        for day in range(1, d + 1):  # <- [NEW] 外層依序枚舉天數 1 至 d，以滾動一維陣列壓縮空間至 O(n)",
+    "            for i in range(n, day - 1, -1):  # <- [MOD] 倒序枚舉前綴長度 i，確保讀取到的 dp[j]（j < i）仍為前一天狀態",
+    "                dp[i] = float(\"inf\")",
+    "                day_max = 0",
+    "                for j in range(i - 1, day - 2, -1):  # <- [MOD] 倒序掃描最後一天起點 j，同步維護區間最大難度 day_max",
+    "                    if jobDifficulty[j] > day_max:",
+    "                        day_max = jobDifficulty[j]",
+    "                    cand = dp[j] + day_max  # <- [MOD] 狀態轉移：前一天狀態 dp[j] 加上最後一天最大難度 day_max",
+    "                    if cand < dp[i]:",
+    "                        dp[i] = cand",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minDifficulty(self, jobDifficulty: List[int], d: int) -> int:\n        n = len(jobDifficulty)\n        [[new|if n < d:|Return -1 early when fewer jobs than days makes a valid schedule impossible|若工作總數少於天數 d，無法每天至少完成一項工作，直接回傳 -1]]\n            return -1\n\n        [[mod|dp = [float(\"inf\")] * (n + 1)|Store minimum total difficulty for prefix of i jobs instead of booleans|改以數值陣列儲存前 i 項工作的最低難度總和，初始設為無窮大]]\n        dp[0] = 0\n\n        [[new|for day in range(1, d + 1):|Iterate day count from 1 to d for rolling 1D DP space compression|外層依序枚舉天數 1 至 d，以滾動一維陣列壓縮空間至 O(n)]]\n            [[mod|for i in range(n, day - 1, -1):|Traverse prefix length i backwards so dp[j] (j < i) retains the previous day state|倒序枚舉前綴長度 i，確保讀取到的 dp[j]（j < i）仍為前一天狀態]]\n                dp[i] = float(\"inf\")\n                day_max = 0\n                [[mod|for j in range(i - 1, day - 2, -1):|Scan last day start j backwards to maintain running max difficulty in O(1)|倒序掃描最後一天起點 j，同步維護區間最大難度 day_max]]\n                    if jobDifficulty[j] > day_max:\n                        day_max = jobDifficulty[j]\n                    [[mod|cand = dp[j] + day_max|Transition by adding the current day max difficulty to previous day dp[j]|狀態轉移：前一天狀態 dp[j] 加上最後一天最大難度 day_max]]\n                    if cand < dp[i]:\n                        dp[i] = cand\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "jobDifficulty": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "d": 2
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "jobDifficulty": [
+          9,
+          9,
+          9
+        ],
+        "d": 4
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "jobDifficulty": [
+          1,
+          1,
+          1
+        ],
+        "d": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "jobDifficulty": [
+          7,
+          1,
+          7,
+          1,
+          7,
+          1
+        ],
+        "d": 1
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "jobDifficulty": [
+          0,
+          0,
+          0
+        ],
+        "d": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "jobDifficulty": [
+          7,
+          1,
+          7,
+          1,
+          7,
+          1
+        ],
+        "d": 3
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "jobDifficulty": [
+          11,
+          111,
+          22,
+          222,
+          33,
+          333,
+          44,
+          444
+        ],
+        "d": 6
+      },
+      "expected": 843
+    },
+    {
+      "input": {
+        "jobDifficulty": [
+          42
+        ],
+        "d": 1
+      },
+      "expected": 42
+    }
+  ]
+}
