@@ -1533,6 +1533,14 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and len(set(actual)) == _n
                 and sum(actual) == 0
             )
+        elif tc.get("noZeroIntegersTest"):
+            _n = inp["n"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == 2
+                and all(type(_v) is int and _v > 0 and "0" not in str(_v) for _v in actual)
+                and sum(actual) == _n
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
