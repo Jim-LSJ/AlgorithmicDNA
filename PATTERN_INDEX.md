@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1352`
-- **Solved Problems**: `1035` (total solution entries: `1036`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `316`
+- **Next Problem ID**: `1358`
+- **Solved Problems**: `1040` (total solution entries: `1041`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `317`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -159,7 +159,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 388 | **Rating Avg (Min–Max)**: 1538 (1084–2863)
+- **Count**: 393 | **Rating Avg (Min–Max)**: 1541 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -549,3 +549,8 @@
 - [#1347 Minimum Number of Steps to Make Two Strings Anagram](solutions/misc/1347.json) (Rating: 1330.9)
 - [#1348 Tweet Counts Per Frequency](solutions/misc/1348.json) (Rating: 2036.7)
 - [#1351 Count Negative Numbers in a Sorted Matrix](solutions/misc/1351.json) (Rating: 1139.4)
+- [#1352 Product of the Last K Numbers](solutions/misc/1352.json) (Rating: 1473.7)
+- [#1353 Maximum Number of Events That Can Be Attended](solutions/misc/1353.json) (Rating: 2015.7)
+- [#1354 Construct Target Array With Multiple Sums](solutions/misc/1354.json) (Rating: 2014.8)
+- [#1356 Sort Integers by The Number of 1 Bits](solutions/misc/1356.json) (Rating: 1257.7)
+- [#1357 Apply Discount Every n Orders](solutions/misc/1357.json) (Rating: 1429.6)
