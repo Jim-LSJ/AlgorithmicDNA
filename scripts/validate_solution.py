@@ -1375,6 +1375,19 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                     matched = False
             else:
                 matched = False
+        elif tc.get("criticalConnectionsTest"):
+            if (
+                isinstance(actual, list)
+                and all(
+                    isinstance(e, list) and len(e) == 2 and type(e[0]) is int and type(e[1]) is int
+                    for e in actual
+                )
+            ):
+                _act_edges = sorted((min(u, v), max(u, v)) for u, v in actual)
+                _exp_edges = sorted((min(u, v), max(u, v)) for u, v in expected)
+                matched = len(_act_edges) == len(set(_act_edges)) and _act_edges == _exp_edges
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
