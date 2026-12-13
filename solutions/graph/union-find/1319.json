@@ -1,0 +1,195 @@
+{
+  "problemId": 1319,
+  "titleSlug": "number-of-operations-to-make-network-connected",
+  "title": "Number of Operations to Make Network Connected",
+  "titleZh": "連通網路的操作次數",
+  "difficulty": "Medium",
+  "rating": 1633.1,
+  "contest": "Weekly Contest 171",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-operations-to-make-network-connected/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "n": "電腦總數，編號從 0 到 n - 1，亦即並查集節點總數",
+    "connections": "初始網路線連接列表，每個元素 [a, b] 代表電腦 a 與電腦 b 之間的無向邊",
+    "parent": "並查集的父節點陣列，初始時每台電腦各自指向自己",
+    "i": "並查集查詢或合併時使用的節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "a": "當前網路線連接的第一台電腦編號",
+    "b": "當前網路線連接的第二台電腦編號",
+    "unique_root": "記錄所有獨立連通分量根節點的集合",
+    "p": "遍歷 parent 陣列時取得的父節點編號，用於查詢所屬連通分量根節點"
+  },
+  "complexity": {
+    "time": "O(n + E log n)",
+    "space": "O(n)"
+  },
+  "summary": "要將 n 台電腦全部連通，最少需要 n - 1 條網路線；若既有線數少於 n - 1，直接回傳 -1。當線數足夠時，利用迭代路徑減半的並查集（Union-Find）合併所有既有連接，統計獨立連通分量數量 k。由於總邊數至少為 n - 1，圖中必然存在足夠的冗餘邊可供拆解重接，將 k 個連通分量串連成單一網路所需的最少操作次數恰好為 k - 1。因僅使用路徑減半而未搭配按秩或按大小合併，時間複雜度為 O(n + E log n)。",
+  "entryPoint": "makeConnected",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def makeConnected(self, n: int, connections: List[List[int]]) -> int:",
+    "        if len(connections) < n - 1:  # <- [NEW] 若網路線總數少於 n - 1 條，必然無法連通所有電腦，直接回傳 -1",
+    "            return -1",
+    "",
+    "        parent = [i for i in range(n)]",
+    "",
+    "        def find(i: int) -> int:",
+    "            while parent[i] != i:  # <- [MOD] 改用迭代路徑減半取代遞迴壓縮，避免 n = 10^5 長鏈觸發 RecursionError",
+    "                parent[i] = parent[parent[i]]",
+    "                i = parent[i]",
+    "            return i",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for a, b in connections:",
+    "            union(a, b)",
+    "",
+    "        unique_root = set()",
+    "        for p in parent:",
+    "            unique_root.add(find(p))",
+    "",
+    "        return len(unique_root) - 1  # <- [MOD] 將 k 個獨立連通分量串成單一網路，恰好需要 k - 1 次操作"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def makeConnected(self, n: int, connections: List[List[int]]) -> int:\n        [[new|if len(connections) < n - 1:|Early return -1 when total cables are fewer than n - 1 needed for a spanning tree|若網路線總數少於 n - 1 條，必然無法連通所有電腦，直接回傳 -1]]\n            return -1\n\n        parent = [i for i in range(n)]\n\n        def find(i: int) -> int:\n            [[mod|while parent[i] != i:|Use iterative path halving instead of recursive compression to prevent RecursionError when n = 10^5|改用迭代路徑減半取代遞迴壓縮，避免 n = 10^5 長鏈觸發 RecursionError]]\n                parent[i] = parent[parent[i]]\n                i = parent[i]\n            return i\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for a, b in connections:\n            union(a, b)\n\n        unique_root = set()\n        for p in parent:\n            unique_root.add(find(p))\n\n        [[mod|return len(unique_root) - 1|Connecting k disjoint components requires exactly k - 1 cable reassignments|將 k 個獨立連通分量串成單一網路，恰好需要 k - 1 次操作]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "connections": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 6,
+        "connections": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 6,
+        "connections": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 3,
+        "connections": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 1,
+        "connections": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 5,
+        "connections": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2,
+        "connections": []
+      },
+      "expected": -1
+    }
+  ]
+}
