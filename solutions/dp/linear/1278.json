@@ -1,0 +1,117 @@
+{
+  "problemId": 1278,
+  "titleSlug": "palindrome-partitioning-iii",
+  "title": "Palindrome Partitioning III",
+  "titleZh": "分割回文串 III",
+  "difficulty": "Hard",
+  "rating": 1979.1,
+  "contest": "Weekly Contest 165",
+  "leetcodeUrl": "https://leetcode.com/problems/palindrome-partitioning-iii/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "s": "s（輸入的小寫英文字串）",
+    "k": "k（必須將字串分割成的非空回文子字串數量）",
+    "n": "n（輸入字串 s 的長度）",
+    "cost": "cost（n × n 二維陣列，cost[l][r] 表示將子字串 s[l..r] 修改為回文所需的最少字元變更次數）",
+    "l": "l（預計算 cost 表時倒序枚舉的子字串左端點索引）",
+    "r": "r（預計算 cost 表時枚舉的子字串右端點索引）",
+    "dp": "dp（(n + 1) × (k + 1) 二維 DP 陣列，dp[i][p] 表示將前綴 s[:i] 分割為 p 個回文子字串的最少字元變更次數）",
+    "i": "i（外層迴圈枚舉的前綴長度，範圍 1 至 n）",
+    "p": "p（當前分割出的回文子字串段數，範圍 1 至 min(i, k)）",
+    "j": "j（最後一段子字串 s[j:i] 的起始切分點，範圍 p - 1 至 i - 1）",
+    "cand": "cand（以 j 作為最後切分點所得的候選最少變更次數）"
+  },
+  "complexity": {
+    "time": "O(k * n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題以一維前綴動態規劃（dp/linear 的 linear_2 變體）為骨架，擴展段數維度並結合區間回文成本預計算求解。首先以 O(n^2) 預先計算 cost[l][r]，表示將子字串 s[l..r] 修改為回文所需的最少字元變更次數：倒序枚舉左端點 l 與正序枚舉右端點 r（l < r），利用轉移式 cost[l][r] = cost[l + 1][r - 1] + (s[l] != s[r]) 即可在 O(1) 時間完成每對區間的計算。接著定義 dp[i][p] 為將前綴 s[:i] 恰好分割為 p 個非空回文子字串的最少變更次數，初始狀態 dp[0][0] = 0，其餘設為無窮大。依序枚舉前綴長度 i（1 至 n）、段數 p（1 至 min(i, k)）與最後一段起點 j（p - 1 至 i - 1），將 s[j:i] 作為第 p 段回文，以 dp[i][p] = min(dp[i][p], dp[j][p - 1] + cost[j][i - 1]) 進行狀態轉移。最終回傳 dp[n][k]，總時間複雜度為 O(k * n^2)，空間複雜度為 O(n^2)。",
+  "entryPoint": "palindromePartition",
+  "devPreview": [
+    "class Solution:",
+    "    def palindromePartition(self, s: str, k: int) -> int:",
+    "        n = len(s)",
+    "        cost = [[0] * n for _ in range(n)]",
+    "        for l in range(n - 2, -1, -1):",
+    "            for r in range(l + 1, n):",
+    "                cost[l][r] = cost[l + 1][r - 1] + (s[l] != s[r])  # <- [NEW] 以區間轉移預先計算將 s[l..r] 變成回文的最少變更次數",
+    "",
+    "        dp = [[float(\"inf\")] * (k + 1) for _ in range(n + 1)]  # <- [MOD] 擴展為二維 DP 表 dp[i][p]，記錄前綴 s[:i] 切分為 p 段回文的最少變更次數",
+    "        dp[0][0] = 0",
+    "",
+    "        for i in range(1, n + 1):",
+    "            for p in range(1, min(i, k) + 1):  # <- [NEW] 枚舉目前切分出的回文段數 p（最多不超過 min(i, k)）",
+    "                for j in range(p - 1, i):",
+    "                    cand = dp[j][p - 1] + cost[j][i - 1]  # <- [MOD] 將 s[j:i] 作為第 p 段回文，累加前綴狀態 dp[j][p - 1] 與預計算成本",
+    "                    if cand < dp[i][p]:",
+    "                        dp[i][p] = cand",
+    "",
+    "        return dp[n][k]"
+  ],
+  "annotatedCode": "class Solution:\n    def palindromePartition(self, s: str, k: int) -> int:\n        n = len(s)\n        cost = [[0] * n for _ in range(n)]\n        for l in range(n - 2, -1, -1):\n            for r in range(l + 1, n):\n                [[new|cost[l][r] = cost[l + 1][r - 1] + (s[l] != s[r])|Precompute palindrome change cost for s[l..r] from inner substring s[l+1..r-1]|以區間轉移預先計算將 s[l..r] 變成回文的最少變更次數]]\n\n        dp = [[[mod|[float(\"inf\")] * (k + 1)|Extend 1D boolean dp[i] to 2D min-cost table dp[i][p] for p partitions|擴展為二維 DP 表 dp[i][p]，記錄前綴 s[:i] 切分為 p 段回文的最少變更次數]] for _ in range(n + 1)]\n        dp[0][0] = 0\n\n        for i in range(1, n + 1):\n            [[new|for p in range(1, min(i, k) + 1):|Enumerate partition count p up to min(i, k) for prefix s[:i]|枚舉目前切分出的回文段數 p（最多不超過 min(i, k)）]]\n                for j in range(p - 1, i):\n                    cand = [[mod|dp[j][p - 1] + cost[j][i - 1]|Transition from dp[j][p - 1] by adding precomputed palindrome cost for s[j:i]|將 s[j:i] 作為第 p 段回文，累加前綴狀態 dp[j][p - 1] 與預計算成本]]\n                    if cand < dp[i][p]:\n                        dp[i][p] = cand\n\n        return dp[n][k]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abc",
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aabbc",
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "leetcode",
+        "k": 8
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abcdef",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "racecar",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "tcymekt",
+        "k": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abacaba",
+        "k": 2
+      },
+      "expected": 2
+    }
+  ]
+}

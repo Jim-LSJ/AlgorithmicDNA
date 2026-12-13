@@ -1,0 +1,186 @@
+{
+  "problemId": 1307,
+  "titleSlug": "verbal-arithmetic-puzzle",
+  "title": "Verbal Arithmetic Puzzle",
+  "titleZh": "口算難題",
+  "difficulty": "Hard",
+  "rating": 2250.0,
+  "contest": "Weekly Contest 169",
+  "leetcodeUrl": "https://leetcode.com/problems/verbal-arithmetic-puzzle/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "String",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/constraint"
+  ],
+  "templateVariant": "patterns/backtracking/constraint_1.py",
+  "variableMapping": {
+    "words": "算式左側的加數單字列表",
+    "result": "算式右側的結果單字",
+    "max_len": "結果單字 result 的長度，決定由右至左枚舉的總位數",
+    "non_zero": "所有長度大於 1 的單字首字母集合，這些字元不可對應數字 0",
+    "char_to_digit": "記錄目前已分配的字元到數字映射表（對應模板的約束狀態）",
+    "used_digits": "長度為 10 的布林陣列，標記數字 0 至 9 是否已被其他字元佔用",
+    "col": "目前由右至左處理的位數索引（0 代表個位數）",
+    "row": "目前在第 col 位處理到的加數單字索引",
+    "carry": "目前累積至該位數的總和與進位值",
+    "d": "嘗試分配或由進位推算出的目標數字（0 至 9）",
+    "next_carry": "傳遞至下一位數（col + 1）的進位值 carry // 10",
+    "res_ch": "結果單字 result 在第 col 位的字元",
+    "word": "目前處理的加數單字 words[row]",
+    "ch": "加數單字 word 在第 col 位的字元"
+  },
+  "complexity": {
+    "time": "O(10!)",
+    "space": "O(L)"
+  },
+  "summary": "本題為經典的字母算術約束滿足問題（Cryptarithmetic / Verbal Arithmetic）。若直接枚舉最多 10 個不重複字元到數字 0–9 的所有排列再檢驗整條算式，最壞需遍歷 10! 種排列而超時。因此採用約束滿足回溯（constraint_1.py）結合「由右至左逐位（column-by-column）進位驗證」策略：先以任一加數長度大於 result 長度提早剪枝，並建立 non_zero 集合記錄所有長度大於 1 的單字首字母（注意單字母單字允許為 0）。回溯函式 backtrack(col, row, carry) 依序處理每個位數 col 的所有加數 row：已分配的字元直接累加其數值，未分配的字元僅嘗試未使用且不違反前導零限制的數字；當 row 走完該位所有加數時，結果字元 res_ch 的目標數字 d = carry % 10 已被唯一決定，只需立即驗證一致性或直接指定並攜帶進位 carry // 10 進入下一位 col + 1，大幅提前剪除不合法分支。",
+  "entryPoint": "isSolvable",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def isSolvable(self, words: List[str], result: str) -> bool:",
+    "        max_len = len(result)",
+    "        if any(len(w) > max_len for w in words):  # <- [NEW] 任一加數比結果長時不可能成立，直接剪枝返回 False",
+    "            return False",
+    "",
+    "        non_zero = {w[0] for w in words + [result] if len(w) > 1}  # <- [NEW] 記錄長度大於 1 的單字首字母（單字母單字允許對應 0）",
+    "        char_to_digit = {}  # <- [MOD] 以字元映射表與數字佔用陣列取代 N 皇后集合追蹤約束狀態",
+    "        used_digits = [False] * 10",
+    "",
+    "        def backtrack(col: int, row: int, carry: int) -> bool:  # <- [MOD] 改為由右至左逐位、逐加數並攜帶進位的約束回溯",
+    "            if col == max_len:  # <- [MOD] 所有位數皆處理完畢時，僅在無剩餘進位時算式成立",
+    "                return carry == 0",
+    "            if row == len(words):  # <- [NEW] 該位加數皆已累加完畢，目標結果數字 d = carry % 10 被唯一決定",
+    "                d = carry % 10",
+    "                next_carry = carry // 10",
+    "                res_ch = result[max_len - 1 - col]",
+    "                if res_ch in char_to_digit:",
+    "                    if char_to_digit[res_ch] != d:",
+    "                        return False",
+    "                    return backtrack(col + 1, 0, next_carry)",
+    "                if used_digits[d] or (d == 0 and res_ch in non_zero):",
+    "                    return False",
+    "                char_to_digit[res_ch] = d",
+    "                used_digits[d] = True",
+    "                if backtrack(col + 1, 0, next_carry):",
+    "                    return True",
+    "                del char_to_digit[res_ch]",
+    "                used_digits[d] = False",
+    "                return False",
+    "",
+    "            word = words[row]",
+    "            if col >= len(word):  # <- [NEW] 若目前加數長度不足 col 位，直接跳至下一個加數",
+    "                return backtrack(col, row + 1, carry)",
+    "",
+    "            ch = word[len(word) - 1 - col]",
+    "            if ch in char_to_digit:  # <- [NEW] 字元已分配數字時直接累加，無須分支枚舉",
+    "                return backtrack(col, row + 1, carry + char_to_digit[ch])",
+    "",
+    "            for d in range(10):",
+    "                if used_digits[d] or (d == 0 and ch in non_zero):  # <- [MOD] 檢查數字唯一性與前導零約束",
+    "                    continue",
+    "                char_to_digit[ch] = d",
+    "                used_digits[d] = True",
+    "                if backtrack(col, row + 1, carry + d):",
+    "                    return True",
+    "                del char_to_digit[ch]",
+    "                used_digits[d] = False",
+    "            return False",
+    "",
+    "        return backtrack(0, 0, 0)"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def isSolvable(self, words: List[str], result: str) -> bool:\n        max_len = len(result)\n        [[new|if any(len(w) > max_len for w in words):|Early reject when any addend word is longer than result|任一加數比結果長時不可能成立，直接剪枝返回 False]]\n            return False\n\n        [[new|non_zero = {w[0] for w in words + [result] if len(w) > 1}|Track leading characters of multi-letter words that cannot map to 0|記錄長度大於 1 的單字首字母（單字母單字允許對應 0）]]\n        [[mod|char_to_digit = {}|Replace N-Queens attack sets with character-to-digit mapping and used digits|以字元映射表與數字佔用陣列取代 N 皇后集合追蹤約束狀態]]\n        used_digits = [False] * 10\n\n        [[mod|def backtrack(col: int, row: int, carry: int) -> bool:|Backtrack right-to-left by column and word row while propagating carry|改為由右至左逐位、逐加數並攜帶進位的約束回溯]]\n            [[mod|if col == max_len:|All columns processed; equation holds iff no leftover carry remains|所有位數皆處理完畢時，僅在無剩餘進位時算式成立]]\n                return carry == 0\n            [[new|if row == len(words):|After summing all addends in this column, result digit d = carry % 10 is forced|該位加數皆已累加完畢，目標結果數字 d = carry % 10 被唯一決定]]\n                d = carry % 10\n                next_carry = carry // 10\n                res_ch = result[max_len - 1 - col]\n                if res_ch in char_to_digit:\n                    if char_to_digit[res_ch] != d:\n                        return False\n                    return backtrack(col + 1, 0, next_carry)\n                if used_digits[d] or (d == 0 and res_ch in non_zero):\n                    return False\n                char_to_digit[res_ch] = d\n                used_digits[d] = True\n                if backtrack(col + 1, 0, next_carry):\n                    return True\n                del char_to_digit[res_ch]\n                used_digits[d] = False\n                return False\n\n            word = words[row]\n            [[new|if col >= len(word):|Skip addend words shorter than the current column index|若目前加數長度不足 col 位，直接跳至下一個加數]]\n                return backtrack(col, row + 1, carry)\n\n            ch = word[len(word) - 1 - col]\n            [[new|if ch in char_to_digit:|Reuse already assigned digit without branching|字元已分配數字時直接累加，無須分支枚舉]]\n                return backtrack(col, row + 1, carry + char_to_digit[ch])\n\n            for d in range(10):\n                [[mod|if used_digits[d] or (d == 0 and ch in non_zero):|Prune digits already taken or violating the no-leading-zero constraint|檢查數字唯一性與前導零約束]]\n                    continue\n                char_to_digit[ch] = d\n                used_digits[d] = True\n                if backtrack(col, row + 1, carry + d):\n                    return True\n                del char_to_digit[ch]\n                used_digits[d] = False\n            return False\n\n        return backtrack(0, 0, 0)\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "SEND",
+          "MORE"
+        ],
+        "result": "MONEY"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "words": [
+          "SIX",
+          "SEVEN",
+          "SEVEN"
+        ],
+        "result": "TWENTY"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "words": [
+          "LEET",
+          "CODE"
+        ],
+        "result": "POINT"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "words": [
+          "A",
+          "B"
+        ],
+        "result": "A"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "words": [
+          "AB",
+          "CD"
+        ],
+        "result": "A"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "words": [
+          "CBA",
+          "CBA",
+          "CBA",
+          "CBA",
+          "CBA"
+        ],
+        "result": "EDD"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "words": [
+          "THIS",
+          "IS",
+          "TOO"
+        ],
+        "result": "FUNNY"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "words": [
+          "AA",
+          "BB"
+        ],
+        "result": "AA"
+      },
+      "expected": false
+    }
+  ]
+}

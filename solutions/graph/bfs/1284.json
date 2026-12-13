@@ -1,0 +1,212 @@
+{
+  "problemId": 1284,
+  "titleSlug": "minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix",
+  "title": "Minimum Number of Flips to Convert Binary Matrix to Zero Matrix",
+  "titleZh": "轉化為全零矩陣的最少反轉次數",
+  "difficulty": "Hard",
+  "rating": 1810.8,
+  "contest": "Weekly Contest 166",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Bit Manipulation",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "mat": "輸入的 m x n 二元矩陣（元素為 0 或 1）",
+    "m": "矩陣的列數（1 <= m <= 3）",
+    "n": "矩陣的行數（1 <= n <= 3）",
+    "start": "將初始矩陣壓縮為 m * n 位元整數的起點狀態遮罩（對應模板 src）",
+    "flip_masks": "預先計算每個座標 (r, c) 反轉自身與四鄰居對應的位元遮罩列表",
+    "mask": "單一座標反轉操作所對應的位元遮罩",
+    "visited": "visited（大小為 2^(m * n) 的布林陣列，記錄已造訪狀態以避免重複展開）",
+    "level": "level（當前 BFS 層待展開的矩陣位元狀態列表，初始為 [start]）",
+    "next_level": "next_level（下一層新探索到的未造訪矩陣位元狀態列表）",
+    "steps": "從起始狀態抵達當前 BFS 層所需的最少反轉次數",
+    "node": "node（當前從 level 取出的矩陣位元狀態整數）",
+    "neighbor": "neighbor（對 node 套用某個反轉遮罩後產生的新矩陣位元狀態）"
+  },
+  "complexity": {
+    "time": "O(m * n * 2^(m * n))",
+    "space": "O(2^(m * n))"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），由於矩陣尺寸滿足 1 <= m, n <= 3，整個二元矩陣最多僅有 9 個儲存格，可將其壓縮編碼為範圍 0 到 2^(m * n) - 1 的整數狀態 start，全零矩陣即對應終點狀態 0。預先為每個儲存格 (r, c) 建立反轉自身與上下左右合法鄰居的位元遮罩並存入 flip_masks，則每一次反轉操作等價於對當前狀態 node 執行 XOR 運算 neighbor = node ^ mask。接著從 start 開始執行逐層 BFS，使用長度為 2^(m * n) 的布林陣列 visited 避免重複展開狀態；首次遇到 node == 0 時立即回傳當前層數 steps，若所有可達狀態展開完畢仍無法抵達全零狀態則回傳 -1。時間複雜度為 O(m * n * 2^(m * n))，空間複雜度為 O(2^(m * n))。",
+  "entryPoint": "minFlips",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minFlips(self, mat: List[List[int]]) -> int:",
+    "        m, n = len(mat), len(mat[0])",
+    "        start = 0",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                if mat[r][c]:",
+    "                    start += 1 << (r * n + c)  # <- [NEW] 將二元矩陣壓縮編碼為整數起點位元狀態",
+    "",
+    "        flip_masks = []",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                mask = 0",
+    "                for dr, dc in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if 0 <= nr < m and 0 <= nc < n:",
+    "                        mask ^= 1 << (nr * n + nc)  # <- [NEW] 預先計算每格反轉自身與合法四鄰居的位元遮罩",
+    "                flip_masks.append(mask)",
+    "",
+    "        visited = [False] * (1 << (m * n))  # <- [MOD] 以 2^(m * n) 作為狀態總數建立造訪陣列，取代原模板節點數 n",
+    "        visited[start] = True",
+    "        level = [start]",
+    "        steps = 0  # <- [NEW] 以 BFS 層數記錄從初始矩陣出發的最少反轉次數",
+    "",
+    "        while level:",
+    "            next_level = []",
+    "            for node in level:",
+    "                if node == 0:  # <- [NEW] 首次展開至全零狀態 0 時立即回傳最少反轉次數",
+    "                    return steps",
+    "                for mask in flip_masks:  # <- [MOD] 枚舉預建反轉遮罩產生相鄰狀態，取代鄰接表 graph[node] 查詢",
+    "                    neighbor = node ^ mask  # <- [NEW] 透過 XOR 反轉對應位元得到下一步矩陣狀態",
+    "                    if not visited[neighbor]:",
+    "                        visited[neighbor] = True",
+    "                        next_level.append(neighbor)",
+    "            level = next_level",
+    "            steps += 1  # <- [NEW] 完成一整層狀態展開後將反轉次數遞增 1",
+    "",
+    "        return -1  # <- [NEW] 若所有可達狀態展開完畢仍無法轉為全零矩陣則回傳 -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minFlips(self, mat: List[List[int]]) -> int:\n        m, n = len(mat), len(mat[0])\n        start = 0\n        for r in range(m):\n            for c in range(n):\n                if mat[r][c]:\n                    [[new|start += 1 << (r * n + c)|Encode the initial binary matrix into an integer bitmask state|將二元矩陣壓縮編碼為整數起點位元狀態]]\n\n        flip_masks = []\n        for r in range(m):\n            for c in range(n):\n                mask = 0\n                for dr, dc in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):\n                    nr, nc = r + dr, c + dc\n                    if 0 <= nr < m and 0 <= nc < n:\n                        [[new|mask ^= 1 << (nr * n + nc)|Precompute the bitmask flipping each cell and its valid 4-neighbors|預先計算每格反轉自身與合法四鄰居的位元遮罩]]\n                flip_masks.append(mask)\n\n        [[mod|visited = [False] * (1 << (m * n))|Size the visited array to 2^(m * n) bitmask states instead of n nodes|以 2^(m * n) 作為狀態總數建立造訪陣列，取代原模板節點數 n]]\n        visited[start] = True\n        level = [start]\n        [[new|steps = 0|Track the minimum number of flips via BFS level depth|以 BFS 層數記錄從初始矩陣出發的最少反轉次數]]\n\n        while level:\n            next_level = []\n            for node in level:\n                [[new|if node == 0:|Return steps immediately upon reaching the all-zero bitmask state|首次展開至全零狀態 0 時立即回傳最少反轉次數]]\n                    return steps\n                [[mod|for mask in flip_masks:|Iterate over precomputed flip masks instead of an adjacency list graph[node]|枚舉預建反轉遮罩產生相鄰狀態，取代鄰接表 graph[node] 查詢]]\n                    [[new|neighbor = node ^ mask|Apply XOR with the flip mask to transition to the next matrix state|透過 XOR 反轉對應位元得到下一步矩陣狀態]]\n                    if not visited[neighbor]:\n                        visited[neighbor] = True\n                        next_level.append(neighbor)\n            level = next_level\n            [[new|steps += 1|Increment flip count after expanding a full BFS level|完成一整層狀態展開後將反轉次數遞增 1]]\n\n        [[new|return -1|Return -1 if all reachable states are exhausted without reaching state 0|若所有可達狀態展開完畢仍無法轉為全零矩陣則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "mat": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

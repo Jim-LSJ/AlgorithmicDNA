@@ -1,0 +1,200 @@
+{
+  "problemId": 1289,
+  "titleSlug": "minimum-falling-path-sum-ii",
+  "title": "Minimum Falling Path Sum II",
+  "titleZh": "下降路徑最小和 II",
+  "difficulty": "Hard",
+  "rating": 1697.2,
+  "contest": "Biweekly Contest 15",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-falling-path-sum-ii/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "grid": "輸入的 n × n 整數矩陣",
+    "n": "矩陣邊長 len(grid)",
+    "min1": "上一列所有欄位 DP 值的最小值",
+    "min1_col": "上一列取得最小值 min1 的欄索引（初始為 -1 表示尚無欄位限制）",
+    "min2": "上一列所有欄位 DP 值的次小值（與 min1 來自不同欄位，數值可相等）",
+    "i": "目前處理的列索引（範圍 0 至 n - 1）",
+    "cur_min1": "當前列已計算欄位 DP 值的最小值",
+    "cur_min1_col": "當前列取得最小值 cur_min1 的欄索引",
+    "cur_min2": "當前列已計算欄位 DP 值的次小值",
+    "j": "目前處理的欄索引（範圍 0 至 n - 1）",
+    "val": "下降路徑抵達座標 (i, j) 且相鄰列不同欄的最小路徑和"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(1)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）模板並結合滾動狀態壓縮，求解 n × n 矩陣中相鄰列不同欄（非零偏移）的最小下降路徑和。若直接枚舉上一列所有不同欄位，時間複雜度為 O(n^3)；關鍵觀察在於，對當前列的任意欄位 j 而言，上一列所有 k != j 的最小 DP 值只可能是上一列的全局最小值 min1（當 j != min1_col），或是次小值 min2（當 j == min1_col）。因此只需逐列維護上一列的 (min1, min1_col, min2) 三個變數，初始化為 (0, -1, 0) 以自然處理第 0 列與 n = 1 的邊界情況；遍歷每個格子 (i, j) 時以 O(1) 計算 val = grid[i][j] + (min2 if j == min1_col else min1)，並同步更新當前列的 (cur_min1, cur_min1_col, cur_min2)。遍歷完所有列後，直接回傳最後一列的最小值 min1。整體時間複雜度優化至 O(n^2)，額外空間複雜度壓縮至 O(1)。",
+  "entryPoint": "minFallingPathSum",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minFallingPathSum(self, grid: List[List[int]]) -> int:",
+    "        n = len(grid)",
+    "        min1, min1_col, min2 = 0, -1, 0  # <- [NEW] 僅維護上一列的最小值、其欄索引與次小值，將空間壓縮至 O(1)",
+    "",
+    "        for i in range(n):",
+    "            cur_min1, cur_min1_col, cur_min2 = float(\"inf\"), -1, float(\"inf\")",
+    "            for j in range(n):",
+    "                val = grid[i][j] + (min2 if j == min1_col else min1)  # <- [MOD] 禁止同欄轉移：若 j 與上一列最小值同欄則改加次小值 min2，否則加最小值 min1",
+    "                if val < cur_min1:  # <- [NEW] 即時更新當前列 DP 值的最小值、對應欄索引與次小值",
+    "                    cur_min2 = cur_min1",
+    "                    cur_min1, cur_min1_col = val, j",
+    "                elif val < cur_min2:",
+    "                    cur_min2 = val",
+    "            min1, min1_col, min2 = cur_min1, cur_min1_col, cur_min2",
+    "",
+    "        return min1  # <- [MOD] 終點可落於最後一列任意欄位，直接回傳最後一列的最小值 min1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minFallingPathSum(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        [[new|min1, min1_col, min2 = 0, -1, 0|Track only the previous row's minimum, its column index, and second minimum for O(1) space|僅維護上一列的最小值、其欄索引與次小值，將空間壓縮至 O(1)]]\n\n        for i in range(n):\n            cur_min1, cur_min1_col, cur_min2 = float(\"inf\"), -1, float(\"inf\")\n            for j in range(n):\n                [[mod|val = grid[i][j] + (min2 if j == min1_col else min1)|Avoid same-column transition by using min2 when j == min1_col, else min1|禁止同欄轉移：若 j 與上一列最小值同欄則改加次小值 min2，否則加最小值 min1]]\n                [[new|if val < cur_min1:|Update the current row's smallest and second smallest DP values on the fly|即時更新當前列 DP 值的最小值、對應欄索引與次小值]]\n                    cur_min2 = cur_min1\n                    cur_min1, cur_min1_col = val, j\n                elif val < cur_min2:\n                    cur_min2 = val\n            min1, min1_col, min2 = cur_min1, cur_min1_col, cur_min2\n\n        [[mod|return min1|The answer is the minimum falling path sum ending at any column of the last row|終點可落於最後一列任意欄位，直接回傳最後一列的最小值 min1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            7
+          ]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            -73,
+            61,
+            43
+          ],
+          [
+            3,
+            30,
+            27
+          ],
+          [
+            96,
+            -76,
+            84
+          ]
+        ]
+      },
+      "expected": -122
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            2,
+            5
+          ],
+          [
+            2,
+            2,
+            5
+          ],
+          [
+            2,
+            2,
+            5
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            100
+          ],
+          [
+            1,
+            100
+          ]
+        ]
+      },
+      "expected": 101
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            -73,
+            61,
+            43,
+            -48
+          ],
+          [
+            3,
+            30,
+            27,
+            57
+          ],
+          [
+            96,
+            -76,
+            84,
+            59
+          ],
+          [
+            5,
+            -49,
+            76,
+            31
+          ]
+        ]
+      },
+      "expected": -117
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            -10,
+            -20
+          ],
+          [
+            -30,
+            -40
+          ]
+        ]
+      },
+      "expected": -50
+    }
+  ]
+}

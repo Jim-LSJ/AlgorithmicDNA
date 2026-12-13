@@ -1,0 +1,230 @@
+{
+  "problemId": 1286,
+  "titleSlug": "iterator-for-combination",
+  "title": "Iterator for Combination",
+  "titleZh": "字母組合迭代器",
+  "difficulty": "Medium",
+  "rating": 1591.5,
+  "contest": "Biweekly Contest 15",
+  "leetcodeUrl": "https://leetcode.com/problems/iterator-for-combination/",
+  "officialTags": [
+    "String",
+    "Backtracking",
+    "Design",
+    "Iterator"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "characters": "characters (已依字典序排序且字元不重複的輸入字串)",
+    "combinationLength": "combinationLength (每個組合需選取的字元長度，對應模板的 k)",
+    "results": "self.results (依字典序預先生成的所有組合字串列表)",
+    "index": "self.index (迭代器目前讀取到的組合索引游標)",
+    "n": "n (輸入字串 characters 的長度)",
+    "start": "start (回溯搜尋下一個可選字元的起始索引)",
+    "prefix": "prefix (回溯過程中目前已選取的字元列表)"
+  },
+  "complexity": {
+    "time": "O(C(n, k) * k) for __init__, O(1) for next/hasNext",
+    "space": "O(C(n, k) * k)"
+  },
+  "summary": "沿用標準組合回溯模板（backtracking/combination_1 的 combine），由於輸入字串 characters 已依字典序遞增排序且字元不重複，在 __init__ 中以 0-based 索引由左至右遞迴選取長度為 combinationLength 的字元組合，即可自然依字典序產生所有結果並以字串形式存入 self.results。搭配游標 self.index 記錄當前讀取位置，使 next() 與 hasNext() 皆可在 O(1) 時間內完成。因字串長度至多為 15，預先展開所有 C(n, k) 種組合的時間與空間複雜度皆為 O(C(n, k) * k)。",
+  "entryPoint": "CombinationIterator",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class CombinationIterator:",
+    "    def __init__(self, characters: str, combinationLength: int):",
+    "        self.results: List[str] = []",
+    "        self.index = 0  # <- [NEW] 記錄目前迭代器讀取到的組合索引位置",
+    "        n = len(characters)",
+    "",
+    "        def backtrack(start: int, prefix: List[str]) -> None:",
+    "            if len(prefix) == combinationLength:",
+    "                self.results.append(\"\".join(prefix))  # <- [MOD] 將選取的字元串接為字串存入結果，取代模板的列表複製",
+    "                return",
+    "            for i in range(start, n):  # <- [MOD] 改以 0-based 索引遍歷 characters 字串，取代模板的 1..n",
+    "                prefix.append(characters[i])  # <- [MOD] 加入 characters[i] 字元，取代模板的整數 i",
+    "                backtrack(i + 1, prefix)",
+    "                prefix.pop()",
+    "",
+    "        backtrack(0, [])  # <- [MOD] 從索引 0 開始進行 0-based 回溯",
+    "",
+    "    def next(self) -> str:",
+    "        res = self.results[self.index]  # <- [NEW] 取出目前索引對應的組合並將游標前移，達成 O(1) 查詢",
+    "        self.index += 1",
+    "        return res",
+    "",
+    "    def hasNext(self) -> bool:",
+    "        return self.index < len(self.results)  # <- [NEW] 檢查游標是否尚未超出總組合數，於 O(1) 回傳是否還有下一個組合"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass CombinationIterator:\n    def __init__(self, characters: str, combinationLength: int):\n        self.results: List[str] = []\n        [[new|self.index = 0|Track the current iterator cursor across precomputed combinations|記錄目前迭代器讀取到的組合索引位置]]\n        n = len(characters)\n\n        def backtrack(start: int, prefix: List[str]) -> None:\n            if len(prefix) == combinationLength:\n                self.results.append([[mod|\"\".join(prefix)|Join chosen characters into a combination string instead of copying a list|將選取的字元串接為字串存入結果，取代模板的列表複製]])\n                return\n            for i in range(start, [[mod|n|Iterate 0-based indices over characters instead of 1..n|改以 0-based 索引遍歷 characters 字串，取代模板的 1..n]]):\n                prefix.append([[mod|characters[i]|Append the i-th character from characters instead of the integer i|加入 characters[i] 字元，取代模板的整數 i]])\n                backtrack(i + 1, prefix)\n                prefix.pop()\n\n        backtrack([[mod|0|Start from index 0 for 0-based string indexing|從索引 0 開始進行 0-based 回溯]], [])\n\n    def next(self) -> str:\n        [[new|res = self.results[self.index]|Return the current combination and advance the cursor in O(1)|取出目前索引對應的組合並將游標前移，達成 O(1) 查詢]]\n        self.index += 1\n        return res\n\n    def hasNext(self) -> bool:\n        [[new|return self.index < len(self.results)|Check whether unconsumed combinations remain in O(1)|檢查游標是否尚未超出總組合數，於 O(1) 回傳是否還有下一個組合]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CombinationIterator",
+          "next",
+          "hasNext",
+          "next",
+          "hasNext",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            "abc",
+            2
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        "ab",
+        true,
+        "ac",
+        true,
+        "bc",
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CombinationIterator",
+          "hasNext",
+          "next",
+          "next",
+          "hasNext",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            "abc",
+            1
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        "a",
+        "b",
+        true,
+        "c",
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CombinationIterator",
+          "hasNext",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            "abcd",
+            4
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        "abcd",
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CombinationIterator",
+          "next",
+          "next",
+          "next",
+          "hasNext",
+          "next",
+          "next",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            "abcd",
+            2
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        "ab",
+        "ac",
+        "ad",
+        true,
+        "bc",
+        "bd",
+        "cd",
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CombinationIterator",
+          "hasNext",
+          "next",
+          "hasNext"
+        ],
+        "args": [
+          [
+            "a",
+            1
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        "a",
+        false
+      ]
+    }
+  ]
+}

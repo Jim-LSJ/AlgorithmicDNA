@@ -1,0 +1,106 @@
+{
+  "problemId": 1269,
+  "titleSlug": "number-of-ways-to-stay-in-the-same-place-after-some-steps",
+  "title": "Number of Ways to Stay in the Same Place After Some Steps",
+  "titleZh": "停在原地的方案數",
+  "difficulty": "Hard",
+  "rating": 1854.0,
+  "contest": "Weekly Contest 164",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-to-stay-in-the-same-place-after-some-steps/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/state-machine"
+  ],
+  "templateVariant": "patterns/dp/state-machine_1.py",
+  "variableMapping": {
+    "steps": "總共必須執行的移動步數",
+    "arrLen": "題目給定的陣列長度（合法索引範圍為 0 到 arrLen - 1）",
+    "MOD": "題目指定的取模常數 10**9 + 7",
+    "max_pos": "剪枝後可達的最遠索引位置 min(arrLen - 1, steps // 2)，超過此距離將無法在剩餘步數內返回原點",
+    "dp": "對應模板滾動狀態，長度為 max_pos + 1 的陣列，dp[pos] 代表目前步數後停在位置 pos 的合法方案數",
+    "next_dp": "暫存下一步各位置的合法方案數陣列，避免滾動更新時覆蓋前一步狀態",
+    "pos": "當前枚舉的目標位置索引（0..max_pos）",
+    "ways": "累計由停留（pos）、右移（pos - 1）與左移（pos + 1）轉移至位置 pos 的方案總數"
+  },
+  "complexity": {
+    "time": "O(steps * min(arrLen, steps))",
+    "space": "O(min(arrLen, steps))"
+  },
+  "summary": "本題要求計算指標從索引 0 出發，在長度為 arrLen 的陣列內執行恰好 steps 步（每步可向左、向右移動 1 格或停留原地，且不得越界）後，最終停在索引 0 的方案總數（對 10^9 + 7 取模）。套用狀態機動態規劃（state-machine_1.py）的滾動狀態思維，將每個陣列位置視為一個狀態，定義 dp[pos] 為目前步數後停在位置 pos 的方案數。由於從原點出發若走超過 steps // 2 格便無法在剩餘步數內返回索引 0，因此可將有效狀態上界剪枝為 max_pos = min(arrLen - 1, steps // 2)，避免在 arrLen 遠大於 steps 時浪費時間與空間。初始化 dp = [0] * (max_pos + 1) 且 dp[0] = 1；接著執行 steps 輪滾動轉移，每輪建立 next_dp 並針對每個 pos ∈ [0, max_pos]，累加前一步停在 pos、由 pos - 1 右移而來（若 pos > 0）與由 pos + 1 左移而來（若 pos < max_pos）的方案數，對 MOD 取模後寫入 next_dp[pos] 並更新 dp = next_dp。最終回傳 dp[0] 即為所求。時間複雜度為 O(steps * min(arrLen, steps))，空間複雜度為 O(min(arrLen, steps))。",
+  "entryPoint": "numWays",
+  "devPreview": [
+    "class Solution:",
+    "    def numWays(self, steps: int, arrLen: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        max_pos = min(arrLen - 1, steps // 2)  # <- [NEW] 將可達位置上界剪枝為 min(arrLen - 1, steps // 2)，因走超過半數步數無法返回原點",
+    "        dp = [0] * (max_pos + 1)  # <- [MOD] 將模板的 2 個純量狀態擴展為長度 max_pos + 1 的滾動位置狀態陣列",
+    "        dp[0] = 1",
+    "",
+    "        for _ in range(steps):",
+    "            next_dp = [0] * (max_pos + 1)",
+    "            for pos in range(max_pos + 1):",
+    "                ways = dp[pos]",
+    "                if pos > 0:",
+    "                    ways += dp[pos - 1]  # <- [MOD] 累加從左側相鄰位置右移而來的方案數",
+    "                if pos < max_pos:",
+    "                    ways += dp[pos + 1]  # <- [MOD] 累加從右側相鄰位置左移而來的方案數",
+    "                next_dp[pos] = ways % MOD  # <- [MOD] 將三種移動來源的方案總數取模後寫入下一步狀態",
+    "            dp = next_dp",
+    "",
+    "        return dp[0]"
+  ],
+  "annotatedCode": "class Solution:\n    def numWays(self, steps: int, arrLen: int) -> int:\n        MOD = 10**9 + 7\n        [[new|max_pos = min(arrLen - 1, steps // 2)|Prune reachable upper bound to min(arrLen - 1, steps // 2) since positions beyond steps // 2 cannot return to 0|將可達位置上界剪枝為 min(arrLen - 1, steps // 2)，因走超過半數步數無法返回原點]]\n        [[mod|dp = [0] * (max_pos + 1)|Expand the 2 scalar states into a 1D rolling position array of size max_pos + 1|將模板的 2 個純量狀態擴展為長度 max_pos + 1 的滾動位置狀態陣列]]\n        dp[0] = 1\n\n        for _ in range(steps):\n            next_dp = [0] * (max_pos + 1)\n            for pos in range(max_pos + 1):\n                ways = dp[pos]\n                if pos > 0:\n                    [[mod|ways += dp[pos - 1]|Accumulate ways arriving from the left neighbor via a right move|累加從左側相鄰位置右移而來的方案數]]\n                if pos < max_pos:\n                    [[mod|ways += dp[pos + 1]|Accumulate ways arriving from the right neighbor via a left move|累加從右側相鄰位置左移而來的方案數]]\n                [[mod|next_dp[pos] = ways % MOD|Store total ways for position pos modulo MOD into the next rolling state|將三種移動來源的方案總數取模後寫入下一步狀態]]\n            dp = next_dp\n\n        return dp[0]\n",
+  "testCases": [
+    {
+      "input": {
+        "steps": 3,
+        "arrLen": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "steps": 2,
+        "arrLen": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "steps": 4,
+        "arrLen": 2
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "steps": 5,
+        "arrLen": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "steps": 1,
+        "arrLen": 10
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "steps": 27,
+        "arrLen": 7
+      },
+      "expected": 127784505
+    },
+    {
+      "input": {
+        "steps": 500,
+        "arrLen": 1000000
+      },
+      "expected": 374847123
+    }
+  ]
+}

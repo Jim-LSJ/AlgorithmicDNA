@@ -1,0 +1,126 @@
+{
+  "problemId": 1240,
+  "titleSlug": "tiling-a-rectangle-with-the-fewest-squares",
+  "title": "Tiling a Rectangle with the Fewest Squares",
+  "titleZh": "鋪瓷磚",
+  "difficulty": "Hard",
+  "rating": 2241.5,
+  "contest": "Weekly Contest 160",
+  "leetcodeUrl": "https://leetcode.com/problems/tiling-a-rectangle-with-the-fewest-squares/",
+  "officialTags": [
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/constraint"
+  ],
+  "templateVariant": "patterns/backtracking/constraint_1.py",
+  "variableMapping": {
+    "n": "長方形的高度（經交換保證 n >= m，作為天際線高度上限）",
+    "m": "長方形的寬度（作為天際線陣列 heights 的長度）",
+    "heights": "長度為 m 的天際線高度陣列，記錄每一行目前已鋪滿的高度（對應模板中的約束狀態）",
+    "ans": "目前找到鋪滿整個長方形所需的最少正方形數量（分支界限剪枝上界）",
+    "count": "目前遞迴路徑中已放置的正方形個數（對應模板的遞迴深度）",
+    "min_h": "目前天際線陣列 heights 中的最低高度",
+    "left": "最低高度 min_h 最左側出現的行索引，作為下一塊正方形的左邊界",
+    "right": "從 left 向右延伸連續等於 min_h 的右開邊界索引",
+    "max_side": "在當前最低凹槽可放置的最大正方形邊長 min(right - left, n - min_h)",
+    "side": "目前嘗試放置的正方形邊長（由大到小枚舉以加速找到較優上界）",
+    "col": "更新天際線高度時遍歷的行索引 [left, left + side)"
+  },
+  "complexity": {
+    "time": "O(m^k) worst-case (m = min(n, m) <= 13, k = optimal squares <= 7, heavily pruned by largest-first skyline branch-and-bound)",
+    "space": "O(m + k) for the skyline heights array and recursion stack"
+  },
+  "summary": "本題要求以最少的整數邊長正方形完全鋪滿 n x m 長方形（1 <= n, m <= 13）。直覺的區間切分動態規劃（Guillotine DP，假設每次都能以水平或垂直貫穿線將矩形一分為二）在 11 x 13 時會失敗：Guillotine DP 只能得到 7 塊，但實際最佳解為 6 塊，因為最佳鋪法在中央形成無法沿任一完整直線切開的風車狀交錯結構（非斷頭台切分）。因此採用約束滿足回溯（constraint_1.py）結合天際線狀態與分支界限剪枝：先交換使 n >= m 以縮短狀態長度，以長度為 m 的 heights 陣列記錄每行已覆蓋高度。每次挑選最左側的最低點 min_h（確保每個空位按唯一順序填補、避免重複搜索），計算該平坦凹槽可放的最大邊長 max_side = min(right - left, n - min_h)，由大到小枚舉正方形邊長 side 進行放置與回溯還原；搭配 count >= ans 的分支界限剪枝，優先找到極小的合法上界即可在數毫秒內求出所有測資的精確最佳解。",
+  "entryPoint": "tilingRectangle",
+  "devPreview": [
+    "class Solution:",
+    "    def tilingRectangle(self, n: int, m: int) -> int:",
+    "        if n < m:",
+    "            n, m = m, n",
+    "        heights = [0] * m  # <- [MOD] 以天際線高度陣列取代集合來追蹤每行已鋪滿的約束狀態",
+    "        ans = n * m",
+    "",
+    "        def backtrack(count: int) -> None:",
+    "            nonlocal ans",
+    "            if count >= ans:  # <- [NEW] 分支界限剪枝：已用正方形數不小於目前最佳解時直接返回",
+    "                return",
+    "            min_h = min(heights)",
+    "            if min_h == n:  # <- [MOD] 所有行皆達高度 n 表示鋪滿，以目前塊數更新最少正方形解",
+    "                ans = count",
+    "                return",
+    "            left = heights.index(min_h)",
+    "            right = left",
+    "            while right < m and heights[right] == min_h:",
+    "                right += 1",
+    "            max_side = min(right - left, n - min_h)  # <- [NEW] 計算當前最低平坦區間可放入的最大正方形邊長",
+    "            for side in range(max_side, 0, -1):  # <- [MOD] 由大到小枚舉正方形邊長，提早收緊最佳解上界",
+    "                for col in range(left, left + side):",
+    "                    heights[col] += side  # <- [MOD] 放置邊長為 side 的正方形並抬升對應區間的天際線高度",
+    "                backtrack(count + 1)",
+    "                for col in range(left, left + side):",
+    "                    heights[col] -= side  # <- [MOD] 回溯時還原對應區間的天際線高度",
+    "",
+    "        backtrack(0)",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def tilingRectangle(self, n: int, m: int) -> int:\n        if n < m:\n            n, m = m, n\n        [[mod|heights = [0] * m|Use a skyline heights array instead of attack sets to track covered columns|以天際線高度陣列取代集合來追蹤每行已鋪滿的約束狀態]]\n        ans = n * m\n\n        def backtrack(count: int) -> None:\n            nonlocal ans\n            [[new|if count >= ans:|Branch-and-bound pruning when square count cannot beat current best|分支界限剪枝：已用正方形數不小於目前最佳解時直接返回]]\n                return\n            min_h = min(heights)\n            [[mod|if min_h == n:|Stop and record improved optimum when every column reaches height n|所有行皆達高度 n 表示鋪滿，以目前塊數更新最少正方形解]]\n                ans = count\n                return\n            left = heights.index(min_h)\n            right = left\n            while right < m and heights[right] == min_h:\n                right += 1\n            [[new|max_side = min(right - left, n - min_h)|Compute maximum square side fitting the leftmost lowest flat segment|計算當前最低平坦區間可放入的最大正方形邊長]]\n            [[mod|for side in range(max_side, 0, -1):|Try candidate square sizes largest-first to tighten upper bound early|由大到小枚舉正方形邊長，提早收緊最佳解上界]]\n                for col in range(left, left + side):\n                    [[mod|heights[col] += side|Place a side x side square by raising skyline heights over the span|放置邊長為 side 的正方形並抬升對應區間的天際線高度]]\n                backtrack(count + 1)\n                for col in range(left, left + side):\n                    [[mod|heights[col] -= side|Undo the square placement by restoring skyline heights on backtrack|回溯時還原對應區間的天際線高度]]\n\n        backtrack(0)\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "m": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 5,
+        "m": 8
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 11,
+        "m": 13
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 1,
+        "m": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "m": 4
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 13,
+        "m": 11
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 12,
+        "m": 13
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 7,
+        "m": 9
+      },
+      "expected": 6
+    }
+  ]
+}

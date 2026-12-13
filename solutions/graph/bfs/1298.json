@@ -1,0 +1,356 @@
+{
+  "problemId": 1298,
+  "titleSlug": "maximum-candies-you-can-get-from-boxes",
+  "title": "Maximum Candies You Can Get from Boxes",
+  "titleZh": "你能從盒子裡獲得的最大糖果數",
+  "difficulty": "Hard",
+  "rating": 1824.8,
+  "contest": "Weekly Contest 168",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-candies-you-can-get-from-boxes/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "status": "輸入的盒子初始狀態陣列（1 表開啟、0 表關閉）",
+    "candies": "輸入的各盒子內糖果數量陣列",
+    "keys": "輸入的各盒子內含鑰匙清單（開啟後可解鎖的盒子編號）",
+    "containedBoxes": "輸入的各盒子內含子盒子清單（開啟後取得的盒子編號）",
+    "initialBoxes": "輸入的初始擁有盒子編號清單",
+    "n": "盒子總數",
+    "owned": "記錄各盒子是否已被取得的布林陣列",
+    "can_open": "記錄各盒子是否可開啟（初始狀態為開或已取得鑰匙）的布林陣列",
+    "s": "遍歷 status 時的單一初始狀態值",
+    "visited": "visited（記錄各盒子是否已加入佇列並開啟的布林陣列）",
+    "queue": "queue（雙端佇列，儲存已同時滿足擁有且可開啟條件的待處理盒子）",
+    "total_candies": "累計獲得的糖果總數",
+    "node": "node（當前從佇列前端彈出並開啟的盒子編號）",
+    "key": "對應模板 neighbor，代表當前盒子中取得的鑰匙所指向的盒子編號",
+    "box": "對應模板 neighbor，代表初始持有或當前盒子內含的盒子編號"
+  },
+  "complexity": {
+    "time": "O(n + E)",
+    "space": "O(n)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），並以三個大小為 n 的布林陣列 owned、can_open 與 visited 處理「先拿到盒子再拿到鑰匙」以及「先拿到鑰匙再拿到盒子」兩種雙條件解鎖情境。初始時由 status 複製建立 can_open，並將 initialBoxes 中的每個盒子標記為 owned[box] = True；若該盒子同時可開啟且未造訪，即標記 visited[box] = True 並加入佇列 queue 作為多源 BFS 起點。每次從佇列前端彈出可開啟的盒子 node 時，累加其糖果 candies[node]，接著分別沿著兩種有向邊擴展：對 keys[node] 中的每把鑰匙 key，更新 can_open[key] = True，若該盒子已擁有且未造訪則標記 visited 並入佇列；對 containedBoxes[node] 中的每個內含盒子 box，更新 owned[box] = True，若該盒子已可開啟且未造訪則標記 visited 並入佇列。每個盒子最多入佇列一次，所有鑰匙與內含盒子邊（總數記為 E）各檢查一次，時間複雜度為 O(n + E)，空間複雜度為 O(n)。",
+  "entryPoint": "maxCandies",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxCandies(",
+    "        self,",
+    "        status: List[int],",
+    "        candies: List[int],",
+    "        keys: List[List[int]],",
+    "        containedBoxes: List[List[int]],",
+    "        initialBoxes: List[int],",
+    "    ) -> int:",
+    "        n = len(status)",
+    "        owned = [False] * n  # <- [NEW] 追蹤目前已取得的盒子",
+    "        can_open = [bool(s) for s in status]  # <- [NEW] 追蹤可開啟的盒子（初始狀態或取得鑰匙後更新）",
+    "        visited = [False] * n",
+    "        queue = deque()",
+    "",
+    "        for box in initialBoxes:  # <- [MOD] 以初始擁有且已開啟的盒子作為多源 BFS 起點",
+    "            owned[box] = True",
+    "            if can_open[box] and not visited[box]:",
+    "                visited[box] = True",
+    "                queue.append(box)",
+    "",
+    "        total_candies = 0",
+    "        while queue:",
+    "            node = queue.popleft()",
+    "            total_candies += candies[node]  # <- [NEW] 開啟當前盒子時累加其中的糖果數",
+    "",
+    "            for key in keys[node]:  # <- [MOD] 遍歷鑰匙邊，解鎖可能已擁有的對應盒子",
+    "                can_open[key] = True",
+    "                if owned[key] and not visited[key]:  # <- [MOD] 僅在目標盒子已擁有且未造訪時才加入佇列",
+    "                    visited[key] = True",
+    "                    queue.append(key)",
+    "",
+    "            for box in containedBoxes[node]:  # <- [MOD] 遍歷內含盒子邊，收集新發現的盒子",
+    "                owned[box] = True",
+    "                if can_open[box] and not visited[box]:  # <- [MOD] 僅在收集到的盒子已可開啟且未造訪時才加入佇列",
+    "                    visited[box] = True",
+    "                    queue.append(box)",
+    "",
+    "        return total_candies"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def maxCandies(\n        self,\n        status: List[int],\n        candies: List[int],\n        keys: List[List[int]],\n        containedBoxes: List[List[int]],\n        initialBoxes: List[int],\n    ) -> int:\n        n = len(status)\n        [[new|owned = [False] * n|Track which boxes are currently possessed|追蹤目前已取得的盒子]]\n        [[new|can_open = [bool(s) for s in status]|Track which boxes can be opened via initial status or found keys|追蹤可開啟的盒子（初始狀態或取得鑰匙後更新）]]\n        visited = [False] * n\n        queue = deque()\n\n        [[mod|for box in initialBoxes:|Seed multi-source BFS with initially owned boxes that are already open|以初始擁有且已開啟的盒子作為多源 BFS 起點]]\n            owned[box] = True\n            if can_open[box] and not visited[box]:\n                visited[box] = True\n                queue.append(box)\n\n        total_candies = 0\n        while queue:\n            node = queue.popleft()\n            [[new|total_candies += candies[node]|Accumulate candies upon opening the current box|開啟當前盒子時累加其中的糖果數]]\n\n            [[mod|for key in keys[node]:|Traverse key edges to unlock boxes that may already be owned|遍歷鑰匙邊，解鎖可能已擁有的對應盒子]]\n                can_open[key] = True\n                [[mod|if owned[key] and not visited[key]:|Enqueue only when the unlocked box is already owned and unvisited|僅在目標盒子已擁有且未造訪時才加入佇列]]\n                    visited[key] = True\n                    queue.append(key)\n\n            [[mod|for box in containedBoxes[node]:|Traverse contained-box edges to collect newly discovered boxes|遍歷內含盒子邊，收集新發現的盒子]]\n                owned[box] = True\n                [[mod|if can_open[box] and not visited[box]:|Enqueue only when the collected box is already unlockable and unvisited|僅在收集到的盒子已可開啟且未造訪時才加入佇列]]\n                    visited[box] = True\n                    queue.append(box)\n\n        return total_candies\n",
+  "testCases": [
+    {
+      "input": {
+        "status": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "candies": [
+          7,
+          5,
+          4,
+          100
+        ],
+        "keys": [
+          [],
+          [],
+          [
+            1
+          ],
+          []
+        ],
+        "containedBoxes": [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ],
+          [],
+          []
+        ],
+        "initialBoxes": [
+          0
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "status": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "candies": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "keys": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        "containedBoxes": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        "initialBoxes": [
+          0
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "status": [
+          1,
+          1,
+          1
+        ],
+        "candies": [
+          10,
+          20,
+          30
+        ],
+        "keys": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          []
+        ],
+        "containedBoxes": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          []
+        ],
+        "initialBoxes": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "status": [
+          1,
+          1,
+          0
+        ],
+        "candies": [
+          5,
+          3,
+          10
+        ],
+        "keys": [
+          [
+            2
+          ],
+          [],
+          []
+        ],
+        "containedBoxes": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          []
+        ],
+        "initialBoxes": [
+          0
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "status": [
+          1,
+          0,
+          1
+        ],
+        "candies": [
+          2,
+          8,
+          4
+        ],
+        "keys": [
+          [],
+          [],
+          [
+            1
+          ]
+        ],
+        "containedBoxes": [
+          [
+            2
+          ],
+          [],
+          []
+        ],
+        "initialBoxes": [
+          0,
+          1
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "status": [
+          0,
+          0,
+          0
+        ],
+        "candies": [
+          10,
+          20,
+          30
+        ],
+        "keys": [
+          [],
+          [],
+          []
+        ],
+        "containedBoxes": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          []
+        ],
+        "initialBoxes": [
+          0,
+          1,
+          2
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "status": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "candies": [
+          1,
+          10,
+          100,
+          1000
+        ],
+        "keys": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [],
+          []
+        ],
+        "containedBoxes": [
+          [],
+          [],
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "initialBoxes": [
+          0,
+          3
+        ]
+      },
+      "expected": 1111
+    }
+  ]
+}

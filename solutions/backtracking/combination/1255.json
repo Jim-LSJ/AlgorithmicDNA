@@ -1,0 +1,399 @@
+{
+  "problemId": 1255,
+  "titleSlug": "maximum-score-words-formed-by-letters",
+  "title": "Maximum Score Words Formed by Letters",
+  "titleZh": "得分最高的單字集合",
+  "difficulty": "Hard",
+  "rating": 1881.7,
+  "contest": "Weekly Contest 162",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-score-words-formed-by-letters/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Counting",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "words": "輸入的候選單字陣列（每個單字最多使用一次）",
+    "letters": "輸入的可用單一字母陣列（可能包含重複字母）",
+    "score": "長度為 26 的分數陣列，對應字母 'a' 到 'z' 的單字元分數",
+    "remain": "長度為 26 的剩餘字母庫存陣列，記錄各小寫字母目前還可用的次數",
+    "best": "目前找到的合法單字集合最大總分",
+    "backtrack": "組合回溯遞迴函式，自 start 往後枚舉可組成的單字子集",
+    "start": "本層迴圈開始枚舉的 words 索引，避免重複組合",
+    "cur_score": "目前已選取單字集合的累計總分（取代模板中的 prefix）",
+    "word": "目前嘗試選取的候選單字",
+    "valid": "標記目前候選單字是否能由剩餘字母庫存完整組成",
+    "gain": "目前候選單字的總分數",
+    "idx": "字元對應至 0..25 的字母表索引"
+  },
+  "complexity": {
+    "time": "O(2^n * L)",
+    "space": "O(n + 26)"
+  },
+  "summary": "本題要求從長度最多為 14 的單字陣列 words 中挑選一個子集，使所選單字所需字母皆不超過 letters 提供的可用次數，並最大化總分數。先以長度 26 的陣列 remain 統計 letters 中各小寫字母的庫存次數，再套用組合回溯模板（combination_1.py）：在每個遞迴節點以 cur_score 更新最大總分 best，迴圈從 start 往後枚舉候選單字 words[i]，原地扣除該單字所有字元對應的 remain 庫存並累計分數 gain；若扣除過程未出現負數則遞迴探索 i + 1 與 cur_score + gain，返回後統一加回該單字扣除的字母庫存以完成回溯。最多枚舉 2^n 個子集且每次檢查與還原耗時 O(L)，總時間複雜度為 O(2^n * L)，遞迴深度與字母計數陣列空間複雜度為 O(n + 26)。",
+  "entryPoint": "maxScoreWords",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxScoreWords(self, words: List[str], letters: List[str], score: List[int]) -> int:",
+    "        remain = [0] * 26",
+    "        for ch in letters:",
+    "            remain[ord(ch) - ord('a')] += 1  # <- [NEW] 以長度 26 的陣列統計各可用字母的剩餘次數",
+    "",
+    "        best = 0",
+    "",
+    "        def backtrack(start, cur_score):",
+    "            nonlocal best",
+    "            best = max(best, cur_score)  # <- [MOD] 在每個遞迴節點更新最大總分，取代收集固定長度 k 的組合",
+    "            for i in range(start, len(words)):",
+    "                word = words[i]",
+    "                valid = True",
+    "                gain = 0",
+    "                for ch in word:",
+    "                    idx = ord(ch) - ord('a')",
+    "                    remain[idx] -= 1  # <- [MOD] 原地扣除所需字母庫存，取代將元素加入 prefix 串列",
+    "                    if remain[idx] < 0:  # <- [NEW] 若任一字母庫存扣至負數則標記此單字無法組成",
+    "                        valid = False",
+    "                    gain += score[idx]",
+    "                if valid:",
+    "                    backtrack(i + 1, cur_score + gain)  # <- [MOD] 在單字合法時累加分數並遞迴探索下一個索引 i + 1",
+    "                for ch in word:",
+    "                    remain[ord(ch) - ord('a')] += 1  # <- [MOD] 回溯時加回扣除的字母庫存，取代模板的 prefix.pop()",
+    "",
+    "        backtrack(0, 0)",
+    "        return best"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxScoreWords(self, words: List[str], letters: List[str], score: List[int]) -> int:\n        remain = [0] * 26\n        for ch in letters:\n            [[new|remain[ord(ch) - ord('a')] += 1|Count available occurrences of each letter in a 26-slot frequency array|以長度 26 的陣列統計各可用字母的剩餘次數]]\n\n        best = 0\n\n        def backtrack(start, cur_score):\n            nonlocal best\n            [[mod|best = max(best, cur_score)|Update maximum total score at every node instead of collecting size-k combinations|在每個遞迴節點更新最大總分，取代收集固定長度 k 的組合]]\n            for i in range(start, len(words)):\n                word = words[i]\n                valid = True\n                gain = 0\n                for ch in word:\n                    idx = ord(ch) - ord('a')\n                    [[mod|remain[idx] -= 1|Deduct letter inventory in place instead of appending to prefix|原地扣除所需字母庫存，取代將元素加入 prefix 串列]]\n                    [[new|if remain[idx] < 0:|Flag word as infeasible if any letter count drops below zero|若任一字母庫存扣至負數則標記此單字無法組成]]\n                        valid = False\n                    gain += score[idx]\n                if valid:\n                    [[mod|backtrack(i + 1, cur_score + gain)|Recurse with accumulated score when the word is feasible|在單字合法時累加分數並遞迴探索下一個索引 i + 1]]\n                for ch in word:\n                    [[mod|remain[ord(ch) - ord('a')] += 1|Restore deducted letter inventory on backtrack instead of prefix.pop()|回溯時加回扣除的字母庫存，取代模板的 prefix.pop()]]\n\n        backtrack(0, 0)\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "dog",
+          "cat",
+          "dad",
+          "good"
+        ],
+        "letters": [
+          "a",
+          "a",
+          "c",
+          "d",
+          "d",
+          "d",
+          "g",
+          "o",
+          "o"
+        ],
+        "score": [
+          1,
+          0,
+          9,
+          5,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "words": [
+          "xxxz",
+          "ax",
+          "bx",
+          "cx"
+        ],
+        "letters": [
+          "z",
+          "a",
+          "b",
+          "c",
+          "x",
+          "x",
+          "x"
+        ],
+        "score": [
+          4,
+          4,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0,
+          10
+        ]
+      },
+      "expected": 27
+    },
+    {
+      "input": {
+        "words": [
+          "leetcode"
+        ],
+        "letters": [
+          "l",
+          "e",
+          "t",
+          "c",
+          "o",
+          "d"
+        ],
+        "score": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "cd",
+          "ef"
+        ],
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "z"
+        ],
+        "score": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10
+        ]
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "words": [
+          "aab"
+        ],
+        "letters": [
+          "b",
+          "a",
+          "a"
+        ],
+        "score": [
+          3,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "bc",
+          "cd"
+        ],
+        "letters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "score": [
+          5,
+          1,
+          1,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "words": [
+          "aa",
+          "aa",
+          "b"
+        ],
+        "letters": [
+          "a",
+          "a",
+          "a",
+          "a",
+          "b"
+        ],
+        "score": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 8
+    }
+  ]
+}

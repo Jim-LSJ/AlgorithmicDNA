@@ -505,6 +505,30 @@ class MountainArray:
         return len(self._arr)
 
 
+class CustomFunction:
+    _FUNCS = {
+        1: lambda x, y: x + y,
+        2: lambda x, y: x * y,
+        3: lambda x, y: x * x + y,
+        4: lambda x, y: x + y * y,
+        5: lambda x, y: x * x + y * y,
+        6: lambda x, y: (x + y) * (x + y),
+        7: lambda x, y: x * x * x + y * y * y,
+        8: lambda x, y: x * x * y,
+        9: lambda x, y: x * y * y,
+    }
+
+    def __init__(self, function_id: int):
+        if function_id not in self._FUNCS:
+            raise ValueError(f"Unsupported CustomFunction id: {function_id}")
+        self._fn = self._FUNCS[function_id]
+
+    def f(self, x: int, y: int) -> int:
+        if x < 1 or y < 1:
+            raise ValueError(f"CustomFunction.f requires positive integers, got ({x}, {y})")
+        return self._fn(x, y)
+
+
 def strip_annotations(annotated_code: str) -> str:
     return ANNO_RE.sub(lambda m: m.group(2), annotated_code)
 
@@ -602,6 +626,7 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
         "Master": Master,
         "NestedInteger": NestedInteger,
         "MountainArray": MountainArray,
+        "CustomFunction": CustomFunction,
         "list_to_linked": list_to_linked,
         "linked_to_list": linked_to_list,
         "list_to_tree": list_to_tree,
@@ -887,6 +912,7 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
         random_list_output = bool(tc.get("randomListOutput", False))
         cyclic_linked_inputs = set(tc.get("cyclicLinkedListInputs", []))
         mountain_array_inputs = set(tc.get("mountainArrayInputs", []))
+        custom_function_inputs = set(tc.get("customFunctionInputs", []))
         cycle_pos = tc.get("cyclePos", -1)
         cycle_node_index_output = bool(tc.get("cycleNodeIndexOutput", False))
         intersect_cfg = tc.get("intersectLinkedLists")
@@ -949,6 +975,8 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 orig_random_list = kwargs[k]
             elif k in mountain_array_inputs:
                 kwargs[k] = MountainArray(v, int(tc.get("maxGetCalls", 100)))
+            elif k in custom_function_inputs:
+                kwargs[k] = CustomFunction(int(v))
             elif isinstance(v, list):
                 kwargs[k] = copy.deepcopy(v)
             else:
@@ -1420,6 +1448,91 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 matched = _deps_ok and _contig_ok
             else:
                 matched = False
+        elif tc.get("circularPermutationTest"):
+            _n = inp["n"]
+            _start = inp["start"]
+            _size = 1 << _n
+            if (
+                isinstance(actual, list)
+                and len(actual) == _size
+                and all(type(x) is int for x in actual)
+                and actual[0] == _start
+                and sorted(actual) == list(range(_size))
+            ):
+                matched = all(
+                    bin(actual[i] ^ actual[(i + 1) % _size]).count("1") == 1
+                    for i in range(_size)
+                )
+            else:
+                matched = False
+        elif tc.get("minRemoveValidParensTest"):
+            _s = inp["s"]
+            if isinstance(actual, str) and len(actual) == len(expected):
+                # Check actual is a valid parentheses string and a subsequence of s
+                _bal = 0
+                _valid_parens = True
+                for _ch in actual:
+                    if _ch == "(":
+                        _bal += 1
+                    elif _ch == ")":
+                        _bal -= 1
+                        if _bal < 0:
+                            _valid_parens = False
+                            break
+                _valid_parens = _valid_parens and (_bal == 0)
+                _it = iter(_s)
+                _is_subseq = all(_ch in _it for _ch in actual)
+                matched = _valid_parens and _is_subseq
+            else:
+                matched = False
+        elif tc.get("reconstructMatrixTest"):
+            _upper = inp["upper"]
+            _lower = inp["lower"]
+            _colsum = inp["colsum"]
+            if expected == []:
+                matched = actual == []
+            elif (
+                isinstance(actual, list)
+                and len(actual) == 2
+                and all(
+                    isinstance(_row, list)
+                    and len(_row) == len(_colsum)
+                    and all(type(_v) is int and _v in (0, 1) for _v in _row)
+                    for _row in actual
+                )
+            ):
+                matched = (
+                    sum(actual[0]) == _upper
+                    and sum(actual[1]) == _lower
+                    and all(actual[0][_j] + actual[1][_j] == _colsum[_j] for _j in range(len(_colsum)))
+                )
+            else:
+                matched = False
+        elif tc.get("groupPeopleTest"):
+            _gs = inp["groupSizes"]
+            _n = len(_gs)
+            if (
+                isinstance(actual, list)
+                and all(
+                    isinstance(_grp, list)
+                    and len(_grp) > 0
+                    and all(type(_p) is int and 0 <= _p < _n and _gs[_p] == len(_grp) for _p in _grp)
+                    for _grp in actual
+                )
+            ):
+                _flat = [_p for _grp in actual for _p in _grp]
+                matched = len(_flat) == _n and sorted(_flat) == list(range(_n))
+            else:
+                matched = False
+        elif tc.get("sumZeroTest"):
+            _n = inp["n"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == _n
+                and all(type(_v) is int for _v in actual)
+                and len(set(actual)) == _n
+                and sum(actual) == 0
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)

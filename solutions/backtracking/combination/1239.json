@@ -1,0 +1,170 @@
+{
+  "problemId": 1239,
+  "titleSlug": "maximum-length-of-a-concatenated-string-with-unique-characters",
+  "title": "Maximum Length of a Concatenated String with Unique Characters",
+  "titleZh": "串聯字串的最大長度",
+  "difficulty": "Medium",
+  "rating": 1719.9,
+  "contest": "Weekly Contest 160",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-length-of-a-concatenated-string-with-unique-characters/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Backtracking",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "arr": "輸入的字串陣列",
+    "masks": "預處理後的有效字串清單，每項為 (字元位元遮罩, 字串長度)",
+    "mask": "單一字串對應的 26 位元字元遮罩",
+    "bit": "當前字元對應的單一位元遮罩",
+    "best": "目前找到的無重複字元串聯字串最大長度",
+    "backtrack": "組合回溯遞迴函式，自 start 往後枚舉互不衝突的字串子集",
+    "start": "本層迴圈開始枚舉的 masks 索引，避免重複組合",
+    "cur_mask": "目前已選取字串聯集的 26 位元字元遮罩（取代模板中的 prefix）",
+    "cur_len": "目前已選取字串的累計總長度",
+    "length": "目前枚舉候選字串的長度"
+  },
+  "complexity": {
+    "time": "O(N * L + 2^N)",
+    "space": "O(N)"
+  },
+  "summary": "本題要求從長度最多為 16 的字串陣列 arr 中選取一個子序列串聯，使結果不含任何重複字元並最大化總長度。由於每個字串只包含小寫英文字母，可先將各字串預處理為 26 位元整數遮罩與長度的二元組，並直接剔除自身即含重複字元的字串。接著套用組合回溯模板（combination_1.py）：以不可變的 cur_mask 與 cur_len 取代原本的 prefix 串列，在每個遞迴節點更新最大長度 best；迴圈從 start 枚舉到 len(masks) - 1，若 cur_mask & mask 不為 0 代表字元衝突則跳過，否則以 cur_mask + mask（互斥位元相加等同位元聯集）與 cur_len + length 遞迴探索下一個索引 i + 1。總時間複雜度為 O(N * L + 2^N)，遞迴與遮罩陣列空間複雜度為 O(N)。",
+  "entryPoint": "maxLength",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxLength(self, arr: List[str]) -> int:",
+    "        masks = []",
+    "        for s in arr:",
+    "            mask = 0",
+    "            for ch in s:",
+    "                bit = 1 << (ord(ch) - ord('a'))",
+    "                if mask & bit:  # <- [NEW] 過濾本身已包含重複字元的無效字串",
+    "                    mask = 0",
+    "                    break",
+    "                mask += bit",
+    "            if mask:",
+    "                masks.append((mask, len(s)))  # <- [NEW] 將無內部重複字元的字串預處理為 26 位元遮罩與長度",
+    "",
+    "        best = 0",
+    "",
+    "        def backtrack(start, cur_mask, cur_len):",
+    "            nonlocal best",
+    "            best = max(best, cur_len)  # <- [MOD] 在每個遞迴節點更新最大串聯長度，取代收集固定長度 k 的組合",
+    "            for i in range(start, len(masks)):",
+    "                mask, length = masks[i]",
+    "                if cur_mask & mask:  # <- [NEW] 若與目前字元遮罩有重疊位元則跳過剪枝",
+    "                    continue",
+    "                backtrack(i + 1, cur_mask + mask, cur_len + length)  # <- [MOD] 傳遞合併後的互斥位元遮罩與累計長度，取代修改 prefix 串列並 pop 回溯",
+    "",
+    "        backtrack(0, 0, 0)",
+    "        return best"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxLength(self, arr: List[str]) -> int:\n        masks = []\n        for s in arr:\n            mask = 0\n            for ch in s:\n                bit = 1 << (ord(ch) - ord('a'))\n                [[new|if mask & bit:|Discard strings that already contain duplicate characters internally|過濾本身已包含重複字元的無效字串]]\n                    mask = 0\n                    break\n                mask += bit\n            if mask:\n                [[new|masks.append((mask, len(s)))|Store each valid string as a 26-bit character mask and its length|將無內部重複字元的字串預處理為 26 位元遮罩與長度]]\n\n        best = 0\n\n        def backtrack(start, cur_mask, cur_len):\n            nonlocal best\n            [[mod|best = max(best, cur_len)|Update maximum concatenated length at every node instead of collecting size-k combinations|在每個遞迴節點更新最大串聯長度，取代收集固定長度 k 的組合]]\n            for i in range(start, len(masks)):\n                mask, length = masks[i]\n                [[new|if cur_mask & mask:|Skip strings sharing any character with the current selection|若與目前字元遮罩有重疊位元則跳過剪枝]]\n                    continue\n                [[mod|backtrack(i + 1, cur_mask + mask, cur_len + length)|Pass merged disjoint bitmask and accumulated length instead of mutating prefix list|傳遞合併後的互斥位元遮罩與累計長度，取代修改 prefix 串列並 pop 回溯]]\n\n        backtrack(0, 0, 0)\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          "un",
+          "iq",
+          "ue"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [
+          "cha",
+          "r",
+          "act",
+          "ers"
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "arr": [
+          "abcdefghijklmnopqrstuvwxyz"
+        ]
+      },
+      "expected": 26
+    },
+    {
+      "input": {
+        "arr": [
+          "aa",
+          "bb"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [
+          "ab",
+          "ba",
+          "cd",
+          "dc",
+          "ef",
+          "fe",
+          "gh",
+          "hg",
+          "ij",
+          "ji"
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "arr": [
+          "aa",
+          "bb",
+          "abc",
+          "cc"
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j",
+          "k",
+          "l",
+          "m",
+          "n",
+          "o",
+          "p"
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "arr": [
+          "z"
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "problemId": 1268,
+  "titleSlug": "search-suggestions-system",
+  "title": "Search Suggestions System",
+  "titleZh": "搜尋推薦系統",
+  "difficulty": "Medium",
+  "rating": 1573.4,
+  "contest": "Weekly Contest 164",
+  "leetcodeUrl": "https://leetcode.com/problems/search-suggestions-system/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Binary Search",
+    "Trie",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含 children 子節點雜湊表與 suggestions 前三筆推薦商品清單",
+    "children": "dict[str, TrieNode]，將字元映射至下一層 TrieNode",
+    "suggestions": "List[str]，儲存通過此節點且字典序最小的最多 3 個商品名稱",
+    "products": "輸入的商品名稱字串陣列",
+    "searchWord": "使用者逐字輸入的搜尋字串",
+    "root": "字典樹的空根節點 TrieNode",
+    "word": "排序後逐一插入字典樹的單一商品名稱",
+    "node": "在字典樹中向下走訪時的目前節點指標，前綴中斷後設為 None",
+    "ch": "目前正在處理的單一字元",
+    "result": "儲存搜尋字串每個前綴對應推薦清單的二維結果陣列"
+  },
+  "complexity": {
+    "time": "O(N log N * L + M)",
+    "space": "O(T)"
+  },
+  "summary": "採用標準字典樹（trie/standard）並於每個節點快取最多 3 筆推薦商品。先將 products 依字典序排序，再逐一插入字典樹；由於插入順序已保證由小到大，沿路徑走訪每個節點時只要 suggestions 長度小於 3 就直接加入該商品名稱，即可確保每個節點保存的都是該前綴下字典序最小的最多 3 個商品。查詢階段從 root 出發，逐字元走訪 searchWord：若目前節點非 None 且存在對應子節點，就向下移動並收集其 suggestions；一旦某個字元無法匹配，立即將 node 設為 None，確保後續所有更長的前綴皆直接回傳空清單 []。",
+  "entryPoint": "suggestedProducts",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.suggestions: List[str] = []  # <- [MOD] 以每個節點儲存最多 3 個字典序最小的推薦商品，取代單純的單字結尾標記",
+    "",
+    "",
+    "class Solution:",
+    "    def suggestedProducts(self, products: List[str], searchWord: str) -> List[List[str]]:",
+    "        root = TrieNode()",
+    "",
+    "        for word in sorted(products):  # <- [NEW] 插入前先依字典序排序商品，確保最先抵達每個節點的前 3 個商品即為字典序最小",
+    "            node = root",
+    "            for ch in word:",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "                if len(node.suggestions) < 3:  # <- [NEW] 沿著字典樹向下插入時，限制每個節點最多保留 3 筆推薦商品",
+    "                    node.suggestions.append(word)",
+    "",
+    "        result: List[List[str]] = []",
+    "        node = root",
+    "        for ch in searchWord:",
+    "            if node is not None and ch in node.children:  # <- [MOD] 只要前綴仍存在就沿字典樹往下走；一旦中斷便將 node 設為 None，使後續所有前綴皆回傳空清單",
+    "                node = node.children[ch]",
+    "                result.append(node.suggestions)",
+    "            else:",
+    "                node = None",
+    "                result.append([])",
+    "",
+    "        return result"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        [[mod|self.suggestions: List[str] = []|Store up to 3 lexicographically smallest matching products at each node instead of only an end-of-word flag|以每個節點儲存最多 3 個字典序最小的推薦商品，取代單純的單字結尾標記]]\n\n\nclass Solution:\n    def suggestedProducts(self, products: List[str], searchWord: str) -> List[List[str]]:\n        root = TrieNode()\n\n        for word in [[new|sorted(products)|Sort products lexicographically before insertion so the first 3 words reaching any node are automatically the lexicographically smallest|插入前先依字典序排序商品，確保最先抵達每個節點的前 3 個商品即為字典序最小]]:\n            node = root\n            for ch in word:\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n                [[new|if len(node.suggestions) < 3:|Cap each node's suggestion list at 3 items while walking down the Trie|沿著字典樹向下插入時，限制每個節點最多保留 3 筆推薦商品]]\n                    node.suggestions.append(word)\n\n        result: List[List[str]] = []\n        node = root\n        for ch in searchWord:\n            [[mod|if node is not None and ch in node.children:|Advance along the Trie while the prefix still exists; once broken, keep node as None so all remaining prefixes yield empty lists|只要前綴仍存在就沿字典樹往下走；一旦中斷便將 node 設為 None，使後續所有前綴皆回傳空清單]]\n                node = node.children[ch]\n                result.append(node.suggestions)\n            else:\n                node = None\n                result.append([])\n\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "products": [
+          "mobile",
+          "mouse",
+          "moneypot",
+          "monitor",
+          "mousepad"
+        ],
+        "searchWord": "mouse"
+      },
+      "expected": [
+        [
+          "mobile",
+          "moneypot",
+          "monitor"
+        ],
+        [
+          "mobile",
+          "moneypot",
+          "monitor"
+        ],
+        [
+          "mouse",
+          "mousepad"
+        ],
+        [
+          "mouse",
+          "mousepad"
+        ],
+        [
+          "mouse",
+          "mousepad"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "products": [
+          "havana"
+        ],
+        "searchWord": "havana"
+      },
+      "expected": [
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ],
+        [
+          "havana"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "products": [
+          "bags",
+          "baggage",
+          "banner",
+          "box",
+          "cloths"
+        ],
+        "searchWord": "xyz"
+      },
+      "expected": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "input": {
+        "products": [
+          "bags",
+          "baggage",
+          "banner",
+          "box",
+          "cloths"
+        ],
+        "searchWord": "bazc"
+      },
+      "expected": [
+        [
+          "baggage",
+          "bags",
+          "banner"
+        ],
+        [
+          "baggage",
+          "bags",
+          "banner"
+        ],
+        [],
+        []
+      ]
+    },
+    {
+      "input": {
+        "products": [
+          "apricot",
+          "apple",
+          "app",
+          "application",
+          "apply",
+          "apex"
+        ],
+        "searchWord": "app"
+      },
+      "expected": [
+        [
+          "apex",
+          "app",
+          "apple"
+        ],
+        [
+          "apex",
+          "app",
+          "apple"
+        ],
+        [
+          "app",
+          "apple",
+          "application"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "products": [
+          "car",
+          "cart",
+          "cat"
+        ],
+        "searchWord": "carpet"
+      },
+      "expected": [
+        [
+          "car",
+          "cart",
+          "cat"
+        ],
+        [
+          "car",
+          "cart",
+          "cat"
+        ],
+        [
+          "car",
+          "cart"
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "input": {
+        "products": [
+          "b",
+          "a",
+          "ab",
+          "ac",
+          "ad"
+        ],
+        "searchWord": "a"
+      },
+      "expected": [
+        [
+          "a",
+          "ab",
+          "ac"
+        ]
+      ]
+    }
+  ]
+}

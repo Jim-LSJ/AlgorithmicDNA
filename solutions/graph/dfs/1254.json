@@ -1,0 +1,354 @@
+{
+  "problemId": 1254,
+  "titleSlug": "number-of-closed-islands",
+  "title": "Number of Closed Islands",
+  "titleZh": "統計封閉島嶼的數目",
+  "difficulty": "Medium",
+  "rating": 1658.7,
+  "contest": "Weekly Contest 162",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-closed-islands/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_3.py",
+  "variableMapping": {
+    "grid": "代表陸地（0）與水域（1）的 m x n 二維矩陣，並原地將已造訪陸地淹沒為 1",
+    "rows": "網格的列數 m",
+    "cols": "網格的行數 n",
+    "directions": "上下左右四個相鄰方向的座標偏移量",
+    "r": "目前處理格子的列索引",
+    "c": "目前處理格子的行索引",
+    "stack": "迭代式 DFS 使用的座標堆疊，避免大網格遞迴溢位",
+    "dr": "四方向偏移量的列位移",
+    "dc": "四方向偏移量的行位移",
+    "nr": "相鄰格子的列索引",
+    "nc": "相鄰格子的行索引",
+    "count": "網格內部完全被水域包圍的封閉島嶼總數"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "本題中 0 代表陸地、1 代表水域，封閉島嶼是指四方向連通且不接觸網格四條邊界的陸地區域。採用兩階段四方向 DFS 洪水填充：第一階段先從四條邊界上的所有格子出發，以迭代式 DFS 原地將與邊界相連的非封閉陸地全部淹沒為 1（同時避免長條狀島嶼觸發遞迴深度上限）；第二階段掃描網格內部區域，每遇到一個尚未淹沒的陸地格子 0 即代表一座獨立的封閉島嶼，執行 DFS 將其整座淹沒並將計數 count 加 1。每個格子最多進出堆疊一次，時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "closedIsland",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def closedIsland(self, grid: List[List[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "",
+    "        def dfs(r: int, c: int) -> None:",
+    "            if grid[r][c] == 1:  # <- [MOD] 直接檢查格子是否為水域或已淹沒，取代額外的 visited 集合",
+    "                return",
+    "            grid[r][c] = 1  # <- [MOD] 原地將陸地 0 淹沒為水域 1 作為已造訪標記",
+    "            stack = [(r, c)]  # <- [MOD] 改用迭代式堆疊 DFS，避免大網格長條島嶼觸發遞迴深度限制",
+    "            while stack:",
+    "                r, c = stack.pop()",
+    "                for dr, dc in directions:",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0:  # <- [MOD] 本題陸地為 0，檢查相鄰未造訪的陸地格子並原地淹沒",
+    "                        grid[nr][nc] = 1",
+    "                        stack.append((nr, nc))",
+    "",
+    "        for r in range(rows):  # <- [NEW] 先從左、右兩側邊界啟動 DFS，淹沒所有接觸邊界的非封閉島嶼",
+    "            dfs(r, 0)",
+    "            dfs(r, cols - 1)",
+    "        for c in range(cols):  # <- [NEW] 再從上、下兩側邊界啟動 DFS，淹沒所有接觸邊界的非封閉島嶼",
+    "            dfs(0, c)",
+    "            dfs(rows - 1, c)",
+    "",
+    "        count = 0",
+    "        for r in range(1, rows - 1):  # <- [NEW] 掃描內部格子，每次遇到剩餘陸地 0 即淹沒整座封閉島嶼並累加計數",
+    "            for c in range(1, cols - 1):",
+    "                if grid[r][c] == 0:",
+    "                    dfs(r, c)",
+    "                    count += 1",
+    "        return count"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def closedIsland(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n\n        def dfs(r: int, c: int) -> None:\n            [[mod|if grid[r][c] == 1:|Skip water or already-sunk cells in-place instead of using a visited set|直接檢查格子是否為水域或已淹沒，取代額外的 visited 集合]]\n                return\n            [[mod|grid[r][c] = 1|Sink land cell 0 to water 1 in-place to mark visited|原地將陸地 0 淹沒為水域 1 作為已造訪標記]]\n            [[mod|stack = [(r, c)]|Use iterative stack DFS to avoid recursion limit on large grids|改用迭代式堆疊 DFS，避免大網格長條島嶼觸發遞迴深度限制]]\n            while stack:\n                r, c = stack.pop()\n                for dr, dc in directions:\n                    nr, nc = r + dr, c + dc\n                    [[mod|if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0:|Expand into adjacent land cells marked as 0 instead of 1|本題陸地為 0，檢查相鄰未造訪的陸地格子並原地淹沒]]\n                        grid[nr][nc] = 1\n                        stack.append((nr, nc))\n\n        [[new|for r in range(rows):|Flood-fill from left and right borders to eliminate non-closed islands|先從左、右兩側邊界啟動 DFS，淹沒所有接觸邊界的非封閉島嶼]]\n            dfs(r, 0)\n            dfs(r, cols - 1)\n        [[new|for c in range(cols):|Flood-fill from top and bottom borders to eliminate non-closed islands|再從上、下兩側邊界啟動 DFS，淹沒所有接觸邊界的非封閉島嶼]]\n            dfs(0, c)\n            dfs(rows - 1, c)\n\n        count = 0\n        [[new|for r in range(1, rows - 1):|Scan interior cells to flood-fill and count each remaining closed island|掃描內部格子，每次遇到剩餘陸地 0 即淹沒整座封閉島嶼並累加計數]]\n            for c in range(1, cols - 1):\n                if grid[r][c] == 0:\n                    dfs(r, c)\n                    count += 1\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "problemId": 1296,
+  "titleSlug": "divide-array-in-sets-of-k-consecutive-numbers",
+  "title": "Divide Array in Sets of K Consecutive Numbers",
+  "titleZh": "劃分陣列為連續數字的集合",
+  "difficulty": "Medium",
+  "rating": 1490.2,
+  "contest": "Weekly Contest 168",
+  "leetcodeUrl": "https://leetcode.com/problems/divide-array-in-sets-of-k-consecutive-numbers/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "k": "每組連續數字集合必須包含的元素個數",
+    "count": "記錄每個相異整數目前剩餘可用次數的頻率雜湊表",
+    "start": "由小到大遍歷的目前最小未消耗數值，作為新連續集合的起點",
+    "need": "以 start 為起點必須同時建立的連續集合組數（即 count[start]）",
+    "x": "檢查並扣除連續區間 [start, start + k - 1] 時的當前整數數值"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序搭配頻率雜湊表的貪婪分組策略（Greedy Frequency Grouping）。首先檢查陣列總長度是否能被 k 整除，若不能整除則必定無法完成劃分，直接回傳 False。接著以 Counter 統計每個整數的剩餘可用次數，並由小到大遍歷所有相異數值 start。對於當前最小的未消耗數值 start，因為陣列中已不存在比它更小的剩餘數值，它的所有剩餘次數 need = count[start] 必定只能作為新連續集合的起點，因此必須一次為連續區間 [start, start + k - 1] 內的每個數值 x 各扣除 need 次。若區間內任一數值的剩餘次數小於 need，代表無法湊齊所需的連續集合，立即回傳 False。由於每次內層迴圈成功執行皆會消耗至少 need * k >= k 個元素，所有內層迴圈的總迭代次數不超過陣列長度 n，整體時間複雜度由排序相異數值主導為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "isPossibleDivide",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def isPossibleDivide(self, nums: List[int], k: int) -> bool:",
+    "        if len(nums) % k != 0:  # <- [NEW] 檢查陣列長度是否能被 k 整除，否則必無法分組",
+    "            return False",
+    "        count = Counter(nums)  # <- [NEW] 統計每個整數的剩餘可用次數",
+    "        for start in sorted(count):  # <- [NEW] 由小到大遍歷相異數值，將最小剩餘數值作為新連續集合的起點",
+    "            need = count[start]  # <- [NEW] 剩餘的 start 無法接在更小數值後，必須全部作為新連續集合的起點",
+    "            if need > 0:",
+    "                for x in range(start, start + k):  # <- [NEW] 檢查連續區間內每個數值是否至少有 need 個並同步扣除",
+    "                    if count[x] < need:  # <- [NEW] 若區間內任一數值剩餘次數不足 need，立即回傳 False",
+    "                        return False",
+    "                    count[x] -= need",
+    "        return True"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def isPossibleDivide(self, nums: List[int], k: int) -> bool:\n        [[new|if len(nums) % k != 0:|Check if total elements can be evenly divided into sets of size k|檢查陣列長度是否能被 k 整除，否則必無法分組]]\n            return False\n        [[new|count = Counter(nums)|Count the remaining frequency of each number|統計每個整數的剩餘可用次數]]\n        [[new|for start in sorted(count):|Iterate distinct numbers in ascending order as greedy set starts|由小到大遍歷相異數值，將最小剩餘數值作為新連續集合的起點]]\n            [[new|need = count[start]|All remaining copies of start must initiate sets of k consecutive numbers|剩餘的 start 無法接在更小數值後，必須全部作為新連續集合的起點]]\n            if need > 0:\n                [[new|for x in range(start, start + k):|Verify and consume need copies of every consecutive number in the set|檢查連續區間內每個數值是否至少有 need 個並同步扣除]]\n                    [[new|if count[x] < need:|Fail early if any consecutive number has insufficient remaining copies|若區間內任一數值剩餘次數不足 need，立即回傳 False]]\n                        return False\n                    count[x] -= need\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5,
+          6
+        ],
+        "k": 4
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          1,
+          2,
+          3,
+          4,
+          3,
+          4,
+          5,
+          9,
+          10,
+          11
+        ],
+        "k": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 3
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "k": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          10,
+          15
+        ],
+        "k": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "k": 2
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          4
+        ],
+        "k": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          5
+        ],
+        "k": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 3
+      },
+      "expected": false
+    }
+  ]
+}
