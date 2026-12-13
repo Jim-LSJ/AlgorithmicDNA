@@ -1,0 +1,131 @@
+{
+  "problemId": 1140,
+  "titleSlug": "stone-game-ii",
+  "title": "Stone Game II",
+  "titleZh": "石子遊戲 II",
+  "difficulty": "Medium",
+  "rating": 2035.0,
+  "contest": "Weekly Contest 147",
+  "leetcodeUrl": "https://leetcode.com/problems/stone-game-ii/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Minimax",
+    "Prefix Sum",
+    "Game Theory",
+    "Zero-Sum Game"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "piles": "輸入的石子堆陣列，piles[i] 表示第 i 堆的石子數量",
+    "n": "石子堆的總數 len(piles)",
+    "suffix": "後綴和陣列，suffix[i] 表示從第 i 堆到最後一堆的剩餘石子總數",
+    "i": "目前剩餘石子區間 [i, n - 1] 的起始索引（同時亦用於由右向左建立後綴和）",
+    "dfs": "帶 @lru_cache(None) 記憶化的遞迴函式，回傳從第 i 堆開始且參數為 m 時當前玩家可獲得的最大石子數",
+    "m": "當前行動上限參數 M，本回合玩家可取走前 1 到 2 * m 堆石子",
+    "res": "在狀態 (i, m) 下枚舉所有合法取堆數 x 後，當前玩家能取得的最大石子總數",
+    "x": "當前玩家本回合選擇取走的石子堆數，範圍為 1 到 2 * m"
+  },
+  "complexity": {
+    "time": "O(n^3)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用由上而下記憶化區間動態規劃（Top-Down Memoized Interval DP）搭配後綴和與零和賽局極小極大（Minimax）思維求解。先由右向左建立後綴和陣列 suffix，使 suffix[i] 在 O(1) 時間內給出剩餘區間 piles[i..n-1] 的石子總數。定義記憶化遞迴函式 dfs(i, m) 表示目前從第 i 堆開始、上限參數為 m 時，輪到行動的當前玩家所能取得的最大石子總數。若 i + 2 * m >= n，代表當前玩家可直接一次取走剩餘的所有石子堆，基底回傳 suffix[i]。否則枚舉當前玩家取走 x 堆（1 <= x <= 2 * m），對手將從狀態 (i + x, max(m, x)) 開始取得其最佳分數 dfs(i + x, max(m, x))；由於兩人得分之和必等於剩餘總數 suffix[i]，當前玩家的得分即為 suffix[i] - dfs(i + x, max(m, x))，對所有合法 x 取最大值即可。狀態總數為 O(n^2)（i 與 m 皆受限於 n），每個狀態枚舉 O(n) 個 x，總時間複雜度 O(n^3)，空間複雜度 O(n^2)。",
+  "entryPoint": "stoneGameII",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def stoneGameII(self, piles: List[int]) -> int:",
+    "        n = len(piles)",
+    "        suffix = [0] * (n + 1)  # <- [NEW] 建立後綴和陣列，快速查詢從第 i 堆起的剩餘石子總數",
+    "        for i in range(n - 1, -1, -1):  # <- [NEW] 由右向左累加計算每個位置的後綴和",
+    "            suffix[i] = suffix[i + 1] + piles[i]",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(i: int, m: int) -> int:  # <- [MOD] 狀態改為剩餘起始索引 i 與上限參數 m，取代區間雙端點 (left, right)",
+    "            if i + 2 * m >= n:  # <- [MOD] 若本回合最多可取 2 * m 堆已涵蓋所有剩餘石子，直接全取",
+    "                return suffix[i]  # <- [MOD] 基底回傳從第 i 堆起的全部剩餘石子總數",
+    "",
+    "            res = 0",
+    "            for x in range(1, 2 * m + 1):  # <- [MOD] 枚舉本回合取走的堆數 x（1 <= x <= 2 * m）",
+    "                res = max(res, suffix[i] - dfs(i + x, max(m, x)))  # <- [MOD] 剩餘總石子數扣除對手在下一狀態的最佳得分，取最大值",
+    "            return res",
+    "",
+    "        return dfs(0, 1)  # <- [MOD] 從第 0 堆且初始參數 M = 1 開始求解 Alice 的最大石子數"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def stoneGameII(self, piles: List[int]) -> int:\n        n = len(piles)\n        [[new|suffix = [0] * (n + 1)|Allocate suffix sum array to query total remaining stones from index i in O(1)|建立後綴和陣列，快速查詢從第 i 堆起的剩餘石子總數]]\n        [[new|for i in range(n - 1, -1, -1):|Accumulate suffix sums from right to left|由右向左累加計算每個位置的後綴和]]\n            suffix[i] = suffix[i + 1] + piles[i]\n\n        @lru_cache(None)\n        [[mod|def dfs(i: int, m: int) -> int:|State tracks starting pile index i and limit parameter m instead of (left, right) endpoints|狀態改為剩餘起始索引 i 與上限參數 m，取代區間雙端點 (left, right)]]\n            [[mod|if i + 2 * m >= n:|Base case: current player can take all remaining piles in one turn|若本回合最多可取 2 * m 堆已涵蓋所有剩餘石子，直接全取]]\n                [[mod|return suffix[i]|Return the sum of all remaining stones from index i|基底回傳從第 i 堆起的全部剩餘石子總數]]\n\n            res = 0\n            [[mod|for x in range(1, 2 * m + 1):|Enumerate the number of piles x taken this turn from 1 to 2 * m|枚舉本回合取走的堆數 x（1 <= x <= 2 * m）]]\n                [[mod|res = max(res, suffix[i] - dfs(i + x, max(m, x)))|Subtract opponent's optimal score on the next state from remaining total stones and maximize|剩餘總石子數扣除對手在下一狀態的最佳得分，取最大值]]\n            return res\n\n        [[mod|return dfs(0, 1)|Start at pile index 0 with initial parameter M = 1 to get Alice's maximum stones|從第 0 堆且初始參數 M = 1 開始求解 Alice 的最大石子數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "piles": [
+          2,
+          7,
+          9,
+          4,
+          4
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "piles": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          100
+        ]
+      },
+      "expected": 104
+    },
+    {
+      "input": {
+        "piles": [
+          5
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "piles": [
+          3,
+          7
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "piles": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "piles": [
+          100,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 102
+    }
+  ]
+}

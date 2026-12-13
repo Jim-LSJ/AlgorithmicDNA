@@ -1,0 +1,136 @@
+{
+  "problemId": 1124,
+  "titleSlug": "longest-well-performing-interval",
+  "title": "Longest Well-Performing Interval",
+  "titleZh": "表現良好的最長時間段",
+  "difficulty": "Medium",
+  "rating": 1908.4,
+  "contest": "Weekly Contest 145",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-well-performing-interval/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Stack",
+    "Monotonic Stack",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/subarray-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/subarray-sum_1.py",
+  "variableMapping": {
+    "hours": "hours (輸入的每日工作時數整數陣列)",
+    "max_len": "max_len (目前找到表現良好的最長時間段長度)",
+    "curr_sum": "curr_sum (將勞累日視為 +1、非勞累日視為 -1 後的累積前綴和)",
+    "first_seen": "first_seen (雜湊表，記錄每個前綴和首次出現的最早索引)",
+    "i": "i (目前遍歷到的日期索引)",
+    "h": "h (目前遍歷到的當日工作時數)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "將工時嚴格大於 8 小時的勞累日視為 +1、非勞累日視為 -1，題目即轉化為「尋找元素總和大於 0 的最長連續子陣列」（Prefix Sum + HashMap）。遍歷陣列時維護前綴和 curr_sum 與雜湊表 first_seen（僅記錄每個前綴和首次出現的最早索引）。若 curr_sum > 0，代表從第 0 天至第 i 天的整段區間皆表現良好，直接更新 max_len = i + 1；若 curr_sum <= 0，由於前綴和從 0 出發且每步僅增減 1（具連續性），若存在任何更早的前綴和 <= curr_sum - 1，其最早出現位置必然是 curr_sum - 1 首次出現的索引，因此僅需查詢 first_seen[curr_sum - 1] 並更新 max_len = max(max_len, i - first_seen[curr_sum - 1])。最後以 first_seen.setdefault(curr_sum, i) 保留最早索引。單次遍歷即可完成，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "longestWPI",
+  "devPreview": [
+    "class Solution:",
+    "    def longestWPI(self, hours: list[int]) -> int:",
+    "        max_len = 0  # <- [MOD] 改以 max_len 追蹤表現良好的最長時間段長度，而非累計子陣列數量",
+    "        curr_sum = 0",
+    "        first_seen = {}  # <- [MOD] 改以雜湊表 first_seen 記錄每個前綴和最早出現的索引，而非出現頻率",
+    "        for i, h in enumerate(hours):  # <- [MOD] 同時遍歷索引 i 與每日工時 h，以便計算時間段長度",
+    "            curr_sum += 1 if h > 8 else -1  # <- [MOD] 將工時大於 8 的勞累日轉為 +1、非勞累日轉為 -1，使總和大於 0 代表表現良好",
+    "            if curr_sum > 0:  # <- [MOD] 檢查從第 0 天至第 i 天的整個前綴是否為表現良好的時間段",
+    "                max_len = i + 1  # <- [MOD] 整個前綴區間皆有效，直接將最長長度更新為 i + 1",
+    "            elif curr_sum - 1 in first_seen:  # <- [MOD] 當 curr_sum <= 0 時，因每步僅加減 1，最早出現的 curr_sum - 1 索引即為最佳左端點",
+    "                max_len = max(max_len, i - first_seen[curr_sum - 1])  # <- [MOD] 以目前索引減去 curr_sum - 1 最早出現的索引來更新最大長度 max_len",
+    "            first_seen.setdefault(curr_sum, i)  # <- [MOD] 僅記錄每個前綴和首次出現的索引，不覆蓋既有值以最大化後續區間長度",
+    "",
+    "        return max_len  # <- [MOD] 回傳找到的表現良好最長時間段長度"
+  ],
+  "annotatedCode": "class Solution:\n    def longestWPI(self, hours: list[int]) -> int:\n        [[mod|max_len = 0|Track the longest well-performing interval length instead of counting subarrays|改以 max_len 追蹤表現良好的最長時間段長度，而非累計子陣列數量]]\n        curr_sum = 0\n        [[mod|first_seen = {}|Store the earliest index of each prefix sum instead of its frequency|改以雜湊表 first_seen 記錄每個前綴和最早出現的索引，而非出現頻率]]\n        [[mod|for i, h in enumerate(hours):|Iterate with index i and daily hours h to compute interval lengths|同時遍歷索引 i 與每日工時 h，以便計算時間段長度]]\n            [[mod|curr_sum += 1 if h > 8 else -1|Map tiring days (> 8 hours) to +1 and non-tiring days to -1 so positive sum means well-performing|將工時大於 8 的勞累日轉為 +1、非勞累日轉為 -1，使總和大於 0 代表表現良好]]\n            [[mod|if curr_sum > 0:|Check if the entire prefix 0..i has more tiring days than non-tiring days|檢查從第 0 天至第 i 天的整個前綴是否為表現良好的時間段]]\n                [[mod|max_len = i + 1|Entire prefix 0..i is valid and maximizes length ending at i|整個前綴區間皆有效，直接將最長長度更新為 i + 1]]\n            [[mod|elif curr_sum - 1 in first_seen:|When curr_sum <= 0, unit-step continuity guarantees the earliest prefix sum <= curr_sum - 1 occurs at curr_sum - 1|當 curr_sum <= 0 時，因每步僅加減 1，最早出現的 curr_sum - 1 索引即為最佳左端點]]\n                [[mod|max_len = max(max_len, i - first_seen[curr_sum - 1])|Update max_len using the distance from the earliest index of curr_sum - 1|以目前索引減去 curr_sum - 1 最早出現的索引來更新最大長度 max_len]]\n            [[mod|first_seen.setdefault(curr_sum, i)|Record only the earliest index for each prefix sum to maximize future interval lengths|僅記錄每個前綴和首次出現的索引，不覆蓋既有值以最大化後續區間長度]]\n\n        [[mod|return max_len|Return the length of the longest well-performing interval|回傳找到的表現良好最長時間段長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "hours": [
+          9,
+          9,
+          6,
+          0,
+          6,
+          6,
+          9
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "hours": [
+          6,
+          6,
+          6
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "hours": [
+          9
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "hours": [
+          8
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "hours": [
+          6,
+          9,
+          9
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "hours": [
+          6,
+          6,
+          9
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "hours": [
+          9,
+          6,
+          9
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "hours": [
+          6,
+          6,
+          6,
+          9,
+          9
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

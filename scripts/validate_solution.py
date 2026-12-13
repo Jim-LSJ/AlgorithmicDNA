@@ -487,6 +487,24 @@ def nested_to_raw(ni: NestedInteger):
     return [nested_to_raw(x) for x in ni.getList()]
 
 
+class MountainArray:
+    def __init__(self, arr: List[int], max_calls: int = 100):
+        self._arr = list(arr)
+        self._calls = 0
+        self._max_calls = max_calls
+
+    def get(self, index: int) -> int:
+        self._calls += 1
+        if self._calls > self._max_calls:
+            raise AssertionError(
+                f"Exceeded MountainArray.get() call limit ({self._calls} > {self._max_calls})"
+            )
+        return self._arr[index]
+
+    def length(self) -> int:
+        return len(self._arr)
+
+
 def strip_annotations(annotated_code: str) -> str:
     return ANNO_RE.sub(lambda m: m.group(2), annotated_code)
 
@@ -583,6 +601,7 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
         "Employee": Employee,
         "Master": Master,
         "NestedInteger": NestedInteger,
+        "MountainArray": MountainArray,
         "list_to_linked": list_to_linked,
         "linked_to_list": linked_to_list,
         "list_to_tree": list_to_tree,
@@ -867,6 +886,7 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
         random_list_inputs = set(tc.get("randomListInputs", []))
         random_list_output = bool(tc.get("randomListOutput", False))
         cyclic_linked_inputs = set(tc.get("cyclicLinkedListInputs", []))
+        mountain_array_inputs = set(tc.get("mountainArrayInputs", []))
         cycle_pos = tc.get("cyclePos", -1)
         cycle_node_index_output = bool(tc.get("cycleNodeIndexOutput", False))
         intersect_cfg = tc.get("intersectLinkedLists")
@@ -927,6 +947,8 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
             elif k in random_list_inputs:
                 kwargs[k] = list_to_random_list(v)
                 orig_random_list = kwargs[k]
+            elif k in mountain_array_inputs:
+                kwargs[k] = MountainArray(v, int(tc.get("maxGetCalls", 100)))
             elif isinstance(v, list):
                 kwargs[k] = copy.deepcopy(v)
             else:
@@ -1231,6 +1253,102 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
             ):
                 _dists = [abs(r - _rc) + abs(c - _cc) for r, c in actual]
                 matched = all(_dists[i] <= _dists[i + 1] for i in range(len(_dists) - 1))
+            else:
+                matched = False
+        elif tc.get("gardenNoAdjTest"):
+            _n = inp["n"]
+            _paths = inp["paths"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == _n
+                and all(type(c) is int and 1 <= c <= 4 for c in actual)
+                and all(actual[u - 1] != actual[v - 1] for u, v in _paths)
+            )
+        elif tc.get("longestDupSubstringTest"):
+            _s = inp["s"]
+            if expected == 0:
+                matched = actual == ""
+            elif isinstance(actual, str) and len(actual) == expected:
+                _first = _s.find(actual)
+                matched = _first != -1 and _s.find(actual, _first + 1) != -1
+            else:
+                matched = False
+        elif tc.get("distantBarcodesTest"):
+            _src = inp["barcodes"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == len(_src)
+                and all(type(x) is int for x in actual)
+                and sorted(actual) == sorted(_src)
+                and all(actual[i] != actual[i + 1] for i in range(len(actual) - 1))
+            )
+        elif tc.get("shortestCommonSupersequenceTest"):
+            _s1, _s2 = inp["str1"], inp["str2"]
+            def _is_subseq(sub: str, full: str) -> bool:
+                it = iter(full)
+                return all(ch in it for ch in sub)
+            matched = (
+                isinstance(actual, str)
+                and len(actual) == expected
+                and _is_subseq(_s1, actual)
+                and _is_subseq(_s2, actual)
+            )
+        elif tc.get("maxDepthAfterSplitTest"):
+            _seq = inp["seq"]
+            if (
+                isinstance(actual, list)
+                and len(actual) == len(_seq)
+                and all(type(x) is int and x in (0, 1) for x in actual)
+            ):
+                _bal = [0, 0]
+                _max_d = [0, 0]
+                _ok = True
+                for _ch, _g in zip(_seq, actual):
+                    _bal[_g] += 1 if _ch == "(" else -1
+                    if _bal[_g] < 0:
+                        _ok = False
+                        break
+                    if _bal[_g] > _max_d[_g]:
+                        _max_d[_g] = _bal[_g]
+                matched = _ok and _bal[0] == 0 and _bal[1] == 0 and max(_max_d) == expected
+            else:
+                matched = False
+        elif tc.get("smallestSufficientTeamTest"):
+            _req = set(inp["req_skills"])
+            _people = inp["people"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == expected
+                and all(type(i) is int and 0 <= i < len(_people) for i in actual)
+                and len(set(actual)) == len(actual)
+                and {s for i in actual for s in _people[i]} >= _req
+            )
+        elif tc.get("alphabetBoardPathTest"):
+            _target = inp["target"]
+            _board = ["abcde", "fghij", "klmno", "pqrst", "uvwxy", "z"]
+            if isinstance(actual, str) and len(actual) == expected:
+                _r, _c = 0, 0
+                _out = []
+                _ok = True
+                for _mv in actual:
+                    if _mv == "U":
+                        _r -= 1
+                    elif _mv == "D":
+                        _r += 1
+                    elif _mv == "L":
+                        _c -= 1
+                    elif _mv == "R":
+                        _c += 1
+                    elif _mv == "!":
+                        _out.append(_board[_r][_c])
+                        continue
+                    else:
+                        _ok = False
+                        break
+                    if not (0 <= _r < len(_board) and 0 <= _c < len(_board[_r])):
+                        _ok = False
+                        break
+                matched = _ok and "".join(_out) == _target
             else:
                 matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):

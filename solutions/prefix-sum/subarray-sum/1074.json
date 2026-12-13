@@ -1,0 +1,149 @@
+{
+  "problemId": 1074,
+  "titleSlug": "number-of-submatrices-that-sum-to-target",
+  "title": "Number of Submatrices That Sum to Target",
+  "titleZh": "元素和為目標值的子矩陣數量",
+  "difficulty": "Hard",
+  "rating": 2189.4,
+  "contest": "Weekly Contest 139",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-submatrices-that-sum-to-target/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Matrix",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/subarray-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/subarray-sum_1.py",
+  "variableMapping": {
+    "matrix": "matrix (輸入的二維整數矩陣，大小為 m × n)",
+    "target": "target (目標子矩陣元素總和，對應模板參數 target)",
+    "m": "m (矩陣的列數)",
+    "n": "n (矩陣的欄數)",
+    "count": "count (目前累計總和等於 target 的非空子矩陣數量)",
+    "r1": "r1 (子矩陣的上邊界列索引)",
+    "r2": "r2 (子矩陣的下邊界列索引)",
+    "col_sums": "col_sums (壓縮後的一維欄總和陣列，col_sums[c] 表示第 c 欄在列區間 r1 至 r2 的元素總和)",
+    "c": "c (累加欄總和時遍歷的欄索引)",
+    "curr_sum": "curr_sum (在壓縮陣列 col_sums 上從第 0 欄累加至當前欄的累積前綴和)",
+    "prefix_sum_freq": "prefix_sum_freq (雜湊表，記錄在目前上下列邊界下各個前綴和值已出現的次數)",
+    "num": "num (目前遍歷到的壓縮欄總和元素值)"
+  },
+  "complexity": {
+    "time": "O(m^2 * n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為一維前綴和搭配頻率雜湊表（subarray-sum_1.py）向二維矩陣的經典降維擴展。透過外層雙迴圈枚舉子矩陣的上邊界 r1 與下邊界 r2，並維護長度為 n 的壓縮陣列 col_sums（其中 col_sums[c] 累加第 c 欄從第 r1 列到第 r2 列的元素和），即可將「在固定上下邊界內尋找總和為 target 的子矩陣」完全等價轉化為在一維陣列 col_sums 上尋找「和為 target 的連續子陣列數量」（即 LC #560）。每確定一組 (r1, r2)，重置 curr_sum 與 prefix_sum_freq 並單次掃描 col_sums：若 curr_sum == target 則 count 加 1，接著累加 prefix_sum_freq[curr_sum - target]，最後更新 prefix_sum_freq[curr_sum] += 1。共有 O(m^2) 組列邊界配對，每次壓縮與一維掃描耗時 O(n)，總時間複雜度為 O(m^2 * n)；僅需維護長度 n 的 col_sums 與最多 n 個鍵的雜湊表，空間複雜度為 O(n)。",
+  "entryPoint": "numSubmatrixSumTarget",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def numSubmatrixSumTarget(self, matrix: list[list[int]], target: int) -> int:",
+    "        m, n = len(matrix), len(matrix[0])  # <- [NEW] 取得矩陣列數 m 與欄數 n，用於枚舉上下邊界並壓縮欄總和",
+    "        count = 0",
+    "        for r1 in range(m):  # <- [NEW] 固定子矩陣的上邊界列索引 r1",
+    "            col_sums = [0] * n  # <- [NEW] 初始化壓縮後的一維欄總和陣列，記錄從第 r1 列累加至第 r2 列的每欄總和",
+    "            for r2 in range(r1, m):  # <- [NEW] 向下枚舉並擴展子矩陣的下邊界列索引 r2",
+    "                for c in range(n):  # <- [NEW] 將第 r2 列各欄數值累加進壓縮後的欄總和陣列",
+    "                    col_sums[c] += matrix[r2][c]  # <- [NEW] 更新第 c 欄在列區間 r1 至 r2 內的總和",
+    "",
+    "                curr_sum = 0",
+    "                prefix_sum_freq = defaultdict(int)",
+    "                for num in col_sums:  # <- [MOD] 對壓縮後的欄總和陣列 col_sums 套用一維前綴和計數，取代原本的輸入陣列 nums",
+    "                    curr_sum += num",
+    "                    if curr_sum == target:",
+    "                        count += 1",
+    "",
+    "                    count += prefix_sum_freq[curr_sum - target]",
+    "                    prefix_sum_freq[curr_sum] += 1",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def numSubmatrixSumTarget(self, matrix: list[list[int]], target: int) -> int:\n        [[new|m, n = len(matrix), len(matrix[0])|Get matrix dimensions m and n for row-pair enumeration and column compression|取得矩陣列數 m 與欄數 n，用於枚舉上下邊界並壓縮欄總和]]\n        count = 0\n        [[new|for r1 in range(m):|Fix the top row boundary r1 of the submatrix|固定子矩陣的上邊界列索引 r1]]\n            [[new|col_sums = [0] * n|Initialize compressed 1D column sums for rows from r1 to r2|初始化壓縮後的一維欄總和陣列，記錄從第 r1 列累加至第 r2 列的每欄總和]]\n            [[new|for r2 in range(r1, m):|Expand the bottom row boundary r2 downward|向下枚舉並擴展子矩陣的下邊界列索引 r2]]\n                [[new|for c in range(n):|Accumulate row r2 into each column's running sum|將第 r2 列各欄數值累加進壓縮後的欄總和陣列]]\n                    [[new|col_sums[c] += matrix[r2][c]|Update compressed column sum for column c across rows r1 to r2|更新第 c 欄在列區間 r1 至 r2 內的總和]]\n\n                curr_sum = 0\n                prefix_sum_freq = defaultdict(int)\n                [[mod|for num in col_sums:|Apply 1D subarray-sum counting on compressed column sums instead of a 1D input array|對壓縮後的欄總和陣列 col_sums 套用一維前綴和計數，取代原本的輸入陣列 nums]]\n                    curr_sum += num\n                    if curr_sum == target:\n                        count += 1\n\n                    count += prefix_sum_freq[curr_sum - target]\n                    prefix_sum_freq[curr_sum] += 1\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "matrix": [
+          [0, 1, 0],
+          [1, 1, 1],
+          [0, 1, 0]
+        ],
+        "target": 0
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "matrix": [
+          [1, -1],
+          [-1, 1]
+        ],
+        "target": 0
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "matrix": [
+          [904]
+        ],
+        "target": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "matrix": [
+          [5]
+        ],
+        "target": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "matrix": [
+          [-1, -2],
+          [-3, -4]
+        ],
+        "target": -3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "matrix": [
+          [1, 2, -1, 2, 1]
+        ],
+        "target": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "matrix": [
+          [1],
+          [-1],
+          [1],
+          [-1]
+        ],
+        "target": 0
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "matrix": [
+          [0, 0],
+          [0, 0]
+        ],
+        "target": 0
+      },
+      "expected": 9
+    }
+  ]
+}

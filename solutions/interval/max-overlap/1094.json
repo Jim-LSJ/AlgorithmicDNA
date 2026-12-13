@@ -1,0 +1,113 @@
+{
+  "problemId": 1094,
+  "titleSlug": "car-pooling",
+  "title": "Car Pooling",
+  "titleZh": "拼車",
+  "difficulty": "Medium",
+  "rating": 1441.4,
+  "contest": "Weekly Contest 142",
+  "leetcodeUrl": "https://leetcode.com/problems/car-pooling/",
+  "officialTags": [
+    "Array",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Simulation",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "interval/max-overlap"
+  ],
+  "templateVariant": "patterns/interval/max-overlap_1.py",
+  "variableMapping": {
+    "trips": "行程陣列，每筆 [num, start, end] 表示於 start 上車、end 下車的乘客人數",
+    "capacity": "車輛最大可容納的乘客座位上限",
+    "events": "掃描線事件列表，儲存 (位置, 乘客淨變化量) 元組；上車為 +num、下車為 -num",
+    "num": "單趟行程的載客人數（區間權重）",
+    "start": "該趟行程的上車地點（對應模板的區間起點）",
+    "end": "該趟行程的下車地點（對應模板的區間終點）",
+    "count": "掃描線推進過程中當前車上的乘客總數",
+    "val": "當前事件觸發的乘客人數變化量（+num 或 -num）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題直接對應 interval/max-overlap 掃描線模板，並將單位權重 +1/-1 改為加權乘客人數 +num/-num。對每趟行程 [num, start, end]，在事件列表 events 中加入上車事件 (start, num) 與下車事件 (end, -num)。將 events 依元組字典序升序排序後，不僅會由西向東依地點順序掃描，當同一站同時有下車（負值）與上車（正值）事件時，由於 -num < num，排序結果會天然先執行所有下車事件再執行上車事件，完全符合題目「同站先下車後上車」的規則。掃描過程中累加當前車上人數 count，一旦 count > capacity 立即提前回傳 False；若全程皆未超載則回傳 True。時間複雜度為 O(n log n)，空間複雜度為 O(n)（其中 n 為行程筆數），且不依賴座標範圍上限。",
+  "entryPoint": "carPooling",
+  "devPreview": [
+    "class Solution:",
+    "    def carPooling(self, trips: list[list[int]], capacity: int) -> bool:",
+    "        events = []",
+    "        for num, start, end in trips:  # <- [MOD] 從每趟行程解包載客人數 num 與上車地點 start、下車地點 end",
+    "            events.append((start, num))  # <- [MOD] 在上車點記錄加權 +num 事件（取代模板的固定 +1）",
+    "            events.append((end, -num))  # <- [MOD] 在下車點記錄加權 -num 事件，排序時確保同站先下車後上車",
+    "        events.sort()",
+    "",
+    "        count = 0",
+    "        for _, val in events:",
+    "            count += val",
+    "            if count > capacity:  # <- [MOD] 每次人數變動後即時檢查是否超出座位上限 capacity，超載即提前回傳 False",
+    "                return False",
+    "",
+    "        return True"
+  ],
+  "annotatedCode": "class Solution:\n    def carPooling(self, trips: list[list[int]], capacity: int) -> bool:\n        events = []\n        [[mod|for num, start, end in trips:|Unpack passenger count num with pickup start and drop-off end from each trip|從每趟行程解包載客人數 num 與上車地點 start、下車地點 end]]\n            [[mod|events.append((start, num))|Record weighted +num pickup event instead of unit +1|在上車點記錄加權 +num 事件（取代模板的固定 +1）]]\n            [[mod|events.append((end, -num))|Record weighted -num drop-off event so sorting handles drop-offs before pickups at the same location|在下車點記錄加權 -num 事件，排序時確保同站先下車後上車]]\n        events.sort()\n\n        count = 0\n        for _, val in events:\n            count += val\n            [[mod|if count > capacity:|Check capacity overflow at each event and return False early instead of tracking max_count|每次人數變動後即時檢查是否超出座位上限 capacity，超載即提前回傳 False]]\n                return False\n\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "trips": [[2, 1, 5], [3, 3, 7]],
+        "capacity": 4
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "trips": [[2, 1, 5], [3, 3, 7]],
+        "capacity": 5
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "trips": [[2, 1, 5], [3, 5, 7]],
+        "capacity": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "trips": [[4, 0, 1000], [6, 500, 1000]],
+        "capacity": 10
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "trips": [[4, 0, 1000], [7, 500, 1000]],
+        "capacity": 10
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "trips": [[3, 5, 8], [2, 1, 5], [2, 2, 5], [1, 5, 9]],
+        "capacity": 4
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "trips": [[5, 0, 1]],
+        "capacity": 4
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "trips": [[100, 0, 1000]],
+        "capacity": 100
+      },
+      "expected": true
+    }
+  ]
+}

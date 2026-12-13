@@ -1,0 +1,124 @@
+{
+  "problemId": 1106,
+  "titleSlug": "parsing-a-boolean-expression",
+  "title": "Parsing A Boolean Expression",
+  "titleZh": "解析布林運算式",
+  "difficulty": "Hard",
+  "rating": 1880.4,
+  "contest": "Weekly Contest 143",
+  "leetcodeUrl": "https://leetcode.com/problems/parsing-a-boolean-expression/",
+  "officialTags": [
+    "String",
+    "Stack",
+    "Recursion"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "expression": "輸入的合法布林運算式字串，對應模板的 s",
+    "stack": "保存邏輯運算子與布林值字元 ('t'、'f') 的 LIFO 堆疊，對應模板的 stack",
+    "ch": "當前由左至右掃描的字元，對應模板的 ch",
+    "has_true": "記錄當前括號作用域內是否包含至少一個真值 't'",
+    "has_false": "記錄當前括號作用域內是否包含至少一個假值 'f'",
+    "val": "自堆疊彈出的單一布林運算元字元",
+    "op": "自堆疊彈出的當前括號作用域邏輯運算子 ('!'、'&' 或 '|')"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "採用堆疊配對（Stack Pair Matching）的單趟掃描策略解析巢狀布林運算式 expression。由於題目保證運算式合法且每個邏輯運算子（'!'、'&'、'|'）後方必緊接一組括號，因此可直接忽略逗號 ',' 與左括號 '('，由邏輯運算子本身作為堆疊中各層括號作用域的邊界標記。由左至右掃描字元 ch：遇到運算子或布林值 ('t'、'f') 時直接推入 stack；遇到右括號 ')' 時，持續彈出堆疊頂端的布林運算元並以 has_true 與 has_false 記錄該層是否出現真值或假值，直到遇見支配此作用域的運算子 op。接著彈出 op 並依邏輯規則化簡：'!' 在 has_true 為真時推回 'f' 否則 't'；'&' 在 has_false 為真時推回 'f' 否則 't'；'|' 在 has_true 為真時推回 't' 否則 'f'。遍歷結束後堆疊僅剩最終化簡結果，回傳 stack[-1] == 't' 即可。每個字元至多進出堆疊一次，時間與空間複雜度皆為 O(N)。",
+  "entryPoint": "parseBoolExpr",
+  "devPreview": [
+    "class Solution:",
+    "    def parseBoolExpr(self, expression: str) -> bool:",
+    "        stack = []",
+    "        for ch in expression:",
+    "            if ch == \",\" or ch == \"(\":  # <- [NEW] 忽略逗號與左括號，改由邏輯運算子本身作為作用域邊界",
+    "                continue",
+    "            if ch == \")\":  # <- [MOD] 遇到右括號時結算最內層子運算式，取代模板的雜湊表配對檢查",
+    "                has_true = False  # <- [NEW] 追蹤當前作用域內是否出現過真值運算元",
+    "                has_false = False  # <- [NEW] 追蹤當前作用域內是否出現過假值運算元",
+    "                while stack[-1] in (\"t\", \"f\"):  # <- [MOD] 持續彈出當前層級的所有布林運算元直到遇見運算子，取代模板的單次彈出",
+    "                    val = stack.pop()",
+    "                    if val == \"t\":",
+    "                        has_true = True",
+    "                    else:",
+    "                        has_false = True",
+    "                op = stack.pop()  # <- [NEW] 彈出支配當前括號作用域的邏輯運算子",
+    "                if op == \"!\":",
+    "                    stack.append(\"f\" if has_true else \"t\")",
+    "                elif op == \"&\":",
+    "                    stack.append(\"f\" if has_false else \"t\")",
+    "                else:",
+    "                    stack.append(\"t\" if has_true else \"f\")",
+    "            else:",
+    "                stack.append(ch)",
+    "        return stack[-1] == \"t\"  # <- [MOD] 回傳堆疊中最終化簡出的布林結果，取代模板的空堆疊布林判斷"
+  ],
+  "annotatedCode": "class Solution:\n    def parseBoolExpr(self, expression: str) -> bool:\n        stack = []\n        for ch in expression:\n            [[new|if ch == \",\" or ch == \"(\":|Ignore commas and opening parentheses since operators mark scope boundaries|忽略逗號與左括號，改由邏輯運算子本身作為作用域邊界]]\n                continue\n            [[mod|if ch == \")\":|Evaluate the innermost sub-expression upon closing parenthesis instead of hash pair check|遇到右括號時結算最內層子運算式，取代模板的雜湊表配對檢查]]\n                [[new|has_true = False|Track whether any operand in the current scope evaluates to true|追蹤當前作用域內是否出現過真值運算元]]\n                [[new|has_false = False|Track whether any operand in the current scope evaluates to false|追蹤當前作用域內是否出現過假值運算元]]\n                [[mod|while stack[-1] in (\"t\", \"f\"):|Pop all evaluated boolean operands until reaching the scope operator instead of popping one char|持續彈出當前層級的所有布林運算元直到遇見運算子，取代模板的單次彈出]]\n                    val = stack.pop()\n                    if val == \"t\":\n                        has_true = True\n                    else:\n                        has_false = True\n                [[new|op = stack.pop()|Pop the logical operator governing the current parenthesized scope|彈出支配當前括號作用域的邏輯運算子]]\n                if op == \"!\":\n                    stack.append(\"f\" if has_true else \"t\")\n                elif op == \"&\":\n                    stack.append(\"f\" if has_false else \"t\")\n                else:\n                    stack.append(\"t\" if has_true else \"f\")\n            else:\n                stack.append(ch)\n        [[mod|return stack[-1] == \"t\"|Return the final reduced boolean value on stack instead of empty-stack check|回傳堆疊中最終化簡出的布林結果，取代模板的空堆疊布林判斷]]\n",
+  "testCases": [
+    {
+      "input": {
+        "expression": "&(|(f))"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "expression": "|(f,f,f,t)"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "expression": "!(&(f,t))"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "expression": "t"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "expression": "f"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "expression": "!(f)"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "expression": "&(t,t,t)"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "expression": "|(&(t,f,t),!(t),&(t,|(f,t)))"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "expression": "&(|(f,t),!(&(t,|(f,f))),!(f))"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "expression": "&(|(f,t),!(&(t,|(f,t))),!(f))"
+      },
+      "expected": false
+    }
+  ]
+}

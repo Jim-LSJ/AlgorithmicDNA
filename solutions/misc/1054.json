@@ -1,0 +1,114 @@
+{
+  "problemId": 1054,
+  "titleSlug": "distant-barcodes",
+  "title": "Distant Barcodes",
+  "titleZh": "距離相等的條碼",
+  "difficulty": "Medium",
+  "rating": 1701.6,
+  "contest": "Weekly Contest 138",
+  "leetcodeUrl": "https://leetcode.com/problems/distant-barcodes/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "barcodes": "輸入的條碼整數陣列",
+    "n": "條碼陣列的總長度",
+    "counts": "統計各條碼出現次數的雜湊表",
+    "max_val": "出現頻率最高的條碼數值",
+    "res": "存放重排結果的輸出陣列",
+    "idx": "當前寫入位置的索引，先依序填入偶數索引再切換至奇數索引",
+    "val": "遍歷其餘條碼時的當前條碼數值",
+    "freq": "當前條碼需要放置的出現次數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用貪婪奇偶交錯填位策略（Greedy Even/Odd Placement）在線性時間內完成條碼重排。首先以雜湊表 counts 統計各條碼出現頻率，並找出出現次數最多的條碼 max_val。由於題目保證必存在合法解，max_val 的次數必不超過 (n + 1) // 2，因此優先將其依序填入偶數索引 0, 2, 4, ...，可確保彼此不重複相鄰。接著將其餘所有條碼以任意順序繼續沿步長 2 填入剩餘偶數索引，當索引 idx >= n 時切換至奇數索引 1 繼續填寫 1, 3, 5, ...。因所有非眾數條碼的頻率皆不超過 n // 2，即使跨越偶數尾端折返至奇數開頭也不會與自身相鄰。整個過程無需排序或使用堆積，時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "rearrangeBarcodes",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "class Solution:",
+    "    def rearrangeBarcodes(self, barcodes: list[int]) -> list[int]:",
+    "        n = len(barcodes)",
+    "        counts = Counter(barcodes)",
+    "        max_val = max(counts, key=counts.get)  # <- [NEW] 找出出現頻率最高的條碼，無需完整排序即可達到 O(n) 時間",
+    "        res = [0] * n",
+    "        idx = 0",
+    "",
+    "        for _ in range(counts.pop(max_val)):  # <- [NEW] 優先將最高頻條碼填入偶數索引 0, 2, 4, ...，確保相鄰不重複",
+    "            res[idx] = max_val",
+    "            idx += 2",
+    "",
+    "        for val, freq in counts.items():",
+    "            for _ in range(freq):",
+    "                if idx >= n:  # <- [NEW] 偶數索引填滿後切換至奇數索引 1 開始交錯填入",
+    "                    idx = 1",
+    "                res[idx] = val",
+    "                idx += 2",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "from collections import Counter\n\nclass Solution:\n    def rearrangeBarcodes(self, barcodes: list[int]) -> list[int]:\n        n = len(barcodes)\n        counts = Counter(barcodes)\n        [[new|max_val = max(counts, key=counts.get)|Find the most frequent barcode in O(n) without full sorting|找出出現頻率最高的條碼，無需完整排序即可達到 O(n) 時間]]\n        res = [0] * n\n        idx = 0\n\n        [[new|for _ in range(counts.pop(max_val)):|Place the most frequent barcode at even indices 0, 2, 4, ... first to guarantee no adjacency|優先將最高頻條碼填入偶數索引 0, 2, 4, ...，確保相鄰不重複]]\n            res[idx] = max_val\n            idx += 2\n\n        for val, freq in counts.items():\n            for _ in range(freq):\n                [[new|if idx >= n:|Wrap from even indices to odd indices starting at 1 once even slots are full|偶數索引填滿後切換至奇數索引 1 開始交錯填入]]\n                    idx = 1\n                res[idx] = val\n                idx += 2\n\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "barcodes": [1, 1, 1, 2, 2, 2]
+      },
+      "expected": [1, 2, 1, 2, 1, 2],
+      "distantBarcodesTest": true
+    },
+    {
+      "input": {
+        "barcodes": [1, 1, 1, 1, 2, 2, 3, 3]
+      },
+      "expected": [1, 2, 1, 2, 1, 3, 1, 3],
+      "distantBarcodesTest": true
+    },
+    {
+      "input": {
+        "barcodes": [1]
+      },
+      "expected": [1],
+      "distantBarcodesTest": true
+    },
+    {
+      "input": {
+        "barcodes": [1, 1, 1, 1, 2, 2, 3]
+      },
+      "expected": [1, 2, 1, 2, 1, 3, 1],
+      "distantBarcodesTest": true
+    },
+    {
+      "input": {
+        "barcodes": [2, 2, 1, 3]
+      },
+      "expected": [2, 1, 2, 3],
+      "distantBarcodesTest": true
+    },
+    {
+      "input": {
+        "barcodes": [1, 1, 2, 2, 3, 3]
+      },
+      "expected": [1, 2, 1, 3, 2, 3],
+      "distantBarcodesTest": true
+    },
+    {
+      "input": {
+        "barcodes": [7, 7, 7, 8, 5, 7, 5, 5, 5, 8]
+      },
+      "expected": [7, 5, 7, 5, 7, 8, 7, 5, 8, 5],
+      "distantBarcodesTest": true
+    }
+  ]
+}

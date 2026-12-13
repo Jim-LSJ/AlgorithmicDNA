@@ -1,0 +1,98 @@
+{
+  "problemId": 1089,
+  "titleSlug": "duplicate-zeros",
+  "title": "Duplicate Zeros",
+  "titleZh": "複寫零",
+  "difficulty": "Easy",
+  "rating": 1262.6,
+  "contest": "Weekly Contest 141",
+  "leetcodeUrl": "https://leetcode.com/problems/duplicate-zeros/",
+  "officialTags": [
+    "Array",
+    "Two Pointers"
+  ],
+  "patternIds": [
+    "two-pointers/same-direction"
+  ],
+  "templateVariant": "patterns/two-pointers/same-direction_1.py",
+  "variableMapping": {
+    "arr": "欲原地複寫零的固定長度整數陣列（對應模板中的 nums）",
+    "n": "原陣列 arr 的固定長度",
+    "zeros": "原陣列中 0 的總個數，用於計算展開後的虛擬長度",
+    "slow": "反向寫入指標，由虛擬尾端 n + zeros - 1 向前推進（對應模板中的 slow）",
+    "fast": "反向讀取指標，由原陣列尾端 n - 1 向前掃描至 0（對應模板中的 fast）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用同向讀寫雙指標（Same-Direction Read/Write Pointers）原地陣列覆寫模板，並改為由後往前掃描寫入。先統計陣列中 0 的總數 zeros，得知若不截斷時的虛擬陣列尾端索引為 slow = n + zeros - 1。接著以讀取指標 fast 由原陣列尾端 n - 1 反向遍歷至 0：每一步先在 slow < n 時將 arr[fast] 寫入 arr[slow] 並遞減 slow；若 arr[fast] == 0，則再於 slow < n 時額外補寫一個 0 並再次遞減 slow。由於每輪開始時恆有 slow >= fast，且遇到 0 時恆有 slow > fast，因此反向寫入絕不會覆蓋尚未讀取的元素，同時能自然處理「某個 0 恰好落在截斷邊界、只能保留一個 0」的邊界情況。全陣列共掃描兩趟（計數與反向寫入），時間複雜度 O(n)，額外空間複雜度 O(1)。",
+  "entryPoint": "duplicateZeros",
+  "devPreview": [
+    "class Solution:",
+    "    def duplicateZeros(self, arr: list[int]) -> None:",
+    "        n = len(arr)",
+    "        zeros = arr.count(0)  # <- [NEW] 統計陣列中 0 的總數，以決定展開後的虛擬陣列長度",
+    "        slow = n + zeros - 1  # <- [MOD] 將寫入指標設於虛擬展開尾端並由後往前推進，避免覆蓋尚未讀取的元素",
+    "        for fast in range(n - 1, -1, -1):  # <- [MOD] 讀取指標由原陣列尾端反向掃描至開頭",
+    "            if slow < n:  # <- [MOD] 僅當虛擬寫入位置落在原陣列範圍內時才執行寫入",
+    "                arr[slow] = arr[fast]",
+    "            slow -= 1",
+    "            if arr[fast] == 0:  # <- [NEW] 遇到 0 時額外補寫一個重複的 0（若遞減後的位置仍在邊界內），自然處理截斷邊界的零",
+    "                if slow < n:",
+    "                    arr[slow] = 0",
+    "                slow -= 1"
+  ],
+  "annotatedCode": "class Solution:\n    def duplicateZeros(self, arr: list[int]) -> None:\n        n = len(arr)\n        [[new|zeros = arr.count(0)|Count total zeros to determine the virtual expanded array length|統計陣列中 0 的總數，以決定展開後的虛擬陣列長度]]\n        [[mod|slow = n + zeros - 1|Start write pointer at the virtual expanded end and move backward to avoid overwriting unread elements|將寫入指標設於虛擬展開尾端並由後往前推進，避免覆蓋尚未讀取的元素]]\n        [[mod|for fast in range(n - 1, -1, -1):|Scan backward from the last original element with the read pointer|讀取指標由原陣列尾端反向掃描至開頭]]\n            [[mod|if slow < n:|Write only when the virtual write position falls within the original array bounds|僅當虛擬寫入位置落在原陣列範圍內時才執行寫入]]\n                arr[slow] = arr[fast]\n            slow -= 1\n            [[new|if arr[fast] == 0:|When encountering a zero, write a second duplicate zero if the decremented position is in bounds|遇到 0 時額外補寫一個重複的 0（若遞減後的位置仍在邊界內），自然處理截斷邊界的零]]\n                if slow < n:\n                    arr[slow] = 0\n                slow -= 1\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [1, 0, 2, 3, 0, 4, 5, 0]
+      },
+      "inPlaceArg": "arr",
+      "expected": [1, 0, 0, 2, 3, 0, 0, 4]
+    },
+    {
+      "input": {
+        "arr": [1, 2, 3]
+      },
+      "inPlaceArg": "arr",
+      "expected": [1, 2, 3]
+    },
+    {
+      "input": {
+        "arr": [8, 4, 5, 0, 0, 0, 0, 7]
+      },
+      "inPlaceArg": "arr",
+      "expected": [8, 4, 5, 0, 0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "arr": [0, 0, 0]
+      },
+      "inPlaceArg": "arr",
+      "expected": [0, 0, 0]
+    },
+    {
+      "input": {
+        "arr": [0]
+      },
+      "inPlaceArg": "arr",
+      "expected": [0]
+    },
+    {
+      "input": {
+        "arr": [1, 0, 2, 0]
+      },
+      "inPlaceArg": "arr",
+      "expected": [1, 0, 0, 2]
+    },
+    {
+      "input": {
+        "arr": [1, 0, 2, 0, 3]
+      },
+      "inPlaceArg": "arr",
+      "expected": [1, 0, 0, 2, 0]
+    }
+  ]
+}

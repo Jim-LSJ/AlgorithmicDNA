@@ -1,0 +1,101 @@
+{
+  "problemId": 1048,
+  "titleSlug": "longest-string-chain",
+  "title": "Longest String Chain",
+  "titleZh": "最長字串鏈",
+  "difficulty": "Medium",
+  "rating": 1599.3,
+  "contest": "Weekly Contest 137",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-string-chain/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Two Pointers",
+    "String",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/lis"
+  ],
+  "templateVariant": "patterns/dp/lis_1.py",
+  "variableMapping": {
+    "words": "words (輸入的小寫英文字串陣列，依字串長度升序排序後進行 DP 轉移)",
+    "dp": "dp (雜湊表，dp[word] 表示以字串 word 結尾的最長字串鏈長度)",
+    "word": "word (當前枚舉作為字串鏈結尾的字串)",
+    "i": "i (當前嘗試從 word 中刪除的字元索引，範圍 0 至 len(word) - 1)",
+    "prev": "prev (刪除 word[i] 後形成的候選前驅字串)"
+  },
+  "complexity": {
+    "time": "O(n log n + n * L^2)",
+    "space": "O(n * L)"
+  },
+  "summary": "套用最長遞增子序列動態規劃模板（dp/lis 的 lis_1 變體），將狀態從索引陣列改為以字串為鍵的雜湊表。先將 words 依字串長度升序排序，確保每個較短的前驅字串都先完成計算；定義 dp[word] 為以 word 結尾的最長字串鏈長度，初始為 1。對每個字串 word，枚舉刪除任一位置 i 的字元得到候選前驅 prev = word[:i] + word[i + 1:]，若 prev 存在於 dp 中，則以 dp[prev] + 1 更新 dp[word] 的最大值。最後回傳 max(dp.values())。設字串數量為 n、最長字串長度為 L（L <= 16），時間複雜度為 O(n log n + n * L^2)，空間複雜度為 O(n * L)。",
+  "entryPoint": "longestStrChain",
+  "devPreview": [
+    "class Solution:",
+    "    def longestStrChain(self, words: list[str]) -> int:",
+    "        words.sort(key=len)  # <- [NEW] 依字串長度升序排序，確保所有較短的前驅字串皆先被計算",
+    "        dp = {}  # <- [MOD] 改以雜湊表 dp[word] 記錄以該字串結尾的最長鏈長度，支援 O(1) 查詢前驅字串",
+    "",
+    "        for word in words:",
+    "            dp[word] = 1",
+    "            for i in range(len(word)):  # <- [MOD] 枚舉刪除位置 i 來產生所有可能前驅，取代遍歷先前全部索引 j",
+    "                prev = word[:i] + word[i + 1:]  # <- [NEW] 刪除第 i 個字元構造候選前驅字串 prev",
+    "                if prev in dp:  # <- [MOD] 檢查候選前驅 prev 是否存在於 dp 中，取代原本的 nums[j] < nums[i] 數值比較",
+    "                    dp[word] = max(dp[word], dp[prev] + 1)",
+    "",
+    "        return max(dp.values())  # <- [MOD] 回傳雜湊表中所有字串結尾的最大鏈長度"
+  ],
+  "annotatedCode": "class Solution:\n    def longestStrChain(self, words: list[str]) -> int:\n        [[new|words.sort(key=len)|Sort words by length so every shorter predecessor is processed first|依字串長度升序排序，確保所有較短的前驅字串皆先被計算]]\n        [[mod|dp = {}|Use a hash map dp[word] instead of an index-based array for O(1) predecessor lookup|改以雜湊表 dp[word] 記錄以該字串結尾的最長鏈長度，支援 O(1) 查詢前驅字串]]\n\n        for word in words:\n            dp[word] = 1\n            [[mod|for i in range(len(word)):|Enumerate character index i to delete instead of scanning all earlier indices j|枚舉刪除位置 i 來產生所有可能前驅，取代遍歷先前全部索引 j]]\n                [[new|prev = word[:i] + word[i + 1:]|Form candidate predecessor by removing word[i]|刪除第 i 個字元構造候選前驅字串 prev]]\n                [[mod|if prev in dp:|Check whether the predecessor exists in dp instead of comparing nums[j] < nums[i]|檢查候選前驅 prev 是否存在於 dp 中，取代原本的 nums[j] < nums[i] 數值比較]]\n                    dp[word] = max(dp[word], dp[prev] + 1)\n\n        [[mod|return max(dp.values())|Return the maximum chain length among all words in the hash map|回傳雜湊表中所有字串結尾的最大鏈長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": ["a", "b", "ba", "bca", "bda", "bdca"]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "words": ["xbc", "pcxbcf", "xb", "cxbc", "pcxbc"]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "words": ["abcd", "dbqca"]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "words": ["a"]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "words": ["a", "a", "ba", "ba", "bca", "bdca"]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "words": ["abc", "abc", "abc"]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "words": ["a", "ab", "abc", "x", "xy", "xyz", "xyzw"]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "words": ["a", "abc", "abcde"]
+      },
+      "expected": 1
+    }
+  ]
+}

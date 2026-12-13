@@ -1,0 +1,154 @@
+{
+  "problemId": 1044,
+  "titleSlug": "longest-duplicate-substring",
+  "title": "Longest Duplicate Substring",
+  "titleZh": "最長重複子字串",
+  "difficulty": "Hard",
+  "rating": 2428.8,
+  "contest": "Weekly Contest 136",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-duplicate-substring/",
+  "officialTags": [
+    "String",
+    "Binary Search",
+    "Sliding Window",
+    "Rolling Hash",
+    "Suffix Array",
+    "Hash Function",
+    "Suffix Automaton",
+    "Suffix Tree",
+    "Z Algorithm",
+    "Boyer–Moore String-Search Algorithm"
+  ],
+  "patternIds": [
+    "binary-search/solution-space",
+    "sliding-window/rolling-hash"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "entryPoint": "longestDupSubstring",
+  "variableMapping": {
+    "n": "輸入字串 s 的長度",
+    "nums": "將小寫字母轉為 1..26 的整數陣列，供多項式滾動雜湊計算",
+    "base": "滾動雜湊基數（取質數 131）",
+    "mod1": "第一組滾動雜湊質數模數 10^9 + 7",
+    "mod2": "第二組滾動雜湊質數模數 10^9 + 9，用於雙雜湊防碰撞",
+    "best_start": "最近一次可行二分測試中，重複子字串的起始索引",
+    "is_feasible": "單調驗算函式，以雙模數 Rabin-Karp 滾動雜湊檢查是否存在長度為 length 的重複子字串",
+    "seen": "記錄當前長度已出現過的雙雜湊值對集合",
+    "low": "搜尋下界 1（最短可能的非空重複子字串長度）",
+    "high": "搜尋上界 n - 1（重複子字串長度必嚴格小於 n）",
+    "left": "半開區間 [left, right) 的左邊界",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分測試的候選重複子字串長度",
+    "max_len": "收斂後的最大可行重複子字串長度（left - 1）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "若字串 s 存在長度為 L 的重複子字串，則必然存在任意小於 L 的重複子字串，具備單調性，因此可在答案空間 [1, n - 1] 上套用最大可行解二分搜尋（solution-space_2）。對於每個候選長度 mid，透過雙模數 Rabin-Karp 滾動雜湊（base = 131，mod1 = 10^9 + 7，mod2 = 10^9 + 9）於 O(n) 時間內滑動視窗並比對雜湊集合以偵測重複子字串，同時因二分搜尋左界單調遞增，最後一次成功時記錄的 best_start 即對應最大長度 max_len = left - 1 的有效重複子字串起始位置。整體時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "devPreview": [
+    "class Solution:",
+    "    def longestDupSubstring(self, s: str) -> str:",
+    "        n = len(s)",
+    "        nums = [ord(ch) - ord(\"a\") + 1 for ch in s]  # <- [NEW] 將小寫字母映射為 1..26 以便進行多項式滾動雜湊",
+    "        base = 131",
+    "        mod1, mod2 = 10**9 + 7, 10**9 + 9  # <- [NEW] 使用雙模數雜湊消除雜湊碰撞風險",
+    "        best_start = -1",
+    "",
+    "        def is_feasible(length: int) -> bool:  # <- [NEW] 可行性檢查：以滾動雜湊檢查是否存在長度為 length 的重複子字串",
+    "            nonlocal best_start",
+    "            power1 = pow(base, length, mod1)",
+    "            power2 = pow(base, length, mod2)",
+    "            h1 = h2 = 0",
+    "            for i in range(length):",
+    "                h1 = (h1 * base + nums[i]) % mod1",
+    "                h2 = (h2 * base + nums[i]) % mod2",
+    "            seen = {(h1, h2)}",
+    "            for i in range(length, n):",
+    "                h1 = (h1 * base - nums[i - length] * power1 + nums[i]) % mod1",
+    "                h2 = (h2 * base - nums[i - length] * power2 + nums[i]) % mod2",
+    "                key = (h1, h2)",
+    "                if key in seen:  # <- [NEW] 首次偵測到重複雙雜湊對時記錄起始索引",
+    "                    best_start = i - length + 1",
+    "                    return True",
+    "                seen.add(key)",
+    "            return False",
+    "",
+    "        low, high = 1, n - 1  # <- [MOD] 將重複子字串長度搜尋區間設為 [1, n - 1]（重複子字串必短於原字串）",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        max_len = left - 1",
+    "        return s[best_start : best_start + max_len] if max_len > 0 else \"\"  # <- [MOD] 依據最後一次可行搜尋記錄的起始位置切出最長重複子字串"
+  ],
+  "annotatedCode": "class Solution:\n    def longestDupSubstring(self, s: str) -> str:\n        n = len(s)\n        [[new|nums = [ord(ch) - ord(\"a\") + 1 for ch in s]|Map lowercase letters to 1..26 for polynomial rolling hash|將小寫字母映射為 1..26 以便進行多項式滾動雜湊]]\n        base = 131\n        [[new|mod1, mod2 = 10**9 + 7, 10**9 + 9|Use double-modulus hashing to eliminate collision risk|使用雙模數雜湊消除雜湊碰撞風險]]\n        best_start = -1\n\n        [[new|def is_feasible(length: int) -> bool:|Feasibility check: detect any duplicate substring of given length via rolling hash|可行性檢查：以滾動雜湊檢查是否存在長度為 length 的重複子字串]]\n            nonlocal best_start\n            power1 = pow(base, length, mod1)\n            power2 = pow(base, length, mod2)\n            h1 = h2 = 0\n            for i in range(length):\n                h1 = (h1 * base + nums[i]) % mod1\n                h2 = (h2 * base + nums[i]) % mod2\n            seen = {(h1, h2)}\n            for i in range(length, n):\n                h1 = (h1 * base - nums[i - length] * power1 + nums[i]) % mod1\n                h2 = (h2 * base - nums[i - length] * power2 + nums[i]) % mod2\n                key = (h1, h2)\n                [[new|if key in seen:|Record starting index on first duplicate hash pair|首次偵測到重複雙雜湊對時記錄起始索引]]\n                    best_start = i - length + 1\n                    return True\n                seen.add(key)\n            return False\n\n        [[mod|low, high = 1, n - 1|Search substring length over [1, n - 1] since a duplicate is strictly shorter than s|將重複子字串長度搜尋區間設為 [1, n - 1]（重複子字串必短於原字串）]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        max_len = left - 1\n        [[mod|return s[best_start : best_start + max_len] if max_len > 0 else \"\"|Slice the longest duplicate substring using the last feasible start index|依據最後一次可行搜尋記錄的起始位置切出最長重複子字串]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "banana"
+      },
+      "expected": 3,
+      "longestDupSubstringTest": true
+    },
+    {
+      "input": {
+        "s": "abcd"
+      },
+      "expected": 0,
+      "longestDupSubstringTest": true
+    },
+    {
+      "input": {
+        "s": "aa"
+      },
+      "expected": 1,
+      "longestDupSubstringTest": true
+    },
+    {
+      "input": {
+        "s": "ab"
+      },
+      "expected": 0,
+      "longestDupSubstringTest": true
+    },
+    {
+      "input": {
+        "s": "aaaaa"
+      },
+      "expected": 4,
+      "longestDupSubstringTest": true
+    },
+    {
+      "input": {
+        "s": "ababa"
+      },
+      "expected": 3,
+      "longestDupSubstringTest": true
+    },
+    {
+      "input": {
+        "s": "mississippi"
+      },
+      "expected": 4,
+      "longestDupSubstringTest": true
+    },
+    {
+      "input": {
+        "s": "abcabcabc"
+      },
+      "expected": 6,
+      "longestDupSubstringTest": true
+    },
+    {
+      "input": {
+        "s": "xyzabcpqrabc"
+      },
+      "expected": 3,
+      "longestDupSubstringTest": true
+    }
+  ]
+}

@@ -1,0 +1,306 @@
+{
+  "problemId": 1125,
+  "titleSlug": "smallest-sufficient-team",
+  "title": "Smallest Sufficient Team",
+  "titleZh": "最小的必要團隊",
+  "difficulty": "Hard",
+  "rating": 2250.9,
+  "contest": "Weekly Contest 145",
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-sufficient-team/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "req_skills": "專案所需的所有不重複技能名稱陣列（長度不超過 16）",
+    "people": "候選人員名單，people[i] 為第 i 位候選人具備的技能列表",
+    "n": "所需技能的總數，同時為位元遮罩的位元長度",
+    "skill_to_bit": "將每個必要技能名稱對應到位元索引 0..n-1 的雜湊表",
+    "full_mask": "代表所有必要技能皆已覆蓋的目標滿位元遮罩 (1 << n) - 1",
+    "dp": "以已覆蓋技能遮罩為鍵、對應人數最少的團隊索引列表為值的前向動態規劃字典",
+    "i": "目前正在考慮的候選人索引",
+    "skills": "第 i 位候選人所具備的技能列表",
+    "person_mask": "將第 i 位候選人的技能壓縮成的位元遮罩",
+    "skill": "遍歷候選人技能列表時的單一技能名稱",
+    "used_mask": "目前動態規劃狀態中已被團隊覆蓋的技能位元遮罩",
+    "team": "達成 used_mask 技能覆蓋狀態的目前最少人數團隊索引列表",
+    "next_mask": "在既有覆蓋狀態 used_mask 中加入第 i 位候選人後的新技能覆蓋遮罩"
+  },
+  "complexity": {
+    "time": "O(m * n * 2^n)",
+    "space": "O(n * 2^n)"
+  },
+  "summary": "本題採用字典型前向位元遮罩動態規劃（Forward Bitmask DP）求覆蓋所有必要技能的最少人數團隊。由於必要技能數 n <= 16，先以雜湊表 skill_to_bit 將每個技能對應至第 0 到 n-1 個位元，並以 full_mask = (1 << n) - 1 表示所有技能皆已覆蓋的目標狀態。定義字典 dp，以技能覆蓋遮罩 used_mask 為鍵、達成該覆蓋狀態的最少人數團隊索引列表 team 為值，初始化 dp = {0: []}。接著依序遍歷每位候選人 i，先將其技能轉換為位元遮罩 person_mask；若 person_mask == 0（無任何有效技能）則直接略過。對當前 dp 的快照 list(dp.items()) 進行 0/1 背包式轉移，計算加入該候選人後的新遮罩 next_mask；若 next_mask == used_mask 代表該候選人未提供新技能可直接跳過，否則當 next_mask 尚未出現或 len(team) + 1 < len(dp[next_mask]) 時，更新 dp[next_mask] = team + [i]。由於每次有效轉移至少覆蓋一項新技能，每個狀態儲存的團隊長度至多為 n。遍歷完成後直接回傳 dp[full_mask]。設候選人數為 m、技能數為 n，最壞時間複雜度為 O(m * n * 2^n)，空間複雜度為 O(n * 2^n)。",
+  "entryPoint": "smallestSufficientTeam",
+  "devPreview": [
+    "class Solution:",
+    "    def smallestSufficientTeam(self, req_skills: list[str], people: list[list[str]]) -> list[int]:",
+    "        n = len(req_skills)",
+    "        skill_to_bit = {skill: i for i, skill in enumerate(req_skills)}  # <- [NEW] 建立技能名稱到位元位置的映射表，方便將人員技能壓縮為位元遮罩",
+    "        full_mask = (1 << n) - 1  # <- [MOD] 預先計算所有必要技能皆覆蓋時的目標滿位元遮罩",
+    "        dp = {0: []}  # <- [MOD] 改用字典實作前向位元遮罩 DP，記錄每個技能覆蓋狀態對應的最短團隊列表",
+    "",
+    "        for i, skills in enumerate(people):  # <- [MOD] 依序遍歷每位候選人進行 0/1 背包式的狀態轉移",
+    "            person_mask = 0  # <- [NEW] 將第 i 位候選人具備的必要技能編碼為位元遮罩",
+    "            for skill in skills:",
+    "                if skill in skill_to_bit:",
+    "                    person_mask |= 1 << skill_to_bit[skill]",
+    "            if person_mask == 0:  # <- [NEW] 若該候選人未具備任何必要技能則直接略過以節省轉移開銷",
+    "                continue",
+    "",
+    "            for used_mask, team in list(dp.items()):  # <- [MOD] 遍歷現有狀態快照，避免同一位候選人在同輪中被重複加入",
+    "                next_mask = used_mask | person_mask",
+    "                if next_mask == used_mask:  # <- [NEW] 若加入該候選人未增加任何新技能覆蓋則跳過",
+    "                    continue",
+    "                if next_mask not in dp or len(team) + 1 < len(dp[next_mask]):  # <- [MOD] 當新遮罩尚未紀錄或找到更少人數的團隊時更新狀態",
+    "                    dp[next_mask] = team + [i]",
+    "",
+    "        return dp[full_mask]  # <- [MOD] 回傳覆蓋全部必要技能的最少人數團隊索引列表"
+  ],
+  "annotatedCode": "class Solution:\n    def smallestSufficientTeam(self, req_skills: list[str], people: list[list[str]]) -> list[int]:\n        n = len(req_skills)\n        [[new|skill_to_bit = {skill: i for i, skill in enumerate(req_skills)}|Map each required skill to its bit index to compress skill sets into bitmasks|建立技能名稱到位元位置的映射表，方便將人員技能壓縮為位元遮罩]]\n        [[mod|full_mask = (1 << n) - 1|Precompute the target bitmask where all required skills are covered|預先計算所有必要技能皆覆蓋時的目標滿位元遮罩]]\n        [[mod|dp = {0: []}|Use a dict for forward bitmask DP mapping each skill mask to its smallest team|改用字典實作前向位元遮罩 DP，記錄每個技能覆蓋狀態對應的最短團隊列表]]\n\n        [[mod|for i, skills in enumerate(people):|Iterate over each candidate person for 0/1 knapsack-style mask transitions|依序遍歷每位候選人進行 0/1 背包式的狀態轉移]]\n            [[new|person_mask = 0|Encode candidate i's required skills into a bitmask|將第 i 位候選人具備的必要技能編碼為位元遮罩]]\n            for skill in skills:\n                if skill in skill_to_bit:\n                    person_mask |= 1 << skill_to_bit[skill]\n            [[new|if person_mask == 0:|Skip candidates who contribute no required skills|若該候選人未具備任何必要技能則直接略過以節省轉移開銷]]\n                continue\n\n            [[mod|for used_mask, team in list(dp.items()):|Iterate over a snapshot of existing states so each person is used at most once|遍歷現有狀態快照，避免同一位候選人在同輪中被重複加入]]\n                next_mask = used_mask | person_mask\n                [[new|if next_mask == used_mask:|Skip if adding this candidate covers no new skills|若加入該候選人未增加任何新技能覆蓋則跳過]]\n                    continue\n                [[mod|if next_mask not in dp or len(team) + 1 < len(dp[next_mask]):|Update the state when next_mask is unseen or a smaller team is found|當新遮罩尚未紀錄或找到更少人數的團隊時更新狀態]]\n                    dp[next_mask] = team + [i]\n\n        [[mod|return dp[full_mask]|Return the smallest team covering all required skills|回傳覆蓋全部必要技能的最少人數團隊索引列表]]\n",
+  "testCases": [
+    {
+      "input": {
+        "req_skills": [
+          "java",
+          "nodejs",
+          "reactjs"
+        ],
+        "people": [
+          [
+            "java"
+          ],
+          [
+            "nodejs"
+          ],
+          [
+            "nodejs",
+            "reactjs"
+          ]
+        ]
+      },
+      "expected": 2,
+      "smallestSufficientTeamTest": true
+    },
+    {
+      "input": {
+        "req_skills": [
+          "algorithms",
+          "math",
+          "java",
+          "reactjs",
+          "csharp",
+          "aws"
+        ],
+        "people": [
+          [
+            "algorithms",
+            "math",
+            "java"
+          ],
+          [
+            "algorithms",
+            "math",
+            "reactjs"
+          ],
+          [
+            "java",
+            "csharp",
+            "aws"
+          ],
+          [
+            "reactjs",
+            "csharp"
+          ],
+          [
+            "csharp",
+            "math"
+          ],
+          [
+            "aws",
+            "java"
+          ]
+        ]
+      },
+      "expected": 2,
+      "smallestSufficientTeamTest": true
+    },
+    {
+      "input": {
+        "req_skills": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "people": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ],
+          [
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          [
+            "a"
+          ]
+        ]
+      },
+      "expected": 1,
+      "smallestSufficientTeamTest": true
+    },
+    {
+      "input": {
+        "req_skills": [
+          "python",
+          "sql",
+          "ml"
+        ],
+        "people": [
+          [],
+          [
+            "python"
+          ],
+          [],
+          [
+            "sql",
+            "ml"
+          ],
+          []
+        ]
+      },
+      "expected": 2,
+      "smallestSufficientTeamTest": true
+    },
+    {
+      "input": {
+        "req_skills": [
+          "s1",
+          "s2",
+          "s3",
+          "s4"
+        ],
+        "people": [
+          [
+            "s1"
+          ],
+          [
+            "s2"
+          ],
+          [
+            "s3"
+          ],
+          [
+            "s4"
+          ]
+        ]
+      },
+      "expected": 4,
+      "smallestSufficientTeamTest": true
+    },
+    {
+      "input": {
+        "req_skills": [
+          "rust"
+        ],
+        "people": [
+          [],
+          [
+            "rust"
+          ],
+          [
+            "rust"
+          ]
+        ]
+      },
+      "expected": 1,
+      "smallestSufficientTeamTest": true
+    },
+    {
+      "input": {
+        "req_skills": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "people": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "a",
+            "d"
+          ],
+          [
+            "b",
+            "c",
+            "e"
+          ],
+          [
+            "d"
+          ],
+          [
+            "e"
+          ]
+        ]
+      },
+      "expected": 2,
+      "smallestSufficientTeamTest": true
+    },
+    {
+      "input": {
+        "req_skills": [
+          "k0",
+          "k1",
+          "k2",
+          "k3",
+          "k4",
+          "k5"
+        ],
+        "people": [
+          [
+            "k0",
+            "k1"
+          ],
+          [
+            "k2",
+            "k3"
+          ],
+          [
+            "k4",
+            "k5"
+          ],
+          [
+            "k0",
+            "k2",
+            "k4"
+          ],
+          [
+            "k1",
+            "k3"
+          ],
+          []
+        ]
+      },
+      "expected": 3,
+      "smallestSufficientTeamTest": true
+    }
+  ]
+}

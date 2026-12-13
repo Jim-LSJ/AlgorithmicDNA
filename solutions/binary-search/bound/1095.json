@@ -1,0 +1,205 @@
+{
+  "problemId": 1095,
+  "titleSlug": "find-in-mountain-array",
+  "title": "Find in Mountain Array",
+  "titleZh": "山脈陣列中尋找目標值",
+  "difficulty": "Hard",
+  "rating": 1827.1,
+  "contest": "Weekly Contest 142",
+  "leetcodeUrl": "https://leetcode.com/problems/find-in-mountain-array/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Interactive",
+    "Ternary Search"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "target": "要搜尋的目標整數，對應下界二分模板中的 target",
+    "mountainArr": "只能透過 get(index) 與 length() 存取的山脈陣列互動介面，對應模板中的 nums",
+    "n": "山脈陣列的總長度 mountainArr.length()",
+    "left": "二分搜尋區間的左界，依階段分別收斂至峰頂索引、左側候選索引與右側候選索引",
+    "right": "二分搜尋區間的右界，隨各階段區間上限調整並向 left 收斂",
+    "mid": "當前二分搜尋區間的中點索引 left + (right - left) // 2",
+    "peak": "第一次二分搜尋求得的唯一峰頂索引，將陣列切分為遞增與遞減兩段"
+  },
+  "complexity": {
+    "time": "O(log n)",
+    "space": "O(1)"
+  },
+  "summary": "連續套用三次下界二分搜尋（Lower Bound）模板解決互動式山脈陣列查詢問題，總計 get() 呼叫次數約 4 log n（n <= 10^4 時最多約 58 次，遠低於 100 次上限）。第一階段將右界設為 n - 1，比較相鄰斜率 mountainArr.get(mid) < mountainArr.get(mid + 1) 以定位唯一峰頂索引 peak；第二階段優先在嚴格遞增的左坡 [0, peak] 搜尋目標值，命中即直接回傳以保證最小索引；第三階段若左側未命中，則在嚴格遞減的右坡 [peak + 1, n - 1] 反轉比較條件（mountainArr.get(mid) > target）進行搜尋，驗證命中後回傳索引或 -1。時間複雜度 O(log n)，空間複雜度 O(1)。",
+  "entryPoint": "findInMountainArray",
+  "devPreview": [
+    "class Solution:",
+    "    def findInMountainArray(self, target: int, mountainArr: 'MountainArray') -> int:",
+    "        n = mountainArr.length()  # <- [NEW] 透過 MountainArray 介面取得陣列長度，避免重複呼叫",
+    "        left, right = 0, n - 1  # <- [MOD] 右界設為 n - 1，確保當 left < right 時 mid + 1 不會越界",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if mountainArr.get(mid) < mountainArr.get(mid + 1):  # <- [MOD] 透過介面比較相鄰斜率以定位唯一峰頂索引",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        peak = left  # <- [NEW] 記錄峰頂索引，將陣列切分為左側遞增與右側遞減兩段",
+    "",
+    "        left, right = 0, peak  # <- [MOD] 優先在左側遞增坡段 [0, peak] 搜尋，確保找到最小索引",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if mountainArr.get(mid) < target:  # <- [MOD] 透過 MountainArray.get() 存取元素取代直接索引",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        if mountainArr.get(left) == target:  # <- [NEW] 驗證左側收斂位置是否命中目標值，命中即直接回傳最小索引",
+    "            return left",
+    "",
+    "        left, right = peak + 1, n - 1  # <- [MOD] 左側未命中時，改在右側嚴格遞減坡段 [peak + 1, n - 1] 進行搜尋",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if mountainArr.get(mid) > target:  # <- [MOD] 遞減坡段反轉比較方向：大於目標值的元素位於目標左側，需向右收縮",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left if mountainArr.get(left) == target else -1  # <- [MOD] 確認右側收斂位置是否等於目標值，否則回傳 -1"
+  ],
+  "annotatedCode": "class Solution:\n    def findInMountainArray(self, target: int, mountainArr: 'MountainArray') -> int:\n        [[new|n = mountainArr.length()|Query array length once via the MountainArray interface|透過 MountainArray 介面取得陣列長度，避免重複呼叫]]\n        left, right = 0, [[mod|n - 1|Use n - 1 as right bound so mid + 1 is always in bounds while left < right|右界設為 n - 1，確保當 left < right 時 mid + 1 不會越界]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if [[mod|mountainArr.get(mid) < mountainArr.get(mid + 1)|Compare adjacent slope via API to locate the unique peak index|透過介面比較相鄰斜率以定位唯一峰頂索引]]:\n                left = mid + 1\n            else:\n                right = mid\n        [[new|peak = left|Record the peak index that splits the array into ascending and descending halves|記錄峰頂索引，將陣列切分為左側遞增與右側遞減兩段]]\n\n        [[mod|left, right = 0, peak|First search the ascending left slope [0, peak] to guarantee the minimum index|優先在左側遞增坡段 [0, peak] 搜尋，確保找到最小索引]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if [[mod|mountainArr.get(mid) < target|Fetch element via MountainArray.get() instead of direct indexing|透過 MountainArray.get() 存取元素取代直接索引]]:\n                left = mid + 1\n            else:\n                right = mid\n        [[new|if mountainArr.get(left) == target:|Verify whether target exists on the ascending left slope before searching right|驗證左側收斂位置是否命中目標值，命中即直接回傳最小索引]]\n            return left\n\n        [[mod|left, right = peak + 1, n - 1|Fall back to searching the strictly descending right slope [peak + 1, n - 1]|左側未命中時，改在右側嚴格遞減坡段 [peak + 1, n - 1] 進行搜尋]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if [[mod|mountainArr.get(mid) > target|Reverse comparison for the descending slope: values > target lie to the left of target|遞減坡段反轉比較方向：大於目標值的元素位於目標左側，需向右收縮]]:\n                left = mid + 1\n            else:\n                right = mid\n        return [[mod|left if mountainArr.get(left) == target else -1|Return converged index if matched, otherwise -1 when target is absent|確認右側收斂位置是否等於目標值，否則回傳 -1]]\n",
+  "testCases": [
+    {
+      "mountainArrayInputs": [
+        "mountainArr"
+      ],
+      "input": {
+        "target": 3,
+        "mountainArr": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          3,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "mountainArrayInputs": [
+        "mountainArr"
+      ],
+      "input": {
+        "target": 3,
+        "mountainArr": [
+          0,
+          1,
+          2,
+          4,
+          2,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "mountainArrayInputs": [
+        "mountainArr"
+      ],
+      "input": {
+        "target": 5,
+        "mountainArr": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          3,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "mountainArrayInputs": [
+        "mountainArr"
+      ],
+      "input": {
+        "target": 2,
+        "mountainArr": [
+          1,
+          5,
+          2
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "mountainArrayInputs": [
+        "mountainArr"
+      ],
+      "input": {
+        "target": 0,
+        "mountainArr": [
+          0,
+          5,
+          3,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "mountainArrayInputs": [
+        "mountainArr"
+      ],
+      "input": {
+        "target": 0,
+        "mountainArr": [
+          1,
+          3,
+          6,
+          4,
+          2,
+          0
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "mountainArrayInputs": [
+        "mountainArr"
+      ],
+      "input": {
+        "target": 10,
+        "mountainArr": [
+          1,
+          2,
+          4,
+          3,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "mountainArrayInputs": [
+        "mountainArr"
+      ],
+      "input": {
+        "target": 6,
+        "mountainArr": [
+          1,
+          2,
+          4,
+          7,
+          10,
+          8,
+          6,
+          3,
+          0
+        ]
+      },
+      "expected": 6
+    }
+  ]
+}

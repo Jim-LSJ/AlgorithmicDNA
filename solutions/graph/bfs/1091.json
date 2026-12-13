@@ -1,0 +1,144 @@
+{
+  "problemId": 1091,
+  "titleSlug": "shortest-path-in-binary-matrix",
+  "title": "Shortest Path in Binary Matrix",
+  "titleZh": "二進位矩陣中的最短路徑",
+  "difficulty": "Medium",
+  "rating": 1658.3,
+  "contest": "Weekly Contest 141",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "grid": "輸入的 n x n 二進位矩陣（0 表可通行空格、1 表障礙物，並就地兼作已造訪標記）",
+    "n": "矩陣的邊長（列數與行數皆為 n）",
+    "level": "level（當前 BFS 層待展開的儲存格座標列表，初始為起點 (0, 0)）",
+    "next_level": "next_level（下一層新探索到的可通行儲存格座標列表）",
+    "dist": "從起點 (0, 0) 到當前層所有儲存格的最短路徑長度（以經過的儲存格數計，起點為 1）",
+    "r": "當前展開儲存格的列索引（對應模板 node）",
+    "c": "當前展開儲存格的行索引（對應模板 node）",
+    "dr": "八方向相鄰位移的列偏移量",
+    "dc": "八方向相鄰位移的行偏移量",
+    "nr": "八方向相鄰儲存格的列索引（對應模板 neighbor）",
+    "nc": "八方向相鄰儲存格的行索引（對應模板 neighbor）"
+  },
+  "complexity": {
+    "time": "O(n^2) where n = len(grid) (each of the n^2 cells is enqueued and expanded at most once with 8 constant-time neighbor checks)",
+    "space": "O(n^2) (level and next_level hold at most O(n^2) cell coordinates; visited state is marked in-place in grid)"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），將 n x n 二進位矩陣視為無權八連通網格圖求 (0, 0) 至 (n - 1, n - 1) 的最短暢通路徑長度。首先檢查起點 grid[0][0] 與終點 grid[n - 1][n - 1] 是否為障礙物 1，若是則直接回傳 -1。接著就地將 grid[0][0] 設為 1 兼作已造訪標記，令起始層 level = [(0, 0)]、路徑長度 dist = 1。每輪迴圈逐層展開當前所有座標 (r, c)：若已抵達終點 (n - 1, n - 1) 則立即回傳 dist（此判斷亦自然涵蓋 n == 1 時回傳 1 的邊界情況）；否則遍歷八方向鄰居 (nr, nc)，若未越界且 grid[nr][nc] == 0，便就地標記為 1 並加入 next_level。整層展開完畢後更新 level = next_level 並將 dist 加 1。若所有可達儲存格皆展開完畢仍未抵達終點，則回傳 -1。時間與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "shortestPathBinaryMatrix",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def shortestPathBinaryMatrix(self, grid: List[List[int]]) -> int:",
+    "        n = len(grid)",
+    "        if grid[0][0] == 1 or grid[n - 1][n - 1] == 1:  # <- [NEW] 若起點或終點本身即為障礙物 1，直接判定無暢通路徑並回傳 -1",
+    "            return -1",
+    "",
+    "        grid[0][0] = 1  # <- [MOD] 就地將起點改為 1 兼作已造訪標記，取代額外的 visited 陣列",
+    "        level = [(0, 0)]",
+    "        dist = 1  # <- [NEW] 以經過的儲存格數量記錄當前 BFS 層的路徑長度，起點計為 1",
+    "",
+    "        while level:",
+    "            next_level = []",
+    "            for r, c in level:",
+    "                if r == n - 1 and c == n - 1:  # <- [NEW] 首次抵達右下角終點時立即回傳最短路徑長度（同時處理 n == 1 回傳 1）",
+    "                    return dist",
+    "                for dr, dc in ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)):  # <- [MOD] 遍歷包含對角線在內的八方向網格鄰居，取代鄰接表遍歷",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == 0:  # <- [MOD] 檢查網格邊界並確認相鄰儲存格為尚未造訪的可通行空格 0",
+    "                        grid[nr][nc] = 1  # <- [MOD] 就地將相鄰儲存格標記為 1 作為已造訪狀態，避免重複入層",
+    "                        next_level.append((nr, nc))",
+    "            level = next_level",
+    "            dist += 1  # <- [NEW] 完成一整層展開後將最短路徑長度遞增 1",
+    "",
+    "        return -1  # <- [NEW] 若 BFS 展開所有可達儲存格後仍未觸及終點，回傳 -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def shortestPathBinaryMatrix(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        [[new|if grid[0][0] == 1 or grid[n - 1][n - 1] == 1:|Return -1 immediately if the start or destination cell is blocked|若起點或終點本身即為障礙物 1，直接判定無暢通路徑並回傳 -1]]\n            return -1\n\n        [[mod|grid[0][0] = 1|Mark the start cell as visited in-place by setting it to 1 instead of a separate visited array|就地將起點改為 1 兼作已造訪標記，取代額外的 visited 陣列]]\n        level = [(0, 0)]\n        [[new|dist = 1|Track current BFS path length in visited cells starting at 1 for the start cell|以經過的儲存格數量記錄當前 BFS 層的路徑長度，起點計為 1]]\n\n        while level:\n            next_level = []\n            for r, c in level:\n                [[new|if r == n - 1 and c == n - 1:|Return the shortest path length upon reaching the bottom-right cell (also handles n == 1 returning 1)|首次抵達右下角終點時立即回傳最短路徑長度（同時處理 n == 1 回傳 1）]]\n                    return dist\n                [[mod|for dr, dc in ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)):|Explore all 8-directional grid neighbors instead of an adjacency list|遍歷包含對角線在內的八方向網格鄰居，取代鄰接表遍歷]]\n                    nr, nc = r + dr, c + dc\n                    [[mod|if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == 0:|Check matrix bounds and verify the neighbor is an unvisited clear 0-cell|檢查網格邊界並確認相鄰儲存格為尚未造訪的可通行空格 0]]\n                        [[mod|grid[nr][nc] = 1|Mark the neighbor cell as visited in-place by setting it to 1|就地將相鄰儲存格標記為 1 作為已造訪狀態，避免重複入層]]\n                        next_level.append((nr, nc))\n            level = next_level\n            [[new|dist += 1|Increment path length by 1 after expanding a full BFS level|完成一整層展開後將最短路徑長度遞增 1]]\n\n        [[new|return -1|Return -1 if all reachable cells are exhausted without reaching the destination|若 BFS 展開所有可達儲存格後仍未觸及終點，回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [0, 1],
+          [1, 0]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 0],
+          [1, 1, 0],
+          [1, 1, 0]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0, 0],
+          [1, 1, 0],
+          [1, 1, 0]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [0]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [1]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0],
+          [0, 1]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 0],
+          [1, 0, 1],
+          [0, 1, 0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 0],
+          [1, 1, 1],
+          [0, 1, 0]
+        ]
+      },
+      "expected": -1
+    }
+  ]
+}

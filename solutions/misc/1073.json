@@ -1,0 +1,176 @@
+{
+  "problemId": 1073,
+  "titleSlug": "adding-two-negabinary-numbers",
+  "title": "Adding Two Negabinary Numbers",
+  "titleZh": "負二進位數相加",
+  "difficulty": "Medium",
+  "rating": 1806.6,
+  "contest": "Weekly Contest 139",
+  "leetcodeUrl": "https://leetcode.com/problems/adding-two-negabinary-numbers/",
+  "officialTags": [
+    "Array",
+    "Math"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "arr1": "第一個負二進位數字陣列（由高位到低位）",
+    "arr2": "第二個負二進位數字陣列（由高位到低位）",
+    "i": "指向 arr1 當前處理位元的索引，由低位往高位遞減",
+    "j": "指向 arr2 當前處理位元的索引，由低位往高位遞減",
+    "carry": "來自低位的負二進位進位值（可能為 -1、0 或 1）",
+    "digits": "由低位到高位收集結果位元（0 或 1）的串列",
+    "total": "當前位元的兩數對應位元與低位進位之總和（範圍 -1 到 3）",
+    "rem": "當前位元的非負結果位元（0 或 1），由 total & 1 取得"
+  },
+  "complexity": {
+    "time": "O(max(m, n))",
+    "space": "O(max(m, n))"
+  },
+  "summary": "採用負二進位逐位直式加法（Negabinary Column Addition）。從兩陣列的最低位（尾端）往最高位同步掃描，維護當前進位 carry（範圍為 -1、0 或 1）。每輪將當前位元與 carry 加總得 total（範圍 -1 到 3），並沿用負二進位轉換恆等式 total = rem + (-2) * next_carry（其中 rem 必須為非負位元 0 或 1）：利用 Python 二補數算術右移性質，以 rem = total & 1 取得當前位元，以 carry = -(total >> 1) 計算下一位進位（如 total = 2 時 rem = 0、carry = -1；total = -1 時 rem = 1、carry = 1）。迴圈持續至兩陣列皆遍歷完畢且 carry == 0。最後由於高位可能彼此抵銷產生多餘的零，需從 digits 尾端去除前導零（並保留至少一個元素以涵蓋結果為 [0] 的情況），再反轉陣列即得答案。時間與空間複雜度皆為 O(max(m, n))。",
+  "entryPoint": "addNegabinary",
+  "devPreview": [
+    "class Solution:",
+    "    def addNegabinary(self, arr1: list[int], arr2: list[int]) -> list[int]:",
+    "        i, j = len(arr1) - 1, len(arr2) - 1",
+    "        carry = 0",
+    "        digits: list[int] = []",
+    "        while i >= 0 or j >= 0 or carry != 0:  # <- [NEW] 持續處理直到兩陣列皆結束且進位歸零（進位可能為 -1 或 1）",
+    "            total = carry",
+    "            if i >= 0:",
+    "                total += arr1[i]",
+    "                i -= 1",
+    "            if j >= 0:",
+    "                total += arr2[j]",
+    "                j -= 1",
+    "            rem = total & 1  # <- [NEW] 透過位元運算取得當前位元的非負餘數 0 或 1，即使 total 為 -1 亦適用",
+    "            digits.append(rem)",
+    "            carry = -(total >> 1)  # <- [NEW] 以算術右移再取負號計算負二進位進位 (total - rem) / (-2)",
+    "        while len(digits) > 1 and digits[-1] == 0:  # <- [NEW] 去除高位抵銷產生的前導零，並至少保留一位以處理結果為 0",
+    "            digits.pop()",
+    "        digits.reverse()",
+    "        return digits"
+  ],
+  "annotatedCode": "class Solution:\n    def addNegabinary(self, arr1: list[int], arr2: list[int]) -> list[int]:\n        i, j = len(arr1) - 1, len(arr2) - 1\n        carry = 0\n        digits: list[int] = []\n        [[new|while i >= 0 or j >= 0 or carry != 0:|Continue while bits remain or carry is non-zero (carry can be -1 or 1)|持續處理直到兩陣列皆結束且進位歸零（進位可能為 -1 或 1）]]\n            total = carry\n            if i >= 0:\n                total += arr1[i]\n                i -= 1\n            if j >= 0:\n                total += arr2[j]\n                j -= 1\n            [[new|rem = total & 1|Extract non-negative bit 0 or 1 via bitwise AND even when total is -1|透過位元運算取得當前位元的非負餘數 0 或 1，即使 total 為 -1 亦適用]]\n            digits.append(rem)\n            [[new|carry = -(total >> 1)|Compute base -2 carry (total - rem) / (-2) by negating arithmetic right shift|以算術右移再取負號計算負二進位進位 (total - rem) / (-2)]]\n        [[new|while len(digits) > 1 and digits[-1] == 0:|Strip leading zeros from high-order cancellations while keeping at least one digit|去除高位抵銷產生的前導零，並至少保留一位以處理結果為 0]]\n            digits.pop()\n        digits.reverse()\n        return digits\n",
+  "testCases": [
+    {
+      "input": {
+        "arr1": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "arr2": [
+          1,
+          0,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "arr1": [
+          0
+        ],
+        "arr2": [
+          0
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "arr1": [
+          0
+        ],
+        "arr2": [
+          1
+        ]
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "arr1": [
+          1,
+          1
+        ],
+        "arr2": [
+          1
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "arr1": [
+          1
+        ],
+        "arr2": [
+          1
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "input": {
+        "arr1": [
+          1,
+          1,
+          1
+        ],
+        "arr2": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "input": {
+        "arr1": [
+          1,
+          0,
+          1
+        ],
+        "arr2": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": [
+        0
+      ]
+    }
+  ]
+}

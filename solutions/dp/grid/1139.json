@@ -1,0 +1,114 @@
+{
+  "problemId": 1139,
+  "titleSlug": "largest-1-bordered-square",
+  "title": "Largest 1-Bordered Square",
+  "titleZh": "最大的以 1 為邊界的正方形",
+  "difficulty": "Medium",
+  "rating": 1744.0,
+  "contest": "Weekly Contest 147",
+  "leetcodeUrl": "https://leetcode.com/problems/largest-1-bordered-square/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m × n 二元矩陣，元素為 0 或 1",
+    "m": "網格列數 len(grid)",
+    "n": "網格欄數 len(grid[0])",
+    "hor": "大小為 m × n 的二維 DP 表，hor[r][c] 記錄以 (r, c) 為右端點的水平連續 1 長度",
+    "ver": "大小為 m × n 的二維 DP 表，ver[r][c] 記錄以 (r, c) 為下端點的垂直連續 1 長度",
+    "max_side": "目前找到的最大 1 邊界正方形邊長",
+    "r": "列索引（範圍 0 到 m - 1）",
+    "c": "欄索引（範圍 0 到 n - 1）",
+    "side": "以 (r, c) 為右下角時由大到小枚舉的候選正方形邊長"
+  },
+  "complexity": {
+    "time": "O(m * n * min(m, n))",
+    "space": "O(m * n)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）求解二元矩陣中四條邊界皆為 1 的最大正方形面積。由於正方形內部允許出現 0，無法直接沿用單一狀態轉移，因此維護兩張 m × n 的 DP 表：hor[r][c] 表示以 (r, c) 結尾往左延伸的水平連續 1 長度，ver[r][c] 表示以 (r, c) 結尾往上延伸的垂直連續 1 長度。遍歷網格時，若 grid[r][c] == 1，先由左鄰與上鄰狀態更新 hor[r][c] 與 ver[r][c]（自動保證正方形的下邊與右邊），接著以 (r, c) 為右下角，將候選邊長 side 由 min(hor[r][c], ver[r][c]) 遞減枚舉至 max_side + 1（剪枝小於等於目前最佳解的邊長），並檢查上邊界 hor[r - side + 1][c] >= side 與左邊界 ver[r][c - side + 1] >= side 是否同時成立；一旦成立即更新 max_side 並立即跳出內層迴圈。最終回傳面積 max_side * max_side，時間複雜度為 O(m * n * min(m, n))，空間複雜度為 O(m * n)。",
+  "entryPoint": "largest1BorderedSquare",
+  "devPreview": [
+    "class Solution:",
+    "    def largest1BorderedSquare(self, grid: list[list[int]]) -> int:",
+    "        m, n = len(grid), len(grid[0])",
+    "        hor = [[0] * n for _ in range(m)]  # <- [MOD] 維護水平連續 1 長度的 DP 表，取代單一路徑計數表",
+    "        ver = [[0] * n for _ in range(m)]  # <- [NEW] 新增第二張 DP 表記錄每格往上的垂直連續 1 長度",
+    "        max_side = 0  # <- [NEW] 記錄目前找到的最大 1 邊界正方形邊長",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                if grid[r][c] == 1:  # <- [NEW] 僅值為 1 的格子可延續連續邊長並作為正方形右下角",
+    "                    hor[r][c] = (hor[r][c - 1] if c > 0 else 0) + 1  # <- [MOD] 從左方狀態延伸水平連續 1 長度並內聯處理左邊界",
+    "                    ver[r][c] = (ver[r - 1][c] if r > 0 else 0) + 1  # <- [MOD] 從上方狀態延伸垂直連續 1 長度並內聯處理上邊界",
+    "                    for side in range(min(hor[r][c], ver[r][c]), max_side, -1):  # <- [NEW] 從最大可能邊長向下枚舉至 max_side + 1 以提前剪枝",
+    "                        if hor[r - side + 1][c] >= side and ver[r][c - side + 1] >= side:  # <- [NEW] 檢查正方形的上邊界與左邊界是否皆至少有 side 個連續的 1",
+    "                            max_side = side",
+    "                            break",
+    "        return max_side * max_side  # <- [MOD] 回傳最大 1 邊界正方形的面積（邊長平方），而非終點格狀態"
+  ],
+  "annotatedCode": "class Solution:\n    def largest1BorderedSquare(self, grid: list[list[int]]) -> int:\n        m, n = len(grid), len(grid[0])\n        [[mod|hor = [[0] * n for _ in range(m)]|Maintain horizontal consecutive-1s DP table instead of a single path-count table|維護水平連續 1 長度的 DP 表，取代單一路徑計數表]]\n        [[new|ver = [[0] * n for _ in range(m)]|Add a second DP table tracking vertical consecutive 1s ending at each cell|新增第二張 DP 表記錄每格往上的垂直連續 1 長度]]\n        [[new|max_side = 0|Track the maximum valid 1-bordered square side length found so far|記錄目前找到的最大 1 邊界正方形邊長]]\n        for r in range(m):\n            for c in range(n):\n                [[new|if grid[r][c] == 1:|Only cells with value 1 can form consecutive borders and act as a bottom-right corner|僅值為 1 的格子可延續連續邊長並作為正方形右下角]]\n                    [[mod|hor[r][c] = (hor[r][c - 1] if c > 0 else 0) + 1|Extend horizontal consecutive 1s from the left neighbor with inline boundary guard|從左方狀態延伸水平連續 1 長度並內聯處理左邊界]]\n                    [[mod|ver[r][c] = (ver[r - 1][c] if r > 0 else 0) + 1|Extend vertical consecutive 1s from the top neighbor with inline boundary guard|從上方狀態延伸垂直連續 1 長度並內聯處理上邊界]]\n                    [[new|for side in range(min(hor[r][c], ver[r][c]), max_side, -1):|Enumerate candidate side lengths from the max possible down to max_side + 1 for early pruning|從最大可能邊長向下枚舉至 max_side + 1 以提前剪枝]]\n                        [[new|if hor[r - side + 1][c] >= side and ver[r][c - side + 1] >= side:|Verify that both the top edge and left edge have at least side consecutive 1s|檢查正方形的上邊界與左邊界是否皆至少有 side 個連續的 1]]\n                            max_side = side\n                            break\n        [[mod|return max_side * max_side|Return the area (side squared) of the largest 1-bordered square instead of dp[m - 1][n - 1]|回傳最大 1 邊界正方形的面積（邊長平方），而非終點格狀態]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1],
+          [1, 0, 1],
+          [1, 1, 1]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 0, 0]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0],
+          [0, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [1]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1, 1],
+          [1, 0, 0, 1],
+          [1, 0, 0, 1],
+          [1, 1, 1, 1]
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 0, 1],
+          [1, 1, 1, 1],
+          [1, 1, 1, 1],
+          [1, 1, 1, 1]
+        ]
+      },
+      "expected": 9
+    }
+  ]
+}

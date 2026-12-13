@@ -1,0 +1,125 @@
+{
+  "problemId": 1061,
+  "titleSlug": "lexicographically-smallest-equivalent-string",
+  "title": "Lexicographically Smallest Equivalent String",
+  "titleZh": "按字典序排列最小的等效字串",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/lexicographically-smallest-equivalent-string/",
+  "officialTags": [
+    "String",
+    "Union-Find"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "s1": "輸入的第一個等效關係字串，與 s2 同長度",
+    "s2": "輸入的第二個等效關係字串，s1 與 s2 同索引字元互為等效",
+    "baseStr": "待轉換為字典序最小等效字串的目標字串",
+    "parent": "並查集的父節點陣列，索引 0 至 25 分別代表小寫字母 'a' 至 'z'",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "root_i": "節點 i 所屬等價類的根節點（該集合中字典序最小的字元編號）",
+    "root_j": "節點 j 所屬等價類的根節點（該集合中字典序最小的字元編號）",
+    "a": "遍歷 s1 時的當前字元",
+    "b": "遍歷 s2 時的對應等效字元",
+    "c": "遍歷 baseStr 時待替換為最小等效字元的字元"
+  },
+  "complexity": {
+    "time": "O((n + m) * alpha(26))",
+    "space": "O(1)"
+  },
+  "summary": "等效字元關係滿足自反性、對稱性與遞移性，天然適合以 26 個節點的並查集（Union-Find）維護小寫字母 'a' 至 'z' 的等價類。在合併兩個集合時，永遠將字典序較大的根節點掛到較小的根節點之下，確保每個連通分量的根節點即為該等價類中字典序最小的字元；合併完 s1 與 s2 的所有等效對後，將 baseStr 中的每個字元替換為其根節點字元即可得到答案。",
+  "entryPoint": "smallestEquivalentString",
+  "devPreview": [
+    "class Solution:",
+    "    def smallestEquivalentString(self, s1: str, s2: str, baseStr: str) -> str:",
+    "        parent = [i for i in range(26)]  # <- [MOD] 固定建立 26 個節點對應小寫字母 'a' 到 'z'",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            root_i, root_j = find(i), find(j)  # <- [MOD] 永遠將字典序較大的根節點掛到較小的根節點下，使 find(x) 直接回傳等價類中最小字元",
+    "            if root_i < root_j:",
+    "                parent[root_j] = root_i",
+    "            elif root_j < root_i:",
+    "                parent[root_i] = root_j",
+    "",
+    "        for a, b in zip(s1, s2):  # <- [MOD] 成對遍歷 s1 與 s2，將字元映射至 0~25 後合併等效字元",
+    "            union(ord(a) - ord(\"a\"), ord(b) - ord(\"a\"))",
+    "",
+    "        return \"\".join(chr(find(ord(c) - ord(\"a\")) + ord(\"a\")) for c in baseStr)  # <- [MOD] 將 baseStr 每個字元替換為其等價類的最小根節點字元，取代計算連通分量總數"
+  ],
+  "annotatedCode": "class Solution:\n    def smallestEquivalentString(self, s1: str, s2: str, baseStr: str) -> str:\n        [[mod|parent = [i for i in range(26)]|Fixed 26 nodes representing lowercase letters 'a' through 'z'|固定建立 26 個節點對應小寫字母 'a' 到 'z']]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            [[mod|root_i, root_j = find(i), find(j)|Always attach the larger root under the smaller root so find(x) returns the lexicographically smallest character|永遠將字典序較大的根節點掛到較小的根節點下，使 find(x) 直接回傳等價類中最小字元]]\n            if root_i < root_j:\n                parent[root_j] = root_i\n            elif root_j < root_i:\n                parent[root_i] = root_j\n\n        [[mod|for a, b in zip(s1, s2):|Pairwise iterate s1 and s2 to union equivalent character pairs mapped to 0-25|成對遍歷 s1 與 s2，將字元映射至 0~25 後合併等效字元]]\n            union(ord(a) - ord(\"a\"), ord(b) - ord(\"a\"))\n\n        [[mod|return \"\".join(chr(find(ord(c) - ord(\"a\")) + ord(\"a\")) for c in baseStr)|Replace each character in baseStr with its equivalence class root instead of counting components|將 baseStr 每個字元替換為其等價類的最小根節點字元，取代計算連通分量總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s1": "parker",
+        "s2": "morris",
+        "baseStr": "parser"
+      },
+      "expected": "makkek"
+    },
+    {
+      "input": {
+        "s1": "hello",
+        "s2": "world",
+        "baseStr": "hold"
+      },
+      "expected": "hdld"
+    },
+    {
+      "input": {
+        "s1": "leetcode",
+        "s2": "programs",
+        "baseStr": "sourcecode"
+      },
+      "expected": "aauaaaaada"
+    },
+    {
+      "input": {
+        "s1": "abc",
+        "s2": "abc",
+        "baseStr": "xyz"
+      },
+      "expected": "xyz"
+    },
+    {
+      "input": {
+        "s1": "dcb",
+        "s2": "cba",
+        "baseStr": "dcba"
+      },
+      "expected": "aaaa"
+    },
+    {
+      "input": {
+        "s1": "z",
+        "s2": "a",
+        "baseStr": "z"
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s1": "z",
+        "s2": "y",
+        "baseStr": "a"
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s1": "feg",
+        "s2": "cbd",
+        "baseStr": "gfedcba"
+      },
+      "expected": "dcbdcba"
+    }
+  ]
+}
