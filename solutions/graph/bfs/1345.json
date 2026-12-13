@@ -1,0 +1,177 @@
+{
+  "problemId": 1345,
+  "titleSlug": "jump-game-iv",
+  "title": "Jump Game IV",
+  "titleZh": "跳躍遊戲 IV",
+  "difficulty": "Hard",
+  "rating": 1809.8,
+  "contest": "Biweekly Contest 19",
+  "leetcodeUrl": "https://leetcode.com/problems/jump-game-iv/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Breadth-First Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "arr": "輸入的整數陣列，arr[i] 代表索引 i 處的數值",
+    "n": "陣列長度（對應模板圖中的節點總數 n）",
+    "value_indices": "雜湊表，記錄每個數值對應的所有陣列索引列表，用於同值傳送",
+    "i": "建立雜湊表時走訪陣列的索引",
+    "val": "建立雜湊表時當前陣列元素的數值",
+    "visited": "visited（長度為 n 的布林陣列，記錄各索引是否已造訪並入佇列）",
+    "queue": "queue（雙端佇列，儲存待展開的 (node, steps) 狀態對）",
+    "node": "node（當前從佇列前端彈出的陣列索引）",
+    "steps": "從起點索引 0 抵達當前索引 node 的最少跳躍步數",
+    "neighbor": "neighbor（從 node 透過同值傳送或前後移動一步可到達的相鄰索引）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "將陣列的每個索引視為無權重圖中的節點，套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue）求從索引 0 到索引 n - 1 的最短路徑。先以雜湊表 value_indices 預處理每個數值對應的所有索引列表，再從 (0, 0) 開始 BFS；每次彈出 (node, steps) 時，若抵達終點 n - 1 立即回傳 steps，否則展開同值索引 value_indices[arr[node]] 以及相鄰索引 node - 1 與 node + 1。關鍵最佳化在於首次展開某個數值的同值鄰接列表後，必須立即呼叫 value_indices[arr[node]].clear() 將其清空，避免後續遇到相同數值的節點重複掃描整個同值群組而退化為 O(n^2) 超時（TLE）。每個節點與每條同值群組索引最多僅被處理一次，總時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "minJumps",
+  "devPreview": [
+    "from collections import defaultdict, deque",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def minJumps(self, arr: List[int]) -> int:",
+    "        n = len(arr)",
+    "        value_indices: Dict[int, List[int]] = defaultdict(list)  # <- [NEW] 以雜湊表按數值分組記錄所有索引，支援同值傳送",
+    "        for i, val in enumerate(arr):",
+    "            value_indices[val].append(i)",
+    "",
+    "        visited = [False] * n",
+    "        visited[0] = True",
+    "        queue = deque([(0, 0)])  # <- [MOD] 佇列改存 (node, steps) 以追蹤到達各索引的最少步數",
+    "",
+    "        while queue:",
+    "            node, steps = queue.popleft()",
+    "            if node == n - 1:  # <- [NEW] 首次彈出最後一個索引時立即回傳最少跳躍步數",
+    "                return steps",
+    "",
+    "            for neighbor in value_indices[arr[node]] + [node - 1, node + 1]:  # <- [MOD] 合併同值傳送目標與前後相鄰索引作為候選鄰居",
+    "                if 0 <= neighbor < n and not visited[neighbor]:  # <- [MOD] 檢查鄰居索引是否在陣列範圍內且尚未造訪",
+    "                    visited[neighbor] = True",
+    "                    queue.append((neighbor, steps + 1))",
+    "            value_indices[arr[node]].clear()  # <- [NEW] 展開後立即清空同值索引列表，避免重複掃描退化為 O(n^2)",
+    "",
+    "        return -1"
+  ],
+  "annotatedCode": "from collections import defaultdict, deque\nfrom typing import Dict, List\n\n\nclass Solution:\n    def minJumps(self, arr: List[int]) -> int:\n        n = len(arr)\n        [[new|value_indices: Dict[int, List[int]] = defaultdict(list)|Group indices by element value in a hash map for same-value jumps|以雜湊表按數值分組記錄所有索引，支援同值傳送]]\n        for i, val in enumerate(arr):\n            value_indices[val].append(i)\n\n        visited = [False] * n\n        visited[0] = True\n        [[mod|queue = deque([(0, 0)])|Store (node, steps) tuples in the BFS queue to track minimum jump count|佇列改存 (node, steps) 以追蹤到達各索引的最少步數]]\n\n        while queue:\n            node, steps = queue.popleft()\n            [[new|if node == n - 1:|Return the minimum steps immediately when the last index is reached|首次彈出最後一個索引時立即回傳最少跳躍步數]]\n                return steps\n\n            [[mod|for neighbor in value_indices[arr[node]] + [node - 1, node + 1]:|Combine same-value teleport indices with adjacent neighbors node - 1 and node + 1|合併同值傳送目標與前後相鄰索引作為候選鄰居]]\n                [[mod|if 0 <= neighbor < n and not visited[neighbor]:|Verify the candidate neighbor is within array bounds and unvisited|檢查鄰居索引是否在陣列範圍內且尚未造訪]]\n                    visited[neighbor] = True\n                    queue.append((neighbor, steps + 1))\n            [[new|value_indices[arr[node]].clear()|Clear the same-value adjacency list after first expansion to guarantee O(n) time|展開後立即清空同值索引列表，避免重複掃描退化為 O(n^2)]]\n\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          100,
+          -23,
+          -23,
+          404,
+          100,
+          23,
+          23,
+          23,
+          3,
+          404
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          7
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [
+          7,
+          6,
+          9,
+          6,
+          9,
+          6,
+          9,
+          7
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [
+          11,
+          22,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          22,
+          13
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          9,
+          8,
+          2,
+          1,
+          3,
+          4,
+          5,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

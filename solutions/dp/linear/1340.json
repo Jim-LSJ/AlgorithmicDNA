@@ -1,0 +1,164 @@
+{
+  "problemId": 1340,
+  "titleSlug": "jump-game-v",
+  "title": "Jump Game V",
+  "titleZh": "跳躍遊戲 V",
+  "difficulty": "Hard",
+  "rating": 1866.3,
+  "contest": "Weekly Contest 174",
+  "leetcodeUrl": "https://leetcode.com/problems/jump-game-v/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "arr": "arr (各位置高度組成的整數陣列)",
+    "d": "d (單步跳躍允許的最大索引距離)",
+    "n": "n (陣列 arr 的長度，亦為一維 DP 表的狀態總數)",
+    "dp": "dp (長度為 n 的一維 DP 陣列，dp[i] 表示從索引 i 出發最多可造訪的索引數量)",
+    "order": "order (依 arr[idx] 由小到大排序後的索引序列，決定無環拓撲轉移順序)",
+    "i": "i (當前計算最長跳躍路徑的起點索引)",
+    "step": "step (掃描方向增量，-1 代表向左跳躍、1 代表向右跳躍)",
+    "j": "j (沿指定方向在距離 d 內探索的目標索引)"
+  },
+  "complexity": {
+    "time": "O(n log n + n * d)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維線性動態規劃（dp/linear 的 linear_2 變體）搭配依高度排序的無環拓撲轉移順序。由於每次跳躍僅能從較高位置移動至嚴格較低的位置，整個狀態轉移構成有向無環圖（DAG）。定義 dp[i] 為從索引 i 出發最多可造訪的索引數量，初始皆為 1；先將所有索引依 arr[idx] 由小到大排序成 order，確保計算 dp[i] 時所有較低位置的 dp[j] 皆已完成。針對每個索引 i，分別向左（step = -1）與向右（step = 1）在距離 d 內逐步掃描目標索引 j：一旦越界或遇到 arr[j] >= arr[i] 即被阻擋，立刻中止該方向掃描；否則以 dp[i] = max(dp[i], dp[j] + 1) 更新狀態。最終回傳 max(dp)，時間複雜度為 O(n log n + n * d)，空間複雜度為 O(n)。",
+  "entryPoint": "maxJumps",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxJumps(self, arr: List[int], d: int) -> int:",
+    "        n = len(arr)",
+    "        dp = [1] * n",
+    "        order = sorted(range(n), key=lambda idx: arr[idx])  # <- [NEW] 依高度由小到大排序索引，確保轉移時所有較低位置 dp[j] 皆已計算完成",
+    "",
+    "        for i in order:",
+    "            for step in (-1, 1):",
+    "                for j in range(i + step, i + step * (d + 1), step):  # <- [MOD] 在最大跳躍距離 d 內分別向左與向右掃描可達鄰點，取代遍歷所有前綴",
+    "                    if j < 0 or j >= n or arr[j] >= arr[i]:  # <- [NEW] 超出陣列邊界或遇到高度大於等於 arr[i] 的障礙時立即停止該方向掃描",
+    "                        break",
+    "                    dp[i] = max(dp[i], dp[j] + 1)  # <- [MOD] 從合法跳躍目標 j 轉移並更新由索引 i 出發可造訪的最大節點數",
+    "",
+    "        return max(dp)"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxJumps(self, arr: List[int], d: int) -> int:\n        n = len(arr)\n        dp = [1] * n\n        [[new|order = sorted(range(n), key=lambda idx: arr[idx])|Sort indices by height ascending so all reachable lower positions dp[j] are finalized first|依高度由小到大排序索引，確保轉移時所有較低位置 dp[j] 皆已計算完成]]\n\n        for i in order:\n            for step in (-1, 1):\n                for j in [[mod|range(i + step, i + step * (d + 1), step)|Scan leftward and rightward within jump distance d instead of all earlier prefixes|在最大跳躍距離 d 內分別向左與向右掃描可達鄰點，取代遍歷所有前綴]]:\n                    [[new|if j < 0 or j >= n or arr[j] >= arr[i]:|Stop scanning in this direction once out of bounds or blocked by an equal or taller bar|超出陣列邊界或遇到高度大於等於 arr[i] 的障礙時立即停止該方向掃描]]\n                        break\n                    [[mod|dp[i] = max(dp[i], dp[j] + 1)|Take the longest visitable chain starting from i over valid jump targets j|從合法跳躍目標 j 轉移並更新由索引 i 出發可造訪的最大節點數]]\n\n        return max(dp)\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          6,
+          4,
+          14,
+          6,
+          8,
+          13,
+          9,
+          7,
+          10,
+          6,
+          12
+        ],
+        "d": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "d": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "d": 1
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "arr": [
+          42
+        ],
+        "d": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "d": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "arr": [
+          10,
+          15,
+          5,
+          1
+        ],
+        "d": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          6,
+          10,
+          5,
+          10,
+          4
+        ],
+        "d": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [
+          10,
+          2,
+          8,
+          1,
+          9
+        ],
+        "d": 2
+      },
+      "expected": 3
+    }
+  ]
+}
