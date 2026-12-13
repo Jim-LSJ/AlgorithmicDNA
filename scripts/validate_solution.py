@@ -1293,6 +1293,26 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and _is_subseq(_s1, actual)
                 and _is_subseq(_s2, actual)
             )
+        elif tc.get("maxDepthAfterSplitTest"):
+            _seq = inp["seq"]
+            if (
+                isinstance(actual, list)
+                and len(actual) == len(_seq)
+                and all(type(x) is int and x in (0, 1) for x in actual)
+            ):
+                _bal = [0, 0]
+                _max_d = [0, 0]
+                _ok = True
+                for _ch, _g in zip(_seq, actual):
+                    _bal[_g] += 1 if _ch == "(" else -1
+                    if _bal[_g] < 0:
+                        _ok = False
+                        break
+                    if _bal[_g] > _max_d[_g]:
+                        _max_d[_g] = _bal[_g]
+                matched = _ok and _bal[0] == 0 and _bal[1] == 0 and max(_max_d) == expected
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
