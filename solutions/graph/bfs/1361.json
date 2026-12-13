@@ -1,0 +1,211 @@
+{
+  "problemId": 1361,
+  "titleSlug": "validate-binary-tree-nodes",
+  "title": "Validate Binary Tree Nodes",
+  "titleZh": "驗證二元樹",
+  "difficulty": "Medium",
+  "rating": 1464.7,
+  "contest": "Weekly Contest 177",
+  "leetcodeUrl": "https://leetcode.com/problems/validate-binary-tree-nodes/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "節點總數（編號 0 至 n - 1）",
+    "leftChild": "輸入的左子節點陣列（-1 表示無左子節點）",
+    "rightChild": "輸入的右子節點陣列（-1 表示無右子節點）",
+    "indegree": "各節點的入度陣列（父節點數量，合法二元樹中每個節點入度至多為 1）",
+    "children": "遍歷左或右子節點陣列的迴圈變數",
+    "child": "當前檢查的子節點編號",
+    "roots": "入度為 0 的候選根節點列表",
+    "root": "唯一的根節點（對應 BFS 模板的起點 src）",
+    "visited": "visited（記錄各節點是否已被 BFS 造訪的布林陣列）",
+    "queue": "queue（存放待展開節點的雙端佇列）",
+    "node": "node（當前從佇列取出的展開節點）",
+    "neighbor": "neighbor（當前節點的左或右子節點）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），先透過入度統計找出唯一根節點，再從根節點執行 BFS 驗證無環且所有節點皆可連通。首先掃描 leftChild 與 rightChild 統計每個節點的入度 indegree，若任意節點入度大於 1（擁有多個父節點）直接回傳 False。接著收集所有入度為 0 的節點，合法二元樹必須恰好只有一個根節點 root，否則回傳 False。最後以 root 為起點執行標準 BFS，依序展開每個節點的左右子節點（跳過 -1），若遇到已造訪節點代表存在環或重複路徑而回傳 False，結束後檢查總造訪數是否等於 n 以排除孤立環或未連通元件。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "validateBinaryTreeNodes",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def validateBinaryTreeNodes(self, n: int, leftChild: List[int], rightChild: List[int]) -> bool:",
+    "        indegree = [0] * n  # <- [NEW] 統計每個節點的入度（父節點數量）以定位根節點並檢查多父節點",
+    "        for children in (leftChild, rightChild):",
+    "            for child in children:",
+    "                if child != -1:",
+    "                    indegree[child] += 1",
+    "                    if indegree[child] > 1:  # <- [NEW] 任意節點不可擁有多個父節點",
+    "                        return False",
+    "",
+    "        roots = [i for i in range(n) if indegree[i] == 0]  # <- [NEW] 收集所有入度為 0 的候選根節點",
+    "        if len(roots) != 1:  # <- [NEW] 合法二元樹必須恰好存在一個根節點",
+    "            return False",
+    "        root = roots[0]",
+    "",
+    "        visited = [False] * n",
+    "        visited[root] = True",
+    "        queue = deque([root])",
+    "",
+    "        while queue:",
+    "            node = queue.popleft()",
+    "            for neighbor in (leftChild[node], rightChild[node]):  # <- [MOD] 改為直接遍歷二元樹的左、右子節點",
+    "                if neighbor == -1:  # <- [NEW] 跳過代表空子節點的 -1",
+    "                    continue",
+    "                if visited[neighbor]:  # <- [MOD] 造訪到重複節點表示存在環，立即回傳 False",
+    "                    return False",
+    "                visited[neighbor] = True",
+    "                queue.append(neighbor)",
+    "",
+    "        return sum(visited) == n  # <- [NEW] 確認所有 n 個節點皆從根節點可達（無未連通元件）"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def validateBinaryTreeNodes(self, n: int, leftChild: List[int], rightChild: List[int]) -> bool:\n        [[new|indegree = [0] * n|Track indegree (parent count) for each node to find the root and detect multiple parents|統計每個節點的入度（父節點數量）以定位根節點並檢查多父節點]]\n        for children in (leftChild, rightChild):\n            for child in children:\n                if child != -1:\n                    indegree[child] += 1\n                    [[new|if indegree[child] > 1:|Reject immediately if any node has more than one parent|任意節點不可擁有多個父節點]]\n                        return False\n\n        [[new|roots = [i for i in range(n) if indegree[i] == 0]|Collect all candidate root nodes with zero indegree|收集所有入度為 0 的候選根節點]]\n        [[new|if len(roots) != 1:|Ensure there is exactly one root node in the binary tree|合法二元樹必須恰好存在一個根節點]]\n            return False\n        root = roots[0]\n\n        visited = [False] * n\n        visited[root] = True\n        queue = deque([root])\n\n        while queue:\n            node = queue.popleft()\n            [[mod|for neighbor in (leftChild[node], rightChild[node]):|Iterate directly over left and right children instead of an adjacency list|改為直接遍歷二元樹的左、右子節點]]\n                [[new|if neighbor == -1:|Skip missing child sentinel -1|跳過代表空子節點的 -1]]\n                    continue\n                [[mod|if visited[neighbor]:|Return False immediately if a node is visited more than once (cycle)|造訪到重複節點表示存在環，立即回傳 False]]\n                    return False\n                visited[neighbor] = True\n                queue.append(neighbor)\n\n        [[new|return sum(visited) == n|Verify all n nodes are reachable from the single root with no disconnected components|確認所有 n 個節點皆從根節點可達（無未連通元件）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "leftChild": [
+          1,
+          -1,
+          3,
+          -1
+        ],
+        "rightChild": [
+          2,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "leftChild": [
+          1,
+          -1,
+          3,
+          -1
+        ],
+        "rightChild": [
+          2,
+          3,
+          -1,
+          -1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 2,
+        "leftChild": [
+          1,
+          0
+        ],
+        "rightChild": [
+          -1,
+          -1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 1,
+        "leftChild": [
+          -1
+        ],
+        "rightChild": [
+          -1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "leftChild": [
+          1,
+          -1,
+          3,
+          2
+        ],
+        "rightChild": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 4,
+        "leftChild": [
+          -1,
+          -1,
+          -1,
+          1
+        ],
+        "rightChild": [
+          -1,
+          0,
+          -1,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 2,
+        "leftChild": [
+          0,
+          -1
+        ],
+        "rightChild": [
+          -1,
+          -1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 4,
+        "leftChild": [
+          1,
+          -1,
+          3,
+          -1
+        ],
+        "rightChild": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

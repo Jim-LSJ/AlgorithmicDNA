@@ -1,0 +1,344 @@
+{
+  "problemId": 1311,
+  "titleSlug": "get-watched-videos-by-your-friends",
+  "title": "Get Watched Videos by Your Friends",
+  "titleZh": "取得你好友已觀看的影片",
+  "difficulty": "Medium",
+  "rating": 1652.6,
+  "contest": "Weekly Contest 170",
+  "leetcodeUrl": "https://leetcode.com/problems/get-watched-videos-by-your-friends/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Sorting"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "watchedVideos": "每位使用者已觀看影片清單（watchedVideos[i] 為編號 i 的使用者觀看過的影片列表）",
+    "friends": "好友鄰接表（friends[i] 為編號 i 的使用者的直接好友列表，對應模板 graph）",
+    "id": "起始使用者的編號（對應模板起點 src）",
+    "level": "目標好友層級（與起點之間的最短距離）",
+    "n": "使用者總數（對應模板節點數 n）",
+    "visited": "visited（長度為 n 的布林陣列，記錄已造訪過的使用者以確保最短路徑）",
+    "cur_level": "當前 BFS 層待展開的使用者編號列表（因參數已命名為 level，改以此名稱對應模板 level）",
+    "next_level": "next_level（下一層新探索到的未造訪好友編號列表）",
+    "node": "node（當前從 cur_level 取出展開的使用者編號）",
+    "neighbor": "neighbor（與 node 直接相連的好友編號）",
+    "freq": "統計目標層級好友已觀看各影片出現次數的 Counter 雜湊表",
+    "v": "排序鍵函式中代表單一影片名稱的區域變數"
+  },
+  "complexity": {
+    "time": "O(V + E + M log M)",
+    "space": "O(V + M)"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），將每位使用者視為無向圖節點、好友關係 friends 視為鄰接表，從起點 id 出發逐層展開 BFS。因為函式參數已命名為 level，故以 cur_level 代表當前層級節點列表，並以 visited 陣列標記已造訪節點，確保每個使用者只會在其與 id 的最短距離那一層被加入。固定執行 level 輪逐層擴展後，cur_level 中即恰好包含所有最短距離等於 level 的好友；接著以 Counter 統計這些好友在 watchedVideos 中觀看過的各影片頻率，最後依「頻率由小到大、頻率相同時依字典序由小到大」的複合排序鍵回傳影片名稱列表。設 V 為人數、E 為好友邊數、M 為目標層影片總數，時間複雜度為 O(V + E + M log M)，空間複雜度為 O(V + M)。",
+  "entryPoint": "watchedVideosByFriends",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def watchedVideosByFriends(",
+    "        self,",
+    "        watchedVideos: List[List[str]],",
+    "        friends: List[List[int]],",
+    "        id: int,",
+    "        level: int,",
+    "    ) -> List[str]:",
+    "        n = len(friends)",
+    "        visited = [False] * n",
+    "        visited[id] = True",
+    "        cur_level = [id]",
+    "",
+    "        for _ in range(level):  # <- [MOD] 固定展開 level 層 BFS，精確停在最短距離等於 level 的好友層",
+    "            next_level = []",
+    "            for node in cur_level:",
+    "                for neighbor in friends[node]:",
+    "                    if not visited[neighbor]:",
+    "                        visited[neighbor] = True",
+    "                        next_level.append(neighbor)",
+    "            cur_level = next_level",
+    "",
+    "        freq = Counter()  # <- [NEW] 統計目標層級好友已觀看影片的出現次數",
+    "        for node in cur_level:",
+    "            freq.update(watchedVideos[node])  # <- [NEW] 累計目標層每位好友觀看過的所有影片",
+    "",
+    "        return sorted(freq.keys(), key=lambda v: (freq[v], v))  # <- [NEW] 依觀看頻率由小到大排序，頻率相同時依字典序由小到大排列"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def watchedVideosByFriends(\n        self,\n        watchedVideos: List[List[str]],\n        friends: List[List[int]],\n        id: int,\n        level: int,\n    ) -> List[str]:\n        n = len(friends)\n        visited = [False] * n\n        visited[id] = True\n        cur_level = [id]\n\n        [[mod|for _ in range(level):|Expand exactly level BFS layers to stop at friends with shortest distance equal to level|固定展開 level 層 BFS，精確停在最短距離等於 level 的好友層]]\n            next_level = []\n            for node in cur_level:\n                for neighbor in friends[node]:\n                    if not visited[neighbor]:\n                        visited[neighbor] = True\n                        next_level.append(neighbor)\n            cur_level = next_level\n\n        [[new|freq = Counter()|Count frequencies of videos watched by friends at the target level|統計目標層級好友已觀看影片的出現次數]]\n        for node in cur_level:\n            [[new|freq.update(watchedVideos[node])|Accumulate all watched videos from each friend at the target level|累計目標層每位好友觀看過的所有影片]]\n\n        [[new|return sorted(freq.keys(), key=lambda v: (freq[v], v))|Sort videos by ascending frequency and alphabetically on ties|依觀看頻率由小到大排序，頻率相同時依字典序由小到大排列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "watchedVideos": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "friends": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "id": 0,
+        "level": 1
+      },
+      "expected": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "input": {
+        "watchedVideos": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "friends": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "id": 0,
+        "level": 2
+      },
+      "expected": [
+        "D"
+      ]
+    },
+    {
+      "input": {
+        "watchedVideos": [
+          [
+            "X"
+          ],
+          [
+            "Z",
+            "A"
+          ],
+          [
+            "M",
+            "A"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "friends": [
+          [
+            1,
+            2
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          []
+        ],
+        "id": 0,
+        "level": 1
+      },
+      "expected": [
+        "M",
+        "Z",
+        "A"
+      ]
+    },
+    {
+      "input": {
+        "watchedVideos": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ],
+        "friends": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            3
+          ],
+          [
+            2
+          ]
+        ],
+        "id": 0,
+        "level": 2
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "watchedVideos": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "V2",
+            "V1"
+          ],
+          [
+            "V1",
+            "V3"
+          ],
+          [
+            "V2",
+            "V1"
+          ]
+        ],
+        "friends": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            1,
+            4,
+            5
+          ],
+          [
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2
+          ]
+        ],
+        "id": 0,
+        "level": 2
+      },
+      "expected": [
+        "V3",
+        "V2",
+        "V1"
+      ]
+    },
+    {
+      "input": {
+        "watchedVideos": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ],
+          [
+            "C"
+          ],
+          [
+            "Z",
+            "Y",
+            "X"
+          ]
+        ],
+        "friends": [
+          [
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2
+          ]
+        ],
+        "id": 0,
+        "level": 3
+      },
+      "expected": [
+        "X",
+        "Y",
+        "Z"
+      ]
+    }
+  ]
+}

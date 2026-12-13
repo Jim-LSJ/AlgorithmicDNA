@@ -1,0 +1,136 @@
+{
+  "problemId": 1354,
+  "titleSlug": "construct-target-array-with-multiple-sums",
+  "title": "Construct Target Array With Multiple Sums",
+  "titleZh": "多次求和構造目標陣列",
+  "difficulty": "Hard",
+  "rating": 2014.8,
+  "contest": "Weekly Contest 176",
+  "leetcodeUrl": "https://leetcode.com/problems/construct-target-array-with-multiple-sums/",
+  "officialTags": [
+    "Array",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "target": "目標整數陣列",
+    "total": "當前陣列所有元素的總和",
+    "heap": "以負值維護當前最大值的最大堆積",
+    "largest": "當前陣列中的最大元素",
+    "rest": "除最大元素外其餘元素的總和",
+    "prev": "最大元素經取餘數逆推後的前一個數值"
+  },
+  "complexity": {
+    "time": "O(n + log(max(target)) * log n)",
+    "space": "O(n)"
+  },
+  "summary": "正推分支過多，改從 target 逆向還原：最後一次被替換的位置必為當前最大值 largest，其替換前數值為 largest - rest（其中 rest = total - largest）。使用最大堆積持續取出最大值，並以取餘數 largest % rest 一次壓縮連續對同一位置減去 rest 的多步操作；當 rest == 1 時（例如 [1, 10^9]）必可逐步減回全 1 直接回傳 True，若 rest == 0、largest <= rest 或 largest % rest == 0 則代表無法合法還原回傳 False。",
+  "entryPoint": "isPossible",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def isPossible(self, target: List[int]) -> bool:",
+    "        if len(target) == 1:",
+    "            return target[0] == 1",
+    "",
+    "        total = sum(target)",
+    "        heap = [-x for x in target]  # <- [NEW] 以負值建立最大堆積，每次皆從當前最大值逆推還原",
+    "        heapq.heapify(heap)",
+    "",
+    "        while -heap[0] > 1:",
+    "            largest = -heapq.heappop(heap)",
+    "            rest = total - largest",
+    "            if rest == 1:  # <- [NEW] 當其餘元素和為 1 時，最大值必能逐步減至 1",
+    "                return True",
+    "            if rest == 0 or largest <= rest or largest % rest == 0:  # <- [NEW] 若最大值不大於其餘和，或取餘數為 0，則無法合法還原",
+    "                return False",
+    "            prev = largest % rest  # <- [NEW] 以取餘數一次壓縮連續減去 rest 的多步逆推操作",
+    "            total = rest + prev",
+    "            heapq.heappush(heap, -prev)",
+    "",
+    "        return True"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def isPossible(self, target: List[int]) -> bool:\n        if len(target) == 1:\n            return target[0] == 1\n\n        total = sum(target)\n        [[new|heap = [-x for x in target]|Build max-heap via negated values to always reduce the largest element|以負值建立最大堆積，每次皆從當前最大值逆推還原]]\n        heapq.heapify(heap)\n\n        while -heap[0] > 1:\n            largest = -heapq.heappop(heap)\n            rest = total - largest\n            [[new|if rest == 1:|When remaining sum is 1, the largest can always step down to 1|當其餘元素和為 1 時，最大值必能逐步減至 1]]\n                return True\n            [[new|if rest == 0 or largest <= rest or largest % rest == 0:|Impossible if largest does not exceed rest or modulo drops to zero|若最大值不大於其餘和，或取餘數為 0，則無法合法還原]]\n                return False\n            [[new|prev = largest % rest|Compress repeated subtractions of rest in O(1) via modulo|以取餘數一次壓縮連續減去 rest 的多步逆推操作]]\n            total = rest + prev\n            heapq.heappush(heap, -prev)\n\n        return True",
+  "testCases": [
+    {
+      "input": {
+        "target": [
+          9,
+          3,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "target": [
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "target": [
+          8,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "target": [
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "target": [
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "target": [
+          1,
+          1000000000
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "target": [
+          2,
+          4
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "target": [
+          1,
+          1,
+          2
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

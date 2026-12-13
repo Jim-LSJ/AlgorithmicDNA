@@ -1,0 +1,277 @@
+{
+  "problemId": 1314,
+  "titleSlug": "matrix-block-sum",
+  "title": "Matrix Block Sum",
+  "titleZh": "矩陣區域和",
+  "difficulty": "Medium",
+  "rating": 1483.8,
+  "contest": "Biweekly Contest 17",
+  "leetcodeUrl": "https://leetcode.com/problems/matrix-block-sum/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_2.py",
+  "variableMapping": {
+    "mat": "輸入的 m x n 整數矩陣",
+    "k": "每個位置向四個方向延伸計算區域和的半徑距離",
+    "m": "矩陣 mat 的列數（高度）",
+    "n": "矩陣 mat 的欄數（寬度）",
+    "prefix": "大小為 (m + 1) x (n + 1) 的 1-indexed 二維前綴和陣列，prefix[r + 1][c + 1] 儲存 (0, 0) 到 (r, c) 的子矩陣總和",
+    "r": "遍歷矩陣時的 0-indexed 列索引",
+    "c": "遍歷矩陣時的 0-indexed 欄索引",
+    "ans": "大小為 m x n 的結果矩陣，ans[r][c] 為以 (r, c) 為中心、半徑 k 內所有合法元素的總和",
+    "row1": "以 (r, c) 為中心之查詢子矩陣的上邊界列索引（截斷下限為 0）",
+    "row2": "以 (r, c) 為中心之查詢子矩陣的下邊界列索引（截斷上限為 m - 1）",
+    "col1": "以 (r, c) 為中心之查詢子矩陣的左邊界欄索引（截斷下限為 0）",
+    "col2": "以 (r, c) 為中心之查詢子矩陣的右邊界欄索引（截斷上限為 n - 1）"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "本題要求為 m x n 矩陣 mat 中的每個位置 (r, c) 計算距離不超過 k 的矩形區塊內所有元素總和。直接套用二維前綴和模板（range-sum_2.py），先在 O(m * n) 時間建立大小為 (m + 1) x (n + 1) 的 1-indexed 前綴和表 prefix。接著遍歷每個座標 (r, c)，將列範圍 [r - k, r + k] 與欄範圍 [c - k, c + k] 分別截斷至合法邊界 [0, m - 1] 與 [0, n - 1]，得到子矩陣左上角 (row1, col1) 與右下角 (row2, col2)，再以排容原理在 O(1) 時間查表算出該區塊總和並填入 ans[r][c]。整體時間複雜度為 O(m * n)，空間複雜度為 O(m * n)。",
+  "entryPoint": "matrixBlockSum",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def matrixBlockSum(self, mat: List[List[int]], k: int) -> List[List[int]]:",
+    "        m, n = len(mat), len(mat[0])",
+    "        prefix = [[0] * (n + 1) for _ in range(m + 1)]",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                prefix[r + 1][c + 1] = (",
+    "                    mat[r][c]",
+    "                    + prefix[r][c + 1]",
+    "                    + prefix[r + 1][c]",
+    "                    - prefix[r][c]",
+    "                )",
+    "",
+    "        ans = [[0] * n for _ in range(m)]",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                row1, row2 = max(0, r - k), min(m - 1, r + k)  # <- [NEW] 將垂直區塊範圍 r - k 至 r + k 截斷至合法列索引 0 至 m - 1 內",
+    "                col1, col2 = max(0, c - k), min(n - 1, c + k)  # <- [NEW] 將水平區塊範圍 c - k 至 c + k 截斷至合法欄索引 0 至 n - 1 內",
+    "                ans[r][c] = (",
+    "                    prefix[row2 + 1][col2 + 1]",
+    "                    - prefix[row1][col2 + 1]",
+    "                    - prefix[row2 + 1][col1]",
+    "                    + prefix[row1][col1]",
+    "                )",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def matrixBlockSum(self, mat: List[List[int]], k: int) -> List[List[int]]:\n        m, n = len(mat), len(mat[0])\n        prefix = [[0] * (n + 1) for _ in range(m + 1)]\n        for r in range(m):\n            for c in range(n):\n                prefix[r + 1][c + 1] = (\n                    mat[r][c]\n                    + prefix[r][c + 1]\n                    + prefix[r + 1][c]\n                    - prefix[r][c]\n                )\n\n        ans = [[0] * n for _ in range(m)]\n        for r in range(m):\n            for c in range(n):\n                [[new|row1, row2 = max(0, r - k), min(m - 1, r + k)|Clamp the vertical block range (r - k to r + k) into valid row bounds (0 to m - 1)|將垂直區塊範圍 r - k 至 r + k 截斷至合法列索引 0 至 m - 1 內]]\n                [[new|col1, col2 = max(0, c - k), min(n - 1, c + k)|Clamp the horizontal block range (c - k to c + k) into valid column bounds (0 to n - 1)|將水平區塊範圍 c - k 至 c + k 截斷至合法欄索引 0 至 n - 1 內]]\n                ans[r][c] = (\n                    prefix[row2 + 1][col2 + 1]\n                    - prefix[row1][col2 + 1]\n                    - prefix[row2 + 1][col1]\n                    + prefix[row1][col1]\n                )\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          12,
+          21,
+          16
+        ],
+        [
+          27,
+          45,
+          33
+        ],
+        [
+          24,
+          39,
+          28
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            9
+          ]
+        ],
+        "k": 2
+      },
+      "expected": [
+        [
+          45,
+          45,
+          45
+        ],
+        [
+          45,
+          45,
+          45
+        ],
+        [
+          45,
+          45,
+          45
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            5
+          ]
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          14,
+          24,
+          30,
+          22
+        ],
+        [
+          14,
+          24,
+          30,
+          22
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            2,
+            4
+          ],
+          [
+            6,
+            8
+          ]
+        ],
+        "k": 10
+      },
+      "expected": [
+        [
+          20,
+          20
+        ],
+        [
+          20,
+          20
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          3,
+          6,
+          9,
+          7
+        ]
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "k": 1
+      },
+      "expected": [
+        [
+          3
+        ],
+        [
+          6
+        ],
+        [
+          9
+        ],
+        [
+          7
+        ]
+      ]
+    }
+  ]
+}

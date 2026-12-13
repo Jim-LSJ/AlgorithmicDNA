@@ -1,0 +1,158 @@
+{
+  "problemId": 1363,
+  "titleSlug": "largest-multiple-of-three",
+  "title": "Largest Multiple of Three",
+  "titleZh": "形成三的最大倍數",
+  "difficulty": "Hard",
+  "rating": 1823.0,
+  "contest": "Weekly Contest 177",
+  "leetcodeUrl": "https://leetcode.com/problems/largest-multiple-of-three/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "digits": "輸入的十進位數字陣列",
+    "counts": "長度為 10 的計數陣列，記錄每個數字 0 到 9 出現的次數",
+    "total": "所有輸入數字的總和，用於判斷對 3 取餘數的狀態",
+    "rem": "數字總和除以 3 的餘數（0、1 或 2）",
+    "candidates": "依數值由小到大排列的候選移除數字清單",
+    "need": "當前尚需移除的數字個數（1 或 2）",
+    "parts": "從 9 到 0 依序組裝的剩餘數字字串片段清單"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用貪婪與計數排序（Counting Sort）。一個整數為 3 的倍數若且唯若其各位數字總和能被 3 整除；同時為了讓組成的數字最大，優先保留最多位數，其次刪除數值最小的數字，最後將剩餘數字由 9 到 0 遞減排列。先統計 0 到 9 各數字出現次數並計算總和 total 與餘數 rem = total % 3：若 rem == 1，優先從 (1, 4, 7) 中移除 1 個最小的可用數字，若不存在則必可從 (2, 5, 8) 中移除 2 個最小的數字；若 rem == 2，優先從 (2, 5, 8) 中移除 1 個最小的可用數字，否則從 (1, 4, 7) 中移除 2 個最小的數字。組裝結果時若為空則回傳空字串，若首位為 '0'（代表剩餘全為 0）則回傳 '0'。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "largestMultipleOfThree",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def largestMultipleOfThree(self, digits: List[int]) -> str:",
+    "        counts = [0] * 10",
+    "        total = 0",
+    "        for d in digits:",
+    "            counts[d] += 1",
+    "            total += d",
+    "",
+    "        def remove_smallest(candidates: List[int], need: int) -> bool:",
+    "            for d in candidates:",
+    "                while counts[d] > 0 and need > 0:",
+    "                    counts[d] -= 1",
+    "                    need -= 1",
+    "            return need == 0",
+    "",
+    "        rem = total % 3  # <- [NEW] 計算所有數字總和對 3 的餘數，決定最少刪除策略",
+    "        if rem == 1:",
+    "            if not remove_smallest([1, 4, 7], 1):  # <- [NEW] 餘數為 1 時，優先刪除 1 個最小的餘 1 數字以保留最多位數",
+    "                remove_smallest([2, 5, 8], 2)  # <- [NEW] 若無餘 1 數字，改刪除 2 個最小的餘 2 數字（2 + 2 ≡ 1 mod 3）",
+    "        elif rem == 2:",
+    "            if not remove_smallest([2, 5, 8], 1):  # <- [NEW] 餘數為 2 時，優先刪除 1 個最小的餘 2 數字以保留最多位數",
+    "                remove_smallest([1, 4, 7], 2)  # <- [NEW] 若無餘 2 數字，改刪除 2 個最小的餘 1 數字（1 + 1 ≡ 2 mod 3）",
+    "",
+    "        parts: List[str] = []",
+    "        for d in range(9, -1, -1):  # <- [NEW] 依計數從 9 到 0 由大到小拼接剩餘數字，保證數值最大",
+    "            if counts[d] > 0:",
+    "                parts.append(str(d) * counts[d])",
+    "",
+    "        if not parts:",
+    "            return \"\"",
+    "        if parts[0][0] == \"0\":  # <- [NEW] 若最大位即為 0，代表剩餘全為 0，直接回傳單一 \"0\" 避免前導零",
+    "            return \"0\"",
+    "        return \"\".join(parts)"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def largestMultipleOfThree(self, digits: List[int]) -> str:\n        counts = [0] * 10\n        total = 0\n        for d in digits:\n            counts[d] += 1\n            total += d\n\n        def remove_smallest(candidates: List[int], need: int) -> bool:\n            for d in candidates:\n                while counts[d] > 0 and need > 0:\n                    counts[d] -= 1\n                    need -= 1\n            return need == 0\n\n        [[new|rem = total % 3|Compute digit sum modulo 3 to choose the minimal deletion|計算所有數字總和對 3 的餘數，決定最少刪除策略]]\n        if rem == 1:\n            [[new|if not remove_smallest([1, 4, 7], 1):|Prefer deleting one smallest mod-1 digit when remainder is 1|餘數為 1 時，優先刪除 1 個最小的餘 1 數字以保留最多位數]]\n                [[new|remove_smallest([2, 5, 8], 2)|Fallback to deleting two smallest mod-2 digits if no mod-1 digit exists|若無餘 1 數字，改刪除 2 個最小的餘 2 數字（2 + 2 ≡ 1 mod 3）]]\n        elif rem == 2:\n            [[new|if not remove_smallest([2, 5, 8], 1):|Prefer deleting one smallest mod-2 digit when remainder is 2|餘數為 2 時，優先刪除 1 個最小的餘 2 數字以保留最多位數]]\n                [[new|remove_smallest([1, 4, 7], 2)|Fallback to deleting two smallest mod-1 digits if no mod-2 digit exists|若無餘 2 數字，改刪除 2 個最小的餘 1 數字（1 + 1 ≡ 2 mod 3）]]\n\n        parts: List[str] = []\n        [[new|for d in range(9, -1, -1):|Assemble remaining digits from 9 down to 0 to maximize the number|依計數從 9 到 0 由大到小拼接剩餘數字，保證數值最大]]\n            if counts[d] > 0:\n                parts.append(str(d) * counts[d])\n\n        if not parts:\n            return \"\"\n        [[new|if parts[0][0] == \"0\":|Collapse all-zero result into a single zero to avoid leading zeros|若最大位即為 0，代表剩餘全為 0，直接回傳單一 \"0\" 避免前導零]]\n            return \"0\"\n        return \"\".join(parts)\n",
+  "testCases": [
+    {
+      "input": {
+        "digits": [
+          8,
+          1,
+          9
+        ]
+      },
+      "expected": "981"
+    },
+    {
+      "input": {
+        "digits": [
+          8,
+          6,
+          7,
+          1,
+          0
+        ]
+      },
+      "expected": "8760"
+    },
+    {
+      "input": {
+        "digits": [
+          1
+        ]
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "digits": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": "0"
+    },
+    {
+      "input": {
+        "digits": [
+          5,
+          8,
+          6
+        ]
+      },
+      "expected": "6"
+    },
+    {
+      "input": {
+        "digits": [
+          2,
+          2,
+          3
+        ]
+      },
+      "expected": "3"
+    },
+    {
+      "input": {
+        "digits": [
+          1,
+          1,
+          3
+        ]
+      },
+      "expected": "3"
+    },
+    {
+      "input": {
+        "digits": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": "111"
+    }
+  ]
+}

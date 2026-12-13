@@ -1,0 +1,232 @@
+{
+  "problemId": 1353,
+  "titleSlug": "maximum-number-of-events-that-can-be-attended",
+  "title": "Maximum Number of Events That Can Be Attended",
+  "titleZh": "最多可以參加的會議數目",
+  "difficulty": "Medium",
+  "rating": 2015.7,
+  "contest": "Weekly Contest 176",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "events": "輸入的會議區間陣列 [開始日, 結束日]",
+    "min_heap": "儲存目前可參加會議結束日的最小堆積",
+    "n": "會議總數",
+    "idx": "指向下一個尚未加入堆積之會議的指標",
+    "day": "目前處理的日期",
+    "attended": "已參加的會議總數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "將所有會議依開始日排序，並使用最小堆積（Min-Heap）維護目前已開始且尚未結束的會議結束日。每一天優先貪心參加結束日最早的會議，並於換日後將結束日小於隔天的過期會議彈出淘汰；當堆積為空時，直接將目前日期跳躍至下一個會議的開始日（day = events[idx][0]），避免逐日枚舉造成的 O(max_day) 時間依賴，整體時間複雜度嚴格保持在 O(n log n)。",
+  "entryPoint": "maxEvents",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxEvents(self, events: List[List[int]]) -> int:",
+    "        events.sort()  # <- [NEW] 依開始日排序會議，才能按時間軸依序將可參加的會議加入候選",
+    "        min_heap: List[int] = []",
+    "        n = len(events)",
+    "        idx = 0",
+    "        day = 0",
+    "        attended = 0",
+    "",
+    "        while idx < n or min_heap:",
+    "            if not min_heap:",
+    "                day = events[idx][0]  # <- [NEW] 堆積為空時直接跳至下個會議開始日，避免逐天掃描造成 O(max_day) 依賴",
+    "",
+    "            while idx < n and events[idx][0] == day:",
+    "                heapq.heappush(min_heap, events[idx][1])  # <- [NEW] 將今日開始的所有會議結束日推入最小堆積",
+    "                idx += 1",
+    "",
+    "            heapq.heappop(min_heap)  # <- [NEW] 貪心選擇目前可參加且最早結束的會議",
+    "            attended += 1",
+    "            day += 1",
+    "",
+    "            while min_heap and min_heap[0] < day:  # <- [NEW] 淘汰結束日已小於隔天的過期會議",
+    "                heapq.heappop(min_heap)",
+    "",
+    "        return attended"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def maxEvents(self, events: List[List[int]]) -> int:\n        [[new|events.sort()|Sort events by start day so newly available events can be swept in order|依開始日排序會議，才能按時間軸依序將可參加的會議加入候選]]\n        min_heap: List[int] = []\n        n = len(events)\n        idx = 0\n        day = 0\n        attended = 0\n\n        while idx < n or min_heap:\n            if not min_heap:\n                [[new|day = events[idx][0]|Jump directly to next event start day when heap is empty to avoid O(max_day) scanning|堆積為空時直接跳至下個會議開始日，避免逐天掃描造成 O(max_day) 依賴]]\n\n            while idx < n and events[idx][0] == day:\n                [[new|heapq.heappush(min_heap, events[idx][1])|Push end days of all events starting today into min-heap|將今日開始的所有會議結束日推入最小堆積]]\n                idx += 1\n\n            [[new|heapq.heappop(min_heap)|Greedily attend the available event with the earliest end day|貪心選擇目前可參加且最早結束的會議]]\n            attended += 1\n            day += 1\n\n            [[new|while min_heap and min_heap[0] < day:|Discard expired events whose end day has already passed|淘汰結束日已小於隔天的過期會議]]\n                heapq.heappop(min_heap)\n\n        return attended",
+  "testCases": [
+    {
+      "input": {
+        "events": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "events": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "events": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "events": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "events": [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "events": [
+          [
+            1,
+            1
+          ],
+          [
+            100000,
+            100000
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "events": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "events": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

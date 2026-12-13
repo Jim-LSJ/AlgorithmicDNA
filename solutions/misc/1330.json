@@ -1,0 +1,152 @@
+{
+  "problemId": 1330,
+  "titleSlug": "reverse-subarray-to-maximize-array-value",
+  "title": "Reverse Subarray To Maximize Array Value",
+  "titleZh": "翻轉子陣列得到最大的陣列值",
+  "difficulty": "Hard",
+  "rating": 2481.7,
+  "contest": "Biweekly Contest 18",
+  "leetcodeUrl": "https://leetcode.com/problems/reverse-subarray-to-maximize-array-value/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Greedy"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "n": "陣列 nums 的長度",
+    "base": "未翻轉時的原始陣列值（所有相鄰元素絕對差之總和）",
+    "best_gain": "單次翻轉子陣列所能帶來的最大增量",
+    "max_low": "所有相鄰數對區間下界 min(a, b) 的最大值",
+    "min_high": "所有相鄰數對區間上界 max(a, b) 的最小值",
+    "a": "當前相鄰數對的左端點 nums[i]",
+    "b": "當前相鄰數對的右端點 nums[i + 1]",
+    "diff": "當前相鄰數對的絕對差 abs(a - b)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "翻轉任意子陣列 nums[L..R] 時，內部相鄰元素的絕對差總和不變，僅會改變最多兩條跨界邊的貢獻。先計算未翻轉時的原始陣列值 base = sum(|nums[i] - nums[i + 1]|)，再將單次翻轉可能帶來的最大增量 best_gain 分為三類討論：(1) 前綴翻轉（L = 0, R = i < n - 1）：邊 (nums[i], nums[i + 1]) 被替換為 (nums[0], nums[i + 1])，增量為 |nums[0] - nums[i + 1]| - |nums[i] - nums[i + 1]|；(2) 後綴翻轉（L = i + 1 > 0, R = n - 1）：邊 (nums[i], nums[i + 1]) 被替換為 (nums[i], nums[-1])，增量為 |nums[-1] - nums[i]| - |nums[i] - nums[i + 1]|；(3) 內部翻轉（0 < L < R < n - 1）：設兩條被切斷的相鄰數對為 (a, b) 與 (c, d)，翻轉後新邊為 (a, c) 與 (b, d)，增量為 |a - c| + |b - d| - |a - b| - |c - d|。將兩數對視為數線上的閉區間 I1 = [min(a, b), max(a, b)] 與 I2 = [min(c, d), max(c, d)]：若兩區間重疊或相接（包含共用端點的相鄰邊），增量恆不大於 0；唯獨當兩區間嚴格不相交時（例如 max(a, b) < min(c, d)），無論各自端點順序為何，展開絕對值後增量恆等於兩區間間距的兩倍，即 2 * (min(c, d) - max(a, b))。且只要此差值大於 0，對應的兩條邊必定嚴格不相交、自然不共用端點，因此可直接線性維護 max_low = max(min(a, b)) 與 min_high = min(max(a, b))，並以 2 * (max_low - min_high) 更新 best_gain。最終答案為 base + best_gain，時間複雜度 O(n)，空間複雜度 O(1)。",
+  "entryPoint": "maxValueAfterReverse",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxValueAfterReverse(self, nums: List[int]) -> int:",
+    "        n = len(nums)",
+    "        if n <= 1:",
+    "            return 0",
+    "        base = 0",
+    "        best_gain = 0",
+    "        max_low = float(\"-inf\")",
+    "        min_high = float(\"inf\")",
+    "        for i in range(n - 1):",
+    "            a, b = nums[i], nums[i + 1]",
+    "            diff = abs(a - b)",
+    "            base += diff",
+    "            best_gain = max(best_gain, abs(nums[0] - b) - diff, abs(nums[-1] - a) - diff)  # <- [NEW] 檢查翻轉前綴 nums[0..i] 或後綴 nums[i+1..n-1] 帶來的邊界增量",
+    "            max_low = max(max_low, min(a, b))  # <- [NEW] 維護所有相鄰數對區間左端點 min(a, b) 的最大值",
+    "            min_high = min(min_high, max(a, b))  # <- [NEW] 維護所有相鄰數對區間右端點 max(a, b) 的最小值",
+    "        best_gain = max(best_gain, 2 * (max_low - min_high))  # <- [NEW] 內部翻轉最大增量為不相交相鄰數對區間最大間距的兩倍",
+    "        return base + best_gain"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxValueAfterReverse(self, nums: List[int]) -> int:\n        n = len(nums)\n        if n <= 1:\n            return 0\n        base = 0\n        best_gain = 0\n        max_low = float(\"-inf\")\n        min_high = float(\"inf\")\n        for i in range(n - 1):\n            a, b = nums[i], nums[i + 1]\n            diff = abs(a - b)\n            base += diff\n            [[new|best_gain = max(best_gain, abs(nums[0] - b) - diff, abs(nums[-1] - a) - diff)|Check prefix and suffix reversal gains at array boundaries|檢查翻轉前綴 nums[0..i] 或後綴 nums[i+1..n-1] 帶來的邊界增量]]\n            [[new|max_low = max(max_low, min(a, b))|Track maximum lower endpoint across all adjacent pair intervals|維護所有相鄰數對區間左端點 min(a, b) 的最大值]]\n            [[new|min_high = min(min_high, max(a, b))|Track minimum upper endpoint across all adjacent pair intervals|維護所有相鄰數對區間右端點 max(a, b) 的最小值]]\n        [[new|best_gain = max(best_gain, 2 * (max_low - min_high))|Compute maximum interior reversal gain as twice the largest disjoint interval gap|內部翻轉最大增量為不相交相鄰數對區間最大間距的兩倍]]\n        return base + best_gain\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          1,
+          5,
+          4
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          9,
+          24,
+          2,
+          1,
+          10
+        ]
+      },
+      "expected": 68
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          10
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          -10,
+          -2,
+          -8,
+          -1,
+          -9
+        ]
+      },
+      "expected": 31
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          3,
+          2,
+          1,
+          10
+        ]
+      },
+      "expected": 19
+    }
+  ]
+}

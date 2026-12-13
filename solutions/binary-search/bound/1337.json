@@ -1,0 +1,306 @@
+{
+  "problemId": 1337,
+  "titleSlug": "the-k-weakest-rows-in-a-matrix",
+  "title": "The K Weakest Rows in a Matrix",
+  "titleZh": "矩陣中戰鬥力最弱的 K 列",
+  "difficulty": "Easy",
+  "rating": 1224.8,
+  "contest": "Weekly Contest 174",
+  "leetcodeUrl": "https://leetcode.com/problems/the-k-weakest-rows-in-a-matrix/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Matrix"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "mat": "mat（m x n 二元矩陣，每列 1 皆位於 0 左側）",
+    "k": "k（欲回傳戰鬥力最弱的列數）",
+    "row": "row（矩陣中的單一列，對應模板中的 nums）",
+    "left": "left（半開區間 [left, right) 下界，最終收斂至首個 0 的索引即軍人數）",
+    "right": "right（半開區間 [left, right) 上界，初始化為 len(row)）",
+    "mid": "mid（中點索引 left + (right - left) // 2）",
+    "heap": "heap（大小維持至多為 k 的最大堆積，以 (-strength, -idx) 儲存最弱的 k 列）",
+    "idx": "idx（目前列的索引，軍人數相同時索引較小者較弱）",
+    "strength": "strength（二分搜尋計算出的該列軍人數）",
+    "res": "res（由強至弱彈出堆積後的列索引暫存陣列，反轉後即為答案）"
+  },
+  "complexity": {
+    "time": "O(m log n + m log k)",
+    "space": "O(k)"
+  },
+  "summary": "由於矩陣每列所有 1（軍人）皆位於 0（平民）左側，對每一列套用下界二分搜尋（Lower Bound）模板在 O(log n) 時間內找出第一個 0 的索引，即為該列軍人數。接著維護一個大小不超過 k 的最大堆積（以負值 (-strength, -idx) 存入最小堆積），當堆積大小超過 k 時彈出戰鬥力最強或索引較大者，確保堆積中恆保留最弱的 k 列。最後依序彈出並反轉結果陣列，即得由弱至強排序的列索引。總時間複雜度 O(m log n + m log k)，空間複雜度 O(k)。",
+  "entryPoint": "kWeakestRows",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def kWeakestRows(self, mat: List[List[int]], k: int) -> List[int]:",
+    "        def count_soldiers(row: List[int]) -> int:",
+    "            left, right = 0, len(row)",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if row[mid] == 1:  # <- [MOD] 遞減序列中尋找首個 0 的位置：若為 1 則左界右移",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        heap = []",
+    "        for idx, row in enumerate(mat):",
+    "            strength = count_soldiers(row)",
+    "            heapq.heappush(heap, (-strength, -idx))  # <- [NEW] 以負值模擬最大堆積，維持最弱的 k 列",
+    "            if len(heap) > k:  # <- [NEW] 超過 k 列時彈出最強（或索引較大）者",
+    "                heapq.heappop(heap)",
+    "",
+    "        res = []",
+    "        while heap:",
+    "            res.append(-heapq.heappop(heap)[1])",
+    "        return res[::-1]  # <- [NEW] 反轉由強至弱彈出的序列，回傳由弱至強結果"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def kWeakestRows(self, mat: List[List[int]], k: int) -> List[int]:\n        def count_soldiers(row: List[int]) -> int:\n            left, right = 0, len(row)\n            while left < right:\n                mid = left + (right - left) // 2\n                [[mod|if row[mid] == 1:|Find the first 0 in a 1s-then-0s row: advance left when row[mid] is 1|遞減序列中尋找首個 0 的位置：若為 1 則左界右移]]\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        heap = []\n        for idx, row in enumerate(mat):\n            strength = count_soldiers(row)\n            [[new|heapq.heappush(heap, (-strength, -idx))|Push negated (strength, idx) to simulate a max-heap keeping the k weakest rows|以負值模擬最大堆積，維持最弱的 k 列]]\n            [[new|if len(heap) > k:|Evict the strongest row (or largest index on tie) once heap exceeds k|超過 k 列時彈出最強（或索引較大）者]]\n                heapq.heappop(heap)\n\n        res = []\n        while heap:\n            res.append(-heapq.heappop(heap)[1])\n        return [[new|res[::-1]|Reverse the strongest-to-weakest popped order to weakest-to-strongest|反轉由強至弱彈出的序列，回傳由弱至強結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "k": 3
+      },
+      "expected": [
+        2,
+        0,
+        3
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ],
+        "k": 2
+      },
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "k": 2
+      },
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "k": 3
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "k": 3
+      },
+      "expected": [
+        1,
+        3,
+        0
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ],
+        "k": 1
+      },
+      "expected": [
+        2
+      ]
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "k": 5
+      },
+      "expected": [
+        1,
+        4,
+        2,
+        0,
+        3
+      ]
+    }
+  ]
+}

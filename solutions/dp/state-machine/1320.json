@@ -1,0 +1,112 @@
+{
+  "problemId": 1320,
+  "titleSlug": "minimum-distance-to-type-a-word-using-two-fingers",
+  "title": "Minimum Distance to Type a Word Using Two Fingers",
+  "titleZh": "二指輸入的最小距離",
+  "difficulty": "Hard",
+  "rating": 2027.7,
+  "contest": "Weekly Contest 171",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-distance-to-type-a-word-using-two-fingers/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/state-machine"
+  ],
+  "templateVariant": "patterns/dp/state-machine_1.py",
+  "variableMapping": {
+    "word": "輸入的大寫英文字串",
+    "dist": "計算兩鍵位在 6 欄鍵盤上曼哈頓距離的輔助函式（若起點為 26 表尚未放置，距離為 0）",
+    "dp": "對應模板滾動狀態，長度為 27 的陣列，dp[other] 代表剛按完前一個字元時，另一根手指停在 other（0..25 或 26 表尚未放置）的最小總距離",
+    "i": "當前準備輸入的字元索引（從 1 遍歷至 len(word) - 1）",
+    "prev": "前一個已輸入字元 word[i - 1] 的鍵位編號（0..25），必有一根手指停在此處",
+    "cur": "當前目標字元 word[i] 的鍵位編號（0..25）",
+    "next_dp": "本輪轉移用的暫存滾動狀態陣列，紀錄輸入完 word[i] 後的最小距離",
+    "other": "枚舉另一根手指目前所在的位置（0..25 表鍵位，26 表尚未放置）"
+  },
+  "complexity": {
+    "time": "O(26 * n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求在 6 欄排列的英文字母鍵盤上，用兩根初始位置免費的手指依序輸入字串 word 所需的最小總曼哈頓距離。套用狀態機動態規劃（state-machine_1.py）的滾動狀態思維：剛輸入完 word[i - 1] 時，必定有一根手指停在該字元鍵位 prev，因此整個系統的狀態只需紀錄「另一根手指的位置 other」（0..25 表示鍵位，26 表示尚未放置）。初始化 dp = [math.inf] * 27 並設 dp[26] = 0（第一根手指免費放在 word[0]，另一根尚未放置）。每步從 prev 轉移至 cur 時，建立 next_dp = [math.inf] * 27 並枚舉所有可達的 other，考慮兩種決策：移動原本在 prev 的手指到 cur（更新 next_dp[other]），或移動在 other 的手指到 cur、原手指留在 prev（更新 next_dp[prev]）。最後回傳 min(dp) 即為最小總移動距離。每步僅枚舉 27 種狀態，時間複雜度為 O(26 * n)，滾動陣列僅需常數 27 格，空間複雜度為 O(1)。",
+  "entryPoint": "minimumDistance",
+  "devPreview": [
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumDistance(self, word: str) -> int:",
+    "        def dist(a: int, b: int) -> int:",
+    "            if a == 26:",
+    "                return 0",
+    "            return abs(a // 6 - b // 6) + abs(a % 6 - b % 6)  # <- [NEW] 計算兩按鍵在 6 欄鍵盤佈局上的曼哈頓距離",
+    "",
+    "        dp = [math.inf] * 27  # <- [MOD] 將模板的 2 個純量狀態擴展為 27 個滾動狀態，代表另一根手指的位置（26 表尚未放置）",
+    "        dp[26] = 0",
+    "",
+    "        for i in range(1, len(word)):",
+    "            prev = ord(word[i - 1]) - 65",
+    "            cur = ord(word[i]) - 65",
+    "            next_dp = [math.inf] * 27",
+    "            for other in range(27):",
+    "                if dp[other] == math.inf:",
+    "                    continue",
+    "                next_dp[other] = min(next_dp[other], dp[other] + dist(prev, cur))  # <- [MOD] 移動原本停在 prev 的手指至 cur，另一根手指維持在 other",
+    "                next_dp[prev] = min(next_dp[prev], dp[other] + dist(other, cur))  # <- [MOD] 改移動停在 other 的手指至 cur，原本的手指留在 prev",
+    "            dp = next_dp",
+    "",
+    "        return min(dp)"
+  ],
+  "annotatedCode": "import math\n\n\nclass Solution:\n    def minimumDistance(self, word: str) -> int:\n        def dist(a: int, b: int) -> int:\n            if a == 26:\n                return 0\n            return [[new|abs(a // 6 - b // 6) + abs(a % 6 - b % 6)|Compute Manhattan distance between two keys on the 6-column keyboard layout|計算兩按鍵在 6 欄鍵盤佈局上的曼哈頓距離]]\n\n        [[mod|dp = [math.inf] * 27|Expand 2 scalar states into 27 rolling states representing the other finger's position (26 = unplaced)|將模板的 2 個純量狀態擴展為 27 個滾動狀態，代表另一根手指的位置（26 表尚未放置）]]\n        dp[26] = 0\n\n        for i in range(1, len(word)):\n            prev = ord(word[i - 1]) - 65\n            cur = ord(word[i]) - 65\n            next_dp = [math.inf] * 27\n            for other in range(27):\n                if dp[other] == math.inf:\n                    continue\n                next_dp[other] = min(next_dp[other], [[mod|dp[other] + dist(prev, cur)|Move the finger currently on prev to cur while keeping the other finger at other|移動原本停在 prev 的手指至 cur，另一根手指維持在 other]])\n                [[mod|next_dp[prev] = min(next_dp[prev], dp[other] + dist(other, cur))|Move the other finger from other to cur, leaving the first finger at prev|改移動停在 other 的手指至 cur，原本的手指留在 prev]]\n            dp = next_dp\n\n        return min(dp)\n",
+  "testCases": [
+    {
+      "input": {
+        "word": "CAKE"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word": "HAPPY"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "word": "NEW"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word": "YEAR"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "word": "AZ"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "AAA"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "ABZ"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "AZAZAZ"
+      },
+      "expected": 0
+    }
+  ]
+}
