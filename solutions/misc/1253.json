@@ -1,0 +1,230 @@
+{
+  "problemId": 1253,
+  "titleSlug": "reconstruct-a-2-row-binary-matrix",
+  "title": "Reconstruct a 2-Row Binary Matrix",
+  "titleZh": "重構 2 列二進位矩陣",
+  "difficulty": "Medium",
+  "rating": 1505.9,
+  "contest": "Weekly Contest 162",
+  "leetcodeUrl": "https://leetcode.com/problems/reconstruct-a-2-row-binary-matrix/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "upper": "第 0 列（上列）尚未分配的剩餘元素總和預算",
+    "lower": "第 1 列（下列）尚未分配的剩餘元素總和預算",
+    "colsum": "輸入的各行（column）元素總和陣列，每個元素為 0、1 或 2",
+    "n": "矩陣的總行數，即 colsum 的長度",
+    "row0": "建構中的第 0 列（上列）二進位陣列",
+    "row1": "建構中的第 1 列（下列）二進位陣列",
+    "j": "目前掃描到的行索引",
+    "s": "目前第 j 行的目標元素總和 colsum[j]"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用兩趟貪心建構策略。第一趟先掃描 colsum，凡是 colsum[j] == 2 的行皆沒有選擇空間，必須在 row0[j] 與 row1[j] 同時填入 1 並各自扣除 upper 與 lower 的預算，藉此避免這些必要配額被 colsum[j] == 1 的行提前搶走；若第一趟結束後任一預算小於 0，代表無解直接回傳空陣列。第二趟再處理 colsum[j] == 1 的行，貪心地優先分配給仍有剩餘預算的列（先上列後下列），若兩列預算皆已耗盡則回傳空陣列。最後確認 upper 與 lower 皆剛好歸零，即代表所有列與行的總和條件完全滿足。時間複雜度為 O(n)，輸出矩陣所需空間複雜度為 O(n)。",
+  "entryPoint": "reconstructMatrix",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def reconstructMatrix(self, upper: int, lower: int, colsum: List[int]) -> List[List[int]]:",
+    "        n = len(colsum)",
+    "        row0 = [0] * n",
+    "        row1 = [0] * n",
+    "        for j, s in enumerate(colsum):",
+    "            if s == 2:",
+    "                row0[j] = row1[j] = 1  # <- [NEW] 當行總和為 2 時，上下兩列皆必須填入 1",
+    "                upper -= 1",
+    "                lower -= 1",
+    "        if upper < 0 or lower < 0:  # <- [NEW] 若必選的 2 已超出任一列預算則無解",
+    "            return []",
+    "        for j, s in enumerate(colsum):",
+    "            if s == 1:",
+    "                if upper > 0:  # <- [NEW] 優先將總和為 1 的行貪心分配給仍有預算的上列",
+    "                    row0[j] = 1",
+    "                    upper -= 1",
+    "                elif lower > 0:  # <- [NEW] 否則若下列仍有預算則分配給下列",
+    "                    row1[j] = 1",
+    "                    lower -= 1",
+    "                else:",
+    "                    return []",
+    "        return [row0, row1] if upper == 0 and lower == 0 else []  # <- [NEW] 確認兩列剩餘預算皆剛好歸零才回傳矩陣"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def reconstructMatrix(self, upper: int, lower: int, colsum: List[int]) -> List[List[int]]:\n        n = len(colsum)\n        row0 = [0] * n\n        row1 = [0] * n\n        for j, s in enumerate(colsum):\n            if s == 2:\n                [[new|row0[j] = row1[j] = 1|Assign 1 to both rows when colsum is 2|當行總和為 2 時，上下兩列皆必須填入 1]]\n                upper -= 1\n                lower -= 1\n        [[new|if upper < 0 or lower < 0:|Fail early if mandatory 2s exceed row budget|若必選的 2 已超出任一列預算則無解]]\n            return []\n        for j, s in enumerate(colsum):\n            if s == 1:\n                [[new|if upper > 0:|Greedily assign remaining 1s to upper row first|優先將總和為 1 的行貪心分配給仍有預算的上列]]\n                    row0[j] = 1\n                    upper -= 1\n                [[new|elif lower > 0:|Otherwise assign to lower row if budget remains|否則若下列仍有預算則分配給下列]]\n                    row1[j] = 1\n                    lower -= 1\n                else:\n                    return []\n        [[new|return [row0, row1] if upper == 0 and lower == 0 else []|Verify both row budgets are completely exhausted|確認兩列剩餘預算皆剛好歸零才回傳矩陣]]\n",
+  "testCases": [
+    {
+      "input": {
+        "upper": 2,
+        "lower": 1,
+        "colsum": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "reconstructMatrixTest": true
+    },
+    {
+      "input": {
+        "upper": 2,
+        "lower": 3,
+        "colsum": [
+          2,
+          2,
+          1,
+          1
+        ]
+      },
+      "expected": [],
+      "reconstructMatrixTest": true
+    },
+    {
+      "input": {
+        "upper": 5,
+        "lower": 5,
+        "colsum": [
+          2,
+          1,
+          2,
+          0,
+          1,
+          0,
+          1,
+          2,
+          0,
+          1
+        ]
+      },
+      "expected": [
+        [
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1
+        ]
+      ],
+      "reconstructMatrixTest": true
+    },
+    {
+      "input": {
+        "upper": 0,
+        "lower": 0,
+        "colsum": [
+          0,
+          0
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "reconstructMatrixTest": true
+    },
+    {
+      "input": {
+        "upper": 1,
+        "lower": 2,
+        "colsum": [
+          2,
+          2
+        ]
+      },
+      "expected": [],
+      "reconstructMatrixTest": true
+    },
+    {
+      "input": {
+        "upper": 2,
+        "lower": 2,
+        "colsum": [
+          1,
+          1
+        ]
+      },
+      "expected": [],
+      "reconstructMatrixTest": true
+    },
+    {
+      "input": {
+        "upper": 1,
+        "lower": 0,
+        "colsum": [
+          1
+        ]
+      },
+      "expected": [
+        [
+          1
+        ],
+        [
+          0
+        ]
+      ],
+      "reconstructMatrixTest": true
+    },
+    {
+      "input": {
+        "upper": 1,
+        "lower": 1,
+        "colsum": [
+          2
+        ]
+      },
+      "expected": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "reconstructMatrixTest": true
+    }
+  ]
+}
