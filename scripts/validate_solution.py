@@ -1508,6 +1508,22 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 )
             else:
                 matched = False
+        elif tc.get("groupPeopleTest"):
+            _gs = inp["groupSizes"]
+            _n = len(_gs)
+            if (
+                isinstance(actual, list)
+                and all(
+                    isinstance(_grp, list)
+                    and len(_grp) > 0
+                    and all(type(_p) is int and 0 <= _p < _n and _gs[_p] == len(_grp) for _p in _grp)
+                    for _grp in actual
+                )
+            ):
+                _flat = [_p for _grp in actual for _p in _grp]
+                matched = len(_flat) == _n and sorted(_flat) == list(range(_n))
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
