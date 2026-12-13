@@ -1,0 +1,138 @@
+{
+  "problemId": 1092,
+  "titleSlug": "shortest-common-supersequence",
+  "title": "Shortest Common Supersequence",
+  "titleZh": "最短公共超序列",
+  "difficulty": "Hard",
+  "rating": 1976.7,
+  "contest": "Weekly Contest 141",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-common-supersequence/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Longest Common Subsequence"
+  ],
+  "patternIds": [
+    "dp/lcs"
+  ],
+  "templateVariant": "patterns/dp/lcs_1.py",
+  "variableMapping": {
+    "str1": "對應模板 s1，第一個輸入字串",
+    "str2": "對應模板 s2，第二個輸入字串",
+    "m": "str1 的長度",
+    "n": "str2 的長度",
+    "dp": "二維 LCS 動態規劃表，dp[i][j] 表示 str1[:i] 與 str2[:j] 的最長公共子序列長度",
+    "i": "str1 的前綴長度索引（建表階段為 1..m，回溯階段從 m 遞減至 0）",
+    "j": "str2 的前綴長度索引（建表階段為 1..n，回溯階段從 n 遞減至 0）",
+    "res": "回溯階段反向收集的最短公共超序列字元列表，最後反轉合併為答案字串"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(M * N)"
+  },
+  "summary": "套用二維 LCS 動態規劃（lcs_1.py）模板，先計算 str1 與 str2 的完整最長公共子序列長度表 dp，再從 (m, n) 回溯至 (0, 0) 還原最短公共超序列（SCS）。兩字串的最短公共超序列長度恰為 m + n - LCS(str1, str2)，其中公共子序列字元只需保留一次，其餘非公共字元依序補齊。回溯時若 str1[i - 1] == str2[j - 1]，代表該字元屬於公共部分，加入 res 後同時將 i 與 j 減 1；否則比較 dp[i - 1][j] 與 dp[i][j - 1]，朝 LCS 較大的方向移動並將對應被消耗的字元加入 res。當其中一指標先歸零後，將另一字串剩餘前綴字元全部補入 res，最後反轉串接回傳。時間與空間複雜度皆為 O(M * N)。",
+  "entryPoint": "shortestCommonSupersequence",
+  "devPreview": [
+    "class Solution:",
+    "    def shortestCommonSupersequence(self, str1: str, str2: str) -> str:",
+    "        m, n = len(str1), len(str2)",
+    "        dp = [[0 for j in range(n + 1)] for i in range(m + 1)]",
+    "",
+    "        for i in range(1, m + 1):",
+    "            for j in range(1, n + 1):",
+    "                if str1[i - 1] == str2[j - 1]:",
+    "                    dp[i][j] = dp[i - 1][j - 1] + 1",
+    "                else:",
+    "                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])",
+    "",
+    "        res = []  # <- [NEW] 建立反向字元列表以回溯還原最短公共超序列",
+    "        i, j = m, n  # <- [NEW] 從 DP 表右下角 (m, n) 開始反向回溯",
+    "        while i > 0 and j > 0:  # <- [NEW] 當兩字串皆仍有未處理前綴時持續回溯",
+    "            if str1[i - 1] == str2[j - 1]:  # <- [NEW] 兩字元相等時為公共字元，只需寫入一次並沿對角線移動",
+    "                res.append(str1[i - 1])",
+    "                i -= 1",
+    "                j -= 1",
+    "            elif dp[i - 1][j] >= dp[i][j - 1]:  # <- [NEW] 上方 LCS 較大時消耗 str1[i - 1] 並往上移動",
+    "                res.append(str1[i - 1])",
+    "                i -= 1",
+    "            else:  # <- [NEW] 左方 LCS 較大時消耗 str2[j - 1] 並往左移動",
+    "                res.append(str2[j - 1])",
+    "                j -= 1",
+    "",
+    "        while i > 0:  # <- [NEW] 補齊 str1 尚未處理完的剩餘前綴字元",
+    "            res.append(str1[i - 1])",
+    "            i -= 1",
+    "        while j > 0:  # <- [NEW] 補齊 str2 尚未處理完的剩餘前綴字元",
+    "            res.append(str2[j - 1])",
+    "            j -= 1",
+    "",
+    "        return \"\".join(reversed(res))  # <- [MOD] 將反向收集的字元列表反轉合併為最終最短公共超序列字串，取代回傳 LCS 長度"
+  ],
+  "annotatedCode": "class Solution:\n    def shortestCommonSupersequence(self, str1: str, str2: str) -> str:\n        m, n = len(str1), len(str2)\n        dp = [[0 for j in range(n + 1)] for i in range(m + 1)]\n\n        for i in range(1, m + 1):\n            for j in range(1, n + 1):\n                if str1[i - 1] == str2[j - 1]:\n                    dp[i][j] = dp[i - 1][j - 1] + 1\n                else:\n                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])\n\n        [[new|res = []|Buffer to collect shortest common supersequence characters in reverse during backtracking|建立反向字元列表以回溯還原最短公共超序列]]\n        [[new|i, j = m, n|Start backtracking from the bottom-right corner (m, n) of the LCS table|從 DP 表右下角 (m, n) 開始反向回溯]]\n        [[new|while i > 0 and j > 0:|Backtrack while both strings still have unprocessed prefixes|當兩字串皆仍有未處理前綴時持續回溯]]\n            [[new|if str1[i - 1] == str2[j - 1]:|Matched characters belong to LCS so emit once and move diagonally|兩字元相等時為公共字元，只需寫入一次並沿對角線移動]]\n                res.append(str1[i - 1])\n                i -= 1\n                j -= 1\n            [[new|elif dp[i - 1][j] >= dp[i][j - 1]:|Move up toward the larger LCS subproblem and emit str1[i - 1]|上方 LCS 較大時消耗 str1[i - 1] 並往上移動]]\n                res.append(str1[i - 1])\n                i -= 1\n            [[new|else:|Move left toward the larger LCS subproblem and emit str2[j - 1]|左方 LCS 較大時消耗 str2[j - 1] 並往左移動]]\n                res.append(str2[j - 1])\n                j -= 1\n\n        [[new|while i > 0:|Append any remaining prefix characters from str1|補齊 str1 尚未處理完的剩餘前綴字元]]\n            res.append(str1[i - 1])\n            i -= 1\n        [[new|while j > 0:|Append any remaining prefix characters from str2|補齊 str2 尚未處理完的剩餘前綴字元]]\n            res.append(str2[j - 1])\n            j -= 1\n\n        [[mod|return \"\".join(reversed(res))|Reverse and join the backtracked characters to form the SCS instead of returning LCS length|將反向收集的字元列表反轉合併為最終最短公共超序列字串，取代回傳 LCS 長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "str1": "abac",
+        "str2": "cab"
+      },
+      "expected": 5,
+      "shortestCommonSupersequenceTest": true
+    },
+    {
+      "input": {
+        "str1": "aaaaaaaa",
+        "str2": "aaaaaaaa"
+      },
+      "expected": 8,
+      "shortestCommonSupersequenceTest": true
+    },
+    {
+      "input": {
+        "str1": "abc",
+        "str2": "def"
+      },
+      "expected": 6,
+      "shortestCommonSupersequenceTest": true
+    },
+    {
+      "input": {
+        "str1": "abc",
+        "str2": "aabbcc"
+      },
+      "expected": 6,
+      "shortestCommonSupersequenceTest": true
+    },
+    {
+      "input": {
+        "str1": "a",
+        "str2": "a"
+      },
+      "expected": 1,
+      "shortestCommonSupersequenceTest": true
+    },
+    {
+      "input": {
+        "str1": "a",
+        "str2": "b"
+      },
+      "expected": 2,
+      "shortestCommonSupersequenceTest": true
+    },
+    {
+      "input": {
+        "str1": "geek",
+        "str2": "eke"
+      },
+      "expected": 5,
+      "shortestCommonSupersequenceTest": true
+    },
+    {
+      "input": {
+        "str1": "aggtab",
+        "str2": "gxtxayb"
+      },
+      "expected": 9,
+      "shortestCommonSupersequenceTest": true
+    }
+  ]
+}

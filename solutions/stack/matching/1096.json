@@ -1,0 +1,157 @@
+{
+  "problemId": 1096,
+  "titleSlug": "brace-expansion-ii",
+  "title": "Brace Expansion II",
+  "titleZh": "花括號展開 II",
+  "difficulty": "Hard",
+  "rating": 2348.5,
+  "contest": "Weekly Contest 142",
+  "leetcodeUrl": "https://leetcode.com/problems/brace-expansion-ii/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Backtracking",
+    "Stack",
+    "Breadth-First Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "expression": "輸入的花括號語法運算式字串，對應模板的 s",
+    "stack": "保存外層花括號作用域狀態 (prev_res, prev_cur) 的 LIFO 堆疊，對應模板的 stack",
+    "res": "當前花括號層級中已完成的逗號分支聯集集合",
+    "cur": "當前正在串接組裝的單一項次字串集合（初始為 {\"\" } 作為串接單位元）",
+    "ch": "當前由左至右掃描的字元，對應模板的 ch",
+    "prev_res": "彈出堆疊後取得的外層聯集集合",
+    "prev_cur": "彈出堆疊後取得的外層串接前綴集合",
+    "a": "計算笛卡兒積時取自外層前綴集合 prev_cur 的字串",
+    "b": "計算笛卡兒積時取自內層展開結果 res 的字串",
+    "word": "遇到小寫字母時取自 cur 進行字尾串接的既有字串"
+  },
+  "complexity": {
+    "time": "O(M * N + M log M)",
+    "space": "O(M * N)"
+  },
+  "summary": "採用堆疊配對（Stack Pair Matching）的單趟掃描策略解析巢狀花括號運算式 expression，將語法中的聯集（逗號分隔）與串接（笛卡兒積）直接於作用域堆疊中即時求值。在每個花括號層級維護兩個集合：res 存放同層已完成的逗號分支聯集，cur 存放當前正在串接的項次集合（初始為 {\"\" }，即串接運算的單位元），並以 stack 保存尚未閉合的外層狀態 (prev_res, prev_cur)。由左至右遍歷字元 ch：遇到 '{' 時將外層 (res, cur) 推入 stack，並將內層重置為 res = set()、cur = {\"\" }；遇到 '}' 時先執行 res.update(cur) 完成內層聯集，彈出外層 (prev_res, prev_cur)，計算外層前綴 prev_cur 與內層聯集 res 的笛卡兒積作為新的 cur，並還原 res = prev_res；遇到 ',' 時將當前串接結果 cur 併入 res 並重置 cur = {\"\" }；遇到小寫字母則附加至 cur 內每個字串尾端。遍歷結束後將最後一段 cur 併入 res 並回傳 sorted(res)，天然完成去重與字典序排序。設 N 為運算式長度、M 為展開後（含中間步驟）最大相異字串數，每字串長度不超過 N，時間複雜度為 O(M * N + M log M)，空間複雜度為 O(M * N)。",
+  "entryPoint": "braceExpansionII",
+  "devPreview": [
+    "class Solution:",
+    "    def braceExpansionII(self, expression: str) -> list[str]:",
+    "        stack = []",
+    "        res = set()  # <- [NEW] 儲存當前花括號層級已完成的逗號分支聯集",
+    "        cur = {\"\"}  # <- [NEW] 以空字串作為串接單位元，追蹤當前項次的笛卡兒積集合",
+    "        for ch in expression:",
+    "            if ch == \"{\":  # <- [MOD] 遇到 '{' 時將外層狀態推入堆疊並重置內層，取代模板直接推入字元",
+    "                stack.append((res, cur))",
+    "                res = set()",
+    "                cur = {\"\"}",
+    "            elif ch == \"}\":  # <- [MOD] 遇到 '}' 時完成內層聯集、彈出外層狀態並與外層前綴做笛卡兒積串接，取代模板的雜湊表配對彈出",
+    "                res.update(cur)",
+    "                prev_res, prev_cur = stack.pop()",
+    "                cur = {a + b for a in prev_cur for b in res}",
+    "                res = prev_res",
+    "            elif ch == \",\":  # <- [NEW] 遇到逗號時將當前串接集合併入同層聯集，並重置 cur 開啟下一個分支",
+    "                res.update(cur)",
+    "                cur = {\"\"}",
+    "            else:  # <- [MOD] 將小寫字母附加到當前串接集合的每個字串尾端，取代模板推入堆疊",
+    "                cur = {word + ch for word in cur}",
+    "        res.update(cur)",
+    "        return sorted(res)  # <- [MOD] 合併最終項次並依字典序排序回傳，取代模板的空堆疊布林判斷"
+  ],
+  "annotatedCode": "class Solution:\n    def braceExpansionII(self, expression: str) -> list[str]:\n        stack = []\n        [[new|res = set()|Store union of completed comma-separated branches in the current brace scope|儲存當前花括號層級已完成的逗號分支聯集]]\n        [[new|cur = {\"\"}|Initialize current concatenation term with empty string identity element|以空字串作為串接單位元，追蹤當前項次的笛卡兒積集合]]\n        for ch in expression:\n            [[mod|if ch == \"{\":|Save outer (res, cur) onto stack and reset inner scope instead of pushing raw char|遇到 '{' 時將外層狀態推入堆疊並重置內層，取代模板直接推入字元]]\n                stack.append((res, cur))\n                res = set()\n                cur = {\"\"}\n            [[mod|elif ch == \"}\":|Finalize inner union, pop outer scope, and compute Cartesian concatenation instead of pair lookup|遇到 '}' 時完成內層聯集、彈出外層狀態並與外層前綴做笛卡兒積串接，取代模板的雜湊表配對彈出]]\n                res.update(cur)\n                prev_res, prev_cur = stack.pop()\n                cur = {a + b for a in prev_cur for b in res}\n                res = prev_res\n            [[new|elif ch == \",\":|Merge finished term into current scope union and reset cur for the next branch|遇到逗號時將當前串接集合併入同層聯集，並重置 cur 開啟下一個分支]]\n                res.update(cur)\n                cur = {\"\"}\n            [[mod|else:|Append lowercase letter to every word in current term instead of pushing onto stack|將小寫字母附加到當前串接集合的每個字串尾端，取代模板推入堆疊]]\n                cur = {word + ch for word in cur}\n        res.update(cur)\n        [[mod|return sorted(res)|Merge final term and return lexicographically sorted unique words instead of boolean stack check|合併最終項次並依字典序排序回傳，取代模板的空堆疊布林判斷]]\n",
+  "testCases": [
+    {
+      "input": {
+        "expression": "{a,b}{c,{d,e}}"
+      },
+      "expected": [
+        "ac",
+        "ad",
+        "ae",
+        "bc",
+        "bd",
+        "be"
+      ]
+    },
+    {
+      "input": {
+        "expression": "{{a,z},a{b,c},{ab,z}}"
+      },
+      "expected": [
+        "a",
+        "ab",
+        "ac",
+        "z"
+      ]
+    },
+    {
+      "input": {
+        "expression": "abc"
+      },
+      "expected": [
+        "abc"
+      ]
+    },
+    {
+      "input": {
+        "expression": "{{a,b},{b,c}}"
+      },
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "input": {
+        "expression": "a{b,c}{d,e}f"
+      },
+      "expected": [
+        "abdf",
+        "abef",
+        "acdf",
+        "acef"
+      ]
+    },
+    {
+      "input": {
+        "expression": "a{b,{c,{d,e}}}f"
+      },
+      "expected": [
+        "abf",
+        "acf",
+        "adf",
+        "aef"
+      ]
+    },
+    {
+      "input": {
+        "expression": "{{{a,b}},{b,{c,d}}}e"
+      },
+      "expected": [
+        "ae",
+        "be",
+        "ce",
+        "de"
+      ]
+    },
+    {
+      "input": {
+        "expression": "{a,b}c{d,e}f{g,h}"
+      },
+      "expected": [
+        "acdfg",
+        "acdfh",
+        "acefg",
+        "acefh",
+        "bcdfg",
+        "bcdfh",
+        "bcefg",
+        "bcefh"
+      ]
+    }
+  ]
+}
