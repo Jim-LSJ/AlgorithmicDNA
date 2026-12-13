@@ -1465,6 +1465,49 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 )
             else:
                 matched = False
+        elif tc.get("minRemoveValidParensTest"):
+            _s = inp["s"]
+            if isinstance(actual, str) and len(actual) == len(expected):
+                # Check actual is a valid parentheses string and a subsequence of s
+                _bal = 0
+                _valid_parens = True
+                for _ch in actual:
+                    if _ch == "(":
+                        _bal += 1
+                    elif _ch == ")":
+                        _bal -= 1
+                        if _bal < 0:
+                            _valid_parens = False
+                            break
+                _valid_parens = _valid_parens and (_bal == 0)
+                _it = iter(_s)
+                _is_subseq = all(_ch in _it for _ch in actual)
+                matched = _valid_parens and _is_subseq
+            else:
+                matched = False
+        elif tc.get("reconstructMatrixTest"):
+            _upper = inp["upper"]
+            _lower = inp["lower"]
+            _colsum = inp["colsum"]
+            if expected == []:
+                matched = actual == []
+            elif (
+                isinstance(actual, list)
+                and len(actual) == 2
+                and all(
+                    isinstance(_row, list)
+                    and len(_row) == len(_colsum)
+                    and all(type(_v) is int and _v in (0, 1) for _v in _row)
+                    for _row in actual
+                )
+            ):
+                matched = (
+                    sum(actual[0]) == _upper
+                    and sum(actual[1]) == _lower
+                    and all(actual[0][_j] + actual[1][_j] == _colsum[_j] for _j in range(len(_colsum)))
+                )
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
