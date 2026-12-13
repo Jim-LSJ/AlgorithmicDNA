@@ -1,0 +1,143 @@
+{
+  "problemId": 1052,
+  "titleSlug": "grumpy-bookstore-owner",
+  "title": "Grumpy Bookstore Owner",
+  "titleZh": "愛生氣的書店老闆",
+  "difficulty": "Medium",
+  "rating": 1418.1,
+  "contest": "Weekly Contest 138",
+  "leetcodeUrl": "https://leetcode.com/problems/grumpy-bookstore-owner/",
+  "officialTags": [
+    "Array",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "customers": "每分鐘進入書店的顧客人數陣列",
+    "grumpy": "老闆每分鐘是否生氣的二元陣列（1 表示生氣，0 表示不生氣）",
+    "minutes": "老闆施展秘密技巧維持不生氣的連續分鐘數（固定視窗長度）",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "total": "目前視窗 [left, right] 內原本因老闆生氣而不滿意、可被技巧挽回的顧客總數",
+    "max_extra": "所有視窗位置中能額外挽回的最大滿意顧客數",
+    "base": "老闆原本就不生氣（grumpy[i] == 0）時已固定獲得的基礎滿意顧客總數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題可將最終滿意顧客數拆分為兩部分：老闆原本就不生氣（grumpy[i] == 0）時的固定基礎滿意人數 base，以及在長度為 minutes 的連續區間內施展技巧所額外挽回的生氣分鐘顧客數。套用滑動視窗模板（variable_1.py），在單次遍歷中以雙指標 [left, right] 維護長度不超過 minutes 的視窗：右指標擴張時，若 grumpy[right] == 1 則將 customers[right] 加入視窗挽回總數 total，否則直接計入 base；當視窗長度超過 minutes 時，若移出左端 grumpy[left] == 1 則從 total 扣除 customers[left] 並右移 left；每步以 total 更新最大額外挽回人數 max_extra，最後回傳 base + max_extra。左右指標各遍歷陣列一次，時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "maxSatisfied",
+  "devPreview": [
+    "class Solution:",
+    "    def maxSatisfied(self, customers: list[int], grumpy: list[int], minutes: int) -> int:",
+    "        left = 0",
+    "        total = 0",
+    "        max_extra = 0  # <- [MOD] 改為記錄視窗內可額外挽回的最大顧客數，取代模板原本的子陣列計數",
+    "        base = 0  # <- [NEW] 累計老闆原本就不生氣時的基礎滿意顧客數",
+    "",
+    "        for right in range(len(customers)):",
+    "            # expand",
+    "            if grumpy[right] == 1:  # <- [MOD] 僅將生氣分鐘的顧客加入視窗挽回總數，不生氣分鐘則計入基礎滿意人數",
+    "                total += customers[right]",
+    "            else:  # <- [NEW] 老闆不生氣時將顧客直接累加至基礎滿意人數",
+    "                base += customers[right]",
+    "",
+    "            # shrink",
+    "            while right - left + 1 > minutes:  # <- [MOD] 當視窗長度超過秘密技巧持續時間 minutes 時收縮左邊界",
+    "                if grumpy[left] == 1:  # <- [MOD] 僅在移出左邊界該分鐘老闆原本生氣時扣除可挽回顧客數",
+    "                    total -= customers[left]",
+    "                left += 1",
+    "",
+    "            # update",
+    "            max_extra = max(max_extra, total)  # <- [MOD] 更新套用技巧後可額外挽回的最大滿意顧客數",
+    "",
+    "        return base + max_extra  # <- [MOD] 回傳基礎滿意顧客數加上視窗最多可額外挽回的顧客數"
+  ],
+  "annotatedCode": "class Solution:\n    def maxSatisfied(self, customers: list[int], grumpy: list[int], minutes: int) -> int:\n        left = 0\n        total = 0\n        [[mod|max_extra = 0|Track maximum recoverable grumpy customers instead of counting subarrays|改為記錄視窗內可額外挽回的最大顧客數，取代模板原本的子陣列計數]]\n        [[new|base = 0|Accumulate baseline satisfied customers during non-grumpy minutes|累計老闆原本就不生氣時的基礎滿意顧客數]]\n\n        for right in range(len(customers)):\n            # expand\n            [[mod|if grumpy[right] == 1:|Only add grumpy-minute customers into window gain; add non-grumpy ones to base|僅將生氣分鐘的顧客加入視窗挽回總數，不生氣分鐘則計入基礎滿意人數]]\n                total += customers[right]\n            [[new|else:|Accumulate already-satisfied customers when owner is not grumpy|老闆不生氣時將顧客直接累加至基礎滿意人數]]\n                base += customers[right]\n\n            # shrink\n            [[mod|while right - left + 1 > minutes:|Shrink left boundary when window length exceeds secret technique duration minutes|當視窗長度超過秘密技巧持續時間 minutes 時收縮左邊界]]\n                [[mod|if grumpy[left] == 1:|Subtract leaving customer count only if the owner was grumpy at left|僅在移出左邊界該分鐘老闆原本生氣時扣除可挽回顧客數]]\n                    total -= customers[left]\n                left += 1\n\n            # update\n            [[mod|max_extra = max(max_extra, total)|Update maximum extra satisfied customers achievable by the technique|更新套用技巧後可額外挽回的最大滿意顧客數]]\n\n        [[mod|return base + max_extra|Return baseline satisfied customers plus the maximum extra saved by the window|回傳基礎滿意顧客數加上視窗最多可額外挽回的顧客數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "customers": [1, 0, 1, 2, 1, 1, 7, 5],
+        "grumpy": [0, 1, 0, 1, 0, 1, 0, 1],
+        "minutes": 3
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "customers": [1],
+        "grumpy": [0],
+        "minutes": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "customers": [4, 10, 10],
+        "grumpy": [1, 1, 1],
+        "minutes": 2
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "customers": [2, 6, 6, 9],
+        "grumpy": [0, 0, 0, 0],
+        "minutes": 1
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "customers": [3, 8, 8, 7, 1],
+        "grumpy": [1, 0, 1, 1, 0],
+        "minutes": 5
+      },
+      "expected": 27
+    },
+    {
+      "input": {
+        "customers": [10, 1, 7],
+        "grumpy": [0, 0, 1],
+        "minutes": 1
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "customers": [5, 2, 8, 3, 6],
+        "grumpy": [1, 0, 1, 1, 0],
+        "minutes": 1
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "customers": [0, 0, 0],
+        "grumpy": [1, 1, 1],
+        "minutes": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "customers": [9, 8, 1, 1],
+        "grumpy": [1, 1, 1, 1],
+        "minutes": 2
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "customers": [1, 5, 6, 1, 2],
+        "grumpy": [1, 1, 1, 0, 1],
+        "minutes": 2
+      },
+      "expected": 12
+    }
+  ]
+}
