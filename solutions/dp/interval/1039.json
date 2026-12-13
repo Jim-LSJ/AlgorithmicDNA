@@ -1,0 +1,131 @@
+{
+  "problemId": 1039,
+  "titleSlug": "minimum-score-triangulation-of-polygon",
+  "title": "Minimum Score Triangulation of Polygon",
+  "titleZh": "多邊形三角剖分的最低得分",
+  "difficulty": "Medium",
+  "rating": 2130.1,
+  "contest": "Weekly Contest 135",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-score-triangulation-of-polygon/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Triangulation",
+    "Polygons"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_1.py",
+  "variableMapping": {
+    "values": "輸入的凸多邊形頂點數值陣列，依順時針順序排列",
+    "n": "凸多邊形的頂點總數 len(values)",
+    "dp": "二維區間動態規劃表，dp[i][j] 表示將頂點 i 到頂點 j 所圍成的子多邊形進行三角剖分的最低得分",
+    "length": "目前枚舉的子多邊形頂點數（區間長度），範圍為 3 到 n",
+    "i": "目前子多邊形閉區間 [i, j] 的起始頂點索引",
+    "j": "目前子多邊形閉區間 [i, j] 的結束頂點索引，等於 i + length - 1",
+    "best": "枚舉區間 [i, j] 內所有第三頂點 k 後所找到的最低三角剖分得分",
+    "k": "與底邊 (i, j) 構成三角形的第三個頂點索引，範圍為 i + 1 到 j - 1",
+    "score": "選擇頂點 k 與底邊 (i, j) 組成三角形後，加上左右子多邊形 [i, k] 與 [k, j] 的總得分"
+  },
+  "complexity": {
+    "time": "O(n^3)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用二維區間動態規劃（Interval DP）求解。在凸多邊形中，任意固定一條邊 (i, j) 作為底邊，在三角剖分中必定恰好屬於某一個三角形 (i, k, j)（其中 i < k < j）；選定頂點 k 後，原多邊形 [i, j] 會被切分為兩個彼此獨立的子多邊形 [i, k] 與 [k, j]，以及中間的三角形 (i, k, j)。定義狀態 dp[i][j] 為對頂點 i 到 j 圍成的子多邊形進行三角剖分的最低得分，當頂點數小於 3（j - i < 2）時無法構成三角形，基底皆為 0。實作時由小到大枚舉區間長度 length 從 3 到 n，令 j = i + length - 1，枚舉所有中間頂點 k in range(i + 1, j)，轉移式為 dp[i][j] = min(dp[i][k] + dp[k][j] + values[i] * values[k] * values[j])。最終回傳 dp[0][n - 1] 即為整個多邊形的最低三角剖分得分。共有 O(n^2) 個區間狀態，每個狀態枚舉 O(n) 個切分點 k，總時間複雜度 O(n^3)，空間複雜度 O(n^2)。",
+  "entryPoint": "minScoreTriangulation",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minScoreTriangulation(self, values: List[int]) -> int:",
+    "        n = len(values)",
+    "        dp = [[0] * n for _ in range(n)]",
+    "",
+    "        for length in range(3, n + 1):  # <- [MOD] 區間長度從 3 開始枚舉，因為至少需要 3 個頂點才能構成三角形",
+    "            for i in range(n - length + 1):",
+    "                j = i + length - 1",
+    "                best = float(\"inf\")",
+    "                for k in range(i + 1, j):  # <- [MOD] 在 i 與 j 之間嚴格枚舉第三個頂點 k，與底邊 (i, j) 構成一個三角形",
+    "                    score = dp[i][k] + dp[k][j] + values[i] * values[k] * values[j]  # <- [NEW] 將左子多邊形 [i, k]、右子多邊形 [k, j] 的最低得分加上三角形 (i, k, j) 的權重乘積",
+    "                    if score < best:",
+    "                        best = score",
+    "                dp[i][j] = best",
+    "",
+    "        return dp[0][n - 1]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minScoreTriangulation(self, values: List[int]) -> int:\n        n = len(values)\n        dp = [[0] * n for _ in range(n)]\n\n        [[mod|for length in range(3, n + 1):|Start interval length at 3 since at least 3 vertices are needed to form a triangle|區間長度從 3 開始枚舉，因為至少需要 3 個頂點才能構成三角形]]\n            for i in range(n - length + 1):\n                j = i + length - 1\n                best = float(\"inf\")\n                [[mod|for k in range(i + 1, j):|Pick intermediate vertex k strictly between i and j to pair with base edge (i, j)|在 i 與 j 之間嚴格枚舉第三個頂點 k，與底邊 (i, j) 構成一個三角形]]\n                    [[new|score = dp[i][k] + dp[k][j] + values[i] * values[k] * values[j]|Combine left sub-polygon [i, k], right sub-polygon [k, j], and triangle (i, k, j) weight|將左子多邊形 [i, k]、右子多邊形 [k, j] 的最低得分加上三角形 (i, k, j) 的權重乘積]]\n                    if score < best:\n                        best = score\n                dp[i][j] = best\n\n        return dp[0][n - 1]\n",
+  "testCases": [
+    {
+      "input": {
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "values": [
+          3,
+          7,
+          4,
+          5
+        ]
+      },
+      "expected": 144
+    },
+    {
+      "input": {
+        "values": [
+          1,
+          3,
+          1,
+          4,
+          1,
+          5
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "values": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "values": [
+          100,
+          100,
+          100
+        ]
+      },
+      "expected": 1000000
+    },
+    {
+      "input": {
+        "values": [
+          4,
+          3,
+          1,
+          5,
+          2,
+          6,
+          3
+        ]
+      },
+      "expected": 64
+    }
+  ]
+}
