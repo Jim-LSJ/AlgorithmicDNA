@@ -1,0 +1,109 @@
+{
+  "problemId": 1360,
+  "titleSlug": "number-of-days-between-two-dates",
+  "title": "Number of Days Between Two Dates",
+  "titleZh": "日期之間隔幾天",
+  "difficulty": "Easy",
+  "rating": 1421.7,
+  "contest": "Weekly Contest 177",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-days-between-two-dates/",
+  "officialTags": [
+    "Math",
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "date1": "第一個輸入日期字串（YYYY-MM-DD 格式）",
+    "date2": "第二個輸入日期字串（YYYY-MM-DD 格式）",
+    "month_prefix": "平年各月份之前的累計天數前綴表（索引 0 對應 1 月）",
+    "is_leap": "輔助函數，依格里高利曆規則判斷年份是否為閏年",
+    "days_since_1971": "輔助函數，計算指定日期距離基準日 1971-01-01 所經過的總天數",
+    "date": "傳入 days_since_1971 的單一日期字串",
+    "year": "解析後的西元年份（1971 至 2100）",
+    "month": "解析後的月份（1 至 12）",
+    "day": "解析後的當月日數（1 至 31）",
+    "total": "累加自 1971-01-01 起算的總天數",
+    "y": "閏年判斷與累加完整年份天數時的年份變數"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "採用純曆法天數累加（Epoch Day Counting from 1971-01-01）。透過輔助函數 `days_since_1971` 將 `YYYY-MM-DD` 日期轉換為距離基準日 1971-01-01 經過的總天數：先依格里高利曆閏年規則 `(y % 4 == 0 and y % 100 != 0) or (y % 400 == 0)`（注意 2000 為閏年、2100 非閏年）累加 1971 至 `year - 1` 每個完整年份的天數（366 或 365），再加上預先建好的平年月份天數前綴表 `month_prefix[month - 1]` 與當月偏移量 `day - 1`；若 `month > 2` 且 `year` 為閏年，則補加 1 天（2 月 29 日）。最後回傳兩日期對應天數之絕對差 `abs(days_since_1971(date1) - days_since_1971(date2))`。由於年份限定在 1971 至 2100 之間（最多 129 年）且月份前綴表長度固定為 12，時間與空間複雜度皆為 O(1)。",
+  "entryPoint": "daysBetweenDates",
+  "devPreview": [
+    "class Solution:",
+    "    def daysBetweenDates(self, date1: str, date2: str) -> int:",
+    "        month_prefix = (0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)",
+    "",
+    "        def is_leap(y: int) -> bool:",
+    "            return (y % 4 == 0 and y % 100 != 0) or (y % 400 == 0)  # <- [NEW] 格里高利曆閏年規則（2000 為閏年、2100 非閏年）",
+    "",
+    "        def days_since_1971(date: str) -> int:",
+    "            year, month, day = map(int, date.split(\"-\"))",
+    "            total = 0",
+    "            for y in range(1971, year):  # <- [NEW] 累加 1971 年至 year - 1 年的完整年份天數",
+    "                total += 366 if is_leap(y) else 365",
+    "            total += month_prefix[month - 1] + day - 1",
+    "            if month > 2 and is_leap(year):  # <- [NEW] 若當年為閏年且月份超過 2 月，補加閏日 1 天",
+    "                total += 1",
+    "            return total",
+    "",
+    "        return abs(days_since_1971(date1) - days_since_1971(date2))  # <- [NEW] 取兩日期距 1971-01-01 總天數之絕對差"
+  ],
+  "annotatedCode": "class Solution:\n    def daysBetweenDates(self, date1: str, date2: str) -> int:\n        month_prefix = (0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)\n\n        def is_leap(y: int) -> bool:\n            [[new|return (y % 4 == 0 and y % 100 != 0) or (y % 400 == 0)|Gregorian leap year check (2000 is leap, 2100 is not)|格里高利曆閏年規則（2000 為閏年、2100 非閏年）]]\n\n        def days_since_1971(date: str) -> int:\n            year, month, day = map(int, date.split(\"-\"))\n            total = 0\n            [[new|for y in range(1971, year):|Accumulate full-year days from 1971 through year - 1|累加 1971 年至 year - 1 年的完整年份天數]]\n                total += 366 if is_leap(y) else 365\n            total += month_prefix[month - 1] + day - 1\n            [[new|if month > 2 and is_leap(year):|Add leap day when past February in a leap year|若當年為閏年且月份超過 2 月，補加閏日 1 天]]\n                total += 1\n            return total\n\n        [[new|return abs(days_since_1971(date1) - days_since_1971(date2))|Return absolute difference between epoch day counts|取兩日期距 1971-01-01 總天數之絕對差]]\n",
+  "testCases": [
+    {
+      "input": {
+        "date1": "2019-06-29",
+        "date2": "2019-06-30"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "date1": "2020-01-15",
+        "date2": "2019-12-31"
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "date1": "2023-05-10",
+        "date2": "2023-05-10"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "date1": "2020-02-29",
+        "date2": "2020-03-01"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "date1": "2100-02-28",
+        "date2": "2100-03-01"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "date1": "2000-02-28",
+        "date2": "2000-03-01"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "date1": "2100-12-31",
+        "date2": "1971-01-01"
+      },
+      "expected": 47481
+    }
+  ]
+}
