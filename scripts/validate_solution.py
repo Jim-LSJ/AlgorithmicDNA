@@ -1251,6 +1251,15 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 matched = _first != -1 and _s.find(actual, _first + 1) != -1
             else:
                 matched = False
+        elif tc.get("distantBarcodesTest"):
+            _src = inp["barcodes"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == len(_src)
+                and all(type(x) is int for x in actual)
+                and sorted(actual) == sorted(_src)
+                and all(actual[i] != actual[i + 1] for i in range(len(actual) - 1))
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
