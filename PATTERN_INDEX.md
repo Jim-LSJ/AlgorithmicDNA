@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1131`
-- **Solved Problems**: `895` (total solution entries: `896`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `235`
+- **Next Problem ID**: `1141`
+- **Solved Problems**: `900` (total solution entries: `901`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `240`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -128,10 +128,10 @@
 | Array | `array/cyclic-sort` `[auto_added]` | [cyclic-sort_1](patterns/array/cyclic-sort_1.py)*, [cyclic-sort_2](patterns/array/cyclic-sort_2.py)* | 4 | - | [#41](solutions/array/cyclic-sort/41.json), [#442](solutions/array/cyclic-sort/442.json), [#448](solutions/array/cyclic-sort/448.json), [#645](solutions/array/cyclic-sort/645.json) |
 | Math | `math/fast-pow` `[auto_added]` | [fast-pow_1](patterns/math/fast-pow_1.py)* | 2 | - | [#50](solutions/math/fast-pow/50.json), [#372](solutions/math/fast-pow/372.json) |
 | Dynamic Programming | `dp/kadane` `[auto_added]` | [kadane_1](patterns/dp/kadane_1.py)* | 3 | 1777 (1777–1777) | [#53](solutions/dp/kadane/53.json), [#152](solutions/dp/kadane/152.json), [#918](solutions/dp/kadane/918.json) |
-| Dynamic Programming | `dp/grid` `[auto_added]` | [grid_1](patterns/dp/grid_1.py)* | 16 | 1996 (1573–2400) | [#62](solutions/dp/grid/62.json), [#63](solutions/dp/grid/63.json), [#64](solutions/dp/grid/64.json), [#118](solutions/dp/grid/118.json), [#119](solutions/dp/grid/119.json), [#120](solutions/dp/grid/120.json), [#174](solutions/dp/grid/174.json), [#221](solutions/dp/grid/221.json), [#576](solutions/dp/grid/576.json), [#688](solutions/dp/grid/688.json), [#741](solutions/dp/grid/741.json), [#764](solutions/dp/grid/764.json), [#799](solutions/dp/grid/799.json), [#808](solutions/dp/grid/808.json), [#920](solutions/dp/grid/920.json), [#931](solutions/dp/grid/931.json) |
-| Dynamic Programming | `dp/linear` `[auto_added]` | [linear_1](patterns/dp/linear_1.py)*, [linear_2](patterns/dp/linear_2.py)* | 22 | 2015 (1358–2433) | [#70](solutions/dp/linear/70.json), [#91](solutions/dp/linear/91.json), [#139](solutions/dp/linear/139.json), [#198](solutions/dp/linear/198.json), [#213](solutions/dp/linear/213.json), [#472](solutions/dp/linear/472.json), [#509](solutions/dp/linear/509.json), [#639](solutions/dp/linear/639.json), [#740](solutions/dp/linear/740.json), [#746](solutions/dp/linear/746.json), [#790](solutions/dp/linear/790.json), [#813](solutions/dp/linear/813.json), [#818](solutions/dp/linear/818.json), [#823](solutions/dp/linear/823.json), [#837](solutions/dp/linear/837.json), [#873](solutions/dp/linear/873.json), [#887](solutions/dp/linear/887.json), [#903](solutions/dp/linear/903.json), [#940](solutions/dp/linear/940.json), [#983](solutions/dp/linear/983.json), [#1043](solutions/dp/linear/1043.json), [#1105](solutions/dp/linear/1105.json) |
+| Dynamic Programming | `dp/grid` `[auto_added]` | [grid_1](patterns/dp/grid_1.py)* | 17 | 1954 (1573–2400) | [#62](solutions/dp/grid/62.json), [#63](solutions/dp/grid/63.json), [#64](solutions/dp/grid/64.json), [#118](solutions/dp/grid/118.json), [#119](solutions/dp/grid/119.json), [#120](solutions/dp/grid/120.json), [#174](solutions/dp/grid/174.json), [#221](solutions/dp/grid/221.json), [#576](solutions/dp/grid/576.json), [#688](solutions/dp/grid/688.json), [#741](solutions/dp/grid/741.json), [#764](solutions/dp/grid/764.json), [#799](solutions/dp/grid/799.json), [#808](solutions/dp/grid/808.json), [#920](solutions/dp/grid/920.json), [#931](solutions/dp/grid/931.json), [#1139](solutions/dp/grid/1139.json) |
+| Dynamic Programming | `dp/linear` `[auto_added]` | [linear_1](patterns/dp/linear_1.py)*, [linear_2](patterns/dp/linear_2.py)* | 23 | 1952 (1143–2433) | [#70](solutions/dp/linear/70.json), [#91](solutions/dp/linear/91.json), [#139](solutions/dp/linear/139.json), [#198](solutions/dp/linear/198.json), [#213](solutions/dp/linear/213.json), [#472](solutions/dp/linear/472.json), [#509](solutions/dp/linear/509.json), [#639](solutions/dp/linear/639.json), [#740](solutions/dp/linear/740.json), [#746](solutions/dp/linear/746.json), [#790](solutions/dp/linear/790.json), [#813](solutions/dp/linear/813.json), [#818](solutions/dp/linear/818.json), [#823](solutions/dp/linear/823.json), [#837](solutions/dp/linear/837.json), [#873](solutions/dp/linear/873.json), [#887](solutions/dp/linear/887.json), [#903](solutions/dp/linear/903.json), [#940](solutions/dp/linear/940.json), [#983](solutions/dp/linear/983.json), [#1043](solutions/dp/linear/1043.json), [#1105](solutions/dp/linear/1105.json), [#1137](solutions/dp/linear/1137.json) |
 | Backtracking | `backtracking/grid` `[auto_added]` | [grid_1](patterns/backtracking/grid_1.py)* | 2 | 1830 (1830–1830) | [#79](solutions/backtracking/grid/79.json), [#980](solutions/backtracking/grid/980.json) |
-| Dynamic Programming | `dp/interval` `[auto_added]` | [interval_1](patterns/dp/interval_1.py)*, [interval_2](patterns/dp/interval_2.py)* | 13 | 1982 (1590–2422) | [#87](solutions/dp/interval/87.json), [#95](solutions/dp/interval/95.json), [#96](solutions/dp/interval/96.json), [#241](solutions/dp/interval/241.json), [#312](solutions/dp/interval/312.json), [#375](solutions/dp/interval/375.json), [#486](solutions/dp/interval/486.json), [#546](solutions/dp/interval/546.json), [#664](solutions/dp/interval/664.json), [#877](solutions/dp/interval/877.json), [#894](solutions/dp/interval/894.json), [#1000](solutions/dp/interval/1000.json), [#1039](solutions/dp/interval/1039.json) |
+| Dynamic Programming | `dp/interval` `[auto_added]` | [interval_1](patterns/dp/interval_1.py)*, [interval_2](patterns/dp/interval_2.py)* | 14 | 1992 (1590–2422) | [#87](solutions/dp/interval/87.json), [#95](solutions/dp/interval/95.json), [#96](solutions/dp/interval/96.json), [#241](solutions/dp/interval/241.json), [#312](solutions/dp/interval/312.json), [#375](solutions/dp/interval/375.json), [#486](solutions/dp/interval/486.json), [#546](solutions/dp/interval/546.json), [#664](solutions/dp/interval/664.json), [#877](solutions/dp/interval/877.json), [#894](solutions/dp/interval/894.json), [#1000](solutions/dp/interval/1000.json), [#1039](solutions/dp/interval/1039.json), [#1140](solutions/dp/interval/1140.json) |
 | Binary Tree | `binary-tree/construct` `[auto_added]` | [construct_1](patterns/binary-tree/construct_1.py)*, [construct_2](patterns/binary-tree/construct_2.py)* | 4 | 1732 (1732–1732) | [#105](solutions/binary-tree/construct/105.json), [#106](solutions/binary-tree/construct/106.json), [#108](solutions/binary-tree/construct/108.json), [#889](solutions/binary-tree/construct/889.json) |
 | Dynamic Programming | `dp/state-machine` `[auto_added]` | [state-machine_1](patterns/dp/state-machine_1.py)*, [state-machine_2](patterns/dp/state-machine_2.py)* | 13 | 1869 (1393–2594) | [#121](solutions/dp/state-machine/121.json), [#122](solutions/dp/state-machine/122.json), [#123](solutions/dp/state-machine/123.json), [#188](solutions/dp/state-machine/188.json), [#309](solutions/dp/state-machine/309.json), [#376](solutions/dp/state-machine/376.json), [#552](solutions/dp/state-machine/552.json), [#714](solutions/dp/state-machine/714.json), [#801](solutions/dp/state-machine/801.json), [#926](solutions/dp/state-machine/926.json), [#935](solutions/dp/state-machine/935.json), [#964](solutions/dp/state-machine/964.json), [#978](solutions/dp/state-machine/978.json) |
 | Design | `design/lru-cache` `[auto_added]` | [lru-cache_1](patterns/design/lru-cache_1.py)* | 1 | - | [#146](solutions/design/lru-cache/146.json) |
@@ -159,7 +159,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 333 | **Rating Avg (Min–Max)**: 1587 (1084–2863)
+- **Count**: 335 | **Rating Avg (Min–Max)**: 1589 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -494,3 +494,5 @@
 - [#1108 Defanging an IP Address](solutions/misc/1108.json) (Rating: 1084.1)
 - [#1122 Relative Sort Array](solutions/misc/1122.json) (Rating: 1188.6)
 - [#1128 Number of Equivalent Domino Pairs](solutions/misc/1128.json) (Rating: 1332.6)
+- [#1131 Maximum of Absolute Value Expression](solutions/misc/1131.json) (Rating: 2059.4)
+- [#1138 Alphabet Board Path](solutions/misc/1138.json) (Rating: 1410.5)
