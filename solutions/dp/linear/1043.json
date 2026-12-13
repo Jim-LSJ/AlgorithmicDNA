@@ -1,0 +1,106 @@
+{
+  "problemId": 1043,
+  "titleSlug": "partition-array-for-maximum-sum",
+  "title": "Partition Array for Maximum Sum",
+  "titleZh": "分隔陣列以得到最大和",
+  "difficulty": "Medium",
+  "rating": 1916.1,
+  "contest": "Weekly Contest 136",
+  "leetcodeUrl": "https://leetcode.com/problems/partition-array-for-maximum-sum/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "arr": "arr (輸入的非負整數陣列，長度為 n)",
+    "k": "k (每個分隔子陣列允許的最大長度)",
+    "n": "n (陣列 arr 的長度)",
+    "dp": "dp (長度為 n + 1 的一維整數 DP 陣列，dp[i] 表示前綴 arr[:i] 經分隔與替換後可得的最大總和)",
+    "i": "i (當前計算的前綴長度，範圍 1 至 n)",
+    "max_val": "max_val (當前枚舉結尾子陣列 arr[i - l : i] 中的最大元素值)",
+    "l": "l (當前枚舉的最後一段連續子陣列長度，範圍 1 至 min(i, k))"
+  },
+  "complexity": {
+    "time": "O(n * k)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維前綴動態規劃（dp/linear 的 linear_2 變體），將陣列切分為多個長度不超過 k 的連續子陣列並使替換後的總和最大化。定義 dp[i] 為前綴 arr[:i] 分隔後可取得的最大元素和，初始狀態 dp[0] = 0。外層依序枚舉前綴長度 i 從 1 至 n，內層由右向左擴張最後一段子陣列的長度 l（從 1 至 min(i, k)），同時以變數 max_val 動態維護區間 arr[i - l : i] 的最大值，避免重複掃描區間。每一段合法切分的候選總和為先前前綴的最優解 dp[i - l] 加上該段全部替換為最大值後的貢獻 max_val * l，取所有長度 l 的最大值更新 dp[i]。最終回傳 dp[n]，時間複雜度為 O(n * k)，空間複雜度為 O(n)。",
+  "entryPoint": "maxSumAfterPartitioning",
+  "devPreview": [
+    "class Solution:",
+    "    def maxSumAfterPartitioning(self, arr: list[int], k: int) -> int:",
+    "        n = len(arr)",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改以整數陣列 dp[i] 記錄前綴 arr[:i] 分隔後的最大總和，取代布林可達性狀態",
+    "",
+    "        for i in range(1, n + 1):",
+    "            max_val = 0  # <- [NEW] 追蹤結尾子陣列 arr[i - l : i] 隨長度 l 擴張時的動態最大值",
+    "            for l in range(1, min(i, k) + 1):  # <- [MOD] 改由後往前枚舉結尾子陣列長度 l（上限為 min(i, k)），取代掃描全部先前狀態 j",
+    "                max_val = max(max_val, arr[i - l])",
+    "                dp[i] = max(dp[i], dp[i - l] + max_val * l)  # <- [MOD] 將長度為 l 的結尾子陣列全部替換為 max_val，與前綴最優解 dp[i - l] 相加並取最大值",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "class Solution:\n    def maxSumAfterPartitioning(self, arr: list[int], k: int) -> int:\n        n = len(arr)\n        [[mod|dp = [0] * (n + 1)|Store max partitioned sum of prefix arr[:i] as integers instead of boolean reachability|改以整數陣列 dp[i] 記錄前綴 arr[:i] 分隔後的最大總和，取代布林可達性狀態]]\n\n        for i in range(1, n + 1):\n            [[new|max_val = 0|Track the running maximum of the trailing subarray arr[i - l : i] as l grows|追蹤結尾子陣列 arr[i - l : i] 隨長度 l 擴張時的動態最大值]]\n            [[mod|for l in range(1, min(i, k) + 1):|Scan trailing subarray length l backward up to min(i, k) instead of all j < i|改由後往前枚舉結尾子陣列長度 l（上限為 min(i, k)），取代掃描全部先前狀態 j]]\n                max_val = max(max_val, arr[i - l])\n                [[mod|dp[i] = max(dp[i], dp[i - l] + max_val * l)|Replace the trailing subarray of length l with max_val and maximize total sum|將長度為 l 的結尾子陣列全部替換為 max_val，與前綴最優解 dp[i - l] 相加並取最大值]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [1, 15, 7, 9, 2, 5, 10],
+        "k": 3
+      },
+      "expected": 84
+    },
+    {
+      "input": {
+        "arr": [1, 4, 1, 5, 7, 3, 6, 1, 9, 9, 3],
+        "k": 4
+      },
+      "expected": 83
+    },
+    {
+      "input": {
+        "arr": [1],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [0, 0, 0],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [5, 1, 2, 3],
+        "k": 4
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "arr": [3, 7, 2, 9],
+        "k": 1
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "arr": [10, 1, 1, 1, 10],
+        "k": 2
+      },
+      "expected": 41
+    },
+    {
+      "input": {
+        "arr": [100000000, 1, 100000000],
+        "k": 2
+      },
+      "expected": 300000000
+    }
+  ]
+}
