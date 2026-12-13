@@ -1,0 +1,162 @@
+{
+  "problemId": 990,
+  "titleSlug": "satisfiability-of-equality-equations",
+  "title": "Satisfiability of Equality Equations",
+  "titleZh": "等式方程的可滿足性",
+  "difficulty": "Medium",
+  "rating": 1638.0,
+  "contest": "Weekly Contest 123",
+  "leetcodeUrl": "https://leetcode.com/problems/satisfiability-of-equality-equations/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "equations": "輸入的等式與不等式字串陣列，每個元素為 \"xi==yi\" 或 \"xi!=yi\"",
+    "parent": "並查集的父節點陣列，索引 0 至 25 分別代表小寫字母 'a' 至 'z'",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "eq": "目前遍歷的單條等式或不等式字串",
+    "a": "方程左端變數轉換後的節點編號（0 至 25）",
+    "b": "方程右端變數轉換後的節點編號（0 至 25）"
+  },
+  "complexity": {
+    "time": "O(n * alpha(26))",
+    "space": "O(1)"
+  },
+  "summary": "等號關係具有自反性、對稱性與遞移性，天然構成等價類，因此適合以 26 個節點的並查集（Union-Find）維護小寫字母 'a' 至 'z' 的連通分量。第一階段遍歷所有 \"==\" 等式，將兩端字母映射至 0~25 後合併至同一集合；第二階段遍歷所有 \"!=\" 不等式，若兩端字母屬於同一連通分量（根節點相同）即產生矛盾並回傳 False，全部通過則回傳 True。",
+  "entryPoint": "equationsPossible",
+  "devPreview": [
+    "class Solution:",
+    "    def equationsPossible(self, equations: list[str]) -> bool:",
+    "        parent = list(range(26))  # <- [MOD] 固定建立 26 個節點對應小寫字母變數 'a' 到 'z'",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for eq in equations:",
+    "            if eq[1] == \"=\":  # <- [MOD] 第一階段遍歷：僅將等式 (\"==\") 兩端字母映射至 0~25 後進行合併",
+    "                a = ord(eq[0]) - ord(\"a\")",
+    "                b = ord(eq[3]) - ord(\"a\")",
+    "                union(a, b)",
+    "",
+    "        for eq in equations:  # <- [MOD] 第二階段遍歷：檢查不等式 (\"!=\") 兩端是否落於同一連通分量，取代統計連通分量數",
+    "            if eq[1] == \"!\":",
+    "                a = ord(eq[0]) - ord(\"a\")",
+    "                b = ord(eq[3]) - ord(\"a\")",
+    "                if find(a) == find(b):",
+    "                    return False",
+    "",
+    "        return True"
+  ],
+  "annotatedCode": "class Solution:\n    def equationsPossible(self, equations: list[str]) -> bool:\n        [[mod|parent = list(range(26))|Fixed 26 nodes for lowercase variables 'a' to 'z'|固定建立 26 個節點對應小寫字母變數 'a' 到 'z']]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for eq in equations:\n            [[mod|if eq[1] == \"=\":|First pass: only union equality (\"==\") equations after mapping letters to 0-25|第一階段遍歷：僅將等式 (\"==\") 兩端字母映射至 0~25 後進行合併]]\n                a = ord(eq[0]) - ord(\"a\")\n                b = ord(eq[3]) - ord(\"a\")\n                union(a, b)\n\n        [[mod|for eq in equations:|Second pass: verify no inequality (\"!=\") connects two variables with the same root|第二階段遍歷：檢查不等式 (\"!=\") 兩端是否落於同一連通分量，取代統計連通分量數]]\n            if eq[1] == \"!\":\n                a = ord(eq[0]) - ord(\"a\")\n                b = ord(eq[3]) - ord(\"a\")\n                if find(a) == find(b):\n                    return False\n\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "equations": [
+          "a==b",
+          "b!=a"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "equations": [
+          "b==a",
+          "a==b"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "equations": [
+          "a==b",
+          "b==c",
+          "a==c"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "equations": [
+          "a==b",
+          "b!=c",
+          "c==a"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "equations": [
+          "a!=a"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "equations": [
+          "a==a"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "equations": [
+          "a!=b",
+          "b==c",
+          "a==c"
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "equations": [
+          "c==c",
+          "b==d",
+          "x!=z"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "equations": [
+          "a==b",
+          "b==c",
+          "d==e",
+          "c!=e"
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "equations": [
+          "a==b",
+          "c==d",
+          "a!=d",
+          "b==c"
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "problemId": 1000,
+  "titleSlug": "minimum-cost-to-merge-stones",
+  "title": "Minimum Cost to Merge Stones",
+  "titleZh": "合併石頭的最低成本",
+  "difficulty": "Hard",
+  "rating": 2422.5,
+  "contest": "Weekly Contest 126",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-merge-stones/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_1.py",
+  "variableMapping": {
+    "stones": "輸入的石頭堆陣列，stones[i] 表示第 i 堆的石頭數量",
+    "k": "每次合併操作必須選取的連續石頭堆數量",
+    "n": "石頭堆的總數 len(stones)",
+    "prefix": "長度為 n + 1 的前綴和陣列，prefix[j + 1] - prefix[i] 為閉區間 [i, j] 的石頭總數",
+    "i": "前綴和建構時的索引，以及區間 DP 中閉區間 [i, j] 的左端點索引",
+    "x": "建構前綴和陣列時目前走訪到的單堆石頭數量",
+    "dp": "二維區間動態規劃表，dp[i][j] 表示將閉區間 [i, j] 合併到無法再合併（最少堆數）所需的最低成本",
+    "length": "目前枚舉的閉區間長度，範圍為 k 到 n",
+    "j": "閉區間 [i, j] 的右端點索引，等於 i + length - 1",
+    "best": "目前區間 [i, j] 枚舉所有合法切分點 mid 後所找到的最低子問題總成本",
+    "mid": "將區間 [i, j] 切分為 [i, mid] 與 [mid + 1, j] 的切分點索引，以 k - 1 為步長遞增",
+    "cost": "以切分點 mid 拆分左右兩個子區間後的合併成本總和 dp[i][mid] + dp[mid + 1][j]"
+  },
+  "complexity": {
+    "time": "O(n^3 / k)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用二維區間動態規劃（Interval DP）搭配前綴和求解。每次操作會將連續 k 堆石頭合併為 1 堆，總堆數嚴格減少 k - 1，因此唯有滿足 (n - 1) % (k - 1) == 0 時才可能將全部石頭合併為 1 堆，否則直接回傳 -1。定義狀態 dp[i][j] 為將閉區間 stones[i..j] 合併到「不能再合併為止（即剩餘 1 + (j - i) % (k - 1) 堆）」所需的最低成本；長度小於 k 的區間無法合併，基底皆為 0。轉移時按區間長度 length 由 k 遞增至 n，枚舉切分點 mid 以 k - 1 為步長（range(i, j, k - 1)），確保左半部 [i, mid] 必定能合併成單獨 1 堆，再與右半部 [mid + 1, j] 的最少堆數結合，取 dp[i][mid] + dp[mid + 1][j] 的最小值。若 (j - i) % (k - 1) == 0，代表左右合併後恰好湊成 k 堆，可再執行一次最終合併成為 1 堆，此時加上區間總和 prefix[j + 1] - prefix[i]。共有 O(n^2) 個區間狀態，每個狀態枚舉 O(n / k) 個切分點，總時間複雜度 O(n^3 / k)，空間複雜度 O(n^2)。",
+  "entryPoint": "mergeStones",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def mergeStones(self, stones: List[int], k: int) -> int:",
+    "        n = len(stones)",
+    "        if (n - 1) % (k - 1) != 0:  # <- [NEW] 每次合併會使石頭堆數減少 k - 1，因此必須滿足 (n - 1) % (k - 1) == 0 才能合併為 1 堆",
+    "            return -1",
+    "",
+    "        prefix = [0] * (n + 1)",
+    "        for i, x in enumerate(stones):",
+    "            prefix[i + 1] = prefix[i] + x  # <- [NEW] 預處理前綴和陣列，使任意區間合併成本 prefix[j + 1] - prefix[i] 可於 O(1) 查詢",
+    "",
+    "        dp = [[0] * n for _ in range(n)]",
+    "        for length in range(k, n + 1):",
+    "            for i in range(n - length + 1):",
+    "                j = i + length - 1",
+    "                best = float(\"inf\")",
+    "                for mid in range(i, j, k - 1):  # <- [MOD] 切分點 mid 以 k - 1 為步長遞增，確保左子區間 [i, mid] 必定能合併為單獨 1 堆",
+    "                    cost = dp[i][mid] + dp[mid + 1][j]",
+    "                    if cost < best:",
+    "                        best = cost",
+    "                dp[i][j] = best",
+    "                if (j - i) % (k - 1) == 0:  # <- [NEW] 當區間 [i, j] 可進一步合併為單獨 1 堆時，補上該區間所有石頭的總和成本",
+    "                    dp[i][j] += prefix[j + 1] - prefix[i]",
+    "",
+    "        return dp[0][n - 1]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def mergeStones(self, stones: List[int], k: int) -> int:\n        n = len(stones)\n        [[new|if (n - 1) % (k - 1) != 0:|Each merge reduces pile count by k - 1, so reaching 1 pile requires (n - 1) % (k - 1) == 0|每次合併會使石頭堆數減少 k - 1，因此必須滿足 (n - 1) % (k - 1) == 0 才能合併為 1 堆]]\n            return -1\n\n        prefix = [0] * (n + 1)\n        for i, x in enumerate(stones):\n            [[new|prefix[i + 1] = prefix[i] + x|Precompute prefix sums so any sub-interval merge cost prefix[j + 1] - prefix[i] is O(1)|預處理前綴和陣列，使任意區間合併成本 prefix[j + 1] - prefix[i] 可於 O(1) 查詢]]\n\n        dp = [[0] * n for _ in range(n)]\n        for length in range(k, n + 1):\n            for i in range(n - length + 1):\n                j = i + length - 1\n                best = float(\"inf\")\n                [[mod|for mid in range(i, j, k - 1):|Step split point mid by k - 1 so the left sub-interval [i, mid] always reduces cleanly to 1 pile|切分點 mid 以 k - 1 為步長遞增，確保左子區間 [i, mid] 必定能合併為單獨 1 堆]]\n                    cost = dp[i][mid] + dp[mid + 1][j]\n                    if cost < best:\n                        best = cost\n                dp[i][j] = best\n                [[new|if (j - i) % (k - 1) == 0:|When [i, j] can finally merge into 1 pile, add the total stone count of the interval|當區間 [i, j] 可進一步合併為單獨 1 堆時，補上該區間所有石頭的總和成本]]\n                    dp[i][j] += prefix[j + 1] - prefix[i]\n\n        return dp[0][n - 1]\n",
+  "testCases": [
+    {
+      "input": {
+        "stones": [
+          3,
+          2,
+          4,
+          1
+        ],
+        "k": 2
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "stones": [
+          3,
+          2,
+          4,
+          1
+        ],
+        "k": 3
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "stones": [
+          3,
+          5,
+          1,
+          2,
+          6
+        ],
+        "k": 3
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "stones": [
+          5
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "stones": [
+          6,
+          4,
+          4,
+          6
+        ],
+        "k": 2
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "stones": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "k": 4
+      },
+      "expected": 38
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "problemId": 993,
+  "titleSlug": "cousins-in-binary-tree",
+  "title": "Cousins in Binary Tree",
+  "titleZh": "二元樹的堂兄弟節點",
+  "difficulty": "Easy",
+  "rating": 1287.9,
+  "contest": "Weekly Contest 124",
+  "leetcodeUrl": "https://leetcode.com/problems/cousins-in-binary-tree/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/bfs"
+  ],
+  "templateVariant": "patterns/binary-tree/bfs_2.py",
+  "variableMapping": {
+    "root": "root (二元樹根節點)",
+    "x": "x (第一個目標節點值)",
+    "y": "y (第二個目標節點值)",
+    "level": "level (當前層所有 (節點, 父節點) 配對的列表)",
+    "next_level": "next_level (下一層所有 (子節點, 父節點) 配對的列表)",
+    "node": "node (當前層正在展開的節點)",
+    "parent": "parent (當前節點 node 的父節點，根節點為 None)",
+    "parent_x": "parent_x (在當前層找到值為 x 的節點時記錄其父節點)",
+    "parent_y": "parent_y (在當前層找到值為 y 的節點時記錄其父節點)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(w) (at most O(w) <= O(n) pairs held in level and next_level)"
+  },
+  "summary": "沿用二元樹層序 BFS 模板（binary-tree/bfs_2 的 tree_bfs_levels），保留 level、next_level 與 node 的逐層展開結構。由於堂兄弟節點必須滿足「相同深度且不同父節點」，將 level 中儲存的元素由單純節點改為 (node, parent) 配對，並在每一層維護 parent_x 與 parent_y 記錄目標值 x、y 的父節點。當一層掃描結束時：若 parent_x 與 parent_y 皆存在，代表兩者在同一層，回傳 parent_x != parent_y；若僅其中一個存在，代表兩者深度不同（或其中一個為根節點），直接回傳 False。每個節點最多造訪一次，時間複雜度為 O(n)，空間複雜度為 O(w)（w 為二元樹最大寬度）。",
+  "entryPoint": "isCousins",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def isCousins(self, root: Optional[TreeNode], x: int, y: int) -> bool:",
+    "        if not root:",
+    "            return False",
+    "",
+    "        level = [(root, None)]  # <- [MOD] 改為在 level 中儲存 (node, parent) 配對，以追蹤每個節點的父節點",
+    "        while level:",
+    "            parent_x = parent_y = None  # <- [NEW] 在每一層初始化 x 與 y 的父節點追蹤變數",
+    "            next_level = []",
+    "            for node, parent in level:",
+    "                if node.val == x:",
+    "                    parent_x = parent",
+    "                elif node.val == y:",
+    "                    parent_y = parent",
+    "                if node.left:",
+    "                    next_level.append((node.left, node))",
+    "                if node.right:",
+    "                    next_level.append((node.right, node))",
+    "            if parent_x and parent_y: return parent_x != parent_y  # <- [NEW] 同層同時找到 x 與 y 時，父節點不同即為堂兄弟",
+    "            if parent_x or parent_y: return False  # <- [NEW] 當前層僅找到其中一個節點代表深度不同，直接回傳 False",
+    "            level = next_level",
+    "",
+    "        return False"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def isCousins(self, root: Optional[TreeNode], x: int, y: int) -> bool:\n        if not root:\n            return False\n\n        [[mod|level = [(root, None)]|Store (node, parent) pairs in level instead of bare nodes|改為在 level 中儲存 (node, parent) 配對，以追蹤每個節點的父節點]]\n        while level:\n            [[new|parent_x = parent_y = None|Track parents of x and y within the current level|在每一層初始化 x 與 y 的父節點追蹤變數]]\n            next_level = []\n            for node, parent in level:\n                if node.val == x:\n                    parent_x = parent\n                elif node.val == y:\n                    parent_y = parent\n                if node.left:\n                    next_level.append((node.left, node))\n                if node.right:\n                    next_level.append((node.right, node))\n            [[new|if parent_x and parent_y: return parent_x != parent_y|Both found at the same depth: cousins iff parents differ|同層同時找到 x 與 y 時，父節點不同即為堂兄弟]]\n            [[new|if parent_x or parent_y: return False|Only one found at this depth: different depths cannot be cousins|當前層僅找到其中一個節點代表深度不同，直接回傳 False]]\n            level = next_level\n\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [1, 2, 3, 4],
+        "x": 4,
+        "y": 3
+      },
+      "treeInputs": ["root"],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, null, 4, null, 5],
+        "x": 5,
+        "y": 4
+      },
+      "treeInputs": ["root"],
+      "expected": true
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, null, 4],
+        "x": 2,
+        "y": 3
+      },
+      "treeInputs": ["root"],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [1, 2, 3],
+        "x": 1,
+        "y": 2
+      },
+      "treeInputs": ["root"],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5],
+        "x": 4,
+        "y": 1
+      },
+      "treeInputs": ["root"],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7],
+        "x": 4,
+        "y": 6
+      },
+      "treeInputs": ["root"],
+      "expected": true
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7],
+        "x": 4,
+        "y": 5
+      },
+      "treeInputs": ["root"],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [1, 2],
+        "x": 1,
+        "y": 2
+      },
+      "treeInputs": ["root"],
+      "expected": false
+    }
+  ]
+}

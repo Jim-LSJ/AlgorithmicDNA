@@ -1,0 +1,176 @@
+{
+  "problemId": 995,
+  "titleSlug": "minimum-number-of-k-consecutive-bit-flips",
+  "title": "Minimum Number of K Consecutive Bit Flips",
+  "titleZh": "K 連續位的最小翻轉次數",
+  "difficulty": "Hard",
+  "rating": 1835.5,
+  "contest": "Weekly Contest 124",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-k-consecutive-bit-flips/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation",
+    "Queue",
+    "Sliding Window",
+    "Prefix Sum",
+    "Brute-Force Search"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的二元陣列，每個元素為 0 或 1",
+    "k": "每次連續翻轉的子陣列固定長度",
+    "n": "陣列 nums 的長度",
+    "diff": "長度為 n + 1 的差分陣列，記錄各翻轉區間在索引 i + k 處結束的 -1 標記",
+    "flips": "透過差分陣列前綴和維護的當前有效翻轉次數",
+    "ans": "累計執行的 k 位元翻轉總次數",
+    "i": "當前掃描到的陣列索引",
+    "num": "當前索引位置的原始位元值 nums[i]"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用「由左至右貪心掃描」搭配「差分陣列（Difference Array）與前綴和還原」求解。由於同一區間翻轉兩次等於沒翻轉，且翻轉順序不影響結果，當我們由左至右處理索引 i 時，若 nums[i] 在套用所有涵蓋它的先前翻轉後仍為 0，則唯一能在不破壞 [0..i-1] 的前提下將其變為 1 的方法，就是以 i 為起點翻轉區間 [i, i + k - 1]。為了避免每次翻轉花費 O(k) 時間修改陣列，我們配置長度為 n + 1 的差分陣列 diff 並維護累計有效翻轉次數 flips：每到索引 i 先執行 flips += diff[i] 扣除已滑出視窗的翻轉；若 (num + flips) % 2 == 0 代表當前實際位元為 0，此時若 i + k > n 表示剩餘長度不足 k 無法翻轉，直接回傳 -1；否則將 ans 與 flips 各加 1，並在 diff[i + k] -= 1 標記該次翻轉於索引 i + k 失效。掃描結束後回傳 ans，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "minKBitFlips",
+  "devPreview": [
+    "class Solution:",
+    "    def minKBitFlips(self, nums: list[int], k: int) -> int:",
+    "        n = len(nums)",
+    "        diff = [0] * (n + 1)  # <- [MOD] 配置長度為 n + 1 的差分陣列，標記翻轉區間在 i + k 處失效",
+    "        flips = 0",
+    "        ans = 0",
+    "        for i, num in enumerate(nums):",
+    "            flips += diff[i]  # <- [MOD] 累加差分陣列前綴和，取得當前索引 i 受到的累計翻轉次數",
+    "            if (num + flips) % 2 == 0:  # <- [NEW] 貪心判斷：若當前位元經翻轉後仍為 0，必須從索引 i 開始翻轉",
+    "                if i + k > n:  # <- [NEW] 若剩餘長度不足 k 無法執行翻轉，直接回傳 -1",
+    "                    return -1",
+    "                ans += 1",
+    "                flips += 1",
+    "                diff[i + k] -= 1  # <- [NEW] 在差分陣列 diff[i + k] 記錄 -1，使此次翻轉在滑出長度 k 後失效",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def minKBitFlips(self, nums: list[int], k: int) -> int:\n        n = len(nums)\n        [[mod|diff = [0] * (n + 1)|Allocate difference array to mark flip expiration at i + k|配置長度為 n + 1 的差分陣列，標記翻轉區間在 i + k 處失效]]\n        flips = 0\n        ans = 0\n        for i, num in enumerate(nums):\n            [[mod|flips += diff[i]|Accumulate difference array to get active flip count at index i|累加差分陣列前綴和，取得當前索引 i 受到的累計翻轉次數]]\n            [[new|if (num + flips) % 2 == 0:|Greedy check: if effective bit is 0, a k-bit flip must start at i|貪心判斷：若當前位元經翻轉後仍為 0，必須從索引 i 開始翻轉]]\n                [[new|if i + k > n:|Return -1 if fewer than k elements remain to flip|若剩餘長度不足 k 無法執行翻轉，直接回傳 -1]]\n                    return -1\n                ans += 1\n                flips += 1\n                [[new|diff[i + k] -= 1|Schedule the active flip to expire once index reaches i + k|在差分陣列 diff[i + k] 記錄 -1，使此次翻轉在滑出長度 k 後失效]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          0
+        ],
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          0
+        ],
+        "k": 2
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          0
+        ],
+        "k": 3
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "k": 4
+      },
+      "expected": -1
+    }
+  ]
+}

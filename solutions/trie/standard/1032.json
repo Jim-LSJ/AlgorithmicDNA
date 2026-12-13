@@ -1,0 +1,384 @@
+{
+  "problemId": 1032,
+  "titleSlug": "stream-of-characters",
+  "title": "Stream of Characters",
+  "titleZh": "字元流",
+  "difficulty": "Hard",
+  "rating": 1970.5,
+  "contest": "Weekly Contest 133",
+  "leetcodeUrl": "https://leetcode.com/problems/stream-of-characters/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Design",
+    "Trie",
+    "Data Stream",
+    "Aho–Corasick Algorithm"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含 children 子節點雜湊表與 is_end 單字結尾標記",
+    "children": "dict[str, TrieNode]，將字元映射至下一層 TrieNode",
+    "is_end": "bool，標記從根節點走到此節點是否對應一個完整反轉單字的結尾",
+    "root": "字典樹的空根節點 TrieNode",
+    "words": "初始化傳入的目標單字陣列",
+    "max_len": "words 中最長單字的長度，用於限制字元流緩衝區上限",
+    "stream": "容量上限為 max_len 的 deque，保存最近接收的字元流",
+    "word": "當前正在反向插入字典樹的單字",
+    "letter": "每次 query 呼叫新接收的單一字元",
+    "node": "在字典樹中向下走訪時的當前節點指標",
+    "ch": "遍歷反轉單字或反轉字元流時的當前字元"
+  },
+  "complexity": {
+    "time": "O(sum(len(w))) for __init__, O(max_len) for query, where max_len = max(len(w) for w in words)",
+    "space": "O(sum(len(w)) + max_len)"
+  },
+  "summary": "沿用標準字典樹（trie/standard）結構，將後綴匹配問題轉化為反轉字典樹的前綴走訪。初始化 StreamChecker 時，將 words 中的每個單字反轉後插入字典樹，並以最長單字長度 max_len 建立固定容量的雙端佇列 deque(maxlen=max_len) 作為字元流緩衝區 stream，自動淘汰超過 max_len 的舊字元。每次呼叫 query(letter) 時，先將新字元加入 stream，再從 stream 尾端往前反向走訪字典樹：若字元不在 node.children 則代表無任何更長後綴可能匹配而立即回傳 False；若抵達任何 node.is_end 為 True 的節點則立即回傳 True。建置時間複雜度為 O(總字元數)，單次查詢時間複雜度為 O(max_len)，空間複雜度為 O(總字元數 + max_len)。",
+  "entryPoint": "StreamChecker",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.is_end: bool = False",
+    "",
+    "",
+    "class StreamChecker:",
+    "    def __init__(self, words: list[str]):",
+    "        self.root = TrieNode()",
+    "        max_len = max(len(w) for w in words)",
+    "        self.stream: deque[str] = deque(maxlen=max_len)  # <- [NEW] 以長度上限為 max_len 的 deque 保留最近輸入的字元流",
+    "        for word in words:  # <- [NEW] 初始化時預先將所有字典單字插入反轉字典樹",
+    "            self.insert(word)",
+    "",
+    "    def insert(self, word: str) -> None:",
+    "        node = self.root",
+    "        for ch in reversed(word):  # <- [MOD] 將單字反轉插入，使後綴匹配轉化為從根出發的前綴走訪",
+    "            if ch not in node.children:",
+    "                node.children[ch] = TrieNode()",
+    "            node = node.children[ch]",
+    "        node.is_end = True",
+    "",
+    "    def query(self, letter: str) -> bool:",
+    "        self.stream.append(letter)  # <- [NEW] 將新字元加入固定容量的字元流緩衝區",
+    "        node = self.root",
+    "        for ch in reversed(self.stream):  # <- [MOD] 由最新字元往前反向遍歷字元流以比對所有可能後綴",
+    "            if ch not in node.children:",
+    "                return False",
+    "            node = node.children[ch]",
+    "            if node.is_end:  # <- [MOD] 一旦任意後綴抵達單字結尾節點即提前回傳 True",
+    "                return True",
+    "        return False"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        self.is_end: bool = False\n\n\nclass StreamChecker:\n    def __init__(self, words: list[str]):\n        self.root = TrieNode()\n        max_len = max(len(w) for w in words)\n        [[new|self.stream: deque[str] = deque(maxlen=max_len)|Maintain a bounded deque capped at max_len to store the recent character stream|以長度上限為 max_len 的 deque 保留最近輸入的字元流]]\n        [[new|for word in words:|Pre-insert all dictionary words into the reversed Trie during initialization|初始化時預先將所有字典單字插入反轉字典樹]]\n            self.insert(word)\n\n    def insert(self, word: str) -> None:\n        node = self.root\n        for ch in [[mod|reversed(word)|Insert each word in reverse so suffix checks become Trie prefix walks|將單字反轉插入，使後綴匹配轉化為從根出發的前綴走訪]]:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n            node = node.children[ch]\n        node.is_end = True\n\n    def query(self, letter: str) -> bool:\n        [[new|self.stream.append(letter)|Append the incoming character to the bounded stream buffer|將新字元加入固定容量的字元流緩衝區]]\n        node = self.root\n        for ch in [[mod|reversed(self.stream)|Traverse the stream backward from the newest character to match suffixes|由最新字元往前反向遍歷字元流以比對所有可能後綴]]:\n            if ch not in node.children:\n                return False\n            node = node.children[ch]\n            [[mod|if node.is_end:|Return True immediately once any suffix reaches a word-end node|一旦任意後綴抵達單字結尾節點即提前回傳 True]]\n                return True\n        return False\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StreamChecker",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              "cd",
+              "f",
+              "kl"
+            ]
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "d"
+          ],
+          [
+            "e"
+          ],
+          [
+            "f"
+          ],
+          [
+            "g"
+          ],
+          [
+            "h"
+          ],
+          [
+            "i"
+          ],
+          [
+            "j"
+          ],
+          [
+            "k"
+          ],
+          [
+            "l"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StreamChecker",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              "ab",
+              "ba",
+              "baa"
+            ]
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "a"
+          ],
+          [
+            "a"
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StreamChecker",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              "z"
+            ]
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "z"
+          ],
+          [
+            "z"
+          ],
+          [
+            "a"
+          ],
+          [
+            "z"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StreamChecker",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              "cde",
+              "de",
+              "bcde"
+            ]
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "d"
+          ],
+          [
+            "e"
+          ],
+          [
+            "d"
+          ],
+          [
+            "e"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StreamChecker",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              "abc",
+              "abc",
+              "xyz"
+            ]
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "x"
+          ],
+          [
+            "y"
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "x"
+          ],
+          [
+            "y"
+          ],
+          [
+            "z"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ]
+    }
+  ]
+}

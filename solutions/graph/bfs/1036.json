@@ -1,0 +1,267 @@
+{
+  "problemId": 1036,
+  "titleSlug": "escape-a-large-maze",
+  "title": "Escape a Large Maze",
+  "titleZh": "逃離大迷宮",
+  "difficulty": "Hard",
+  "rating": 2164.8,
+  "contest": "Weekly Contest 134",
+  "leetcodeUrl": "https://leetcode.com/problems/escape-a-large-maze/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Bidirectional Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "blocked": "輸入的障礙格座標清單，每個元素為 [x, y]",
+    "source": "輸入的起點座標 [sx, sy]",
+    "target": "輸入的終點座標 [tx, ty]",
+    "BOUND": "網格邊長常數 10^6（合法座標範圍為 0 至 BOUND - 1）",
+    "blocked_set": "將 blocked 轉為座標元組集合，提供 O(1) 障礙格查詢",
+    "max_area": "B 個障礙格貼著角落最多能圍住的區域面積上限 B * (B - 1) // 2",
+    "bfs_queue": "對應原模板 bfs_queue，執行受限面積上限的佇列式 BFS 輔助函式",
+    "src": "src（本次 BFS 的起點座標元組）",
+    "dst": "本次 BFS 的目標終點座標元組",
+    "visited": "visited（以座標元組集合取代布林陣列，記錄已造訪的網格座標）",
+    "queue": "queue（雙端佇列，儲存待展開的四方向網格座標）",
+    "node": "node（當前從佇列前端彈出的網格座標元組）",
+    "neighbor": "neighbor（當前座標向四方向移動一格後的相鄰座標元組）",
+    "start": "轉換為元組格式的起點座標 (source[0], source[1])",
+    "end": "轉換為元組格式的終點座標 (target[0], target[1])"
+  },
+  "complexity": {
+    "time": "O(B^2) where B = len(blocked) <= 200 (each of the two bounded BFS runs visits at most B * (B - 1) // 2 + 1 cells, with O(1) work per cell)",
+    "space": "O(B^2) (visited set and BFS queue hold at most O(B^2) coordinate tuples; blocked_set takes O(B))"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 deque、queue、visited、node 與 neighbor 的核心展開骨架，並針對 10^6 x 10^6 超大網格與最多 B = 200 個障礙格的特性改寫為雙向受限 BFS。首先當 len(blocked) < 2 時，障礙格無法封閉任何區域，直接回傳 True；否則將 blocked 轉為座標元組集合 blocked_set，並根據幾何極值計算 B 個障礙格貼著網格角落最多能圍住的格子數上限 max_area = B * (B - 1) // 2。在 bfs_queue(src, dst) 中，改以座標集合 visited 取代布林陣列，並以四方向位移動態產生網格鄰居 neighbor；搜尋過程中只要直接抵達 dst，或已造訪格數超過 max_area（代表已脫離任何可能的封閉包圍圈），便立即回傳 True，若佇列耗盡仍未滿足則回傳 False。最後分別從 source 往 target 與從 target 往 source 各執行一次受限 BFS，唯有兩端皆未被封閉（或於同一封閉區內彼此可達）時才回傳 True。時間與空間複雜度皆為 O(B^2)。",
+  "entryPoint": "isEscapePossible",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def isEscapePossible(self, blocked: List[List[int]], source: List[int], target: List[int]) -> bool:",
+    "        if len(blocked) < 2:  # <- [NEW] 少於 2 個障礙格無法在網格上圍出封閉區域，可直接回傳 True",
+    "            return True",
+    "",
+    "        BOUND = 10**6",
+    "        blocked_set = {(x, y) for x, y in blocked}",
+    "        max_area = len(blocked) * (len(blocked) - 1) // 2  # <- [NEW] 計算 B 個障礙格貼著網格角落最多能圍住的格子數上限",
+    "",
+    "        def bfs_queue(src: tuple[int, int], dst: tuple[int, int]) -> bool:",
+    "            visited = {src}  # <- [MOD] 以座標元組集合取代布林陣列，因應 10^6 x 10^6 稀疏大網格",
+    "            queue = deque([src])",
+    "",
+    "            while queue:",
+    "                node = queue.popleft()",
+    "                x, y = node",
+    "                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # <- [MOD] 以四方向位移動態產生隱式網格鄰居，取代原模板遍歷鄰接表",
+    "                    nx, ny = x + dx, y + dy",
+    "                    neighbor = (nx, ny)",
+    "                    if 0 <= nx < BOUND and 0 <= ny < BOUND and neighbor not in blocked_set and neighbor not in visited:",
+    "                        if neighbor == dst:  # <- [NEW] 若在受限搜尋範圍內直接抵達目標點，立即回傳 True",
+    "                            return True",
+    "                        visited.add(neighbor)",
+    "                        if len(visited) > max_area:  # <- [NEW] 已造訪格數超過最大封閉面積上限，證明起點未被障礙物包圍",
+    "                            return True",
+    "                        queue.append(neighbor)",
+    "            return False",
+    "",
+    "        start = (source[0], source[1])",
+    "        end = (target[0], target[1])",
+    "        return bfs_queue(start, end) and bfs_queue(end, start)  # <- [NEW] 雙向各自執行受限 BFS，確認起點與終點皆未被障礙物封閉"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def isEscapePossible(self, blocked: List[List[int]], source: List[int], target: List[int]) -> bool:\n        [[new|if len(blocked) < 2:|Early return since fewer than 2 blocked cells cannot enclose any region on the grid|少於 2 個障礙格無法在網格上圍出封閉區域，可直接回傳 True]]\n            return True\n\n        BOUND = 10**6\n        blocked_set = {(x, y) for x, y in blocked}\n        [[new|max_area = len(blocked) * (len(blocked) - 1) // 2|Maximum cells B blocked squares can enclose against a grid corner|計算 B 個障礙格貼著網格角落最多能圍住的格子數上限]]\n\n        def bfs_queue(src: tuple[int, int], dst: tuple[int, int]) -> bool:\n            [[mod|visited = {src}|Use a hash set of coordinate tuples instead of a boolean array for the sparse 10^6 x 10^6 grid|以座標元組集合取代布林陣列，因應 10^6 x 10^6 稀疏大網格]]\n            queue = deque([src])\n\n            while queue:\n                node = queue.popleft()\n                x, y = node\n                [[mod|for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):|Generate 4-directional grid neighbors dynamically instead of reading graph[node]|以四方向位移動態產生隱式網格鄰居，取代原模板遍歷鄰接表]]\n                    nx, ny = x + dx, y + dy\n                    neighbor = (nx, ny)\n                    if 0 <= nx < BOUND and 0 <= ny < BOUND and neighbor not in blocked_set and neighbor not in visited:\n                        [[new|if neighbor == dst:|Return True immediately if the destination is reached inside the bounded search|若在受限搜尋範圍內直接抵達目標點，立即回傳 True]]\n                            return True\n                        visited.add(neighbor)\n                        [[new|if len(visited) > max_area:|Exceeding max_area proves src is not enclosed by the blocked cells|已造訪格數超過最大封閉面積上限，證明起點未被障礙物包圍]]\n                            return True\n                        queue.append(neighbor)\n            return False\n\n        start = (source[0], source[1])\n        end = (target[0], target[1])\n        [[new|return bfs_queue(start, end) and bfs_queue(end, start)|Run bounded BFS from both source and target to confirm neither is trapped|雙向各自執行受限 BFS，確認起點與終點皆未被障礙物封閉]]\n",
+  "testCases": [
+    {
+      "input": {
+        "blocked": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "source": [
+          0,
+          0
+        ],
+        "target": [
+          0,
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "blocked": [],
+        "source": [
+          0,
+          0
+        ],
+        "target": [
+          999999,
+          999999
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "blocked": [
+          [
+            0,
+            1
+          ]
+        ],
+        "source": [
+          0,
+          0
+        ],
+        "target": [
+          999999,
+          999999
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "blocked": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "source": [
+          0,
+          2
+        ],
+        "target": [
+          0,
+          0
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "blocked": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "source": [
+          0,
+          0
+        ],
+        "target": [
+          0,
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "blocked": [
+          [
+            10,
+            11
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            11,
+            10
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "source": [
+          10,
+          10
+        ],
+        "target": [
+          500000,
+          500000
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "blocked": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "source": [
+          0,
+          0
+        ],
+        "target": [
+          5,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "blocked": [
+          [
+            999998,
+            999999
+          ],
+          [
+            999999,
+            999998
+          ]
+        ],
+        "source": [
+          0,
+          0
+        ],
+        "target": [
+          999999,
+          999999
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

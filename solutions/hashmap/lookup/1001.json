@@ -1,0 +1,137 @@
+{
+  "problemId": 1001,
+  "titleSlug": "grid-illumination",
+  "title": "Grid Illumination",
+  "titleZh": "網格照明",
+  "difficulty": "Hard",
+  "rating": 1873.0,
+  "contest": "Weekly Contest 125",
+  "leetcodeUrl": "https://leetcode.com/problems/grid-illumination/",
+  "officialTags": [
+    "Array",
+    "Hash Table"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_1.py",
+  "variableMapping": {
+    "n": "網格邊長（n x n）",
+    "lamps": "初始點亮的燈泡座標列表（可能包含重複座標）",
+    "queries": "依序執行的照明查詢與熄燈中心座標列表",
+    "active": "雜湊集合，記錄目前仍處於點亮狀態的唯一燈泡座標 (r, c)",
+    "row_cnt": "雜湊計數表，統計每一列目前亮著的燈泡數量",
+    "col_cnt": "雜湊計數表，統計每一行目前亮著的燈泡數量",
+    "diag_cnt": "雜湊計數表，以 r - c 為鍵統計每條主對角線上的亮燈數量",
+    "anti_cnt": "雜湊計數表，以 r + c 為鍵統計每條副對角線上的亮燈數量",
+    "r": "當前處理的燈泡或查詢列索引",
+    "c": "當前處理的燈泡或查詢行索引",
+    "ans": "各查詢結果列表（1 表示被照亮，0 表示未被照亮）",
+    "dr": "3x3 熄燈鄰域的列位移量（-1、0、1）",
+    "dc": "3x3 熄燈鄰域的行位移量（-1、0、1）",
+    "nr": "待檢查熄滅的鄰近格列索引",
+    "nc": "待檢查熄滅的鄰近格行索引"
+  },
+  "complexity": {
+    "time": "O(L + Q)",
+    "space": "O(L)"
+  },
+  "summary": "由於網格邊長 n 最大可達 10^9，無法直接開二維陣列模擬，改以雜湊查表維護照明狀態。先將初始 lamps 去重存入集合 active（避免重複燈泡多次累加計數），並以四個 defaultdict(int) 分別統計每一列 r、每一行 c、主對角線 r - c 與副對角線 r + c 的亮燈數量。每次查詢只需 O(1) 檢查四個對應計數器是否任一大於零即可判斷是否被照亮；隨後遍歷以 (r, c) 為中心的 3x3 鄰域，若該格存在於 active 中則移除並同步扣減四個方向計數器。時間複雜度為 O(L + Q)，空間複雜度為 O(L)，其中 L 與 Q 分別為 lamps 與 queries 的長度。",
+  "entryPoint": "gridIllumination",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def gridIllumination(self, n: int, lamps: list[list[int]], queries: list[list[int]]) -> list[int]:",
+    "        active = set()  # <- [MOD] 以雜湊集合對亮燈座標去重，避免重複燈泡多次累加計數",
+    "        row_cnt = defaultdict(int)",
+    "        col_cnt = defaultdict(int)",
+    "        diag_cnt = defaultdict(int)",
+    "        anti_cnt = defaultdict(int)",
+    "",
+    "        for r, c in lamps:",
+    "            if (r, c) not in active:",
+    "                active.add((r, c))",
+    "                row_cnt[r] += 1",
+    "                col_cnt[c] += 1",
+    "                diag_cnt[r - c] += 1  # <- [NEW] 以 r - c 為鍵累加主對角線上的亮燈計數",
+    "                anti_cnt[r + c] += 1  # <- [NEW] 以 r + c 為鍵累加副對角線上的亮燈計數",
+    "",
+    "        ans = []",
+    "        for r, c in queries:",
+    "            if row_cnt[r] or col_cnt[c] or diag_cnt[r - c] or anti_cnt[r + c]:  # <- [MOD] 以 O(1) 同時查詢列、行與兩條對角線是否存在亮燈",
+    "                ans.append(1)",
+    "            else:",
+    "                ans.append(0)",
+    "            for dr in (-1, 0, 1):",
+    "                for dc in (-1, 0, 1):",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if (nr, nc) in active:  # <- [NEW] 熄滅 3x3 鄰域內所有仍亮著的燈泡並同步扣減四個方向計數",
+    "                        active.remove((nr, nc))",
+    "                        row_cnt[nr] -= 1",
+    "                        col_cnt[nc] -= 1",
+    "                        diag_cnt[nr - nc] -= 1",
+    "                        anti_cnt[nr + nc] -= 1",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def gridIllumination(self, n: int, lamps: list[list[int]], queries: list[list[int]]) -> list[int]:\n        [[mod|active = set()|Deduplicate active lamps in a hash set so repeated lamp coordinates only count once|以雜湊集合對亮燈座標去重，避免重複燈泡多次累加計數]]\n        row_cnt = defaultdict(int)\n        col_cnt = defaultdict(int)\n        diag_cnt = defaultdict(int)\n        anti_cnt = defaultdict(int)\n\n        for r, c in lamps:\n            if (r, c) not in active:\n                active.add((r, c))\n                row_cnt[r] += 1\n                col_cnt[c] += 1\n                [[new|diag_cnt[r - c] += 1|Track main diagonal illumination count keyed by r - c|以 r - c 為鍵累加主對角線上的亮燈計數]]\n                [[new|anti_cnt[r + c] += 1|Track anti-diagonal illumination count keyed by r + c|以 r + c 為鍵累加副對角線上的亮燈計數]]\n\n        ans = []\n        for r, c in queries:\n            [[mod|if row_cnt[r] or col_cnt[c] or diag_cnt[r - c] or anti_cnt[r + c]:|Check O(1) illumination across row, column, and both diagonals|以 O(1) 同時查詢列、行與兩條對角線是否存在亮燈]]\n                ans.append(1)\n            else:\n                ans.append(0)\n            for dr in (-1, 0, 1):\n                for dc in (-1, 0, 1):\n                    nr, nc = r + dr, c + dc\n                    [[new|if (nr, nc) in active:|Extinguish each lit lamp in the 3x3 neighborhood and decrement its four counters|熄滅 3x3 鄰域內所有仍亮著的燈泡並同步扣減四個方向計數]]\n                        active.remove((nr, nc))\n                        row_cnt[nr] -= 1\n                        col_cnt[nc] -= 1\n                        diag_cnt[nr - nc] -= 1\n                        anti_cnt[nr + nc] -= 1\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "lamps": [[0, 0], [4, 4]],
+        "queries": [[1, 1], [1, 0]]
+      },
+      "expected": [1, 0]
+    },
+    {
+      "input": {
+        "n": 5,
+        "lamps": [[0, 0], [4, 4]],
+        "queries": [[1, 1], [1, 1]]
+      },
+      "expected": [1, 1]
+    },
+    {
+      "input": {
+        "n": 5,
+        "lamps": [[0, 0], [0, 4]],
+        "queries": [[0, 4], [0, 1], [1, 4]]
+      },
+      "expected": [1, 1, 0]
+    },
+    {
+      "input": {
+        "n": 5,
+        "lamps": [[0, 0], [0, 0], [4, 4], [4, 4]],
+        "queries": [[1, 1], [1, 0], [4, 4], [4, 4]]
+      },
+      "expected": [1, 0, 1, 0]
+    },
+    {
+      "input": {
+        "n": 1000000000,
+        "lamps": [[0, 999999999], [999999999, 0]],
+        "queries": [[500000000, 499999999], [0, 999999999], [500000000, 499999999], [999999998, 1], [500000000, 499999999]]
+      },
+      "expected": [1, 1, 1, 1, 0]
+    },
+    {
+      "input": {
+        "n": 1,
+        "lamps": [],
+        "queries": [[0, 0]]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "n": 1,
+        "lamps": [[0, 0]],
+        "queries": [[0, 0], [0, 0]]
+      },
+      "expected": [1, 0]
+    }
+  ]
+}

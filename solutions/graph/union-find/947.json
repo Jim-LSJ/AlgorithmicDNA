@@ -42,9 +42,10 @@
     "        def find(i: int) -> int:",
     "            if i not in parent:  # <- [NEW] 首次存取未出現過的列或行節點時延遲初始化其父節點",
     "                parent[i] = i",
-    "            if parent[i] != i:",
-    "                parent[i] = find(parent[i])",
-    "            return parent[i]",
+    "            while parent[i] != i:  # <- [MOD] 改用迭代路徑減半取代遞迴壓縮，避免長鏈（n = 1000）觸發 RecursionError",
+    "                parent[i] = parent[parent[i]]",
+    "                i = parent[i]",
+    "            return i",
     "",
     "        def union(i: int, j: int) -> None:",
     "            parent[find(j)] = find(i)",
@@ -58,7 +59,7 @@
     "",
     "        return len(stones) - len(unique_root)  # <- [MOD] 每個連通分量最終僅需保留 1 顆石頭，故最多可移除石頭數為總數減去連通分量數"
   ],
-  "annotatedCode": "class Solution:\n    def removeStones(self, stones: list[list[int]]) -> int:\n        [[mod|parent: dict[int, int] = {}|Use a sparse hash map instead of a fixed-size list for dynamic row and column nodes|改用稀疏雜湊表取代固定長度陣列，以動態儲存出現過的列與行節點]]\n\n        def find(i: int) -> int:\n            [[new|if i not in parent:|Lazily initialize unseen row or column nodes on first access|首次存取未出現過的列或行節點時延遲初始化其父節點]]\n                parent[i] = i\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for r, c in stones:\n            [[mod|union(r, ~c)|Encode column c as bitwise complement ~c so row and column node IDs stay disjoint|將行索引 c 以位元反轉 ~c 編碼為負數，使列節點與行節點編號互不衝突並予以合併]]\n\n        unique_root = set()\n        for p in parent:\n            unique_root.add(find(p))\n\n        [[mod|return len(stones) - len(unique_root)|Each connected component retains 1 stone, so removable stones equal total minus components|每個連通分量最終僅需保留 1 顆石頭，故最多可移除石頭數為總數減去連通分量數]]\n",
+  "annotatedCode": "class Solution:\n    def removeStones(self, stones: list[list[int]]) -> int:\n        [[mod|parent: dict[int, int] = {}|Use a sparse hash map instead of a fixed-size list for dynamic row and column nodes|改用稀疏雜湊表取代固定長度陣列，以動態儲存出現過的列與行節點]]\n\n        def find(i: int) -> int:\n            [[new|if i not in parent:|Lazily initialize unseen row or column nodes on first access|首次存取未出現過的列或行節點時延遲初始化其父節點]]\n                parent[i] = i\n            [[mod|while parent[i] != i:|Use iterative path halving instead of recursive compression to prevent RecursionError on chains of length 1000|改用迭代路徑減半取代遞迴壓縮，避免長鏈（n = 1000）觸發 RecursionError]]\n                parent[i] = parent[parent[i]]\n                i = parent[i]\n            return i\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for r, c in stones:\n            [[mod|union(r, ~c)|Encode column c as bitwise complement ~c so row and column node IDs stay disjoint|將行索引 c 以位元反轉 ~c 編碼為負數，使列節點與行節點編號互不衝突並予以合併]]\n\n        unique_root = set()\n        for p in parent:\n            unique_root.add(find(p))\n\n        [[mod|return len(stones) - len(unique_root)|Each connected component retains 1 stone, so removable stones equal total minus components|每個連通分量最終僅需保留 1 顆石頭，故最多可移除石頭數為總數減去連通分量數]]\n",
   "testCases": [
     {
       "input": {

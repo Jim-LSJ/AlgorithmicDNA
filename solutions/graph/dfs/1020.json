@@ -1,0 +1,240 @@
+{
+  "problemId": 1020,
+  "titleSlug": "number-of-enclaves",
+  "title": "Number of Enclaves",
+  "titleZh": "飛地的數量",
+  "difficulty": "Medium",
+  "rating": 1615.5,
+  "contest": "Weekly Contest 130",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-enclaves/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_3.py",
+  "variableMapping": {
+    "grid": "代表海域（0）與陸地（1）的 m x n 二維二元矩陣，並原地沉沒可達邊界的陸地",
+    "rows": "網格的列數 m",
+    "cols": "網格的行數 n",
+    "directions": "上下左右四個相鄰方向的座標偏移量",
+    "r": "目前處理格子的列索引",
+    "c": "目前處理格子的行索引",
+    "stack": "迭代式 DFS 使用的座標堆疊，避免大網格遞迴溢位",
+    "dr": "四方向偏移量的列位移",
+    "dc": "四方向偏移量的行位移",
+    "nr": "相鄰格子的列索引",
+    "nc": "相鄰格子的行索引",
+    "row": "最終統計剩餘飛地格數時遍歷的網格每一列"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "採逆向思維，從網格四條邊界上的所有陸地格子（值為 1）出發，執行迭代式四方向 DFS 洪水填充，原地將所有可連通至邊界的陸地沉沒為 0（同時避免 500x500 網格遞迴深度限制）；遍歷完成後，網格中剩餘的所有 1 即為無法走出邊界的飛地，直接加總即得答案。",
+  "entryPoint": "numEnclaves",
+  "devPreview": [
+    "class Solution:",
+    "    def numEnclaves(self, grid: list[list[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "",
+    "        def dfs(r: int, c: int) -> None:",
+    "            if grid[r][c] == 0:  # <- [MOD] 直接檢查格子是否為水域或已淹沒，取代額外的 visited 集合",
+    "                return",
+    "            grid[r][c] = 0  # <- [MOD] 原地將可達邊界的陸地沉沒為 0 並標記已造訪",
+    "            stack = [(r, c)]  # <- [MOD] 改用迭代式堆疊 DFS，避免 500x500 網格觸發遞迴深度限制",
+    "            while stack:",
+    "                r, c = stack.pop()",
+    "                for dr, dc in directions:",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:",
+    "                        grid[nr][nc] = 0  # <- [MOD] 入堆疊前先原地沉沒相鄰陸地，避免重複入堆疊",
+    "                        stack.append((nr, nc))",
+    "",
+    "        for r in range(rows):  # <- [NEW] 從左、右兩側邊界啟動洪水填充 DFS",
+    "            dfs(r, 0)",
+    "            dfs(r, cols - 1)",
+    "        for c in range(cols):  # <- [NEW] 從上、下兩側邊界啟動洪水填充 DFS",
+    "            dfs(0, c)",
+    "            dfs(rows - 1, c)",
+    "",
+    "        return sum(sum(row) for row in grid)  # <- [NEW] 加總剩餘未被淹沒的飛地陸地格數"
+  ],
+  "annotatedCode": "class Solution:\n    def numEnclaves(self, grid: list[list[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n\n        def dfs(r: int, c: int) -> None:\n            [[mod|if grid[r][c] == 0:|Skip sea or already-sunk cells in-place instead of visited set|直接檢查格子是否為水域或已淹沒，取代額外的 visited 集合]]\n                return\n            [[mod|grid[r][c] = 0|Sink border-reachable land in-place to mark visited|原地將可達邊界的陸地沉沒為 0 並標記已造訪]]\n            [[mod|stack = [(r, c)]|Use iterative DFS stack to avoid recursion limit on 500x500 grids|改用迭代式堆疊 DFS，避免 500x500 網格觸發遞迴深度限制]]\n            while stack:\n                r, c = stack.pop()\n                for dr, dc in directions:\n                    nr, nc = r + dr, c + dc\n                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:\n                        [[mod|grid[nr][nc] = 0|Sink adjacent land cell before pushing to prevent duplicates|入堆疊前先原地沉沒相鄰陸地，避免重複入堆疊]]\n                        stack.append((nr, nc))\n\n        [[new|for r in range(rows):|Launch flood-fill DFS from left and right border columns|從左、右兩側邊界啟動洪水填充 DFS]]\n            dfs(r, 0)\n            dfs(r, cols - 1)\n        [[new|for c in range(cols):|Launch flood-fill DFS from top and bottom border rows|從上、下兩側邊界啟動洪水填充 DFS]]\n            dfs(0, c)\n            dfs(rows - 1, c)\n\n        [[new|return sum(sum(row) for row in grid)|Count remaining enclosed land cells that never reached the border|加總剩餘未被淹沒的飛地陸地格數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 4
+    }
+  ]
+}

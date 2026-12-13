@@ -302,6 +302,29 @@ def list_to_tree(arr: Optional[List[Any]]) -> Optional[TreeNode]:
 def tree_to_list(root: Optional[TreeNode]) -> List[Any]:
     if not root:
         return []
+    # 3-color DFS cycle guard (permits valid shared-subtree DAGs like LC #894 while rejecting true cycles)
+    state: Dict[int, int] = {}
+    stack: List[tuple] = [(root, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if node is None:
+            continue
+        nid = id(node)
+        if expanded:
+            state[nid] = 2
+            continue
+        st = state.get(nid, 0)
+        if st == 1:
+            raise ValueError("Cycle detected in TreeNode")
+        if st == 2:
+            continue
+        state[nid] = 1
+        stack.append((node, True))
+        if node.right is not None:
+            stack.append((node.right, False))
+        if node.left is not None:
+            stack.append((node.left, False))
+
     out: List[Any] = []
     queue = deque([root])
     while queue:
@@ -1189,6 +1212,27 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and "aaa" not in actual
                 and "bbb" not in actual
             )
+        elif tc.get("matrixDistOrderTest"):
+            _rows, _cols = inp["rows"], inp["cols"]
+            _rc, _cc = inp["rCenter"], inp["cCenter"]
+            if (
+                isinstance(actual, list)
+                and len(actual) == _rows * _cols
+                and all(
+                    isinstance(cell, list)
+                    and len(cell) == 2
+                    and type(cell[0]) is int
+                    and type(cell[1]) is int
+                    and 0 <= cell[0] < _rows
+                    and 0 <= cell[1] < _cols
+                    for cell in actual
+                )
+                and len({(cell[0], cell[1]) for cell in actual}) == _rows * _cols
+            ):
+                _dists = [abs(r - _rc) + abs(c - _cc) for r, c in actual]
+                matched = all(_dists[i] <= _dists[i + 1] for i in range(len(_dists) - 1))
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
