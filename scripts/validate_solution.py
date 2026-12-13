@@ -1388,6 +1388,38 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 matched = len(_act_edges) == len(set(_act_edges)) and _act_edges == _exp_edges
             else:
                 matched = False
+        elif tc.get("sortItemsTest"):
+            _n = inp["n"]
+            _group = inp["group"]
+            _before = inp["beforeItems"]
+            if expected == []:
+                matched = actual == []
+            elif (
+                isinstance(actual, list)
+                and len(actual) == _n
+                and all(type(x) is int for x in actual)
+                and sorted(actual) == list(range(_n))
+            ):
+                _pos = {item: idx_p for idx_p, item in enumerate(actual)}
+                _deps_ok = all(
+                    _pos[u] < _pos[v]
+                    for v, preds in enumerate(_before)
+                    for u in preds
+                )
+                _seen_groups = set()
+                _prev_g = None
+                _contig_ok = True
+                for item in actual:
+                    _g = _group[item]
+                    if _g != -1 and _g != _prev_g:
+                        if _g in _seen_groups:
+                            _contig_ok = False
+                            break
+                        _seen_groups.add(_g)
+                    _prev_g = _g
+                matched = _deps_ok and _contig_ok
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
