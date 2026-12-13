@@ -1,0 +1,127 @@
+{
+  "problemId": 1031,
+  "titleSlug": "maximum-sum-of-two-non-overlapping-subarrays",
+  "title": "Maximum Sum of Two Non-Overlapping Subarrays",
+  "titleZh": "兩個非重疊子陣列的最大和",
+  "difficulty": "Medium",
+  "rating": 1680.5,
+  "contest": "Weekly Contest 133",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-sum-of-two-non-overlapping-subarrays/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列",
+    "firstLen": "第一個子陣列的固定長度",
+    "secondLen": "第二個子陣列的固定長度",
+    "prefix": "長度為 len(nums) + 1 的 1-indexed 前綴和陣列，prefix[k] 代表 nums[0..k-1] 的總和",
+    "i": "建立前綴和時遍歷陣列的索引",
+    "num": "建立前綴和時當前遍歷到的元素 nums[i]",
+    "max_pair": "計算指定左右長度順序（left_len 在左、right_len 在右）之最大無重疊雙子陣列總和的輔助函數",
+    "left_len": "位於左側的子陣列固定長度",
+    "right_len": "位於右側的子陣列固定長度",
+    "best_left": "目前在右側視窗之前所有合法左側子陣列的最大總和",
+    "best_total": "目前在該左右順序下找到的雙子陣列最大總和",
+    "end": "當前右側子陣列的右邊界（不含），對應前綴和索引範圍 [left_len + right_len, len(nums)]",
+    "left_sum": "緊鄰當前右側視窗之前的左側子陣列 nums[end - right_len - left_len : end - right_len] 總和",
+    "right_sum": "當前右側子陣列 nums[end - right_len : end] 的總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "先建立長度為 len(nums) + 1 的 1D 前綴和陣列 prefix，使任意區間總和皆可在 O(1) 時間內透過前綴差取得。由於兩個不重疊子陣列只有「firstLen 在左、secondLen 在右」與「secondLen 在左、firstLen 在右」兩種相對順序，我們定義輔助函數 max_pair(left_len, right_len)：由左至右枚舉右側子陣列的結束位置 end（範圍 [left_len + right_len, len(nums)]），每一步將剛進入左側合法區間的新視窗總和 left_sum 更新進目前最佳左側總和 best_left，再將 best_left 加上當前右側視窗總和 right_sum 更新 best_total。最後對兩種順序各呼叫一次 max_pair 並取較大值，整體時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "maxSumTwoNoOverlap",
+  "devPreview": [
+    "class Solution:",
+    "    def maxSumTwoNoOverlap(self, nums: list[int], firstLen: int, secondLen: int) -> int:",
+    "        prefix = [0] * (len(nums) + 1)",
+    "        for i, num in enumerate(nums):",
+    "            prefix[i + 1] = prefix[i] + num",
+    "",
+    "        def max_pair(left_len: int, right_len: int) -> int:  # <- [NEW] 固定左側與右側子陣列長度順序，單次掃描求最大無重疊總和",
+    "            best_left = 0",
+    "            best_total = 0",
+    "            for end in range(left_len + right_len, len(nums) + 1):",
+    "                left_sum = prefix[end - right_len] - prefix[end - right_len - left_len]  # <- [MOD] 利用前綴和 O(1) 區間差取得緊鄰右側視窗前的左側子陣列總和",
+    "                best_left = max(best_left, left_sum)  # <- [NEW] 動態維護右側視窗之前所有合法左側子陣列的最大總和",
+    "                right_sum = prefix[end] - prefix[end - right_len]  # <- [MOD] 利用前綴和 O(1) 區間差取得以 end 結尾的右側子陣列總和",
+    "                best_total = max(best_total, best_left + right_sum)",
+    "            return best_total",
+    "",
+    "        return max(max_pair(firstLen, secondLen), max_pair(secondLen, firstLen))  # <- [NEW] 分別嘗試 firstLen 在左與 secondLen 在左兩種相對順序並取最大值"
+  ],
+  "annotatedCode": "class Solution:\n    def maxSumTwoNoOverlap(self, nums: list[int], firstLen: int, secondLen: int) -> int:\n        prefix = [0] * (len(nums) + 1)\n        for i, num in enumerate(nums):\n            prefix[i + 1] = prefix[i] + num\n\n        [[new|def max_pair(left_len: int, right_len: int) -> int:|Scan right window while tracking the best preceding left window|固定左側與右側子陣列長度順序，單次掃描求最大無重疊總和]]\n            best_left = 0\n            best_total = 0\n            for end in range(left_len + right_len, len(nums) + 1):\n                [[mod|left_sum = prefix[end - right_len] - prefix[end - right_len - left_len]|Query newest non-overlapping left subarray sum via O(1) prefix difference|利用前綴和 O(1) 區間差取得緊鄰右側視窗前的左側子陣列總和]]\n                [[new|best_left = max(best_left, left_sum)|Maintain running maximum left subarray sum before current right window|動態維護右側視窗之前所有合法左側子陣列的最大總和]]\n                [[mod|right_sum = prefix[end] - prefix[end - right_len]|Query current right subarray sum ending at end via O(1) prefix difference|利用前綴和 O(1) 區間差取得以 end 結尾的右側子陣列總和]]\n                best_total = max(best_total, best_left + right_sum)\n            return best_total\n\n        [[new|return max(max_pair(firstLen, secondLen), max_pair(secondLen, firstLen))|Evaluate both relative orders (firstLen before secondLen and vice versa)|分別嘗試 firstLen 在左與 secondLen 在左兩種相對順序並取最大值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [0, 6, 5, 2, 2, 5, 1, 9, 4],
+        "firstLen": 1,
+        "secondLen": 2
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums": [3, 8, 1, 3, 2, 1, 8, 9, 0],
+        "firstLen": 3,
+        "secondLen": 2
+      },
+      "expected": 29
+    },
+    {
+      "input": {
+        "nums": [2, 1, 5, 6, 0, 9, 5, 0, 3, 8],
+        "firstLen": 4,
+        "secondLen": 3
+      },
+      "expected": 31
+    },
+    {
+      "input": {
+        "nums": [1, 0, 3],
+        "firstLen": 1,
+        "secondLen": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [0, 0, 0, 0],
+        "firstLen": 2,
+        "secondLen": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [5, 1, 9, 2, 8],
+        "firstLen": 1,
+        "secondLen": 1
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "nums": [10, 1, 1, 10, 10],
+        "firstLen": 2,
+        "secondLen": 2
+      },
+      "expected": 31
+    },
+    {
+      "input": {
+        "nums": [1, 100, 1, 1, 50, 50, 1],
+        "firstLen": 1,
+        "secondLen": 3
+      },
+      "expected": 201
+    }
+  ]
+}
