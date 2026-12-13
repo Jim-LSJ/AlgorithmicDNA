@@ -1,0 +1,144 @@
+{
+  "problemId": 1297,
+  "titleSlug": "maximum-number-of-occurrences-of-a-substring",
+  "title": "Maximum Number of Occurrences of a Substring",
+  "titleZh": "子字串的最大出現次數",
+  "difficulty": "Medium",
+  "rating": 1748.2,
+  "contest": "Weekly Contest 168",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-occurrences-of-a-substring/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "s": "輸入字串（僅含小寫英文字母）",
+    "maxLetters": "合法子字串最多允許包含的相異字元數上限",
+    "minSize": "合法子字串的最小長度（貪心性質下僅需檢查此固定視窗長度）",
+    "maxSize": "合法子字串的最大長度（因較長合法子字串必包含長度為 minSize 的合法前綴，演算法中無須額外枚舉）",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "window_count": "目前視窗內各字元的出現次數（歸零即刪除鍵，以 len(window_count) 維護相異字元數）",
+    "sub_freq": "記錄每個長度為 minSize 且合法的子字串在 s 中出現的次數",
+    "max_freq": "所有合法子字串中的最大出現次數",
+    "left_ch": "即將移出視窗左邊界的字元",
+    "sub": "目前長度為 minSize 且符合相異字元數限制的視窗子字串"
+  },
+  "complexity": {
+    "time": "O(n * minSize)",
+    "space": "O(n * minSize)"
+  },
+  "summary": "本題的關鍵貪心觀察為：任何長度 L > minSize 的合法子字串，其長度為 minSize 的前綴子字串所含相異字元數必定不超過原字串（因此也滿足 <= maxLetters），且在 s 中的出現次數必定不少於原字串。因此無須枚舉至 maxSize，只需檢查長度恰為 minSize 的子字串即可求得最大出現次數。套用滑動視窗頻率表模板（variable_2.py），維護長度為 minSize 的視窗 [left, right] 與字元計數表 window_count：右指標擴張時遞增 s[right] 次數；當視窗長度超過 minSize 時收縮左邊界，並在字元次數歸零時刪除該鍵，使 len(window_count) 能以 O(1) 取得視窗內相異字元數；每當視窗長度恰為 minSize 且 len(window_count) <= maxLetters 時，擷取子字串 s[left:right + 1] 累計至 sub_freq 並更新 max_freq。每次切片與雜湊耗時 O(minSize)，整體時間複雜度為 O(n * minSize)，雜湊表最多儲存 O(n) 個長度為 minSize 的子字串，空間複雜度為 O(n * minSize)。",
+  "entryPoint": "maxFreq",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def maxFreq(self, s: str, maxLetters: int, minSize: int, maxSize: int) -> int:",
+    "        left = 0",
+    "        window_count = defaultdict(int)",
+    "        sub_freq = defaultdict(int)  # <- [NEW] 新增雜湊表統計各合法長度 minSize 子字串的出現次數",
+    "        max_freq = 0",
+    "",
+    "        for right in range(len(s)):",
+    "            # expand",
+    "            window_count[s[right]] += 1",
+    "",
+    "            # shrink while invalid",
+    "            while right + 1 - left > minSize:  # <- [MOD] 改為當視窗長度超過 minSize 時收縮左邊界，維持固定長度視窗",
+    "                left_ch = s[left]",
+    "                window_count[left_ch] -= 1",
+    "                if window_count[left_ch] == 0:  # <- [NEW] 歸零時刪除鍵值，讓 len(window_count) 能以 O(1) 維護相異字元數",
+    "                    del window_count[left_ch]",
+    "                left += 1",
+    "",
+    "            # update",
+    "            if right + 1 - left == minSize and len(window_count) <= maxLetters:  # <- [MOD] 當視窗長度恰為 minSize 且相異字元數不超過 maxLetters 時才統計子字串",
+    "                sub = s[left:right + 1]",
+    "                sub_freq[sub] += 1",
+    "                max_freq = max(max_freq, sub_freq[sub])  # <- [MOD] 改為更新合法子字串的最大出現次數，取代原本的最長視窗長度",
+    "",
+    "        return max_freq"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def maxFreq(self, s: str, maxLetters: int, minSize: int, maxSize: int) -> int:\n        left = 0\n        window_count = defaultdict(int)\n        [[new|sub_freq = defaultdict(int)|Count occurrences of each valid length-minSize substring|新增雜湊表統計各合法長度 minSize 子字串的出現次數]]\n        max_freq = 0\n\n        for right in range(len(s)):\n            # expand\n            window_count[s[right]] += 1\n\n            # shrink while invalid\n            [[mod|while right + 1 - left > minSize:|Maintain a fixed window of size minSize by shrinking when length exceeds minSize|改為當視窗長度超過 minSize 時收縮左邊界，維持固定長度視窗]]\n                left_ch = s[left]\n                window_count[left_ch] -= 1\n                [[new|if window_count[left_ch] == 0:|Remove zero-count keys so len(window_count) tracks unique characters in O(1)|歸零時刪除鍵值，讓 len(window_count) 能以 O(1) 維護相異字元數]]\n                    del window_count[left_ch]\n                left += 1\n\n            # update\n            [[mod|if right + 1 - left == minSize and len(window_count) <= maxLetters:|Check exact length minSize and distinct letter count <= maxLetters before counting|當視窗長度恰為 minSize 且相異字元數不超過 maxLetters 時才統計子字串]]\n                sub = s[left:right + 1]\n                sub_freq[sub] += 1\n                [[mod|max_freq = max(max_freq, sub_freq[sub])|Update maximum substring occurrence frequency instead of max window length|改為更新合法子字串的最大出現次數，取代原本的最長視窗長度]]\n\n        return max_freq\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aababcaab",
+        "maxLetters": 2,
+        "minSize": 3,
+        "maxSize": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aaaa",
+        "maxLetters": 1,
+        "minSize": 3,
+        "maxSize": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aabcabcab",
+        "maxLetters": 2,
+        "minSize": 2,
+        "maxSize": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "maxLetters": 2,
+        "minSize": 3,
+        "maxSize": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abacaba",
+        "maxLetters": 1,
+        "minSize": 1,
+        "maxSize": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "ababab",
+        "maxLetters": 2,
+        "minSize": 2,
+        "maxSize": 4
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "z",
+        "maxLetters": 1,
+        "minSize": 1,
+        "maxSize": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcabcabc",
+        "maxLetters": 3,
+        "minSize": 3,
+        "maxSize": 6
+      },
+      "expected": 3
+    }
+  ]
+}

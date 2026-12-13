@@ -1,0 +1,277 @@
+{
+  "problemId": 1293,
+  "titleSlug": "shortest-path-in-a-grid-with-obstacles-elimination",
+  "title": "Shortest Path in a Grid with Obstacles Elimination",
+  "titleZh": "網格中的最短路徑",
+  "difficulty": "Hard",
+  "rating": 1967.3,
+  "contest": "Weekly Contest 167",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 二維網格（0 表空格、1 表障礙物）",
+    "k": "最多可消除的障礙物總次數上限",
+    "m": "網格的總列數 len(grid)",
+    "n": "網格的總行數 len(grid[0])",
+    "best_rem": "二維剪枝表，記錄各儲存格曾抵達時保留的最大剩餘消除次數（取代模板一維 visited 陣列）",
+    "level": "level（當前 BFS 層待展開的狀態列表，每項為 (r, c, rem)）",
+    "steps": "從起點 (0, 0) 出發抵達當前 BFS 層所需的最少步數",
+    "next_level": "next_level（下一層新探索到的有效狀態列表）",
+    "r": "當前狀態所在的列索引（與 c、rem 共同對應模板 node）",
+    "c": "當前狀態所在的行索引（與 r、rem 共同對應模板 node）",
+    "rem": "抵達 (r, c) 時尚剩餘的障礙物消除次數",
+    "dr": "四方向移動的列偏移量",
+    "dc": "四方向移動的行偏移量",
+    "nr": "相鄰目標儲存格的列索引（與 nc、next_rem 共同對應模板 neighbor）",
+    "nc": "相鄰目標儲存格的行索引",
+    "next_rem": "移動至 (nr, nc) 後剩餘的障礙物消除次數"
+  },
+  "complexity": {
+    "time": "O(m * n * min(k, m + n))",
+    "space": "O(m * n)"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），在網格狀態空間 (r, c, rem) 上尋找從 (0, 0) 至 (m - 1, n - 1) 的最短路徑。首先判斷捷徑條件：若可消除次數 k >= m + n - 2，代表可直接沿最短曼哈頓路徑一路消除障礙直達終點，直接回傳 m + n - 2。否則以二維陣列 best_rem（初始值為 -1）記錄每個儲存格曾保留的最大剩餘消除次數，藉此取代三維造訪集合：由於 BFS 依步數遞增展開，後續若以更少或相等的剩餘消除次數重訪同一格必為嚴格劣解，因此僅當 next_rem > best_rem[nr][nc] 時才更新 best_rem 並加入 next_level（同時自然過濾 next_rem < 0 的非法狀態）。每層首次展開至 (m - 1, n - 1) 即回傳當前步數 steps，若展開完畢仍未抵達則回傳 -1。時間複雜度為 O(m * n * min(k, m + n))，空間複雜度為 O(m * n)。",
+  "entryPoint": "shortestPath",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def shortestPath(self, grid: List[List[int]], k: int) -> int:",
+    "        m, n = len(grid), len(grid[0])",
+    "        if k >= m + n - 2:  # <- [NEW] 當可消除障礙數足以直達終點時，直接回傳曼哈頓距離",
+    "            return m + n - 2",
+    "",
+    "        best_rem = [[-1] * n for _ in range(m)]  # <- [MOD] 改用二維陣列記錄每格曾保留的最大剩餘消除次數，取代布林造訪陣列",
+    "        best_rem[0][0] = k",
+    "        level = [(0, 0, k)]",
+    "        steps = 0  # <- [NEW] 以 BFS 層數記錄從起點出發的最少步數",
+    "",
+    "        while level:",
+    "            next_level = []",
+    "            for r, c, rem in level:",
+    "                if r == m - 1 and c == n - 1:  # <- [NEW] 首次抵達右下角終點時立即回傳當前步數",
+    "                    return steps",
+    "                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # <- [MOD] 改以四方向偏移量探索網格相鄰儲存格，取代鄰接表查詢",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if 0 <= nr < m and 0 <= nc < n:",
+    "                        next_rem = rem - grid[nr][nc]  # <- [NEW] 若目標格為障礙物則消耗一次消除機會",
+    "                        if next_rem > best_rem[nr][nc]:  # <- [MOD] 僅在剩餘消除次數嚴格優於歷史紀錄時才展開（同時自動過濾小於 0 的非法狀態）",
+    "                            best_rem[nr][nc] = next_rem",
+    "                            next_level.append((nr, nc, next_rem))",
+    "            level = next_level",
+    "            steps += 1  # <- [NEW] 完成一整層狀態展開後將步數遞增 1",
+    "",
+    "        return -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def shortestPath(self, grid: List[List[int]], k: int) -> int:\n        m, n = len(grid), len(grid[0])\n        [[new|if k >= m + n - 2:|Shortcut to Manhattan distance when k suffices to clear every cell along a shortest path|當可消除障礙數足以直達終點時，直接回傳曼哈頓距離]]\n            return m + n - 2\n\n        [[mod|best_rem = [[-1] * n for _ in range(m)]|Track the max remaining eliminations per cell instead of a boolean visited array|改用二維陣列記錄每格曾保留的最大剩餘消除次數，取代布林造訪陣列]]\n        best_rem[0][0] = k\n        level = [(0, 0, k)]\n        [[new|steps = 0|Track the minimum number of steps via BFS level depth|以 BFS 層數記錄從起點出發的最少步數]]\n\n        while level:\n            next_level = []\n            for r, c, rem in level:\n                [[new|if r == m - 1 and c == n - 1:|Return steps immediately upon reaching the bottom-right corner|首次抵達右下角終點時立即回傳當前步數]]\n                    return steps\n                [[mod|for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):|Explore 4-directional grid neighbors instead of an adjacency list|改以四方向偏移量探索網格相鄰儲存格，取代鄰接表查詢]]\n                    nr, nc = r + dr, c + dc\n                    if 0 <= nr < m and 0 <= nc < n:\n                        [[new|next_rem = rem - grid[nr][nc]|Deduct one elimination if stepping onto an obstacle cell|若目標格為障礙物則消耗一次消除機會]]\n                        [[mod|if next_rem > best_rem[nr][nc]:|Prune states that fail to leave strictly more eliminations (also rejects negative remaining counts)|僅在剩餘消除次數嚴格優於歷史紀錄時才展開（同時自動過濾小於 0 的非法狀態）]]\n                            best_rem[nr][nc] = next_rem\n                            next_level.append((nr, nc, next_rem))\n            level = next_level\n            [[new|steps += 1|Increment step count after expanding a full BFS level|完成一整層狀態展開後將步數遞增 1]]\n\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "k": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "k": 1
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "k": 5
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "k": 0
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "k": 1
+      },
+      "expected": 11
+    }
+  ]
+}
