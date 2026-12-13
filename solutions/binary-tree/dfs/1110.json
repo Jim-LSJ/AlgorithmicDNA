@@ -1,0 +1,124 @@
+{
+  "problemId": 1110,
+  "titleSlug": "delete-nodes-and-return-forest",
+  "title": "Delete Nodes And Return Forest",
+  "titleZh": "刪點成林",
+  "difficulty": "Medium",
+  "rating": 1511.4,
+  "contest": "Weekly Contest 144",
+  "leetcodeUrl": "https://leetcode.com/problems/delete-nodes-and-return-forest/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "to_delete": "待刪除的節點值清單",
+    "delete_set": "將待刪除節點值轉成的雜湊集合，提供 O(1) 查詢",
+    "forest": "存放刪除節點後剩餘各棵子樹根節點的結果清單",
+    "postorder": "後序遞迴函式（對應模板的 postorder），先修剪左右子樹再決定當前節點是否刪除並回傳修剪後的節點",
+    "node": "當前進行後序走訪的二元樹節點（對應模板的 node）"
+  },
+  "complexity": {
+    "time": "O(n + m) (where n is the number of tree nodes and m is len(to_delete))",
+    "space": "O(h + m) (recursion stack height h plus delete_set of size m, O(n + m) worst case)"
+  },
+  "summary": "要從二元樹中刪除指定節點並收集剩餘森林的各個根節點，必須先處理完左右子樹的刪除與斷開，才能在當前節點被刪除時將仍存活的左右子節點正確加入森林，因此完美契合二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)）。先將 to_delete 轉為雜湊集合 delete_set 以 O(1) 判斷節點是否需刪除；在 postorder(node) 中先遞迴處理左右子樹並以回傳值更新 node.left 與 node.right（自動斷開被刪除的子節點），接著在後序位置判斷若 node.val 在 delete_set 中，則將非空的 node.left 與 node.right 加入 forest 並回傳 None 以切斷與父節點的連結，否則回傳 node 保留原位。最後若整棵樹的根節點未被刪除（postorder(root) 非 None），將 root 加入 forest 即可。每個節點僅拜訪一次，時間複雜度為 O(n + m)，空間複雜度為 O(h + m)。",
+  "entryPoint": "delNodes",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def delNodes(self, root: Optional[TreeNode], to_delete: List[int]) -> List[TreeNode]:",
+    "        delete_set = set(to_delete)  # <- [NEW] 將待刪除清單轉為集合，以 O(1) 時間查詢節點是否需刪除",
+    "        forest: List[TreeNode] = []  # <- [NEW] 收集刪除後剩餘森林中的所有樹根節點",
+    "",
+    "        def postorder(node: Optional[TreeNode]) -> Optional[TreeNode]:  # <- [MOD] 擴充後序函式回傳修剪後的節點指標，方便父節點自動斷開被刪除的子節點",
+    "            if not node:",
+    "                return None",
+    "            node.left = postorder(node.left)  # <- [MOD] 遞迴修剪左子樹並重新掛接回傳結果，若左子節點被刪則自動設為 None",
+    "            node.right = postorder(node.right)  # <- [MOD] 遞迴修剪右子樹並重新掛接回傳結果，若右子節點被刪則自動設為 None",
+    "            if node.val in delete_set:  # <- [MOD] 後序位置檢查當前節點是否需刪除（取代原模板的 print）",
+    "                if node.left:  # <- [NEW] 若左子樹仍存活，因父節點即將被刪，它會成為森林中的新樹根",
+    "                    forest.append(node.left)  # <- [NEW] 將存活的左子節點加入森林清單",
+    "                if node.right:  # <- [NEW] 若右子樹仍存活，因父節點即將被刪，它會成為森林中的新樹根",
+    "                    forest.append(node.right)  # <- [NEW] 將存活的右子節點加入森林清單",
+    "                return None  # <- [NEW] 回傳 None 通知父節點斷開與此已刪除節點的連結",
+    "            return node  # <- [NEW] 當前節點不需刪除，保留並回傳給父節點",
+    "",
+    "        if postorder(root):  # <- [NEW] 從根節點啟動後序修剪，若原根節點未被刪除則加入森林",
+    "            forest.append(root)  # <- [NEW] 將保留下來的原根節點加入結果森林",
+    "        return forest  # <- [NEW] 回傳剩餘森林的所有樹根清單"
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def delNodes(self, root: Optional[TreeNode], to_delete: List[int]) -> List[TreeNode]:\n        [[new|delete_set = set(to_delete)|Convert to_delete list into a hash set for O(1) lookup|將待刪除清單轉為集合，以 O(1) 時間查詢節點是否需刪除]]\n        [[new|forest: List[TreeNode] = []|Collect roots of all remaining trees in the forest|收集刪除後剩餘森林中的所有樹根節點]]\n\n        [[mod|def postorder(node: Optional[TreeNode]) -> Optional[TreeNode]:|Return pruned node pointer so parent detaches deleted children automatically|擴充後序函式回傳修剪後的節點指標，方便父節點自動斷開被刪除的子節點]]\n            if not node:\n                return None\n            [[mod|node.left = postorder(node.left)|Prune left subtree and reattach result, setting to None if deleted|遞迴修剪左子樹並重新掛接回傳結果，若左子節點被刪則自動設為 None]]\n            [[mod|node.right = postorder(node.right)|Prune right subtree and reattach result, setting to None if deleted|遞迴修剪右子樹並重新掛接回傳結果，若右子節點被刪則自動設為 None]]\n            [[mod|if node.val in delete_set:|Postorder check whether current node should be deleted (replaces print)|後序位置檢查當前節點是否需刪除（取代原模板的 print）]]\n                [[new|if node.left:|If left child survived, it becomes a new forest root once current node is deleted|若左子樹仍存活，因父節點即將被刪，它會成為森林中的新樹根]]\n                    [[new|forest.append(node.left)|Add surviving left child to the forest|將存活的左子節點加入森林清單]]\n                [[new|if node.right:|If right child survived, it becomes a new forest root once current node is deleted|若右子樹仍存活，因父節點即將被刪，它會成為森林中的新樹根]]\n                    [[new|forest.append(node.right)|Add surviving right child to the forest|將存活的右子節點加入森林清單]]\n                [[new|return None|Return None so the parent detaches this deleted node|回傳 None 通知父節點斷開與此已刪除節點的連結]]\n            [[new|return node|Keep current node and return it to its parent|當前節點不需刪除，保留並回傳給父節點]]\n\n        [[new|if postorder(root):|Run postorder pruning from root and check if original root survived|從根節點啟動後序修剪，若原根節點未被刪除則加入森林]]\n            [[new|forest.append(root)|Add surviving original root to the forest|將保留下來的原根節點加入結果森林]]\n        [[new|return forest|Return all remaining tree roots in the forest|回傳剩餘森林的所有樹根清單]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7],
+        "to_delete": [3, 5]
+      },
+      "treeInputs": ["root"],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [[1, 2, null, 4], [6], [7]]
+    },
+    {
+      "input": {
+        "root": [1, 2, 4, null, 3],
+        "to_delete": [3]
+      },
+      "treeInputs": ["root"],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [[1, 2, 4]]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5],
+        "to_delete": [1]
+      },
+      "treeInputs": ["root"],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [[2, 4, 5], [3]]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3],
+        "to_delete": [1, 2, 3]
+      },
+      "treeInputs": ["root"],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4],
+        "to_delete": []
+      },
+      "treeInputs": ["root"],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [[1, 2, 3, 4]]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7],
+        "to_delete": [1, 2, 3]
+      },
+      "treeInputs": ["root"],
+      "treeArrayOutput": true,
+      "unordered": true,
+      "expected": [[4], [5], [6], [7]]
+    }
+  ]
+}

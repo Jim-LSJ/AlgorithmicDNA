@@ -1,0 +1,133 @@
+{
+  "problemId": 1109,
+  "titleSlug": "corporate-flight-bookings",
+  "title": "Corporate Flight Bookings",
+  "titleZh": "航班預訂統計",
+  "difficulty": "Medium",
+  "rating": 1569.8,
+  "contest": "Weekly Contest 144",
+  "leetcodeUrl": "https://leetcode.com/problems/corporate-flight-bookings/",
+  "officialTags": [
+    "Array",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "bookings": "航班預訂紀錄陣列，每筆為 [first, last, seats]",
+    "n": "航班總數（編號 1 至 n）",
+    "diff": "長度為 n 的差分陣列，先以 O(1) 標記每筆區間增量，再原地求前綴和還原為各航班總座位數",
+    "first": "當前預訂的起始航班編號（1-indexed）",
+    "last": "當前預訂的結束航班編號（1-indexed，含該航班）",
+    "seats": "當前預訂為區間內每班航班保留的座位數",
+    "i": "原地計算前綴和時遍歷航班的索引（範圍 1 至 n - 1）"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n)"
+  },
+  "summary": "本題為經典的「區間加值、最終查詢」問題，採用差分陣列（Difference Array）搭配原地前綴和還原求解。若對每筆預訂 [first, last, seats] 逐一更新區間內所有航班，最壞時間複雜度會達 O(n * m)；改用長度為 n 的 0-indexed 差分陣列 diff 後，每筆預訂只需 O(1) 時間：在起始索引 first - 1 處加上 seats，並於 last < n 時在索引 last 處減去 seats，代表該區間增量在航班 last 之後失效。處理完所有 m 筆預訂後，由索引 1 至 n - 1 原地累加前綴和 diff[i] += diff[i - 1]，即可還原每班航班的總預訂座位數並直接回傳 diff。時間複雜度為 O(n + m)，空間複雜度為 O(n)（不含回傳陣列則為 O(1) 額外空間）。",
+  "entryPoint": "corpFlightBookings",
+  "devPreview": [
+    "class Solution:",
+    "    def corpFlightBookings(self, bookings: list[list[int]], n: int) -> list[int]:",
+    "        diff = [0] * n  # <- [MOD] 配置長度為 n 的 0-indexed 差分陣列，對應編號 1 至 n 的航班",
+    "        for first, last, seats in bookings:",
+    "            diff[first - 1] += seats  # <- [NEW] 在 0-indexed 起始航班 first - 1 處加上 seats",
+    "            if last < n:  # <- [NEW] 避免當預訂涵蓋至最後一班航班 n 時發生越界",
+    "                diff[last] -= seats  # <- [NEW] 在航班 last 之後的位置減去 seats，使區間增量於 last - 1 結束",
+    "",
+    "        for i in range(1, n):",
+    "            diff[i] += diff[i - 1]  # <- [MOD] 以原地前綴和還原每一班航班的總預訂座位數",
+    "        return diff"
+  ],
+  "annotatedCode": "class Solution:\n    def corpFlightBookings(self, bookings: list[list[int]], n: int) -> list[int]:\n        [[mod|diff = [0] * n|Allocate 0-indexed difference array of length n for flights 1..n|配置長度為 n 的 0-indexed 差分陣列，對應編號 1 至 n 的航班]]\n        for first, last, seats in bookings:\n            [[new|diff[first - 1] += seats|Add seats at 0-indexed start flight first - 1|在 0-indexed 起始航班 first - 1 處加上 seats]]\n            [[new|if last < n:|Guard against out-of-bounds when booking reaches the last flight n|避免當預訂涵蓋至最後一班航班 n 時發生越界]]\n                [[new|diff[last] -= seats|Cancel seats right after flight last so range addition ends at last - 1|在航班 last 之後的位置減去 seats，使區間增量於 last - 1 結束]]\n\n        for i in range(1, n):\n            [[mod|diff[i] += diff[i - 1]|Reconstruct total reserved seats per flight via in-place prefix sum|以原地前綴和還原每一班航班的總預訂座位數]]\n        return diff\n",
+  "testCases": [
+    {
+      "input": {
+        "bookings": [
+          [1, 2, 10],
+          [2, 3, 20],
+          [2, 5, 25]
+        ],
+        "n": 5
+      },
+      "expected": [10, 55, 45, 25, 25]
+    },
+    {
+      "input": {
+        "bookings": [
+          [1, 2, 10],
+          [2, 2, 15]
+        ],
+        "n": 2
+      },
+      "expected": [10, 25]
+    },
+    {
+      "input": {
+        "bookings": [
+          [1, 1, 7]
+        ],
+        "n": 1
+      },
+      "expected": [7]
+    },
+    {
+      "input": {
+        "bookings": [
+          [1, 1, 5],
+          [1, 1, 12]
+        ],
+        "n": 1
+      },
+      "expected": [17]
+    },
+    {
+      "input": {
+        "bookings": [
+          [1, 4, 10],
+          [1, 4, 20],
+          [1, 4, 5]
+        ],
+        "n": 4
+      },
+      "expected": [35, 35, 35, 35]
+    },
+    {
+      "input": {
+        "bookings": [
+          [1, 1, 5],
+          [3, 4, 10],
+          [6, 6, 3]
+        ],
+        "n": 6
+      },
+      "expected": [5, 0, 10, 10, 0, 3]
+    },
+    {
+      "input": {
+        "bookings": [
+          [1, 2, 8],
+          [3, 5, 12]
+        ],
+        "n": 5
+      },
+      "expected": [8, 8, 12, 12, 12]
+    },
+    {
+      "input": {
+        "bookings": [
+          [4, 5, 10],
+          [1, 3, 5],
+          [2, 4, 7],
+          [1, 5, 3]
+        ],
+        "n": 5
+      },
+      "expected": [8, 15, 15, 20, 13]
+    }
+  ]
+}
