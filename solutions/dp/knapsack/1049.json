@@ -1,0 +1,149 @@
+{
+  "problemId": 1049,
+  "titleSlug": "last-stone-weight-ii",
+  "title": "Last Stone Weight II",
+  "titleZh": "最後一塊石頭的重量 II",
+  "difficulty": "Medium",
+  "rating": 2092.5,
+  "contest": "Weekly Contest 137",
+  "leetcodeUrl": "https://leetcode.com/problems/last-stone-weight-ii/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Knapsack Problem",
+    "0-1 Knapsack"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_2.py",
+  "variableMapping": {
+    "stones": "輸入的石頭重量陣列，對應 0-1 背包中每個最多選取一次的物品清單 items",
+    "total": "所有石頭的總重量，用來計算目標容量與最終兩堆石頭的重量差",
+    "target": "0-1 背包的容量上限（總重量的一半 total // 2），對應模板中的 target",
+    "dp": "一維布林動態規劃陣列，dp[x] 表示是否能從已考慮的石頭中選出子集使總重量恰好為 x",
+    "stone": "當前枚舉的石頭重量（對應模板中的 item）",
+    "x": "當前更新或掃描的子集重量容量（轉移時反向遍歷以確保每顆石頭最多選取一次）"
+  },
+  "complexity": {
+    "time": "O(n * target)",
+    "space": "O(target)"
+  },
+  "summary": "本題為 0-1 背包（0-1 Knapsack）子集和存在性判斷的經典變形題。每次任意挑選兩顆石頭互相粉碎（保留差值 y - x），等價於為每顆石頭分配正號或負號，將所有石頭分成總重量為 S1 與 S2 的兩堆（S1 + S2 = total，設 S1 <= S2），最後剩下的石頭重量即為 S2 - S1 = total - 2 * S1。為了最小化剩餘重量，只需在容量上限 target = total // 2 內，盡可能湊出最大的可達子集重量和 S1。定義一維布林陣列 dp[x] 表示能否選出若干石頭使總重恰好為 x，初始化 dp[0] = True；外層枚舉每顆石頭 stone，內層反向遍歷容量 x 從 target 遞減至 stone，執行轉移 dp[x] = dp[x] or dp[x - stone] 避免重複使用同一顆石頭。最後從 target 往下找第一個滿足 dp[x] 為 True 的最大可達重量 x，回傳 total - 2 * x 即為答案。時間複雜度為 O(n * target)，空間複雜度為 O(target)。",
+  "entryPoint": "lastStoneWeightII",
+  "devPreview": [
+    "class Solution:",
+    "    def lastStoneWeightII(self, stones: list[int]) -> int:",
+    "        total = sum(stones)  # <- [NEW] 計算所有石頭總重量以轉化為兩堆分割問題",
+    "        target = total // 2  # <- [NEW] 將 0-1 背包容量上限設為總重量的一半以最小化兩堆差值",
+    "",
+    "        dp = [False] * (target + 1)",
+    "        dp[0] = True",
+    "",
+    "        for stone in stones:",
+    "            for x in range(target, stone - 1, -1):",
+    "                dp[x] = dp[x] or dp[x - stone]",
+    "",
+    "        for x in range(target, -1, -1):  # <- [MOD] 從目標容量往下掃描以找出能湊出的最大子集重量和",
+    "            if dp[x]:  # <- [NEW] 檢查子集重量 x 是否可達成",
+    "                return total - 2 * x  # <- [MOD] 回傳兩堆重量差 total - 2 * x 作為最後剩餘石頭的最小重量"
+  ],
+  "annotatedCode": "class Solution:\n    def lastStoneWeightII(self, stones: list[int]) -> int:\n        [[new|total = sum(stones)|Compute total stone weight to formulate the two-subset partition|計算所有石頭總重量以轉化為兩堆分割問題]]\n        [[new|target = total // 2|Set 0-1 knapsack capacity to half of total weight to minimize difference|將 0-1 背包容量上限設為總重量的一半以最小化兩堆差值]]\n\n        dp = [False] * (target + 1)\n        dp[0] = True\n\n        for stone in stones:\n            for x in range(target, stone - 1, -1):\n                dp[x] = dp[x] or dp[x - stone]\n\n        [[mod|for x in range(target, -1, -1):|Scan downward from target to find the largest reachable subset sum|從目標容量往下掃描以找出能湊出的最大子集重量和]]\n            [[new|if dp[x]:|Check if subset weight x is achievable|檢查子集重量 x 是否可達成]]\n                [[mod|return total - 2 * x|Return minimum possible remaining weight as difference of two subsets|回傳兩堆重量差 total - 2 * x 作為最後剩餘石頭的最小重量]]\n",
+  "testCases": [
+    {
+      "input": {
+        "stones": [
+          2,
+          7,
+          4,
+          1,
+          8,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "stones": [
+          31,
+          26,
+          33,
+          21,
+          40
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "stones": [
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "stones": [
+          100
+        ]
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "stones": [
+          5,
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "stones": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "stones": [
+          7,
+          7,
+          7
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "stones": [
+          1,
+          1,
+          1,
+          100
+        ]
+      },
+      "expected": 97
+    },
+    {
+      "input": {
+        "stones": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}
