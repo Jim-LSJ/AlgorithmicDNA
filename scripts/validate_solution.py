@@ -1233,6 +1233,24 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 matched = all(_dists[i] <= _dists[i + 1] for i in range(len(_dists) - 1))
             else:
                 matched = False
+        elif tc.get("gardenNoAdjTest"):
+            _n = inp["n"]
+            _paths = inp["paths"]
+            matched = (
+                isinstance(actual, list)
+                and len(actual) == _n
+                and all(type(c) is int and 1 <= c <= 4 for c in actual)
+                and all(actual[u - 1] != actual[v - 1] for u, v in _paths)
+            )
+        elif tc.get("longestDupSubstringTest"):
+            _s = inp["s"]
+            if expected == 0:
+                matched = actual == ""
+            elif isinstance(actual, str) and len(actual) == expected:
+                _first = _s.find(actual)
+                matched = _first != -1 and _s.find(actual, _first + 1) != -1
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
