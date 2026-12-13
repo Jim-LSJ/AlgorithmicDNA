@@ -1,0 +1,269 @@
+{
+  "problemId": 1349,
+  "titleSlug": "maximum-students-taking-exam",
+  "title": "Maximum Students Taking Exam",
+  "titleZh": "參加考試的最大學生數",
+  "difficulty": "Hard",
+  "rating": 2385.8,
+  "contest": "Weekly Contest 175",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-students-taking-exam/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Matrix",
+    "Bitmask",
+    "Maximum Flow",
+    "Maximum Matching",
+    "Bipartite Graph",
+    "Edmonds–Karp Algorithm",
+    "MPM Algorithm",
+    "Push-Relabel Algorithm",
+    "Minimum Cut",
+    "Matching (Graph)",
+    "Flow Network",
+    "Dinic's Algorithm"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "seats": "m x n 教室座位矩陣，'.' 代表完好座位，'#' 代表損壞座位",
+    "m": "教室座位的總列數（列數上限為 8）",
+    "n": "教室座位的總行數（行數上限為 8，同時為位元遮罩長度）",
+    "valid_rows": "各列完好座位的位元遮罩陣列，valid_rows[r] 的第 c 位為 1 表示 (r, c) 可入座",
+    "row": "遍歷教室座位矩陣時的單一列資料",
+    "row_mask": "建構單一列完好座位遮罩時的暫存位元遮罩",
+    "col": "當前座位在該列中的行索引",
+    "seat": "當前座位的字元狀態（'.' 或 '#'）",
+    "total_masks": "單列所有可能入座狀態的總數 1 << n",
+    "popcount": "預先計算的陣列，popcount[mask] 為遮罩 mask 中入座學生人數",
+    "dp": "記憶化遞迴函數 dp(prev_mask, curr_row)，回傳前一列狀態為 prev_mask 時從第 curr_row 列起可安排的最大學生數",
+    "prev_mask": "前一列的學生入座狀態位元遮罩",
+    "curr_row": "目前正在決策入座配置的第 curr_row 列索引",
+    "valid_mask": "第 curr_row 列所有完好座位的位元遮罩",
+    "max_students": "當前狀態下能達成的最大學生總數",
+    "mask": "嘗試安排在第 curr_row 列的候選入座狀態位元遮罩",
+    "students": "在第 curr_row 列採用 mask 配置後得到的學生總數"
+  },
+  "complexity": {
+    "time": "O(m * 4^n)",
+    "space": "O(m * 2^n)"
+  },
+  "summary": "本題採用逐列記憶化位元遮罩動態規劃（Top-Down Row-by-Row Bitmask DP）求無作弊風險的最大可入座學生數。由於列數 m 與行數 n 皆不超過 8，先將每一列的完好座位 '.' 壓縮為位元遮罩 valid_rows[r]，並預先計算每個遮罩的位元數 popcount[mask] 作為該列入座人數。定義記憶化函數 dp(prev_mask, curr_row) 表示在前一列採 prev_mask 入座配置下，從第 curr_row 列至最後一列可安排的最大學生總數。針對第 curr_row 列枚舉所有候選遮罩 mask，首先以 (mask & valid_mask) == mask 確保所有學生皆坐在完好座位上，並以 (mask & (mask >> 1)) == 0 確保同列左右相鄰位置不重複入座；接著以 (mask & (prev_mask >> 1)) == 0 與 (mask & (prev_mask << 1)) == 0 檢查當前列的學生與前一列的左上方、右上方皆無斜向作弊衝突。若所有條件皆滿足，則轉移至 popcount[mask] + dp(mask, curr_row + 1) 並更新最大值。當 curr_row == m 時回傳 0，最終答案為 dp(0, 0)。時間複雜度最壞為 O(m * 4^n)（實際有效列狀態數為費氏數列等級），空間複雜度為 O(m * 2^n)。",
+  "entryPoint": "maxStudents",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxStudents(self, seats: List[List[str]]) -> int:",
+    "        m, n = len(seats), len(seats[0])",
+    "        valid_rows = []  # <- [NEW] 預先將每一列的完好座位壓縮為位元遮罩",
+    "        for row in seats:",
+    "            row_mask = 0",
+    "            for col, seat in enumerate(row):",
+    "                if seat == \".\":",
+    "                    row_mask += 1 << col",
+    "            valid_rows.append(row_mask)",
+    "",
+    "        total_masks = 1 << n",
+    "        popcount = [bin(mask).count(\"1\") for mask in range(total_masks)]  # <- [NEW] 預先計算每個列狀態遮罩對應的入座學生人數",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(prev_mask: int, curr_row: int) -> int:  # <- [MOD] 狀態改為記錄前一列遮罩與當前處理列索引",
+    "            if curr_row == m:  # <- [MOD] 終止條件改為所有列皆已完成決策",
+    "                return 0",
+    "",
+    "            valid_mask = valid_rows[curr_row]",
+    "            max_students = 0",
+    "            for mask in range(total_masks):",
+    "                if (mask & valid_mask) == mask and (mask & (mask >> 1)) == 0:  # <- [MOD] 檢查皆坐於完好座位且同列左右不相鄰",
+    "                    if (mask & (prev_mask >> 1)) == 0 and (mask & (prev_mask << 1)) == 0:  # <- [NEW] 檢查與前一列的左上方及右上方無斜向作弊衝突",
+    "                        students = popcount[mask] + dp(mask, curr_row + 1)  # <- [MOD] 累加本列人數並遞迴轉移至下一列求最大值",
+    "                        if students > max_students:",
+    "                            max_students = students",
+    "            return max_students",
+    "",
+    "        return dp(0, 0)"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def maxStudents(self, seats: List[List[str]]) -> int:\n        m, n = len(seats), len(seats[0])\n        [[new|valid_rows = []|Precompute the bitmask of unbroken seats for each row|預先將每一列的完好座位壓縮為位元遮罩]]\n        for row in seats:\n            row_mask = 0\n            for col, seat in enumerate(row):\n                if seat == \".\":\n                    row_mask += 1 << col\n            valid_rows.append(row_mask)\n\n        total_masks = 1 << n\n        [[new|popcount = [bin(mask).count(\"1\") for mask in range(total_masks)]|Precompute the number of seated students for every row bitmask|預先計算每個列狀態遮罩對應的入座學生人數]]\n\n        @lru_cache(None)\n        [[mod|def dp(prev_mask: int, curr_row: int) -> int:|Track previous row seating bitmask and current row index as DP state|狀態改為記錄前一列遮罩與當前處理列索引]]\n            [[mod|if curr_row == m:|Terminate recursion once all rows have been processed|終止條件改為所有列皆已完成決策]]\n                return 0\n\n            valid_mask = valid_rows[curr_row]\n            max_students = 0\n            for mask in range(total_masks):\n                [[mod|if (mask & valid_mask) == mask and (mask & (mask >> 1)) == 0:|Ensure students only sit on unbroken seats with no left-right neighbors|檢查皆坐於完好座位且同列左右不相鄰]]\n                    [[new|if (mask & (prev_mask >> 1)) == 0 and (mask & (prev_mask << 1)) == 0:|Ensure no diagonal cheating conflict with upper-left or upper-right students|檢查與前一列的左上方及右上方無斜向作弊衝突]]\n                        [[mod|students = popcount[mask] + dp(mask, curr_row + 1)|Add current row student count and recurse to the next row to maximize total|累加本列人數並遞迴轉移至下一列求最大值]]\n                        if students > max_students:\n                            max_students = students\n            return max_students\n\n        return dp(0, 0)\n",
+  "testCases": [
+    {
+      "input": {
+        "seats": [
+          [
+            "#",
+            ".",
+            "#",
+            "#",
+            ".",
+            "#"
+          ],
+          [
+            ".",
+            "#",
+            "#",
+            "#",
+            "#",
+            "."
+          ],
+          [
+            "#",
+            ".",
+            "#",
+            "#",
+            ".",
+            "#"
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "seats": [
+          [
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            "."
+          ],
+          [
+            "#",
+            "#"
+          ],
+          [
+            ".",
+            "#"
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "seats": [
+          [
+            "#",
+            ".",
+            ".",
+            ".",
+            "#"
+          ],
+          [
+            ".",
+            "#",
+            ".",
+            "#",
+            "."
+          ],
+          [
+            ".",
+            ".",
+            "#",
+            ".",
+            "."
+          ],
+          [
+            ".",
+            "#",
+            ".",
+            "#",
+            "."
+          ],
+          [
+            "#",
+            ".",
+            ".",
+            ".",
+            "#"
+          ]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "seats": [
+          [
+            "."
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "seats": [
+          [
+            "#"
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "seats": [
+          [
+            "#",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#"
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "seats": [
+          [
+            ".",
+            "."
+          ],
+          [
+            ".",
+            "."
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "seats": [
+          [
+            ".",
+            "#",
+            "."
+          ],
+          [
+            "#",
+            ".",
+            "#"
+          ],
+          [
+            ".",
+            "#",
+            "."
+          ]
+        ]
+      },
+      "expected": 4
+    }
+  ]
+}

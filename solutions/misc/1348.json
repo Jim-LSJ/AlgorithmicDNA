@@ -1,0 +1,477 @@
+{
+  "problemId": 1348,
+  "titleSlug": "tweet-counts-per-frequency",
+  "title": "Tweet Counts Per Frequency",
+  "titleZh": "推文計數",
+  "difficulty": "Medium",
+  "rating": 2036.7,
+  "contest": "Weekly Contest 175",
+  "leetcodeUrl": "https://leetcode.com/problems/tweet-counts-per-frequency/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Binary Search",
+    "Design",
+    "Sorting",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "tweets": "以推文名稱為鍵、對應時間戳列表為值的雜湊表",
+    "chunk_size": "將頻率名稱對應至區間秒數（60、3600、86400）的查表字典",
+    "tweetName": "目標推文的名稱",
+    "time": "單筆推文發生的時間戳（秒）",
+    "freq": "查詢的時間粒度（minute、hour 或 day）",
+    "startTime": "查詢時間區間的起始秒數（含）",
+    "endTime": "查詢時間區間的結束秒數（含）",
+    "delta": "當前查詢頻率對應的單一區間長度（秒）",
+    "buckets": "切分後的時間區間總數",
+    "counts": "記錄各時間區間內推文數量的結果陣列",
+    "t": "遍歷到的單筆推文時間戳"
+  },
+  "complexity": {
+    "time": "O(1) recordTweet, O(n + k) getTweetCountsPerFrequency",
+    "space": "O(N)"
+  },
+  "summary": "使用雜湊表 self.tweets 以推文名稱為鍵記錄所有發生時間戳，並在 recordTweet 時直接以 O(1) 附加至列表尾端。執行 getTweetCountsPerFrequency 時，先依頻率查表取得單一區間秒數 delta（60、3600 或 86400），計算覆蓋閉區間 [startTime, endTime] 所需的時間桶數 buckets = (endTime - startTime) // delta + 1 並初始化計數陣列 counts。接著遍歷該推文所有已記錄的時間戳 t，對落在 [startTime, endTime] 內的時間戳透過整除 (t - startTime) // delta 直接定位至所屬時間桶並累加計數，最後回傳 counts。在總呼叫數最多 10^4 次且查詢跨度不超過 10^4 秒的限制下，此設計兼具簡潔與高效。",
+  "entryPoint": "TweetCounts",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class TweetCounts:",
+    "    def __init__(self) -> None:",
+    "        self.tweets: Dict[str, List[int]] = defaultdict(list)",
+    "        self.chunk_size: Dict[str, int] = {\"minute\": 60, \"hour\": 3600, \"day\": 86400}  # <- [NEW] 將頻率字串映射為對應的秒數區間長度",
+    "",
+    "    def recordTweet(self, tweetName: str, time: int) -> None:",
+    "        self.tweets[tweetName].append(time)",
+    "",
+    "    def getTweetCountsPerFrequency(",
+    "        self, freq: str, tweetName: str, startTime: int, endTime: int",
+    "    ) -> List[int]:",
+    "        delta = self.chunk_size[freq]",
+    "        buckets = (endTime - startTime) // delta + 1  # <- [NEW] 計算覆蓋 [startTime, endTime] 所需的時間區間總數",
+    "        counts = [0] * buckets",
+    "        for t in self.tweets.get(tweetName, ()):  # <- [NEW] 遍歷該推文已記錄的時間戳，且避免對未知推文建立空鍵",
+    "            if startTime <= t <= endTime:  # <- [NEW] 篩選落在閉區間 [startTime, endTime] 內的時間戳",
+    "                counts[(t - startTime) // delta] += 1  # <- [NEW] 透過整除直接將時間戳對應至所屬的時間桶並累加計數",
+    "        return counts"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass TweetCounts:\n    def __init__(self) -> None:\n        self.tweets: Dict[str, List[int]] = defaultdict(list)\n        [[new|self.chunk_size: Dict[str, int] = {\"minute\": 60, \"hour\": 3600, \"day\": 86400}|Map frequency strings to chunk sizes in seconds|將頻率字串映射為對應的秒數區間長度]]\n\n    def recordTweet(self, tweetName: str, time: int) -> None:\n        self.tweets[tweetName].append(time)\n\n    def getTweetCountsPerFrequency(\n        self, freq: str, tweetName: str, startTime: int, endTime: int\n    ) -> List[int]:\n        delta = self.chunk_size[freq]\n        [[new|buckets = (endTime - startTime) // delta + 1|Compute total number of time chunks covering [startTime, endTime]|計算覆蓋 [startTime, endTime] 所需的時間區間總數]]\n        counts = [0] * buckets\n        [[new|for t in self.tweets.get(tweetName, ()):|Iterate recorded timestamps without creating empty entries|遍歷該推文已記錄的時間戳，且避免對未知推文建立空鍵]]\n            [[new|if startTime <= t <= endTime:|Filter timestamps falling within the inclusive query window|篩選落在閉區間 [startTime, endTime] 內的時間戳]]\n                [[new|counts[(t - startTime) // delta] += 1|Map timestamp directly to its zero-based chunk bucket|透過整除直接將時間戳對應至所屬的時間桶並累加計數]]\n        return counts\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TweetCounts",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "getTweetCountsPerFrequency",
+          "getTweetCountsPerFrequency",
+          "recordTweet",
+          "getTweetCountsPerFrequency"
+        ],
+        "args": [
+          [],
+          [
+            "tweet3",
+            0
+          ],
+          [
+            "tweet3",
+            60
+          ],
+          [
+            "tweet3",
+            10
+          ],
+          [
+            "minute",
+            "tweet3",
+            0,
+            59
+          ],
+          [
+            "minute",
+            "tweet3",
+            0,
+            60
+          ],
+          [
+            "tweet3",
+            120
+          ],
+          [
+            "hour",
+            "tweet3",
+            0,
+            210
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        [
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        null,
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TweetCounts",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "getTweetCountsPerFrequency",
+          "getTweetCountsPerFrequency",
+          "getTweetCountsPerFrequency"
+        ],
+        "args": [
+          [],
+          [
+            "dup",
+            100
+          ],
+          [
+            "dup",
+            100
+          ],
+          [
+            "dup",
+            159
+          ],
+          [
+            "dup",
+            160
+          ],
+          [
+            "dup",
+            219
+          ],
+          [
+            "dup",
+            220
+          ],
+          [
+            "minute",
+            "dup",
+            100,
+            220
+          ],
+          [
+            "minute",
+            "dup",
+            100,
+            100
+          ],
+          [
+            "minute",
+            "dup",
+            101,
+            158
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          3,
+          2,
+          1
+        ],
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TweetCounts",
+          "getTweetCountsPerFrequency",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "getTweetCountsPerFrequency",
+          "getTweetCountsPerFrequency",
+          "getTweetCountsPerFrequency"
+        ],
+        "args": [
+          [],
+          [
+            "minute",
+            "ghost",
+            0,
+            120
+          ],
+          [
+            "a",
+            10
+          ],
+          [
+            "b",
+            10
+          ],
+          [
+            "a",
+            70
+          ],
+          [
+            "minute",
+            "a",
+            0,
+            119
+          ],
+          [
+            "minute",
+            "b",
+            0,
+            119
+          ],
+          [
+            "hour",
+            "ghost",
+            0,
+            7200
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        [
+          0,
+          0,
+          0
+        ],
+        null,
+        null,
+        null,
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TweetCounts",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "getTweetCountsPerFrequency",
+          "getTweetCountsPerFrequency",
+          "getTweetCountsPerFrequency"
+        ],
+        "args": [
+          [],
+          [
+            "news",
+            10
+          ],
+          [
+            "news",
+            3609
+          ],
+          [
+            "news",
+            3610
+          ],
+          [
+            "news",
+            10000
+          ],
+          [
+            "hour",
+            "news",
+            10,
+            10000
+          ],
+          [
+            "day",
+            "news",
+            10,
+            10000
+          ],
+          [
+            "hour",
+            "news",
+            0,
+            10800
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          4
+        ],
+        [
+          1,
+          2,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TweetCounts",
+          "recordTweet",
+          "recordTweet",
+          "getTweetCountsPerFrequency"
+        ],
+        "args": [
+          [],
+          [
+            "ping",
+            0
+          ],
+          [
+            "ping",
+            300
+          ],
+          [
+            "minute",
+            "ping",
+            0,
+            300
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TweetCounts",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "recordTweet",
+          "getTweetCountsPerFrequency",
+          "getTweetCountsPerFrequency"
+        ],
+        "args": [
+          [],
+          [
+            "late",
+            1000000000
+          ],
+          [
+            "late",
+            999990000
+          ],
+          [
+            "late",
+            999995000
+          ],
+          [
+            "late",
+            999993599
+          ],
+          [
+            "late",
+            999993600
+          ],
+          [
+            "hour",
+            "late",
+            999990000,
+            1000000000
+          ],
+          [
+            "day",
+            "late",
+            999990000,
+            1000000000
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          2,
+          2,
+          1
+        ],
+        [
+          5
+        ]
+      ]
+    }
+  ]
+}
