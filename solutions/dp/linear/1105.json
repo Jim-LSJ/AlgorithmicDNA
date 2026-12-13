@@ -1,0 +1,98 @@
+{
+  "problemId": 1105,
+  "titleSlug": "filling-bookcase-shelves",
+  "title": "Filling Bookcase Shelves",
+  "titleZh": "填充書架",
+  "difficulty": "Medium",
+  "rating": 2014.3,
+  "contest": "Weekly Contest 143",
+  "leetcodeUrl": "https://leetcode.com/problems/filling-bookcase-shelves/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "books": "books (輸入的二維整數陣列，books[k] = [thickness, height] 表示第 k 本書的厚度與高度)",
+    "shelfWidth": "shelfWidth (每層書架允許擺放的最大總寬度上限)",
+    "n": "n (書籍總數 len(books))",
+    "dp": "dp (長度為 n + 1 的一維 DP 陣列，dp[i] 表示依序擺放前 i 本書所需的最小書架總高度)",
+    "i": "i (外層迴圈索引，代表當前計算的前綴書籍數量，範圍 1 至 n)",
+    "width": "width (當前最底層書架已納入書籍 books[j:i] 的累計厚度)",
+    "max_h": "max_h (當前最底層書架已納入書籍 books[j:i] 中的最大高度)",
+    "j": "j (內層倒序枚舉的切分點索引，範圍由 i - 1 遞減至 0，代表最後一層書架從第 j 本書開始)"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維前綴動態規劃（dp/linear 的 linear_2 變體），將書籍依原本順序切分為數個連續區段，每個區段擺放在同一層書架上以最小化總高度。定義 dp[i] 為擺放前 i 本書所需的最小書架總高度，初始狀態 dp[0] = 0，其餘初始化為無窮大。外層依序枚舉前綴長度 i 從 1 至 n；內層由第 i - 1 本書往回枚舉切分點 j 至 0，嘗試將連續書籍 books[j:i] 全部放在最底層書架，同時累加該層總厚度 width 並維護該層最大高度 max_h。一旦 width 超過 shelfWidth 即提前中止內層迴圈；否則以 dp[j] + max_h 嘗試更新 dp[i] 的最小值。最終回傳 dp[n]，時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "minHeightShelves",
+  "devPreview": [
+    "class Solution:",
+    "    def minHeightShelves(self, books: list[list[int]], shelfWidth: int) -> int:",
+    "        n = len(books)",
+    "        dp = [float(\"inf\")] * (n + 1)  # <- [MOD] 改以無窮大初始化一維陣列 dp[i]，記錄前 i 本書的最小書架總高度，取代布林可達性狀態",
+    "        dp[0] = 0  # <- [MOD] 基底狀態：擺放 0 本書時書架總高度為 0",
+    "",
+    "        for i in range(1, n + 1):",
+    "            width = 0  # <- [NEW] 追蹤目前最底層書架上已擺放書籍的累計厚度",
+    "            max_h = 0  # <- [NEW] 追蹤目前最底層書架上所有書籍的最大高度",
+    "            for j in range(i - 1, -1, -1):  # <- [MOD] 改由第 i - 1 本書往回枚舉切分點 j，將連續的末尾書籍放入同一層書架",
+    "                width += books[j][0]  # <- [NEW] 將第 j 本書的厚度累加至當前書架寬度",
+    "                if width > shelfWidth:  # <- [MOD] 當累計厚度超過書架寬度上限 shelfWidth 時提早終止內層迴圈",
+    "                    break",
+    "                max_h = max(max_h, books[j][1])  # <- [NEW] 更新當前書架層的最大書本高度",
+    "                dp[i] = min(dp[i], dp[j] + max_h)  # <- [MOD] 將 books[j:i] 置於新的一層書架並加上前 j 本書的最優高度 dp[j]，更新最小總高度",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "class Solution:\n    def minHeightShelves(self, books: list[list[int]], shelfWidth: int) -> int:\n        n = len(books)\n        [[mod|dp = [float(\"inf\")] * (n + 1)|Store minimum total shelf height for the first i books instead of boolean reachability|改以無窮大初始化一維陣列 dp[i]，記錄前 i 本書的最小書架總高度，取代布林可達性狀態]]\n        [[mod|dp[0] = 0|Base case: 0 books require 0 total shelf height|基底狀態：擺放 0 本書時書架總高度為 0]]\n\n        for i in range(1, n + 1):\n            [[new|width = 0|Track cumulative thickness of books placed on the current bottom shelf|追蹤目前最底層書架上已擺放書籍的累計厚度]]\n            [[new|max_h = 0|Track maximum height among books placed on the current bottom shelf|追蹤目前最底層書架上所有書籍的最大高度]]\n            [[mod|for j in range(i - 1, -1, -1):|Scan backward from book i - 1 to group contiguous trailing books onto the current shelf|改由第 i - 1 本書往回枚舉切分點 j，將連續的末尾書籍放入同一層書架]]\n                [[new|width += books[j][0]|Accumulate thickness of book j onto the current shelf|將第 j 本書的厚度累加至當前書架寬度]]\n                [[mod|if width > shelfWidth:|Stop extending the current shelf once cumulative thickness exceeds shelfWidth|當累計厚度超過書架寬度上限 shelfWidth 時提早終止內層迴圈]]\n                    break\n                [[new|max_h = max(max_h, books[j][1])|Update current shelf height with the tallest book included so far|更新當前書架層的最大書本高度]]\n                [[mod|dp[i] = min(dp[i], dp[j] + max_h)|Minimize total height by placing books[j:i] on a new shelf below optimal dp[j] height|將 books[j:i] 置於新的一層書架並加上前 j 本書的最優高度 dp[j]，更新最小總高度]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "books": [[1, 1], [2, 3], [2, 3], [1, 1], [1, 1], [1, 1], [1, 2]],
+        "shelfWidth": 4
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "books": [[1, 3], [2, 4], [3, 2]],
+        "shelfWidth": 6
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "books": [[3, 5]],
+        "shelfWidth": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "books": [[4, 2], [4, 5], [4, 3]],
+        "shelfWidth": 4
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "books": [[1, 2], [2, 7], [1, 3], [2, 4]],
+        "shelfWidth": 10
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "books": [[1, 1], [2, 3], [2, 3]],
+        "shelfWidth": 4
+      },
+      "expected": 4
+    }
+  ]
+}
