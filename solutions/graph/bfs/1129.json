@@ -1,0 +1,166 @@
+{
+  "problemId": 1129,
+  "titleSlug": "shortest-path-with-alternating-colors",
+  "title": "Shortest Path with Alternating Colors",
+  "titleZh": "顏色交替的最短路徑",
+  "difficulty": "Medium",
+  "rating": 1779.8,
+  "contest": "Weekly Contest 146",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-path-with-alternating-colors/",
+  "officialTags": [
+    "Breadth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "n": "有向圖的節點總數（編號 0 至 n - 1）",
+    "redEdges": "輸入的紅色有向邊列表 [ai, bi]",
+    "blueEdges": "輸入的藍色有向邊列表 [uj, vj]",
+    "graph": "依邊顏色分層的有向鄰接表（graph[0] 為紅邊、graph[1] 為藍邊）",
+    "u": "建圖時有向邊的起點節點",
+    "v": "建圖時有向邊的終點節點",
+    "visited": "visited（二維狀態造訪表 visited[node][color]，記錄是否曾以顏色 color 抵達 node）",
+    "level": "level（當前 BFS 層待展開的 (node, color) 狀態列表，初始包含 (0, 0) 與 (0, 1)）",
+    "next_level": "next_level（下一層新探索到的 (neighbor, next_color) 狀態列表）",
+    "ans": "從節點 0 到各節點的最短交替顏色路徑長度陣列，無法抵達為 -1",
+    "dist": "當前 BFS 層對應的路徑長度（經過的邊數，起始為 0）",
+    "node": "node（當前展開的節點編號）",
+    "color": "抵達當前節點所走的最後一條邊顏色（0 表紅邊、1 表藍邊）",
+    "next_color": "下一步必須走的交替邊顏色（1 - color）",
+    "neighbor": "neighbor（沿著 next_color 有向出邊可抵達的鄰居節點）"
+  },
+  "complexity": {
+    "time": "O(n + E) where E = len(redEdges) + len(blueEdges) (each of the 2n (node, color) states is enqueued at most once and each directed edge is traversed at most once)",
+    "space": "O(n + E) (two color-partitioned adjacency lists store E directed edges, and visited/level hold at most 2n states)"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），並將節點擴展為 (node, color) 狀態空間的多源 BFS。首先建立兩份有向鄰接表 graph[0]（紅邊）與 graph[1]（藍邊），允許自環與平行邊自然共存。由於從起點 0 出發的第一條邊可紅可藍，我們將 visited[0][0] 與 visited[0][1] 皆標記為 True，並以雙起點 level = [(0, 0), (0, 1)] 啟動逐層 BFS，同時初始化 ans = [-1] * n 與 dist = 0。每層展開 (node, color) 時，若 ans[node] 仍為 -1 則記錄當前最短距離 dist；接著計算下一條邊的必選顏色 next_color = 1 - color，僅遍歷 graph[next_color][node] 中的鄰居 neighbor，若狀態 (neighbor, next_color) 尚未造訪便標記並加入 next_level。同一節點允許分別以紅邊與藍邊各抵達一次（處理需經自環或環路換色才能續走的情形），同時避免重複展開相同狀態。整層展開完畢後將 dist 加 1，最後回傳 ans。時間與空間複雜度皆為 O(n + E)。",
+  "entryPoint": "shortestAlternatingPaths",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def shortestAlternatingPaths(self, n: int, redEdges: List[List[int]], blueEdges: List[List[int]]) -> List[int]:",
+    "        graph = [[[] for _ in range(n)] for _ in range(2)]  # <- [NEW] 為紅邊（0）與藍邊（1）分別建立有向鄰接表",
+    "        for u, v in redEdges:",
+    "            graph[0][u].append(v)",
+    "        for u, v in blueEdges:",
+    "            graph[1][u].append(v)",
+    "",
+    "        visited = [[False, False] for _ in range(n)]  # <- [MOD] 改為依 (node, color) 二維狀態記錄造訪與否，區分抵達該節點的最後邊顏色",
+    "        visited[0][0] = visited[0][1] = True  # <- [MOD] 將起點 0 的兩種初始顏色狀態皆標記為已造訪",
+    "        level = [(0, 0), (0, 1)]  # <- [MOD] 以多源狀態 (0, 0) 與 (0, 1) 作為起始層，允許從起點出發的第一條邊為紅或藍",
+    "        ans = [-1] * n  # <- [NEW] 初始化各節點的最短交替路徑長度為 -1（表示尚未可達）",
+    "        dist = 0  # <- [NEW] 以 BFS 層數記錄從起點 0 出發的當前路徑長度",
+    "",
+    "        while level:",
+    "            next_level = []",
+    "            for node, color in level:  # <- [MOD] 從當前層解包節點編號與抵達該節點的最後一條邊顏色",
+    "                if ans[node] == -1:  # <- [NEW] 首次以任意顏色抵達節點時記錄其最短距離（不覆寫更短結果）",
+    "                    ans[node] = dist",
+    "                next_color = 1 - color  # <- [NEW] 切換下一條邊的顏色（0 與 1 互換）以維持紅藍交替條件",
+    "                for neighbor in graph[next_color][node]:  # <- [MOD] 僅遍歷符合下一交替顏色的有向出邊鄰居",
+    "                    if not visited[neighbor][next_color]:  # <- [MOD] 檢查 (neighbor, next_color) 狀態是否尚未造訪",
+    "                        visited[neighbor][next_color] = True  # <- [MOD] 將 (neighbor, next_color) 狀態標記為已造訪以避免重複展開",
+    "                        next_level.append((neighbor, next_color))  # <- [MOD] 將下一狀態 (neighbor, next_color) 加入下一層待展開列表",
+    "            level = next_level",
+    "            dist += 1  # <- [NEW] 完成一整層狀態展開後將路徑長度加 1",
+    "",
+    "        return ans  # <- [NEW] 回傳從節點 0 到所有節點的最短交替顏色路徑長度陣列"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def shortestAlternatingPaths(self, n: int, redEdges: List[List[int]], blueEdges: List[List[int]]) -> List[int]:\n        [[new|graph = [[[] for _ in range(n)] for _ in range(2)]|Build separate adjacency lists for red (0) and blue (1) directed edges|為紅邊（0）與藍邊（1）分別建立有向鄰接表]]\n        for u, v in redEdges:\n            graph[0][u].append(v)\n        for u, v in blueEdges:\n            graph[1][u].append(v)\n\n        [[mod|visited = [[False, False] for _ in range(n)]|Track visited states per (node, last_color) pair instead of per node alone|改為依 (node, color) 二維狀態記錄造訪與否，區分抵達該節點的最後邊顏色]]\n        [[mod|visited[0][0] = visited[0][1] = True|Mark both starting color states at node 0 as visited|將起點 0 的兩種初始顏色狀態皆標記為已造訪]]\n        [[mod|level = [(0, 0), (0, 1)]|Seed multi-source state-space BFS with both (0, red) and (0, blue) so the first edge can be either color|以多源狀態 (0, 0) 與 (0, 1) 作為起始層，允許從起點出發的第一條邊為紅或藍]]\n        [[new|ans = [-1] * n|Initialize shortest alternating path lengths to -1 for unreachable nodes|初始化各節點的最短交替路徑長度為 -1（表示尚未可達）]]\n        [[new|dist = 0|Track current BFS layer distance from node 0|以 BFS 層數記錄從起點 0 出發的當前路徑長度]]\n\n        while level:\n            next_level = []\n            [[mod|for node, color in level:|Unpack both the current node and the color of the last edge used to reach it|從當前層解包節點編號與抵達該節點的最後一條邊顏色]]\n                [[new|if ans[node] == -1:|Record the shortest distance the first time a node is reached via any color|首次以任意顏色抵達節點時記錄其最短距離（不覆寫更短結果）]]\n                    ans[node] = dist\n                [[new|next_color = 1 - color|Flip edge color (0 <-> 1) to enforce strictly alternating edge colors|切換下一條邊的顏色（0 與 1 互換）以維持紅藍交替條件]]\n                [[mod|for neighbor in graph[next_color][node]:|Traverse only outgoing edges matching the required next color|僅遍歷符合下一交替顏色的有向出邊鄰居]]\n                    [[mod|if not visited[neighbor][next_color]:|Check whether the (neighbor, next_color) state has not been visited|檢查 (neighbor, next_color) 狀態是否尚未造訪]]\n                        [[mod|visited[neighbor][next_color] = True|Mark the (neighbor, next_color) state as visited before enqueuing|將 (neighbor, next_color) 狀態標記為已造訪以避免重複展開]]\n                        [[mod|next_level.append((neighbor, next_color))|Enqueue the next state pair (neighbor, next_color) into the next BFS layer|將下一狀態 (neighbor, next_color) 加入下一層待展開列表]]\n            level = next_level\n            [[new|dist += 1|Increment path distance by 1 after expanding a full BFS level|完成一整層狀態展開後將路徑長度加 1]]\n\n        [[new|return ans|Return shortest alternating path distances from node 0 to all nodes|回傳從節點 0 到所有節點的最短交替顏色路徑長度陣列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "redEdges": [
+          [0, 1],
+          [1, 2]
+        ],
+        "blueEdges": []
+      },
+      "expected": [0, 1, -1]
+    },
+    {
+      "input": {
+        "n": 3,
+        "redEdges": [
+          [0, 1]
+        ],
+        "blueEdges": [
+          [2, 1]
+        ]
+      },
+      "expected": [0, 1, -1]
+    },
+    {
+      "input": {
+        "n": 4,
+        "redEdges": [
+          [0, 1],
+          [2, 3]
+        ],
+        "blueEdges": [
+          [1, 2]
+        ]
+      },
+      "expected": [0, 1, 2, 3]
+    },
+    {
+      "input": {
+        "n": 3,
+        "redEdges": [
+          [0, 1],
+          [1, 2]
+        ],
+        "blueEdges": [
+          [1, 1]
+        ]
+      },
+      "expected": [0, 1, 3]
+    },
+    {
+      "input": {
+        "n": 4,
+        "redEdges": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "blueEdges": [
+          [0, 1],
+          [1, 2]
+        ]
+      },
+      "expected": [0, 1, 2, 3]
+    },
+    {
+      "input": {
+        "n": 1,
+        "redEdges": [],
+        "blueEdges": []
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "n": 5,
+        "redEdges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "blueEdges": [
+          [1, 2],
+          [2, 3],
+          [3, 1]
+        ]
+      },
+      "expected": [0, 1, 2, 3, 7]
+    }
+  ]
+}

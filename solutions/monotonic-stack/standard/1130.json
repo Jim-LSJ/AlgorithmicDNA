@@ -1,0 +1,94 @@
+{
+  "problemId": 1130,
+  "titleSlug": "minimum-cost-tree-from-leaf-values",
+  "title": "Minimum Cost Tree From Leaf Values",
+  "titleZh": "葉值的最小代價生成樹",
+  "difficulty": "Medium",
+  "rating": 1919.2,
+  "contest": "Weekly Contest 146",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-tree-from-leaf-values/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Stack",
+    "Greedy",
+    "Monotonic Stack",
+    "Cartesian Tree"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "arr": "輸入的葉節點正整數陣列（對應模板中的 nums）",
+    "res": "累加所有非葉節點值的最小代價總和",
+    "stack": "維護嚴格單調遞減的葉節點值堆疊，底部放置無限大哨兵（對應模板中的 stack）",
+    "num": "當前遍歷到的葉節點數值（對應模板中的 num）",
+    "mid": "從堆疊彈出、待與左右較小相鄰節點合併的局部極小葉節點值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "將建立最小代價二元樹的問題轉化為貪心合併相鄰元素：每次選擇一個局部極小值 mid，將其與左右兩側較小的相鄰元素合併（消去較小者 mid，保留較大者作為子樹最大值），代價為 mid * min(左鄰, 右鄰)。採用單調遞減堆疊（Monotonic Stack）並在底部放置 float(\"inf\") 哨兵簡化邊界判斷：遍歷每個葉節點 num 時，只要棧頂元素 stack[-1] <= num，便彈出 mid = stack.pop() 並將 mid * min(stack[-1], num) 累加至 res，隨後將 num 壓入堆疊。遍歷結束後，堆疊內僅剩嚴格遞減序列（含底部哨兵），只要 len(stack) > 2 便由右至左依序彈出並累加 stack.pop() * stack[-1]。每個元素至多入棧與出棧各一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "mctFromLeafValues",
+  "devPreview": [
+    "class Solution:",
+    "    def mctFromLeafValues(self, arr: list[int]) -> int:",
+    "        res = 0  # <- [NEW] 初始化非葉節點代價總和",
+    "        stack = [float(\"inf\")]  # <- [MOD] 以無限大哨兵初始化單調遞減堆疊，避免判斷堆疊為空",
+    "        for num in arr:",
+    "            while stack[-1] <= num:  # <- [MOD] 維護嚴格單調遞減堆疊，當棧頂元素小於等於 num 時彈出",
+    "                mid = stack.pop()  # <- [MOD] 彈出局部極小葉節點，準備與左右相鄰較小者合併",
+    "                res += mid * min(stack[-1], num)  # <- [NEW] 將彈出值與左右兩側較小鄰居的乘積累加至總代價",
+    "            stack.append(num)",
+    "        while len(stack) > 2:  # <- [NEW] 將堆疊中剩餘遞減元素由右至左依序合併",
+    "            res += stack.pop() * stack[-1]  # <- [NEW] 將每個彈出元素與其左側相鄰較大元素的乘積累加至總代價",
+    "        return res  # <- [MOD] 回傳所有非葉節點的最小代價總和"
+  ],
+  "annotatedCode": "class Solution:\n    def mctFromLeafValues(self, arr: list[int]) -> int:\n        [[new|res = 0|Initialize the accumulated sum of non-leaf node values|初始化非葉節點代價總和]]\n        [[mod|stack = [float(\"inf\")]|Initialize the monotonic decreasing stack with an infinity sentinel to avoid empty-stack checks|以無限大哨兵初始化單調遞減堆疊，避免判斷堆疊為空]]\n        for num in arr:\n            [[mod|while stack[-1] <= num:|Maintain a strictly decreasing stack by popping elements less than or equal to num|維護嚴格單調遞減堆疊，當棧頂元素小於等於 num 時彈出]]\n                [[mod|mid = stack.pop()|Pop the local minimum leaf to merge with its smaller adjacent neighbor|彈出局部極小葉節點，準備與左右相鄰較小者合併]]\n                [[new|res += mid * min(stack[-1], num)|Accumulate the merge cost using the smaller of the left and right neighbors|將彈出值與左右兩側較小鄰居的乘積累加至總代價]]\n            stack.append(num)\n        [[new|while len(stack) > 2:|Merge remaining strictly decreasing elements in the stack from right to left|將堆疊中剩餘遞減元素由右至左依序合併]]\n            [[new|res += stack.pop() * stack[-1]|Add the product of each popped element and its immediately larger left neighbor|將每個彈出元素與其左側相鄰較大元素的乘積累加至總代價]]\n        [[mod|return res|Return the minimum possible sum of all non-leaf node values|回傳所有非葉節點的最小代價總和]]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [6, 2, 4]
+      },
+      "expected": 32
+    },
+    {
+      "input": {
+        "arr": [4, 11]
+      },
+      "expected": 44
+    },
+    {
+      "input": {
+        "arr": [1, 2, 3, 4]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "arr": [4, 3, 2, 1]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "arr": [5, 5, 5]
+      },
+      "expected": 50
+    },
+    {
+      "input": {
+        "arr": [15, 13, 5, 3, 15]
+      },
+      "expected": 500
+    },
+    {
+      "input": {
+        "arr": [7, 12, 8, 10]
+      },
+      "expected": 284
+    }
+  ]
+}
