@@ -1,0 +1,117 @@
+{
+  "problemId": 1080,
+  "titleSlug": "insufficient-nodes-in-root-to-leaf-paths",
+  "title": "Insufficient Nodes in Root to Leaf Paths",
+  "titleZh": "根到葉路徑上的不足節點",
+  "difficulty": "Medium",
+  "rating": 1804.6,
+  "contest": "Weekly Contest 140",
+  "leetcodeUrl": "https://leetcode.com/problems/insufficient-nodes-in-root-to-leaf-paths/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "limit": "根到葉路徑總和必須達到的最小門檻值",
+    "postorder": "後序遞迴函式（對應模板的 postorder），修剪以 node 為根且剩餘門檻為 remaining 的子樹並回傳修剪後的根節點",
+    "node": "當前進行後序走訪的二元樹節點（對應模板的 node）",
+    "remaining": "從當前節點走到葉節點尚需達到的剩餘總和門檻（初始為 limit，每向下一層減去當前節點值）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h) (recursion stack, where h is the height of the tree, O(n) worst case for skewed trees)"
+  },
+  "summary": "一個節點是否為不足節點，取決於經過它的所有根到葉路徑總和是否皆嚴格小於 limit，必須先完成左右子樹的剪枝才能決定當前節點是否留存，因此契合二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)）。在 postorder(node, remaining) 中，以 remaining 追蹤從當前節點到葉節點尚需達到的門檻：若當前節點原本就是葉節點（not node.left and not node.right），直接判斷 node.val < remaining 決定剪除或保留；若為內部節點，則先以 remaining - node.val 分別遞迴修剪左右子樹並更新指標，最後在後序位置檢查若左右子樹皆已被剪空（not node.left and not node.right），代表所有經過此內部節點的路徑皆不足，必須回傳 None 將其一併刪除，否則保留並回傳 node。每個節點僅拜訪一次，時間複雜度為 O(n)，遞迴堆疊空間複雜度為 O(h)。",
+  "entryPoint": "sufficientSubset",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def sufficientSubset(self, root: Optional[TreeNode], limit: int) -> Optional[TreeNode]:",
+    "        def postorder(node: Optional[TreeNode], remaining: int) -> Optional[TreeNode]:  # <- [MOD] 擴充後序函式參數，攜帶剩餘門檻 remaining 並回傳修剪後的子樹根節點",
+    "            if not node:",
+    "                return None",
+    "            if not node.left and not node.right:  # <- [NEW] 遞迴前先判斷原葉節點，避免與子樹被剪空的內部節點混淆",
+    "                return None if node.val < remaining else node  # <- [NEW] 若根到該葉路徑總和小於門檻則剪除，否則保留",
+    "            node.left = postorder(node.left, remaining - node.val)  # <- [MOD] 以更新後的剩餘門檻遞迴修剪左子樹，並重新掛接回傳結果",
+    "            node.right = postorder(node.right, remaining - node.val)  # <- [MOD] 以更新後的剩餘門檻遞迴修剪右子樹，並重新掛接回傳結果",
+    "            if not node.left and not node.right:  # <- [MOD] 後序判斷：若左右子樹皆已被剪空，代表經過此節點的所有路徑皆不足（取代原模板的 print）",
+    "                return None  # <- [NEW] 剪除此內部節點，因已無任何合法根到葉路徑經過它",
+    "            return node  # <- [NEW] 至少有一側子樹留存，保留並回傳當前節點",
+    "",
+    "        return postorder(root, limit)  # <- [NEW] 從根節點以初始門檻 limit 啟動後序剪枝並回傳結果"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def sufficientSubset(self, root: Optional[TreeNode], limit: int) -> Optional[TreeNode]:\n        [[mod|def postorder(node: Optional[TreeNode], remaining: int) -> Optional[TreeNode]:|Extend postorder signature with remaining threshold and pruned root return|擴充後序函式參數，攜帶剩餘門檻 remaining 並回傳修剪後的子樹根節點]]\n            if not node:\n                return None\n            [[new|if not node.left and not node.right:|Check original leaf before recursion to distinguish from pruned internal nodes|遞迴前先判斷原葉節點，避免與子樹被剪空的內部節點混淆]]\n                [[new|return None if node.val < remaining else node|Prune leaf if root-to-leaf path sum is below limit, otherwise keep it|若根到該葉路徑總和小於門檻則剪除，否則保留]]\n            [[mod|node.left = postorder(node.left, remaining - node.val)|Prune left subtree with updated remaining threshold and reattach result|以更新後的剩餘門檻遞迴修剪左子樹，並重新掛接回傳結果]]\n            [[mod|node.right = postorder(node.right, remaining - node.val)|Prune right subtree with updated remaining threshold and reattach result|以更新後的剩餘門檻遞迴修剪右子樹，並重新掛接回傳結果]]\n            [[mod|if not node.left and not node.right:|Postorder check: if both subtrees were pruned, every path through this node is insufficient (replaces print)|後序判斷：若左右子樹皆已被剪空，代表經過此節點的所有路徑皆不足（取代原模板的 print）]]\n                [[new|return None|Delete this internal node since no valid root-to-leaf path passes through it|剪除此內部節點，因已無任何合法根到葉路徑經過它]]\n            [[new|return node|Keep current node since at least one child subtree survived|至少有一側子樹留存，保留並回傳當前節點]]\n\n        [[new|return postorder(root, limit)|Start postorder pruning from root with initial threshold limit|從根節點以初始門檻 limit 啟動後序剪枝並回傳結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [1, 2, 3, 4, -99, -99, 7, 8, 9, -99, -99, 12, 13, -99, 14],
+        "limit": 1
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [1, 2, 3, 4, null, null, 7, 8, 9, null, 14]
+    },
+    {
+      "input": {
+        "root": [5, 4, 8, 11, null, 17, 4, 7, 1, null, null, 5, 3],
+        "limit": 22
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [5, 4, 8, 11, null, 17, 4, 7, null, null, null, 5]
+    },
+    {
+      "input": {
+        "root": [1, 2, -3, -5, null, 4, null],
+        "limit": -1
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [1, null, -3, 4]
+    },
+    {
+      "input": {
+        "root": [5],
+        "limit": 5
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [5]
+    },
+    {
+      "input": {
+        "root": [5],
+        "limit": 6
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [1, 2, 3],
+        "limit": 10
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "root": [10, -20],
+        "limit": 5
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": []
+    }
+  ]
+}
