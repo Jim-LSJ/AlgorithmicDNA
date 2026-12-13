@@ -1212,6 +1212,27 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and "aaa" not in actual
                 and "bbb" not in actual
             )
+        elif tc.get("matrixDistOrderTest"):
+            _rows, _cols = inp["rows"], inp["cols"]
+            _rc, _cc = inp["rCenter"], inp["cCenter"]
+            if (
+                isinstance(actual, list)
+                and len(actual) == _rows * _cols
+                and all(
+                    isinstance(cell, list)
+                    and len(cell) == 2
+                    and type(cell[0]) is int
+                    and type(cell[1]) is int
+                    and 0 <= cell[0] < _rows
+                    and 0 <= cell[1] < _cols
+                    for cell in actual
+                )
+                and len({(cell[0], cell[1]) for cell in actual}) == _rows * _cols
+            ):
+                _dists = [abs(r - _rc) + abs(c - _cc) for r, c in actual]
+                matched = all(_dists[i] <= _dists[i + 1] for i in range(len(_dists) - 1))
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
