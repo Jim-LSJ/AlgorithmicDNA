@@ -1,0 +1,245 @@
+{
+  "problemId": 1310,
+  "titleSlug": "xor-queries-of-a-subarray",
+  "title": "XOR Queries of a Subarray",
+  "titleZh": "子陣列 XOR 查詢",
+  "difficulty": "Medium",
+  "rating": 1459.8,
+  "contest": "Weekly Contest 170",
+  "leetcodeUrl": "https://leetcode.com/problems/xor-queries-of-a-subarray/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "arr": "輸入的正整數陣列",
+    "queries": "查詢陣列，每筆為 [left, right]，代表欲計算區間 XOR 的閉區間索引範圍",
+    "prefix": "長度為 len(arr) + 1 的 1-indexed 前綴 XOR 陣列，prefix[0] = 0 作為哨兵，prefix[i + 1] 儲存 arr[0..i] 的 XOR 累積結果",
+    "i": "建立前綴 XOR 陣列時遍歷 arr 的 0-indexed 索引",
+    "num": "當前遍歷到的陣列元素 arr[i]",
+    "res": "儲存每筆查詢區間 XOR 結果的回傳陣列",
+    "left": "當前查詢閉區間的左邊界索引（含）",
+    "right": "當前查詢閉區間的右邊界索引（含）"
+  },
+  "complexity": {
+    "time": "O(n + q)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求針對靜態陣列 arr 多次查詢任意閉區間 [left, right] 內所有元素的 XOR 結果。套用一維前綴和模板（range-sum_1.py），將加法前綴和改為 XOR 前綴陣列：預先建立長度為 len(arr) + 1 的陣列 prefix，令 prefix[0] = 0 作為哨兵，並依序計算 prefix[i + 1] = prefix[i] ^ arr[i]。由於 XOR 運算具備結合律、交換律以及自反性（a ^ a = 0 且 a ^ 0 = a），查詢閉區間 [left, right] 時，計算 prefix[right + 1] ^ prefix[left] 會將 arr[0..left - 1] 的前綴部分兩兩抵銷，直接以 O(1) 時間精確還原 arr[left] ^ ... ^ arr[right]，且無需針對 left == 0 做額外邊界判斷。建表時間為 O(n)，回答 q 筆查詢為 O(q)，整體時間複雜度為 O(n + q)，空間複雜度為 O(n)。",
+  "entryPoint": "xorQueries",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def xorQueries(self, arr: List[int], queries: List[List[int]]) -> List[int]:",
+    "        prefix = [0] * (len(arr) + 1)",
+    "        for i, num in enumerate(arr):",
+    "            prefix[i + 1] = prefix[i] ^ num  # <- [MOD] 將前綴加法改為前綴 XOR 累積運算",
+    "",
+    "        res = []",
+    "        for left, right in queries:",
+    "            res.append(prefix[right + 1] ^ prefix[left])  # <- [MOD] 利用 XOR 自反性以 prefix[right + 1] ^ prefix[left] 在 O(1) 時間抵銷前綴並取得區間 XOR",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def xorQueries(self, arr: List[int], queries: List[List[int]]) -> List[int]:\n        prefix = [0] * (len(arr) + 1)\n        for i, num in enumerate(arr):\n            [[mod|prefix[i + 1] = prefix[i] ^ num|Replace prefix addition with prefix XOR accumulation|將前綴加法改為前綴 XOR 累積運算]]\n\n        res = []\n        for left, right in queries:\n            [[mod|res.append(prefix[right + 1] ^ prefix[left])|Use self-inverse XOR property to cancel arr[0..left-1] and get range XOR in O(1)|利用 XOR 自反性以 prefix[right + 1] ^ prefix[left] 在 O(1) 時間抵銷前綴並取得區間 XOR]]\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          1,
+          3,
+          4,
+          8
+        ],
+        "queries": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        7,
+        14,
+        8
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          4,
+          8,
+          2,
+          10
+        ],
+        "queries": [
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        8,
+        0,
+        4,
+        4
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          16
+        ],
+        "queries": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        16
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "queries": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        7,
+        0
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1000000000,
+          999999999,
+          536870912,
+          1000000000
+        ],
+        "queries": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        1000000000,
+        1023,
+        463129087,
+        463129087,
+        463129088
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "queries": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        31,
+        14,
+        14,
+        4,
+        7
+      ]
+    }
+  ]
+}
