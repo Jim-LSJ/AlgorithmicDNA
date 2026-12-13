@@ -1,0 +1,190 @@
+{
+  "problemId": 1224,
+  "titleSlug": "maximum-equal-frequency",
+  "title": "Maximum Equal Frequency",
+  "titleZh": "最大相等頻率",
+  "difficulty": "Hard",
+  "rating": 2050.7,
+  "contest": "Weekly Contest 158",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-equal-frequency/",
+  "officialTags": [
+    "Array",
+    "Hash Table"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "count": "記錄每個數值在目前前綴中出現次數的雜湊表",
+    "freq": "記錄每個出現次數各自對應多少個相異數值的雜湊表",
+    "max_freq": "目前前綴中所有數值的最大出現次數",
+    "length": "目前掃描到的前綴長度（i + 1）",
+    "ans": "目前找到符合條件的最長前綴長度"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "使用雙層雜湊計數表單趟掃描陣列前綴：count[num] 記錄每個數值目前的出現次數，freq[c] 記錄出現次數恰為 c 的相異數值個數，並同步維護目前前綴的最大出現次數 max_freq。對長度為 length = i + 1 的前綴，恰好刪除一個元素後能使剩餘數值出現次數完全相等，當且僅當滿足以下三種情況之一：(1) max_freq == 1（所有元素皆只出現 1 次，刪除任一個即可）；(2) freq[max_freq] * max_freq + 1 == length（除了一個只出現 1 次的元素外，其餘元素皆出現 max_freq 次）；(3) freq[max_freq] == 1 且 freq[max_freq - 1] * (max_freq - 1) + max_freq == length（恰有一個元素出現 max_freq 次，其餘元素皆出現 max_freq - 1 次，此式同時涵蓋全部元素皆相同的情形）。每當條件成立即更新最長前綴長度 ans。時間複雜度為 O(n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "maxEqualFreq",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxEqualFreq(self, nums: List[int]) -> int:",
+    "        count = defaultdict(int)",
+    "        freq = defaultdict(int)  # <- [NEW] 記錄每個出現次數各自對應多少個相異數值",
+    "        max_freq = 0",
+    "        ans = 0",
+    "",
+    "        for i, num in enumerate(nums):",
+    "            old_c = count[num]",
+    "            if old_c > 0:",
+    "                freq[old_c] -= 1  # <- [NEW] 將舊出現次數對應的數值個數減 1",
+    "            new_c = old_c + 1",
+    "            count[num] = new_c",
+    "            freq[new_c] += 1  # <- [NEW] 將新出現次數對應的數值個數加 1",
+    "            max_freq = max(max_freq, new_c)  # <- [NEW] 維護目前前綴中的最大出現次數",
+    "",
+    "            length = i + 1",
+    "            if (",
+    "                max_freq == 1  # <- [NEW] 情況一：所有元素皆只出現 1 次，刪除任一元素即可",
+    "                or freq[max_freq] * max_freq + 1 == length  # <- [NEW] 情況二：其餘元素皆出現 max_freq 次，僅有一個多餘元素出現 1 次",
+    "                or (freq[max_freq] == 1 and freq[max_freq - 1] * (max_freq - 1) + max_freq == length)  # <- [NEW] 情況三：恰有一個元素出現 max_freq 次，其餘元素皆出現 max_freq - 1 次",
+    "            ):",
+    "                ans = length",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def maxEqualFreq(self, nums: List[int]) -> int:\n        count = defaultdict(int)\n        [[new|freq = defaultdict(int)|Track how many distinct numbers have each occurrence count|記錄每個出現次數各自對應多少個相異數值]]\n        max_freq = 0\n        ans = 0\n\n        for i, num in enumerate(nums):\n            old_c = count[num]\n            if old_c > 0:\n                [[new|freq[old_c] -= 1|Decrement bucket count for the previous frequency|將舊出現次數對應的數值個數減 1]]\n            new_c = old_c + 1\n            count[num] = new_c\n            [[new|freq[new_c] += 1|Increment bucket count for the updated frequency|將新出現次數對應的數值個數加 1]]\n            [[new|max_freq = max(max_freq, new_c)|Maintain the maximum occurrence count in the current prefix|維護目前前綴中的最大出現次數]]\n\n            length = i + 1\n            if (\n                [[new|max_freq == 1|Case 1: every element appears once, so removing any element works|情況一：所有元素皆只出現 1 次，刪除任一元素即可]]\n                [[new|or freq[max_freq] * max_freq + 1 == length|Case 2: all other elements appear max_freq times and one element appears once|情況二：其餘元素皆出現 max_freq 次，僅有一個多餘元素出現 1 次]]\n                [[new|or (freq[max_freq] == 1 and freq[max_freq - 1] * (max_freq - 1) + max_freq == length)|Case 3: exactly one element appears max_freq times and all others appear max_freq - 1 times|情況三：恰有一個元素出現 max_freq 次，其餘元素皆出現 max_freq - 1 次]]\n            ):\n                ans = length\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          1,
+          1,
+          5,
+          3,
+          3,
+          5
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          5
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          3,
+          3,
+          1
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          2,
+          8,
+          9,
+          3,
+          8,
+          1,
+          5,
+          2,
+          3,
+          7,
+          6
+        ]
+      },
+      "expected": 8
+    }
+  ]
+}

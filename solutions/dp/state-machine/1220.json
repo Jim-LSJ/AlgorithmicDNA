@@ -1,0 +1,93 @@
+{
+  "problemId": 1220,
+  "titleSlug": "count-vowels-permutation",
+  "title": "Count Vowels Permutation",
+  "titleZh": "統計元音字母序列的數目",
+  "difficulty": "Hard",
+  "rating": 1729.6,
+  "contest": "Weekly Contest 157",
+  "leetcodeUrl": "https://leetcode.com/problems/count-vowels-permutation/",
+  "officialTags": [
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/state-machine"
+  ],
+  "templateVariant": "patterns/dp/state-machine_1.py",
+  "variableMapping": {
+    "n": "欲組成的元音字串長度（需進行 n - 1 次狀態轉移）",
+    "MOD": "題目指定的取模常數 10**9 + 7",
+    "moves": "長度為 5 的固定轉移表，索引 0..4 對應 a/e/i/o/u，記錄每個元音後可合法接續的下一個元音索引",
+    "dp": "對應模板滾動狀態，長度為 5 的陣列，dp[vowel] 代表目前長度下以元音 vowel 結尾的合法字串總數",
+    "next_dp": "暫存下一長度各元音結尾的合法字串總數，避免滾動更新時覆蓋前一步狀態",
+    "vowel": "當前枚舉的結尾元音索引（0..4 依序對應 a、e、i、o、u）",
+    "nxt": "依題目規則可接在 vowel 之後的下一個合法元音索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求計算長度為 n 且滿足五個元音相鄰接續規則的字串總數（對 10^9 + 7 取模）。套用狀態機動態規劃（state-machine_1.py）的滾動狀態思維，將五個元音 a、e、i、o、u 依序編碼為狀態 0..4，並預先建立固定有向轉移表 moves：a(0) 僅能接 e(1)、e(1) 可接 a(0) 或 i(2)、i(2) 可接除 i 以外的四個元音、o(3) 可接 i(2) 或 u(4)、u(4) 僅能接 a(0)。長度為 1 時每個元音各對應 1 種合法字串，故初始化 dp = [1] * 5；接著執行 n - 1 次滾動轉移，每步建立 next_dp = [0] * 5，將各狀態 dp[vowel] 累加至所有可達狀態 next_dp[nxt] 並對 MOD 取模後更新 dp = next_dp。最後加總 5 個終止狀態並取模即為答案。因狀態數與轉移邊數皆為常數（5 個狀態、10 條有向邊），時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "countVowelPermutation",
+  "devPreview": [
+    "class Solution:",
+    "    def countVowelPermutation(self, n: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        moves = ((1,), (0, 2), (0, 1, 3, 4), (2, 4), (0,))  # <- [NEW] 建立五個元音（0..4 對應 a/e/i/o/u）的合法後繼轉移表",
+    "        dp = [1] * 5  # <- [MOD] 將模板的 2 個純量狀態擴展為 5 個元音滾動狀態，長度 1 時各為 1 種",
+    "",
+    "        for _ in range(n - 1):",
+    "            next_dp = [0] * 5",
+    "            for vowel in range(5):",
+    "                for nxt in moves[vowel]:",
+    "                    next_dp[nxt] = (next_dp[nxt] + dp[vowel]) % MOD  # <- [MOD] 依元音轉移表累加方案數至下一個合法狀態並取模",
+    "            dp = next_dp",
+    "",
+    "        return sum(dp) % MOD  # <- [MOD] 加總 5 個元音結尾狀態的方案數並取模回傳"
+  ],
+  "annotatedCode": "class Solution:\n    def countVowelPermutation(self, n: int) -> int:\n        MOD = 10**9 + 7\n        [[new|moves = ((1,), (0, 2), (0, 1, 3, 4), (2, 4), (0,))|Precompute valid next-vowel transitions for a, e, i, o, u (indices 0..4)|建立五個元音（0..4 對應 a/e/i/o/u）的合法後繼轉移表]]\n        [[mod|dp = [1] * 5|Expand the 2 scalar states into 5 vowel states initialized to 1 for length 1|將模板的 2 個純量狀態擴展為 5 個元音滾動狀態，長度 1 時各為 1 種]]\n\n        for _ in range(n - 1):\n            next_dp = [0] * 5\n            for vowel in range(5):\n                for nxt in moves[vowel]:\n                    [[mod|next_dp[nxt] = (next_dp[nxt] + dp[vowel]) % MOD|Accumulate valid sequence counts into each reachable next vowel modulo MOD|依元音轉移表累加方案數至下一個合法狀態並取模]]\n            dp = next_dp\n\n        [[mod|return sum(dp) % MOD|Sum all 5 valid ending vowel states modulo MOD instead of returning one state|加總 5 個元音結尾狀態的方案數並取模回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": 68
+    },
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 1739
+    },
+    {
+      "input": {
+        "n": 144
+      },
+      "expected": 18208803
+    },
+    {
+      "input": {
+        "n": 20000
+      },
+      "expected": 759959057
+    }
+  ]
+}
