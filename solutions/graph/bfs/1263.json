@@ -1,0 +1,413 @@
+{
+  "problemId": 1263,
+  "titleSlug": "minimum-moves-to-move-a-box-to-their-target-location",
+  "title": "Minimum Moves to Move a Box to Their Target Location",
+  "titleZh": "推箱子",
+  "difficulty": "Hard",
+  "rating": 2297.1,
+  "contest": "Weekly Contest 163",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-moves-to-move-a-box-to-their-target-location/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Heap (Priority Queue)",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 倉庫網格（'#' 表牆壁、'.' 表空地、'B' 表箱子、'S' 表玩家、'T' 表目標位置）",
+    "m": "網格的列數（高度）",
+    "n": "網格的行數（寬度）",
+    "br": "箱子目前所在的列索引",
+    "bc": "箱子目前所在的行索引",
+    "pr": "玩家目前所在的列索引",
+    "pc": "玩家目前所在的行索引",
+    "tr": "目標位置 'T' 的列索引",
+    "tc": "目標位置 'T' 的行索引",
+    "src": "src（初始狀態四元組 (br, bc, pr, pc)）",
+    "dist": "記錄各 (br, bc, pr, pc) 狀態已知最少推箱次數的雜湊表（取代原模板 visited）",
+    "queue": "queue（雙端佇列，儲存 (pushes, node) 供 0-1 BFS 前端壓入空走、尾端壓入推箱）",
+    "pushes": "抵達當前狀態的累計推箱次數",
+    "node": "node（當前從佇列前端彈出的狀態四元組 (br, bc, pr, pc)）",
+    "dr": "四方向移動的列偏移量",
+    "dc": "四方向移動的行偏移量",
+    "npr": "玩家移動一步後的新列索引",
+    "npc": "玩家移動一步後的新行索引",
+    "nbr": "箱子被推動一格後的新列索引",
+    "nbc": "箱子被推動一格後的新行索引",
+    "neighbor": "neighbor（移動或推箱後的下一個狀態四元組）",
+    "new_pushes": "推動箱子後的累計推箱次數 pushes + 1"
+  },
+  "complexity": {
+    "time": "O(m^2 * n^2)",
+    "space": "O(m^2 * n^2)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），並延伸為 0-1 BFS（雙端佇列最短路徑）來求解推箱子問題的最少推箱次數。將整個盤面編碼為四元組狀態 (br, bc, pr, pc)，分別代表箱子與玩家的座標。由於玩家空走不計入推箱次數（邊權為 0），而玩家步入箱子格並將箱子往前推一格計為 1 次推動（邊權為 1），我們以雜湊表 dist 記錄每個狀態目前已知的最少推箱次數，並在雙端佇列 queue 中存放 (pushes, node)。每次從佇列前端彈出最少推箱次數的狀態：若 pushes > dist[node] 表示過時項目直接略過；若箱子座標 (br, bc) 已抵達目標 (tr, tc) 則立即回傳 pushes（0-1 BFS 保證首次彈出目標時必為最佳解）。接著枚舉玩家四方向移動至合法空地 (npr, npc)：若撞上箱子 (br, bc)，則檢查箱子後方 (nbr, nbc) 是否在界內且非牆壁，合法時以成本 pushes + 1 進行距離鬆弛並從佇列尾端 append；否則為成本 0 的純移動，以原 pushes 進行距離鬆弛並從佇列前端 appendleft。若佇列耗盡仍無法將箱子推至目標，回傳 -1。狀態空間大小至多為 (m * n)^2，時間與空間複雜度皆為 O(m^2 * n^2)。",
+  "entryPoint": "minPushBox",
+  "devPreview": [
+    "from collections import deque",
+    "from math import inf",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minPushBox(self, grid: List[List[str]]) -> int:",
+    "        m, n = len(grid), len(grid[0])",
+    "        br = bc = pr = pc = tr = tc = 0",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                if grid[r][c] == \"B\":",
+    "                    br, bc = r, c",
+    "                elif grid[r][c] == \"S\":",
+    "                    pr, pc = r, c",
+    "                elif grid[r][c] == \"T\":",
+    "                    tr, tc = r, c",
+    "",
+    "        src = (br, bc, pr, pc)",
+    "        dist = {src: 0}  # <- [MOD] 改以字典記錄每個 (br, bc, pr, pc) 狀態的最少推箱次數，取代布林 visited 陣列",
+    "        queue = deque([(0, src)])  # <- [MOD] 佇列改存 (pushes, state) 以執行 0-1 BFS（空走權重 0、推箱權重 1）",
+    "",
+    "        while queue:",
+    "            pushes, node = queue.popleft()",
+    "            if pushes > dist[node]:  # <- [NEW] 跳過已被更少推箱次數覆蓋的過時佇列項目",
+    "                continue",
+    "            br, bc, pr, pc = node",
+    "            if (br, bc) == (tr, tc):  # <- [NEW] 箱子首次抵達目標位置時立即回傳 pushes（0-1 BFS 保證此時必為最少推箱次數）",
+    "                return pushes",
+    "",
+    "            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):  # <- [MOD] 以四方向玩家移動動態展開隱式狀態圖，取代鄰接表遍歷",
+    "                npr, npc = pr + dr, pc + dc",
+    "                if not (0 <= npr < m and 0 <= npc < n) or grid[npr][npc] == \"#\":",
+    "                    continue",
+    "                if (npr, npc) == (br, bc):  # <- [NEW] 玩家步入箱子所在格，觸發朝 (dr, dc) 方向成本為 1 的推箱轉移",
+    "                    nbr, nbc = br + dr, bc + dc",
+    "                    if not (0 <= nbr < m and 0 <= nbc < n) or grid[nbr][nbc] == \"#\":",
+    "                        continue",
+    "                    neighbor = (nbr, nbc, npr, npc)",
+    "                    new_pushes = pushes + 1",
+    "                    if new_pushes < dist.get(neighbor, inf):  # <- [MOD] 對成本為 1 的推箱狀態執行最短推箱距離鬆弛，取代單純的未造訪檢查",
+    "                        dist[neighbor] = new_pushes",
+    "                        queue.append((new_pushes, neighbor))  # <- [MOD] 將成本為 1 的推箱狀態從雙端佇列尾端加入",
+    "                else:",
+    "                    neighbor = (br, bc, npr, npc)",
+    "                    if pushes < dist.get(neighbor, inf):  # <- [MOD] 對未推箱的 0 成本玩家移動狀態執行距離鬆弛",
+    "                        dist[neighbor] = pushes",
+    "                        queue.appendleft((pushes, neighbor))  # <- [NEW] 將 0 成本的空走狀態推入雙端佇列前端，維持 0-1 BFS 的單調性",
+    "",
+    "        return -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom math import inf\nfrom typing import List\n\n\nclass Solution:\n    def minPushBox(self, grid: List[List[str]]) -> int:\n        m, n = len(grid), len(grid[0])\n        br = bc = pr = pc = tr = tc = 0\n        for r in range(m):\n            for c in range(n):\n                if grid[r][c] == \"B\":\n                    br, bc = r, c\n                elif grid[r][c] == \"S\":\n                    pr, pc = r, c\n                elif grid[r][c] == \"T\":\n                    tr, tc = r, c\n\n        src = (br, bc, pr, pc)\n        [[mod|dist = {src: 0}|Track minimum push count per (br, bc, pr, pc) state instead of a boolean visited array|改以字典記錄每個 (br, bc, pr, pc) 狀態的最少推箱次數，取代布林 visited 陣列]]\n        [[mod|queue = deque([(0, src)])|Store (pushes, state) in the deque to run 0-1 BFS with 0-cost walks and 1-cost pushes|佇列改存 (pushes, state) 以執行 0-1 BFS（空走權重 0、推箱權重 1）]]\n\n        while queue:\n            pushes, node = queue.popleft()\n            [[new|if pushes > dist[node]:|Skip stale deque entries already superseded by a lower-push path|跳過已被更少推箱次數覆蓋的過時佇列項目]]\n                continue\n            br, bc, pr, pc = node\n            [[new|if (br, bc) == (tr, tc):|Return pushes immediately when the box reaches target (guaranteed optimal by 0-1 BFS)|箱子首次抵達目標位置時立即回傳 pushes（0-1 BFS 保證此時必為最少推箱次數）]]\n                return pushes\n\n            [[mod|for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):|Explore 4-directional player moves dynamically instead of iterating graph[node]|以四方向玩家移動動態展開隱式狀態圖，取代鄰接表遍歷]]\n                npr, npc = pr + dr, pc + dc\n                if not (0 <= npr < m and 0 <= npc < n) or grid[npr][npc] == \"#\":\n                    continue\n                [[new|if (npr, npc) == (br, bc):|Player steps into the box cell, triggering a 1-cost push in direction (dr, dc)|玩家步入箱子所在格，觸發朝 (dr, dc) 方向成本為 1 的推箱轉移]]\n                    nbr, nbc = br + dr, bc + dc\n                    if not (0 <= nbr < m and 0 <= nbc < n) or grid[nbr][nbc] == \"#\":\n                        continue\n                    neighbor = (nbr, nbc, npr, npc)\n                    new_pushes = pushes + 1\n                    [[mod|if new_pushes < dist.get(neighbor, inf):|Relax shortest push distance for the 1-cost push transition instead of simple visited check|對成本為 1 的推箱狀態執行最短推箱距離鬆弛，取代單純的未造訪檢查]]\n                        dist[neighbor] = new_pushes\n                        [[mod|queue.append((new_pushes, neighbor))|Append 1-cost push state to the back of the deque|將成本為 1 的推箱狀態從雙端佇列尾端加入]]\n                else:\n                    neighbor = (br, bc, npr, npc)\n                    [[mod|if pushes < dist.get(neighbor, inf):|Relax distance for the 0-cost player walk transition without pushing the box|對未推箱的 0 成本玩家移動狀態執行距離鬆弛]]\n                        dist[neighbor] = pushes\n                        [[new|queue.appendleft((pushes, neighbor))|Prepend 0-cost walk state to the front of the deque to preserve 0-1 BFS monotonicity|將 0 成本的空走狀態推入雙端佇列前端，維持 0-1 BFS 的單調性]]\n\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            "T",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            ".",
+            "B",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            "#",
+            "#",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            ".",
+            ".",
+            "S",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            "T",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            ".",
+            "B",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            ".",
+            ".",
+            "S",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            "T",
+            ".",
+            ".",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            "#",
+            "B",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            ".",
+            ".",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            ".",
+            ".",
+            "S",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "S",
+            "B",
+            "T"
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            "B",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            "S",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            "T",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            "#"
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            "T",
+            "S",
+            "B",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            ".",
+            ".",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ],
+          [
+            "#",
+            "T",
+            ".",
+            ".",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            ".",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            "S",
+            ".",
+            "B",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            ".",
+            ".",
+            ".",
+            ".",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ]
+        ]
+      },
+      "expected": 4
+    }
+  ]
+}
