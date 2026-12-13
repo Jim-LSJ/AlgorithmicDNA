@@ -1,0 +1,185 @@
+{
+  "problemId": 1028,
+  "titleSlug": "recover-a-tree-from-preorder-traversal",
+  "title": "Recover a Tree From Preorder Traversal",
+  "titleZh": "從先序遍歷還原二元樹",
+  "difficulty": "Hard",
+  "rating": 1797.5,
+  "contest": "Weekly Contest 132",
+  "leetcodeUrl": "https://leetcode.com/problems/recover-a-tree-from-preorder-traversal/",
+  "officialTags": [
+    "String",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "traversal": "輸入的前序遍歷字串（以連字號 '-' 數量表示節點深度）",
+    "stack": "維護當前從根節點到父節點路徑的 LIFO 堆疊，對應模板的 stack",
+    "i": "掃描字串 traversal 的當前索引指標",
+    "n": "輸入字串 traversal 的總長度",
+    "depth": "當前節點的深度（前導連字號 '-' 的數量）",
+    "val": "解析出的當前節點整數值",
+    "node": "以 val 建立的當前二元樹節點 TreeNode"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "採用堆疊配對（Stack Pair Matching）模板，以迭代深度堆疊從前序遍歷字串還原二元樹，避免退化成 1000 層斜樹時的遞迴深度限制。由於前序遍歷保證先訪問父節點再依序訪問左、右子樹，堆疊 stack 的長度即代表下一個可掛載子節點的預期深度：每次從字串解析出當前節點的前導連字號數量 depth 與數值 val 後，持續從 stack 彈出已完成子樹的節點，直到 len(stack) == depth，此時 stack[-1] 恰好是深度為 depth - 1 的父節點。建立新節點 node 後，依題目「若僅有單一子節點必為左子節點」的保證，優先掛載至 stack[-1].left，若已存在則掛載至 stack[-1].right，再將 node 推入 stack。遍歷結束後，堆疊底部 stack[0] 即為根節點。每個字元僅掃描一次，每個節點至多進出堆疊各一次，時間複雜度為 O(N)，空間複雜度為 O(H)（最壞情況 O(N)）。",
+  "entryPoint": "recoverFromPreorder",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def recoverFromPreorder(self, traversal: str) -> Optional[TreeNode]:",
+    "        stack = []",
+    "        i, n = 0, len(traversal)",
+    "        while i < n:",
+    "            depth = 0  # <- [NEW] 計算前導連字號 '-' 的數量，取得當前節點在樹中的深度",
+    "            while i < n and traversal[i] == \"-\":",
+    "                depth += 1",
+    "                i += 1",
+    "            val = 0  # <- [NEW] 將連續數字字元解析為當前節點的整數值",
+    "            while i < n and traversal[i].isdigit():",
+    "                val = val * 10 + int(traversal[i])",
+    "                i += 1",
+    "            while len(stack) > depth:  # <- [MOD] 持續彈出已完成子樹的節點，直到堆疊頂端恰好為深度 depth - 1 的父節點",
+    "                stack.pop()",
+    "            node = TreeNode(val)",
+    "            if stack:  # <- [NEW] 若堆疊非空，優先將新節點掛載為父節點的左子節點，否則掛載為右子節點",
+    "                if stack[-1].left is None:",
+    "                    stack[-1].left = node",
+    "                else:",
+    "                    stack[-1].right = node",
+    "            stack.append(node)",
+    "        return stack[0]  # <- [MOD] 回傳堆疊底部元素，即還原後的二元樹根節點"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def recoverFromPreorder(self, traversal: str) -> Optional[TreeNode]:\n        stack = []\n        i, n = 0, len(traversal)\n        while i < n:\n            [[new|depth = 0|Count leading dashes to determine the current node depth|計算前導連字號 '-' 的數量，取得當前節點在樹中的深度]]\n            while i < n and traversal[i] == \"-\":\n                depth += 1\n                i += 1\n            [[new|val = 0|Parse consecutive digits into the current node integer value|將連續數字字元解析為當前節點的整數值]]\n            while i < n and traversal[i].isdigit():\n                val = val * 10 + int(traversal[i])\n                i += 1\n            [[mod|while len(stack) > depth:|Pop finished subtrees until stack top is the parent at depth - 1|持續彈出已完成子樹的節點，直到堆疊頂端恰好為深度 depth - 1 的父節點]]\n                stack.pop()\n            node = TreeNode(val)\n            [[new|if stack:|Attach new node as left child first, or right child if left is occupied|若堆疊非空，優先將新節點掛載為父節點的左子節點，否則掛載為右子節點]]\n                if stack[-1].left is None:\n                    stack[-1].left = node\n                else:\n                    stack[-1].right = node\n            stack.append(node)\n        [[mod|return stack[0]|Return the bottom of the stack as the recovered tree root|回傳堆疊底部元素，即還原後的二元樹根節點]]\n",
+  "testCases": [
+    {
+      "input": {
+        "traversal": "1-2--3--4-5--6--7"
+      },
+      "expected": [
+        1,
+        2,
+        5,
+        3,
+        4,
+        6,
+        7
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "traversal": "1-2--3---4-5--6---7"
+      },
+      "expected": [
+        1,
+        2,
+        5,
+        3,
+        null,
+        6,
+        null,
+        4,
+        null,
+        7
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "traversal": "1-401--349---90--88"
+      },
+      "expected": [
+        1,
+        401,
+        null,
+        349,
+        88,
+        90
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "traversal": "42"
+      },
+      "expected": [
+        42
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "traversal": "1-2--3---4----5"
+      },
+      "expected": [
+        1,
+        2,
+        null,
+        3,
+        null,
+        4,
+        null,
+        5
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "traversal": "1000000000-999999999-888888888"
+      },
+      "expected": [
+        1000000000,
+        999999999,
+        888888888
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "traversal": "1-2--3---4----5-6"
+      },
+      "expected": [
+        1,
+        2,
+        6,
+        3,
+        null,
+        null,
+        null,
+        4,
+        null,
+        5
+      ],
+      "treeOutput": true
+    },
+    {
+      "input": {
+        "traversal": "10-20--30--40---50-60--70"
+      },
+      "expected": [
+        10,
+        20,
+        60,
+        30,
+        40,
+        70,
+        null,
+        null,
+        null,
+        50
+      ],
+      "treeOutput": true
+    }
+  ]
+}
