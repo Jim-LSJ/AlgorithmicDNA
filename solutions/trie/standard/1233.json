@@ -1,0 +1,183 @@
+{
+  "problemId": 1233,
+  "titleSlug": "remove-sub-folders-from-the-filesystem",
+  "title": "Remove Sub-Folders from the Filesystem",
+  "titleZh": "刪除子資料夾",
+  "difficulty": "Medium",
+  "rating": 1544.8,
+  "contest": "Weekly Contest 159",
+  "leetcodeUrl": "https://leetcode.com/problems/remove-sub-folders-from-the-filesystem/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Depth-First Search",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含 children 子節點雜湊表與 is_end 資料夾結尾標記",
+    "children": "dict[str, TrieNode]，將資料夾名稱分段映射至下一層 TrieNode",
+    "is_end": "bool，標記從根節點走到此節點是否為輸入中存在的完整資料夾路徑",
+    "folder": "輸入的資料夾路徑字串陣列",
+    "root": "字典樹的空根節點 TrieNode",
+    "path": "目前正在插入或檢查的完整資料夾路徑字串",
+    "node": "在字典樹中向下走訪時的目前節點指標",
+    "part": "將路徑以 '/' 切分後的單一資料夾名稱分段",
+    "result": "儲存所有非子資料夾的頂層資料夾路徑結果清單",
+    "is_sub": "布林旗標，標記目前路徑的嚴格祖先中是否存在完整資料夾"
+  },
+  "complexity": {
+    "time": "O(T), where T is the total number of characters across all paths in folder",
+    "space": "O(T)"
+  },
+  "summary": "採用標準字典樹（trie/standard）以路徑分段（而非單一字元）建構檔案系統前綴樹。先將 folder 中的每個路徑以 '/' 切分為資料夾名稱分段 path.split('/')[1:]，逐層插入字典樹並在結尾節點標記 is_end = True；因為是以完整資料夾名稱作為 children 的鍵值，可自然避免 '/a/b' 誤判為 '/a/bc' 父資料夾的前綴陷阱。接著再次遍歷每個路徑，僅沿其嚴格祖先分段 path.split('/')[1:-1] 向下走訪，若途中遇到任何 node.is_end 為 True，即代表存在父資料夾而將其排除，否則加入 result 回傳。建樹與查詢皆僅走訪每個字元常數次，時間與空間複雜度皆為 O(T)，其中 T 為所有路徑字元總數。",
+  "entryPoint": "removeSubfolders",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "        self.is_end: bool = False",
+    "",
+    "",
+    "class Solution:",
+    "    def removeSubfolders(self, folder: List[str]) -> List[str]:",
+    "        root = TrieNode()",
+    "",
+    "        for path in folder:",
+    "            node = root",
+    "            for part in path.split(\"/\")[1:]:  # <- [MOD] 以 '/' 切分為完整資料夾名稱分段作為字典樹鍵值，避免如 '/a/b' 與 '/a/bc' 的字元前綴誤判",
+    "                if part not in node.children:",
+    "                    node.children[part] = TrieNode()",
+    "                node = node.children[part]",
+    "            node.is_end = True",
+    "",
+    "        result: List[str] = []",
+    "        for path in folder:",
+    "            node = root",
+    "            is_sub = False",
+    "            for part in path.split(\"/\")[1:-1]:  # <- [MOD] 僅走訪不含最後一層的嚴格祖先分段，檢查是否存在父資料夾",
+    "                node = node.children[part]",
+    "                if node.is_end:  # <- [NEW] 若任一祖先節點已標記為完整資料夾，代表目前路徑為子資料夾並提前中止",
+    "                    is_sub = True",
+    "                    break",
+    "            if not is_sub:  # <- [NEW] 僅保留無任何祖先資料夾存在的頂層路徑",
+    "                result.append(path)",
+    "",
+    "        return result"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n        self.is_end: bool = False\n\n\nclass Solution:\n    def removeSubfolders(self, folder: List[str]) -> List[str]:\n        root = TrieNode()\n\n        for path in folder:\n            node = root\n            for part in [[mod|path.split(\"/\")[1:]|Split each path by '/' into folder-name segments instead of characters to prevent partial-name prefix collisions like '/a/b' vs '/a/bc'|以 '/' 切分為完整資料夾名稱分段作為字典樹鍵值，避免如 '/a/b' 與 '/a/bc' 的字元前綴誤判]]:\n                if part not in node.children:\n                    node.children[part] = TrieNode()\n                node = node.children[part]\n            node.is_end = True\n\n        result: List[str] = []\n        for path in folder:\n            node = root\n            is_sub = False\n            for part in [[mod|path.split(\"/\")[1:-1]|Traverse only strict ancestor segments (excluding the final folder name) to detect any parent folder|僅走訪不含最後一層的嚴格祖先分段，檢查是否存在父資料夾]]:\n                node = node.children[part]\n                [[new|if node.is_end:|If any ancestor segment marks an existing folder end, flag this path as a sub-folder and stop early|若任一祖先節點已標記為完整資料夾，代表目前路徑為子資料夾並提前中止]]\n                    is_sub = True\n                    break\n            [[new|if not is_sub:|Keep only top-level paths that have no ancestor folder in the Trie|僅保留無任何祖先資料夾存在的頂層路徑]]\n                result.append(path)\n\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "folder": [
+          "/a",
+          "/a/b",
+          "/c/d",
+          "/c/d/e",
+          "/c/f"
+        ]
+      },
+      "expected": [
+        "/a",
+        "/c/d",
+        "/c/f"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "folder": [
+          "/a",
+          "/a/b/c",
+          "/a/b/d"
+        ]
+      },
+      "expected": [
+        "/a"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "folder": [
+          "/a/b/c",
+          "/a/b/ca",
+          "/a/b/d"
+        ]
+      },
+      "expected": [
+        "/a/b/c",
+        "/a/b/ca",
+        "/a/b/d"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "folder": [
+          "/a/bc",
+          "/a/b/c",
+          "/a/b",
+          "/a/bc/d",
+          "/ab"
+        ]
+      },
+      "expected": [
+        "/a/b",
+        "/a/bc",
+        "/ab"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "folder": [
+          "/leetcode"
+        ]
+      },
+      "expected": [
+        "/leetcode"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "folder": [
+          "/a/b/c/d/e",
+          "/a/b/c/d",
+          "/a/b/c",
+          "/a/b",
+          "/x/y/z"
+        ]
+      },
+      "expected": [
+        "/a/b",
+        "/x/y/z"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "folder": [
+          "/alpha",
+          "/beta",
+          "/gamma",
+          "/alphaa"
+        ]
+      },
+      "expected": [
+        "/alpha",
+        "/beta",
+        "/gamma",
+        "/alphaa"
+      ],
+      "unordered": true
+    }
+  ]
+}
