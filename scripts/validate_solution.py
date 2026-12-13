@@ -1323,6 +1323,34 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and len(set(actual)) == len(actual)
                 and {s for i in actual for s in _people[i]} >= _req
             )
+        elif tc.get("alphabetBoardPathTest"):
+            _target = inp["target"]
+            _board = ["abcde", "fghij", "klmno", "pqrst", "uvwxy", "z"]
+            if isinstance(actual, str) and len(actual) == expected:
+                _r, _c = 0, 0
+                _out = []
+                _ok = True
+                for _mv in actual:
+                    if _mv == "U":
+                        _r -= 1
+                    elif _mv == "D":
+                        _r += 1
+                    elif _mv == "L":
+                        _c -= 1
+                    elif _mv == "R":
+                        _c += 1
+                    elif _mv == "!":
+                        _out.append(_board[_r][_c])
+                        continue
+                    else:
+                        _ok = False
+                        break
+                    if not (0 <= _r < len(_board) and 0 <= _c < len(_board[_r])):
+                        _ok = False
+                        break
+                matched = _ok and "".join(_out) == _target
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
