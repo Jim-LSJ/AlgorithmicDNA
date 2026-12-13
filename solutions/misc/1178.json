@@ -1,0 +1,163 @@
+{
+  "problemId": 1178,
+  "titleSlug": "number-of-valid-words-for-each-puzzle",
+  "title": "Number of Valid Words for Each Puzzle",
+  "titleZh": "猜字謎",
+  "difficulty": "Hard",
+  "rating": 2234.0,
+  "contest": "Weekly Contest 152",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-valid-words-for-each-puzzle/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Bit Manipulation",
+    "Trie"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "words": "輸入的單字字串陣列",
+    "puzzles": "輸入的謎面字串陣列（每個謎面由 7 個相異小寫字母組成）",
+    "mask_freq": "記錄各 26 位元字母遮罩出現次數的計數器（僅收錄不超過 7 種字母的單字）",
+    "word": "當前正在轉換為位元遮罩的單字",
+    "mask": "當前單字對應的 26 位元字母集合遮罩",
+    "ch": "當前處理的小寫英文字母",
+    "result": "儲存每個謎面對應有效單字數量的結果陣列",
+    "puzzle": "當前查詢的謎面字串",
+    "first_bit": "謎面首字母對應的單一位元遮罩（單字必須包含此位元）",
+    "rest_mask": "謎面其餘 6 個字母構成的位元遮罩",
+    "count": "當前謎面累計匹配到的有效單字總數",
+    "sub": "枚舉 rest_mask 子集時當前的非空子遮罩"
+  },
+  "complexity": {
+    "time": "O(W * L + P * 2^6)",
+    "space": "O(W)"
+  },
+  "summary": "由於字謎的有效性只取決於單字包含哪些字母（與字母順序及重複次數無關），先將每個單字壓縮為 26 位元整數遮罩，並略過相異字母數超過 7 的單字（因每個謎面長度固定為 7），以雜湊計數器 mask_freq 統計各遮罩出現次數。查詢每個謎面時，固定包含首字母位元 first_bit，並利用 sub = (sub - 1) & rest_mask 枚舉其餘 6 個字母的所有 2^6 = 64 個子遮罩（含空子遮罩，即僅含首字母的情況），累加對應的 mask_freq 次數即可。時間複雜度為 O(W * L + P * 2^6)，空間複雜度為 O(W)。",
+  "entryPoint": "findNumOfValidWords",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "",
+    "class Solution:",
+    "    def findNumOfValidWords(self, words: list[str], puzzles: list[str]) -> list[int]:",
+    "        mask_freq = Counter()  # <- [NEW] 統計每個單字字母位元遮罩的出現次數",
+    "        for word in words:",
+    "            mask = 0",
+    "            for ch in word:",
+    "                mask |= 1 << (ord(ch) - ord(\"a\"))",
+    "            if bin(mask).count(\"1\") <= 7:  # <- [NEW] 忽略超過 7 種不同字母的單字（因謎面固定長為 7）",
+    "                mask_freq[mask] += 1",
+    "",
+    "        result = []",
+    "        for puzzle in puzzles:",
+    "            first_bit = 1 << (ord(puzzle[0]) - ord(\"a\"))  # <- [NEW] 謎面首字母對應的必含位元",
+    "            rest_mask = 0",
+    "            for ch in puzzle[1:]:",
+    "                rest_mask |= 1 << (ord(ch) - ord(\"a\"))",
+    "",
+    "            count = mask_freq.get(first_bit, 0)  # <- [NEW] 計入僅含謎面首字母的單字（對應空子遮罩）",
+    "            sub = rest_mask",
+    "            while sub:",
+    "                count += mask_freq.get(sub | first_bit, 0)",
+    "                sub = (sub - 1) & rest_mask  # <- [NEW] 枚舉其餘 6 個謎面字母的下一個非空子遮罩",
+    "            result.append(count)",
+    "        return result"
+  ],
+  "annotatedCode": "from collections import Counter\n\n\nclass Solution:\n    def findNumOfValidWords(self, words: list[str], puzzles: list[str]) -> list[int]:\n        [[new|mask_freq = Counter()|Count frequency of each word letter bitmask|統計每個單字字母位元遮罩的出現次數]]\n        for word in words:\n            mask = 0\n            for ch in word:\n                mask |= 1 << (ord(ch) - ord(\"a\"))\n            [[new|if bin(mask).count(\"1\") <= 7:|Skip words with more than 7 distinct letters since puzzles have length 7|忽略超過 7 種不同字母的單字（因謎面固定長為 7）]]\n                mask_freq[mask] += 1\n\n        result = []\n        for puzzle in puzzles:\n            [[new|first_bit = 1 << (ord(puzzle[0]) - ord(\"a\"))|Bit for the mandatory first letter of the puzzle|謎面首字母對應的必含位元]]\n            rest_mask = 0\n            for ch in puzzle[1:]:\n                rest_mask |= 1 << (ord(ch) - ord(\"a\"))\n\n            [[new|count = mask_freq.get(first_bit, 0)|Include words consisting solely of the puzzle first letter (empty submask)|計入僅含謎面首字母的單字（對應空子遮罩）]]\n            sub = rest_mask\n            while sub:\n                count += mask_freq.get(sub | first_bit, 0)\n                [[new|sub = (sub - 1) & rest_mask|Enumerate next non-empty submask of the remaining 6 puzzle letters|枚舉其餘 6 個謎面字母的下一個非空子遮罩]]\n            result.append(count)\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "aaaa",
+          "asas",
+          "able",
+          "ability",
+          "actt",
+          "actor",
+          "access"
+        ],
+        "puzzles": [
+          "aboveyz",
+          "abrodyz",
+          "abslute",
+          "absoryz",
+          "actresz",
+          "gaswxyz"
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        3,
+        2,
+        4,
+        0
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "apple",
+          "pleas",
+          "please"
+        ],
+        "puzzles": [
+          "aelwxyz",
+          "aelpxyz",
+          "aelpsxy",
+          "saelpxy",
+          "xaelpsy"
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        3,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "abcdefgh",
+          "aaaa",
+          "aaaa",
+          "abcdefg",
+          "bcdefg"
+        ],
+        "puzzles": [
+          "abcdefg",
+          "bcdefga",
+          "zabcdef"
+        ]
+      },
+      "expected": [
+        3,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "zzzz",
+          "zyxwvut",
+          "zyxwvuts"
+        ],
+        "puzzles": [
+          "zyxwvut",
+          "yxwvutz"
+        ]
+      },
+      "expected": [
+        2,
+        1
+      ]
+    }
+  ]
+}

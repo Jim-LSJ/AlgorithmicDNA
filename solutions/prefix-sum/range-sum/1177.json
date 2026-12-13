@@ -1,0 +1,125 @@
+{
+  "problemId": 1177,
+  "titleSlug": "can-make-palindrome-from-substring",
+  "title": "Can Make Palindrome from Substring",
+  "titleZh": "構建迴文字串檢測",
+  "difficulty": "Medium",
+  "rating": 1848.1,
+  "contest": "Weekly Contest 152",
+  "leetcodeUrl": "https://leetcode.com/problems/can-make-palindrome-from-substring/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Bit Manipulation",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "queries": "查詢陣列，每筆為 [left, right, k]，代表子字串閉區間與最多可替換的字元數",
+    "prefix": "長度為 len(s) + 1 的 1-indexed 26 位元 XOR 前綴奇偶遮罩陣列，prefix[i + 1] 記錄 s[0..i] 各小寫字母出現次數的奇偶性",
+    "i": "建立前綴遮罩陣列時遍歷字串 s 的 0-indexed 索引",
+    "ch": "當前遍歷到的字元 s[i]",
+    "res": "儲存每筆查詢布林結果的回傳陣列",
+    "left": "當前查詢子字串的左邊界索引（含）",
+    "right": "當前查詢子字串的右邊界索引（含）",
+    "k": "當前查詢最多允許替換的字元數量",
+    "odd_count": "子字串 s[left..right] 中出現次數為奇數的字母種類數"
+  },
+  "complexity": {
+    "time": "O(n + q)",
+    "space": "O(n)"
+  },
+  "summary": "由於每筆查詢皆允許任意重新排列子字串 s[left..right]，決定該子字串能否構成迴文的關鍵僅在於 26 個小寫字母各自出現次數的奇偶性。本題將 1D 前綴和推廣為 26 位元 XOR 前綴奇偶遮罩：預先建立長度為 len(s) + 1 的陣列 prefix，其中 prefix[i + 1] = prefix[i] ^ (1 << (ord(ch) - ord('a')))，第 c 個位元為 1 代表該字母在前綴中出現奇數次。查詢閉區間 [left, right] 時，透過 prefix[right + 1] ^ prefix[left] 即可在 O(1) 時間抵銷前綴並取得區間奇偶遮罩，再以 bin(...).count('1') 計算出現奇數次的字母種類數 odd_count。由於迴文最多允許 1 種字母出現奇數次，且每次字元替換可將兩種奇數次字母配對消除（使 odd_count 減少 2），因此最少需替換 odd_count // 2 個字元，當且僅當 odd_count // 2 <= k 時查詢為真。整體時間複雜度為 O(n + q)，空間複雜度為 O(n)。",
+  "entryPoint": "canMakePaliQueries",
+  "devPreview": [
+    "class Solution:",
+    "    def canMakePaliQueries(self, s: str, queries: list[list[int]]) -> list[bool]:",
+    "        prefix = [0] * (len(s) + 1)",
+    "        for i, ch in enumerate(s):",
+    "            prefix[i + 1] = prefix[i] ^ (1 << (ord(ch) - ord(\"a\")))  # <- [MOD] 改用 26 位元 XOR 前綴遮罩記錄各字母出現次數的奇偶性",
+    "",
+    "        res = []",
+    "        for left, right, k in queries:",
+    "            odd_count = bin(prefix[right + 1] ^ prefix[left]).count(\"1\")  # <- [MOD] 以區間 XOR 遮罩的置位元數計算奇數次字母種類數",
+    "            res.append(odd_count // 2 <= k)  # <- [NEW] 每次替換可消除兩個奇數次字母，故只需檢查 odd_count // 2 <= k",
+    "        return res"
+  ],
+  "annotatedCode": "class Solution:\n    def canMakePaliQueries(self, s: str, queries: list[list[int]]) -> list[bool]:\n        prefix = [0] * (len(s) + 1)\n        for i, ch in enumerate(s):\n            [[mod|prefix[i + 1] = prefix[i] ^ (1 << (ord(ch) - ord(\"a\")))|Track per-letter parity with a 26-bit XOR prefix mask instead of integer sum|改用 26 位元 XOR 前綴遮罩記錄各字母出現次數的奇偶性]]\n\n        res = []\n        for left, right, k in queries:\n            [[mod|odd_count = bin(prefix[right + 1] ^ prefix[left]).count(\"1\")|Count odd-frequency letters in s[left..right] via XOR range query and popcount|以區間 XOR 遮罩的置位元數計算奇數次字母種類數]]\n            [[new|res.append(odd_count // 2 <= k)|Each replacement pairs two odd-frequency letters, so at least odd_count // 2 replacements are needed|每次替換可消除兩個奇數次字母，故只需檢查 odd_count // 2 <= k]]\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcda",
+        "queries": [
+          [3, 3, 0],
+          [1, 2, 0],
+          [0, 3, 1],
+          [0, 3, 2],
+          [0, 4, 1]
+        ]
+      },
+      "expected": [true, false, false, true, true]
+    },
+    {
+      "input": {
+        "s": "lyb",
+        "queries": [
+          [0, 1, 0],
+          [2, 2, 1]
+        ]
+      },
+      "expected": [false, true]
+    },
+    {
+      "input": {
+        "s": "a",
+        "queries": [
+          [0, 0, 0],
+          [0, 0, 1]
+        ]
+      },
+      "expected": [true, true]
+    },
+    {
+      "input": {
+        "s": "aaaa",
+        "queries": [
+          [0, 3, 0],
+          [0, 2, 0],
+          [1, 2, 0],
+          [2, 2, 0]
+        ]
+      },
+      "expected": [true, true, true, true]
+    },
+    {
+      "input": {
+        "s": "aabbcc",
+        "queries": [
+          [0, 5, 0],
+          [0, 4, 0],
+          [1, 4, 0],
+          [0, 3, 0],
+          [1, 3, 0]
+        ]
+      },
+      "expected": [true, true, false, true, true]
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyz",
+        "queries": [
+          [0, 25, 12],
+          [0, 25, 13],
+          [0, 24, 12],
+          [0, 24, 11]
+        ]
+      },
+      "expected": [false, true, true, false]
+    }
+  ]
+}
