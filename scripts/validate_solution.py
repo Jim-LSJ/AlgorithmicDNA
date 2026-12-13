@@ -1351,6 +1351,30 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 matched = _ok and "".join(_out) == _target
             else:
                 matched = False
+        elif tc.get("removeZeroSumSublistsTest"):
+            _head = inp["head"]
+            if isinstance(actual, list) and all(type(x) is int for x in actual):
+                _p = [0]
+                for _v in _head:
+                    _p.append(_p[-1] + _v)
+                _q = [0]
+                for _v in actual:
+                    _q.append(_q[-1] + _v)
+                if len(set(_q)) == len(_q) and _p[-1] == _q[-1]:
+                    _pos = 0
+                    _ok = True
+                    for _t, _v in enumerate(actual):
+                        while _pos < len(_head) and not (_p[_pos] == _q[_t] and _head[_pos] == _v):
+                            _pos += 1
+                        if _pos >= len(_head):
+                            _ok = False
+                            break
+                        _pos += 1
+                    matched = _ok
+                else:
+                    matched = False
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
