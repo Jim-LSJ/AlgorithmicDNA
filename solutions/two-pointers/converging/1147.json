@@ -1,0 +1,105 @@
+{
+  "problemId": 1147,
+  "titleSlug": "longest-chunked-palindrome-decomposition",
+  "title": "Longest Chunked Palindrome Decomposition",
+  "titleZh": "段式迴文",
+  "difficulty": "Hard",
+  "rating": 1912.1,
+  "contest": "Weekly Contest 148",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-chunked-palindrome-decomposition/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Dynamic Programming",
+    "Greedy",
+    "Rolling Hash",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "two-pointers/converging"
+  ],
+  "templateVariant": "patterns/two-pointers/converging_1.py",
+  "variableMapping": {
+    "text": "輸入的小寫英文字串，需切分為最多段對稱相等的非空子字串",
+    "left": "左指標，起始於 0，每次向右推進 1 格以擴展左端前綴區塊",
+    "right": "右指標，起始於 len(text) - 1，每次向左推進 1 格以擴展右端後綴區塊",
+    "chunks": "已切分出的迴文段數總計，每配對成功一組前後綴加 2，若有中央殘餘則補加 1",
+    "left_chunk": "目前從左端累積中的待配對前綴子字串，配對成功後重置為空字串",
+    "right_chunk": "目前從右端往前拼接的待配對後綴子字串，配對成功後重置為空字串"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "採用貪心策略結合對向收斂雙指標（Converging Two Pointers）。為了最大化切分段數 k，每當從字串兩端找到最短的非空相等前綴與後綴時，就應立即切分：若存在更長的相等前後綴，其內部必然還包含該最短相等前後綴，因此優先切下最短的一對絕不會損失最優解。初始化 left = 0、right = len(text) - 1、總段數 chunks = 0，以及緩衝字串 left_chunk、right_chunk。在 while left < right 迴圈中，同步擴展左前綴（尾端附加 text[left]）與右後綴（前端拼接 text[right] 以維持原本字元順序）；一旦 left_chunk == right_chunk，立即令 chunks += 2 並清空兩側緩衝區，接著同步內縮 left += 1、right -= 1。迴圈結束後，若尚有正中央單一字元（left == right）或未能配對的殘餘子字串（left_chunk 非空），則將中間整段計為 1 段（chunks += 1）。由於字串長度 n <= 1000，每次字串拼接與比較最壞耗時 O(n)，總時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "longestDecomposition",
+  "devPreview": [
+    "class Solution:",
+    "    def longestDecomposition(self, text: str) -> int:",
+    "        left, right = 0, len(text) - 1",
+    "        chunks = 0",
+    "        left_chunk, right_chunk = \"\", \"\"  # <- [NEW] 累積目前待比對的左端前綴與右端後綴子字串",
+    "        while left < right:",
+    "            left_chunk += text[left]",
+    "            right_chunk = text[right] + right_chunk  # <- [NEW] 右端字元須往前拼接，以維持由左至右的原始字元順序",
+    "            if left_chunk == right_chunk:  # <- [MOD] 貪心找到最短非空相等前後綴時立即成對切分並重置緩衝區",
+    "                chunks += 2",
+    "                left_chunk, right_chunk = \"\", \"\"",
+    "            left += 1",
+    "            right -= 1",
+    "        if left == right or left_chunk:  # <- [NEW] 若中央殘留單一字元或未配對的剩餘子字串，補計最後 1 段",
+    "            chunks += 1",
+    "        return chunks"
+  ],
+  "annotatedCode": "class Solution:\n    def longestDecomposition(self, text: str) -> int:\n        left, right = 0, len(text) - 1\n        chunks = 0\n        [[new|left_chunk, right_chunk = \"\", \"\"|Accumulate current candidate prefix and suffix chunks from both ends|累積目前待比對的左端前綴與右端後綴子字串]]\n        while left < right:\n            left_chunk += text[left]\n            [[new|right_chunk = text[right] + right_chunk|Prepend text[right] to preserve left-to-right character order for the suffix chunk|右端字元須往前拼接，以維持由左至右的原始字元順序]]\n            [[mod|if left_chunk == right_chunk:|Greedily split as soon as the shortest non-empty prefix and suffix match, adding 2 chunks and resetting buffers|貪心找到最短非空相等前後綴時立即成對切分並重置緩衝區]]\n                chunks += 2\n                left_chunk, right_chunk = \"\", \"\"\n            left += 1\n            right -= 1\n        [[new|if left == right or left_chunk:|Count the leftover middle single character or unmatched remainder as 1 final chunk|若中央殘留單一字元或未配對的剩餘子字串，補計最後 1 段]]\n            chunks += 1\n        return chunks\n",
+  "testCases": [
+    {
+      "input": {
+        "text": "ghiabcdefhelloadamhelloabcdefghi"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "text": "merchant"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "text": "antaprezatepzapreanta"
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "text": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "text": "aaa"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "text": "aaaa"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "text": "elvtoelvto"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "text": "ab"
+      },
+      "expected": 1
+    }
+  ]
+}

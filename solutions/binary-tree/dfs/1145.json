@@ -1,0 +1,125 @@
+{
+  "problemId": 1145,
+  "titleSlug": "binary-tree-coloring-game",
+  "title": "Binary Tree Coloring Game",
+  "titleZh": "二元樹著色遊戲",
+  "difficulty": "Medium",
+  "rating": 1741.5,
+  "contest": "Weekly Contest 148",
+  "leetcodeUrl": "https://leetcode.com/problems/binary-tree-coloring-game/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "n": "二元樹的總節點數（保證為奇數）",
+    "x": "先手玩家最初選擇著色的節點值",
+    "left_size": "節點 x 的左子樹節點總數",
+    "right_size": "節點 x 的右子樹節點總數",
+    "postorder": "後序遞迴函式（對應模板的 postorder），回傳以 node 為根的子樹節點總數",
+    "node": "當前進行後序走訪的二元樹節點（對應模板的 node）",
+    "left": "當前節點左子樹的節點總數",
+    "right": "當前節點右子樹的節點總數",
+    "parent_size": "扣除節點 x 及其左右子樹後，父節點方向連通區塊的節點總數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h) (recursion stack, where h is the height of the tree, O(n) worst case for skewed trees)"
+  },
+  "summary": "先手玩家將節點 x 染成紅色後，整棵二元樹會以節點 x 為分界被切分為最多三個互不相連的連通區塊：節點 x 的左子樹（大小 left_size）、右子樹（大小 right_size），以及父節點方向的其餘部分（大小 parent_size = n - 1 - left_size - right_size）。後手玩家只要選擇與節點 x 相鄰且屬於最大連通區塊的節點，就能完全封鎖先手進入該區塊並獨占其所有節點；因此後手必勝的充要條件為三個區塊大小的最大值嚴格大於 n // 2。沿用二元樹後序遍歷遞迴模板（binary-tree/dfs_3 的 postorder(node)），自底向上統計每棵子樹的節點總數，並在拜訪到 node.val == x 時順帶記下 left_size 與 right_size。每個節點僅拜訪一次，時間複雜度 O(n)，遞迴堆疊空間複雜度 O(h)。",
+  "entryPoint": "btreeGameWinningMove",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def btreeGameWinningMove(self, root: Optional[TreeNode], n: int, x: int) -> bool:",
+    "        left_size = right_size = 0  # <- [NEW] 記錄節點 x 左右子樹的節點數",
+    "",
+    "        def postorder(node: Optional[TreeNode]) -> int:",
+    "            nonlocal left_size, right_size",
+    "            if not node:",
+    "                return 0  # <- [MOD] 空子樹的節點數為 0",
+    "            left = postorder(node.left)",
+    "            right = postorder(node.right)",
+    "            if node.val == x:",
+    "                left_size, right_size = left, right  # <- [MOD] 抵達先手節點 x 時記錄其左右子樹大小",
+    "            return 1 + left + right  # <- [NEW] 回傳以當前節點為根的子樹總節點數",
+    "",
+    "        postorder(root)",
+    "        parent_size = n - 1 - left_size - right_size",
+    "        return max(left_size, right_size, parent_size) > n // 2  # <- [NEW] 只要三個連通區塊中任一區節點數大於 n // 2，後手必勝"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def btreeGameWinningMove(self, root: Optional[TreeNode], n: int, x: int) -> bool:\n        [[new|left_size = right_size = 0|Track left and right subtree sizes of node x|記錄節點 x 左右子樹的節點數]]\n\n        def postorder(node: Optional[TreeNode]) -> int:\n            nonlocal left_size, right_size\n            if not node:\n                [[mod|return 0|Empty subtree contributes zero nodes|空子樹的節點數為 0]]\n            left = postorder(node.left)\n            right = postorder(node.right)\n            if node.val == x:\n                [[mod|left_size, right_size = left, right|Capture subtree sizes when reaching player 1's node x|抵達先手節點 x 時記錄其左右子樹大小]]\n            [[new|return 1 + left + right|Return total node count of current subtree|回傳以當前節點為根的子樹總節點數]]\n\n        postorder(root)\n        parent_size = n - 1 - left_size - right_size\n        [[new|return max(left_size, right_size, parent_size) > n // 2|Player 2 wins if any of the three regions exceeds half of n|只要三個連通區塊中任一區節點數大於 n // 2，後手必勝]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        "n": 11,
+        "x": 3
+      },
+      "treeInputs": ["root"],
+      "expected": true
+    },
+    {
+      "input": {
+        "root": [1, 2, 3],
+        "n": 3,
+        "x": 1
+      },
+      "treeInputs": ["root"],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [1],
+        "n": 1,
+        "x": 1
+      },
+      "treeInputs": ["root"],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [1, 2, null, 3, null, 4, null, 5],
+        "n": 5,
+        "x": 1
+      },
+      "treeInputs": ["root"],
+      "expected": true
+    },
+    {
+      "input": {
+        "root": [1, 2, null, 3, null, 4, null, 5],
+        "n": 5,
+        "x": 4
+      },
+      "treeInputs": ["root"],
+      "expected": true
+    },
+    {
+      "input": {
+        "root": [1, 2, null, 3, null, 4, null, 5],
+        "n": 5,
+        "x": 3
+      },
+      "treeInputs": ["root"],
+      "expected": false
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, null, null, 4, 5, null, null, 6, 7],
+        "n": 7,
+        "x": 1
+      },
+      "treeInputs": ["root"],
+      "expected": true
+    }
+  ]
+}
