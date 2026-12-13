@@ -1,0 +1,210 @@
+{
+  "problemId": 1368,
+  "titleSlug": "minimum-cost-to-make-at-least-one-valid-path-in-a-grid",
+  "title": "Minimum Cost to Make at Least One Valid Path in a Grid",
+  "titleZh": "使網格圖至少有一條有效路徑的最小代價",
+  "difficulty": "Hard",
+  "rating": 2068.8,
+  "contest": "Weekly Contest 178",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Matrix",
+    "Shortest Path",
+    "0-1 BFS",
+    "Dijkstra's Algorithm"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "grid": "帶有方向標記的二維網格（1右、2左、3下、4上）",
+    "rows": "網格列數",
+    "cols": "網格行數",
+    "dirs": "四個移動方向偏移量（依編號 1 至 4 排序）",
+    "dist": "記錄起點至各格最小修改代價的二維表",
+    "queue": "實作 0-1 BFS 的雙端佇列（0 代價插頭、1 代價插尾）",
+    "cost": "當前移動所需邊權（符合箭頭方向為 0，修改方向為 1）",
+    "new_dist": "經由當前格轉移至相鄰格的候選最小代價"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "將網格建構為邊權僅為 0 或 1 的有向圖：沿著當前格 `grid[r][c]` 箭頭方向移動的邊權為 0，改向移動其餘三個方向的邊權為 1。使用 0-1 BFS 以雙端佇列取代優先佇列，遇到 0 權邊時以 `appendleft` 插入隊首優先展開，遇到 1 權邊時以 `append` 插入隊尾，確保首次從隊首彈出終點 `(m - 1, n - 1)` 時即為全局最小修改代價，時間與空間複雜度皆為 `O(m * n)`。",
+  "entryPoint": "minCost",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minCost(self, grid: List[List[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        dirs = [(0, 1), (0, -1), (1, 0), (-1, 0)]",
+    "        inf = rows * cols",
+    "        dist = [[inf] * cols for _ in range(rows)]  # <- [MOD] 以二維最小代價表取代布林 visited 陣列",
+    "        dist[0][0] = 0",
+    "        queue = deque([(0, 0)])",
+    "",
+    "        while queue:",
+    "            r, c = queue.popleft()",
+    "            if r == rows - 1 and c == cols - 1:  # <- [NEW] 首次自隊首彈出終點即為最小代價，提前返回",
+    "                return dist[r][c]",
+    "            for idx, (dr, dc) in enumerate(dirs, start=1):",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols:",
+    "                    cost = 0 if grid[r][c] == idx else 1  # <- [NEW] 依是否符合格內箭頭方向決定 0 或 1 邊權",
+    "                    new_dist = dist[r][c] + cost",
+    "                    if new_dist < dist[nr][nc]:  # <- [MOD] 以鬆弛條件取代未造訪檢查",
+    "                        dist[nr][nc] = new_dist",
+    "                        if cost == 0:",
+    "                            queue.appendleft((nr, nc))  # <- [NEW] 0-1 BFS 核心：0 代價邊插入隊首優先展開",
+    "                        else:",
+    "                            queue.append((nr, nc))",
+    "",
+    "        return dist[rows - 1][cols - 1]"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def minCost(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        dirs = [(0, 1), (0, -1), (1, 0), (-1, 0)]\n        inf = rows * cols\n        [[mod|dist = [[inf] * cols for _ in range(rows)]|Replace boolean visited array with 2D min-cost distance table|以二維最小代價表取代布林 visited 陣列]]\n        dist[0][0] = 0\n        queue = deque([(0, 0)])\n\n        while queue:\n            r, c = queue.popleft()\n            [[new|if r == rows - 1 and c == cols - 1:|Early exit when destination is popped with minimum cost|首次自隊首彈出終點即為最小代價，提前返回]]\n                return dist[r][c]\n            for idx, (dr, dc) in enumerate(dirs, start=1):\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols:\n                    [[new|cost = 0 if grid[r][c] == idx else 1|Assign 0 weight along arrow direction and 1 otherwise|依是否符合格內箭頭方向決定 0 或 1 邊權]]\n                    new_dist = dist[r][c] + cost\n                    [[mod|if new_dist < dist[nr][nc]:|Relax neighbor distance instead of simple visited check|以鬆弛條件取代未造訪檢查]]\n                        dist[nr][nc] = new_dist\n                        if cost == 0:\n                            [[new|queue.appendleft((nr, nc))|Push 0-cost neighbor to deque front for 0-1 BFS|0-1 BFS 核心：0 代價邊插入隊首優先展開]]\n                        else:\n                            queue.append((nr, nc))\n\n        return dist[rows - 1][cols - 1]",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": 3,
+      "description": "Example 1: snake pattern requiring 3 downward flips"
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            3,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": 0,
+      "description": "Example 2: existing zero-cost valid path to bottom-right"
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      "expected": 1,
+      "description": "Example 3: 2x2 grid needing 1 arrow change"
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            4
+          ]
+        ]
+      },
+      "expected": 0,
+      "description": "Single 1x1 cell already at destination"
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": 2,
+      "description": "Single row all pointing left requiring 2 flips"
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            4
+          ],
+          [
+            4
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "expected": 2,
+      "description": "Single column all pointing up requiring 2 flips"
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            4,
+            2,
+            3
+          ],
+          [
+            4,
+            4,
+            2
+          ]
+        ]
+      },
+      "expected": 1,
+      "description": "4-cell cycle around start requiring 1 flip to enter zero-cost column"
+    }
+  ]
+}
