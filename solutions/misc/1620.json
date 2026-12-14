@@ -1,0 +1,153 @@
+{
+  "problemId": 1620,
+  "titleSlug": "coordinate-with-maximum-network-quality",
+  "title": "Coordinate With Maximum Network Quality",
+  "titleZh": "網路訊號最好的座標",
+  "difficulty": "Medium",
+  "rating": 1665.2,
+  "contest": "Biweekly Contest 37",
+  "leetcodeUrl": "https://leetcode.com/problems/coordinate-with-maximum-network-quality/",
+  "officialTags": [
+    "Array",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "towers": "訊號塔陣列，每項為 [x, y, q] 代表座標與訊號強度",
+    "radius": "訊號塔的最大有效覆蓋半徑",
+    "max_x": "所有訊號塔中的最大 x 座標（搜尋範圍上界）",
+    "max_y": "所有訊號塔中的最大 y 座標（搜尋範圍上界）",
+    "r_sq": "覆蓋半徑的平方，用於避免開根號進行距離判定",
+    "best_q": "目前找到的最大網路訊號品質總和",
+    "best_coord": "目前對應最大訊號品質的最佳座標 [x, y]",
+    "x": "當前枚舉的網格 x 座標",
+    "y": "當前枚舉的網格 y 座標",
+    "quality": "當前座標 (x, y) 累計收到的訊號品質總和",
+    "tx": "訊號塔的 x 座標",
+    "ty": "訊號塔的 y 座標",
+    "q": "訊號塔的原始訊號強度",
+    "d_sq": "當前座標與訊號塔之間歐幾里得距離的平方"
+  },
+  "complexity": {
+    "time": "O(X * Y * T)",
+    "space": "O(1)"
+  },
+  "summary": "採用有界二維整數網格字典序枚舉（Bounded 2D Grid Lexicographic Enumeration）。任何超出包圍盒 [0, max_x] x [0, max_y] 的非負整數座標，對每座訊號塔的距離皆嚴格大於其在包圍盒上的投影點，因此最佳解必落在 [0, max_x] x [0, max_y] 內（若所有訊號塔強度皆為 0，則 (0, 0) 勝出）。依序由小到大枚舉 x 與 y，對每座距離平方不超過 radius^2 的訊號塔累加 floor(q / (1 + d))，並僅在 quality > best_q 時更新最佳解，以嚴格大於自然保留字典序最小的座標。時間複雜度為 O(X * Y * T)，空間複雜度為 O(1)。",
+  "entryPoint": "bestCoordinate",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def bestCoordinate(self, towers: List[List[int]], radius: int) -> List[int]:",
+    "        max_x = max(x for x, _, _ in towers)  # <- [NEW] 計算訊號塔最大 x 座標，界定有效搜尋邊界",
+    "        max_y = max(y for _, y, _ in towers)",
+    "        r_sq = radius * radius",
+    "        best_q = -1",
+    "        best_coord = [0, 0]",
+    "",
+    "        for x in range(max_x + 1):  # <- [NEW] 依字典序枚舉包圍盒 [0, max_x] x [0, max_y] 內的所有整數座標",
+    "            for y in range(max_y + 1):",
+    "                quality = 0",
+    "                for tx, ty, q in towers:",
+    "                    d_sq = (x - tx) ** 2 + (y - ty) ** 2",
+    "                    if d_sq <= r_sq:",
+    "                        quality += int(q / (1 + math.sqrt(d_sq)))  # <- [NEW] 若在有效半徑內，累加無條件捨去後的訊號品質",
+    "                if quality > best_q:  # <- [NEW] 僅在嚴格大於時更新最佳解，自然保留字典序最小的座標",
+    "                    best_q = quality",
+    "                    best_coord = [x, y]",
+    "",
+    "        return best_coord"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def bestCoordinate(self, towers: List[List[int]], radius: int) -> List[int]:\n        [[new|max_x = max(x for x, _, _ in towers)|Compute max x-coordinate among towers to bound the search box|計算訊號塔最大 x 座標，界定有效搜尋邊界]]\n        max_y = max(y for _, y, _ in towers)\n        r_sq = radius * radius\n        best_q = -1\n        best_coord = [0, 0]\n\n        [[new|for x in range(max_x + 1):|Enumerate all integer grid coordinates inside [0, max_x] x [0, max_y] in lexicographic order|依字典序枚舉包圍盒 [0, max_x] x [0, max_y] 內的所有整數座標]]\n            for y in range(max_y + 1):\n                quality = 0\n                for tx, ty, q in towers:\n                    d_sq = (x - tx) ** 2 + (y - ty) ** 2\n                    if d_sq <= r_sq:\n                        [[new|quality += int(q / (1 + math.sqrt(d_sq)))|Accumulate floored signal quality from towers within radius|若在有效半徑內，累加無條件捨去後的訊號品質]]\n                [[new|if quality > best_q:|Use strict comparison to preserve the lexicographically smallest coordinate on ties|僅在嚴格大於時更新最佳解，自然保留字典序最小的座標]]\n                    best_q = quality\n                    best_coord = [x, y]\n\n        return best_coord\n",
+  "testCases": [
+    {
+      "input": {
+        "towers": [
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            2,
+            1,
+            7
+          ],
+          [
+            3,
+            1,
+            9
+          ]
+        ],
+        "radius": 2
+      },
+      "expected": [
+        2,
+        1
+      ]
+    },
+    {
+      "input": {
+        "towers": [
+          [
+            23,
+            11,
+            21
+          ]
+        ],
+        "radius": 9
+      },
+      "expected": [
+        23,
+        11
+      ]
+    },
+    {
+      "input": {
+        "towers": [
+          [
+            1,
+            2,
+            13
+          ],
+          [
+            2,
+            1,
+            7
+          ],
+          [
+            0,
+            1,
+            9
+          ]
+        ],
+        "radius": 2
+      },
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "towers": [
+          [
+            42,
+            0,
+            0
+          ]
+        ],
+        "radius": 7
+      },
+      "expected": [
+        0,
+        0
+      ]
+    }
+  ]
+}
