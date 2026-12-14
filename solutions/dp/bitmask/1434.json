@@ -1,0 +1,372 @@
+{
+  "problemId": 1434,
+  "titleSlug": "number-of-ways-to-wear-different-hats-to-each-other",
+  "title": "Number of Ways to Wear Different Hats to Each Other",
+  "titleZh": "每個人戴不同帽子的方案數",
+  "difficulty": "Hard",
+  "rating": 2273.2,
+  "contest": "Biweekly Contest 25",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-to-wear-different-hats-to-each-other/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Bitmask",
+    "Bipartite Graph",
+    "Matching (Graph)",
+    "Perfect Matching"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "hats": "每位人員偏好的帽子編號清單，hats[i] 為第 i 個人喜歡的帽子集合",
+    "MOD": "答案取餘數的模數常數 10^9 + 7",
+    "n": "總人數（上限為 10，同時決定位元遮罩的位元長度）",
+    "max_hat": "輸入中出現的最大帽子編號，作為遞迴枚舉帽子的上界",
+    "hat_to_people": "反轉後的鄰接表，hat_to_people[hat] 記錄所有喜歡編號 hat 帽子的人員索引",
+    "i": "人員的索引（範圍 0 至 n - 1）",
+    "pref_hats": "第 i 個人所偏好的帽子編號清單",
+    "hat": "目前遍歷處理的帽子編號（範圍 1 至 40）",
+    "dp": "記憶化遞迴函數 dp(used_mask, curr_hat)，回傳在已戴帽人員狀態為 used_mask 且從第 curr_hat 頂帽子起進行分配的合法方案數",
+    "used_mask": "人員的位元遮罩，第 i 位為 1 表示第 i 個人已分配到帽子",
+    "curr_hat": "目前正在決策是否分配出去的帽子編號",
+    "ways": "在當前狀態下累計的合法帽子分配方案數（對 MOD 取餘）"
+  },
+  "complexity": {
+    "time": "O(H * n * 2^n)",
+    "space": "O(H * 2^n)"
+  },
+  "summary": "本題要求計算 n 位人員各自戴上偏好且互不相同帽子的總方案數（對 10^9 + 7 取餘）。由於帽子編號上限為 40、直接對帽子做位元壓縮會產生 2^40 種狀態而超時，而人數 n 最多只有 10，因此關鍵在於反轉視角：先將輸入由「人對應帽子」反轉為「帽子對應候選人員」的鄰接表 hat_to_people，再以人員的位元遮罩 used_mask（最多 2^10 = 1024 種狀態）結合目前考慮的帽子編號 curr_hat 進行記憶化動態規劃。定義 dp(used_mask, curr_hat) 表示在已分配狀態為 used_mask 時，從編號 curr_hat 至 max_hat 的帽子中完成剩餘分配的方案數。當 used_mask == ((1 << n) - 1) 代表全體皆已戴上不同帽子，回傳 1；若 curr_hat > max_hat 則代表帽子已用盡仍有人未戴帽，回傳 0。狀態轉移分為兩種選擇：跳過當前帽子直接遞迴 dp(used_mask, curr_hat + 1)，或枚舉喜歡 curr_hat 且尚未戴帽的人員 i（used_mask & (1 << i) == 0），將帽子分配給第 i 個人並累加 dp(used_mask | (1 << i), curr_hat + 1)。最終回傳 dp(0, 1)，時間複雜度為 O(H * n * 2^n)（H <= 40 為最大帽子編號），空間複雜度為 O(H * 2^n)。",
+  "entryPoint": "numberWays",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numberWays(self, hats: List[List[int]]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(hats)",
+    "        max_hat = 0",
+    "        hat_to_people = [[] for _ in range(41)]  # <- [NEW] 反轉映射為每頂帽子對應的候選人清單，改以人數建立位元遮罩",
+    "        for i, pref_hats in enumerate(hats):",
+    "            for hat in pref_hats:",
+    "                hat_to_people[hat].append(i)",
+    "                if hat > max_hat:",
+    "                    max_hat = hat",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int, curr_hat: int) -> int:  # <- [MOD] 狀態改為追蹤已戴帽人員遮罩與目前考量之帽子編號",
+    "            if used_mask == ((1 << n) - 1):",
+    "                return 1  # <- [MOD] 計數問題在全體皆已戴帽時回傳 1 種有效方案",
+    "            if curr_hat > max_hat:  # <- [NEW] 所有帽子皆已考量完畢但仍有人未戴帽，回傳 0",
+    "                return 0",
+    "",
+    "            ways = dp(used_mask, curr_hat + 1)  # <- [NEW] 選擇跳過當前帽子不使用，直接考慮下一頂帽子",
+    "            for i in hat_to_people[curr_hat]:  # <- [MOD] 僅遍歷偏好當前帽子的候選人員索引",
+    "                if used_mask & (1 << i) == 0:",
+    "                    ways = (ways + dp(used_mask | (1 << i), curr_hat + 1)) % MOD",
+    "            return ways",
+    "",
+    "        return dp(0, 1)  # <- [MOD] 改從空遮罩與第 1 頂帽子開始遞迴"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def numberWays(self, hats: List[List[int]]) -> int:\n        MOD = 10**9 + 7\n        n = len(hats)\n        max_hat = 0\n        [[new|hat_to_people = [[] for _ in range(41)]|Invert input to map each hat to people who prefer it so bitmask covers people (n <= 10)|反轉映射為每頂帽子對應的候選人清單，改以人數建立位元遮罩]]\n        for i, pref_hats in enumerate(hats):\n            for hat in pref_hats:\n                hat_to_people[hat].append(i)\n                if hat > max_hat:\n                    max_hat = hat\n\n        @lru_cache(None)\n        [[mod|def dp(used_mask: int, curr_hat: int) -> int:|Track assigned people bitmask and current hat ID being considered|狀態改為追蹤已戴帽人員遮罩與目前考量之帽子編號]]\n            if used_mask == ((1 << n) - 1):\n                [[mod|return 1|Return 1 valid assignment when all people wear hats for counting DP|計數問題在全體皆已戴帽時回傳 1 種有效方案]]\n            [[new|if curr_hat > max_hat:|Return 0 when all hats are exhausted before everyone has a hat|所有帽子皆已考量完畢但仍有人未戴帽，回傳 0]]\n                return 0\n\n            [[new|ways = dp(used_mask, curr_hat + 1)|Option to skip the current hat and move to the next hat|選擇跳過當前帽子不使用，直接考慮下一頂帽子]]\n            [[mod|for i in hat_to_people[curr_hat]:|Iterate only over people who prefer the current hat|僅遍歷偏好當前帽子的候選人員索引]]\n                if used_mask & (1 << i) == 0:\n                    ways = (ways + dp(used_mask | (1 << i), curr_hat + 1)) % MOD\n            return ways\n\n        [[mod|return dp(0, 1)|Start recursion with empty people bitmask and hat ID 1|改從空遮罩與第 1 頂帽子開始遞迴]]\n",
+  "testCases": [
+    {
+      "input": {
+        "hats": [
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "hats": [
+          [
+            3,
+            5,
+            1
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "hats": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "hats": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "hats": [
+          [
+            1,
+            10,
+            40
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "hats": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            1,
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "hats": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        ]
+      },
+      "expected": 897286330
+    }
+  ]
+}
