@@ -1,0 +1,96 @@
+{
+  "problemId": 1643,
+  "titleSlug": "kth-smallest-instructions",
+  "title": "Kth Smallest Instructions",
+  "titleZh": "第 K 條最小指令",
+  "difficulty": "Hard",
+  "rating": 2080.0,
+  "contest": "Weekly Contest 213",
+  "leetcodeUrl": "https://leetcode.com/problems/kth-smallest-instructions/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Combinatorics"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "destination": "目標網格座標 [row, col]，代表需向下與向右移動的次數",
+    "k": "欲求的字典序第 k 小指令編號（1-indexed）",
+    "v": "剩餘需要向下移動（'V'）的步數",
+    "h": "剩餘需要向右移動（'H'）的步數",
+    "ans": "逐步建構指令字元的結果陣列",
+    "h_count": "當前位置選擇 'H' 後，剩餘步數可組成的合法路徑總數"
+  },
+  "complexity": {
+    "time": "O((row + col) * min(row, col))",
+    "space": "O(row + col)"
+  },
+  "summary": "從起點走到目標座標需要固定數量的向右指令 'H' 與向下指令 'V'，由於字典序中 'H' 小於 'V'，可透過組合數學由左至右貪心決定每個位置的字元。演算法維護剩餘步數變數 v 與 h，在每一步若仍有 'H' 可用，先以組合數 C(h + v - 1, h - 1) 計算填入 'H' 後的剩餘路徑總數 h_count；若 k <= h_count 則優先填入 'H'，否則略過這批路徑、令 k 扣除 h_count 並填入 'V'。總共決定 row + col 個位置，每次計算組合數耗時 O(min(row, col))，時間複雜度為 O((row + col) * min(row, col))，儲存結果字元陣列的空間複雜度為 O(row + col)。",
+  "entryPoint": "kthSmallestPath",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def kthSmallestPath(self, destination: List[int], k: int) -> str:",
+    "        v, h = destination[0], destination[1]",
+    "        ans = []",
+    "        for _ in range(h + v):",
+    "            if h > 0:",
+    "                h_count = math.comb(h + v - 1, h - 1)  # <- [NEW] 以組合數計算目前位置填入 'H' 時剩餘的合法路徑總數",
+    "                if k <= h_count:  # <- [NEW] 若第 k 條路徑落於 'H' 開頭群組內，貪心優先填入 'H'",
+    "                    ans.append(\"H\")",
+    "                    h -= 1",
+    "                else:",
+    "                    ans.append(\"V\")",
+    "                    k -= h_count  # <- [NEW] 略過所有 'H' 開頭的路徑，扣除其數量後改填 'V'",
+    "                    v -= 1",
+    "            else:",
+    "                ans.append(\"V\")",
+    "                v -= 1",
+    "        return \"\".join(ans)"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def kthSmallestPath(self, destination: List[int], k: int) -> str:\n        v, h = destination[0], destination[1]\n        ans = []\n        for _ in range(h + v):\n            if h > 0:\n                [[new|h_count = math.comb(h + v - 1, h - 1)|Count remaining valid paths starting with 'H' using combinations|以組合數計算目前位置填入 'H' 時剩餘的合法路徑總數]]\n                [[new|if k <= h_count:|Choose 'H' greedily when the k-th path falls within the 'H'-prefix group|若第 k 條路徑落於 'H' 開頭群組內，貪心優先填入 'H']]\n                    ans.append(\"H\")\n                    h -= 1\n                else:\n                    ans.append(\"V\")\n                    [[new|k -= h_count|Skip all 'H'-prefixed paths and adjust k when placing 'V'|略過所有 'H' 開頭的路徑，扣除其數量後改填 'V']]\n                    v -= 1\n            else:\n                ans.append(\"V\")\n                v -= 1\n        return \"\".join(ans)\n",
+  "testCases": [
+    {
+      "input": {
+        "destination": [2, 3],
+        "k": 1
+      },
+      "expected": "HHHVV"
+    },
+    {
+      "input": {
+        "destination": [2, 3],
+        "k": 2
+      },
+      "expected": "HHVHV"
+    },
+    {
+      "input": {
+        "destination": [2, 3],
+        "k": 3
+      },
+      "expected": "HHVVH"
+    },
+    {
+      "input": {
+        "destination": [2, 3],
+        "k": 10
+      },
+      "expected": "VVHHH"
+    },
+    {
+      "input": {
+        "destination": [1, 1],
+        "k": 2
+      },
+      "expected": "VH"
+    }
+  ]
+}
