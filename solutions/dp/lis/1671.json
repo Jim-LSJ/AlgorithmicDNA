@@ -1,0 +1,92 @@
+{
+  "problemId": 1671,
+  "titleSlug": "minimum-number-of-removals-to-make-mountain-array",
+  "title": "Minimum Number of Removals to Make Mountain Array",
+  "titleZh": "得到山形陣列的最少刪除次數",
+  "difficulty": "Hard",
+  "rating": 1912.8,
+  "contest": "Biweekly Contest 40",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-removals-to-make-mountain-array/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Dynamic Programming",
+    "Greedy"
+  ],
+  "patternIds": [
+    "dp/lis"
+  ],
+  "templateVariant": "patterns/dp/lis_2.py",
+  "variableMapping": {
+    "nums": "輸入整數陣列",
+    "end_deck": "耐心排序牌堆頂端陣列，維護各長度嚴格遞增子序列的最小結尾值",
+    "idx": "透過二分搜尋找到第一個大於等於目前元素的牌堆索引",
+    "num": "目前走訪到的陣列元素",
+    "lengths": "記錄每個索引結尾的最長嚴格遞增子序列長度",
+    "left_lis": "由左至右以各索引結尾的最長嚴格遞增子序列長度陣列",
+    "right_lds": "由右至左以各索引開頭的最長嚴格遞減子序列長度陣列",
+    "max_mountain": "合法山形子序列的最大長度"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "將尋找最少刪除次數轉換為尋找最長合法山形子序列，並套用耐心排序搭配二分搜尋模板（lis_2.py）的演算法。定義輔助函式計算每個索引結尾的最長嚴格遞增子序列長度，先由左至右求出各位置左側遞增長度變數 left_lis，再將陣列反轉執行相同流程並反轉結果得到右側遞減長度變數 right_lds。最後枚舉所有索引作為山頂，僅在左右長度皆大於 1（確保兩側皆有嚴格增減元素）時更新最長山形長度，並以陣列總長減去該最大值即得最少刪除次數。時間複雜度 O(n log n)，空間複雜度 O(n)。",
+  "entryPoint": "minimumMountainRemovals",
+  "devPreview": [
+    "import bisect",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumMountainRemovals(self, nums: List[int]) -> int:",
+    "        def lis_lengths(arr: List[int]) -> List[int]:",
+    "            end_deck = []",
+    "            lengths = [0] * len(arr)",
+    "            for i, num in enumerate(arr):",
+    "                idx = bisect.bisect_left(end_deck, num)",
+    "                if idx == len(end_deck):",
+    "                    end_deck.append(num)",
+    "                else:",
+    "                    end_deck[idx] = num",
+    "                lengths[i] = idx + 1  # <- [NEW] 記錄以索引 i 結尾的最長嚴格遞增子序列長度",
+    "            return lengths",
+    "",
+    "        left_lis = lis_lengths(nums)  # <- [NEW] 由左至右計算各索引結尾的 LIS 長度",
+    "        right_lds = lis_lengths(nums[::-1])[::-1]  # <- [NEW] 反轉陣列計算由右至左的嚴格遞減子序列長度",
+    "",
+    "        max_mountain = 0",
+    "        for i in range(len(nums)):",
+    "            if left_lis[i] > 1 and right_lds[i] > 1:  # <- [NEW] 確保山頂左右兩側皆至少有一個嚴格遞增與遞減元素",
+    "                max_mountain = max(max_mountain, left_lis[i] + right_lds[i] - 1)  # <- [MOD] 合併左側 LIS 與右側 LDS 長度並扣除重複計算的山頂",
+    "",
+    "        return len(nums) - max_mountain  # <- [MOD] 以陣列總長減去最長山形子序列長度即為最少刪除次數"
+  ],
+  "annotatedCode": "import bisect\nfrom typing import List\n\n\nclass Solution:\n    def minimumMountainRemovals(self, nums: List[int]) -> int:\n        def lis_lengths(arr: List[int]) -> List[int]:\n            end_deck = []\n            lengths = [0] * len(arr)\n            for i, num in enumerate(arr):\n                idx = bisect.bisect_left(end_deck, num)\n                if idx == len(end_deck):\n                    end_deck.append(num)\n                else:\n                    end_deck[idx] = num\n                [[new|lengths[i] = idx + 1|Record LIS length ending at index i|記錄以索引 i 結尾的最長嚴格遞增子序列長度]]\n            return lengths\n\n        [[new|left_lis = lis_lengths(nums)|Compute left-to-right LIS length at each index|由左至右計算各索引結尾的 LIS 長度]]\n        [[new|right_lds = lis_lengths(nums[::-1])[::-1]|Reverse array to compute right-to-left LDS length|反轉陣列計算由右至左的嚴格遞減子序列長度]]\n\n        max_mountain = 0\n        for i in range(len(nums)):\n            [[new|if left_lis[i] > 1 and right_lds[i] > 1:|Ensure peak has both strictly increasing left and decreasing right|確保山頂左右兩側皆至少有一個嚴格遞增與遞減元素]]\n                [[mod|max_mountain = max(max_mountain, left_lis[i] + right_lds[i] - 1)|Combine left LIS and right LDS minus shared peak|合併左側 LIS 與右側 LDS 長度並扣除重複計算的山頂]]\n\n        [[mod|return len(nums) - max_mountain|Return minimum removals to form longest mountain|以陣列總長減去最長山形子序列長度即為最少刪除次數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 3, 1]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [2, 1, 1, 5, 6, 2, 3, 1]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [9, 8, 1, 7, 6, 5, 4, 3, 2, 1]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [4, 3, 2, 1, 1, 2, 3, 1]
+      },
+      "expected": 4
+    }
+  ]
+}
