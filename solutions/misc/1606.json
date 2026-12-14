@@ -1,0 +1,180 @@
+{
+  "problemId": 1606,
+  "titleSlug": "find-servers-that-handled-most-number-of-requests",
+  "title": "Find Servers That Handled Most Number of Requests",
+  "titleZh": "找到處理最多請求的伺服器",
+  "difficulty": "Hard",
+  "rating": 2275.7,
+  "contest": "Biweekly Contest 36",
+  "leetcodeUrl": "https://leetcode.com/problems/find-servers-that-handled-most-number-of-requests/",
+  "officialTags": [
+    "Array",
+    "Heap (Priority Queue)",
+    "Simulation",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "k": "伺服器的總數量（編號 0 至 k - 1）",
+    "arrival": "各請求嚴格遞增的到達時間陣列",
+    "load": "各請求所需的處理時間陣列",
+    "available": "維護閒置伺服器虛擬編號的最小堆",
+    "busy": "以 (結束時間, 伺服器編號) 記錄忙碌伺服器的最小堆",
+    "counts": "記錄每台伺服器累計處理請求數量的陣列",
+    "i": "當前請求的索引編號",
+    "start": "當前請求的到達時間",
+    "duration": "當前請求所需的處理時間",
+    "sid": "釋放或篩選時使用的伺服器實際編號",
+    "server_id": "分配給當前請求的實際伺服器編號",
+    "max_cnt": "所有伺服器處理請求數量的最大值"
+  },
+  "complexity": {
+    "time": "O(n log k)",
+    "space": "O(k)"
+  },
+  "summary": "本題使用雙最小堆搭配虛擬環狀編號的演算法，在純標準函式庫下達到 O(n log k) 時間與 O(k) 空間複雜度。busy 最小堆依結束時間管理忙碌伺服器，每當請求 i 到達時，先將所有結束時間 <= start 的伺服器釋放，並將其實際編號 sid 映射為虛擬編號 i + (sid - i) % k 後推入 available 最小堆。透過數學歸納法可維持不變量：處理請求 i 時，available 中所有虛擬編號皆落於 [i, i + k - 1] 且模 k 餘數兩兩相異（若編號 i 存在必為堆頂並於本輪彈出，其餘元素自然大於等於 i + 1）。因此堆頂 available[0] 恆為從 i % k 順時針起算的第一台閒置伺服器，彈出取模即得實際編號並更新計數與忙碌狀態。",
+  "entryPoint": "busiestServers",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def busiestServers(self, k: int, arrival: List[int], load: List[int]) -> List[int]:",
+    "        available = list(range(k))  # <- [NEW] 以虛擬編號 0..k-1 初始化閒置伺服器最小堆",
+    "        busy = []  # <- [NEW] 建立最小堆依 (結束時間, 編號) 追蹤忙碌伺服器",
+    "        counts = [0] * k",
+    "",
+    "        for i, (start, duration) in enumerate(zip(arrival, load)):",
+    "            while busy and busy[0][0] <= start:  # <- [NEW] 釋放所有在當前請求到達前已完工的伺服器",
+    "                _, sid = heapq.heappop(busy)",
+    "                heapq.heappush(available, i + (sid - i) % k)  # <- [NEW] 映射至 [i, i + k - 1] 虛擬編號以維持環狀順序",
+    "",
+    "            if not available:",
+    "                continue",
+    "",
+    "            server_id = heapq.heappop(available) % k  # <- [NEW] 彈出最小虛擬編號以取得從 i % k 起算的首台閒置伺服器",
+    "            counts[server_id] += 1",
+    "            heapq.heappush(busy, (start + duration, server_id))  # <- [NEW] 將伺服器加入忙碌堆並記錄預計完工時間",
+    "",
+    "        max_cnt = max(counts)",
+    "        return [sid for sid, cnt in enumerate(counts) if cnt == max_cnt]"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def busiestServers(self, k: int, arrival: List[int], load: List[int]) -> List[int]:\n        [[new|available = list(range(k))|Initialize min-heap of available servers with virtual IDs 0..k-1|以虛擬編號 0..k-1 初始化閒置伺服器最小堆]]\n        [[new|busy = []|Initialize min-heap storing (end_time, server_id) for busy servers|建立最小堆依 (結束時間, 編號) 追蹤忙碌伺服器]]\n        counts = [0] * k\n\n        for i, (start, duration) in enumerate(zip(arrival, load)):\n            [[new|while busy and busy[0][0] <= start:|Release all servers that finish at or before current arrival time|釋放所有在當前請求到達前已完工的伺服器]]\n                _, sid = heapq.heappop(busy)\n                [[new|heapq.heappush(available, i + (sid - i) % k)|Map released server to virtual ID in [i, i + k - 1] preserving cyclic order|映射至 [i, i + k - 1] 虛擬編號以維持環狀順序]]\n\n            if not available:\n                continue\n\n            [[new|server_id = heapq.heappop(available) % k|Pop smallest virtual ID to select next available server from i % k|彈出最小虛擬編號以取得從 i % k 起算的首台閒置伺服器]]\n            counts[server_id] += 1\n            [[new|heapq.heappush(busy, (start + duration, server_id))|Push server into busy heap with its completion time|將伺服器加入忙碌堆並記錄預計完工時間]]\n\n        max_cnt = max(counts)\n        return [sid for sid, cnt in enumerate(counts) if cnt == max_cnt]\n",
+  "testCases": [
+    {
+      "input": {
+        "k": 3,
+        "arrival": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "load": [
+          5,
+          2,
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": [
+        1
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 3,
+        "arrival": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "load": [
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": [
+        0
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 3,
+        "arrival": [
+          1,
+          2,
+          3
+        ],
+        "load": [
+          10,
+          12,
+          11
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 1,
+        "arrival": [
+          1,
+          2,
+          3
+        ],
+        "load": [
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": [
+        0
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "k": 3,
+        "arrival": [
+          1,
+          2,
+          3,
+          4,
+          8,
+          9,
+          10
+        ],
+        "load": [
+          5,
+          2,
+          10,
+          3,
+          1,
+          2,
+          2
+        ]
+      },
+      "expected": [
+        1
+      ],
+      "unordered": true
+    }
+  ]
+}
