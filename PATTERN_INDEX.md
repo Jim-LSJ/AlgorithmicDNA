@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1580`
-- **Solved Problems**: `1215` (total solution entries: `1216`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `364`
+- **Next Problem ID**: `1589`
+- **Solved Problems**: `1220` (total solution entries: `1221`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `368`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -90,7 +90,7 @@
 | Graph | `graph/union-find` | [union-find_1](patterns/graph/union-find_1.py), [union-find_2](patterns/graph/union-find_2.py) | 18 | 2016 (1633–2765) | [#547](solutions/graph/union-find/547.json), [#684](solutions/graph/union-find/684.json), [#685](solutions/graph/union-find/685.json), [#721](solutions/graph/union-find/721.json), [#765](solutions/graph/union-find/765.json), [#803](solutions/graph/union-find/803.json), [#839](solutions/graph/union-find/839.json), [#924](solutions/graph/union-find/924.json), [#928](solutions/graph/union-find/928.json), [#947](solutions/graph/union-find/947.json), [#952](solutions/graph/union-find/952.json), [#959](solutions/graph/union-find/959.json), [#990](solutions/graph/union-find/990.json), [#1061](solutions/graph/union-find/1061.json), [#1202](solutions/graph/union-find/1202.json), [#1319](solutions/graph/union-find/1319.json), [#1559](solutions/graph/union-find/1559.json), [#1579](solutions/graph/union-find/1579.json) |
 | Graph | `graph/topo-sort` | [topo-sort_1](patterns/graph/topo-sort_1.py), [topo-sort_2](patterns/graph/topo-sort_2.py) | 7 | 2164 (1693–2583) | [#207](solutions/graph/topo-sort/207.json), [#210](solutions/graph/topo-sort/210.json), [#310](solutions/graph/topo-sort/310.json), [#802](solutions/graph/topo-sort/802.json), [#936](solutions/graph/topo-sort/936.json), [#1203](solutions/graph/topo-sort/1203.json), [#1462](solutions/graph/topo-sort/1462.json) |
 | Graph | `graph/dijkstra` | [dijkstra_1](patterns/graph/dijkstra_1.py), [dijkstra_2](patterns/graph/dijkstra_2.py) | 6 | 2032 (1846–2328) | [#407](solutions/graph/dijkstra/407.json), [#743](solutions/graph/dijkstra/743.json), [#778](solutions/graph/dijkstra/778.json), [#882](solutions/graph/dijkstra/882.json), [#1334](solutions/graph/dijkstra/1334.json), [#1514](solutions/graph/dijkstra/1514.json) |
-| Graph | `graph/mst` | [mst_1](patterns/graph/mst_1.py), [mst_2](patterns/graph/mst_2.py) | 1 | 2572 (2572–2572) | [#1489](solutions/graph/mst/1489.json) |
+| Graph | `graph/mst` | [mst_1](patterns/graph/mst_1.py), [mst_2](patterns/graph/mst_2.py) | 2 | 2215 (1858–2572) | [#1489](solutions/graph/mst/1489.json), [#1584](solutions/graph/mst/1584.json) |
 | Graph | `graph/bellman-ford` | [bellman-ford_1](patterns/graph/bellman-ford_1.py) | 1 | 1786 (1786–1786) | [#787](solutions/graph/bellman-ford/787.json) |
 | Graph | `graph/hierholzer` | [hierholzer_1](patterns/graph/hierholzer_1.py) | 2 | 2274 (2274–2274) | [#332](solutions/graph/hierholzer/332.json), [#753](solutions/graph/hierholzer/753.json) |
 | Binary Search | `binary-search/standard` | [standard_1](patterns/binary-search/standard_1.py) | 4 | - | [#4](solutions/binary-search/standard/4.json), [#74](solutions/binary-search/standard/74.json), [#374](solutions/binary-search/standard/374.json), [#704](solutions/binary-search/standard/704.json) |
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 511 | **Rating Avg (Min–Max)**: 1541 (1084–2863)
+- **Count**: 515 | **Rating Avg (Min–Max)**: 1542 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -673,3 +673,7 @@
 - [#1576 Replace All ?'s to Avoid Consecutive Repeating Characters](solutions/misc/1576.json) (Rating: 1368.0)
 - [#1577 Number of Ways Where Square of Number Is Equal to Product of Two Numbers](solutions/misc/1577.json) (Rating: 1593.9)
 - [#1578 Minimum Time to Make Rope Colorful](solutions/misc/1578.json) (Rating: 1574.0)
+- [#1582 Special Positions in a Binary Matrix](solutions/misc/1582.json) (Rating: 1321.3)
+- [#1583 Count Unhappy Friends](solutions/misc/1583.json) (Rating: 1658.3)
+- [#1585 Check If String Is Transformable With Substring Sort Operations](solutions/misc/1585.json) (Rating: 2333.0)
+- [#1588 Sum of All Odd Length Subarrays](solutions/misc/1588.json) (Rating: 1408.8)
