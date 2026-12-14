@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1561`
-- **Solved Problems**: `1200` (total solution entries: `1201`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `360`
+- **Next Problem ID**: `1568`
+- **Solved Problems**: `1205` (total solution entries: `1206`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `362`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 497 | **Rating Avg (Min–Max)**: 1530 (1084–2863)
+- **Count**: 502 | **Rating Avg (Min–Max)**: 1534 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -659,3 +659,8 @@
 - [#1557 Minimum Number of Vertices to Reach All Nodes](solutions/misc/1557.json) (Rating: 1512.3)
 - [#1558 Minimum Numbers of Function Calls to Make Target Array](solutions/misc/1558.json) (Rating: 1637.0)
 - [#1560 Most Visited Sector in  a Circular Track](solutions/misc/1560.json) (Rating: 1443.2)
+- [#1561 Maximum Number of Coins You Can Get](solutions/misc/1561.json) (Rating: 1405.6)
+- [#1562 Find Latest Group of Size M](solutions/misc/1562.json) (Rating: 1928.2)
+- [#1563 Stone Game V](solutions/misc/1563.json) (Rating: 2087.2)
+- [#1566 Detect Pattern of Length M Repeated K or More Times](solutions/misc/1566.json) (Rating: 1486.5)
+- [#1567 Maximum Length of Subarray With Positive Product](solutions/misc/1567.json) (Rating: 1710.3)
