@@ -1,0 +1,121 @@
+{
+  "problemId": 1420,
+  "titleSlug": "build-array-where-you-can-find-the-maximum-exactly-k-comparisons",
+  "title": "Build Array Where You Can Find The Maximum Exactly K Comparisons",
+  "titleZh": "生成陣列",
+  "difficulty": "Hard",
+  "rating": 2175.7,
+  "contest": "Weekly Contest 185",
+  "leetcodeUrl": "https://leetcode.com/problems/build-array-where-you-can-find-the-maximum-exactly-k-comparisons/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "n": "目標陣列的長度",
+    "m": "陣列元素允許的最大值上限（範圍 1..m）",
+    "k": "尋找最大值所需的精確比較更新次數（search_cost）",
+    "MOD": "題目要求的取餘常數 10**9 + 7",
+    "dp": "滾動二維 DP 表格，dp[cost][val] 表示當前長度下搜尋代價為 cost 且最大值為 val 的陣列數量",
+    "pref": "與 dp 同步維護的前綴和表格，pref[cost][val] 表示 dp[cost][1..val] 的區間總和（對 MOD 取餘）",
+    "i": "當前正在建構的陣列前綴長度（範圍 2..n）",
+    "new_dp": "長度為 i 的下一層二維 DP 表格",
+    "new_pref": "長度為 i 的下一層前綴和表格",
+    "cost": "當前的搜尋代價，即最大值被嚴格更新的次數（範圍 1..min(i, k)）",
+    "val": "當前陣列前綴的最大值（範圍 1..m）",
+    "ways": "轉移計算所得的當前狀態方案數（對 MOD 取餘）"
+  },
+  "complexity": {
+    "time": "O(n * m * k)",
+    "space": "O(m * k)"
+  },
+  "summary": "套用滾動二維動態規劃（2D Grid DP）搭配前綴和優化，將原始 O(n * m^2 * k) 時間複雜度降至 O(n * m * k)，並透過滾動陣列將空間複雜度壓縮至 O(m * k)。題目中的 search_cost 等價於由左至右掃描時嚴格更新最大值的次數；因首個元素必大於初始值 -1，故 k == 0 或 k > m 時必無解，直接回傳 0。定義滾動狀態 dp[cost][val] 為當前長度下搜尋代價為 cost 且最大值恰好為 val 的合法陣列數，並同步維護前綴和 pref[cost][val] = sum(dp[cost][1..val]) % MOD。長度為 1 時，對每個 val in 1..m 皆有 dp[1][val] = 1 與 pref[1][val] = val。從長度 i - 1 轉移至長度 i 時，新增元素有兩種情況：一、新元素 <= val，最大值維持不變且代價不增，有 val 種填法，貢獻 dp[cost][val] * val；二、新元素恰好為 val 且嚴格大於前一個最大值 u（1 <= u < val），代價由 cost - 1 增至 cost，原本需枚舉所有 u 耗時 O(m)，透過前綴和可直接以 pref[cost - 1][val - 1] 在 O(1) 取得。每層同步計算 new_pref 並滾動替換 dp、pref，最終直接回傳 pref[k][m] 即為所有最大值 1..m 且代價為 k 的總方案數。",
+  "entryPoint": "numOfArrays",
+  "devPreview": [
+    "class Solution:",
+    "    def numOfArrays(self, n: int, m: int, k: int) -> int:",
+    "        if k == 0 or k > m:  # <- [NEW] 當 k 為 0 或超過最大值上限 m 時提前剪枝回傳 0，因嚴格更新次數必介於 1 與 m 之間",
+    "            return 0",
+    "        MOD = 10**9 + 7",
+    "        dp = [[0] * (m + 1) for _ in range(k + 1)]",
+    "        pref = [[0] * (m + 1) for _ in range(k + 1)]  # <- [NEW] 同步維護二維前綴和表格，將原本內層 O(m) 的狀態加總壓縮至 O(1)",
+    "        for val in range(1, m + 1):",
+    "            dp[1][val] = 1",
+    "            pref[1][val] = val",
+    "",
+    "        for i in range(2, n + 1):",
+    "            new_dp = [[0] * (m + 1) for _ in range(k + 1)]",
+    "            new_pref = [[0] * (m + 1) for _ in range(k + 1)]",
+    "            for cost in range(1, min(i, k) + 1):",
+    "                for val in range(1, m + 1):",
+    "                    ways = (dp[cost][val] * val + pref[cost - 1][val - 1]) % MOD  # <- [MOD] 轉移結合兩種情況：維持原最大值 val（有 val 種填法），或透過前綴和由較小最大值嚴格上升至 val",
+    "                    new_dp[cost][val] = ways",
+    "                    new_pref[cost][val] = (new_pref[cost][val - 1] + ways) % MOD  # <- [NEW] 即時累加本層前綴和並取餘，供下一長度的 O(1) 轉移直接使用",
+    "            dp, pref = new_dp, new_pref",
+    "",
+    "        return pref[k][m]  # <- [MOD] 直接透過前綴和 pref[k][m] 回傳搜尋代價恰好為 k 且最大值為 1..m 的總方案數"
+  ],
+  "annotatedCode": "class Solution:\n    def numOfArrays(self, n: int, m: int, k: int) -> int:\n        [[new|if k == 0 or k > m:|Early return 0 when k is 0 or exceeds m since at least 1 and at most m strict maxima are possible|當 k 為 0 或超過最大值上限 m 時提前剪枝回傳 0，因嚴格更新次數必介於 1 與 m 之間]]\n            return 0\n        MOD = 10**9 + 7\n        dp = [[0] * (m + 1) for _ in range(k + 1)]\n        [[new|pref = [[0] * (m + 1) for _ in range(k + 1)]|Maintain a parallel 2D prefix-sum table to compress the inner O(m) summation to O(1)|同步維護二維前綴和表格，將原本內層 O(m) 的狀態加總壓縮至 O(1)]]\n        for val in range(1, m + 1):\n            dp[1][val] = 1\n            pref[1][val] = val\n\n        for i in range(2, n + 1):\n            new_dp = [[0] * (m + 1) for _ in range(k + 1)]\n            new_pref = [[0] * (m + 1) for _ in range(k + 1)]\n            for cost in range(1, min(i, k) + 1):\n                for val in range(1, m + 1):\n                    [[mod|ways = (dp[cost][val] * val + pref[cost - 1][val - 1]) % MOD|Transition by keeping max val (val choices) or raising to new max val via prefix sum of smaller maxima|轉移結合兩種情況：維持原最大值 val（有 val 種填法），或透過前綴和由較小最大值嚴格上升至 val]]\n                    new_dp[cost][val] = ways\n                    [[new|new_pref[cost][val] = (new_pref[cost][val - 1] + ways) % MOD|Update prefix sum on the fly for the next length layer under modulo 10^9 + 7|即時累加本層前綴和並取餘，供下一長度的 O(1) 轉移直接使用]]\n            dp, pref = new_dp, new_pref\n\n        [[mod|return pref[k][m]|Return total ways across all final maxima 1..m with exact cost k directly from the prefix sum|直接透過前綴和 pref[k][m] 回傳搜尋代價恰好為 k 且最大值為 1..m 的總方案數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "m": 3,
+        "k": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 5,
+        "m": 2,
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 9,
+        "m": 1,
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 50,
+        "m": 100,
+        "k": 25
+      },
+      "expected": 34549172
+    },
+    {
+      "input": {
+        "n": 3,
+        "m": 3,
+        "k": 2
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "n": 1,
+        "m": 5,
+        "k": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 2,
+        "m": 3,
+        "k": 0
+      },
+      "expected": 0
+    }
+  ]
+}
