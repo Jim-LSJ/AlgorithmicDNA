@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1392`
-- **Solved Problems**: `1070` (total solution entries: `1071`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `321`
+- **Next Problem ID**: `1398`
+- **Solved Problems**: `1075` (total solution entries: `1076`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `322`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -136,7 +136,7 @@
 | Dynamic Programming | `dp/state-machine` `[auto_added]` | [state-machine_1](patterns/dp/state-machine_1.py)*, [state-machine_2](patterns/dp/state-machine_2.py)* | 18 | 1873 (1393–2594) | [#121](solutions/dp/state-machine/121.json), [#122](solutions/dp/state-machine/122.json), [#123](solutions/dp/state-machine/123.json), [#188](solutions/dp/state-machine/188.json), [#309](solutions/dp/state-machine/309.json), [#376](solutions/dp/state-machine/376.json), [#552](solutions/dp/state-machine/552.json), [#714](solutions/dp/state-machine/714.json), [#801](solutions/dp/state-machine/801.json), [#926](solutions/dp/state-machine/926.json), [#935](solutions/dp/state-machine/935.json), [#964](solutions/dp/state-machine/964.json), [#978](solutions/dp/state-machine/978.json), [#1220](solutions/dp/state-machine/1220.json), [#1223](solutions/dp/state-machine/1223.json), [#1262](solutions/dp/state-machine/1262.json), [#1269](solutions/dp/state-machine/1269.json), [#1320](solutions/dp/state-machine/1320.json) |
 | Design | `design/lru-cache` `[auto_added]` | [lru-cache_1](patterns/design/lru-cache_1.py)* | 1 | - | [#146](solutions/design/lru-cache/146.json) |
 | Trie | `trie/standard` `[auto_added]` | [standard_1](patterns/trie/standard_1.py)* | 12 | 1680 (1545–1970) | [#208](solutions/trie/standard/208.json), [#211](solutions/trie/standard/211.json), [#421](solutions/trie/standard/421.json), [#648](solutions/trie/standard/648.json), [#676](solutions/trie/standard/676.json), [#677](solutions/trie/standard/677.json), [#720](solutions/trie/standard/720.json), [#745](solutions/trie/standard/745.json), [#820](solutions/trie/standard/820.json), [#1032](solutions/trie/standard/1032.json), [#1233](solutions/trie/standard/1233.json), [#1268](solutions/trie/standard/1268.json) |
-| Dynamic Programming | `dp/digit` `[auto_added]` | [digit_1](patterns/dp/digit_1.py)* | 3 | 1990 (1990–1990) | [#233](solutions/dp/digit/233.json), [#600](solutions/dp/digit/600.json), [#902](solutions/dp/digit/902.json) |
+| Dynamic Programming | `dp/digit` `[auto_added]` | [digit_1](patterns/dp/digit_1.py)* | 4 | 2328 (1990–2667) | [#233](solutions/dp/digit/233.json), [#600](solutions/dp/digit/600.json), [#902](solutions/dp/digit/902.json), [#1397](solutions/dp/digit/1397.json) |
 | Monotonic Queue | `monotonic-queue/standard` `[auto_added]` | [standard_1](patterns/monotonic-queue/standard_1.py)* | 2 | 2307 (2307–2307) | [#239](solutions/monotonic-queue/standard/239.json), [#862](solutions/monotonic-queue/standard/862.json) |
 | Dynamic Programming | `dp/knapsack` `[auto_added]` | [knapsack_1](patterns/dp/knapsack_1.py)*, [knapsack_2](patterns/dp/knapsack_2.py)*, [knapsack_3](patterns/dp/knapsack_3.py)* | 11 | 2083 (1654–2382) | [#279](solutions/dp/knapsack/279.json), [#322](solutions/dp/knapsack/322.json), [#377](solutions/dp/knapsack/377.json), [#416](solutions/dp/knapsack/416.json), [#474](solutions/dp/knapsack/474.json), [#494](solutions/dp/knapsack/494.json), [#518](solutions/dp/knapsack/518.json), [#879](solutions/dp/knapsack/879.json), [#956](solutions/dp/knapsack/956.json), [#1049](solutions/dp/knapsack/1049.json), [#1155](solutions/dp/knapsack/1155.json) |
 | Priority Queue (Heap) | `heap/two-heaps` `[auto_added]` | [two-heaps_1](patterns/heap/two-heaps_1.py)* | 2 | - | [#295](solutions/heap/two-heaps/295.json), [#480](solutions/heap/two-heaps/480.json) |
@@ -159,7 +159,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 409 | **Rating Avg (Min–Max)**: 1536 (1084–2863)
+- **Count**: 413 | **Rating Avg (Min–Max)**: 1534 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -570,3 +570,7 @@
 - [#1387 Sort Integers by The Power Value](solutions/misc/1387.json) (Rating: 1506.9)
 - [#1389 Create Target Array in the Given Order](solutions/misc/1389.json) (Rating: 1208.0)
 - [#1390 Four Divisors](solutions/misc/1390.json) (Rating: 1478.4)
+- [#1392 Longest Happy Prefix](solutions/misc/1392.json) (Rating: 1876.1)
+- [#1394 Find Lucky Integer in an Array](solutions/misc/1394.json) (Rating: 1118.1)
+- [#1395 Count Number of Teams](solutions/misc/1395.json) (Rating: 1343.6)
+- [#1396 Design Underground System](solutions/misc/1396.json) (Rating: 1464.5)
