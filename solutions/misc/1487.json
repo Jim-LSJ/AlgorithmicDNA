@@ -1,0 +1,176 @@
+{
+  "problemId": 1487,
+  "titleSlug": "making-file-names-unique",
+  "title": "Making File Names Unique",
+  "titleZh": "保證檔案名稱唯一",
+  "difficulty": "Medium",
+  "rating": 1697.0,
+  "contest": "Weekly Contest 194",
+  "leetcodeUrl": "https://leetcode.com/problems/making-file-names-unique/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "names": "輸入的預期資料夾名稱字串陣列",
+    "next_k": "雜湊表，記錄每個已使用名稱下次碰撞時的起始候選後綴編號 k",
+    "res": "依序儲存系統實際分配的唯一資料夾名稱結果陣列",
+    "name": "目前遍歷到欲建立的資料夾名稱",
+    "k": "發生名稱碰撞時，嘗試附加在原名稱後的最小正整數後綴編號",
+    "new_name": "加上最小可用後綴 (k) 後產生的唯一資料夾名稱"
+  },
+  "complexity": {
+    "time": "O(n * L)",
+    "space": "O(n * L)"
+  },
+  "summary": "題目要求依序為陣列 names 中的每個資料夾分配唯一名稱：若名稱尚未出現則直接使用；若已出現則附加最小正整數後綴 (k) 使新名稱唯一。使用雜湊表 next_k 同時追蹤所有已佔用名稱，並記錄各名稱下一次應嘗試的起始候選編號 k。當 name 未出現在 next_k 中時，直接登記 next_k[name] = 1 並加入結果；當 name 已存在時，從 k = next_k[name] 開始遞增，跳過已被先前輸入佔用的 f\"{name}({k})\" 名稱，找到第一個未使用的 new_name 後，將 next_k[name] 更新為 k + 1 以記憶進度，並登記 next_k[new_name] = 1。由於每個已佔用名稱在 while 迴圈中最多僅會被跳過一次，整體均攤時間複雜度為 O(n * L)（L 為最大名稱長度），雜湊表與輸出陣列所需空間複雜度為 O(n * L)。",
+  "entryPoint": "getFolderNames",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def getFolderNames(self, names: List[str]) -> List[str]:",
+    "        next_k: Dict[str, int] = {}  # <- [NEW] 以雜湊表記錄每個已使用名稱的下一個候選後綴 k",
+    "        res: List[str] = []",
+    "",
+    "        for name in names:",
+    "            if name not in next_k:",
+    "                next_k[name] = 1",
+    "                res.append(name)",
+    "            else:",
+    "                k = next_k[name]",
+    "                while f\"{name}({k})\" in next_k:  # <- [NEW] 從快取的 k 開始跳過已佔用的帶括號名稱",
+    "                    k += 1",
+    "                new_name = f\"{name}({k})\"  # <- [NEW] 組合出加上最小可用後綴 (k) 的唯一名稱",
+    "                next_k[name] = k + 1  # <- [NEW] 更新原名稱的下一個候選後綴以避免重複掃描",
+    "                next_k[new_name] = 1  # <- [NEW] 將新產生的唯一名稱登記進雜湊表供後續檢查",
+    "                res.append(new_name)",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass Solution:\n    def getFolderNames(self, names: List[str]) -> List[str]:\n        [[new|next_k: Dict[str, int] = {}|Hash map storing each used name and its next candidate suffix k|以雜湊表記錄每個已使用名稱的下一個候選後綴 k]]\n        res: List[str] = []\n\n        for name in names:\n            if name not in next_k:\n                next_k[name] = 1\n                res.append(name)\n            else:\n                k = next_k[name]\n                [[new|while f\"{name}({k})\" in next_k:|Skip already occupied suffixed names starting from cached k|從快取的 k 開始跳過已佔用的帶括號名稱]]\n                    k += 1\n                [[new|new_name = f\"{name}({k})\"|Build the unique folder name with the smallest available suffix k|組合出加上最小可用後綴 (k) 的唯一名稱]]\n                [[new|next_k[name] = k + 1|Advance the next candidate suffix for name to avoid rescanning|更新原名稱的下一個候選後綴以避免重複掃描]]\n                [[new|next_k[new_name] = 1|Register the newly assigned unique name in the hash map|將新產生的唯一名稱登記進雜湊表供後續檢查]]\n                res.append(new_name)\n\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "names": [
+          "pes",
+          "fifa",
+          "gta",
+          "pes(2019)"
+        ]
+      },
+      "expected": [
+        "pes",
+        "fifa",
+        "gta",
+        "pes(2019)"
+      ]
+    },
+    {
+      "input": {
+        "names": [
+          "gta",
+          "gta(1)",
+          "gta",
+          "avalon"
+        ]
+      },
+      "expected": [
+        "gta",
+        "gta(1)",
+        "gta(2)",
+        "avalon"
+      ]
+    },
+    {
+      "input": {
+        "names": [
+          "onepiece",
+          "onepiece(1)",
+          "onepiece(2)",
+          "onepiece(3)",
+          "onepiece"
+        ]
+      },
+      "expected": [
+        "onepiece",
+        "onepiece(1)",
+        "onepiece(2)",
+        "onepiece(3)",
+        "onepiece(4)"
+      ]
+    },
+    {
+      "input": {
+        "names": [
+          "kaido",
+          "kaido(1)",
+          "kaido",
+          "kaido(1)"
+        ]
+      },
+      "expected": [
+        "kaido",
+        "kaido(1)",
+        "kaido(2)",
+        "kaido(1)(1)"
+      ]
+    },
+    {
+      "input": {
+        "names": [
+          "a",
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      "expected": [
+        "a",
+        "a(1)",
+        "a(2)",
+        "a(3)"
+      ]
+    },
+    {
+      "input": {
+        "names": [
+          "a(2)",
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      "expected": [
+        "a(2)",
+        "a",
+        "a(1)",
+        "a(3)"
+      ]
+    },
+    {
+      "input": {
+        "names": [
+          "a",
+          "a(1)",
+          "a(1)(1)",
+          "a(1)",
+          "a"
+        ]
+      },
+      "expected": [
+        "a",
+        "a(1)",
+        "a(1)(1)",
+        "a(1)(2)",
+        "a(2)"
+      ]
+    }
+  ]
+}
