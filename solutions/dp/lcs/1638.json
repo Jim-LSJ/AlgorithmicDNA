@@ -1,0 +1,112 @@
+{
+  "problemId": 1638,
+  "titleSlug": "count-substrings-that-differ-by-one-character",
+  "title": "Count Substrings That Differ by One Character",
+  "titleZh": "統計只差一個字元的子字串數目",
+  "difficulty": "Medium",
+  "rating": 1744.8,
+  "contest": "Biweekly Contest 38",
+  "leetcodeUrl": "https://leetcode.com/problems/count-substrings-that-differ-by-one-character/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Dynamic Programming",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "dp/lcs"
+  ],
+  "templateVariant": "patterns/dp/lcs_1.py",
+  "variableMapping": {
+    "s": "第一個輸入字串",
+    "t": "第二個輸入字串",
+    "dp": "二維 DP 表格，記錄以 s[i - 1] 與 t[j - 1] 結尾且恰差一個字元的子字串對數",
+    "same": "輔助二維表格，記錄以 s[i - 1] 與 t[j - 1] 結尾的最長相同後綴長度",
+    "ans": "所有符合條件的子字串對總數",
+    "i": "字串 s 的前綴長度索引，範圍 1..len(s)",
+    "j": "字串 t 的前綴長度索引，範圍 1..len(t)"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "套用二維 LCS 雙字串前綴動態規劃（lcs_1.py）模板，改為統計連續子字串的後綴配對數。除了主表 dp[i][j] 記錄以 s[i - 1] 與 t[j - 1] 結尾且恰差一個字元的子字串對數外，額外維護輔助表 same[i][j] 記錄兩前綴的最長相同後綴長度。雙層迴圈依序比對索引位置：若 s[i - 1] == t[j - 1]，相同後綴長度加一，且既有的單一差異子字串對可直接向右延伸，故 dp[i][j] = dp[i - 1][j - 1]；若字元不同，當前位置即為唯一差異字元，可搭配前方任意長度的相同後綴（包含長度為 0），故 dp[i][j] = same[i - 1][j - 1] + 1，且 same[i][j] 維持 0。每次轉移後將 dp[i][j] 累加至變數 ans，最終回傳總和，時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "countSubstrings",
+  "devPreview": [
+    "class Solution:",
+    "    def countSubstrings(self, s: str, t: str) -> int:",
+    "        dp = [[0 for j in range(len(t) + 1)] for i in range(len(s) + 1)]",
+    "        same = [[0 for j in range(len(t) + 1)] for i in range(len(s) + 1)]  # <- [NEW] 新增輔助表 same，記錄以 s[i - 1] 與 t[j - 1] 結尾的最長相同後綴長度",
+    "        ans = 0",
+    "",
+    "        for i in range(1, len(s) + 1):",
+    "            for j in range(1, len(t) + 1):",
+    "                if s[i - 1] == t[j - 1]:",
+    "                    same[i][j] = same[i - 1][j - 1] + 1",
+    "                    dp[i][j] = dp[i - 1][j - 1]  # <- [MOD] 字元相同時，直接延伸前一步恰差一字元的子字串對，取代 LCS 的長度加一",
+    "                else:",
+    "                    dp[i][j] = same[i - 1][j - 1] + 1  # <- [MOD] 字元不同時，以當前位置作為唯一差異字元，承接前方相同後綴再加一，取代 LCS 的取最大值",
+    "                ans += dp[i][j]  # <- [NEW] 累加所有結尾配對 (i, j) 貢獻的合法子字串對數",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def countSubstrings(self, s: str, t: str) -> int:\n        dp = [[0 for j in range(len(t) + 1)] for i in range(len(s) + 1)]\n        [[new|same = [[0 for j in range(len(t) + 1)] for i in range(len(s) + 1)]|Add auxiliary table tracking longest common suffix length ending at (i - 1, j - 1)|新增輔助表 same，記錄以 s[i - 1] 與 t[j - 1] 結尾的最長相同後綴長度]]\n        ans = 0\n\n        for i in range(1, len(s) + 1):\n            for j in range(1, len(t) + 1):\n                if s[i - 1] == t[j - 1]:\n                    same[i][j] = same[i - 1][j - 1] + 1\n                    [[mod|dp[i][j] = dp[i - 1][j - 1]|Characters match: extend existing 1-mismatch pairs from diagonal without adding 1|字元相同時，直接延伸前一步恰差一字元的子字串對，取代 LCS 的長度加一]]\n                else:\n                    [[mod|dp[i][j] = same[i - 1][j - 1] + 1|Characters differ: form the single mismatch here using prior equal suffix plus 1 instead of max|字元不同時，以當前位置作為唯一差異字元，承接前方相同後綴再加一，取代 LCS 的取最大值]]\n                [[new|ans += dp[i][j]|Accumulate valid 1-mismatch substring pairs across all ending positions|累加所有結尾配對 (i, j) 貢獻的合法子字串對數]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aba",
+        "t": "baba"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "ab",
+        "t": "bb"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "a",
+        "t": "a"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "t": "b"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abe",
+        "t": "bbc"
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "s": "aaa",
+        "t": "aaa"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abc",
+        "t": "def"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "s": "abac",
+        "t": "baba"
+      },
+      "expected": 12
+    }
+  ]
+}
