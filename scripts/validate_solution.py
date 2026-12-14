@@ -1572,6 +1572,29 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and all("a" <= _ch <= "z" for _ch in actual)
                 and all(_cnt % 2 == 1 for _cnt in Counter(actual).values())
             )
+        elif tc.get("balancedBstOutput"):
+            _vals: List[int] = []
+            _balanced = [True]
+
+            def _check_bst(_node: Optional[TreeNode]) -> int:
+                if _node is None:
+                    return 0
+                _lh = _check_bst(_node.left)
+                _vals.append(_node.val)
+                _rh = _check_bst(_node.right)
+                if abs(_lh - _rh) > 1:
+                    _balanced[0] = False
+                return max(_lh, _rh) + 1
+
+            if actual is None or isinstance(actual, TreeNode):
+                _check_bst(actual)
+                matched = (
+                    _balanced[0]
+                    and _vals == expected
+                    and all(_vals[_i] < _vals[_i + 1] for _i in range(len(_vals) - 1))
+                )
+            else:
+                matched = False
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
