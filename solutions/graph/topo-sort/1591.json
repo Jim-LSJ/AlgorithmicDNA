@@ -1,0 +1,215 @@
+{
+  "problemId": 1591,
+  "titleSlug": "strange-printer-ii",
+  "title": "Strange Printer II",
+  "titleZh": "奇怪的印表機 II",
+  "difficulty": "Hard",
+  "rating": 2290.9,
+  "contest": "Biweekly Contest 35",
+  "leetcodeUrl": "https://leetcode.com/problems/strange-printer-ii/",
+  "officialTags": [
+    "Array",
+    "Graph Theory",
+    "Topological Sort",
+    "Matrix",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "targetGrid": "目標二維顏色矩陣，元素值代表對應格子最終的顏色編號",
+    "m": "目標矩陣的列數（高度）",
+    "n": "目標矩陣的行數（寬度）",
+    "bounds": "雜湊表，記錄每種顏色在矩陣中的最小包圍矩形 [min_r, max_r, min_c, max_c]",
+    "graph": "鄰接表（字典映射至集合），記錄顏色間的列印先後相依邊 c -> other",
+    "in_degree": "入度雜湊表，統計每種顏色尚未處理完成的前置顏色數量",
+    "order": "拓撲排序結果串列，依序收集入度歸零的顏色節點",
+    "queue": "雙端佇列，存放目前入度為 0、可立即列印的顏色節點",
+    "curr_node": "當前從佇列取出進行拓撲擴展的顏色節點",
+    "next_node": "必須在當前顏色之後列印的後續顏色節點"
+  },
+  "complexity": {
+    "time": "O(C * m * n)",
+    "space": "O(C^2)"
+  },
+  "summary": "將奇怪印表機的矩形覆蓋規則轉化為有向圖相依問題，並套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py）進行環路偵測。由於每種顏色僅能以單一實心矩形列印一次，先掃描矩陣求出每種顏色 c 的最小包圍矩形 bounds[c]；若在 bounds[c] 範圍內出現其他顏色 other，代表 other 必然覆蓋在 c 之上，因此建立有向邊 c -> other 並遞增 in_degree[other]。最後透過 BFS 拓撲排序依序處理入度為 0 的顏色節點，若排序後的節點數 len(order) 等於總顏色數 len(bounds)，代表相依圖無環且存在合法列印順序。",
+  "entryPoint": "isPrintable",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import Dict, List, Set",
+    "",
+    "",
+    "class Solution:",
+    "    def isPrintable(self, targetGrid: List[List[int]]) -> bool:",
+    "        m, n = len(targetGrid), len(targetGrid[0])",
+    "        bounds: Dict[int, List[int]] = {}  # <- [NEW] 記錄每種顏色的最小包圍矩形邊界 (min_r, max_r, min_c, max_c)",
+    "        for r in range(m):",
+    "            for col in range(n):",
+    "                c = targetGrid[r][col]",
+    "                if c not in bounds:",
+    "                    bounds[c] = [r, r, col, col]",
+    "                else:",
+    "                    bounds[c][0] = min(bounds[c][0], r)",
+    "                    bounds[c][1] = max(bounds[c][1], r)",
+    "                    bounds[c][2] = min(bounds[c][2], col)",
+    "                    bounds[c][3] = max(bounds[c][3], col)",
+    "",
+    "        graph: Dict[int, Set[int]] = {c: set() for c in bounds}  # <- [MOD] 改以顏色編號為鍵的集合字典建立鄰接表，避免重複邊",
+    "        in_degree: Dict[int, int] = {c: 0 for c in bounds}",
+    "        for c, (min_r, max_r, min_c, max_c) in bounds.items():  # <- [NEW] 掃描每種顏色的包圍矩形以推導列印先後相依關係",
+    "            for r in range(min_r, max_r + 1):",
+    "                for col in range(min_c, max_c + 1):",
+    "                    other = targetGrid[r][col]",
+    "                    if other != c and other not in graph[c]:  # <- [NEW] 若 c 的矩形內出現其他顏色 other，代表 c 必須先於 other 列印",
+    "                        graph[c].add(other)",
+    "                        in_degree[other] += 1",
+    "",
+    "        order = []",
+    "        queue = deque([c for c in bounds if in_degree[c] == 0])",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            order.append(curr_node)",
+    "            for next_node in graph[curr_node]:",
+    "                in_degree[next_node] -= 1",
+    "                if in_degree[next_node] == 0:",
+    "                    queue.append(next_node)",
+    "",
+    "        return len(order) == len(bounds)  # <- [MOD] 當所有顏色皆完成拓撲排序（相依圖無環）時回傳 True"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import Dict, List, Set\n\n\nclass Solution:\n    def isPrintable(self, targetGrid: List[List[int]]) -> bool:\n        m, n = len(targetGrid), len(targetGrid[0])\n        bounds: Dict[int, List[int]] = [[new|{}|Track each color's minimal bounding box (min_r, max_r, min_c, max_c)|記錄每種顏色的最小包圍矩形邊界 (min_r, max_r, min_c, max_c)]]\n        for r in range(m):\n            for col in range(n):\n                c = targetGrid[r][col]\n                if c not in bounds:\n                    bounds[c] = [r, r, col, col]\n                else:\n                    bounds[c][0] = min(bounds[c][0], r)\n                    bounds[c][1] = max(bounds[c][1], r)\n                    bounds[c][2] = min(bounds[c][2], col)\n                    bounds[c][3] = max(bounds[c][3], col)\n\n        graph: Dict[int, Set[int]] = [[mod|{c: set() for c in bounds}|Use a dict of sets keyed by color ID to deduplicate dependency edges|改以顏色編號為鍵的集合字典建立鄰接表，避免重複邊]]\n        in_degree: Dict[int, int] = {c: 0 for c in bounds}\n        [[new|for c, (min_r, max_r, min_c, max_c) in bounds.items():|Scan each color's bounding box to infer printing order dependencies|掃描每種顏色的包圍矩形以推導列印先後相依關係]]\n            for r in range(min_r, max_r + 1):\n                for col in range(min_c, max_c + 1):\n                    other = targetGrid[r][col]\n                    [[new|if other != c and other not in graph[c]:|Other color inside c's box means c must be printed before other|若 c 的矩形內出現其他顏色 other，代表 c 必須先於 other 列印]]\n                        graph[c].add(other)\n                        in_degree[other] += 1\n\n        order = []\n        queue = deque([c for c in bounds if in_degree[c] == 0])\n        while queue:\n            curr_node = queue.popleft()\n            order.append(curr_node)\n            for next_node in graph[curr_node]:\n                in_degree[next_node] -= 1\n                if in_degree[next_node] == 0:\n                    queue.append(next_node)\n\n        [[mod|return len(order) == len(bounds)|Return True iff all colors are topologically ordered (dependency graph is acyclic)|當所有顏色皆完成拓撲排序（相依圖無環）時回傳 True]]\n",
+  "testCases": [
+    {
+      "input": {
+        "targetGrid": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            2,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "targetGrid": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            3,
+            4
+          ],
+          [
+            5,
+            5,
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "targetGrid": [
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "targetGrid": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "targetGrid": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "targetGrid": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": true
+    }
+  ]
+}
