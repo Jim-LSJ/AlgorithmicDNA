@@ -1,0 +1,181 @@
+{
+  "problemId": 1498,
+  "titleSlug": "number-of-subsequences-that-satisfy-the-given-sum-condition",
+  "title": "Number of Subsequences That Satisfy the Given Sum Condition",
+  "titleZh": "滿足條件的子序列數目",
+  "difficulty": "Medium",
+  "rating": 2276.4,
+  "contest": "Weekly Contest 195",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "two-pointers/converging"
+  ],
+  "templateVariant": "patterns/two-pointers/converging_1.py",
+  "variableMapping": {
+    "nums": "排序後的輸入整數陣列（對應模板的 height）",
+    "target": "子序列最小值與最大值總和的上限",
+    "MOD": "結果取餘常數 10^9 + 7",
+    "pow2": "預先計算的 2 的冪次取餘表，pow2[k] = 2^k % MOD",
+    "left": "左指標，指向當前固定作為子序列最小值的元素索引",
+    "right": "右指標，指向當前滿足 nums[left] + nums[right] <= target 的最大可選元素索引",
+    "ans": "累計的合法非空子序列總數（對應模板的 ans）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "由於子序列是否合法僅取決於其中的最小值與最大值，與元素在原陣列中的相對順序無關，因此先將陣列由小到大排序，並預先計算 2 的冪次取餘表 pow2。接著套用對向雙指標（Converging Two Pointers），以 while left <= right 允許單一元素子序列：當 nums[left] + nums[right] <= target 時，固定 nums[left] 必選，而索引區間 [left + 1, right] 內的每個元素皆可自由選擇或不選，共產生 2^(right - left) 種合法子序列，累加 pow2[right - left] 後將 left 右移；否則最大值過大，將 right 左移縮小總和。時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "numSubseq",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def numSubseq(self, nums: List[int], target: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        nums.sort()  # <- [NEW] 先對陣列排序，因極值僅取決於選取集合而與原順序無關",
+    "        n = len(nums)",
+    "        pow2 = [1] * n",
+    "        for i in range(1, n):",
+    "            pow2[i] = (pow2[i - 1] * 2) % MOD  # <- [NEW] 預先遞推計算 2 的冪次並取餘 MOD，以 O(1) 查詢子序列組合數",
+    "        left, right = 0, n - 1",
+    "        ans = 0",
+    "        while left <= right:  # <- [MOD] 允許 left == right 以納入僅含單一元素的合法子序列",
+    "            if nums[left] + nums[right] <= target:  # <- [MOD] 檢查當前最小與最大元素之和是否不超過 target",
+    "                ans = (ans + pow2[right - left]) % MOD  # <- [MOD] 固定最小值 nums[left]，將區間內 2^(right - left) 種合法子序列計入答案並取餘",
+    "                left += 1",
+    "            else:",
+    "                right -= 1",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\nclass Solution:\n    def numSubseq(self, nums: List[int], target: int) -> int:\n        MOD = 10**9 + 7\n        [[new|nums.sort()|Sort nums since subsequence min and max are order-independent|先對陣列排序，因極值僅取決於選取集合而與原順序無關]]\n        n = len(nums)\n        pow2 = [1] * n\n        for i in range(1, n):\n            [[new|pow2[i] = (pow2[i - 1] * 2) % MOD|Precompute powers of 2 modulo MOD for O(1) subset counting|預先遞推計算 2 的冪次並取餘 MOD，以 O(1) 查詢子序列組合數]]\n        left, right = 0, n - 1\n        ans = 0\n        [[mod|while left <= right:|Allow left == right to include single-element subsequences|允許 left == right 以納入僅含單一元素的合法子序列]]\n            [[mod|if nums[left] + nums[right] <= target:|Check whether current min plus max satisfies the target bound|檢查當前最小與最大元素之和是否不超過 target]]\n                [[mod|ans = (ans + pow2[right - left]) % MOD|Accumulate 2^(right - left) valid subsequences anchored at nums[left]|固定最小值 nums[left]，將區間內 2^(right - left) 種合法子序列計入答案並取餘]]\n                left += 1\n            else:\n                right -= 1\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          5,
+          6,
+          7
+        ],
+        "target": 9
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          6,
+          8
+        ],
+        "target": 10
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          3,
+          4,
+          6,
+          7
+        ],
+        "target": 12
+      },
+      "expected": 61
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          6,
+          7
+        ],
+        "target": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          3
+        ],
+        "target": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          4
+        ],
+        "target": 7
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "target": 4
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "target": 10
+      },
+      "expected": 359738129
+    }
+  ]
+}

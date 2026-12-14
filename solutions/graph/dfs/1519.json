@@ -1,0 +1,279 @@
+{
+  "problemId": 1519,
+  "titleSlug": "number-of-nodes-in-the-sub-tree-with-the-same-label",
+  "title": "Number of Nodes in the Sub-Tree With the Same Label",
+  "titleZh": "子樹中標籤相同的節點數",
+  "difficulty": "Medium",
+  "rating": 1808.8,
+  "contest": "Weekly Contest 198",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-nodes-in-the-sub-tree-with-the-same-label/",
+  "officialTags": [
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Counting",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "n": "樹中的節點總數（編號 0 至 n - 1），對應模板中的 n",
+    "edges": "輸入的無向邊列表，每筆 [u, v] 代表兩節點間的樹邊",
+    "labels": "長度為 n 的小寫英文字串，labels[i] 代表節點 i 的標籤字元",
+    "graph": "由 edges 建構而成的無向樹鄰接表，對應模板中的 graph",
+    "u": "建構鄰接表時單條無向邊的其中一個端點編號",
+    "v": "建構鄰接表時單條無向邊的另一個端點編號",
+    "visited": "記錄各節點是否已造訪過的布林陣列，防止無向樹走回父節點，對應模板中的 visited",
+    "ans": "結果陣列，ans[i] 儲存以節點 i 為根的子樹中與 labels[i] 標籤相同的節點數，取代模板中的 order",
+    "dfs": "遞迴深度優先搜尋函式，回傳以 node 為根的子樹中 26 個小寫字母各自的出現次數陣列，對應模板中的 dfs",
+    "node": "DFS 當前正在造訪的節點編號，對應模板中的 node",
+    "counts": "長度為 26 的整數陣列，累計以當前節點為根的子樹中各小寫字母的出現頻率",
+    "label_idx": "當前節點標籤 labels[node] 對應至 0 至 25 的字母索引值",
+    "neighbor": "當前節點在鄰接表中的相鄰節點編號，對應模板中的 neighbor",
+    "child_counts": "遞迴呼叫 dfs(neighbor) 所得的子樹 26 字母頻率統計陣列",
+    "c": "合併子樹頻率陣列時的字母索引（0 至 25）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "問題要求對一棵以節點 0 為根的無向樹，計算每個節點 i 的子樹中包含多少個與 labels[i] 相同標籤的節點。由於輸入邊不保證由父節點指向子節點，先由 edges 建立無向鄰接表 graph，並搭配 visited 陣列從節點 0 啟動遞迴深度優先搜尋（DFS）。對每個節點 node，建立長度為 26 的頻率陣列 counts 並計入自身標籤；遞迴走訪所有未造訪的相鄰子節點 neighbor 後，將子樹回傳的 child_counts 逐項累加回 counts，最後將 counts[label_idx] 寫入 ans[node] 並回傳 counts 供父節點彙總。每個節點合併固定長度 26 的陣列，時間複雜度為 O(26n) = O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "countSubTrees",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countSubTrees(self, n: int, edges: List[List[int]], labels: str) -> List[int]:",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        visited = [False] * n",
+    "        ans = [0] * n  # <- [MOD] 建立答案陣列記錄各節點子樹中與自身同標籤的節點數，取代模板中的走訪順序",
+    "",
+    "        def dfs(node: int) -> List[int]:",
+    "            visited[node] = True",
+    "            counts = [0] * 26  # <- [NEW] 初始化長度 26 的字母頻率陣列，統計當前子樹各標籤出現次數",
+    "            label_idx = ord(labels[node]) - 97  # <- [NEW] 將當前節點的小寫字母標籤映射至 0 至 25 的陣列索引",
+    "            counts[label_idx] = 1",
+    "            for neighbor in graph[node]:",
+    "                if not visited[neighbor]:",
+    "                    child_counts = dfs(neighbor)  # <- [MOD] 遞迴取得子節點子樹的 26 字母頻率統計結果",
+    "                    for c in range(26):",
+    "                        counts[c] += child_counts[c]  # <- [NEW] 將子樹各字母的出現次數由下而上合併進當前節點的頻率表",
+    "            ans[node] = counts[label_idx]  # <- [NEW] 記錄以當前節點為根的子樹中與自身標籤相同的節點總數",
+    "            return counts",
+    "",
+    "        dfs(0)",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countSubTrees(self, n: int, edges: List[List[int]], labels: str) -> List[int]:\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        visited = [False] * n\n        [[mod|ans = [0] * n|Store same-label subtree counts per node instead of traversal order|建立答案陣列記錄各節點子樹中與自身同標籤的節點數，取代模板中的走訪順序]]\n\n        def dfs(node: int) -> List[int]:\n            visited[node] = True\n            [[new|counts = [0] * 26|Initialize 26-letter frequency array for current subtree|初始化長度 26 的字母頻率陣列，統計當前子樹各標籤出現次數]]\n            [[new|label_idx = ord(labels[node]) - 97|Map current node's lowercase label to 0-25 index|將當前節點的小寫字母標籤映射至 0 至 25 的陣列索引]]\n            counts[label_idx] = 1\n            for neighbor in graph[node]:\n                if not visited[neighbor]:\n                    [[mod|child_counts = dfs(neighbor)|Recursively obtain letter frequency array from child subtree|遞迴取得子節點子樹的 26 字母頻率統計結果]]\n                    for c in range(26):\n                        [[new|counts[c] += child_counts[c]|Merge child subtree letter counts into current node's counts|將子樹各字母的出現次數由下而上合併進當前節點的頻率表]]\n            [[new|ans[node] = counts[label_idx]|Record total count of nodes matching current node's label in its subtree|記錄以當前節點為根的子樹中與自身標籤相同的節點總數]]\n            return counts\n\n        dfs(0)\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        "labels": "abaedcd"
+      },
+      "expected": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "labels": "bbbb"
+      },
+      "expected": [
+        4,
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "labels": "aabab"
+      },
+      "expected": [
+        3,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": [],
+        "labels": "z"
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "labels": "aeed"
+      },
+      "expected": [
+        1,
+        1,
+        2,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "labels": "abcdef"
+      },
+      "expected": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "labels": "ababa"
+      },
+      "expected": [
+        3,
+        2,
+        2,
+        1,
+        1
+      ]
+    }
+  ]
+}

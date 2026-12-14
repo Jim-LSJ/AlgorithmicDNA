@@ -1,0 +1,140 @@
+{
+  "problemId": 1505,
+  "titleSlug": "minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits",
+  "title": "Minimum Possible Integer After at Most K Adjacent Swaps On Digits",
+  "titleZh": "最多 K 次交換相鄰數位後得到的最小整數",
+  "difficulty": "Hard",
+  "rating": 2336.5,
+  "contest": "Weekly Contest 196",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-possible-integer-after-at-most-k-adjacent-swaps-on-digits/",
+  "officialTags": [
+    "String",
+    "Greedy",
+    "Binary Indexed Tree",
+    "Segment Tree"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "num": "輸入的數位字串",
+    "k": "剩餘可用的相鄰交換次數上限",
+    "n": "輸入字串的長度",
+    "pos": "長度為 10 的佇列陣列，pos[d] 依序記錄數位 d 的 1-indexed 原始位置",
+    "bit": "樹狀陣列（Binary Indexed Tree），統計原索引區間內已被移至前方的字元數量",
+    "idx": "樹狀陣列的 1-indexed 查詢或更新索引",
+    "delta": "樹狀陣列單點更新的增量（此題固定為 1）",
+    "total": "樹狀陣列前綴和查詢的累計結果",
+    "res": "依序組裝最小結果字串的字元串列",
+    "d": "目前貪心嘗試放入的候選數位（0 至 9）",
+    "orig": "數位 d 尚未被使用之最靠左的 1-indexed 原始位置",
+    "swaps": "將 orig 位置的字元移至當前最前方所需的相鄰交換次數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "要使最終得到的整數字串字典序最小，可以由左至右依序貪心決定每一位：對於當前要填入的位置，從數位 0 到 9 依序檢查，挑選第一個能以不超過剩餘預算 k 次相鄰交換移至最前方的數位，且同一數位必然取其尚未使用的最左側出現位置。預先用 10 個佇列 pos[0..9] 記錄各數位的 1-indexed 原始位置，並以樹狀陣列（Fenwick Tree）bit 追蹤已被移走的原始索引數量。若候選數位 d 的最左原位置為 orig，在它左側原本有 orig - 1 個字元，扣除已被移走的 query(orig - 1) 個，即得當前仍留在它左側的字元數 swaps = (orig - 1) - query(orig - 1)，這正是將它移至當前最前方所需的相鄰交換次數。一旦 swaps <= k，便扣除預算 k、彈出該位置、在樹狀陣列中標記 orig 已移走，並將該數位加入答案。因每輪最多檢查 10 種數位，總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "minInteger",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import Deque, List",
+    "",
+    "",
+    "class Solution:",
+    "    def minInteger(self, num: str, k: int) -> str:",
+    "        n = len(num)",
+    "        pos: List[Deque[int]] = [deque() for _ in range(10)]  # <- [NEW] 以 10 個佇列依序記錄數位 0 至 9 的 1-indexed 原始位置",
+    "        for i, ch in enumerate(num, 1):",
+    "            pos[int(ch)].append(i)",
+    "",
+    "        bit = [0] * (n + 1)  # <- [NEW] 建立樹狀陣列，追蹤各原始索引是否已被移至前方",
+    "",
+    "        def add(idx: int, delta: int) -> None:",
+    "            while idx <= n:",
+    "                bit[idx] += delta",
+    "                idx += idx & -idx",
+    "",
+    "        def query(idx: int) -> int:",
+    "            total = 0",
+    "            while idx > 0:",
+    "                total += bit[idx]",
+    "                idx -= idx & -idx",
+    "            return total",
+    "",
+    "        res: List[str] = []",
+    "        for _ in range(n):",
+    "            for d in range(10):  # <- [NEW] 由小到大貪心嘗試 0 至 9，優先放置最小可行數位",
+    "                if not pos[d]:",
+    "                    continue",
+    "                orig = pos[d][0]",
+    "                swaps = (orig - 1) - query(orig - 1)  # <- [NEW] 計算 orig 左側尚未被移走的字元數，即所需相鄰交換次數",
+    "                if swaps <= k:  # <- [NEW] 若交換次數不超過剩餘預算 k，立即選定此數位",
+    "                    k -= swaps",
+    "                    pos[d].popleft()",
+    "                    add(orig, 1)  # <- [NEW] 在樹狀陣列中標記 orig 已被移走，更新後續位移計算",
+    "                    res.append(str(d))",
+    "                    break",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import Deque, List\n\n\nclass Solution:\n    def minInteger(self, num: str, k: int) -> str:\n        n = len(num)\n        [[new|pos: List[Deque[int]] = [deque() for _ in range(10)]|Group 1-indexed original positions of each digit 0..9 into 10 queues|以 10 個佇列依序記錄數位 0 至 9 的 1-indexed 原始位置]]\n        for i, ch in enumerate(num, 1):\n            pos[int(ch)].append(i)\n\n        [[new|bit = [0] * (n + 1)|Initialize Fenwick Tree to count how many original indices have already been moved|建立樹狀陣列，追蹤各原始索引是否已被移至前方]]\n\n        def add(idx: int, delta: int) -> None:\n            while idx <= n:\n                bit[idx] += delta\n                idx += idx & -idx\n\n        def query(idx: int) -> int:\n            total = 0\n            while idx > 0:\n                total += bit[idx]\n                idx -= idx & -idx\n            return total\n\n        res: List[str] = []\n        for _ in range(n):\n            [[new|for d in range(10):|Greedily try digits 0 through 9 in ascending order for the current output slot|由小到大貪心嘗試 0 至 9，優先放置最小可行數位]]\n                if not pos[d]:\n                    continue\n                orig = pos[d][0]\n                [[new|swaps = (orig - 1) - query(orig - 1)|Unmoved elements strictly before orig equal the adjacent swaps needed|計算 orig 左側尚未被移走的字元數，即所需相鄰交換次數]]\n                [[new|if swaps <= k:|Commit this digit if its swap cost fits within the remaining budget k|若交換次數不超過剩餘預算 k，立即選定此數位]]\n                    k -= swaps\n                    pos[d].popleft()\n                    [[new|add(orig, 1)|Mark original index orig as moved in the Fenwick Tree|在樹狀陣列中標記 orig 已被移走，更新後續位移計算]]\n                    res.append(str(d))\n                    break\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "num": "4321",
+        "k": 4
+      },
+      "expected": "1342"
+    },
+    {
+      "input": {
+        "num": "100",
+        "k": 1
+      },
+      "expected": "010"
+    },
+    {
+      "input": {
+        "num": "36789",
+        "k": 1000
+      },
+      "expected": "36789"
+    },
+    {
+      "input": {
+        "num": "9438957234785635408",
+        "k": 23
+      },
+      "expected": "0345989723478563548"
+    },
+    {
+      "input": {
+        "num": "294984148179",
+        "k": 11
+      },
+      "expected": "124498948179"
+    },
+    {
+      "input": {
+        "num": "54321",
+        "k": 0
+      },
+      "expected": "54321"
+    },
+    {
+      "input": {
+        "num": "9876543210",
+        "k": 45
+      },
+      "expected": "0123456789"
+    },
+    {
+      "input": {
+        "num": "0000",
+        "k": 2
+      },
+      "expected": "0000"
+    }
+  ]
+}

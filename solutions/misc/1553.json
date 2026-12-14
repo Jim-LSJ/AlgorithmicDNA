@@ -1,0 +1,92 @@
+{
+  "problemId": 1553,
+  "titleSlug": "minimum-number-of-days-to-eat-n-oranges",
+  "title": "Minimum Number of Days to Eat N Oranges",
+  "titleZh": "吃掉 N 個橘子的最少天數",
+  "difficulty": "Hard",
+  "rating": 2048.1,
+  "contest": "Weekly Contest 202",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-days-to-eat-n-oranges/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Memoization"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "初始擁有的橘子總數",
+    "dfs": "計算吃掉剩餘橘子所需最少天數的記憶化遞迴函式",
+    "rem": "當前遞迴狀態下尚未吃掉的剩餘橘子數量",
+    "eat_two": "先逐顆吃掉 rem % 2 個橘子再吃掉一半所需的總天數",
+    "eat_three": "先逐顆吃掉 rem % 3 個橘子再吃掉三分之二所需的總天數"
+  },
+  "complexity": {
+    "time": "O(log^2 n)",
+    "space": "O(log^2 n)"
+  },
+  "summary": "採用由上而下的記憶化遞迴（@lru_cache）。若直接對 rem - 1 做線性轉移，當 n 高達 2 * 10^9 時必然超時。關鍵觀察在於：除了為了將剩餘數量調整成 2 或 3 的倍數外，連續吃 1 顆橘子永遠不會比先除 2 或除 3 更優。因此對任何 rem > 1，只需比較兩條路徑：花 rem % 2 天微調成偶數後再花 1 天減半（rem % 2 + 1 + dfs(rem // 2)），或花 rem % 3 天微調成 3 的倍數後再花 1 天降至三分之一（rem % 3 + 1 + dfs(rem // 3)），取較小值即可。由於每次遞迴皆對應將 n 連續整除 2 與 3，所有可達狀態皆具 floor(n / (2^a * 3^b)) 形式，相異狀態數不超過 O(log^2 n)，故時間與空間複雜度皆為 O(log^2 n)。",
+  "entryPoint": "minDays",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def minDays(self, n: int) -> int:",
+    "        @lru_cache(None)  # <- [NEW] 快取可達子狀態 floor(n / (2^a * 3^b))，將相異狀態數限制在 O(log^2 n)",
+    "        def dfs(rem: int) -> int:",
+    "            if rem <= 1:",
+    "                return rem",
+    "            eat_two = rem % 2 + 1 + dfs(rem // 2)  # <- [NEW] 先花 rem % 2 天微調成偶數，再花 1 天吃掉一半",
+    "            eat_three = rem % 3 + 1 + dfs(rem // 3)  # <- [NEW] 先花 rem % 3 天微調成 3 的倍數，再花 1 天吃掉三分之二",
+    "            return min(eat_two, eat_three)",
+    "",
+    "        return dfs(n)"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def minDays(self, n: int) -> int:\n        [[new|@lru_cache(None)|Memoize reachable states floor(n / (2^a * 3^b)) to bound subproblems to O(log^2 n)|快取可達子狀態 floor(n / (2^a * 3^b))，將相異狀態數限制在 O(log^2 n)]]\n        def dfs(rem: int) -> int:\n            if rem <= 1:\n                return rem\n            [[new|eat_two = rem % 2 + 1 + dfs(rem // 2)|Spend rem % 2 days eating one orange to align to even, then halve in 1 day|先花 rem % 2 天微調成偶數，再花 1 天吃掉一半]]\n            [[new|eat_three = rem % 3 + 1 + dfs(rem // 3)|Spend rem % 3 days eating one orange to align to multiple of 3, then divide by 3 in 1 day|先花 rem % 3 天微調成 3 的倍數，再花 1 天吃掉三分之二]]\n            return min(eat_two, eat_three)\n\n        return dfs(n)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 6
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 56
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 2000000000
+      },
+      "expected": 32
+    }
+  ]
+}

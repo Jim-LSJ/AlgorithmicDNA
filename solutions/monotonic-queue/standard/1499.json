@@ -1,0 +1,214 @@
+{
+  "problemId": 1499,
+  "titleSlug": "max-value-of-equation",
+  "title": "Max Value of Equation",
+  "titleZh": "滿足不等式的最大值",
+  "difficulty": "Hard",
+  "rating": 2456.4,
+  "contest": "Weekly Contest 195",
+  "leetcodeUrl": "https://leetcode.com/problems/max-value-of-equation/",
+  "officialTags": [
+    "Array",
+    "Queue",
+    "Sliding Window",
+    "Heap (Priority Queue)",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "monotonic-queue/standard"
+  ],
+  "templateVariant": "patterns/monotonic-queue/standard_1.py",
+  "variableMapping": {
+    "points": "輸入的二維座標陣列，已依 x 座標嚴格遞增排序",
+    "k": "配對兩點間 x 座標差值 |xi - xj| 的最大允許上限",
+    "dq": "單調遞減雙端佇列（collections.deque），儲存 (yi - xi, xi) 數對，依 yi - xi 由隊首至隊尾嚴格遞減",
+    "ans": "目前找到的最大方程式值 yi + yj + |xi - xj|，初始化為負無窮大以正確處理全負數答案",
+    "x": "當前遍歷到的點座標 xj",
+    "y": "當前遍歷到的點座標 yj",
+    "diff": "當前點的鍵值 y - x（即 yi - xi），用於維護單調遞減佇列"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "利用代數改寫結合單調遞減雙端佇列（Monotonic Queue）在 O(n) 時間內求解最大方程式值。因 points 已依 x 座標嚴格遞增排序（xi < xj），絕對值可展開為 |xi - xj| = xj - xi，目標式改寫為 yi + yj + |xi - xj| = (yj + xj) + (yi - xi)。對每個當前點 (x, y) 作為 (xj, yj)，只需在滿足 x - xi <= k 的先前點中找到最大的 yi - xi。單調遞減佇列 dq 儲存 (yi - xi, xi) 數對：遍歷每個點時，先以 while 迴圈彈出所有超出距離 k（x - dq[0][1] > k）的過期隊首點；若佇列非空，則以隊首最大值 dq[0][0] 計算 y + x + dq[0][0] 更新全域答案 ans；接著計算當前鍵值 diff = y - x，將隊尾所有鍵值小於等於 diff 的元素彈出後推入 (diff, x)。每個點至多進出佇列一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "findMaxValueOfEquation",
+  "devPreview": [
+    "from collections import deque",
+    "import math",
+    "from typing import Deque, List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def findMaxValueOfEquation(self, points: List[List[int]], k: int) -> int:",
+    "        dq: Deque[Tuple[int, int]] = deque()",
+    "        ans = -math.inf  # <- [MOD] 追蹤全域最大方程式值（答案可能為負數）",
+    "",
+    "        for x, y in points:",
+    "            while dq and x - dq[0][1] > k:  # <- [MOD] 將所有 x 座標距離超過 k 的過期隊首點彈出",
+    "                dq.popleft()",
+    "            if dq:",
+    "                ans = max(ans, y + x + dq[0][0])  # <- [NEW] 推入當前點前先計算 (yj + xj) + max(yi - xi) 更新答案",
+    "            diff = y - x  # <- [NEW] 由方程式改寫提取單調佇列比較鍵值 yi - xi",
+    "            while dq and dq[-1][0] <= diff:",
+    "                dq.pop()",
+    "            dq.append((diff, x))  # <- [MOD] 佇列儲存 (yi - xi, xi) 數對以同時維護鍵值與 x 座標",
+    "",
+    "        return int(ans)"
+  ],
+  "annotatedCode": "from collections import deque\nimport math\nfrom typing import Deque, List, Tuple\n\n\nclass Solution:\n    def findMaxValueOfEquation(self, points: List[List[int]], k: int) -> int:\n        dq: Deque[Tuple[int, int]] = deque()\n        [[mod|ans = -math.inf|Track global max equation value (can be negative)|追蹤全域最大方程式值（答案可能為負數）]]\n\n        for x, y in points:\n            [[mod|while dq and x - dq[0][1] > k|Evict all points exceeding x-distance k|將所有 x 座標距離超過 k 的過期隊首點彈出]]:\n                dq.popleft()\n            if dq:\n                [[new|ans = max(ans, y + x + dq[0][0])|Evaluate (yj + xj) + max(yi - xi) before pushing current point|推入當前點前先計算 (yj + xj) + max(yi - xi) 更新答案]]\n            [[new|diff = y - x|Algebraic key yi - xi for monotonic decreasing queue|由方程式改寫提取單調佇列比較鍵值 yi - xi]]\n            while dq and dq[-1][0] <= diff:\n                dq.pop()\n            [[mod|dq.append((diff, x))|Store (yi - xi, xi) pair instead of array index|佇列儲存 (yi - xi, xi) 數對以同時維護鍵值與 x 座標]]\n\n        return int(ans)\n",
+  "testCases": [
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            6,
+            -10
+          ]
+        ],
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            9,
+            2
+          ]
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "points": [
+          [
+            -19,
+            9
+          ],
+          [
+            -15,
+            -19
+          ],
+          [
+            -5,
+            -8
+          ]
+        ],
+        "k": 10
+      },
+      "expected": -6
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            10
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            6,
+            15
+          ],
+          [
+            10,
+            2
+          ]
+        ],
+        "k": 4
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "points": [
+          [
+            -100000000,
+            100000000
+          ],
+          [
+            0,
+            -100000000
+          ],
+          [
+            100000000,
+            100000000
+          ]
+        ],
+        "k": 200000000
+      },
+      "expected": 400000000
+    },
+    {
+      "input": {
+        "points": [
+          [
+            -10,
+            -20
+          ],
+          [
+            10,
+            -30
+          ]
+        ],
+        "k": 20
+      },
+      "expected": -30
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        "k": 3
+      },
+      "expected": 15
+    }
+  ]
+}

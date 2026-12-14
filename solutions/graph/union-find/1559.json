@@ -1,0 +1,214 @@
+{
+  "problemId": 1559,
+  "titleSlug": "detect-cycles-in-2d-grid",
+  "title": "Detect Cycles in 2D Grid",
+  "titleZh": "二維網格圖中探測環",
+  "difficulty": "Medium",
+  "rating": 1837.8,
+  "contest": "Biweekly Contest 33",
+  "leetcodeUrl": "https://leetcode.com/problems/detect-cycles-in-2d-grid/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 二維字元網格",
+    "rows": "網格的列數（高度 m）",
+    "cols": "網格的行數（寬度 n）",
+    "parent": "並查集的父節點陣列，共有 rows * cols 個扁平化格子節點",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "r": "目前掃描的網格列索引",
+    "c": "目前掃描的網格行索引",
+    "curr_id": "目前格子 (r, c) 扁平化後的一維節點編號",
+    "dr": "鄰居方向的列偏移量（向右為 0、向下為 1）",
+    "dc": "鄰居方向的行偏移量（向右為 1、向下為 0）",
+    "nr": "相鄰格子的列索引",
+    "nc": "相鄰格子的行索引",
+    "next_id": "相鄰同字元格子 (nr, nc) 扁平化後的一維節點編號"
+  },
+  "complexity": {
+    "time": "O(m * n * alpha(m * n))",
+    "space": "O(m * n)"
+  },
+  "summary": "將二維網格的每個座標 (r, c) 扁平化為節點編號 r * cols + c，並使用並查集維護相同字元的連通分量。掃描每個格子時只檢查右方 (r, c + 1) 與下方 (r + 1, c) 鄰居，確保每條無向邊僅被處理一次。由於二維網格是二分圖，任何簡單環的長度必大於等於 4；若兩相鄰同字元格子在合併前已擁有相同根節點，即偵測到環並回傳 True，否則將兩者合併；全部掃描完畢仍無環則回傳 False。",
+  "entryPoint": "containsCycle",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def containsCycle(self, grid: List[List[str]]) -> bool:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        parent = [i for i in range(rows * cols)]  # <- [MOD] 將二維網格扁平化為 rows * cols 個節點以初始化並查集",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                curr_id = r * cols + c  # <- [NEW] 將二維座標 (r, c) 扁平化為一維節點編號",
+    "                for dr, dc in ((0, 1), (1, 0)):  # <- [NEW] 僅檢查右方與下方鄰居，確保每條無向邊只處理一次",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if nr < rows and nc < cols and grid[nr][nc] == grid[r][c]:",
+    "                        next_id = nr * cols + nc",
+    "                        if find(curr_id) == find(next_id):  # <- [MOD] 若相鄰同字元格子已屬同一連通分量，代表形成長度至少為 4 的環，提前回傳 True",
+    "                            return True",
+    "                        union(curr_id, next_id)",
+    "",
+    "        return False"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def containsCycle(self, grid: List[List[str]]) -> bool:\n        rows, cols = len(grid), len(grid[0])\n        [[mod|parent = [i for i in range(rows * cols)]|Flatten the 2D grid into rows * cols nodes to initialize Union-Find|將二維網格扁平化為 rows * cols 個節點以初始化並查集]]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for r in range(rows):\n            for c in range(cols):\n                [[new|curr_id = r * cols + c|Flatten 2D coordinate (r, c) into a 1D node ID|將二維座標 (r, c) 扁平化為一維節點編號]]\n                [[new|for dr, dc in ((0, 1), (1, 0)):|Only inspect right and down neighbors so each undirected edge is processed once|僅檢查右方與下方鄰居，確保每條無向邊只處理一次]]\n                    nr, nc = r + dr, c + dc\n                    if nr < rows and nc < cols and grid[nr][nc] == grid[r][c]:\n                        next_id = nr * cols + nc\n                        [[mod|if find(curr_id) == find(next_id):|If two adjacent same-character cells already share the same root, a cycle of length >= 4 is found|若相鄰同字元格子已屬同一連通分量，代表形成長度至少為 4 的環，提前回傳 True]]\n                            return True\n                        union(curr_id, next_id)\n\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            "a",
+            "a",
+            "a",
+            "a"
+          ],
+          [
+            "a",
+            "b",
+            "b",
+            "a"
+          ],
+          [
+            "a",
+            "b",
+            "b",
+            "a"
+          ],
+          [
+            "a",
+            "a",
+            "a",
+            "a"
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "c",
+            "c",
+            "c",
+            "a"
+          ],
+          [
+            "c",
+            "d",
+            "c",
+            "c"
+          ],
+          [
+            "c",
+            "c",
+            "e",
+            "c"
+          ],
+          [
+            "f",
+            "c",
+            "c",
+            "c"
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "a",
+            "b",
+            "b"
+          ],
+          [
+            "b",
+            "z",
+            "b"
+          ],
+          [
+            "b",
+            "b",
+            "a"
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "a",
+            "a"
+          ],
+          [
+            "a",
+            "a"
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "a"
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "a",
+            "a",
+            "a",
+            "a"
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "a"
+          ],
+          [
+            "a"
+          ],
+          [
+            "a"
+          ]
+        ]
+      },
+      "expected": false
+    }
+  ]
+}
