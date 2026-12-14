@@ -1,0 +1,120 @@
+{
+  "problemId": 1648,
+  "titleSlug": "sell-diminishing-valued-colored-balls",
+  "title": "Sell Diminishing-Valued Colored Balls",
+  "titleZh": "銷售價值減少的顏色球",
+  "difficulty": "Medium",
+  "rating": 2050.3,
+  "contest": "Weekly Contest 214",
+  "leetcodeUrl": "https://leetcode.com/problems/sell-diminishing-valued-colored-balls/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Binary Search",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "MOD": "題目要求的取餘數常數 10^9 + 7",
+    "is_feasible": "單調可行性驗算函式，判斷賣出所有價值嚴格大於 mid 的球時總數是否不超過 orders",
+    "low": "二分搜尋下界 0（門檻價值最低可降至 0）",
+    "high": "二分搜尋上界 max(inventory)（單顆球的最大初始價值）",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於最小可行門檻價值",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分測試的候選門檻價值",
+    "total": "累計獲得的總價值",
+    "sold": "已賣出價值嚴格大於 left 的球之總數量"
+  },
+  "complexity": {
+    "time": "O(n log M)",
+    "space": "O(1)"
+  },
+  "summary": "在門檻價值的值域 [0, max(inventory)] 上套用最小可行解二分搜尋（solution-space_1）。由於每次貪心挑選當前價值最高的球，最佳策略必存在一門檻值 left，使得所有價值嚴格大於 left 的球皆被賣出，而剩餘訂單則全數以價值 left 補齊。對於任意候選門檻 mid，賣出所有價值大於 mid 的球所需數量 sum(x - mid for x in inventory if x > mid) 隨 mid 單調遞減，因此透過二分搜尋找出使該數量不超過 orders 的最小門檻 left。收斂後，針對每個 x > left 以等差數列求和公式 (x + left + 1) * (x - left) // 2 累加價值並記錄已賣出數量 sold，最後將剩餘 (orders - sold) 顆球以單價 left 補齊並對 10^9 + 7 取餘數。整體時間複雜度為 O(n log M)（其中 M = max(inventory)），額外空間複雜度為 O(1)。",
+  "entryPoint": "maxProfit",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxProfit(self, inventory: List[int], orders: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "",
+    "        def is_feasible(mid: int) -> bool:",
+    "            return sum(x - mid for x in inventory if x > mid) <= orders  # <- [NEW] 可行性檢查：賣出所有價值大於 mid 的球數是否不超過 orders",
+    "",
+    "        low, high = 0, max(inventory)  # <- [MOD] 設定門檻價值的搜尋上下界 [0, max(inventory)] 範圍",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "",
+    "        total = 0",
+    "        sold = 0",
+    "        for x in inventory:",
+    "            if x > left:",
+    "                total += (x + left + 1) * (x - left) // 2  # <- [NEW] 以等差數列求和累加價值從 left + 1 到 x 的總收益",
+    "                sold += x - left",
+    "        total += (orders - sold) * left  # <- [NEW] 剩餘未滿 orders 的球全數以門檻價值 left 賣出",
+    "        return total % MOD"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxProfit(self, inventory: List[int], orders: int) -> int:\n        MOD = 10**9 + 7\n\n        def is_feasible(mid: int) -> bool:\n            return [[new|sum(x - mid for x in inventory if x > mid) <= orders|Feasibility check: selling all balls valued strictly above mid uses at most orders balls|可行性檢查：賣出所有價值大於 mid 的球數是否不超過 orders]]\n\n        [[mod|low, high = 0, max(inventory)|Set threshold value search bounds [0, max(inventory)]|設定門檻價值的搜尋上下界 [0, max(inventory)] 範圍]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n\n        total = 0\n        sold = 0\n        for x in inventory:\n            if x > left:\n                [[new|total += (x + left + 1) * (x - left) // 2|Sum arithmetic series for balls valued from left + 1 to x|以等差數列求和累加價值從 left + 1 到 x 的總收益]]\n                sold += x - left\n        [[new|total += (orders - sold) * left|Sell the remaining orders - sold balls at threshold value left|剩餘未滿 orders 的球全數以門檻價值 left 賣出]]\n        return total % MOD\n",
+  "testCases": [
+    {
+      "input": {
+        "inventory": [2, 5],
+        "orders": 4
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "inventory": [3, 5],
+        "orders": 6
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "inventory": [2, 8, 4, 10, 6],
+        "orders": 20
+      },
+      "expected": 110
+    },
+    {
+      "input": {
+        "inventory": [1000000000],
+        "orders": 1000000000
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "inventory": [5, 5, 5],
+        "orders": 2
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "inventory": [1, 1, 1],
+        "orders": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "inventory": [5],
+        "orders": 1
+      },
+      "expected": 5
+    }
+  ]
+}

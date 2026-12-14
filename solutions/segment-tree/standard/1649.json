@@ -1,0 +1,137 @@
+{
+  "problemId": 1649,
+  "titleSlug": "create-sorted-array-through-instructions",
+  "title": "Create Sorted Array through Instructions",
+  "titleZh": "透過指令建立有序陣列",
+  "difficulty": "Hard",
+  "rating": 2207.9,
+  "contest": "Weekly Contest 214",
+  "leetcodeUrl": "https://leetcode.com/problems/create-sorted-array-through-instructions/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Divide and Conquer",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Merge Sort",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "vals": "去重並由小到大排序後的離散化數值陣列",
+    "rank": "將每個指令數值對應至 0-based 壓縮索引的雜湊表",
+    "n": "不重複數值的總數，亦即線段樹的值域大小",
+    "seg": "維護各壓縮索引出現頻率的線段樹實例",
+    "self.tree": "以 1-indexed 陣列儲存的線段樹節點，紀錄對應區間的頻率總和",
+    "idx": "當前指令數值對應的壓縮索引",
+    "less": "目前已插入元素中嚴格小於當前數值的個數",
+    "greater": "目前已插入元素中嚴格大於當前數值的個數",
+    "cost": "累計的最小插入總代價（對 10^9 + 7 取模）",
+    "MOD": "結果取模常數 10^9 + 7"
+  },
+  "complexity": {
+    "time": "O(m log m)",
+    "space": "O(m)"
+  },
+  "summary": "採用座標壓縮（Coordinate Compression）搭配標準陣列線段樹（segment-tree/standard 模板），動態維護已插入元素的數值頻率。先將 instructions 中不重複的數值排序並對應至 0 到 n - 1 的壓縮索引，再建立初始全為 0 的頻率線段樹（將模板 _update 的葉節點賦值改為累加頻率 += delta）。依序走訪每個指令數值 x 並取得其壓縮索引 idx 後，透過線段樹分別查詢區間 [0, idx - 1] 與 [idx + 1, n - 1] 的頻率總和，即為嚴格小於與嚴格大於 x 的已插入元素個數；將兩者較小值累加至總代價並對 10^9 + 7 取模，最後將索引 idx 的頻率加 1。設 m 為 instructions 長度，整體演算法時間複雜度為 O(m log m)，空間複雜度為 O(m)。",
+  "entryPoint": "createSortedArray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class SegmentTree:",
+    "    def __init__(self, n: int):",
+    "        self.n = n",
+    "        self.tree = [0] * (4 * self.n)",
+    "",
+    "    def query(self, left: int, right: int) -> int:",
+    "        return self._query(1, 0, self.n - 1, left, right)",
+    "",
+    "    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:",
+    "        if right < l or left > r:",
+    "            return 0",
+    "        if left <= l and r <= right:",
+    "            return self.tree[node]",
+    "",
+    "        mid = (l + r) // 2",
+    "        return (",
+    "            self._query(node * 2, l, mid, left, right)",
+    "            + self._query(node * 2 + 1, mid + 1, r, left, right)",
+    "        )",
+    "",
+    "    def update(self, idx: int, delta: int) -> None:",
+    "        self._update(1, 0, self.n - 1, idx, delta)",
+    "",
+    "    def _update(self, node: int, l: int, r: int, idx: int, delta: int) -> None:",
+    "        if l == r:",
+    "            self.tree[node] += delta  # <- [MOD] 改為累加頻率變化量而非覆寫葉節點數值",
+    "        else:",
+    "            mid = (l + r) // 2",
+    "            if idx <= mid:",
+    "                self._update(node * 2, l, mid, idx, delta)",
+    "            else:",
+    "                self._update(node * 2 + 1, mid + 1, r, idx, delta)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "",
+    "",
+    "class Solution:",
+    "    def createSortedArray(self, instructions: List[int]) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        vals = sorted(set(instructions))  # <- [NEW] 對不重複數值排序以進行座標壓縮",
+    "        rank = {v: i for i, v in enumerate(vals)}  # <- [NEW] 建立數值至 0-based 壓縮索引的對應表",
+    "        n = len(vals)",
+    "        seg = SegmentTree(n)",
+    "        cost = 0",
+    "",
+    "        for x in instructions:",
+    "            idx = rank[x]",
+    "            less = seg.query(0, idx - 1)  # <- [NEW] 查詢嚴格小於當前元素的已插入個數",
+    "            greater = seg.query(idx + 1, n - 1)  # <- [NEW] 查詢嚴格大於當前元素的已插入個數",
+    "            cost = (cost + min(less, greater)) % MOD  # <- [NEW] 累加較小一側的移動代價並取模",
+    "            seg.update(idx, 1)  # <- [NEW] 將當前數值的出現頻率加 1",
+    "",
+    "        return cost"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass SegmentTree:\n    def __init__(self, n: int):\n        self.n = n\n        self.tree = [0] * (4 * self.n)\n\n    def query(self, left: int, right: int) -> int:\n        return self._query(1, 0, self.n - 1, left, right)\n\n    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:\n        if right < l or left > r:\n            return 0\n        if left <= l and r <= right:\n            return self.tree[node]\n\n        mid = (l + r) // 2\n        return (\n            self._query(node * 2, l, mid, left, right)\n            + self._query(node * 2 + 1, mid + 1, r, left, right)\n        )\n\n    def update(self, idx: int, delta: int) -> None:\n        self._update(1, 0, self.n - 1, idx, delta)\n\n    def _update(self, node: int, l: int, r: int, idx: int, delta: int) -> None:\n        if l == r:\n            [[mod|self.tree[node] += delta|Accumulate frequency delta instead of overwriting leaf|改為累加頻率變化量而非覆寫葉節點數值]]\n        else:\n            mid = (l + r) // 2\n            if idx <= mid:\n                self._update(node * 2, l, mid, idx, delta)\n            else:\n                self._update(node * 2 + 1, mid + 1, r, idx, delta)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n\n\nclass Solution:\n    def createSortedArray(self, instructions: List[int]) -> int:\n        MOD = 10 ** 9 + 7\n        [[new|vals = sorted(set(instructions))|Coordinate-compress distinct instruction values|對不重複數值排序以進行座標壓縮]]\n        [[new|rank = {v: i for i, v in enumerate(vals)}|Map each distinct value to 0-based compressed index|建立數值至 0-based 壓縮索引的對應表]]\n        n = len(vals)\n        seg = SegmentTree(n)\n        cost = 0\n\n        for x in instructions:\n            idx = rank[x]\n            [[new|less = seg.query(0, idx - 1)|Count inserted elements strictly smaller than x|查詢嚴格小於當前元素的已插入個數]]\n            [[new|greater = seg.query(idx + 1, n - 1)|Count inserted elements strictly greater than x|查詢嚴格大於當前元素的已插入個數]]\n            [[new|cost = (cost + min(less, greater)) % MOD|Add minimum insertion cost modulo 10^9 + 7|累加較小一側的移動代價並取模]]\n            [[new|seg.update(idx, 1)|Increment frequency of x in the segment tree|將當前數值的出現頻率加 1]]\n\n        return cost\n",
+  "testCases": [
+    {
+      "input": {
+        "instructions": [1, 5, 6, 2]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "instructions": [1, 2, 3, 6, 5, 4]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "instructions": [1, 3, 3, 3, 2, 4, 2, 1, 2]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "instructions": [7]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "instructions": [5, 5, 5, 5]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "instructions": [100000, 1, 50000, 25000, 75000]
+      },
+      "expected": 3
+    }
+  ]
+}
