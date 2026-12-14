@@ -891,6 +891,29 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
     for idx, tc in enumerate(test_cases):
         inp = tc.get("input", {})
         expected = tc.get("expected")
+        if tc.get("clonedTreeTargetTest"):
+            original_root = list_to_tree(inp["tree"])
+            cloned_root = list_to_tree(inp["tree"])
+            target_orig = original_root
+            target_clone = cloned_root
+            for step in inp.get("targetPath", ""):
+                if step == "L":
+                    target_orig = target_orig.left
+                    target_clone = target_clone.left
+                elif step == "R":
+                    target_orig = target_orig.right
+                    target_clone = target_clone.right
+            try:
+                actual = entry_fn(original_root, cloned_root, target_orig)
+            except Exception as exc:
+                errors.append(f"Test case #{idx} raised {type(exc).__name__}: {exc}")
+                continue
+            if actual is not target_clone or (actual is not None and actual.val != expected):
+                got_val = actual.val if isinstance(actual, TreeNode) else actual
+                errors.append(
+                    f"Test case #{idx} failed: expected cloned node with val={expected!r}, got {got_val!r} (same_obj={actual is target_clone})"
+                )
+            continue
         linked_inputs = set(tc.get("linkedListInputs", []))
         linked_array_inputs = set(tc.get("linkedListArrayInputs", []))
         linked_output = bool(tc.get("linkedListOutput", False))
