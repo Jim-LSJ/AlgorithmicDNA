@@ -1,0 +1,272 @@
+{
+  "problemId": 1377,
+  "titleSlug": "frog-position-after-t-seconds",
+  "title": "Frog Position After T Seconds",
+  "titleZh": "T 秒後青蛙的位置",
+  "difficulty": "Hard",
+  "rating": 1823.9,
+  "contest": "Weekly Contest 179",
+  "leetcodeUrl": "https://leetcode.com/problems/frog-position-after-t-seconds/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "無向樹的節點總數（編號 1 至 n）",
+    "edges": "無向樹的邊列表，每條邊為 [u, v]",
+    "t": "青蛙跳躍的總秒數上限",
+    "target": "欲查詢機率的目標節點編號",
+    "graph": "無向樹的 1-indexed 鄰接表",
+    "u": "建圖時無向邊的一個端點",
+    "v": "建圖時無向邊的另一個端點",
+    "visited": "記錄各節點是否已造訪的布林陣列（防止青蛙往回跳）",
+    "queue": "BFS 雙端佇列，儲存 (node, step, prob) 狀態三元組",
+    "node": "當前從佇列取出的節點編號",
+    "step": "抵達當前節點所花費的秒數",
+    "prob": "青蛙抵達當前節點的累積機率",
+    "unvisited": "當前節點尚未造訪的子節點分支數量",
+    "neighbor": "當前節點在鄰接表中的相鄰節點"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1），從根節點 1 開始逐秒模擬青蛙在無向樹上的跳躍與機率分配。由於輸入為一棵樹且青蛙不能往回跳，每個節點至多被造訪一次；對非根節點而言，其未造訪的子節點數恰好為鄰居總數減 1（扣除已造訪的父節點），根節點則為所有鄰居數。佇列中保存 (node, step, prob) 三元組，當展開至目標節點 target 時，只有在剛好第 t 秒抵達或該節點已無未造訪子節點（停在葉節點或孤立節點原地跳躍）時才回傳 prob，否則青蛙必須繼續跳往子節點，回傳 0.0。若已達第 t 秒且尚未抵達目標則停止展開，最終無法抵達時回傳 0.0。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "frogPosition",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def frogPosition(self, n: int, edges: List[List[int]], t: int, target: int) -> float:",
+    "        graph = [[] for _ in range(n + 1)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        visited = [False] * (n + 1)",
+    "        visited[1] = True",
+    "        queue = deque([(1, 0, 1.0)])  # <- [MOD] 在佇列中改存 (node, step, prob) 三元組，從節點 1 與機率 1.0 開始搜尋",
+    "",
+    "        while queue:",
+    "            node, step, prob = queue.popleft()  # <- [MOD] 從佇列取出當前節點、已經過秒數與累積機率",
+    "            unvisited = len(graph[node]) - (1 if node != 1 else 0)  # <- [NEW] 計算當前節點尚未造訪的子節點分支數（非根節點須扣除已造訪的父節點）",
+    "            if node == target:  # <- [NEW] 檢查青蛙是否已抵達目標節點",
+    "                return prob if step == t or unvisited == 0 else 0.0  # <- [NEW] 若剛好第 t 秒或無路可跳則停留並回傳機率，否則必須跳走故機率為 0.0",
+    "            if step == t:  # <- [NEW] 已達時間上限 t 秒時不再繼續向外展開",
+    "                continue",
+    "            for neighbor in graph[node]:",
+    "                if not visited[neighbor]:",
+    "                    visited[neighbor] = True",
+    "                    queue.append((neighbor, step + 1, prob / unvisited))  # <- [MOD] 將未造訪子節點以步數加 1 且均分後的機率推入佇列",
+    "",
+    "        return 0.0"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def frogPosition(self, n: int, edges: List[List[int]], t: int, target: int) -> float:\n        graph = [[] for _ in range(n + 1)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        visited = [False] * (n + 1)\n        visited[1] = True\n        [[mod|queue = deque([(1, 0, 1.0)])|Store (node, step, prob) tuples in the BFS queue starting at vertex 1 with probability 1.0|在佇列中改存 (node, step, prob) 三元組，從節點 1 與機率 1.0 開始搜尋]]\n\n        while queue:\n            [[mod|node, step, prob = queue.popleft()|Unpack current vertex, elapsed seconds, and cumulative probability from the queue|從佇列取出當前節點、已經過秒數與累積機率]]\n            [[new|unvisited = len(graph[node]) - (1 if node != 1 else 0)|Count unvisited child branches (non-root nodes exclude their visited parent)|計算當前節點尚未造訪的子節點分支數（非根節點須扣除已造訪的父節點）]]\n            [[new|if node == target:|Check whether the frog has reached the target vertex|檢查青蛙是否已抵達目標節點]]\n                [[new|return prob if step == t or unvisited == 0 else 0.0|Return prob if time is up or stuck at a leaf; otherwise the frog must jump away|若剛好第 t 秒或無路可跳則停留並回傳機率，否則必須跳走故機率為 0.0]]\n            [[new|if step == t:|Stop expanding branches once t seconds have elapsed|已達時間上限 t 秒時不再繼續向外展開]]\n                continue\n            for neighbor in graph[node]:\n                if not visited[neighbor]:\n                    visited[neighbor] = True\n                    [[mod|queue.append((neighbor, step + 1, prob / unvisited))|Enqueue each unvisited child with step + 1 and equally divided probability|將未造訪子節點以步數加 1 且均分後的機率推入佇列]]\n\n        return 0.0\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "t": 2,
+        "target": 4
+      },
+      "expected": 0.16666666666666666
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "t": 1,
+        "target": 7
+      },
+      "expected": 0.3333333333333333
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": [],
+        "t": 1,
+        "target": 1
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "t": 2,
+        "target": 2
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "t": 5,
+        "target": 7
+      },
+      "expected": 0.3333333333333333
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "t": 1,
+        "target": 4
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "t": 1,
+        "target": 1
+      },
+      "expected": 0.0
+    }
+  ]
+}

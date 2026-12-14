@@ -1,0 +1,212 @@
+{
+  "problemId": 1376,
+  "titleSlug": "time-needed-to-inform-all-employees",
+  "title": "Time Needed to Inform All Employees",
+  "titleZh": "通知所有員工所需的時間",
+  "difficulty": "Medium",
+  "rating": 1561.1,
+  "contest": "Weekly Contest 179",
+  "leetcodeUrl": "https://leetcode.com/problems/time-needed-to-inform-all-employees/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "公司員工總數（編號 0 至 n - 1）",
+    "headID": "公司總負責人的員工編號（BFS 起始節點）",
+    "manager": "輸入陣列，manager[i] 為員工 i 的直屬主管編號（總負責人為 -1）",
+    "informTime": "輸入陣列，informTime[i] 為員工 i 通知所有直屬部屬所需的分鐘數",
+    "graph": "有向鄰接表，graph[mgr] 儲存主管 mgr 的所有直屬部屬編號",
+    "emp": "建圖時遍歷的員工編號",
+    "mgr": "建圖時對應的直屬主管編號",
+    "queue": "BFS 雙端佇列，儲存 (node, elapsed) 狀態元組",
+    "max_time": "通知所有員工所需的最長累積時間（分鐘）",
+    "node": "當前從佇列取出的員工節點編號",
+    "elapsed": "消息傳遞至當前員工 node 時已花費的累積分鐘數",
+    "neighbor": "當前員工 node 的直屬部屬節點編號"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue）。先由 manager 陣列建立由主管指向直屬部屬的有向鄰接表 graph。由於上下屬關係保證為以 headID 為根的樹狀結構（無環且每個節點僅被造訪一次），可省略 visited 陣列，直接以 (headID, 0) 初始化佇列 queue，並在 BFS 過程中攜帶消息抵達當前員工的累積時間 elapsed。每次從佇列取出 (node, elapsed) 時更新 max_time，再將其所有直屬部屬 neighbor 連同累積時間 elapsed + informTime[node] 推入佇列，最後回傳 max_time。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "numOfMinutes",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numOfMinutes(self, n: int, headID: int, manager: List[int], informTime: List[int]) -> int:",
+    "        graph = [[] for _ in range(n)]",
+    "        for emp, mgr in enumerate(manager):",
+    "            if mgr != -1:",
+    "                graph[mgr].append(emp)  # <- [NEW] 依主管陣列建立由主管指向直屬部屬的有向鄰接表",
+    "",
+    "        queue = deque([(headID, 0)])  # <- [MOD] 以 (headID, 0) 初始化佇列，同時攜帶累積通知時間",
+    "        max_time = 0",
+    "",
+    "        while queue:",
+    "            node, elapsed = queue.popleft()  # <- [MOD] 解包當前員工編號與通知抵達該員工的累積時間",
+    "            max_time = max(max_time, elapsed)  # <- [NEW] 更新通知所有員工所需的最長時間",
+    "            for neighbor in graph[node]:",
+    "                queue.append((neighbor, elapsed + informTime[node]))  # <- [MOD] 將直屬部屬連同加上當前主管通知耗時的累積時間推入佇列",
+    "",
+    "        return max_time"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def numOfMinutes(self, n: int, headID: int, manager: List[int], informTime: List[int]) -> int:\n        graph = [[] for _ in range(n)]\n        for emp, mgr in enumerate(manager):\n            if mgr != -1:\n                [[new|graph[mgr].append(emp)|Build directed manager-to-subordinate adjacency list from parent array|依主管陣列建立由主管指向直屬部屬的有向鄰接表]]\n\n        [[mod|queue = deque([(headID, 0)])|Initialize BFS queue with (headID, 0) carrying cumulative inform time|以 (headID, 0) 初始化佇列，同時攜帶累積通知時間]]\n        max_time = 0\n\n        while queue:\n            [[mod|node, elapsed = queue.popleft()|Unpack current employee and elapsed minutes to reach them|解包當前員工編號與通知抵達該員工的累積時間]]\n            [[new|max_time = max(max_time, elapsed)|Update maximum time needed across all employees|更新通知所有員工所需的最長時間]]\n            for neighbor in graph[node]:\n                [[mod|queue.append((neighbor, elapsed + informTime[node]))|Enqueue subordinate with accumulated inform time from current manager|將直屬部屬連同加上當前主管通知耗時的累積時間推入佇列]]\n\n        return max_time\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1,
+        "headID": 0,
+        "manager": [
+          -1
+        ],
+        "informTime": [
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 6,
+        "headID": 2,
+        "manager": [
+          2,
+          2,
+          -1,
+          2,
+          2,
+          2
+        ],
+        "informTime": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5,
+        "headID": 0,
+        "manager": [
+          -1,
+          0,
+          1,
+          2,
+          3
+        ],
+        "informTime": [
+          3,
+          5,
+          2,
+          4,
+          0
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "n": 6,
+        "headID": 0,
+        "manager": [
+          -1,
+          0,
+          1,
+          2,
+          0,
+          4
+        ],
+        "informTime": [
+          1,
+          2,
+          2,
+          0,
+          10,
+          0
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "n": 5,
+        "headID": 0,
+        "manager": [
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "informTime": [
+          7,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 8,
+        "headID": 3,
+        "manager": [
+          3,
+          0,
+          0,
+          -1,
+          3,
+          1,
+          4,
+          6
+        ],
+        "informTime": [
+          3,
+          4,
+          0,
+          2,
+          1,
+          0,
+          5,
+          0
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 4,
+        "headID": 1,
+        "manager": [
+          1,
+          -1,
+          0,
+          1
+        ],
+        "informTime": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}
