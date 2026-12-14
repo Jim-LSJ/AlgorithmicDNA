@@ -1,0 +1,179 @@
+{
+  "problemId": 1373,
+  "titleSlug": "maximum-sum-bst-in-binary-tree",
+  "title": "Maximum Sum BST in Binary Tree",
+  "titleZh": "二元搜尋子樹的最大鍵值和",
+  "difficulty": "Hard",
+  "rating": 1913.7,
+  "contest": "Biweekly Contest 21",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-sum-bst-in-binary-tree/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Binary Search Tree",
+    "Binary Tree",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "best": "所有合法二元搜尋子樹中的最大鍵值總和（初值為 0，對應空子樹）",
+    "postorder": "後序遞迴函式（對應模板的 postorder），自底向上回傳 (是否為 BST, 子樹最小值, 子樹最大值, 子樹總和)",
+    "node": "當前進行後序走訪的二元樹節點（對應模板的 node）",
+    "l_bst": "左子樹是否為合法的二元搜尋樹",
+    "l_min": "左子樹中的最小節點值",
+    "l_max": "左子樹中的最大節點值",
+    "l_sum": "左子樹的節點鍵值總和",
+    "r_bst": "右子樹是否為合法的二元搜尋樹",
+    "r_min": "右子樹中的最小節點值",
+    "r_max": "右子樹中的最大節點值",
+    "r_sum": "右子樹的節點鍵值總和",
+    "sub_sum": "以當前節點為根的合法二元搜尋子樹之鍵值總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(h)"
+  },
+  "summary": "欲找出二元樹中鍵值和最大的二元搜尋子樹（BST），沿用二元樹後序走訪遞迴模板（binary-tree/dfs_3 的 postorder(node)），自底向上同時驗證 BST 性質並累加子樹總和。每次後序呼叫回傳四元組 (is_bst, min_val, max_val, sub_sum)：空節點回傳 (True, inf, -inf, 0) 作為無窮哨兵；當左右子樹皆為合法 BST 且滿足 l_max < node.val < r_min 時，當前子樹亦為合法 BST，計算總和 sub_sum 並更新全域最大值 best（初值為 0 以涵蓋全負數時取空子樹的情況），再向上回傳更新後的最小值與最大值；否則回傳 False 中斷向上合併。每個節點僅走訪一次，時間複雜度為 O(n)，遞迴堆疊空間複雜度為 O(h)。",
+  "entryPoint": "maxSumBST",
+  "devPreview": [
+    "from math import inf",
+    "from typing import Optional, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def maxSumBST(self, root: Optional[TreeNode]) -> int:",
+    "        best = 0  # <- [NEW] 初值設為 0（空子樹亦為合法 BST）",
+    "",
+    "        def postorder(node: Optional[TreeNode]) -> Tuple[bool, float, float, int]:",
+    "            nonlocal best",
+    "            if not node:",
+    "                return True, inf, -inf, 0  # <- [MOD] 空子樹為合法 BST，以無窮哨兵作為上下界且總和為 0",
+    "            l_bst, l_min, l_max, l_sum = postorder(node.left)",
+    "            r_bst, r_min, r_max, r_sum = postorder(node.right)",
+    "            if l_bst and r_bst and l_max < node.val < r_min:  # <- [NEW] 驗證左右皆為 BST 且當前值嚴格介於左最大與右最小之間",
+    "                sub_sum = l_sum + r_sum + node.val",
+    "                best = max(best, sub_sum)  # <- [NEW] 更新全域最大 BST 鍵值總和",
+    "                return True, min(l_min, node.val), max(r_max, node.val), sub_sum  # <- [MOD] 向上回傳合法狀態、子樹值域上下界與總和",
+    "            return False, 0, 0, 0",
+    "",
+    "        postorder(root)",
+    "        return best"
+  ],
+  "annotatedCode": "from math import inf\nfrom typing import Optional, Tuple\n\n\nclass Solution:\n    def maxSumBST(self, root: Optional[TreeNode]) -> int:\n        [[new|best = 0|Initialize max BST sum to 0 for an empty BST|初值設為 0（空子樹亦為合法 BST）]]\n\n        def postorder(node: Optional[TreeNode]) -> Tuple[bool, float, float, int]:\n            nonlocal best\n            if not node:\n                [[mod|return True, inf, -inf, 0|Empty subtree is a valid BST with sentinel bounds and sum 0|空子樹為合法 BST，以無窮哨兵作為上下界且總和為 0]]\n            l_bst, l_min, l_max, l_sum = postorder(node.left)\n            r_bst, r_min, r_max, r_sum = postorder(node.right)\n            [[new|if l_bst and r_bst and l_max < node.val < r_min:|Check both subtrees are BSTs and current key is strictly within bounds|驗證左右皆為 BST 且當前值嚴格介於左最大與右最小之間]]\n                sub_sum = l_sum + r_sum + node.val\n                [[new|best = max(best, sub_sum)|Update global maximum BST sum|更新全域最大 BST 鍵值總和]]\n                [[mod|return True, min(l_min, node.val), max(r_max, node.val), sub_sum|Propagate BST validity, subtree value bounds, and sum upward|向上回傳合法狀態、子樹值域上下界與總和]]\n            return False, 0, 0, 0\n\n        postorder(root)\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          4,
+          3,
+          2,
+          4,
+          2,
+          5,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          4,
+          6
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 20
+    },
+    {
+      "input": {
+        "root": [
+          4,
+          3,
+          null,
+          1,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          -4,
+          -2,
+          -5
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          2,
+          2
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          10,
+          -5,
+          20
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 25
+    },
+    {
+      "input": {
+        "root": [
+          7
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 7
+    },
+    {
+      "input": {
+        "root": [
+          -1,
+          -5,
+          10,
+          null,
+          null,
+          5,
+          15
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 30
+    }
+  ]
+}
