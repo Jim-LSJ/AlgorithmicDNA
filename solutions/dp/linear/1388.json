@@ -1,0 +1,153 @@
+{
+  "problemId": 1388,
+  "titleSlug": "pizza-with-3n-slices",
+  "title": "Pizza With 3n Slices",
+  "titleZh": "3n 塊披薩",
+  "difficulty": "Hard",
+  "rating": 2409.8,
+  "contest": "Biweekly Contest 22",
+  "leetcodeUrl": "https://leetcode.com/problems/pizza-with-3n-slices/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "slices": "slices (順時針排列的 3n 塊披薩大小陣列，len(slices) == 3n)",
+    "need": "need (總共需選取的不相鄰披薩塊數，即 n = len(slices) // 3)",
+    "arr": "arr (拆環後的線性披薩子陣列 slices[:-1] 或 slices[1:]，長度為 3n - 1)",
+    "prev2": "prev2 (滾動狀態陣列 dp[i - 2]，prev2[j] 表示前 i - 2 塊中選出 j 塊不相鄰披薩的最大總和)",
+    "prev1": "prev1 (滾動狀態陣列 dp[i - 1]，prev1[j] 表示前 i - 1 塊中選出 j 塊不相鄰披薩的最大總和)",
+    "val": "val (當前遍歷到的披薩塊大小)",
+    "curr": "curr (當前狀態陣列 dp[i]，curr[j] 取不選當前塊 prev1[j] 與選當前塊 prev2[j - 1] + val 之最大值)",
+    "j": "j (目前累計選取的披薩塊數，範圍 1 至 need)"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題核心在於將「每次選一塊並由 Alice 與 Bob 取走左右相鄰兩塊」的環狀取披薩遊戲，嚴格等價轉化為「在長度為 3n 的環狀陣列中，選出恰好 n = len(slices) // 3 塊兩兩不相鄰的披薩使其總和最大」，再搭配拆環技巧與一維滾動線性動態規劃（dp/linear 的 linear_1 變體）求解。\n\n【等價性證明】\n1. 必要性：每當我們選取一塊披薩時，其當下左右兩側相鄰的披薩會立即被 Alice 與 Bob 拿走，因此原環上任意兩塊相鄰的披薩不可能同時被我們選到，最終選出的 n 塊必為環上大小為 n 的獨立集（兩兩不相鄰）。\n2. 充分性（對 n 做數學歸納法）：當 n = 1 時，環上共 3 塊披薩，任選指定的那 1 塊後其餘 2 塊歸兩位朋友，顯然成立。假設對 n - 1 成立，考慮 3n 塊披薩上任意大小為 n 的獨立集 S：這 n 塊已選披薩將其餘 2n 塊未選披薩分割成 n 個非空連續間隔，設各間隔長度為 g_1, g_2, ..., g_n >= 1 且總和為 2n。由於總和 2n > n，依鴿籠原理必存在至少一個長度 g_k >= 2 的間隔。我們只需先選取緊鄰此間隔 g_k 的其中一塊已選披薩 x 屬於 S：移除 x 及其左右各 1 塊未選披薩後，x 兩側的間隔 g_k (>= 2) 與另一鄰間隔 g' (>= 1) 合併為長度 g_k + g' - 2 >= 1 的非空間隔，因此剩餘的 3(n - 1) 塊披薩中，S \\ {x} 的 n - 1 塊披薩依然兩兩不相鄰。由歸納假設可知整個集合 S 必可透過合法操作依序取得，證畢。\n\n【拆環與滾動 DP 設計】\n由於首塊 slices[0] 與末塊 slices[-1] 在環上相鄰而無法同時選取，比照打家劫舍 II（House Robber II）的拆環技巧，將原問題拆分為「不選最後一塊」的 slices[:-1] 與「不選第一塊」的 slices[1:] 兩個長度為 3n - 1 的線性子問題，分別求解選出 need = n 塊不相鄰元素的最大總和後取兩者最大值。在 solve_linear 中，將 linear_1 的純量滾動狀態 prev2、prev1 擴充為長度 need + 1 的陣列（不可達狀態 j >= 1 初始化為 -10^9 哨兵，j = 0 初始化為 0），每遍歷一塊披薩 val 時以 curr[j] = max(prev1[j], prev2[j - 1] + val) 進行「不選 / 選」轉移並滾動更新 prev2, prev1 = prev1, curr。時間複雜度為 O((3n) * n) = O(n^2)，滾動 DP 空間複雜度為 O(n)（其中 n = len(slices) // 3）。",
+  "entryPoint": "maxSizeSlices",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxSizeSlices(self, slices: List[int]) -> int:",
+    "        need = len(slices) // 3  # <- [NEW] 依遊戲與環狀獨立集的等價性，目標改為選出恰好 n = len(slices) // 3 塊不相鄰披薩",
+    "",
+    "        def solve_linear(arr: List[int]) -> int:",
+    "            prev2 = [0] + [-10**9] * need  # <- [MOD] 將純量滾動狀態擴充為依已選塊數 j 索引的陣列，並以 -10**9 標記不可達狀態",
+    "            prev1 = prev2[:]",
+    "            for val in arr:",
+    "                curr = [0] * (need + 1)",
+    "                for j in range(1, need + 1):",
+    "                    curr[j] = max(prev1[j], prev2[j - 1] + val)  # <- [MOD] 狀態轉移改為比較「不選當前塊 prev1[j]」與「選當前塊 prev2[j - 1] + val」的最大值",
+    "                prev2, prev1 = prev1, curr",
+    "            return prev1[need]",
+    "",
+    "        return max(solve_linear(slices[:-1]), solve_linear(slices[1:]))  # <- [NEW] 拆環為「排除末塊」與「排除首塊」兩個線性子問題並取最大值"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxSizeSlices(self, slices: List[int]) -> int:\n        [[new|need = len(slices) // 3|By equivalence to circular independent sets, target picking exactly n = len(slices) // 3 non-adjacent slices|依遊戲與環狀獨立集的等價性，目標改為選出恰好 n = len(slices) // 3 塊不相鄰披薩]]\n\n        def solve_linear(arr: List[int]) -> int:\n            [[mod|prev2 = [0] + [-10**9] * need|Lift scalar rolling state to an array indexed by chosen count j, using -10**9 for unreachable states|將純量滾動狀態擴充為依已選塊數 j 索引的陣列，並以 -10**9 標記不可達狀態]]\n            prev1 = prev2[:]\n            for val in arr:\n                curr = [0] * (need + 1)\n                for j in range(1, need + 1):\n                    [[mod|curr[j] = max(prev1[j], prev2[j - 1] + val)|Transition by taking the max of skipping current slice (prev1[j]) or picking it (prev2[j - 1] + val)|狀態轉移改為比較「不選當前塊 prev1[j]」與「選當前塊 prev2[j - 1] + val」的最大值]]\n                prev2, prev1 = prev1, curr\n            return prev1[need]\n\n        [[new|return max(solve_linear(slices[:-1]), solve_linear(slices[1:]))|Break circular adjacency into two linear subproblems excluding the last or first slice and take the max|拆環為「排除末塊」與「排除首塊」兩個線性子問題並取最大值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "slices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "slices": [
+          8,
+          9,
+          8,
+          6,
+          1,
+          1
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "slices": [
+          4,
+          1,
+          2
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "slices": [
+          10,
+          9,
+          1,
+          1,
+          1,
+          10
+        ]
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "slices": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "slices": [
+          9,
+          5,
+          1,
+          7,
+          8,
+          4,
+          4,
+          5,
+          5
+        ]
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "slices": [
+          3,
+          1,
+          2,
+          8,
+          7,
+          1,
+          9,
+          2,
+          4
+        ]
+      },
+      "expected": 21
+    }
+  ]
+}

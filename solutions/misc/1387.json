@@ -1,0 +1,110 @@
+{
+  "problemId": 1387,
+  "titleSlug": "sort-integers-by-the-power-value",
+  "title": "Sort Integers by The Power Value",
+  "titleZh": "將整數按權重排序",
+  "difficulty": "Medium",
+  "rating": 1506.9,
+  "contest": "Biweekly Contest 22",
+  "leetcodeUrl": "https://leetcode.com/problems/sort-integers-by-the-power-value/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Memoization",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "lo": "區間下界（含）",
+    "hi": "區間上界（含）",
+    "k": "排序後欲查詢的第 k 個位置（1-indexed）",
+    "power": "記憶化遞迴函數，計算整數 x 經 Collatz 轉換至 1 所需的步數（權重）",
+    "x": "當前計算權重或參與排序的整數",
+    "nxt": "依奇偶規則推導出的下一個 Collatz 數值",
+    "nums": "區間 [lo, hi] 內所有整數組成的待排序陣列"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "定義記憶化遞迴函數 power(x) 計算整數 x 依 Collatz 規則（偶數除 2、奇數乘 3 加 1）轉換至 1 所需的步數，並以 @lru_cache(None) 快取所有造訪過的中間狀態，避免不同起點的軌跡重複計算。接著建立區間 [lo, hi] 的整數清單 nums，以 (power(x), x) 作為排序鍵進行遞增排序（權重相同時依原數值遞增），最後回傳索引 k - 1 的元素。設 n = hi - lo + 1，排序時間複雜度為 O(n log n)，加上區間內所有數值經記憶化後造訪的不重複 Collatz 狀態數，整體空間複雜度為 O(n)（含記憶化快取狀態）。",
+  "entryPoint": "getKth",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def getKth(self, lo: int, hi: int, k: int) -> int:",
+    "        @lru_cache(None)  # <- [NEW] 以記憶化快取各中間狀態的 Collatz 步數，避免重複計算",
+    "        def power(x: int) -> int:",
+    "            if x == 1:",
+    "                return 0",
+    "            nxt = x // 2 if x % 2 == 0 else 3 * x + 1  # <- [NEW] 依奇偶性執行 Collatz 單步狀態轉移",
+    "            return 1 + power(nxt)",
+    "",
+    "        nums = list(range(lo, hi + 1))",
+    "        nums.sort(key=lambda x: (power(x), x))  # <- [NEW] 依權重升冪排序，權重相同時以數值升冪作為平手條件",
+    "        return nums[k - 1]"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def getKth(self, lo: int, hi: int, k: int) -> int:\n        [[new|@lru_cache(None)|Memoize Collatz step counts across overlapping intermediate states|以記憶化快取各中間狀態的 Collatz 步數，避免重複計算]]\n        def power(x: int) -> int:\n            if x == 1:\n                return 0\n            [[new|nxt = x // 2 if x % 2 == 0 else 3 * x + 1|Apply one Collatz transition step based on parity|依奇偶性執行 Collatz 單步狀態轉移]]\n            return 1 + power(nxt)\n\n        nums = list(range(lo, hi + 1))\n        [[new|nums.sort(key=lambda x: (power(x), x))|Sort range by ascending power value with value tie-breaker|依權重升冪排序，權重相同時以數值升冪作為平手條件]]\n        return nums[k - 1]\n",
+  "testCases": [
+    {
+      "input": {
+        "lo": 12,
+        "hi": 15,
+        "k": 2
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "lo": 7,
+        "hi": 11,
+        "k": 4
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "lo": 1,
+        "hi": 1,
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "lo": 10,
+        "hi": 20,
+        "k": 5
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "lo": 1,
+        "hi": 1000,
+        "k": 777
+      },
+      "expected": 570
+    },
+    {
+      "input": {
+        "lo": 1,
+        "hi": 5,
+        "k": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "lo": 1,
+        "hi": 10,
+        "k": 1
+      },
+      "expected": 1
+    }
+  ]
+}
