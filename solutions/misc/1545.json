@@ -1,0 +1,97 @@
+{
+  "problemId": 1545,
+  "titleSlug": "find-kth-bit-in-nth-binary-string",
+  "title": "Find Kth Bit in Nth Binary String",
+  "titleZh": "找出第 N 個二進位字串中的第 K 位",
+  "difficulty": "Medium",
+  "rating": 1479.5,
+  "contest": "Weekly Contest 201",
+  "leetcodeUrl": "https://leetcode.com/problems/find-kth-bit-in-nth-binary-string/",
+  "officialTags": [
+    "String",
+    "Recursion",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "目標二進位字串的層級編號，迴圈中由 n 逐層縮減至 1",
+    "k": "1-indexed 的目標查詢位置，落於右半部時透過對稱性鏡射回 S_{n-1}",
+    "invert": "累計位元反轉次數的奇偶旗標（0 表示不反轉，1 表示需反轉）",
+    "mid": "當前層級字串 S_n 的正中央索引 2^(n-1)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用迭代分治與對稱性折疊。由定義 S_n = S_{n-1} + \"1\" + reverse(invert(S_{n-1})) 可知，S_n 的長度為 2^n - 1，正中央索引 mid = 2^(n-1) 恆為 \"1\"。無需實際構造長度達 2^n - 1 的字串，只需維護累計反轉奇偶旗標 invert 並從層級 n 逐層縮減至 1：若 k == mid，直接將中央的 \"1\" 依 invert 翻轉後回傳；若 k < mid，位置直接落在左半部的 S_{n-1}；若 k > mid，位置落在反轉倒序的右半部，因此將 k 鏡射為 (2^n) - k 並以 invert ^= 1 切換反轉狀態。當縮減至基底 S_1 = \"0\" 時，依 invert 決定回傳 \"1\" 或 \"0\"。每輪將層級減 1，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "findKthBit",
+  "devPreview": [
+    "class Solution:",
+    "    def findKthBit(self, n: int, k: int) -> str:",
+    "        invert = 0",
+    "        while n > 1:",
+    "            mid = 1 << (n - 1)  # <- [NEW] 計算 S_n 的正中央索引 2^(n-1)，該處恆為分隔位元 '1'",
+    "            if k == mid:",
+    "                return \"0\" if invert else \"1\"  # <- [NEW] 命中正中央的 '1'，依累計反轉次數奇偶性決定是否翻轉回傳",
+    "            if k > mid:",
+    "                k = (1 << n) - k  # <- [NEW] 當 k 位於右半部時，利用長度對稱性 2^n - k 鏡射回 S_{n-1}",
+    "                invert ^= 1  # <- [NEW] 右半部由 S_{n-1} 反轉並倒序而來，切換累計反轉奇偶旗標",
+    "            n -= 1",
+    "        return \"1\" if invert else \"0\""
+  ],
+  "annotatedCode": "class Solution:\n    def findKthBit(self, n: int, k: int) -> str:\n        invert = 0\n        while n > 1:\n            [[new|mid = 1 << (n - 1)|Compute middle index 2^(n-1) where separator bit '1' resides|計算 S_n 的正中央索引 2^(n-1)，該處恆為分隔位元 '1']]\n            if k == mid:\n                [[new|return \"0\" if invert else \"1\"|Return middle bit '1' flipped if inversion count is odd|命中正中央的 '1'，依累計反轉次數奇偶性決定是否翻轉回傳]]\n            if k > mid:\n                [[new|k = (1 << n) - k|Mirror right-half index back into S_{n-1} via 2^n - k|當 k 位於右半部時，利用長度對稱性 2^n - k 鏡射回 S_{n-1}]]\n                [[new|invert ^= 1|Toggle inversion parity because right half is bit-inverted|右半部由 S_{n-1} 反轉並倒序而來，切換累計反轉奇偶旗標]]\n            n -= 1\n        return \"1\" if invert else \"0\"\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "k": 1
+      },
+      "expected": "0"
+    },
+    {
+      "input": {
+        "n": 4,
+        "k": 11
+      },
+      "expected": "1"
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 1
+      },
+      "expected": "0"
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 3
+      },
+      "expected": "1"
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 5
+      },
+      "expected": "0"
+    },
+    {
+      "input": {
+        "n": 4,
+        "k": 8
+      },
+      "expected": "1"
+    },
+    {
+      "input": {
+        "n": 20,
+        "k": 1048575
+      },
+      "expected": "1"
+    }
+  ]
+}

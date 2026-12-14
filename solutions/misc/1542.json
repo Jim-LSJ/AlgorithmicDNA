@@ -1,0 +1,97 @@
+{
+  "problemId": 1542,
+  "titleSlug": "find-longest-awesome-substring",
+  "title": "Find Longest Awesome Substring",
+  "titleZh": "找出最長的超讚子字串",
+  "difficulty": "Hard",
+  "rating": 2221.7,
+  "contest": "Biweekly Contest 32",
+  "leetcodeUrl": "https://leetcode.com/problems/find-longest-awesome-substring/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "僅包含數字字元 '0' 至 '9' 的輸入字串",
+    "n": "輸入字串 s 的長度，同時作為尚未出現狀態的哨兵值",
+    "first_pos": "長度為 1024 的陣列，記錄每種 10 位元數字奇偶遮罩最早出現的索引位置",
+    "mask": "目前前綴中各數字 0 至 9 出現次數奇偶性的 10 位元 XOR 狀態遮罩",
+    "max_len": "目前已找到的最長超讚子字串長度",
+    "i": "目前遍歷到的字串索引位置",
+    "ch": "目前遍歷到的數字字元",
+    "d": "枚舉允許出現奇數次的單一數字（0 至 9）",
+    "target": "將 mask 翻轉第 d 個位元後的目標前綴遮罩"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "一個子字串能重新排列成回文，若且唯若其中最多只有 1 種數字出現奇數次。由於字元僅包含 '0' 至 '9' 共 10 種數字，可用一個 10 位元整數 mask 記錄前綴中各數字出現次數的奇偶性（共 2^10 = 1024 種狀態）。若兩前綴狀態 mask[r] 與 mask[l] 滿足 mask[r] ^ mask[l] 為 0（0 個奇數頻率數字）或 1 << d（恰好 1 個奇數頻率數字），則對應子字串必為超讚子字串。使用長度為 1024 的陣列 first_pos 記錄每種狀態最早出現的索引（初始化為 n，且 first_pos[0] = -1）。掃描字串時更新 mask ^= 1 << int(ch)，分別查詢 first_pos[mask] 與 10 個翻轉單一位元的 target = mask ^ (1 << d) 以更新最長長度，並僅在狀態首次出現時記錄其索引。時間複雜度 O(10 * n) = O(n)，額外空間複雜度 O(2^10) = O(1)。",
+  "entryPoint": "longestAwesome",
+  "devPreview": [
+    "class Solution:",
+    "    def longestAwesome(self, s: str) -> int:",
+    "        n = len(s)",
+    "        first_pos = [n] * 1024  # <- [NEW] 記錄每種 10 位元數字奇偶狀態最早出現的索引位置（共 2^10 = 1024 種）",
+    "        first_pos[0] = -1  # <- [NEW] 初始化空前綴狀態 0 的最早位置為 -1，便於計算從頭開始的子字串長度",
+    "        mask = 0",
+    "        max_len = 1",
+    "",
+    "        for i, ch in enumerate(s):",
+    "            mask ^= 1 << int(ch)  # <- [NEW] 翻轉當前數字對應的位元，更新前綴奇偶狀態遮罩",
+    "            if first_pos[mask] < i:  # <- [NEW] 檢查相同奇偶狀態是否已出現過（區間內所有數字皆為偶數次）",
+    "                max_len = max(max_len, i - first_pos[mask])",
+    "            else:",
+    "                first_pos[mask] = i",
+    "            for d in range(10):",
+    "                target = mask ^ (1 << d)  # <- [NEW] 翻轉單一數字位元，尋找區間內恰好僅有一個數字出現奇數次的回文候選",
+    "                if first_pos[target] < i:",
+    "                    max_len = max(max_len, i - first_pos[target])",
+    "",
+    "        return max_len"
+  ],
+  "annotatedCode": "class Solution:\n    def longestAwesome(self, s: str) -> int:\n        n = len(s)\n        [[new|first_pos = [n] * 1024|Track the earliest index seen for each of the 1024 digit-parity bitmasks|記錄每種 10 位元數字奇偶狀態最早出現的索引位置（共 2^10 = 1024 種）]]\n        [[new|first_pos[0] = -1|Initialize empty prefix parity mask 0 at index -1|初始化空前綴狀態 0 的最早位置為 -1，便於計算從頭開始的子字串長度]]\n        mask = 0\n        max_len = 1\n\n        for i, ch in enumerate(s):\n            [[new|mask ^= 1 << int(ch)|Flip the parity bit for the current digit in the prefix bitmask|翻轉當前數字對應的位元，更新前綴奇偶狀態遮罩]]\n            [[new|if first_pos[mask] < i:|Check for an identical earlier mask (0 odd-frequency digits)|檢查相同奇偶狀態是否已出現過（區間內所有數字皆為偶數次）]]\n                max_len = max(max_len, i - first_pos[mask])\n            else:\n                first_pos[mask] = i\n            for d in range(10):\n                [[new|target = mask ^ (1 << d)|Flip one digit bit to find substrings with exactly 1 odd-frequency digit|翻轉單一數字位元，尋找區間內恰好僅有一個數字出現奇數次的回文候選]]\n                if first_pos[target] < i:\n                    max_len = max(max_len, i - first_pos[target])\n\n        return max_len\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "3242415"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "12345678"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "213123"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "00"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "9498331"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "5"
+      },
+      "expected": 1
+    }
+  ]
+}
