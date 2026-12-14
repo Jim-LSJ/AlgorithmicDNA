@@ -1,0 +1,154 @@
+{
+  "problemId": 1508,
+  "titleSlug": "range-sum-of-sorted-subarray-sums",
+  "title": "Range Sum of Sorted Subarray Sums",
+  "titleZh": "子陣列和排序後的區間和",
+  "difficulty": "Medium",
+  "rating": 1402.1,
+  "contest": "Biweekly Contest 30",
+  "leetcodeUrl": "https://leetcode.com/problems/range-sum-of-sorted-subarray-sums/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Sorting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "n": "陣列 nums 的長度",
+    "left": "欲累加的排序後子陣列和起始名次（1-indexed）",
+    "right": "欲累加的排序後子陣列和結束名次（1-indexed）",
+    "MOD": "結果取模常數 10^9 + 7",
+    "heap": "最小堆積，存放 (curr_sum, idx) 代表目前子陣列和與其結尾索引",
+    "ans": "第 left 至第 right 小子陣列和的累加結果（對 MOD 取餘）",
+    "rank": "目前從最小堆積彈出的子陣列和排名（由 1 遞增至 right）",
+    "curr_sum": "當前彈出的最小子陣列和",
+    "idx": "當前彈出子陣列的結尾索引"
+  },
+  "complexity": {
+    "time": "O(right * log n)",
+    "space": "O(n)"
+  },
+  "summary": "由於題目保證陣列元素皆為正整數（nums[i] > 0），固定任一起點 i 向右延伸所形成的子陣列和序列必然嚴格遞增，因此全部 n(n+1)/2 個子陣列和可視為 n 條已排序的遞增鏈。利用最小堆積（Min-Heap）進行 K 路歸併：先將所有長度為 1 的子陣列 (nums[i], i) 放入堆積並建堆，接著依序彈出前 right 小的子陣列和。每次彈出 (curr_sum, idx) 後，若目前名次 rank >= left 則累加至答案並對 10^9 + 7 取模；若 idx + 1 < n，將該起點鏈向右延伸一格的新子陣列和 (curr_sum + nums[idx + 1], idx + 1) 推回堆積。此法免去產生並排序全部 O(n^2) 個子陣列和的空間開銷，時間複雜度為 O(right * log n)（最壞情況為 O(n^2 log n)），空間複雜度為 O(n)。",
+  "entryPoint": "rangeSum",
+  "devPreview": [
+    "import heapq",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def rangeSum(self, nums: List[int], n: int, left: int, right: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        heap: List[Tuple[int, int]] = [(nums[i], i) for i in range(n)]",
+    "        heapq.heapify(heap)  # <- [NEW] 將 n 個長度為 1 的子陣列起點建成最小堆積，作為多路歸併的候選頭端",
+    "        ans = 0",
+    "        for rank in range(1, right + 1):",
+    "            curr_sum, idx = heapq.heappop(heap)  # <- [NEW] 彈出目前所有遞增子陣列鏈中的最小子陣列和與其結尾索引",
+    "            if rank >= left:  # <- [NEW] 當第 rank 小的排名進入區間 [left, right] 時累加至答案",
+    "                ans = (ans + curr_sum) % MOD",
+    "            if idx + 1 < n:",
+    "                heapq.heappush(heap, (curr_sum + nums[idx + 1], idx + 1))  # <- [NEW] 將此子陣列向右延伸一格並推回最小堆積，維持該起點鏈的遞增序",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def rangeSum(self, nums: List[int], n: int, left: int, right: int) -> int:\n        MOD = 10**9 + 7\n        heap: List[Tuple[int, int]] = [(nums[i], i) for i in range(n)]\n        [[new|heapq.heapify(heap)|Build the min-heap of all n length-1 subarray heads for K-way merge|將 n 個長度為 1 的子陣列起點建成最小堆積，作為多路歸併的候選頭端]]\n        ans = 0\n        for rank in range(1, right + 1):\n            [[new|curr_sum, idx = heapq.heappop(heap)|Pop the next smallest subarray sum across all n sorted chains|彈出目前所有遞增子陣列鏈中的最小子陣列和與其結尾索引]]\n            [[new|if rank >= left:|Accumulate into answer once the 1-indexed rank enters [left, right]|當第 rank 小的排名進入區間 [left, right] 時累加至答案]]\n                ans = (ans + curr_sum) % MOD\n            if idx + 1 < n:\n                [[new|heapq.heappush(heap, (curr_sum + nums[idx + 1], idx + 1))|Extend this subarray right by one element and push the next sum into heap|將此子陣列向右延伸一格並推回最小堆積，維持該起點鏈的遞增序]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "n": 4,
+        "left": 1,
+        "right": 5
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "n": 4,
+        "left": 3,
+        "right": 4
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "n": 4,
+        "left": 1,
+        "right": 10
+      },
+      "expected": 50
+    },
+    {
+      "input": {
+        "nums": [
+          100
+        ],
+        "n": 1,
+        "left": 1,
+        "right": 1
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5
+        ],
+        "n": 3,
+        "left": 2,
+        "right": 5
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5
+        ],
+        "n": 3,
+        "left": 1,
+        "right": 5
+      },
+      "expected": 35
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          2,
+          7,
+          1
+        ],
+        "n": 4,
+        "left": 5,
+        "right": 5
+      },
+      "expected": 9
+    }
+  ]
+}
