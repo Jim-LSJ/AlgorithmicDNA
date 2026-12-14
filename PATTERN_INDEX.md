@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1438`
-- **Solved Problems**: `1105` (total solution entries: `1106`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `332`
+- **Next Problem ID**: `1444`
+- **Solved Problems**: `1110` (total solution entries: `1111`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `333`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -108,7 +108,7 @@
 | Binary Tree | `binary-tree/preorder-bst` | [preorder-bst_1](patterns/binary-tree/preorder-bst_1.py) | 1 | - | [#449](solutions/binary-tree/preorder-bst/449.json) |
 | Binary Tree | `binary-tree/lca` | [lca_1](patterns/binary-tree/lca_1.py), [lca_2](patterns/binary-tree/lca_2.py) | 4 | 1571 (1534–1607) | [#235](solutions/binary-tree/lca/235.json), [#236](solutions/binary-tree/lca/236.json), [#865](solutions/binary-tree/lca/865.json), [#1123](solutions/binary-tree/lca/1123.json) |
 | Binary Tree | `binary-tree/path-sum` | [path-sum_1](patterns/binary-tree/path-sum_1.py), [path-sum_2](patterns/binary-tree/path-sum_2.py), [path-sum_3](patterns/binary-tree/path-sum_3.py), [path-sum_4](patterns/binary-tree/path-sum_4.py) | 5 | - | [#112](solutions/binary-tree/path-sum/112.json), [#113](solutions/binary-tree/path-sum/113.json), [#124](solutions/binary-tree/path-sum/124.json), [#129](solutions/binary-tree/path-sum/129.json), [#437](solutions/binary-tree/path-sum/437.json) |
-| Prefix Sum | `prefix-sum/subarray-sum` | [subarray-sum_1](patterns/prefix-sum/subarray-sum_1.py) | 9 | 1870 (1624–2189) | [#523](solutions/prefix-sum/subarray-sum/523.json), [#525](solutions/prefix-sum/subarray-sum/525.json), [#560](solutions/prefix-sum/subarray-sum/560.json), [#974](solutions/prefix-sum/subarray-sum/974.json), [#1074](solutions/prefix-sum/subarray-sum/1074.json), [#1124](solutions/prefix-sum/subarray-sum/1124.json), [#1171](solutions/prefix-sum/subarray-sum/1171.json), [#1248](solutions/prefix-sum/subarray-sum/1248.json), [#1371](solutions/prefix-sum/subarray-sum/1371.json) |
+| Prefix Sum | `prefix-sum/subarray-sum` | [subarray-sum_1](patterns/prefix-sum/subarray-sum_1.py) | 10 | 1821 (1525–2189) | [#523](solutions/prefix-sum/subarray-sum/523.json), [#525](solutions/prefix-sum/subarray-sum/525.json), [#560](solutions/prefix-sum/subarray-sum/560.json), [#974](solutions/prefix-sum/subarray-sum/974.json), [#1074](solutions/prefix-sum/subarray-sum/1074.json), [#1124](solutions/prefix-sum/subarray-sum/1124.json), [#1171](solutions/prefix-sum/subarray-sum/1171.json), [#1248](solutions/prefix-sum/subarray-sum/1248.json), [#1371](solutions/prefix-sum/subarray-sum/1371.json), [#1442](solutions/prefix-sum/subarray-sum/1442.json) |
 | Quick Select | `quick-select/partition` | [partition_1](patterns/quick-select/partition_1.py), [partition_2](patterns/quick-select/partition_2.py) | 3 | 1214 (1214–1214) | [#75](solutions/quick-select/partition/75.json), [#215](solutions/quick-select/partition/215.json), [#973](solutions/quick-select/partition/973.json) |
 | Linked List | `linked-list/basic` | [basic_1](patterns/linked-list/basic_1.py), [basic_2](patterns/linked-list/basic_2.py) | 8 | - | [#2](solutions/linked-list/basic/2.json), [#21](solutions/linked-list/basic/21.json), [#82](solutions/linked-list/basic/82.json), [#83](solutions/linked-list/basic/83.json), [#86](solutions/linked-list/basic/86.json), [#138](solutions/linked-list/basic/138.json), [#147](solutions/linked-list/basic/147.json), [#203](solutions/linked-list/basic/203.json) |
 | Linked List | `linked-list/reverse` | [reverse_1](patterns/linked-list/reverse_1.py), [reverse_2](patterns/linked-list/reverse_2.py) | 4 | - | [#24](solutions/linked-list/reverse/24.json), [#25](solutions/linked-list/reverse/25.json), [#92](solutions/linked-list/reverse/92.json), [#206](solutions/linked-list/reverse/206.json) |
@@ -141,7 +141,7 @@
 | Dynamic Programming | `dp/knapsack` `[auto_added]` | [knapsack_1](patterns/dp/knapsack_1.py)*, [knapsack_2](patterns/dp/knapsack_2.py)*, [knapsack_3](patterns/dp/knapsack_3.py)* | 11 | 2083 (1654–2382) | [#279](solutions/dp/knapsack/279.json), [#322](solutions/dp/knapsack/322.json), [#377](solutions/dp/knapsack/377.json), [#416](solutions/dp/knapsack/416.json), [#474](solutions/dp/knapsack/474.json), [#494](solutions/dp/knapsack/494.json), [#518](solutions/dp/knapsack/518.json), [#879](solutions/dp/knapsack/879.json), [#956](solutions/dp/knapsack/956.json), [#1049](solutions/dp/knapsack/1049.json), [#1155](solutions/dp/knapsack/1155.json) |
 | Priority Queue (Heap) | `heap/two-heaps` `[auto_added]` | [two-heaps_1](patterns/heap/two-heaps_1.py)* | 2 | - | [#295](solutions/heap/two-heaps/295.json), [#480](solutions/heap/two-heaps/480.json) |
 | Prefix Sum | `prefix-sum/range-sum` `[auto_added]` | [range-sum_1](patterns/prefix-sum/range-sum_1.py)*, [range-sum_2](patterns/prefix-sum/range-sum_2.py)* | 13 | 1715 (1460–2130) | [#303](solutions/prefix-sum/range-sum/303.json), [#304](solutions/prefix-sum/range-sum/304.json), [#689](solutions/prefix-sum/range-sum/689.json), [#724](solutions/prefix-sum/range-sum/724.json), [#798](solutions/prefix-sum/range-sum/798.json), [#825](solutions/prefix-sum/range-sum/825.json), [#995](solutions/prefix-sum/range-sum/995.json), [#1031](solutions/prefix-sum/range-sum/1031.json), [#1109](solutions/prefix-sum/range-sum/1109.json), [#1177](solutions/prefix-sum/range-sum/1177.json), [#1292](solutions/prefix-sum/range-sum/1292.json), [#1310](solutions/prefix-sum/range-sum/1310.json), [#1314](solutions/prefix-sum/range-sum/1314.json) |
-| Graph | `graph/dfs` `[auto_added]` | [dfs_1](patterns/graph/dfs_1.py)*, [dfs_2](patterns/graph/dfs_2.py)*, [dfs_3](patterns/graph/dfs_3.py)* | 17 | 1792 (1382–2277) | [#329](solutions/graph/dfs/329.json), [#399](solutions/graph/dfs/399.json), [#417](solutions/graph/dfs/417.json), [#529](solutions/graph/dfs/529.json), [#690](solutions/graph/dfs/690.json), [#695](solutions/graph/dfs/695.json), [#733](solutions/graph/dfs/733.json), [#749](solutions/graph/dfs/749.json), [#797](solutions/graph/dfs/797.json), [#827](solutions/graph/dfs/827.json), [#834](solutions/graph/dfs/834.json), [#841](solutions/graph/dfs/841.json), [#851](solutions/graph/dfs/851.json), [#1020](solutions/graph/dfs/1020.json), [#1034](solutions/graph/dfs/1034.json), [#1192](solutions/graph/dfs/1192.json), [#1254](solutions/graph/dfs/1254.json) |
+| Graph | `graph/dfs` `[auto_added]` | [dfs_1](patterns/graph/dfs_1.py)*, [dfs_2](patterns/graph/dfs_2.py)*, [dfs_3](patterns/graph/dfs_3.py)* | 18 | 1782 (1382–2277) | [#329](solutions/graph/dfs/329.json), [#399](solutions/graph/dfs/399.json), [#417](solutions/graph/dfs/417.json), [#529](solutions/graph/dfs/529.json), [#690](solutions/graph/dfs/690.json), [#695](solutions/graph/dfs/695.json), [#733](solutions/graph/dfs/733.json), [#749](solutions/graph/dfs/749.json), [#797](solutions/graph/dfs/797.json), [#827](solutions/graph/dfs/827.json), [#834](solutions/graph/dfs/834.json), [#841](solutions/graph/dfs/841.json), [#851](solutions/graph/dfs/851.json), [#1020](solutions/graph/dfs/1020.json), [#1034](solutions/graph/dfs/1034.json), [#1192](solutions/graph/dfs/1192.json), [#1254](solutions/graph/dfs/1254.json), [#1443](solutions/graph/dfs/1443.json) |
 | Bit Manipulation | `bit/tricks` `[auto_added]` | [tricks_1](patterns/bit/tricks_1.py)*, [tricks_2](patterns/bit/tricks_2.py)* | 17 | 1568 (1235–2342) | [#136](solutions/bit/tricks/136.json), [#191](solutions/bit/tricks/191.json), [#201](solutions/bit/tricks/201.json), [#231](solutions/bit/tricks/231.json), [#260](solutions/bit/tricks/260.json), [#268](solutions/bit/tricks/268.json), [#342](solutions/bit/tricks/342.json), [#389](solutions/bit/tricks/389.json), [#401](solutions/bit/tricks/401.json), [#461](solutions/bit/tricks/461.json), [#476](solutions/bit/tricks/476.json), [#693](solutions/bit/tricks/693.json), [#762](solutions/bit/tricks/762.json), [#779](solutions/bit/tricks/779.json), [#810](solutions/bit/tricks/810.json), [#868](solutions/bit/tricks/868.json), [#1009](solutions/bit/tricks/1009.json) |
 
 ## Combined Patterns
@@ -156,10 +156,11 @@
 | `hashmap-lookup+math-prime-gcd` | 1 | - | [#149](solutions/hashmap-lookup+math-prime-gcd/149.json) |
 | `linked-list-basic+linked-list-slow-fast` | 1 | - | [#148](solutions/linked-list-basic+linked-list-slow-fast/148.json) |
 | `linked-list-reverse+linked-list-slow-fast` | 2 | - | [#143](solutions/linked-list-reverse+linked-list-slow-fast/143.json), [#234](solutions/linked-list-reverse+linked-list-slow-fast/234.json) |
+| `monotonic-queue-standard+sliding-window-variable` | 1 | 1672 (1672–1672) | [#1438](solutions/monotonic-queue-standard+sliding-window-variable/1438.json) |
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 436 | **Rating Avg (Min–Max)**: 1524 (1084–2863)
+- **Count**: 438 | **Rating Avg (Min–Max)**: 1525 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -597,3 +598,5 @@
 - [#1433 Check If a String Can Break Another String](solutions/misc/1433.json) (Rating: 1436.1)
 - [#1436 Destination City](solutions/misc/1436.json) (Rating: 1192.3)
 - [#1437 Check If All 1's Are at Least Length K Places Away](solutions/misc/1437.json) (Rating: 1193.3)
+- [#1439 Find the Kth Smallest Sum of a Matrix With Sorted Rows](solutions/misc/1439.json) (Rating: 2134.0)
+- [#1441 Build an Array With Stack Operations](solutions/misc/1441.json) (Rating: 1180.4)

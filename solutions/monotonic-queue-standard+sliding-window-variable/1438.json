@@ -1,0 +1,162 @@
+{
+  "problemId": 1438,
+  "titleSlug": "longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit",
+  "title": "Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit",
+  "titleZh": "絕對差不超過限制的最長連續子陣列",
+  "difficulty": "Medium",
+  "rating": 1672.2,
+  "contest": "Weekly Contest 187",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/",
+  "officialTags": [
+    "Array",
+    "Queue",
+    "Sliding Window",
+    "Heap (Priority Queue)",
+    "Ordered Set",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "monotonic-queue/standard",
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "limit": "連續子陣列中任意兩元素絕對差的最大允許上限",
+    "left": "可變滑動視窗的左邊界索引（對應 variable_1 的 left）",
+    "right": "可變滑動視窗的右邊界索引（對應 variable_1 的 right）",
+    "max_dq": "單調遞減雙端佇列（儲存索引），隊首為當前視窗內最大值的索引（對應 standard_1 的 dq）",
+    "min_dq": "單調遞增雙端佇列（儲存索引），隊首為當前視窗內最小值的索引",
+    "res": "滿足絕對差不超過 limit 的最長連續子陣列長度"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為組合模板題（monotonic-queue/standard + sliding-window/variable）：目標是找出陣列中任意兩元素絕對差皆不超過 limit 的最長連續子陣列長度。子陣列內的最大絕對差等價於「視窗最大值減去視窗最小值」，且當視窗向右擴展時極差單調不減、向左收縮時極差單調不增，因此可用可變滑動視窗（left、right）搭配兩個儲存索引的單調雙端佇列即時維護極值。右指針 right 每次擴展時，先將 max_dq 隊尾小於等於 nums[right] 的索引彈出以維持單調遞減，並將 min_dq 隊尾大於等於 nums[right] 的索引彈出以維持單調遞增，再分別推入 right。若此時 nums[max_dq[0]] - nums[min_dq[0]] > limit，便持續向右移動 left 收縮視窗，當隊首索引等於 left 時同步從對應佇列隊首彈出。視窗合法後以 right - left + 1 更新最長長度 res。每個索引至多進出兩個佇列各一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "longestSubarray",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def longestSubarray(self, nums: List[int], limit: int) -> int:",
+    "        left = 0",
+    "        max_dq = deque()",
+    "        min_dq = deque()  # <- [NEW] 額外維護單調遞增雙端佇列以追蹤視窗最小值",
+    "        res = 0",
+    "",
+    "        for right in range(len(nums)):",
+    "            while max_dq and nums[max_dq[-1]] <= nums[right]:",
+    "                max_dq.pop()",
+    "            max_dq.append(right)",
+    "            while min_dq and nums[min_dq[-1]] >= nums[right]:",
+    "                min_dq.pop()  # <- [NEW] 彈出隊尾大於等於當前值的索引以維持單調遞增佇列",
+    "            min_dq.append(right)",
+    "",
+    "            while nums[max_dq[0]] - nums[min_dq[0]] > limit:",
+    "                if max_dq[0] == left:  # <- [MOD] 當左指針移出最大佇列隊首索引時將其彈出",
+    "                    max_dq.popleft()",
+    "                if min_dq[0] == left:  # <- [NEW] 當左指針移出最小佇列隊首索引時將其彈出",
+    "                    min_dq.popleft()",
+    "                left += 1",
+    "",
+    "            res = max(res, right - left + 1)  # <- [MOD] 改為更新合法視窗的最大長度而非累加子陣列數量",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def longestSubarray(self, nums: List[int], limit: int) -> int:\n        left = 0\n        max_dq = deque()\n        [[new|min_dq = deque()|Maintain a second monotonic increasing deque for window minimum|額外維護單調遞增雙端佇列以追蹤視窗最小值]]\n        res = 0\n\n        for right in range(len(nums)):\n            while max_dq and nums[max_dq[-1]] <= nums[right]:\n                max_dq.pop()\n            max_dq.append(right)\n            while min_dq and nums[min_dq[-1]] >= nums[right]:\n                [[new|min_dq.pop()|Pop indices with values >= current value to keep min_dq monotonic increasing|彈出隊尾大於等於當前值的索引以維持單調遞增佇列]]\n            min_dq.append(right)\n\n            while nums[max_dq[0]] - nums[min_dq[0]] > limit:\n                if [[mod|max_dq[0] == left|Evict front index from max deque when left pointer leaves it|當左指針移出最大佇列隊首索引時將其彈出]]:\n                    max_dq.popleft()\n                if [[new|min_dq[0] == left|Evict front index from min deque when left pointer leaves it|當左指針移出最小佇列隊首索引時將其彈出]]:\n                    min_dq.popleft()\n                left += 1\n\n            [[mod|res = max(res, right - left + 1)|Update maximum valid window length instead of counting subarrays|改為更新合法視窗的最大長度而非累加子陣列數量]]\n\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          8,
+          2,
+          4,
+          7
+        ],
+        "limit": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          1,
+          2,
+          4,
+          7,
+          2
+        ],
+        "limit": 5
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          2,
+          2,
+          2,
+          4,
+          4,
+          2,
+          2
+        ],
+        "limit": 0
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "limit": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "limit": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          3,
+          9,
+          2
+        ],
+        "limit": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          100,
+          50,
+          200
+        ],
+        "limit": 200
+      },
+      "expected": 4
+    }
+  ]
+}

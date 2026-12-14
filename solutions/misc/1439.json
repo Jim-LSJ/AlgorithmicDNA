@@ -1,0 +1,190 @@
+{
+  "problemId": 1439,
+  "titleSlug": "find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows",
+  "title": "Find the Kth Smallest Sum of a Matrix With Sorted Rows",
+  "titleZh": "有序矩陣中的第 k 個最小陣列和",
+  "difficulty": "Hard",
+  "rating": 2134.0,
+  "contest": "Weekly Contest 187",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Heap (Priority Queue)",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "mat": "每一列皆為非遞減排序的二維整數矩陣",
+    "k": "目標欲求的第 k 小陣列和名次（1-indexed）",
+    "curr": "目前已合併列所保留的前 k 個最小陣列和（維持非遞減排序）",
+    "row": "目前正要納入合併的下一列整數陣列",
+    "heap": "用於多路歸併前 k 小總和的最小堆積，元素為 (總和, i, j)",
+    "nxt": "本輪合併後產生的前 k 個最小陣列和",
+    "total": "從最小堆積彈出的目前最小兩兩總和",
+    "i": "總和所對應的 curr 陣列索引",
+    "j": "總和所對應的目前列 row 索引"
+  },
+  "complexity": {
+    "time": "O(m * k * log k)",
+    "space": "O(k)"
+  },
+  "summary": "採用逐列多路歸併策略，利用最小堆積（min-heap）在合併每一列時只保留前 k 個最小陣列和。初始將第一列的前 k 個元素作為已排序的前綴和清單 curr；對於後續每一列 row，將每個 curr[i] 與該列首個元素 row[0] 的總和 (curr[i] + row[0], i, 0) 放入最小堆積並堆化。接著最多彈出 k 次最小值加入 nxt，每次彈出 (total, i, j) 後若 j + 1 < len(row)，僅沿著同一列推進並推入 (curr[i] + row[j + 1], i, j + 1)，如此每個索引對 (i, j) 最多只會被產生一次，無需額外維護已訪問集合。全部列合併完成後，curr[k - 1] 即為答案。時間複雜度為 O(m * k * log k)，空間複雜度為 O(k)。",
+  "entryPoint": "kthSmallest",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def kthSmallest(self, mat: List[List[int]], k: int) -> int:",
+    "        curr = mat[0][:k]  # <- [NEW] 以第一列的前 k 個最小元素作為初始前綴和清單",
+    "        for row in mat[1:]:",
+    "            heap = [(curr[i] + row[0], i, 0) for i in range(len(curr))]  # <- [NEW] 將每個前綴和與目前列首個元素配對作為多路歸併起點",
+    "            heapq.heapify(heap)",
+    "            nxt: List[int] = []",
+    "            while heap and len(nxt) < k:",
+    "                total, i, j = heapq.heappop(heap)  # <- [NEW] 彈出目前最小的兩兩總和與其索引對",
+    "                nxt.append(total)",
+    "                if j + 1 < len(row):",
+    "                    heapq.heappush(heap, (curr[i] + row[j + 1], i, j + 1))  # <- [NEW] 僅沿著目前列向右推進，避免重複狀態且無需 visited 集合",
+    "            curr = nxt",
+    "        return curr[k - 1]"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def kthSmallest(self, mat: List[List[int]], k: int) -> int:\n        [[new|curr = mat[0][:k]|Initialize prefix sums with at most the k smallest elements of the first row|以第一列的前 k 個最小元素作為初始前綴和清單]]\n        for row in mat[1:]:\n            [[new|heap = [(curr[i] + row[0], i, 0) for i in range(len(curr))]|Seed min-heap with each prefix sum paired with the first element of the current row|將每個前綴和與目前列首個元素配對作為多路歸併起點]]\n            heapq.heapify(heap)\n            nxt: List[int] = []\n            while heap and len(nxt) < k:\n                [[new|total, i, j = heapq.heappop(heap)|Pop the smallest merged sum along with its index pair|彈出目前最小的兩兩總和與其索引對]]\n                nxt.append(total)\n                if j + 1 < len(row):\n                    [[new|heapq.heappush(heap, (curr[i] + row[j + 1], i, j + 1))|Advance only along the current row to avoid duplicate states without a visited set|僅沿著目前列向右推進，避免重複狀態且無需 visited 集合]]\n            curr = nxt\n        return curr[k - 1]",
+  "testCases": [
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            3,
+            11
+          ],
+          [
+            2,
+            4,
+            6
+          ]
+        ],
+        "k": 5
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            3,
+            11
+          ],
+          [
+            2,
+            4,
+            6
+          ]
+        ],
+        "k": 9
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            10,
+            10
+          ],
+          [
+            1,
+            4,
+            5
+          ],
+          [
+            2,
+            3,
+            6
+          ]
+        ],
+        "k": 7
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            42
+          ]
+        ],
+        "k": 1
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            5,
+            8,
+            12
+          ],
+          [
+            1,
+            3,
+            7
+          ],
+          [
+            2,
+            6,
+            9
+          ]
+        ],
+        "k": 1
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            2
+          ]
+        ],
+        "k": 5
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            2,
+            5,
+            9,
+            14
+          ]
+        ],
+        "k": 3
+      },
+      "expected": 9
+    }
+  ]
+}
