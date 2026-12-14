@@ -7,7 +7,7 @@ import json
 import math
 import re
 import sys
-from collections import deque
+from collections import Counter, deque
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -1540,6 +1540,14 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and len(actual) == 2
                 and all(type(_v) is int and _v > 0 and "0" not in str(_v) for _v in actual)
                 and sum(actual) == _n
+            )
+        elif tc.get("oddCountStringTest"):
+            _n = inp["n"]
+            matched = (
+                isinstance(actual, str)
+                and len(actual) == _n
+                and all("a" <= _ch <= "z" for _ch in actual)
+                and all(_cnt % 2 == 1 for _cnt in Counter(actual).values())
             )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
