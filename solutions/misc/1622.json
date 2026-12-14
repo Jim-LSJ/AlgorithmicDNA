@@ -1,0 +1,233 @@
+{
+  "problemId": 1622,
+  "titleSlug": "fancy-sequence",
+  "title": "Fancy Sequence",
+  "titleZh": "奇妙序列",
+  "difficulty": "Hard",
+  "rating": 2476.5,
+  "contest": "Biweekly Contest 37",
+  "leetcodeUrl": "https://leetcode.com/problems/fancy-sequence/",
+  "officialTags": [
+    "Math",
+    "Design",
+    "Segment Tree",
+    "Number Theory",
+    "Fermat's Little Theorem"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.mod": "質數模數 10^9 + 7，所有算術與模反元素運算皆於此模下進行",
+    "self.vals": "儲存經逆向仿射正規化後的基礎數值串列",
+    "self.mul": "全域延遲仿射變換的累積乘數係數（初始為 1）",
+    "self.add": "全域延遲仿射變換的累積加數偏移量（初始為 0）",
+    "inv_mul": "利用費馬小定理計算出的 self.mul 模反元素",
+    "raw": "將新元素 val 套用當前全域仿射變換之反函數後得到的正規化基礎值"
+  },
+  "complexity": {
+    "time": "O(log MOD) for append, O(1) for addAll/multAll/getIndex",
+    "space": "O(N)"
+  },
+  "summary": "以全域延遲仿射變換 (self.mul * x + self.add) % self.mod 統一追蹤所有 addAll 與 multAll 操作：addAll 僅更新偏移量 self.add，multAll 則同步縮放 self.mul 與 self.add，兩者皆為 O(1)。新增元素 append 時，利用費馬小定理求出 self.mul 的模反元素，將新值逆向正規化為 raw = (val - self.add) * inv_mul % self.mod 後存入 self.vals，避免受先前全域操作影響；查詢 getIndex 時再以 O(1) 還原當前值。",
+  "entryPoint": "Fancy",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Fancy:",
+    "    def __init__(self) -> None:",
+    "        self.mod = 10**9 + 7",
+    "        self.vals: List[int] = []",
+    "        self.mul = 1",
+    "        self.add = 0",
+    "",
+    "    def append(self, val: int) -> None:",
+    "        inv_mul = pow(self.mul, self.mod - 2, self.mod)  # <- [NEW] 利用費馬小定理求出當前全域乘數的模反元素",
+    "        raw = (val - self.add) * inv_mul % self.mod  # <- [NEW] 以逆向仿射變換正規化新值，使其還原後恰好等於 val",
+    "        self.vals.append(raw)",
+    "",
+    "    def addAll(self, inc: int) -> None:",
+    "        self.add = (self.add + inc) % self.mod  # <- [NEW] 以 O(1) 將全域加法累積至仿射偏移量",
+    "",
+    "    def multAll(self, m: int) -> None:",
+    "        self.mul = (self.mul * m) % self.mod  # <- [NEW] 同步更新全域仿射乘數係數",
+    "        self.add = (self.add * m) % self.mod  # <- [NEW] 同步縮放已累積的偏移量，維持仿射變換合成正確性",
+    "",
+    "    def getIndex(self, idx: int) -> int:",
+    "        if idx >= len(self.vals):",
+    "            return -1",
+    "        return (self.vals[idx] * self.mul + self.add) % self.mod  # <- [NEW] 查詢時套用全域仿射變換，以 O(1) 還原目前數值"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Fancy:\n    def __init__(self) -> None:\n        self.mod = 10**9 + 7\n        self.vals: List[int] = []\n        self.mul = 1\n        self.add = 0\n\n    def append(self, val: int) -> None:\n        [[new|inv_mul = pow(self.mul, self.mod - 2, self.mod)|Compute the modular inverse of the global multiplier via Fermat's Little Theorem|利用費馬小定理求出當前全域乘數的模反元素]]\n        [[new|raw = (val - self.add) * inv_mul % self.mod|Normalize the appended value by inverting the current global affine transform|以逆向仿射變換正規化新值，使其還原後恰好等於 val]]\n        self.vals.append(raw)\n\n    def addAll(self, inc: int) -> None:\n        [[new|self.add = (self.add + inc) % self.mod|Accumulate global addition into the affine offset in O(1)|以 O(1) 將全域加法累積至仿射偏移量]]\n\n    def multAll(self, m: int) -> None:\n        [[new|self.mul = (self.mul * m) % self.mod|Update the global affine multiplier coefficient in O(1)|同步更新全域仿射乘數係數]]\n        [[new|self.add = (self.add * m) % self.mod|Scale the accumulated offset alongside the multiplier to preserve affine composition|同步縮放已累積的偏移量，維持仿射變換合成正確性]]\n\n    def getIndex(self, idx: int) -> int:\n        if idx >= len(self.vals):\n            return -1\n        [[new|return (self.vals[idx] * self.mul + self.add) % self.mod|Lazily reconstruct the current value at idx using the global affine transform|查詢時套用全域仿射變換，以 O(1) 還原目前數值]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Fancy",
+          "append",
+          "addAll",
+          "append",
+          "multAll",
+          "getIndex",
+          "addAll",
+          "append",
+          "multAll",
+          "getIndex",
+          "getIndex",
+          "getIndex"
+        ],
+        "args": [
+          [],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            7
+          ],
+          [
+            2
+          ],
+          [
+            0
+          ],
+          [
+            3
+          ],
+          [
+            10
+          ],
+          [
+            2
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        10,
+        null,
+        null,
+        null,
+        26,
+        34,
+        20
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Fancy",
+          "getIndex",
+          "append",
+          "addAll",
+          "multAll",
+          "getIndex",
+          "getIndex"
+        ],
+        "args": [
+          [],
+          [
+            0
+          ],
+          [
+            5
+          ],
+          [
+            1000000000
+          ],
+          [
+            2
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        null,
+        null,
+        null,
+        1000000003,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Fancy",
+          "addAll",
+          "multAll",
+          "append",
+          "multAll",
+          "append",
+          "getIndex",
+          "getIndex",
+          "getIndex"
+        ],
+        "args": [
+          [],
+          [
+            5
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            4
+          ],
+          [
+            2
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        4,
+        2,
+        -1
+      ]
+    }
+  ]
+}

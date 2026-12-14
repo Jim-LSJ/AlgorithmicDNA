@@ -1,0 +1,138 @@
+{
+  "problemId": 1599,
+  "titleSlug": "maximum-profit-of-operating-a-centennial-wheel",
+  "title": "Maximum Profit of Operating a Centennial Wheel",
+  "titleZh": "經營摩天輪的最大利潤",
+  "difficulty": "Medium",
+  "rating": 1548.1,
+  "contest": "Weekly Contest 208",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-profit-of-operating-a-centennial-wheel/",
+  "officialTags": [
+    "Array",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "customers": "每輪旋轉前新抵達摩天輪的顧客人數陣列",
+    "boardingCost": "每名顧客登上摩天輪座艙的單次收費",
+    "runningCost": "摩天輪每旋轉一次所需的營運成本",
+    "waiting": "當前正在排隊等待登艙的顧客總數",
+    "profit": "截至目前為止的累計淨利潤",
+    "max_profit": "目前觀察到的最高正向利潤（初始為 0，確保僅記錄正利潤）",
+    "best_rot": "達成最高利潤所需的最少旋轉次數，若始終無正利潤則為 -1",
+    "rot": "目前已執行的摩天輪旋轉次數",
+    "i": "指向下一批抵達顧客的陣列索引",
+    "n": "顧客抵達批次的總數（即 customers 的長度）",
+    "board": "本次旋轉實際登上座艙的顧客人數（最多 4 人）"
+  },
+  "complexity": {
+    "time": "O(n + sum(customers) / 4)",
+    "space": "O(1)"
+  },
+  "summary": "採用直接模擬演算法逐次追蹤摩天輪的旋轉與利潤變化。維護排隊人數 waiting、累計利潤 profit、最大正利潤 max_profit（初始為 0）以及對應的最少旋轉次數 best_rot（初始為 -1）。只要仍有新顧客尚未抵達（i < n）或仍有顧客在排隊（waiting > 0），就將新抵達的顧客加入 waiting，每次最多讓 4 名顧客登艙（board = min(4, waiting)），扣除登艙人數並將旋轉次數 rot 加 1，再以 board * boardingCost - runningCost 更新累計利潤。僅當 profit 嚴格大於 max_profit 時才更新 max_profit 與 best_rot，以確保在利潤相同時保留最少旋轉次數，且無正利潤時回傳 -1。時間複雜度為 O(n + sum(customers) / 4)，僅使用常數個變數，空間複雜度為 O(1)。",
+  "entryPoint": "minOperationsMaxProfit",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperationsMaxProfit(self, customers: List[int], boardingCost: int, runningCost: int) -> int:",
+    "        waiting = 0",
+    "        profit = 0",
+    "        max_profit = 0",
+    "        best_rot = -1",
+    "        rot = 0",
+    "        i = 0",
+    "        n = len(customers)",
+    "        while i < n or waiting > 0:  # <- [NEW] 只要仍有顧客陸續抵達或排隊等待，就持續模擬摩天輪旋轉",
+    "            if i < n:",
+    "                waiting += customers[i]",
+    "                i += 1",
+    "            board = min(4, waiting)  # <- [NEW] 每次旋轉最多讓 4 名排隊顧客登上當前座艙",
+    "            waiting -= board",
+    "            rot += 1",
+    "            profit += board * boardingCost - runningCost  # <- [NEW] 累計本次登艙收益並扣除單次旋轉成本以更新總利潤",
+    "            if profit > max_profit:  # <- [NEW] 僅在利潤嚴格大於目前最大值時，更新最大利潤與最少旋轉次數",
+    "                max_profit = profit",
+    "                best_rot = rot",
+    "        return best_rot"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minOperationsMaxProfit(self, customers: List[int], boardingCost: int, runningCost: int) -> int:\n        waiting = 0\n        profit = 0\n        max_profit = 0\n        best_rot = -1\n        rot = 0\n        i = 0\n        n = len(customers)\n        [[new|while i < n or waiting > 0:|Continue simulating rotations while new customers arrive or anyone is still waiting|只要仍有顧客陸續抵達或排隊等待，就持續模擬摩天輪旋轉]]\n            if i < n:\n                waiting += customers[i]\n                i += 1\n            [[new|board = min(4, waiting)|Board at most 4 waiting customers into the current gondola|每次旋轉最多讓 4 名排隊顧客登上當前座艙]]\n            waiting -= board\n            rot += 1\n            [[new|profit += board * boardingCost - runningCost|Update cumulative net profit after boarding and one rotation|累計本次登艙收益並扣除單次旋轉成本以更新總利潤]]\n            [[new|if profit > max_profit:|Record the earliest rotation achieving a strictly higher positive profit|僅在利潤嚴格大於目前最大值時，更新最大利潤與最少旋轉次數]]\n                max_profit = profit\n                best_rot = rot\n        return best_rot\n",
+  "testCases": [
+    {
+      "input": {
+        "customers": [
+          8,
+          3
+        ],
+        "boardingCost": 5,
+        "runningCost": 6
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "customers": [
+          10,
+          9,
+          6
+        ],
+        "boardingCost": 6,
+        "runningCost": 4
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "customers": [
+          3,
+          4,
+          0,
+          5,
+          1
+        ],
+        "boardingCost": 1,
+        "runningCost": 92
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "customers": [
+          0,
+          0,
+          0
+        ],
+        "boardingCost": 5,
+        "runningCost": 6
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "customers": [
+          4,
+          0,
+          4
+        ],
+        "boardingCost": 2,
+        "runningCost": 8
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "customers": [
+          4,
+          1
+        ],
+        "boardingCost": 5,
+        "runningCost": 5
+      },
+      "expected": 1
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "problemId": 1595,
+  "titleSlug": "minimum-cost-to-connect-two-groups-of-points",
+  "title": "Minimum Cost to Connect Two Groups of Points",
+  "titleZh": "連通兩組點的最小成本",
+  "difficulty": "Hard",
+  "rating": 2537.8,
+  "contest": "Weekly Contest 207",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-connect-two-groups-of-points/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Matrix",
+    "Bitmask",
+    "Bipartite Graph",
+    "Successive Shortest Path Algorithm",
+    "Matching (Graph)",
+    "Minimum-Cost Flow",
+    "Flow Network"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "cost": "二維成本矩陣，cost[i][j] 表示連通第一組第 i 個點與第二組第 j 個點的成本",
+    "size1": "第一組點的總數（cost 的列數）",
+    "size2": "第二組點的總數（cost 的行數，上限為 12，對應位元遮罩長度）",
+    "min_col": "預計算陣列，min_col[j] 為第二組第 j 個點連向第一組任一點的最小成本",
+    "r": "計算 min_col 時遍歷第一組點的列索引",
+    "j": "第二組點的索引（範圍 0 至 size2 - 1）",
+    "dp": "記憶化遞迴函數 dp(used_mask, curr_idx)，回傳第二組已連通狀態為 used_mask 且從第一組第 curr_idx 個點開始處理的最小剩餘成本",
+    "used_mask": "第二組點的位元遮罩，第 j 位為 1 表示第二組第 j 個點已被連通",
+    "curr_idx": "目前正在決定連線對象的第一組點索引",
+    "min_cost": "在當前狀態下枚舉第二組各點所求得的最小總成本",
+    "next_mask": "將第二組第 j 個點納入已連通集合後的新位元遮罩"
+  },
+  "complexity": {
+    "time": "O(size1 * size2 * 2^size2)",
+    "space": "O(size1 * 2^size2)"
+  },
+  "summary": "本題要求在兩組點之間建立若干條邊，使兩組中的每個點都至少與另一組的某個點相連，並最小化總成本。由於第二組點數 size2 <= 12，可採用自頂向下的位元遮罩動態規劃演算法：先預計算第二組每個點 j 連向第一組任一點的最小邊成本 min_col[j]，再定義 dp(used_mask, curr_idx) 表示在第二組已覆蓋狀態為 used_mask 時，完成第一組第 curr_idx 個點至結尾及剩餘未覆蓋點連線的最小成本。遞迴時為第一組點 curr_idx 枚舉欲連接的第二組點 j（允許重複連向已覆蓋點），並以 next_mask = used_mask | (1 << j) 轉移至 curr_idx + 1；當 curr_idx == size1 時，第一組所有點皆已連通，僅需將第二組尚未覆蓋的點各以 min_col[j] 補齊連線即可。時間複雜度為 O(size1 * size2 * 2^size2)，空間複雜度為 O(size1 * 2^size2)。",
+  "entryPoint": "connectTwoGroups",
+  "devPreview": [
+    "from functools import lru_cache",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def connectTwoGroups(self, cost: List[List[int]]) -> int:",
+    "        size1, size2 = len(cost), len(cost[0])",
+    "        min_col = [min(cost[r][j] for r in range(size1)) for j in range(size2)]  # <- [NEW] 預先計算第二組各點連向第一組任一點的最小邊成本，供基底狀態補齊未連通點",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int, curr_idx: int) -> int:",
+    "            if curr_idx == size1:  # <- [MOD] 改以第一組所有點皆已分配至少一個連線作為遞迴終止條件",
+    "                return sum(min_col[j] for j in range(size2) if used_mask & (1 << j) == 0)  # <- [MOD] 將第二組尚未覆蓋的點各自以預計算的最小邊成本連回第一組",
+    "",
+    "            min_cost = math.inf",
+    "            for j in range(size2):",
+    "                next_mask = used_mask | (1 << j)",
+    "                min_cost = min(min_cost, cost[curr_idx][j] + dp(next_mask, curr_idx + 1))  # <- [MOD] 允許重複選取第二組已覆蓋的點，累加當前邊成本並推進第一組點索引",
+    "            return min_cost",
+    "",
+    "        return int(dp(0, 0))  # <- [MOD] 改從空遮罩與第一組第 0 個點開始記憶化遞迴"
+  ],
+  "annotatedCode": "from functools import lru_cache\nimport math\nfrom typing import List\n\n\nclass Solution:\n    def connectTwoGroups(self, cost: List[List[int]]) -> int:\n        size1, size2 = len(cost), len(cost[0])\n        [[new|min_col = [min(cost[r][j] for r in range(size1)) for j in range(size2)]|Precompute the minimum edge cost from any Group 1 point to each Group 2 point for base-case coverage|預先計算第二組各點連向第一組任一點的最小邊成本，供基底狀態補齊未連通點]]\n\n        @lru_cache(None)\n        def dp(used_mask: int, curr_idx: int) -> int:\n            [[mod|if curr_idx == size1:|Terminate when all Group 1 points have been assigned at least one Group 2 point|改以第一組所有點皆已分配至少一個連線作為遞迴終止條件]]\n                [[mod|return sum(min_col[j] for j in range(size2) if used_mask & (1 << j) == 0)|Greedily connect each remaining uncovered Group 2 point using its minimum-cost edge|將第二組尚未覆蓋的點各自以預計算的最小邊成本連回第一組]]\n\n            min_cost = math.inf\n            for j in range(size2):\n                next_mask = used_mask | (1 << j)\n                [[mod|min_cost = min(min_cost, cost[curr_idx][j] + dp(next_mask, curr_idx + 1))|Allow reusing already-covered Group 2 points and accumulate edge cost while advancing Group 1 index|允許重複選取第二組已覆蓋的點，累加當前邊成本並推進第一組點索引]]\n            return min_cost\n\n        [[mod|return int(dp(0, 0))|Start recursion from empty Group 2 bitmask and first Group 1 point index 0|改從空遮罩與第一組第 0 個點開始記憶化遞迴]]\n",
+  "testCases": [
+    {
+      "input": {
+        "cost": [
+          [
+            15,
+            96
+          ],
+          [
+            36,
+            2
+          ]
+        ]
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "cost": [
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            4,
+            1,
+            1
+          ],
+          [
+            1,
+            5,
+            3
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "cost": [
+          [
+            2,
+            5,
+            1
+          ],
+          [
+            3,
+            4,
+            7
+          ],
+          [
+            8,
+            1,
+            2
+          ],
+          [
+            6,
+            2,
+            4
+          ],
+          [
+            3,
+            8,
+            8
+          ]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "cost": [
+          [
+            5
+          ]
+        ]
+      },
+      "expected": 5
+    }
+  ]
+}

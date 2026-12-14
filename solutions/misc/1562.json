@@ -1,0 +1,136 @@
+{
+  "problemId": 1562,
+  "titleSlug": "find-latest-group-of-size-m",
+  "title": "Find Latest Group of Size M",
+  "titleZh": "尋找大小為 M 的最新分組",
+  "difficulty": "Medium",
+  "rating": 1928.2,
+  "contest": "Weekly Contest 203",
+  "leetcodeUrl": "https://leetcode.com/problems/find-latest-group-of-size-m/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "arr": "每一步將二進位字串對應位置設為 1 的 1-indexed 位置排列",
+    "m": "欲尋找的連續 1 分組目標長度",
+    "n": "陣列長度，亦即二進位字串總位數",
+    "length": "記錄各端點所屬連續 1 分組長度的輔助陣列（兩端各留 1 格哨兵）",
+    "count_m": "當前長度恰好等於 m 的連續 1 分組數量",
+    "latest": "目前為止存在長度為 m 之分組的最後步驟編號",
+    "step": "當前的 1-indexed 操作步驟編號",
+    "pos": "當前步驟被設為 1 的 1-indexed 位置",
+    "left_len": "位置 pos 左側相鄰連續 1 分組的長度",
+    "right_len": "位置 pos 右側相鄰連續 1 分組的長度",
+    "total_len": "合併左右分組與 pos 後形成的新分組總長度"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用端點長度合併陣列演算法，以 O(n) 時間模擬連續 1 分組的動態合併。維護長度為 n + 2 的輔助陣列 length，其中 length[i] 僅需保證當 i 為某個連續 1 分組的左端點或右端點時，儲存該分組的長度；同時以變數 count_m 即時追蹤長度恰好為 m 的分組數量。每一步將 pos 設為 1 時，分別讀取左右相鄰分組長度 left_len = length[pos - 1] 與 right_len = length[pos + 1]，合併後新長度為 total_len = left_len + right_len + 1，並只需更新新分組的兩個外端點 length[pos - left_len] 與 length[pos + right_len]。接著依序扣除被合併掉的長度為 m 之左右分組、加上新形成的長度為 m 分組，只要 count_m > 0 即更新 latest 為當前步驟。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "findLatestStep",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findLatestStep(self, arr: List[int], m: int) -> int:",
+    "        n = len(arr)",
+    "        length = [0] * (n + 2)  # <- [NEW] 建立兩端含哨兵的端點長度陣列，記錄各連續 1 分組左右端點的長度",
+    "        count_m = 0",
+    "        latest = -1",
+    "",
+    "        for step, pos in enumerate(arr, 1):",
+    "            left_len = length[pos - 1]",
+    "            right_len = length[pos + 1]",
+    "            total_len = left_len + right_len + 1  # <- [NEW] 將 pos 與左右相鄰的連續 1 分組合併計算新分組總長度",
+    "            length[pos - left_len] = length[pos + right_len] = total_len  # <- [NEW] 僅更新合併後新分組的左右兩個外端點長度，維持 O(1) 合併",
+    "",
+    "            if left_len == m:",
+    "                count_m -= 1",
+    "            if right_len == m:",
+    "                count_m -= 1",
+    "            if total_len == m:  # <- [NEW] 若合併後的新分組長度恰好等於 m，則將計數器加 1",
+    "                count_m += 1",
+    "            if count_m > 0:  # <- [NEW] 只要當前仍存在至少一個長度為 m 的分組，就更新最新步驟",
+    "                latest = step",
+    "",
+    "        return latest"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def findLatestStep(self, arr: List[int], m: int) -> int:\n        n = len(arr)\n        [[new|length = [0] * (n + 2)|Initialize padded endpoint-length array to store group lengths at their boundaries|建立兩端含哨兵的端點長度陣列，記錄各連續 1 分組左右端點的長度]]\n        count_m = 0\n        latest = -1\n\n        for step, pos in enumerate(arr, 1):\n            left_len = length[pos - 1]\n            right_len = length[pos + 1]\n            [[new|total_len = left_len + right_len + 1|Merge adjacent left and right groups with the newly flipped position|將 pos 與左右相鄰的連續 1 分組合併計算新分組總長度]]\n            [[new|length[pos - left_len] = length[pos + right_len] = total_len|Update only the two outer endpoints of the merged group in O(1) time|僅更新合併後新分組的左右兩個外端點長度，維持 O(1) 合併]]\n\n            if left_len == m:\n                count_m -= 1\n            if right_len == m:\n                count_m -= 1\n            [[new|if total_len == m:|Increment the size-m group counter when the merged group has length m|若合併後的新分組長度恰好等於 m，則將計數器加 1]]\n                count_m += 1\n            [[new|if count_m > 0:|Record the current step whenever at least one group of size m exists|只要當前仍存在至少一個長度為 m 的分組，就更新最新步驟]]\n                latest = step\n\n        return latest\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          3,
+          5,
+          1,
+          2,
+          4
+        ],
+        "m": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [
+          3,
+          1,
+          5,
+          4,
+          2
+        ],
+        "m": 2
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "arr": [
+          1
+        ],
+        "m": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          1
+        ],
+        "m": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3
+        ],
+        "m": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          1
+        ],
+        "m": 1
+      },
+      "expected": 1
+    }
+  ]
+}

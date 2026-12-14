@@ -1,0 +1,105 @@
+{
+  "problemId": 1616,
+  "titleSlug": "split-two-strings-to-make-palindrome",
+  "title": "Split Two Strings to Make Palindrome",
+  "titleZh": "分割兩個字串得到回文串",
+  "difficulty": "Medium",
+  "rating": 1868.2,
+  "contest": "Weekly Contest 210",
+  "leetcodeUrl": "https://leetcode.com/problems/split-two-strings-to-make-palindrome/",
+  "officialTags": [
+    "Two Pointers",
+    "String"
+  ],
+  "patternIds": [
+    "two-pointers/converging"
+  ],
+  "templateVariant": "patterns/two-pointers/converging_1.py",
+  "variableMapping": {
+    "a": "第一個輸入字串，可提供前綴或後綴參與回文拼接",
+    "b": "第二個與 a 等長的輸入字串，與 a 互補提供後綴或前綴",
+    "s": "傳入輔助函式 is_pal 的待檢查字串",
+    "s1": "負責提供前綴（由左向右比對）的字串",
+    "s2": "負責提供後綴（由右向左比對）的字串",
+    "left": "左指標，起始於 0，向右掃描前綴或剩餘中間區間左端",
+    "right": "右指標，起始於 len(s1) - 1，向左掃描後綴或剩餘中間區間右端"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用貪心策略結合對向收斂雙指標（Converging Two Pointers）。題目允許在相同下標切割等長字串 a 與 b，判斷 a_prefix + b_suffix 或 b_prefix + a_suffix 能否構成回文。以 can_form(s1, s2) 檢查 s1 前綴配 s2 後綴：初始化 left = 0、right = len(s1) - 1，貪心盡可能向內匹配 s1[left] == s2[right]。當指標相遇（left >= right）時已構成回文；若首次遇到 s1[left] != s2[right]，切割點勢必落在區間左端（改取 s2[left..right]）或右端（改取 s1[left..right]），因此只需以輔助函式 is_pal 檢查 s1[left..right] 或 s2[left..right] 其中之一是否為回文即可。最後分別呼叫 can_form(a, b) 與 can_form(b, a) 取邏輯或。每個字元至多被存取常數次，時間複雜度為 O(n)，僅使用常數額外變數，空間複雜度為 O(1)。",
+  "entryPoint": "checkPalindromeFormation",
+  "devPreview": [
+    "class Solution:",
+    "    def checkPalindromeFormation(self, a: str, b: str) -> bool:",
+    "        def is_pal(s: str, left: int, right: int) -> bool:  # <- [NEW] 輔助函式，以對向雙指標檢查剩餘中間區間 s[left..right] 是否為回文",
+    "            while left < right:",
+    "                if s[left] != s[right]:",
+    "                    return False",
+    "                left += 1",
+    "                right -= 1",
+    "            return True",
+    "",
+    "        def can_form(s1: str, s2: str) -> bool:",
+    "            left, right = 0, len(s1) - 1",
+    "            while left < right and s1[left] == s2[right]:  # <- [MOD] 貪心同步比對 s1 外側前綴與 s2 外側後綴，直到遇到第一個不相等字元為止",
+    "                left += 1",
+    "                right -= 1",
+    "            return is_pal(s1, left, right) or is_pal(s2, left, right)  # <- [NEW] 遇到首次不匹配時，切割點落在區間兩端之一，只需 s1 或 s2 剩餘中間子字串為回文即可",
+    "",
+    "        return can_form(a, b) or can_form(b, a)  # <- [NEW] 同時嘗試 a_prefix + b_suffix 與 b_prefix + a_suffix 兩種拼接方向"
+  ],
+  "annotatedCode": "class Solution:\n    def checkPalindromeFormation(self, a: str, b: str) -> bool:\n        [[new|def is_pal(s: str, left: int, right: int) -> bool:|Helper to verify whether the remaining middle substring s[left..right] is a palindrome|輔助函式，以對向雙指標檢查剩餘中間區間 s[left..right] 是否為回文]]\n            while left < right:\n                if s[left] != s[right]:\n                    return False\n                left += 1\n                right -= 1\n            return True\n\n        def can_form(s1: str, s2: str) -> bool:\n            left, right = 0, len(s1) - 1\n            [[mod|while left < right and s1[left] == s2[right]:|Greedily match outer prefix of s1 with outer suffix of s2 until the first mismatch|貪心同步比對 s1 外側前綴與 s2 外側後綴，直到遇到第一個不相等字元為止]]\n                left += 1\n                right -= 1\n            [[new|return is_pal(s1, left, right) or is_pal(s2, left, right)|At the first mismatch, splitting at either end of the remaining window requires s1[left..right] or s2[left..right] to be a palindrome|遇到首次不匹配時，切割點落在區間兩端之一，只需 s1 或 s2 剩餘中間子字串為回文即可]]\n\n        [[new|return can_form(a, b) or can_form(b, a)|Check both combinations: a_prefix + b_suffix and b_prefix + a_suffix|同時嘗試 a_prefix + b_suffix 與 b_prefix + a_suffix 兩種拼接方向]]\n",
+  "testCases": [
+    {
+      "input": {
+        "a": "x",
+        "b": "y"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "a": "xbdef",
+        "b": "xecab"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "a": "ulacfd",
+        "b": "jizalu"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "a": "aejbaalflrmkswrydwdkdwdyrwskmrlfqizjezd",
+        "b": "uvebspqckawkhbrtlqwblfwzfptanhiglaabjea"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "a": "abdef",
+        "b": "fecab"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "a": "abba",
+        "b": "cccc"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "a": "abc",
+        "b": "def"
+      },
+      "expected": false
+    }
+  ]
+}

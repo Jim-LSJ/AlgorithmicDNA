@@ -1,0 +1,107 @@
+{
+  "problemId": 1585,
+  "titleSlug": "check-if-string-is-transformable-with-substring-sort-operations",
+  "title": "Check If String Is Transformable With Substring Sort Operations",
+  "titleZh": "檢查字串是否可以透過排序子字串得到另一個字串",
+  "difficulty": "Hard",
+  "rating": 2333.0,
+  "contest": "Weekly Contest 206",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-string-is-transformable-with-substring-sort-operations/",
+  "officialTags": [
+    "String",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "原始數字字串，可對任意子字串執行升冪排序",
+    "t": "欲轉換達成的目標數字字串",
+    "positions": "長度為 10 的佇列陣列，依序記錄數字 0 至 9 在 s 中出現的索引位置",
+    "digit": "目前欲對齊之目標字元對應的整數數字（0 至 9）",
+    "pos": "數字 digit 在 s 中尚未消耗的最早出現索引",
+    "smaller": "所有嚴格小於 digit 的數字，用於檢查是否存在阻擋左移的較小數字"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "利用泡沫排序不變量搭配 10 個數字佇列求解。對任意子字串進行升冪排序，等價於僅允許對相鄰元素執行「大在前、小在後」的交換操作（即 a > b 時交換為 (b, a)）。因此，任一數字 digit 可以向左越過所有比它大的數字，但絕對無法向左越過任何比它小的數字，且相同數字間的相對順序必保持不變。演算法先將 s 中每個數字 0 至 9 的所有出現索引依序存入 10 個佇列 positions 中；接著逐一掃描 t 的每個目標數字 digit，取出該數字在 s 中最早尚未使用的索引 pos，並檢查所有比 digit 小的數字 smaller 其佇列前端索引是否小於 pos。若存在較小數字位於 pos 左側，代表 digit 無法越過它移動至當前位置，立即回傳 False；否則將該索引從佇列前端彈出。全部匹配成功即回傳 True。時間複雜度為 O(10 * n) = O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "isTransformable",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class Solution:",
+    "    def isTransformable(self, s: str, t: str) -> bool:",
+    "        positions = [deque() for _ in range(10)]  # <- [NEW] 為數字 0 至 9 各建立佇列，記錄它們在 s 中出現的所有索引",
+    "        for i, ch in enumerate(s):",
+    "            positions[int(ch)].append(i)",
+    "",
+    "        for ch in t:",
+    "            digit = int(ch)",
+    "            if not positions[digit]:",
+    "                return False",
+    "            pos = positions[digit][0]  # <- [NEW] 貪婪取用該數字在 s 中最早尚未使用的索引（同數字相對順序不可逆轉）",
+    "            for smaller in range(digit):",
+    "                if positions[smaller] and positions[smaller][0] < pos:  # <- [NEW] 若左側仍有較小數字尚未放置，digit 無法向左越過它，直接回傳 False",
+    "                    return False",
+    "            positions[digit].popleft()  # <- [NEW] 確認無阻擋後消耗此索引，視同將該字元左移對齊至當前位置",
+    "",
+    "        return True"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass Solution:\n    def isTransformable(self, s: str, t: str) -> bool:\n        [[new|positions = [deque() for _ in range(10)]|Create a queue for each digit 0-9 to record its indices in s|為數字 0 至 9 各建立佇列，記錄它們在 s 中出現的所有索引]]\n        for i, ch in enumerate(s):\n            positions[int(ch)].append(i)\n\n        for ch in t:\n            digit = int(ch)\n            if not positions[digit]:\n                return False\n            [[new|pos = positions[digit][0]|Greedily pick the earliest unused index of digit in s|貪婪取用該數字在 s 中最早尚未使用的索引（同數字相對順序不可逆轉）]]\n            for smaller in range(digit):\n                [[new|if positions[smaller] and positions[smaller][0] < pos:|Fail if any smaller unused digit lies to the left and blocks movement|若左側仍有較小數字尚未放置，digit 無法向左越過它，直接回傳 False]]\n                    return False\n            [[new|positions[digit].popleft()|Consume the earliest index once verified unobstructed|確認無阻擋後消耗此索引，視同將該字元左移對齊至當前位置]]\n\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "84532",
+        "t": "34852"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "34521",
+        "t": "23415"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "12345",
+        "t": "12435"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "1",
+        "t": "2"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "21",
+        "t": "12"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "12",
+        "t": "21"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "112",
+        "t": "211"
+      },
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "problemId": 1601,
+  "titleSlug": "maximum-number-of-achievable-transfer-requests",
+  "title": "Maximum Number of Achievable Transfer Requests",
+  "titleZh": "最多可達成的換樓請求數目",
+  "difficulty": "Hard",
+  "rating": 2118.8,
+  "contest": "Weekly Contest 208",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-achievable-transfer-requests/",
+  "officialTags": [
+    "Array",
+    "Backtracking",
+    "Bit Manipulation",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "n": "大樓總數（編號 0 至 n - 1）",
+    "requests": "所有換樓請求清單，每筆請求為 [src, dst]",
+    "m": "換樓請求的總數",
+    "max_req": "目前找到可達成的最大請求數量",
+    "delta": "記錄每棟大樓淨人數變化的陣列（遷入加 1、遷出減 1，取代模板中的 prefix）",
+    "backtrack": "回溯遞迴函式，自索引 start 開始枚舉可選取的換樓請求子集",
+    "start": "當前遞迴層可考慮的起始請求索引",
+    "chosen": "目前遞迴路徑已選取的請求數量",
+    "non_zero": "目前淨人數變化不為零的大樓棟數",
+    "i": "迴圈枚舉的候選請求索引",
+    "src": "當前請求的遷出大樓編號",
+    "dst": "當前請求的遷入大樓編號",
+    "next_nz": "套用當前請求後，淨人數變化不為零的大樓棟數"
+  },
+  "complexity": {
+    "time": "O(2^m)",
+    "space": "O(n + m)"
+  },
+  "summary": "本題要求在最多 16 筆換樓請求中選出盡可能多的請求子集，使每棟大樓的遷入與遷出人數完全相等（淨變化皆為 0）。演算法套用組合回溯模板（combination_1.py），改以長度為 n 的陣列 delta 記錄每棟大樓的淨流量變化，並以變數 non_zero 在 O(1) 時間追蹤淨變化非零的大樓棟數。在 backtrack(start, chosen, non_zero) 中，先執行上界剪枝：若已選取數量加上剩餘請求數 chosen + (m - start) 不大於 max_req 則直接返回；當 non_zero == 0 時更新 max_req；接著從 start 枚舉請求並原地更新 delta 與 next_nz，遞迴完成後再還原 delta 狀態。時間複雜度為 O(2^m)，空間複雜度為 O(n + m)。",
+  "entryPoint": "maximumRequests",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumRequests(self, n: int, requests: List[List[int]]) -> int:",
+    "        m = len(requests)",
+    "        max_req = 0",
+    "        delta = [0] * n  # <- [MOD] 改用陣列記錄各棟大樓的淨人數變化，取代模板中的 prefix 串列",
+    "",
+    "        def backtrack(start: int, chosen: int, non_zero: int) -> None:",
+    "            nonlocal max_req",
+    "            if chosen + (m - start) <= max_req:  # <- [NEW] 上界剪枝：即使全選剩餘請求也無法超越目前最佳解時提前返回",
+    "                return",
+    "            if non_zero == 0:  # <- [MOD] 當所有大樓淨人數變化皆為零時即更新答案，取代固定長度 k 的終止條件",
+    "                max_req = max(max_req, chosen)",
+    "            for i in range(start, m):",
+    "                src, dst = requests[i]",
+    "                next_nz = non_zero",
+    "                if src != dst:",
+    "                    next_nz += (delta[src] == 0) - (delta[src] == 1)  # <- [NEW] 以 O(1) 維護遷出大樓的非零計數變化",
+    "                    next_nz += (delta[dst] == 0) - (delta[dst] == -1)  # <- [NEW] 以 O(1) 維護遷入大樓的非零計數變化",
+    "                delta[src] -= 1  # <- [MOD] 原地更新遷出與遷入大樓的淨流量變化，取代 prefix.append",
+    "                delta[dst] += 1",
+    "                backtrack(i + 1, chosen + 1, next_nz)",
+    "                delta[src] += 1",
+    "                delta[dst] -= 1",
+    "",
+    "        backtrack(0, 0, 0)",
+    "        return max_req"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumRequests(self, n: int, requests: List[List[int]]) -> int:\n        m = len(requests)\n        max_req = 0\n        [[mod|delta = [0] * n|Track net employee flow per building instead of storing a prefix list|改用陣列記錄各棟大樓的淨人數變化，取代模板中的 prefix 串列]]\n\n        def backtrack(start: int, chosen: int, non_zero: int) -> None:\n            nonlocal max_req\n            [[new|if chosen + (m - start) <= max_req:|Prune branch when remaining requests cannot exceed max_req|上界剪枝：即使全選剩餘請求也無法超越目前最佳解時提前返回]]\n                return\n            [[mod|if non_zero == 0:|Update answer whenever all buildings have zero net flow instead of fixed size k|當所有大樓淨人數變化皆為零時即更新答案，取代固定長度 k 的終止條件]]\n                max_req = max(max_req, chosen)\n            for i in range(start, m):\n                src, dst = requests[i]\n                next_nz = non_zero\n                if src != dst:\n                    [[new|next_nz += (delta[src] == 0) - (delta[src] == 1)|Update non-zero building count in O(1) for outgoing building|以 O(1) 維護遷出大樓的非零計數變化]]\n                    [[new|next_nz += (delta[dst] == 0) - (delta[dst] == -1)|Update non-zero building count in O(1) for incoming building|以 O(1) 維護遷入大樓的非零計數變化]]\n                [[mod|delta[src] -= 1|Apply employee transfer flow change in-place instead of prefix.append|原地更新遷出與遷入大樓的淨流量變化，取代 prefix.append]]\n                delta[dst] += 1\n                backtrack(i + 1, chosen + 1, next_nz)\n                delta[src] += 1\n                delta[dst] -= 1\n\n        backtrack(0, 0, 0)\n        return max_req\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "requests": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 3,
+        "requests": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 4,
+        "requests": [
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 2,
+        "requests": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 1,
+        "requests": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "problemId": 1584,
+  "titleSlug": "min-cost-to-connect-all-points",
+  "title": "Min Cost to Connect All Points",
+  "titleZh": "連接所有點的最小費用",
+  "difficulty": "Medium",
+  "rating": 1857.6,
+  "contest": "Weekly Contest 206",
+  "leetcodeUrl": "https://leetcode.com/problems/min-cost-to-connect-all-points/",
+  "officialTags": [
+    "Array",
+    "Union-Find",
+    "Graph Theory",
+    "Minimum Spanning Tree",
+    "Prim's Algorithm",
+    "Kruskal's Algorithm",
+    "Borůvka's Algorithm"
+  ],
+  "patternIds": [
+    "graph/mst"
+  ],
+  "templateVariant": "patterns/graph/mst_2.py",
+  "variableMapping": {
+    "points": "二維平面上所有點的座標清單 [x, y]",
+    "n": "平面上的點數，對應模板中的節點總數 n",
+    "heap": "最小堆，儲存候選邊 (cost, node)，對應模板中的 heap",
+    "min_cost": "最小生成樹目前的累計總費用，對應模板中的 min_cost",
+    "visited": "布林陣列，記錄各點是否已納入最小生成樹，對應模板中的 visited",
+    "best_edge": "記錄每個未訪問點目前已知的最小連邊距離，用於剪枝減少推入堆疊次數",
+    "connected": "已納入最小生成樹的節點計數變數，達 n 時提前終止迴圈",
+    "cost": "從最小堆彈出的當前最短候選邊費用，對應模板中的 cost",
+    "node": "從最小堆彈出的當前待加入節點索引，對應模板中的 node",
+    "x1": "當前節點 node 的 x 座標",
+    "y1": "當前節點 node 的 y 座標",
+    "next_node": "枚舉的下一個未訪問節點索引，對應模板中的 next_node",
+    "next_cost": "當前節點 node 與 next_node 之間的曼哈頓距離邊權，對應模板中的 next_cost"
+  },
+  "complexity": {
+    "time": "O(n^2 log n)",
+    "space": "O(n^2)"
+  },
+  "summary": "將平面上所有點視為隱式完全圖，任意兩點間的邊權為曼哈頓距離，套用 Prim 演算法求最小生成樹。無須預先建立 O(n^2) 鄰接表，每次從最小堆取出距離最近的未訪問點加入生成樹，並即時計算它與其餘未訪問點的曼哈頓距離；搭配 best_edge 陣列僅在發現更短連邊時才推入堆疊，大幅減少冗餘項目，待 connected 變數達到 n 時提前結束。最壞時間複雜度為 O(n^2 log n)，最壞堆疊空間複雜度為 O(n^2)（實務剪枝後常接近 O(n)）。",
+  "entryPoint": "minCostConnectPoints",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minCostConnectPoints(self, points: List[List[int]]) -> int:",
+    "        n = len(points)",
+    "        heap = [(0, 0)]",
+    "        min_cost = 0",
+    "        visited = [False] * n",
+    "        best_edge = [float(\"inf\")] * n  # <- [NEW] 記錄各未訪點目前已知的最短連邊權重以剪枝堆疊推入",
+    "        connected = 0",
+    "",
+    "        while connected < n:  # <- [MOD] 當所有 n 個點皆已連入最小生成樹時立即結束迴圈",
+    "            cost, node = heapq.heappop(heap)",
+    "            if visited[node]:",
+    "                continue",
+    "",
+    "            visited[node] = True",
+    "            min_cost += cost",
+    "            connected += 1",
+    "            x1, y1 = points[node]",
+    "",
+    "            for next_node in range(n):  # <- [MOD] 遍歷隱式完全圖中的所有點索引，無須預建鄰接表",
+    "                if not visited[next_node]:",
+    "                    next_cost = abs(x1 - points[next_node][0]) + abs(y1 - points[next_node][1])  # <- [NEW] 即時計算兩點間的曼哈頓距離作為邊權重",
+    "                    if next_cost < best_edge[next_node]:  # <- [NEW] 僅在發現更短連邊時才更新並推入最小堆以減少冗餘項目",
+    "                        best_edge[next_node] = next_cost",
+    "                        heapq.heappush(heap, (next_cost, next_node))",
+    "",
+    "        return min_cost"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def minCostConnectPoints(self, points: List[List[int]]) -> int:\n        n = len(points)\n        heap = [(0, 0)]\n        min_cost = 0\n        visited = [False] * n\n        [[new|best_edge = [float(\"inf\")] * n|Track shortest known edge to each unvisited point for heap pruning|記錄各未訪點目前已知的最短連邊權重以剪枝堆疊推入]]\n        connected = 0\n\n        [[mod|while connected < n:|Terminate as soon as all n points are connected in the MST|當所有 n 個點皆已連入最小生成樹時立即結束迴圈]]\n            cost, node = heapq.heappop(heap)\n            if visited[node]:\n                continue\n\n            visited[node] = True\n            min_cost += cost\n            connected += 1\n            x1, y1 = points[node]\n\n            [[mod|for next_node in range(n):|Iterate over all point indices in the implicit complete graph|遍歷隱式完全圖中的所有點索引，無須預建鄰接表]]\n                if not visited[next_node]:\n                    [[new|next_cost = abs(x1 - points[next_node][0]) + abs(y1 - points[next_node][1])|Compute Manhattan distance on the fly as edge weight|即時計算兩點間的曼哈頓距離作為邊權重]]\n                    [[new|if next_cost < best_edge[next_node]:|Push to heap only when a strictly shorter edge to next_node is found|僅在發現更短連邊時才更新並推入最小堆以減少冗餘項目]]\n                        best_edge[next_node] = next_cost\n                        heapq.heappush(heap, (next_cost, next_node))\n\n        return min_cost\n",
+  "testCases": [
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            7,
+            0
+          ]
+        ]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "points": [
+          [
+            3,
+            12
+          ],
+          [
+            -2,
+            5
+          ],
+          [
+            -4,
+            1
+          ]
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            -1,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "points": [
+          [
+            -1000000,
+            -1000000
+          ],
+          [
+            1000000,
+            1000000
+          ]
+        ]
+      },
+      "expected": 4000000
+    }
+  ]
+}

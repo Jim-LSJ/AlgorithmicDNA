@@ -1,0 +1,217 @@
+{
+  "problemId": 1568,
+  "titleSlug": "minimum-number-of-days-to-disconnect-island",
+  "title": "Minimum Number of Days to Disconnect Island",
+  "titleZh": "使陸地分離的最少天數",
+  "difficulty": "Hard",
+  "rating": 2208.6,
+  "contest": "Weekly Contest 204",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-days-to-disconnect-island/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Matrix",
+    "Strongly Connected Component",
+    "Articulation Point"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的二維網格（1 代表陸地，0 代表水域）",
+    "rows": "網格的列數",
+    "cols": "網格的行數",
+    "disc": "記錄每個陸地格子的 Tarjan 發現時間（-1 表示未造訪）",
+    "low": "記錄每個陸地格子透過子樹與回邊可到達的最早發現時間",
+    "directions": "四個相鄰方向的座標偏移量",
+    "timer": "遞增的 DFS 發現時間計數器變數",
+    "land_count": "網格中所有陸地格子的總數",
+    "components": "網格中獨立島嶼（連通分量）的數量",
+    "has_articulation": "標記單一島嶼中是否存在割點（關節點）的布林變數",
+    "children": "當前 DFS 節點在搜尋樹中的子節點數量"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "由於任何有限的四連通網格島嶼必定存在度數不超過 2 的角落格，使陸地分離的最少天數必定落在 {0, 1, 2} 之中。本解採用 Tarjan 割點（Articulation Point）深度優先搜尋演算法，在單次 O(m * n) 走訪中同步統計島嶼連通分量數 components、陸地總格數 land_count，並透過 disc 與 low 陣列判斷是否存在割點（根節點擁有至少兩個 DFS 樹子節點，或非根節點存在子節點滿足 low[v] >= disc[u]）。若原本連通分量數不為 1 則回傳 0；若僅有一格陸地或存在割點則回傳 1；其餘雙連通或兩格陸地的情況回傳 2。時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "minDays",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minDays(self, grid: List[List[int]]) -> int:",
+    "        rows = len(grid)",
+    "        cols = len(grid[0])",
+    "        disc = [[-1] * cols for _ in range(rows)]",
+    "        low = [[0] * cols for _ in range(rows)]",
+    "        directions = ((1, 0), (-1, 0), (0, 1), (0, -1))",
+    "",
+    "        timer = 0",
+    "        land_count = 0",
+    "        components = 0",
+    "        has_articulation = False",
+    "",
+    "        def dfs(r: int, c: int, pr: int, pc: int) -> None:",
+    "            nonlocal timer, land_count, has_articulation",
+    "            disc[r][c] = low[r][c] = timer  # <- [NEW] 為當前陸地格子設定 Tarjan 發現時間與初始最低可達時間",
+    "            timer += 1",
+    "            land_count += 1",
+    "            children = 0",
+    "",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:",
+    "                    if nr == pr and nc == pc:",
+    "                        continue",
+    "                    if disc[nr][nc] == -1:",
+    "                        children += 1",
+    "                        dfs(nr, nc, r, c)",
+    "                        low[r][c] = min(low[r][c], low[nr][nc])  # <- [NEW] 探索完 DFS 樹邊後，將子節點的最低可達時間向上更新至當前節點",
+    "                        if pr != -1 and low[nr][nc] >= disc[r][c]:  # <- [NEW] 非根節點若存在子樹無法連回更早祖先，則該節點為割點",
+    "                            has_articulation = True",
+    "                    else:",
+    "                        low[r][c] = min(low[r][c], disc[nr][nc])  # <- [NEW] 遇到回邊時，利用已造訪祖先的發現時間更新最低可達時間",
+    "",
+    "            if pr == -1 and children >= 2:  # <- [NEW] DFS 根節點若擁有至少兩個獨立的樹子節點，則為割點",
+    "                has_articulation = True",
+    "",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if grid[r][c] == 1 and disc[r][c] == -1:",
+    "                    components += 1",
+    "                    dfs(r, c, -1, -1)",
+    "",
+    "        if components != 1:  # <- [NEW] 若島嶼連通分量數不為 1（零座或多座島嶼），代表陸地已分離",
+    "            return 0",
+    "        if land_count == 1 or has_articulation:  # <- [NEW] 若僅有一格陸地或存在割點，移除單一格子即可於一天內使陸地分離",
+    "            return 1",
+    "        return 2  # <- [NEW] 任何有限的雙連通網格島嶼必存在度數不超過 2 的角落格，故至多兩天必能分離"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minDays(self, grid: List[List[int]]) -> int:\n        rows = len(grid)\n        cols = len(grid[0])\n        disc = [[-1] * cols for _ in range(rows)]\n        low = [[0] * cols for _ in range(rows)]\n        directions = ((1, 0), (-1, 0), (0, 1), (0, -1))\n\n        timer = 0\n        land_count = 0\n        components = 0\n        has_articulation = False\n\n        def dfs(r: int, c: int, pr: int, pc: int) -> None:\n            nonlocal timer, land_count, has_articulation\n            [[new|disc[r][c] = low[r][c] = timer|Assign Tarjan discovery time and initial low-link value for the current land cell|為當前陸地格子設定 Tarjan 發現時間與初始最低可達時間]]\n            timer += 1\n            land_count += 1\n            children = 0\n\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:\n                    if nr == pr and nc == pc:\n                        continue\n                    if disc[nr][nc] == -1:\n                        children += 1\n                        dfs(nr, nc, r, c)\n                        [[new|low[r][c] = min(low[r][c], low[nr][nc])|Propagate child low-link value upward after exploring a DFS tree edge|探索完 DFS 樹邊後，將子節點的最低可達時間向上更新至當前節點]]\n                        [[new|if pr != -1 and low[nr][nc] >= disc[r][c]:|A non-root cell is an articulation point if a subtree cannot reach any ancestor above it|非根節點若存在子樹無法連回更早祖先，則該節點為割點]]\n                            has_articulation = True\n                    else:\n                        [[new|low[r][c] = min(low[r][c], disc[nr][nc])|Update low-link value using the ancestor discovery time across a back edge|遇到回邊時，利用已造訪祖先的發現時間更新最低可達時間]]\n\n            [[new|if pr == -1 and children >= 2:|The DFS root is an articulation point if it has at least two independent tree children|DFS 根節點若擁有至少兩個獨立的樹子節點，則為割點]]\n                has_articulation = True\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 1 and disc[r][c] == -1:\n                    components += 1\n                    dfs(r, c, -1, -1)\n\n        [[new|if components != 1:|Already disconnected when there are zero islands or at least two islands|若島嶼連通分量數不為 1（零座或多座島嶼），代表陸地已分離]]\n            return 0\n        [[new|if land_count == 1 or has_articulation:|One day suffices if only one land cell exists or any articulation point splits the island|若僅有一格陸地或存在割點，移除單一格子即可於一天內使陸地分離]]\n            return 1\n        [[new|return 2|Every finite biconnected grid island has a corner of degree at most 2, so two days always suffice|任何有限的雙連通網格島嶼必存在度數不超過 2 的角落格，故至多兩天必能分離]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

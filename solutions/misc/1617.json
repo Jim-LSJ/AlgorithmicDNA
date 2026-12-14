@@ -1,0 +1,158 @@
+{
+  "problemId": 1617,
+  "titleSlug": "count-subtrees-with-max-distance-between-cities",
+  "title": "Count Subtrees With Max Distance Between Cities",
+  "titleZh": "統計子樹中城市之間最大距離",
+  "difficulty": "Hard",
+  "rating": 2308.7,
+  "contest": "Weekly Contest 210",
+  "leetcodeUrl": "https://leetcode.com/problems/count-subtrees-with-max-distance-between-cities/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Tree",
+    "Enumeration",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "城市總數（節點數）",
+    "edges": "表示樹狀雙向道路的邊列表（1-indexed）",
+    "dist": "儲存任意兩城市間最短距離的二維陣列（0-indexed）",
+    "ans": "記錄各最大距離 d（對應索引 d - 1）之連通子樹數量的結果陣列",
+    "mask": "表示當前枚舉城市子集的位元遮罩",
+    "nodes": "當前位元遮罩所選取的城市索引列表",
+    "edge_cnt": "當前城市子集內部包含的樹邊數量",
+    "max_d": "當前城市子集內任意兩城市間的最大距離"
+  },
+  "complexity": {
+    "time": "O(n^3 + 2^n * n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "結合 Floyd-Warshall 全點對最短路徑演算法與位元遮罩子集枚舉。由於節點數 n 不超過 15，先以 O(n^3) 預先計算樹上任意兩城市間的精確距離矩陣 dist，接著枚舉所有至少含兩個節點的非空子集 mask。對於每個子集，掃描其內部所有節點對以統計直接相連的邊數 edge_cnt 並追蹤最大距離 max_d；依據樹的性質，k 個節點的子集構成連通子樹若且唯若內部邊數恰好為 k - 1，滿足條件時即將 ans[max_d - 1] 加一。總時間複雜度為 O(n^3 + 2^n * n^2)，額外空間複雜度為 O(n^2)。",
+  "entryPoint": "countSubgraphsForEachDiameter",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countSubgraphsForEachDiameter(self, n: int, edges: List[List[int]]) -> List[int]:",
+    "        dist = [[0 if i == j else n for j in range(n)] for i in range(n)]",
+    "        for u, v in edges:",
+    "            dist[u - 1][v - 1] = 1",
+    "            dist[v - 1][u - 1] = 1",
+    "",
+    "        for k in range(n):",
+    "            for i in range(n):",
+    "                for j in range(n):",
+    "                    if dist[i][k] + dist[k][j] < dist[i][j]:",
+    "                        dist[i][j] = dist[i][k] + dist[k][j]  # <- [NEW] 透過 Floyd-Warshall 演算法鬆弛更新任意兩城市間的最短距離",
+    "",
+    "        ans = [0] * (n - 1)",
+    "        for mask in range(1, 1 << n):  # <- [NEW] 以位元遮罩枚舉所有非空城市子集",
+    "            nodes = [i for i in range(n) if mask & (1 << i)]  # <- [NEW] 取出當前位元遮罩所包含的所有城市索引",
+    "            if len(nodes) < 2:",
+    "                continue",
+    "            edge_cnt = 0",
+    "            max_d = 0",
+    "            for i in range(len(nodes)):",
+    "                u = nodes[i]",
+    "                for j in range(i + 1, len(nodes)):",
+    "                    v = nodes[j]",
+    "                    d = dist[u][v]",
+    "                    if d == 1:  # <- [NEW] 檢查子集內兩城市是否由樹邊直接相連",
+    "                        edge_cnt += 1",
+    "                    if d > max_d:  # <- [NEW] 追蹤子集內任兩城市間的最大距離（直徑）",
+    "                        max_d = d",
+    "            if edge_cnt == len(nodes) - 1:  # <- [NEW] 樹的 k 個節點子集構成連通子樹，若且唯若內部邊數恰好為 k - 1",
+    "                ans[max_d - 1] += 1  # <- [NEW] 將對應最大距離的子樹計數加一",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countSubgraphsForEachDiameter(self, n: int, edges: List[List[int]]) -> List[int]:\n        dist = [[0 if i == j else n for j in range(n)] for i in range(n)]\n        for u, v in edges:\n            dist[u - 1][v - 1] = 1\n            dist[v - 1][u - 1] = 1\n\n        for k in range(n):\n            for i in range(n):\n                for j in range(n):\n                    if dist[i][k] + dist[k][j] < dist[i][j]:\n                        [[new|dist[i][j] = dist[i][k] + dist[k][j]|Relax shortest path distance between every pair of cities via Floyd-Warshall|透過 Floyd-Warshall 演算法鬆弛更新任意兩城市間的最短距離]]\n\n        ans = [0] * (n - 1)\n        [[new|for mask in range(1, 1 << n):|Enumerate every non-empty city subset using a bitmask|以位元遮罩枚舉所有非空城市子集]]\n            [[new|nodes = [i for i in range(n) if mask & (1 << i)]|Extract all city indices included in the current subset mask|取出當前位元遮罩所包含的所有城市索引]]\n            if len(nodes) < 2:\n                continue\n            edge_cnt = 0\n            max_d = 0\n            for i in range(len(nodes)):\n                u = nodes[i]\n                for j in range(i + 1, len(nodes)):\n                    v = nodes[j]\n                    d = dist[u][v]\n                    [[new|if d == 1:|Check whether two cities in the subset are directly connected by a tree edge|檢查子集內兩城市是否由樹邊直接相連]]\n                        edge_cnt += 1\n                    [[new|if d > max_d:|Track the maximum pairwise distance (diameter) within the subset|追蹤子集內任兩城市間的最大距離（直徑）]]\n                        max_d = d\n            [[new|if edge_cnt == len(nodes) - 1:|A k-node subset of a tree forms a connected subtree iff it has k - 1 internal edges|樹的 k 個節點子集構成連通子樹，若且唯若內部邊數恰好為 k - 1]]\n                [[new|ans[max_d - 1] += 1|Increment the subtree count corresponding to this maximum distance|將對應最大距離的子樹計數加一]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        4,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        2,
+        1
+      ]
+    }
+  ]
+}

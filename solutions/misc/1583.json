@@ -1,0 +1,239 @@
+{
+  "problemId": 1583,
+  "titleSlug": "count-unhappy-friends",
+  "title": "Count Unhappy Friends",
+  "titleZh": "統計不開心的朋友",
+  "difficulty": "Medium",
+  "rating": 1658.3,
+  "contest": "Weekly Contest 206",
+  "leetcodeUrl": "https://leetcode.com/problems/count-unhappy-friends/",
+  "officialTags": [
+    "Array",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "朋友總數（必為偶數）",
+    "preferences": "二維陣列，記錄每位朋友對其他人的親近程度排序",
+    "pairs": "配對清單，每組 [x, y] 表示 x 與 y 互相配對",
+    "rank": "偏好排名查找表，rank[i][j] 表示 j 在 i 的偏好清單中的順位（越小越親近）",
+    "partner": "配對陣列，partner[x] 記錄朋友 x 目前的配對對象",
+    "unhappy": "統計不開心的朋友總數",
+    "x": "當前檢查是否不開心的朋友編號",
+    "y": "朋友 x 目前的配對對象",
+    "u": "朋友 x 偏好程度高於目前夥伴 y 的候選朋友",
+    "v": "候選朋友 u 目前的配對對象"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "預先建立偏好排名查找表 rank[i][j]（記錄朋友 j 在朋友 i 偏好清單中的順位，數值越小代表越親近）與雙向配對陣列 partner，使任意兩位朋友間的親近程度比較與夥伴查詢皆可在 O(1) 時間完成。接著枚舉每位朋友 x 及其配對對象 y = partner[x]，依序遍歷 preferences[x] 中排在 y 之前的候選朋友 u（遇到 y 即提早結束迴圈）；若 u 與其配對對象 v = partner[u] 相比更偏好 x（即 rank[u][x] < rank[u][v]），則 x 為不開心的朋友，將計數器 unhappy 加一並跳出內層迴圈。預處理與雙層檢查皆耗時 O(n^2)，排名表佔用空間 O(n^2)。",
+  "entryPoint": "unhappyFriends",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def unhappyFriends(self, n: int, preferences: List[List[int]], pairs: List[List[int]]) -> int:",
+    "        rank = [[0] * n for _ in range(n)]",
+    "        for i in range(n):",
+    "            for order, friend in enumerate(preferences[i]):",
+    "                rank[i][friend] = order  # <- [NEW] 預先建立偏好排名表，數值越小代表越親近",
+    "",
+    "        partner = [0] * n",
+    "        for x, y in pairs:",
+    "            partner[x] = y  # <- [NEW] 建立雙向配對陣列以 O(1) 查詢夥伴",
+    "            partner[y] = x",
+    "",
+    "        unhappy = 0",
+    "        for x in range(n):",
+    "            y = partner[x]",
+    "            for u in preferences[x]:",
+    "                if u == y:  # <- [NEW] 遇到目前夥伴即停止，後續朋友親近度皆不如 y",
+    "                    break",
+    "                v = partner[u]",
+    "                if rank[u][x] < rank[u][v]:  # <- [NEW] 若 u 也比現任夥伴 v 更偏好 x，則 x 不開心",
+    "                    unhappy += 1",
+    "                    break",
+    "",
+    "        return unhappy"
+  ],
+  "annotatedCode": "from typing import List\n\nclass Solution:\n    def unhappyFriends(self, n: int, preferences: List[List[int]], pairs: List[List[int]]) -> int:\n        rank = [[0] * n for _ in range(n)]\n        for i in range(n):\n            for order, friend in enumerate(preferences[i]):\n                [[new|rank[i][friend] = order|Precompute preference rank table where smaller value means closer|預先建立偏好排名表，數值越小代表越親近]]\n\n        partner = [0] * n\n        for x, y in pairs:\n            [[new|partner[x] = y|Map each friend to their paired partner for O(1) lookup|建立雙向配對陣列以 O(1) 查詢夥伴]]\n            partner[y] = x\n\n        unhappy = 0\n        for x in range(n):\n            y = partner[x]\n            for u in preferences[x]:\n                [[new|if u == y:|Stop once reaching current partner y since remaining friends are less preferred|遇到目前夥伴即停止，後續朋友親近度皆不如 y]]\n                    break\n                v = partner[u]\n                [[new|if rank[u][x] < rank[u][v]:|Mark x as unhappy if u also prefers x over current partner v|若 u 也比現任夥伴 v 更偏好 x，則 x 不開心]]\n                    unhappy += 1\n                    break\n\n        return unhappy\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "preferences": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            2,
+            0
+          ],
+          [
+            3,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            0
+          ]
+        ],
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 2,
+        "preferences": [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "pairs": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 4,
+        "preferences": [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            2,
+            3,
+            0
+          ],
+          [
+            1,
+            3,
+            0
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "pairs": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 4,
+        "preferences": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ],
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 4,
+        "preferences": [
+          [
+            2,
+            1,
+            3
+          ],
+          [
+            2,
+            0,
+            3
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ],
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

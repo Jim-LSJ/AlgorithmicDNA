@@ -1,0 +1,148 @@
+{
+  "problemId": 1563,
+  "titleSlug": "stone-game-v",
+  "title": "Stone Game V",
+  "titleZh": "石子遊戲 V",
+  "difficulty": "Hard",
+  "rating": 2087.2,
+  "contest": "Weekly Contest 203",
+  "leetcodeUrl": "https://leetcode.com/problems/stone-game-v/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Game Theory"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "stoneValue": "各顆石頭的數值陣列",
+    "n": "石頭的總數量",
+    "dp": "區間 [l, r] 內 Alice 可獲得的最大分數表",
+    "max_left": "固定左端點 l 時，所有 k <= r 的 dp[l][k] + sum(l..k) 前綴最大值表",
+    "max_right": "固定右端點 r 時，所有 k >= l 的 dp[k][r] + sum(k..r) 後綴最大值表",
+    "l": "當前枚舉區間的左端點索引",
+    "r": "當前枚舉區間的右端點索引",
+    "mid": "隨 r 單調右移的分割點，使左半總和不大於區間總和一半的最大索引",
+    "left_sum": "左半部區間 [l, mid] 的石頭數值總和",
+    "total": "當前區間 [l, r] 的石頭數值總和",
+    "best": "當前區間 [l, r] 經由最佳分割點可獲得的最大分數"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "使用區間動態規劃結合單調分割點與前後綴極值表，將原本 O(n^3) 的轉移優化為 O(n^2)。定義 dp[l][r] 為區間 [l, r] 的最高得分，並額外維護 max_left[l][r] = max(dp[l][k] + sum(l..k)) 與 max_right[l][r] = max(dp[k][r] + sum(k..r))。外層由右至左枚舉左端點 l，內層向右擴展右端點 r，由於石頭數值皆為正整數，滿足左半總和不超過總和一半的最大分割點 mid 會隨 r 單調右移。藉此可在 O(1) 時間內分別查表取得保留左半部（max_left[l][mid]）與保留右半部（平手時為 max_right[mid + 1][r]，否則為 max_right[mid + 2][r]）的最佳分數，最終回傳 dp[0][n - 1]。時間與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "stoneGameV",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def stoneGameV(self, stoneValue: List[int]) -> int:",
+    "        n = len(stoneValue)",
+    "        dp = [[0] * n for _ in range(n)]",
+    "        max_left = [[0] * n for _ in range(n)]",
+    "        max_right = [[0] * n for _ in range(n)]",
+    "",
+    "        for l in range(n - 1, -1, -1):",
+    "            max_left[l][l] = stoneValue[l]",
+    "            max_right[l][l] = stoneValue[l]",
+    "            mid = l - 1",
+    "            left_sum = 0",
+    "            total = stoneValue[l]",
+    "",
+    "            for r in range(l + 1, n):",
+    "                total += stoneValue[r]",
+    "                while mid + 1 < r and (left_sum + stoneValue[mid + 1]) * 2 <= total:  # <- [NEW] 隨右端點擴展單調推進分割點 mid，維持左半總和不超過區間總和的一半",
+    "                    mid += 1",
+    "                    left_sum += stoneValue[mid]",
+    "",
+    "                best = max_left[l][mid] if mid >= l else 0  # <- [NEW] 以 O(1) 查詢所有保留左半部（k <= mid）分割方案的最高得分",
+    "                if left_sum * 2 == total:",
+    "                    best = max(best, max_right[mid + 1][r])  # <- [NEW] 左右總和平手時，mid 處亦可保留右半部，故從 mid + 1 查詢後綴極值",
+    "                elif mid + 2 <= r:",
+    "                    best = max(best, max_right[mid + 2][r])  # <- [NEW] 左半嚴格小於一半時，保留右半部的起點至少從 mid + 2 開始",
+    "",
+    "                dp[l][r] = best",
+    "                max_left[l][r] = max(max_left[l][r - 1], best + total)  # <- [NEW] 更新固定左端點 l 的前綴最大值表供更長區間查詢",
+    "                max_right[l][r] = max(max_right[l + 1][r], best + total)  # <- [NEW] 更新固定右端點 r 的後綴最大值表供更長區間查詢",
+    "",
+    "        return dp[0][n - 1]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def stoneGameV(self, stoneValue: List[int]) -> int:\n        n = len(stoneValue)\n        dp = [[0] * n for _ in range(n)]\n        max_left = [[0] * n for _ in range(n)]\n        max_right = [[0] * n for _ in range(n)]\n\n        for l in range(n - 1, -1, -1):\n            max_left[l][l] = stoneValue[l]\n            max_right[l][l] = stoneValue[l]\n            mid = l - 1\n            left_sum = 0\n            total = stoneValue[l]\n\n            for r in range(l + 1, n):\n                total += stoneValue[r]\n                [[new|while mid + 1 < r and (left_sum + stoneValue[mid + 1]) * 2 <= total:|Advance monotonic split point mid while left sum does not exceed half of total|隨右端點擴展單調推進分割點 mid，維持左半總和不超過區間總和的一半]]\n                    mid += 1\n                    left_sum += stoneValue[mid]\n\n                [[new|best = max_left[l][mid] if mid >= l else 0|Query O(1) prefix max over all splits keeping the left half (k <= mid)|以 O(1) 查詢所有保留左半部（k <= mid）分割方案的最高得分]]\n                if left_sum * 2 == total:\n                    [[new|best = max(best, max_right[mid + 1][r])|On an exact tie at mid, keeping the right half starting at mid + 1 is also valid|左右總和平手時，mid 處亦可保留右半部，故從 mid + 1 查詢後綴極值]]\n                elif mid + 2 <= r:\n                    [[new|best = max(best, max_right[mid + 2][r])|When left sum is strictly under half, right-kept splits start at mid + 2|左半嚴格小於一半時，保留右半部的起點至少從 mid + 2 開始]]\n\n                dp[l][r] = best\n                [[new|max_left[l][r] = max(max_left[l][r - 1], best + total)|Update prefix max table for fixed left endpoint l|更新固定左端點 l 的前綴最大值表供更長區間查詢]]\n                [[new|max_right[l][r] = max(max_right[l + 1][r], best + total)|Update suffix max table for fixed right endpoint r|更新固定右端點 r 的後綴最大值表供更長區間查詢]]\n\n        return dp[0][n - 1]\n",
+  "testCases": [
+    {
+      "input": {
+        "stoneValue": [
+          6,
+          2,
+          3,
+          4,
+          5,
+          5
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "stoneValue": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "expected": 28
+    },
+    {
+      "input": {
+        "stoneValue": [
+          4
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "stoneValue": [
+          1,
+          2
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "stoneValue": [
+          5,
+          5
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "stoneValue": [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 37
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "problemId": 1593,
+  "titleSlug": "split-a-string-into-the-max-number-of-unique-substrings",
+  "title": "Split a String Into the Max Number of Unique Substrings",
+  "titleZh": "拆分字串使唯一子字串的數目最大",
+  "difficulty": "Medium",
+  "rating": 1739.6,
+  "contest": "Weekly Contest 207",
+  "leetcodeUrl": "https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "s": "輸入的原始字串",
+    "n": "輸入字串 s 的總長度",
+    "max_splits": "目前找到的最大唯一子字串拆分數量",
+    "seen": "記錄當前遞迴路徑已拆分出之唯一子字串的雜湊集合（取代模板中的 prefix）",
+    "backtrack": "回溯遞迴函式，自索引 start 開始枚舉所有合法的子字串切割位置",
+    "start": "目前尚未拆分之剩餘字串的起始索引",
+    "end": "當前候選子字串的結束索引（不含），範圍為 start + 1 至 n",
+    "sub": "本層切出的候選子字串 s[start:end]"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求將長度最多為 16 的字串 s 拆分為若干個非空且互不重複的子字串，並最大化拆分後的子字串數目。演算法套用組合回溯模板（combination_1.py），改以雜湊集合 seen 取代原本的 prefix 串列以在 O(1) 時間檢查重複，並在變數 start 抵達字串尾端時更新最大數量 max_splits。在每次遞迴中，先進行上界剪枝：若已拆分數量加上剩餘字元數 len(seen) + (n - start) 不大於目前的 max_splits，代表即使將剩餘字元逐一拆開也無法超越最佳解，直接返回；否則枚舉結束索引 end 切出子字串 sub，若 sub 不在 seen 中則加入集合、遞迴呼叫 backtrack(end)，返回後再移除以恢復狀態。時間複雜度為 O(n * 2^n)，空間複雜度為 O(n)。",
+  "entryPoint": "maxUniqueSplit",
+  "devPreview": [
+    "class Solution:",
+    "    def maxUniqueSplit(self, s: str) -> int:",
+    "        n = len(s)",
+    "        max_splits = 0",
+    "        seen = set()  # <- [MOD] 改用雜湊集合以 O(1) 追蹤目前拆分出的唯一子字串，取代模板中的 prefix 串列",
+    "",
+    "        def backtrack(start: int) -> None:",
+    "            nonlocal max_splits",
+    "            if len(seen) + (n - start) <= max_splits:  # <- [NEW] 上界剪枝：即使將剩餘字元逐一拆開也無法超越 max_splits 時提前返回",
+    "                return",
+    "            if start == n:",
+    "                max_splits = max(max_splits, len(seen))  # <- [MOD] 到達字串尾端時更新最大唯一子字串數量，取代收集所有組合",
+    "                return",
+    "            for end in range(start + 1, n + 1):",
+    "                sub = s[start:end]  # <- [NEW] 從起始索引 start 切出至 end 的候選子字串",
+    "                if sub not in seen:  # <- [NEW] 僅在候選子字串尚未出現於集合中時才繼續遞迴探索",
+    "                    seen.add(sub)",
+    "                    backtrack(end)",
+    "                    seen.remove(sub)",
+    "",
+    "        backtrack(0)",
+    "        return max_splits"
+  ],
+  "annotatedCode": "class Solution:\n    def maxUniqueSplit(self, s: str) -> int:\n        n = len(s)\n        max_splits = 0\n        [[mod|seen = set()|Use a hash set to track unique substrings in O(1) instead of a list|改用雜湊集合以 O(1) 追蹤目前拆分出的唯一子字串，取代模板中的 prefix 串列]]\n\n        def backtrack(start: int) -> None:\n            nonlocal max_splits\n            [[new|if len(seen) + (n - start) <= max_splits:|Prune branch when remaining characters cannot exceed current max_splits|上界剪枝：即使將剩餘字元逐一拆開也無法超越 max_splits 時提前返回]]\n                return\n            if start == n:\n                [[mod|max_splits = max(max_splits, len(seen))|Update maximum split count upon reaching string end instead of collecting combinations|到達字串尾端時更新最大唯一子字串數量，取代收集所有組合]]\n                return\n            for end in range(start + 1, n + 1):\n                [[new|sub = s[start:end]|Slice candidate substring from start to end|從起始索引 start 切出至 end 的候選子字串]]\n                [[new|if sub not in seen:|Skip substrings already used in the current split|僅在候選子字串尚未出現於集合中時才繼續遞迴探索]]\n                    seen.add(sub)\n                    backtrack(end)\n                    seen.remove(sub)\n\n        backtrack(0)\n        return max_splits\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "ababccc"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "aba"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aa"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "wwwzfvedwfvhsww"
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "s": "aaaaaa"
+      },
+      "expected": 3
+    }
+  ]
+}

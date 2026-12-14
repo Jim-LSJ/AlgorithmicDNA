@@ -1,0 +1,213 @@
+{
+  "problemId": 1579,
+  "titleSlug": "remove-max-number-of-edges-to-keep-graph-fully-traversable",
+  "title": "Remove Max Number of Edges to Keep Graph Fully Traversable",
+  "titleZh": "保證圖可完全遍歷",
+  "difficulty": "Hard",
+  "rating": 2131.8,
+  "contest": "Weekly Contest 205",
+  "leetcodeUrl": "https://leetcode.com/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/",
+  "officialTags": [
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_2.py",
+  "variableMapping": {
+    "size": "並查集的節點總數（0-indexed，對應節點 0 至 n - 1）",
+    "self.parent": "並查集的父節點陣列，初始時每個節點各自為根節點",
+    "self.components": "並查集目前剩餘的連通分量數量，初始為 size",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "root_i": "節點 i 所屬連通分量的根節點",
+    "root_j": "節點 j 所屬連通分量的根節點",
+    "n": "無向圖中的節點總數（題目編號為 1 至 n）",
+    "edges": "輸入的邊清單，每條邊格式為 [edge_type, u, v]",
+    "alice": "維護 Alice 可遍歷連通狀態的並查集實例",
+    "bob": "維護 Bob 可遍歷連通狀態的並查集實例",
+    "used": "為使 Alice 與 Bob 皆可完全遍歷圖所保留的最少邊數",
+    "edge_type": "邊的類型（1 為 Alice 專屬、2 為 Bob 專屬、3 為兩人共用）",
+    "u": "邊的第一個端點（1-indexed，傳入並查集時轉為 u - 1）",
+    "v": "邊的第二個端點（1-indexed，傳入並查集時轉為 v - 1）",
+    "merged_a": "記錄共用邊在 Alice 並查集中是否成功合併兩個不同分量",
+    "merged_b": "記錄共用邊在 Bob 並查集中是否成功合併兩個不同分量"
+  },
+  "complexity": {
+    "time": "O(E * alpha(V))",
+    "space": "O(V)"
+  },
+  "summary": "為最大化可移除的邊數，本題採用貪心策略搭配雙並查集（Union-Find）：優先使用類型 3（兩人共用）的邊，因為單條共用邊可同時減少 Alice 與 Bob 的連通分量數。先擴充 DSU 加入 self.components 並讓 union 回傳是否實際合併，接著分別建立 alice 與 bob 兩個並查集；第一輪僅處理類型 3 共用邊，並避免使用短路運算子以確保兩者的並查集皆同步更新；第二輪再依序加入類型 1 與類型 2 的專屬邊，累計實際使用的邊數 used。最後若兩人的剩餘連通分量皆為 1，回傳 len(edges) - used，否則回傳 -1。",
+  "entryPoint": "maxNumEdgesToRemove",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class DSU:",
+    "    def __init__(self, size: int):",
+    "        self.parent = [i for i in range(size)]",
+    "        self.components = size  # <- [NEW] 追蹤剩餘連通分量數，以判斷圖是否可完全遍歷",
+    "",
+    "    def find(self, i: int) -> int:",
+    "        if self.parent[i] != i:",
+    "            self.parent[i] = self.find(self.parent[i])",
+    "        return self.parent[i]",
+    "",
+    "    def union(self, i: int, j: int) -> bool:",
+    "        root_i, root_j = self.find(i), self.find(j)  # <- [MOD] 先查詢兩端點根節點，讓合併操作能回傳是否實際合併",
+    "        if root_i == root_j:",
+    "            return False",
+    "        self.parent[root_i] = root_j",
+    "        self.components -= 1  # <- [NEW] 每次成功合併兩個不同分量時，將連通分量數減 1",
+    "        return True",
+    "",
+    "",
+    "class Solution:",
+    "    def maxNumEdgesToRemove(self, n: int, edges: List[List[int]]) -> int:",
+    "        alice = DSU(n)",
+    "        bob = DSU(n)",
+    "        used = 0",
+    "",
+    "        for edge_type, u, v in edges:",
+    "            if edge_type == 3:  # <- [NEW] 貪心優先處理類型 3 共用邊，以最大化可移除的邊數",
+    "                merged_a = alice.union(u - 1, v - 1)  # <- [NEW] 避免短路求值，確保 Alice 與 Bob 的並查集皆同步更新",
+    "                merged_b = bob.union(u - 1, v - 1)",
+    "                if merged_a or merged_b:",
+    "                    used += 1",
+    "",
+    "        for edge_type, u, v in edges:",
+    "            if edge_type == 1:  # <- [NEW] 第二輪僅在必要時加入類型 1 與類型 2 的專屬邊",
+    "                if alice.union(u - 1, v - 1):",
+    "                    used += 1",
+    "            elif edge_type == 2:",
+    "                if bob.union(u - 1, v - 1):",
+    "                    used += 1",
+    "",
+    "        if alice.components == 1 and bob.components == 1:  # <- [NEW] 僅當兩人的圖皆連通為單一分量時，回傳總邊數減去已用邊數",
+    "            return len(edges) - used",
+    "        return -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass DSU:\n    def __init__(self, size: int):\n        self.parent = [i for i in range(size)]\n        [[new|self.components = size|Track remaining connected components to verify full traversability|追蹤剩餘連通分量數，以判斷圖是否可完全遍歷]]\n\n    def find(self, i: int) -> int:\n        if self.parent[i] != i:\n            self.parent[i] = self.find(self.parent[i])\n        return self.parent[i]\n\n    def union(self, i: int, j: int) -> bool:\n        [[mod|root_i, root_j = self.find(i), self.find(j)|Cache roots so union can report whether a new merge occurred|先查詢兩端點根節點，讓合併操作能回傳是否實際合併]]\n        if root_i == root_j:\n            return False\n        self.parent[root_i] = root_j\n        [[new|self.components -= 1|Decrement component count on each effective merge|每次成功合併兩個不同分量時，將連通分量數減 1]]\n        return True\n\n\nclass Solution:\n    def maxNumEdgesToRemove(self, n: int, edges: List[List[int]]) -> int:\n        alice = DSU(n)\n        bob = DSU(n)\n        used = 0\n\n        for edge_type, u, v in edges:\n            [[new|if edge_type == 3:|Greedily process shared Type 3 edges first to maximize removals|貪心優先處理類型 3 共用邊，以最大化可移除的邊數]]\n                [[new|merged_a = alice.union(u - 1, v - 1)|Evaluate both unions without short-circuiting so both DSUs stay updated|避免短路求值，確保 Alice 與 Bob 的並查集皆同步更新]]\n                merged_b = bob.union(u - 1, v - 1)\n                if merged_a or merged_b:\n                    used += 1\n\n        for edge_type, u, v in edges:\n            [[new|if edge_type == 1:|Second pass adds Type 1 and Type 2 exclusive edges only when needed|第二輪僅在必要時加入類型 1 與類型 2 的專屬邊]]\n                if alice.union(u - 1, v - 1):\n                    used += 1\n            elif edge_type == 2:\n                if bob.union(u - 1, v - 1):\n                    used += 1\n\n        [[new|if alice.components == 1 and bob.components == 1:|Return removed edge count only if both graphs are fully connected|僅當兩人的圖皆連通為單一分量時，回傳總邊數減去已用邊數]]\n            return len(edges) - used\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            3,
+            1,
+            2
+          ],
+          [
+            3,
+            2,
+            3
+          ],
+          [
+            1,
+            1,
+            3
+          ],
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            3,
+            1,
+            2
+          ],
+          [
+            3,
+            2,
+            3
+          ],
+          [
+            1,
+            1,
+            4
+          ],
+          [
+            2,
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            3,
+            2,
+            3
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            2,
+            1,
+            2
+          ],
+          [
+            3,
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

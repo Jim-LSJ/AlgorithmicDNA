@@ -1,0 +1,106 @@
+{
+  "problemId": 1625,
+  "titleSlug": "lexicographically-smallest-string-after-applying-operations",
+  "title": "Lexicographically Smallest String After Applying Operations",
+  "titleZh": "執行操作後字典序最小的字串",
+  "difficulty": "Medium",
+  "rating": 1992.0,
+  "contest": "Weekly Contest 211",
+  "leetcodeUrl": "https://leetcode.com/problems/lexicographically-smallest-string-after-applying-operations/",
+  "officialTags": [
+    "String",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "s": "輸入的偶數長度數字字串，作為狀態空間搜尋的起始節點",
+    "a": "操作一加在所有奇數索引數字上的增量（對 10 取餘數）",
+    "b": "操作二將字串向右輪轉的字元位數",
+    "visited": "visited（雜湊集合，記錄所有已造訪過的字串狀態以防止重複展開）",
+    "queue": "queue（雙端佇列，儲存待展開的字串狀態）",
+    "best": "搜尋過程中記錄到的字典序最小可達字串變數",
+    "node": "node（當前從佇列前端彈出的字串狀態）",
+    "added": "對 node 執行操作一（奇數索引加 a 模 10）後產生的新字串狀態",
+    "rotated": "對 node 執行操作二（向右輪轉 b 位）後產生的新字串狀態",
+    "neighbor": "neighbor（由 node 經兩種合法操作轉移出的相鄰字串狀態）"
+  },
+  "complexity": {
+    "time": "O(n^2 * 100) (at most 10 * 10 * n reachable string states; each state generates two length-n neighbors in O(n) time)",
+    "space": "O(n^2 * 100) (visited hash set and BFS queue store at most 100 * n strings of length n)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋演算法模板（graph/bfs_1 的 bfs_queue），將每個可達字串視為隱式狀態圖中的節點，並將「奇數索引加 a 模 10」與「向右輪轉 b 位」兩種操作視為有向邊。由於奇數與偶數位置各自的模 10 偏移量最多各 10 種，且輪轉起點最多 n 種，總可達狀態數上界為 100n，因此可透過狀態空間 BFS 完整枚舉所有可達字串。相較於原模板的關鍵調整包括：將 visited 由固定長度布林陣列改為雜湊集合以去重字串狀態；新增 best 變數於每次彈出 node 時維護全域字典序最小值；並以兩種操作動態產生 added 與 rotated 作為隱式鄰居取代 graph[node]。時間與空間複雜度上界皆為 O(n^2 * 100)。",
+  "entryPoint": "findLexSmallestString",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class Solution:",
+    "    def findLexSmallestString(self, s: str, a: int, b: int) -> str:",
+    "        visited = {s}  # <- [MOD] 改用雜湊集合記錄已造訪字串狀態，取代固定長度的布林陣列",
+    "        queue = deque([s])",
+    "        best = s",
+    "",
+    "        while queue:",
+    "            node = queue.popleft()",
+    "            if node < best:  # <- [NEW] 每次彈出狀態時比較並更新全域字典序最小字串變數",
+    "                best = node",
+    "",
+    "            added = \"\".join(str((int(ch) + a) % 10) if i % 2 == 1 else ch for i, ch in enumerate(node))  # <- [NEW] 執行操作一：將所有奇數索引位置的數字加上 a 後對 10 取餘數",
+    "            rotated = node[-b:] + node[:-b]  # <- [NEW] 執行操作二：將字串向右輪轉 b 個位置",
+    "",
+    "            for neighbor in (added, rotated):  # <- [MOD] 遍歷兩種操作產生的隱式狀態鄰居，取代原模板遍歷鄰接表",
+    "                if neighbor not in visited:",
+    "                    visited.add(neighbor)",
+    "                    queue.append(neighbor)",
+    "",
+    "        return best"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass Solution:\n    def findLexSmallestString(self, s: str, a: int, b: int) -> str:\n        [[mod|visited = {s}|Use a hash set to track visited string states instead of a fixed-size boolean array|改用雜湊集合記錄已造訪字串狀態，取代固定長度的布林陣列]]\n        queue = deque([s])\n        best = s\n\n        while queue:\n            node = queue.popleft()\n            [[new|if node < best:|Update the global lexicographically smallest string whenever a smaller state is popped|每次彈出狀態時比較並更新全域字典序最小字串變數]]\n                best = node\n\n            [[new|added = \"\".join(str((int(ch) + a) % 10) if i % 2 == 1 else ch for i, ch in enumerate(node))|Apply operation 1: add a modulo 10 to all odd-indexed digits|執行操作一：將所有奇數索引位置的數字加上 a 後對 10 取餘數]]\n            [[new|rotated = node[-b:] + node[:-b]|Apply operation 2: rotate the string right by b positions|執行操作二：將字串向右輪轉 b 個位置]]\n\n            [[mod|for neighbor in (added, rotated):|Iterate over the two implicit state-transition neighbors instead of reading graph[node]|遍歷兩種操作產生的隱式狀態鄰居，取代原模板遍歷鄰接表]]\n                if neighbor not in visited:\n                    visited.add(neighbor)\n                    queue.append(neighbor)\n\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "5525",
+        "a": 9,
+        "b": 2
+      },
+      "expected": "2050"
+    },
+    {
+      "input": {
+        "s": "74",
+        "a": 5,
+        "b": 1
+      },
+      "expected": "24"
+    },
+    {
+      "input": {
+        "s": "0011",
+        "a": 4,
+        "b": 2
+      },
+      "expected": "0011"
+    },
+    {
+      "input": {
+        "s": "43987654",
+        "a": 7,
+        "b": 3
+      },
+      "expected": "00553311"
+    },
+    {
+      "input": {
+        "s": "99",
+        "a": 5,
+        "b": 1
+      },
+      "expected": "44"
+    }
+  ]
+}

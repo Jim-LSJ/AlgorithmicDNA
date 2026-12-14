@@ -1,0 +1,138 @@
+{
+  "problemId": 1590,
+  "titleSlug": "make-sum-divisible-by-p",
+  "title": "Make Sum Divisible by P",
+  "titleZh": "使陣列和能被 P 整除",
+  "difficulty": "Medium",
+  "rating": 2038.9,
+  "contest": "Biweekly Contest 35",
+  "leetcodeUrl": "https://leetcode.com/problems/make-sum-divisible-by-p/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/subarray-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/subarray-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "p": "目標除數，要求剩餘陣列總和能被其整除",
+    "target": "陣列總和對 p 取模後的餘數，即需移除子陣列的目標餘數",
+    "min_len": "目前找到可移除的最短子陣列長度，初始為陣列總長度",
+    "curr_sum": "目前遍歷位置的前綴和對 p 取模的餘數",
+    "last_seen": "雜湊表，記錄每個前綴和餘數最新出現的索引位置",
+    "i": "目前遍歷到的陣列索引",
+    "num": "目前遍歷到的陣列元素",
+    "need": "使當前區間和模 p 等於 target 所需的先前前綴和餘數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(min(n, p))"
+  },
+  "summary": "先計算整個陣列總和對 p 的餘數 target；若 target 為 0 則無需移除任何元素，直接回傳 0。否則問題轉化為尋找最短的真子陣列，使其區間和對 p 取模等於 target。利用前綴和與雜湊表演算法，遍歷陣列時維護目前前綴和餘數變數 curr_sum 與各餘數最新索引 last_seen（預設 {0: -1}），查詢先前是否出現過 need = (curr_sum - target) % p 並更新最短長度 min_len。最後若 min_len 小於陣列長度則回傳 min_len，否則回傳 -1（不可移除整個陣列）。時間複雜度為 O(n)，空間複雜度為 O(min(n, p))。",
+  "entryPoint": "minSubarray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minSubarray(self, nums: List[int], p: int) -> int:",
+    "        target = sum(nums) % p  # <- [NEW] 計算整個陣列總和對 p 的餘數作為需移除子陣列的目標餘數",
+    "        if target == 0:",
+    "            return 0",
+    "",
+    "        min_len = len(nums)",
+    "        curr_sum = 0",
+    "        last_seen = {0: -1}  # <- [MOD] 改以雜湊表記錄各前綴和餘數最新出現的索引，並預設餘數 0 在 -1",
+    "        for i, num in enumerate(nums):",
+    "            curr_sum = (curr_sum + num) % p  # <- [MOD] 將前綴和累加改為取模 p 的運算",
+    "            need = (curr_sum - target) % p  # <- [MOD] 在模 p 運算下求出所需的先前前綴和餘數",
+    "            if need in last_seen:",
+    "                min_len = min(min_len, i - last_seen[need])  # <- [MOD] 改為以最新索引差更新最短需移除子陣列長度，而非累計數量",
+    "            last_seen[curr_sum] = i",
+    "",
+    "        return min_len if min_len < len(nums) else -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minSubarray(self, nums: List[int], p: int) -> int:\n        [[new|target = sum(nums) % p|Compute remainder to remove so remaining sum is divisible by p|計算整個陣列總和對 p 的餘數作為需移除子陣列的目標餘數]]\n        if target == 0:\n            return 0\n\n        min_len = len(nums)\n        curr_sum = 0\n        [[mod|last_seen = {0: -1}|Track latest index of each prefix sum modulo p instead of frequency|改以雜湊表記錄各前綴和餘數最新出現的索引，並預設餘數 0 在 -1]]\n        for i, num in enumerate(nums):\n            [[mod|curr_sum = (curr_sum + num) % p|Maintain running prefix sum modulo p|將前綴和累加改為取模 p 的運算]]\n            [[mod|need = (curr_sum - target) % p|Compute needed earlier prefix remainder under modulo p|在模 p 運算下求出所需的先前前綴和餘數]]\n            if need in last_seen:\n                [[mod|min_len = min(min_len, i - last_seen[need])|Minimize subarray length instead of counting matching subarrays|改為以最新索引差更新最短需移除子陣列長度，而非累計數量]]\n            last_seen[curr_sum] = i\n\n        return min_len if min_len < len(nums) else -1\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          1,
+          4,
+          2
+        ],
+        "p": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          3,
+          5,
+          2
+        ],
+        "p": 9
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "p": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "p": 7
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1000000000,
+          1000000000
+        ],
+        "p": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          4
+        ],
+        "p": 5
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          4
+        ],
+        "p": 5
+      },
+      "expected": 1
+    }
+  ]
+}

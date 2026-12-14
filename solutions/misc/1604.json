@@ -1,0 +1,192 @@
+{
+  "problemId": 1604,
+  "titleSlug": "alert-using-same-key-card-three-or-more-times-in-a-one-hour-period",
+  "title": "Alert Using Same Key-Card Three or More Times in a One Hour Period",
+  "titleZh": "警告一小時內使用相同員工卡大於等於三次的人",
+  "difficulty": "Medium",
+  "rating": 1606.2,
+  "contest": "Biweekly Contest 36",
+  "leetcodeUrl": "https://leetcode.com/problems/alert-using-same-key-card-three-or-more-times-in-a-one-hour-period/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "keyName": "輸入的員工刷卡姓名陣列",
+    "keyTime": "對應每次刷卡的 HH:MM 時間字串陣列",
+    "records": "雜湊表，將每位員工姓名對應至其刷卡總分鐘數串列",
+    "name": "遍歷刷卡紀錄與分組雜湊表時的員工姓名",
+    "time_str": "單筆刷卡的 HH:MM 格式時間字串",
+    "minutes": "轉換為自午夜起算的單次刷卡總分鐘數",
+    "alerts": "收集符合一小時內刷卡至少三次條件的員工姓名串列",
+    "times": "單一員工的所有刷卡分鐘數串列",
+    "i": "檢查連續三次刷卡時間差時的起始索引變數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "先將每筆 HH:MM 時間字串轉換為自午夜起算的總分鐘數，並以雜湊表 records 依員工姓名分組收集。接著針對每位員工的刷卡時間串列由小到大排序，由於只需判斷是否存在一小時內刷卡至少三次，因此檢查任意相鄰三筆紀錄 times[i + 2] - times[i] <= 60 即可；一旦符合便將該員工加入 alerts 並提前結束檢查。最後將 alerts 依字母順序排序回傳。設 n 為刷卡紀錄總數，排序主導時間複雜度為 O(n log n)，雜湊表與結果串列空間複雜度為 O(n)。",
+  "entryPoint": "alertNames",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def alertNames(self, keyName: List[str], keyTime: List[str]) -> List[str]:",
+    "        records: Dict[str, List[int]] = defaultdict(list)",
+    "        for name, time_str in zip(keyName, keyTime):",
+    "            minutes = int(time_str[:2]) * 60 + int(time_str[3:])  # <- [NEW] 將 HH:MM 時間戳轉換為自午夜起算的總分鐘數",
+    "            records[name].append(minutes)",
+    "",
+    "        alerts: List[str] = []",
+    "        for name, times in records.items():",
+    "            times.sort()  # <- [NEW] 將每位員工的刷卡時間依時間先後由小到大排序",
+    "            for i in range(len(times) - 2):",
+    "                if times[i + 2] - times[i] <= 60:  # <- [NEW] 檢查是否存在連續三次刷卡的時間差在 60 分鐘以內",
+    "                    alerts.append(name)",
+    "                    break",
+    "",
+    "        return sorted(alerts)  # <- [NEW] 依字母順序由小到大回傳觸發警告的員工名單"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def alertNames(self, keyName: List[str], keyTime: List[str]) -> List[str]:\n        records: Dict[str, List[int]] = defaultdict(list)\n        for name, time_str in zip(keyName, keyTime):\n            [[new|minutes = int(time_str[:2]) * 60 + int(time_str[3:])|Convert HH:MM timestamp into total minutes from midnight|將 HH:MM 時間戳轉換為自午夜起算的總分鐘數]]\n            records[name].append(minutes)\n\n        alerts: List[str] = []\n        for name, times in records.items():\n            [[new|times.sort()|Sort each employee's access timestamps chronologically|將每位員工的刷卡時間依時間先後由小到大排序]]\n            for i in range(len(times) - 2):\n                [[new|if times[i + 2] - times[i] <= 60:|Check whether any three consecutive accesses fall within 60 minutes|檢查是否存在連續三次刷卡的時間差在 60 分鐘以內]]\n                    alerts.append(name)\n                    break\n\n        [[new|return sorted(alerts)|Return alerted employee names in ascending alphabetical order|依字母順序由小到大回傳觸發警告的員工名單]]\n",
+  "testCases": [
+    {
+      "input": {
+        "keyName": [
+          "daniel",
+          "daniel",
+          "daniel",
+          "luis",
+          "luis",
+          "luis",
+          "luis"
+        ],
+        "keyTime": [
+          "10:00",
+          "10:40",
+          "11:00",
+          "09:00",
+          "11:00",
+          "13:00",
+          "15:00"
+        ]
+      },
+      "expected": [
+        "daniel"
+      ]
+    },
+    {
+      "input": {
+        "keyName": [
+          "alice",
+          "alice",
+          "alice",
+          "bob",
+          "bob",
+          "bob",
+          "bob"
+        ],
+        "keyTime": [
+          "12:01",
+          "12:00",
+          "18:00",
+          "21:00",
+          "21:20",
+          "21:30",
+          "23:00"
+        ]
+      },
+      "expected": [
+        "bob"
+      ]
+    },
+    {
+      "input": {
+        "keyName": [
+          "a",
+          "a",
+          "a"
+        ],
+        "keyTime": [
+          "22:51",
+          "23:20",
+          "23:52"
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "keyName": [
+          "z",
+          "z",
+          "z",
+          "a",
+          "a",
+          "a"
+        ],
+        "keyTime": [
+          "10:00",
+          "10:30",
+          "11:00",
+          "09:00",
+          "09:10",
+          "10:00"
+        ]
+      },
+      "expected": [
+        "a",
+        "z"
+      ]
+    },
+    {
+      "input": {
+        "keyName": [
+          "john",
+          "john",
+          "john"
+        ],
+        "keyTime": [
+          "23:58",
+          "23:59",
+          "00:01"
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "keyName": [
+          "leslie",
+          "leslie",
+          "leslie",
+          "clare",
+          "clare",
+          "clare",
+          "clare"
+        ],
+        "keyTime": [
+          "13:00",
+          "13:20",
+          "14:00",
+          "18:00",
+          "18:51",
+          "19:30",
+          "19:49"
+        ]
+      },
+      "expected": [
+        "clare",
+        "leslie"
+      ]
+    }
+  ]
+}
