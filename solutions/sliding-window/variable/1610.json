@@ -1,0 +1,241 @@
+{
+  "problemId": 1610,
+  "titleSlug": "maximum-number-of-visible-points",
+  "title": "Maximum Number of Visible Points",
+  "titleZh": "可見點的最大數目",
+  "difficulty": "Hard",
+  "rating": 2147.2,
+  "contest": "Weekly Contest 209",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-visible-points/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Geometry",
+    "Sliding Window",
+    "Sorting"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "points": "輸入的二維平面點座標陣列",
+    "angle": "觀察者的最大視野角度（單位為度）",
+    "location": "觀察者所在的座標 [px, py]",
+    "px": "觀察者位置的 x 座標",
+    "py": "觀察者位置的 y 座標",
+    "angles": "非重合點的極角排序陣列，並複製加上 360 度以處理環狀跨界",
+    "same_loc": "與觀察者位置完全重合的點數量（恆可見）",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "max_visible": "合法視野角度內可同時看見的非重合點最大數量",
+    "eps": "處理浮點數精度誤差的極小容差值 (1e-9)"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在給定觀察者位置 location 與視野角度 angle 的條件下，透過旋轉視角最多能同時看見多少個平面上的點。首先將與觀察者位置重合的點單獨計入 same_loc（無論視角如何旋轉皆恆可見），其餘各點以 math.degrees(math.atan2(y - py, x - px)) 轉換為極角並存入 angles。將 angles 由小到大排序後，再把所有極角加上 360 度拼接於陣列尾端，即可把環狀跨界問題轉化為線性區間問題。接著套用可變長度滑動視窗模板（variable_1.py），當視窗極角跨度 angles[right] - angles[left] > angle + eps 時持續右移 left 收縮視窗，並以 right - left + 1 更新 max_visible，最後回傳 same_loc + max_visible。排序耗時 O(n log n)，滑動視窗掃描耗時 O(n)，總時間複雜度 O(n log n)，空間複雜度 O(n)。",
+  "entryPoint": "visiblePoints",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def visiblePoints(self, points: List[List[int]], angle: int, location: List[int]) -> int:",
+    "        px, py = location",
+    "        angles = []",
+    "        same_loc = 0",
+    "",
+    "        for x, y in points:",
+    "            if x == px and y == py:",
+    "                same_loc += 1  # <- [NEW] 統計與觀察者座標重合的點，無論視角如何旋轉皆恆可見",
+    "            else:",
+    "                angles.append(math.degrees(math.atan2(y - py, x - px)))  # <- [NEW] 將非重合點轉換為相對於觀察者的極角（角度制）",
+    "",
+    "        angles.sort()",
+    "        angles = angles + [a + 360.0 for a in angles]  # <- [NEW] 將排序後的極角加上 360 度並拼接於尾端，以線性方式處理環狀跨界視窗",
+    "",
+    "        left = 0",
+    "        max_visible = 0",
+    "        eps = 1e-9",
+    "",
+    "        for right in range(len(angles)):",
+    "            # shrink",
+    "            while angles[right] - angles[left] > angle + eps:  # <- [MOD] 當視窗涵蓋的極角跨度超過視野角度 angle（含浮點容差 eps）時，持續向右收縮左邊界",
+    "                left += 1",
+    "",
+    "            # update",
+    "            max_visible = max(max_visible, right - left + 1)  # <- [MOD] 改為維護合法視野視窗內的最大點數，取代模板原本的子陣列計數",
+    "",
+    "        return same_loc + max_visible  # <- [MOD] 將恆可見的重合點數加上滑動視窗求得的最大可見點數後回傳"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def visiblePoints(self, points: List[List[int]], angle: int, location: List[int]) -> int:\n        px, py = location\n        angles = []\n        same_loc = 0\n\n        for x, y in points:\n            if x == px and y == py:\n                [[new|same_loc += 1|Count points coinciding with the observer location since they are always visible|統計與觀察者座標重合的點，無論視角如何旋轉皆恆可見]]\n            else:\n                [[new|angles.append(math.degrees(math.atan2(y - py, x - px)))|Convert each non-coincident point to its polar angle in degrees relative to location|將非重合點轉換為相對於觀察者的極角（角度制）]]\n\n        angles.sort()\n        [[new|angles = angles + [a + 360.0 for a in angles]|Duplicate sorted angles with +360 degrees to handle circular wrap-around linearly|將排序後的極角加上 360 度並拼接於尾端，以線性方式處理環狀跨界視窗]]\n\n        left = 0\n        max_visible = 0\n        eps = 1e-9\n\n        for right in range(len(angles)):\n            # shrink\n            [[mod|while angles[right] - angles[left] > angle + eps:|Shrink left boundary while angular span exceeds field-of-view angle with floating-point tolerance|當視窗涵蓋的極角跨度超過視野角度 angle（含浮點容差 eps）時，持續向右收縮左邊界]]\n                left += 1\n\n            # update\n            [[mod|max_visible = max(max_visible, right - left + 1)|Track maximum number of points inside a valid angular window instead of counting subarrays|改為維護合法視野視窗內的最大點數，取代模板原本的子陣列計數]]\n\n        [[mod|return same_loc + max_visible|Add always-visible coincident points to the best angular window count|將恆可見的重合點數加上滑動視窗求得的最大可見點數後回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "points": [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "angle": 90,
+        "location": [
+          1,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "points": [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "angle": 90,
+        "location": [
+          1,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "angle": 13,
+        "location": [
+          1,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "angle": 90,
+        "location": [
+          1,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "angle": 0,
+        "location": [
+          1,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "points": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "angle": 0,
+        "location": [
+          1,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "points": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "angle": 270,
+        "location": [
+          1,
+          1
+        ]
+      },
+      "expected": 4
+    }
+  ]
+}
