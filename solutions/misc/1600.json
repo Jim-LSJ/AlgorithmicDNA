@@ -1,0 +1,228 @@
+{
+  "problemId": 1600,
+  "titleSlug": "throne-inheritance",
+  "title": "Throne Inheritance",
+  "titleZh": "皇位繼承順序",
+  "difficulty": "Medium",
+  "rating": 1768.6,
+  "contest": "Weekly Contest 208",
+  "leetcodeUrl": "https://leetcode.com/problems/throne-inheritance/",
+  "officialTags": [
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.king": "家族樹的根節點，即初始國王名稱",
+    "self.children": "以雜湊表維護每位成員依出生順序排列的子女串列",
+    "self.dead": "記錄所有已故成員名稱的集合，供 O(1) 查詢略過",
+    "order": "儲存目前仍在世成員的皇位繼承順序結果串列",
+    "stack": "執行迭代式前序 DFS 遍歷家族樹所使用的顯式堆疊",
+    "curr": "目前從堆疊彈出並正在處理的家族成員名稱"
+  },
+  "complexity": {
+    "time": "O(1) birth/death, O(n) getInheritanceOrder",
+    "space": "O(n)"
+  },
+  "summary": "題目定義的 Successor 規則本質上就是對家族多叉樹進行前序深度優先搜尋（Preorder DFS），且同一父母的子女依出生先後順序造訪。以雜湊表 self.children 記錄每位成員的子女串列、集合 self.dead 記錄已故成員，使 birth 與 death 皆能在 O(1) 時間完成且不破壞家族樹結構。呼叫 getInheritanceOrder 時使用顯式堆疊進行迭代式前序遍歷以避免樹高可達 10^5 時觸發遞迴深度上限，將子女反序推入堆疊並僅把未在 self.dead 中的成員加入結果。",
+  "entryPoint": "ThroneInheritance",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List, Set",
+    "",
+    "",
+    "class ThroneInheritance:",
+    "    def __init__(self, kingName: str) -> None:",
+    "        self.king: str = kingName",
+    "        self.children: Dict[str, List[str]] = defaultdict(list)",
+    "        self.dead: Set[str] = set()",
+    "",
+    "    def birth(self, parentName: str, childName: str) -> None:",
+    "        self.children[parentName].append(childName)  # <- [NEW] 依出生順序將子女加入父母的子節點串列",
+    "",
+    "    def death(self, name: str) -> None:",
+    "        self.dead.add(name)  # <- [NEW] 以 O(1) 標記已故成員而不破壞家族樹結構",
+    "",
+    "    def getInheritanceOrder(self) -> List[str]:",
+    "        order: List[str] = []",
+    "        stack: List[str] = [self.king]  # <- [NEW] 使用顯式堆疊進行迭代式前序 DFS 以避免遞迴深度上限",
+    "        while stack:",
+    "            curr = stack.pop()",
+    "            if curr not in self.dead:  # <- [NEW] 略過已故成員但仍保留其後代的繼承遍歷",
+    "                order.append(curr)",
+    "            stack.extend(reversed(self.children[curr]))  # <- [NEW] 反序推入子女以確保最年長子女優先從堆疊彈出",
+    "        return order"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List, Set\n\n\nclass ThroneInheritance:\n    def __init__(self, kingName: str) -> None:\n        self.king: str = kingName\n        self.children: Dict[str, List[str]] = defaultdict(list)\n        self.dead: Set[str] = set()\n\n    def birth(self, parentName: str, childName: str) -> None:\n        [[new|self.children[parentName].append(childName)|Record child in birth order under parent's adjacency list|依出生順序將子女加入父母的子節點串列]]\n\n    def death(self, name: str) -> None:\n        [[new|self.dead.add(name)|Mark member as dead in O(1) without mutating the tree|以 O(1) 標記已故成員而不破壞家族樹結構]]\n\n    def getInheritanceOrder(self) -> List[str]:\n        order: List[str] = []\n        [[new|stack: List[str] = [self.king]|Use an explicit stack for iterative preorder DFS to avoid recursion limits|使用顯式堆疊進行迭代式前序 DFS 以避免遞迴深度上限]]\n        while stack:\n            curr = stack.pop()\n            [[new|if curr not in self.dead:|Skip deceased members while still traversing their descendants|略過已故成員但仍保留其後代的繼承遍歷]]\n                order.append(curr)\n            [[new|stack.extend(reversed(self.children[curr]))|Push children in reverse birth order so oldest child is popped first|反序推入子女以確保最年長子女優先從堆疊彈出]]\n        return order\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ThroneInheritance",
+          "birth",
+          "birth",
+          "birth",
+          "birth",
+          "birth",
+          "birth",
+          "getInheritanceOrder",
+          "death",
+          "getInheritanceOrder"
+        ],
+        "args": [
+          [
+            "king"
+          ],
+          [
+            "king",
+            "andy"
+          ],
+          [
+            "king",
+            "bob"
+          ],
+          [
+            "king",
+            "catherine"
+          ],
+          [
+            "andy",
+            "matthew"
+          ],
+          [
+            "bob",
+            "alex"
+          ],
+          [
+            "bob",
+            "asha"
+          ],
+          [],
+          [
+            "bob"
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          "king",
+          "andy",
+          "matthew",
+          "bob",
+          "alex",
+          "asha",
+          "catherine"
+        ],
+        null,
+        [
+          "king",
+          "andy",
+          "matthew",
+          "alex",
+          "asha",
+          "catherine"
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ThroneInheritance",
+          "birth",
+          "birth",
+          "birth",
+          "death",
+          "getInheritanceOrder",
+          "death",
+          "getInheritanceOrder"
+        ],
+        "args": [
+          [
+            "king"
+          ],
+          [
+            "king",
+            "alice"
+          ],
+          [
+            "king",
+            "bob"
+          ],
+          [
+            "alice",
+            "charlie"
+          ],
+          [
+            "king"
+          ],
+          [],
+          [
+            "alice"
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        [
+          "alice",
+          "charlie",
+          "bob"
+        ],
+        null,
+        [
+          "charlie",
+          "bob"
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ThroneInheritance",
+          "getInheritanceOrder",
+          "death",
+          "getInheritanceOrder"
+        ],
+        "args": [
+          [
+            "king"
+          ],
+          [],
+          [
+            "king"
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        [
+          "king"
+        ],
+        null,
+        []
+      ]
+    }
+  ]
+}
