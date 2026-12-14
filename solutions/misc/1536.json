@@ -1,0 +1,219 @@
+{
+  "problemId": 1536,
+  "titleSlug": "minimum-swaps-to-arrange-a-binary-grid",
+  "title": "Minimum Swaps to Arrange a Binary Grid",
+  "titleZh": "排布二進位網格的最少交換次數",
+  "difficulty": "Medium",
+  "rating": 1880.6,
+  "contest": "Weekly Contest 200",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-swaps-to-arrange-a-binary-grid/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的 n × n 二進位方陣",
+    "n": "方陣的列數與行數",
+    "trailing_zeros": "記錄每一列結尾連續 0 個數的陣列",
+    "row": "當前遍歷的方陣列",
+    "zeros": "當前這列結尾連續 0 的計數",
+    "val": "當前由右至左檢查的格子數值",
+    "swaps": "累計的最少相鄰列交換次數",
+    "i": "目標要填補的當前列索引",
+    "need": "第 i 列所需的最少結尾連續 0 個數（n - 1 - i）",
+    "j": "向下搜尋第一個滿足條件的候選列索引",
+    "row_zeros": "被選中並將冒泡至位置 i 的候選列結尾 0 個數"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "要讓主對角線上方所有格子皆為 0，第 i 列（0-indexed）結尾至少需要 n - 1 - i 個連續的 0。先統計每一列的結尾連續 0 個數 trailing_zeros，接著由上到下依序處理每一列 i：貪心尋找第一個索引 j >= i 且 trailing_zeros[j] >= n - 1 - i 的列。若找不到則無解回傳 -1；否則將該列透過 j - i 次相鄰交換冒泡移至位置 i（並使原本 i..j-1 的列右移一格），累加交換次數。由於越早滿足且距離越近的列所需交換次數最少，且後續列的需求嚴格遞減，此貪心策略保證全域最優。時間複雜度 O(n^2)，空間複雜度 O(n)。",
+  "entryPoint": "minSwaps",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minSwaps(self, grid: List[List[int]]) -> int:",
+    "        n = len(grid)",
+    "        trailing_zeros = []",
+    "        for row in grid:",
+    "            zeros = 0",
+    "            for val in reversed(row):  # <- [NEW] 由右至左統計每一列結尾連續 0 的個數",
+    "                if val == 0:",
+    "                    zeros += 1",
+    "                else:",
+    "                    break",
+    "            trailing_zeros.append(zeros)",
+    "",
+    "        swaps = 0",
+    "        for i in range(n):",
+    "            need = n - 1 - i  # <- [NEW] 第 i 列主對角線右側至少需要 n - 1 - i 個連續 0",
+    "            j = i",
+    "            while j < n and trailing_zeros[j] < need:  # <- [NEW] 貪心尋找索引不小於 i 且最接近的合法列，以最小化交換次數",
+    "                j += 1",
+    "            if j == n:",
+    "                return -1",
+    "            swaps += j - i  # <- [NEW] 累加將第 j 列透過相鄰交換冒泡至第 i 列所需的次數",
+    "            row_zeros = trailing_zeros.pop(j)",
+    "            trailing_zeros.insert(i, row_zeros)  # <- [NEW] 將第 j 列移至第 i 列，同時使原本 i 到 j-1 的列依序下移一位",
+    "        return swaps"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minSwaps(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        trailing_zeros = []\n        for row in grid:\n            zeros = 0\n            [[new|for val in reversed(row):|Count consecutive trailing zeros in each row from right to left|由右至左統計每一列結尾連續 0 的個數]]\n                if val == 0:\n                    zeros += 1\n                else:\n                    break\n            trailing_zeros.append(zeros)\n\n        swaps = 0\n        for i in range(n):\n            [[new|need = n - 1 - i|Row i requires at least n - 1 - i trailing zeros above the main diagonal|第 i 列主對角線右側至少需要 n - 1 - i 個連續 0]]\n            j = i\n            [[new|while j < n and trailing_zeros[j] < need:|Greedily find the nearest row at or below i that satisfies the requirement|貪心尋找索引不小於 i 且最接近的合法列，以最小化交換次數]]\n                j += 1\n            if j == n:\n                return -1\n            [[new|swaps += j - i|Accumulate adjacent swaps needed to bubble row j up to position i|累加將第 j 列透過相鄰交換冒泡至第 i 列所需的次數]]\n            row_zeros = trailing_zeros.pop(j)\n            [[new|trailing_zeros.insert(i, row_zeros)|Shift rows i..j-1 down by one while placing row j at index i|將第 j 列移至第 i 列，同時使原本 i 到 j-1 的列依序下移一位]]\n        return swaps\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

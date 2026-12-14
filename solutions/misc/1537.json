@@ -1,0 +1,170 @@
+{
+  "problemId": 1537,
+  "titleSlug": "get-the-maximum-score",
+  "title": "Get the Maximum Score",
+  "titleZh": "最大得分",
+  "difficulty": "Hard",
+  "rating": 1961.5,
+  "contest": "Weekly Contest 200",
+  "leetcodeUrl": "https://leetcode.com/problems/get-the-maximum-score/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Dynamic Programming",
+    "Greedy"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums1": "第一個嚴格遞增的正整數陣列",
+    "nums2": "第二個嚴格遞增的正整數陣列",
+    "MOD": "題目要求的結果取模常數 10^9 + 7",
+    "i": "指向 nums1 當前掃描位置的指標",
+    "j": "指向 nums2 當前掃描位置的指標",
+    "m": "陣列 nums1 的長度",
+    "n": "陣列 nums2 的長度",
+    "sum1": "目前停留在 nums1 路徑上所能獲得的最大累積得分",
+    "sum2": "目前停留在 nums2 路徑上所能獲得的最大累積得分",
+    "best": "遇到共同切換點時，兩條路徑取較大值並加上共同元素後的同步最佳得分"
+  },
+  "complexity": {
+    "time": "O(m + n)",
+    "space": "O(1)"
+  },
+  "summary": "利用雙指標同步掃描兩個嚴格遞增陣列 nums1 與 nums2。由於只能在兩陣列的共同元素處切換路徑，共同元素會將兩條路徑切分成若干獨立區段，每個區段可各自貪婪挑選總和較大的一側。以 sum1 與 sum2 分別維護兩條路徑在相鄰共同元素之間的累積和：每次推進較小值的指標並累加至對應總和；當 nums1[i] == nums2[j] 時，表示抵達共同切換點，將兩者同步更新為 max(sum1, sum2) + nums1[i] 並同時推進兩指標。主迴圈結束後補加剩餘尾段元素，最後取 max(sum1, sum2) % (10^9 + 7)（取模必須留到最後，以免破壞路徑大小的正確比較）。時間複雜度 O(m + n)，空間複雜度 O(1)。",
+  "entryPoint": "maxSum",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxSum(self, nums1: List[int], nums2: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        i = j = 0",
+    "        m, n = len(nums1), len(nums2)",
+    "        sum1 = sum2 = 0  # <- [NEW] 初始化兩條路徑在相鄰共同元素之間各自累積的區段總和",
+    "",
+    "        while i < m and j < n:",
+    "            if nums1[i] < nums2[j]:  # <- [NEW] 優先推進較小元素的指標，使其追趕另一陣列以對齊下一個共同元素",
+    "                sum1 += nums1[i]",
+    "                i += 1",
+    "            elif nums1[i] > nums2[j]:",
+    "                sum2 += nums2[j]",
+    "                j += 1",
+    "            else:",
+    "                best = max(sum1, sum2) + nums1[i]  # <- [NEW] 遇到共同切換點時，取兩條前綴路徑總和較大者並加上該共同元素",
+    "                sum1 = sum2 = best  # <- [NEW] 同步兩條路徑的累積總和，代表接下來可自由從任一陣列繼續前進",
+    "                i += 1",
+    "                j += 1",
+    "",
+    "        while i < m:",
+    "            sum1 += nums1[i]",
+    "            i += 1",
+    "        while j < n:",
+    "            sum2 += nums2[j]",
+    "            j += 1",
+    "",
+    "        return max(sum1, sum2) % MOD  # <- [NEW] 僅在最後回傳時取模，避免中途取模破壞兩條路徑總和的大小比較"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxSum(self, nums1: List[int], nums2: List[int]) -> int:\n        MOD = 10**9 + 7\n        i = j = 0\n        m, n = len(nums1), len(nums2)\n        [[new|sum1 = sum2 = 0|Initialize running path sums for both arrays between common values|初始化兩條路徑在相鄰共同元素之間各自累積的區段總和]]\n\n        while i < m and j < n:\n            [[new|if nums1[i] < nums2[j]:|Advance the pointer with the smaller value to align with the next common element|優先推進較小元素的指標，使其追趕另一陣列以對齊下一個共同元素]]\n                sum1 += nums1[i]\n                i += 1\n            elif nums1[i] > nums2[j]:\n                sum2 += nums2[j]\n                j += 1\n            else:\n                [[new|best = max(sum1, sum2) + nums1[i]|At a common switch point, pick the better preceding segment sum plus the shared value|遇到共同切換點時，取兩條前綴路徑總和較大者並加上該共同元素]]\n                [[new|sum1 = sum2 = best|Synchronize both running sums since either array can continue from this switch point|同步兩條路徑的累積總和，代表接下來可自由從任一陣列繼續前進]]\n                i += 1\n                j += 1\n\n        while i < m:\n            sum1 += nums1[i]\n            i += 1\n        while j < n:\n            sum2 += nums2[j]\n            j += 1\n\n        [[new|return max(sum1, sum2) % MOD|Apply modulo only at the end so intermediate comparisons use exact un-modded sums|僅在最後回傳時取模，避免中途取模破壞兩條路徑總和的大小比較]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          2,
+          4,
+          5,
+          8,
+          10
+        ],
+        "nums2": [
+          4,
+          6,
+          8,
+          9
+        ]
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        "nums2": [
+          3,
+          5,
+          100
+        ]
+      },
+      "expected": 109
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "nums2": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          4,
+          5
+        ],
+        "nums2": [
+          1,
+          4,
+          5
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums1": [
+          5
+        ],
+        "nums2": [
+          3
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          10
+        ],
+        "nums2": [
+          2,
+          5,
+          6,
+          10
+        ]
+      },
+      "expected": 24
+    }
+  ]
+}
