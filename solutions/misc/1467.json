@@ -1,0 +1,163 @@
+{
+  "problemId": 1467,
+  "titleSlug": "probability-of-a-two-boxes-having-the-same-number-of-distinct-balls",
+  "title": "Probability of a Two Boxes Having The Same Number of Distinct Balls",
+  "titleZh": "兩個盒子中球的顏色數相同的機率",
+  "difficulty": "Hard",
+  "rating": 2356.6,
+  "contest": "Weekly Contest 191",
+  "leetcodeUrl": "https://leetcode.com/problems/probability-of-a-two-boxes-having-the-same-number-of-distinct-balls/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Backtracking",
+    "Combinatorics",
+    "Probability and Statistics"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "balls": "輸入陣列，balls[i] 表示第 i 種顏色的球數",
+    "total": "所有顏色的球總數（2n）",
+    "half": "每個盒子應分配到的球數（n = total // 2）",
+    "k": "不同顏色的總種類數",
+    "suffix_sum": "後綴和陣列，suffix_sum[i] 表示從第 i 種顏色起剩餘的總球數，用於剪枝",
+    "idx": "當前正在決定分配方式的顏色索引",
+    "box1_count": "目前第一個盒子已分配到的球數",
+    "diff_colors": "第一個盒子與第二個盒子的相異顏色數差值（box1 顏色數減 box2 顏色數）",
+    "ways": "由當前狀態出發，使兩盒相異顏色數相同的合法子集合選法總數",
+    "limit": "當前顏色最多可放入第一個盒子的球數上限",
+    "take": "從當前顏色中挑選放入第一個盒子的球數",
+    "delta": "當前顏色的分配對兩盒相異顏色數差值造成的變化量（-1、0 或 +1）"
+  },
+  "complexity": {
+    "time": "O(k^2 * n * m)",
+    "space": "O(k^2 * n)"
+  },
+  "summary": "將 2n 顆球視為彼此可區分的個體，均勻隨機洗牌後取前 n 顆放入第一盒、後 n 顆放入第二盒，等價於從 2n 顆球中等機率選出一個大小為 n 的子集合，總方案數為 C(2n, n)。依凡德蒙恆等式（Vandermonde's Identity），若從第 idx 種顏色的 balls[idx] 顆球中挑選 take 顆放入第一盒、其餘放入第二盒，該顏色的選法數為 C(balls[idx], take)，且對兩盒相異顏色數差值的貢獻為 (take > 0) - (take < balls[idx])。以記憶化搜尋 dfs(idx, box1_count, diff_colors) 累計合法方案數，並預先計算後綴和 suffix_sum 在球數超出或剩餘不足以湊滿 half 時提早剪枝，最後除以 C(2n, n) 即得所求機率。設 k 為顏色數、n = total / 2、m = max(balls)，狀態數為 O(k^2 * n)，每次轉移枚舉 O(m) 種取法，時間複雜度為 O(k^2 * n * m)，空間複雜度為 O(k^2 * n)。",
+  "entryPoint": "getProbability",
+  "devPreview": [
+    "import math",
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def getProbability(self, balls: List[int]) -> float:",
+    "        total = sum(balls)",
+    "        half = total // 2",
+    "        k = len(balls)",
+    "        suffix_sum = [0] * (k + 1)",
+    "        for i in range(k - 1, -1, -1):",
+    "            suffix_sum[i] = suffix_sum[i + 1] + balls[i]",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(idx: int, box1_count: int, diff_colors: int) -> int:",
+    "            if box1_count > half or box1_count + suffix_sum[idx] < half:  # <- [NEW] 若第一盒已超過半數或剩餘球數不足以湊滿半數則提早剪枝",
+    "                return 0",
+    "            if idx == k:",
+    "                return 1 if (box1_count == half and diff_colors == 0) else 0  # <- [NEW] 遞迴終止條件：兩盒各得半數球且相異顏色數相等",
+    "            ways = 0",
+    "            limit = min(balls[idx], half - box1_count)",
+    "            for take in range(limit + 1):",
+    "                delta = (1 if take > 0 else 0) - (1 if take < balls[idx] else 0)  # <- [NEW] 計算當前顏色分配對兩盒相異顏色數差值的變化量",
+    "                ways += math.comb(balls[idx], take) * dfs(idx + 1, box1_count + take, diff_colors + delta)  # <- [NEW] 依凡德蒙恆等式乘上組合數 C(balls[idx], take) 累計合法方案數",
+    "            return ways",
+    "",
+    "        return dfs(0, 0, 0) / math.comb(total, half)  # <- [NEW] 以合法選法總數除以所有等大小分割數 C(total, half) 得所求機率"
+  ],
+  "annotatedCode": "import math\nfrom functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def getProbability(self, balls: List[int]) -> float:\n        total = sum(balls)\n        half = total // 2\n        k = len(balls)\n        suffix_sum = [0] * (k + 1)\n        for i in range(k - 1, -1, -1):\n            suffix_sum[i] = suffix_sum[i + 1] + balls[i]\n\n        @lru_cache(None)\n        def dfs(idx: int, box1_count: int, diff_colors: int) -> int:\n            [[new|if box1_count > half or box1_count + suffix_sum[idx] < half:|Prune impossible states when box 1 overflows or remaining balls cannot reach half|若第一盒已超過半數或剩餘球數不足以湊滿半數則提早剪枝]]\n                return 0\n            if idx == k:\n                [[new|return 1 if (box1_count == half and diff_colors == 0) else 0|Base case requiring exact half split and equal distinct color counts|遞迴終止條件：兩盒各得半數球且相異顏色數相等]]\n            ways = 0\n            limit = min(balls[idx], half - box1_count)\n            for take in range(limit + 1):\n                [[new|delta = (1 if take > 0 else 0) - (1 if take < balls[idx] else 0)|Compute change in distinct-color difference between box 1 and box 2|計算當前顏色分配對兩盒相異顏色數差值的變化量]]\n                [[new|ways += math.comb(balls[idx], take) * dfs(idx + 1, box1_count + take, diff_colors + delta)|Weight transition by C(balls[idx], take) via Vandermonde's identity|依凡德蒙恆等式乘上組合數 C(balls[idx], take) 累計合法方案數]]\n            return ways\n\n        [[new|return dfs(0, 0, 0) / math.comb(total, half)|Divide valid subset count by total C(2n, n) equal-sized splits|以合法選法總數除以所有等大小分割數 C(total, half) 得所求機率]]\n",
+  "testCases": [
+    {
+      "input": {
+        "balls": [
+          1,
+          1
+        ]
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "balls": [
+          2,
+          1,
+          1
+        ]
+      },
+      "expected": 0.6666666667
+    },
+    {
+      "input": {
+        "balls": [
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": 0.6
+    },
+    {
+      "input": {
+        "balls": [
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 0.3
+    },
+    {
+      "input": {
+        "balls": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "expected": 0.9032724173
+    },
+    {
+      "input": {
+        "balls": [
+          2,
+          2
+        ]
+      },
+      "expected": 1.0
+    },
+    {
+      "input": {
+        "balls": [
+          3,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 0.0
+    },
+    {
+      "input": {
+        "balls": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "expected": 0.8557108877
+    }
+  ]
+}

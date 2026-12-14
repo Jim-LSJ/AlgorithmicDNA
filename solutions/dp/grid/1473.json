@@ -1,0 +1,280 @@
+{
+  "problemId": 1473,
+  "titleSlug": "paint-house-iii",
+  "title": "Paint House III",
+  "titleZh": "粉刷房子 III",
+  "difficulty": "Hard",
+  "rating": 2056.3,
+  "contest": "Weekly Contest 192",
+  "leetcodeUrl": "https://leetcode.com/problems/paint-house-iii/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "houses": "各棟房子的初始顏色陣列（0 代表未粉刷，1 至 n 代表已粉刷顏色）",
+    "cost": "m × n 粉刷花費矩陣，cost[i][c] 表示將第 i 棟房子漆為顏色 c + 1 的花費",
+    "m": "房子的總棟數",
+    "n": "可選顏色的總數",
+    "target": "目標街區數量",
+    "INF": "代表不可達狀態的正無窮大常數 math.inf",
+    "dp": "滾動二維 DP 表格，dp[t][c] 表示處理至前一棟房子時，恰好形成 t 個街區且最後一棟為 0-indexed 顏色 c 的最小花費",
+    "c": "0-indexed 的顏色索引（範圍 0 至 n - 1）",
+    "i": "目前處理的房子索引（範圍 1 至 m - 1）",
+    "next_dp": "處理至第 i 棟房子時的下一層滾動二維 DP 表格",
+    "t": "當前枚舉的街區數量（範圍 1 至 min(i + 1, target)）",
+    "min1": "前一棟房子在 t - 1 個街區時所有顏色中的最小花費",
+    "min1_c": "取得 min1 所對應的 0-indexed 顏色索引",
+    "min2": "前一棟房子在 t - 1 個街區時所有顏色中的次小花費（來自與 min1_c 不同的顏色）",
+    "val": "掃描 dp[t - 1][c] 時的暫存花費值",
+    "colors": "第 i 棟房子允許使用的 0-indexed 顏色集合（已上色時僅含原色，未上色時為 0 至 n - 1）",
+    "paint_cost": "第 i 棟房子選擇顏色 c 的粉刷花費（已上色為 0，未上色為 cost[i][c]）",
+    "prev_diff": "前一棟房子以 t - 1 個街區且不同於顏色 c 結尾時的最小花費",
+    "best_prev": "同色延續街區 dp[t][c] 與異色新增街區 prev_diff 兩者中的最小前置花費",
+    "ans": "處理完所有房子後，恰好形成 target 個街區的最小總花費"
+  },
+  "complexity": {
+    "time": "O(m * target * n)",
+    "space": "O(target * n)"
+  },
+  "summary": "套用滾動二維網格動態規劃（Rolling 2D Grid DP）並結合最小值與次小值（First-Min / Second-Min）預處理優化，求解將 m 棟房子粉刷成恰好 target 個街區的最小花費。定義 dp[t][c] 為處理至當前房子時，恰好形成 t 個街區且最後一棟漆為 0-indexed 顏色 c 的最小總花費，所有不可達狀態初始化為 INF。第 0 棟房子形成 1 個街區：若已上色則僅 dp[1][houses[0] - 1] = 0，否則對所有顏色初始化 dp[1][c] = cost[0][c]。接著逐棟由 i = 1 推進至 m - 1，對每個可行街區數 t（1 至 min(i + 1, target)），先以 O(n) 掃描 dp[t - 1] 找出最小花費 min1、其對應顏色 min1_c 與次小花費 min2；如此對第 i 棟房子的每個合法顏色 c，異色新增街區的前置最小花費 prev_diff 可於 O(1) 取得（若 c == min1_c 取 min2，否則取 min1），再與同色延續街區的 dp[t][c] 取較小值並加上本次粉刷花費 paint_cost（已上色為 0，未上色為 cost[i][c]）。完成所有房子滾動更新後，取 min(dp[target])，若仍為 INF 則回傳 -1。時間複雜度由樸素 O(m * target * n^2) 優化至 O(m * target * n)，滾動二維表將空間複雜度壓縮至 O(target * n)。",
+  "entryPoint": "minCost",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minCost(self, houses: List[int], cost: List[List[int]], m: int, n: int, target: int) -> int:",
+    "        INF = math.inf",
+    "        dp = [[INF] * n for _ in range(target + 1)]  # <- [MOD] 建立滾動二維 DP 表 dp[t][c]（t 個街區、以顏色 c 結尾）並初始化為 INF",
+    "        if houses[0] != 0:  # <- [NEW] 第 0 棟房子若已上色則僅該色花費為 0，否則枚舉所有顏色初始化第 1 層街區狀態",
+    "            dp[1][houses[0] - 1] = 0",
+    "        else:",
+    "            for c in range(n):",
+    "                dp[1][c] = cost[0][c]",
+    "",
+    "        for i in range(1, m):",
+    "            next_dp = [[INF] * n for _ in range(target + 1)]",
+    "            for t in range(1, min(i + 1, target) + 1):  # <- [MOD] 街區數 t 上限不超過目前已處理房子數 i + 1 與 target",
+    "                min1, min1_c, min2 = INF, -1, INF  # <- [NEW] 預先掃描 dp[t - 1] 的最小值、其顏色索引與次小值，使異色轉移降至 O(1)",
+    "                for c in range(n):",
+    "                    val = dp[t - 1][c]",
+    "                    if val < min1:",
+    "                        min2 = min1",
+    "                        min1, min1_c = val, c",
+    "                    elif val < min2:",
+    "                        min2 = val",
+    "",
+    "                colors = [houses[i] - 1] if houses[i] != 0 else range(n)  # <- [NEW] 已上色房子僅能維持原色且花費為 0，未上色則可任選 n 種顏色",
+    "                for c in colors:",
+    "                    paint_cost = 0 if houses[i] != 0 else cost[i][c]",
+    "                    prev_diff = min2 if c == min1_c else min1  # <- [NEW] 異色新增街區時，若當前色與最小值同色則取次小值 min2，否則取 min1",
+    "                    best_prev = min(dp[t][c], prev_diff)",
+    "                    next_dp[t][c] = best_prev + paint_cost  # <- [MOD] 合併同色延續 dp[t][c] 與異色新增 prev_diff 的最小值，加上本次粉刷花費",
+    "            dp = next_dp",
+    "",
+    "        ans = min(dp[target])",
+    "        return -1 if ans >= INF else int(ans)  # <- [MOD] 若無法湊出恰好 target 個街區則回傳 -1，否則回傳最小總花費"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def minCost(self, houses: List[int], cost: List[List[int]], m: int, n: int, target: int) -> int:\n        INF = math.inf\n        [[mod|dp = [[INF] * n for _ in range(target + 1)]|Use a rolling 2D DP table dp[t][c] (t neighborhoods ending in color c) initialized to INF|建立滾動二維 DP 表 dp[t][c]（t 個街區、以顏色 c 結尾）並初始化為 INF]]\n        [[new|if houses[0] != 0:|Initialize house 0 with cost 0 for its fixed color, or cost[0][c] across all colors if unpainted|第 0 棟房子若已上色則僅該色花費為 0，否則枚舉所有顏色初始化第 1 層街區狀態]]\n            dp[1][houses[0] - 1] = 0\n        else:\n            for c in range(n):\n                dp[1][c] = cost[0][c]\n\n        for i in range(1, m):\n            next_dp = [[INF] * n for _ in range(target + 1)]\n            [[mod|for t in range(1, min(i + 1, target) + 1):|Cap neighborhood count t by both processed houses i + 1 and target|街區數 t 上限不超過目前已處理房子數 i + 1 與 target]]\n                [[new|min1, min1_c, min2 = INF, -1, INF|Precompute first-min, its color index, and second-min of dp[t - 1] in O(n) for O(1) color-switch transitions|預先掃描 dp[t - 1] 的最小值、其顏色索引與次小值，使異色轉移降至 O(1)]]\n                for c in range(n):\n                    val = dp[t - 1][c]\n                    if val < min1:\n                        min2 = min1\n                        min1, min1_c = val, c\n                    elif val < min2:\n                        min2 = val\n\n                [[new|colors = [houses[i] - 1] if houses[i] != 0 else range(n)|Restrict already-painted houses to their fixed color at 0 cost; otherwise try all n colors|已上色房子僅能維持原色且花費為 0，未上色則可任選 n 種顏色]]\n                for c in colors:\n                    paint_cost = 0 if houses[i] != 0 else cost[i][c]\n                    [[new|prev_diff = min2 if c == min1_c else min1|For a new neighborhood with a different color, pick min2 if c matches min1_c, else min1|異色新增街區時，若當前色與最小值同色則取次小值 min2，否則取 min1]]\n                    best_prev = min(dp[t][c], prev_diff)\n                    [[mod|next_dp[t][c] = best_prev + paint_cost|Transition from min of same-color continuation dp[t][c] and different-color switch prev_diff plus paint cost|合併同色延續 dp[t][c] 與異色新增 prev_diff 的最小值，加上本次粉刷花費]]\n            dp = next_dp\n\n        ans = min(dp[target])\n        [[mod|return -1 if ans >= INF else int(ans)|Return -1 if target neighborhoods are unreachable, otherwise the minimum total cost|若無法湊出恰好 target 個街區則回傳 -1，否則回傳最小總花費]]\n",
+  "testCases": [
+    {
+      "input": {
+        "houses": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cost": [
+          [
+            1,
+            10
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "m": 5,
+        "n": 2,
+        "target": 3
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "houses": [
+          0,
+          2,
+          1,
+          2,
+          0
+        ],
+        "cost": [
+          [
+            1,
+            10
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "m": 5,
+        "n": 2,
+        "target": 3
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "houses": [
+          3,
+          1,
+          2,
+          3
+        ],
+        "cost": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "m": 4,
+        "n": 3,
+        "target": 3
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "houses": [
+          0
+        ],
+        "cost": [
+          [
+            5,
+            2,
+            8
+          ]
+        ],
+        "m": 1,
+        "n": 3,
+        "target": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "houses": [
+          2
+        ],
+        "cost": [
+          [
+            5,
+            2,
+            8
+          ]
+        ],
+        "m": 1,
+        "n": 3,
+        "target": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "houses": [
+          0,
+          2,
+          0
+        ],
+        "cost": [
+          [
+            1,
+            10
+          ],
+          [
+            10,
+            1
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        "m": 3,
+        "n": 2,
+        "target": 1
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "houses": [
+          0,
+          0
+        ],
+        "cost": [
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "m": 2,
+        "n": 1,
+        "target": 2
+      },
+      "expected": -1
+    }
+  ]
+}
