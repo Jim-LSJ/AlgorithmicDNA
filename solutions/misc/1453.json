@@ -1,0 +1,316 @@
+{
+  "problemId": 1453,
+  "titleSlug": "maximum-number-of-darts-inside-of-a-circular-dartboard",
+  "title": "Maximum Number of Darts Inside of a Circular Dartboard",
+  "titleZh": "圓形靶內的最大飛鏢數量",
+  "difficulty": "Hard",
+  "rating": 2201.8,
+  "contest": "Weekly Contest 189",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-darts-inside-of-a-circular-dartboard/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Geometry"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "darts": "二維平面上所有飛鏢座標 [xi, yi] 的陣列",
+    "r": "圓形飛鏢靶的半徑",
+    "n": "飛鏢總數",
+    "max_count": "單一圓形靶最多能涵蓋的飛鏢數量",
+    "two_pi": "完整圓周角 2*pi，用於正規化與複製環狀角度區間",
+    "eps": "浮點容差常數，避免圓周邊界點因浮點誤差而漏計",
+    "max_dist_sq": "直徑平方 4*r^2，用於以整數運算精確過濾過遠的飛鏢",
+    "events": "角度掃描線事件清單，每筆為 (角度, 事件類型) 元組",
+    "dx": "另一飛鏢相對於基準飛鏢的 x 座標差",
+    "dy": "另一飛鏢相對於基準飛鏢的 y 座標差",
+    "dist_sq": "兩飛鏢之間的距離平方",
+    "d": "兩飛鏢之間的歐幾里得距離",
+    "alpha": "從基準飛鏢指向另一飛鏢的方向角",
+    "delta": "圓心可容許的角度半寬，由餘弦定理 acos(d / (2r)) 求得",
+    "start": "圓心角度涵蓋區間的起始角",
+    "end": "圓心角度涵蓋區間的結束角",
+    "curr": "掃描過程中目前圓心角度所涵蓋的飛鏢數量（初始含基準點本身）"
+  },
+  "complexity": {
+    "time": "O(n^2 log n)",
+    "space": "O(n)"
+  },
+  "summary": "若一個半徑為 r 的圓涵蓋最多飛鏢，必可平移並旋轉該圓，使至少一支飛鏢恰好落在圓周上而不減少覆蓋數量。因此可採用極角掃描線（Angular Sweep）演算法：枚舉每支飛鏢 i 作為固定於圓周上的基準點，此時圓心必位於以飛鏢 i 為圓心、半徑為 r 的圓軌跡上，並可由角度 theta 唯一表示。對另一支飛鏢 j，若兩點距離平方超過 4*r^2 則無法同時被涵蓋；否則設兩點距離為 d、方向角為 alpha = atan2(dy, dx)，由等腰三角形與餘弦定理可知，圓心角度 theta 落在區間 [alpha - delta, alpha + delta]（其中 delta = acos(d / (2r))）時，飛鏢 j 會落在圓內或圓周上。為無縫處理跨越 0 與 2*pi 的環狀區間，先將負起點平移 +2*pi 至 [0, 2*pi)，再同時寫入原區間與平移 +2*pi 的副本；事件以 (start - eps, -1) 表示進入、(end + eps, 1) 表示離開，利用 -1 < 1 確保同角度時先進入後離開且以 eps 容忍浮點誤差。將所有事件排序後線性掃描統計最大重疊數，即可在 O(n^2 log n) 時間與 O(n) 空間內求得最佳解。",
+  "entryPoint": "numPoints",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numPoints(self, darts: List[List[int]], r: int) -> int:",
+    "        n = len(darts)",
+    "        if n <= 1:",
+    "            return n",
+    "",
+    "        max_count = 1",
+    "        two_pi = 2.0 * math.pi",
+    "        eps = 1e-9",
+    "        max_dist_sq = 4 * r * r",
+    "",
+    "        for i in range(n):",
+    "            x1, y1 = darts[i]",
+    "            events = []",
+    "            for j in range(n):",
+    "                if i == j:",
+    "                    continue",
+    "                dx = darts[j][0] - x1",
+    "                dy = darts[j][1] - y1",
+    "                dist_sq = dx * dx + dy * dy",
+    "                if dist_sq > max_dist_sq:  # <- [NEW] 以整數平方距離超過直徑平方 4*r^2 過濾無法共圓的飛鏢",
+    "                    continue",
+    "                d = math.sqrt(dist_sq)",
+    "                alpha = math.atan2(dy, dx)  # <- [NEW] 計算從基準飛鏢指向另一飛鏢的方向角",
+    "                delta = math.acos(min(1.0, d / (2.0 * r)))  # <- [NEW] 由餘弦定理計算圓心角度偏移半寬 delta",
+    "                start = alpha - delta",
+    "                end = alpha + delta",
+    "                if start < 0.0:  # <- [NEW] 將負起點區間平移 +2*pi 正規化至 [0, 2*pi)",
+    "                    start += two_pi",
+    "                    end += two_pi",
+    "                events.append((start - eps, -1))  # <- [NEW] 加入進入事件（-1 優先於 1 排序並以 eps 容忍浮點誤差）",
+    "                events.append((end + eps, 1))",
+    "                events.append((start + two_pi - eps, -1))  # <- [NEW] 複製平移 +2*pi 的區間副本，無縫處理跨 0 與 2*pi 邊界的環狀重疊",
+    "                events.append((end + two_pi + eps, 1))",
+    "",
+    "            events.sort()  # <- [NEW] 依角度遞增排序事件，同角度時先進入後離開以納入圓周邊界點",
+    "            curr = 1",
+    "            for _, event_type in events:",
+    "                curr -= event_type  # <- [NEW] 遇進入事件 (-1) 計數加一，遇離開事件 (+1) 計數減一",
+    "                if curr > max_count:",
+    "                    max_count = curr",
+    "",
+    "        return max_count"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def numPoints(self, darts: List[List[int]], r: int) -> int:\n        n = len(darts)\n        if n <= 1:\n            return n\n\n        max_count = 1\n        two_pi = 2.0 * math.pi\n        eps = 1e-9\n        max_dist_sq = 4 * r * r\n\n        for i in range(n):\n            x1, y1 = darts[i]\n            events = []\n            for j in range(n):\n                if i == j:\n                    continue\n                dx = darts[j][0] - x1\n                dy = darts[j][1] - y1\n                dist_sq = dx * dx + dy * dy\n                [[new|if dist_sq > max_dist_sq:|Skip pairs farther than diameter 2*r using exact integer squared distance|以整數平方距離超過直徑平方 4*r^2 過濾無法共圓的飛鏢]]\n                    continue\n                d = math.sqrt(dist_sq)\n                [[new|alpha = math.atan2(dy, dx)|Compute polar angle from anchor dart i to dart j|計算從基準飛鏢指向另一飛鏢的方向角]]\n                [[new|delta = math.acos(min(1.0, d / (2.0 * r)))|Compute half-width angular offset via Law of Cosines|由餘弦定理計算圓心角度偏移半寬 delta]]\n                start = alpha - delta\n                end = alpha + delta\n                [[new|if start < 0.0:|Shift negative start intervals by +2*pi into [0, 2*pi)|將負起點區間平移 +2*pi 正規化至 [0, 2*pi)]]\n                    start += two_pi\n                    end += two_pi\n                [[new|events.append((start - eps, -1))|Emit enter event (-1 sorts before exit +1; eps absorbs float error)|加入進入事件（-1 優先於 1 排序並以 eps 容忍浮點誤差）]]\n                events.append((end + eps, 1))\n                [[new|events.append((start + two_pi - eps, -1))|Duplicate interval shifted by +2*pi to handle circular wrap-around cleanly|複製平移 +2*pi 的區間副本，無縫處理跨 0 與 2*pi 邊界的環狀重疊]]\n                events.append((end + two_pi + eps, 1))\n\n            [[new|events.sort()|Sort angular sweep events ascending (enter before exit on ties)|依角度遞增排序事件，同角度時先進入後離開以納入圓周邊界點]]\n            curr = 1\n            for _, event_type in events:\n                [[new|curr -= event_type|Increment coverage on enter (-1) and decrement on exit (+1)|遇進入事件 (-1) 計數加一，遇離開事件 (+1) 計數減一]]\n                if curr > max_count:\n                    max_count = curr\n\n        return max_count\n",
+  "testCases": [
+    {
+      "input": {
+        "darts": [
+          [
+            -2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            -2
+          ]
+        ],
+        "r": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "darts": [
+          [
+            -3,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            7,
+            8
+          ]
+        ],
+        "r": 5
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "darts": [
+          [
+            0,
+            0
+          ]
+        ],
+        "r": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "darts": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            100
+          ],
+          [
+            -100,
+            -100
+          ]
+        ],
+        "r": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "darts": [
+          [
+            0,
+            0
+          ],
+          [
+            -4,
+            1
+          ],
+          [
+            -4,
+            -1
+          ],
+          [
+            -5,
+            0
+          ],
+          [
+            -2,
+            2
+          ],
+          [
+            -2,
+            -2
+          ]
+        ],
+        "r": 3
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "darts": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "r": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "darts": [
+          [
+            -5,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            -5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            -3,
+            -4
+          ],
+          [
+            4,
+            -3
+          ],
+          [
+            -4,
+            3
+          ]
+        ],
+        "r": 5
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "darts": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "r": 2
+      },
+      "expected": 4
+    }
+  ]
+}

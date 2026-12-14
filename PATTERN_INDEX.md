@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1450`
-- **Solved Problems**: `1115` (total solution entries: `1116`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `334`
+- **Next Problem ID**: `1456`
+- **Solved Problems**: `1120` (total solution entries: `1121`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `335`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 440 | **Rating Avg (Min–Max)**: 1522 (1084–2863)
+- **Count**: 445 | **Rating Avg (Min–Max)**: 1521 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -602,3 +602,8 @@
 - [#1441 Build an Array With Stack Operations](solutions/misc/1441.json) (Rating: 1180.4)
 - [#1446 Consecutive Characters](solutions/misc/1446.json) (Rating: 1165.5)
 - [#1447 Simplified Fractions](solutions/misc/1447.json) (Rating: 1268.6)
+- [#1450 Number of Students Doing Homework at a Given Time](solutions/misc/1450.json) (Rating: 1129.3)
+- [#1451 Rearrange Words in a Sentence](solutions/misc/1451.json) (Rating: 1309.3)
+- [#1452 People Whose List of Favorite Companies Is Not a Subset of Another List](solutions/misc/1452.json) (Rating: 1562.9)
+- [#1453 Maximum Number of Darts Inside of a Circular Dartboard](solutions/misc/1453.json) (Rating: 2201.8)
+- [#1455 Check If a Word Occurs As a Prefix of Any Word in a Sentence](solutions/misc/1455.json) (Rating: 1125.6)
