@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1398`
-- **Solved Problems**: `1075` (total solution entries: `1076`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `322`
+- **Next Problem ID**: `1404`
+- **Solved Problems**: `1080` (total solution entries: `1081`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `323`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -159,7 +159,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 413 | **Rating Avg (Min–Max)**: 1534 (1084–2863)
+- **Count**: 418 | **Rating Avg (Min–Max)**: 1534 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -574,3 +574,8 @@
 - [#1394 Find Lucky Integer in an Array](solutions/misc/1394.json) (Rating: 1118.1)
 - [#1395 Count Number of Teams](solutions/misc/1395.json) (Rating: 1343.6)
 - [#1396 Design Underground System](solutions/misc/1396.json) (Rating: 1464.5)
+- [#1399 Count Largest Group](solutions/misc/1399.json) (Rating: 1341.0)
+- [#1400 Construct K Palindrome Strings](solutions/misc/1400.json) (Rating: 1530.5)
+- [#1401 Circle and Rectangle Overlapping](solutions/misc/1401.json) (Rating: 1709.0)
+- [#1402 Reducing Dishes](solutions/misc/1402.json) (Rating: 1679.3)
+- [#1403 Minimum Subsequence in Non-Increasing Order](solutions/misc/1403.json) (Rating: 1288.2)
