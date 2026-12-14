@@ -1,0 +1,310 @@
+{
+  "problemId": 1462,
+  "titleSlug": "course-schedule-iv",
+  "title": "Course Schedule IV",
+  "titleZh": "課程表 IV",
+  "difficulty": "Medium",
+  "rating": 1692.6,
+  "contest": "Biweekly Contest 27",
+  "leetcodeUrl": "https://leetcode.com/problems/course-schedule-iv/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Topological Sort"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "numCourses": "課程總數（編號 0 至 numCourses - 1），對應模板中的節點數 n",
+    "prerequisites": "先修關係串列，每組 [u, v] 代表有向邊 u -> v，對應模板中的 edges",
+    "queries": "查詢串列，每組 [u, v] 詢問課程 u 是否為課程 v 的直接或間接先修課",
+    "graph": "鄰接表，記錄每門課程 u 指向其後續課程 v 的有向邊",
+    "in_degree": "入度陣列，統計每門課程尚未處理完成的先修課數量",
+    "prereq_sets": "先修課集合陣列，prereq_sets[v] 記錄課程 v 的所有直接與間接先修課",
+    "queue": "雙端佇列，存放目前入度為 0 的課程節點",
+    "curr_node": "當前從佇列取出進行拓撲擴展的課程節點",
+    "next_node": "當前課程指向的後續課程節點"
+  },
+  "complexity": {
+    "time": "O((V + E) * V + Q)",
+    "space": "O(V^2)"
+  },
+  "summary": "套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py），並在 BFS 推進過程中向下游傳遞祖先集合（先修課集合）。由於題目保證先修關係構成有向無環圖（DAG），當某門課程 curr_node 的入度歸零並出列時，其 prereq_sets[curr_node] 已完整收集所有直接與間接先修課；此時遍歷每門後續課程 next_node，將 curr_node 本身與 prereq_sets[curr_node] 併入 prereq_sets[next_node]，再遞減入度並於入度歸零時入列。待拓撲排序完成後，每筆查詢 [u, v] 僅需檢查 u 是否屬於 prereq_sets[v]，即可於 O(1) 時間內回答。",
+  "entryPoint": "checkIfPrerequisite",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List, Set",
+    "",
+    "",
+    "class Solution:",
+    "    def checkIfPrerequisite(self, numCourses: int, prerequisites: List[List[int]], queries: List[List[int]]) -> List[bool]:",
+    "        graph = [[] for _ in range(numCourses)]",
+    "        in_degree = [0 for _ in range(numCourses)]",
+    "        for u, v in prerequisites:",
+    "            graph[u].append(v)",
+    "            in_degree[v] += 1",
+    "",
+    "        prereq_sets: List[Set[int]] = [set() for _ in range(numCourses)]  # <- [NEW] 維護每門課程的所有直接與間接先修課集合",
+    "        queue = deque([i for i in range(numCourses) if in_degree[i] == 0])",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            for next_node in graph[curr_node]:",
+    "                prereq_sets[next_node].add(curr_node)  # <- [NEW] 將當前課程加入後續課程的直接先修課集合",
+    "                prereq_sets[next_node].update(prereq_sets[curr_node])  # <- [NEW] 將當前課程的所有間接先修課傳遞併入後續課程集合",
+    "                in_degree[next_node] -= 1",
+    "                if in_degree[next_node] == 0:",
+    "                    queue.append(next_node)",
+    "",
+    "        return [u in prereq_sets[v] for u, v in queries]  # <- [MOD] 透過集合成員查詢於 O(1) 時間逐一回答先修課詢問"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List, Set\n\n\nclass Solution:\n    def checkIfPrerequisite(self, numCourses: int, prerequisites: List[List[int]], queries: List[List[int]]) -> List[bool]:\n        graph = [[] for _ in range(numCourses)]\n        in_degree = [0 for _ in range(numCourses)]\n        for u, v in prerequisites:\n            graph[u].append(v)\n            in_degree[v] += 1\n\n        prereq_sets: List[Set[int]] = [[new|[set() for _ in range(numCourses)]|Track all direct and indirect prerequisite courses for each course|維護每門課程的所有直接與間接先修課集合]]\n        queue = deque([i for i in range(numCourses) if in_degree[i] == 0])\n        while queue:\n            curr_node = queue.popleft()\n            for next_node in graph[curr_node]:\n                [[new|prereq_sets[next_node].add(curr_node)|Record curr_node as a direct prerequisite of next_node|將當前課程加入後續課程的直接先修課集合]]\n                [[new|prereq_sets[next_node].update(prereq_sets[curr_node])|Propagate all transitive prerequisites from curr_node to next_node|將當前課程的所有間接先修課傳遞併入後續課程集合]]\n                in_degree[next_node] -= 1\n                if in_degree[next_node] == 0:\n                    queue.append(next_node)\n\n        [[mod|return [u in prereq_sets[v] for u, v in queries]|Answer each prerequisite query in O(1) via set membership lookup|透過集合成員查詢於 O(1) 時間逐一回答先修課詢問]]\n",
+  "testCases": [
+    {
+      "input": {
+        "numCourses": 2,
+        "prerequisites": [
+          [
+            1,
+            0
+          ]
+        ],
+        "queries": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        false,
+        true
+      ]
+    },
+    {
+      "input": {
+        "numCourses": 2,
+        "prerequisites": [],
+        "queries": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        false,
+        false
+      ]
+    },
+    {
+      "input": {
+        "numCourses": 3,
+        "prerequisites": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "queries": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ]
+    },
+    {
+      "input": {
+        "numCourses": 6,
+        "prerequisites": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "queries": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "input": {
+        "numCourses": 5,
+        "prerequisites": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "queries": [
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "input": {
+        "numCourses": 4,
+        "prerequisites": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "queries": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    }
+  ]
+}

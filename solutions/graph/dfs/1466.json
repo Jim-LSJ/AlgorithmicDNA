@@ -1,0 +1,204 @@
+{
+  "problemId": 1466,
+  "titleSlug": "reorder-routes-to-make-all-paths-lead-to-the-city-zero",
+  "title": "Reorder Routes to Make All Paths Lead to the City Zero",
+  "titleZh": "重新規劃路線",
+  "difficulty": "Medium",
+  "rating": 1633.6,
+  "contest": "Weekly Contest 191",
+  "leetcodeUrl": "https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "n": "城市總數（編號 0 至 n - 1），對應模板中的 n",
+    "connections": "輸入的單向道路列表，每筆 [u, v] 代表由城市 u 指向城市 v 的原始有向邊",
+    "graph": "由 connections 建構的帶權無向鄰接表，每筆 (neighbor, cost) 記錄相鄰城市與反轉代價，對應模板中的 graph",
+    "u": "建構鄰接表時原始有向邊的起點城市編號",
+    "v": "建構鄰接表時原始有向邊的終點城市編號",
+    "visited": "記錄各城市是否已造訪過的布林陣列，防止無向樹走回父節點，對應模板中的 visited",
+    "dfs": "遞迴深度優先搜尋函式，回傳以 node 為根的子樹向外走訪時需要反轉的道路總數，對應模板中的 dfs",
+    "node": "DFS 當前正在造訪的城市編號，對應模板中的 node",
+    "changes": "累加當前子樹所需反轉的道路次數，取代模板中的 order",
+    "neighbor": "當前城市在鄰接表中的相鄰城市編號，對應模板中的 neighbor",
+    "cost": "由當前城市前往 neighbor 的反轉代價（1 表示原始道路背離 0 號城市需反轉，0 表示已朝向 0 號城市）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "題目給定一棵由 n 座城市與 n - 1 條單向道路組成的有向樹，要求反轉最少的道路使所有城市都能抵達 0 號城市。將每條原始有向邊 u -> v 轉換為無向帶權鄰接表 graph：加入 (v, 1) 表示沿原始方向離開 0 號城市時必須反轉此邊，同時加入 (u, 0) 表示該邊原本即朝向 0 號城市無須反轉。接著以布林陣列 visited 輔助，從 0 號城市啟動深度優先搜尋（DFS）向外遍歷整棵樹；每次走訪尚未造訪的相鄰城市 neighbor 時，將該邊的反轉代價 cost 加上遞迴呼叫 dfs(neighbor) 的結果累加至 changes。由於每個節點與每條邊皆僅走訪常數次，時間與空間複雜度均為 O(n)。",
+  "entryPoint": "minReorder",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minReorder(self, n: int, connections: List[List[int]]) -> int:",
+    "        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]",
+    "        for u, v in connections:",
+    "            graph[u].append((v, 1))  # <- [NEW] 記錄原始有向邊 u -> v 並標記代價 1（從 0 號城市向外走訪時需反轉）",
+    "            graph[v].append((u, 0))  # <- [NEW] 記錄反向輔助邊 v -> u 並標記代價 0（代表原始道路已朝向 0 號城市）",
+    "",
+    "        visited = [False] * n",
+    "",
+    "        def dfs(node: int) -> int:",
+    "            visited[node] = True",
+    "            changes = 0  # <- [MOD] 以區域變數累計當前子樹所需反轉的道路次數，取代模板中的走訪順序列表",
+    "            for neighbor, cost in graph[node]:  # <- [MOD] 從帶權鄰接表同時解包相鄰城市與該邊的反轉代價",
+    "                if not visited[neighbor]:",
+    "                    changes += cost + dfs(neighbor)  # <- [MOD] 累加當前邊的反轉代價與遞迴探索子樹所得的反轉總數",
+    "            return changes",
+    "",
+    "        return dfs(0)"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def minReorder(self, n: int, connections: List[List[int]]) -> int:\n        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]\n        for u, v in connections:\n            [[new|graph[u].append((v, 1))|Record original directed edge u -> v with cost 1 (requires reversal when moving away from city 0)|記錄原始有向邊 u -> v 並標記代價 1（從 0 號城市向外走訪時需反轉）]]\n            [[new|graph[v].append((u, 0))|Record reverse edge v -> u with cost 0 (already pointing toward city 0)|記錄反向輔助邊 v -> u 並標記代價 0（代表原始道路已朝向 0 號城市）]]\n\n        visited = [False] * n\n\n        def dfs(node: int) -> int:\n            visited[node] = True\n            [[mod|changes = 0|Accumulate reversal count for the current subtree instead of recording traversal order|以區域變數累計當前子樹所需反轉的道路次數，取代模板中的走訪順序列表]]\n            [[mod|for neighbor, cost in graph[node]:|Unpack both the adjacent city and its reversal cost from the weighted adjacency list|從帶權鄰接表同時解包相鄰城市與該邊的反轉代價]]\n                if not visited[neighbor]:\n                    [[mod|changes += cost + dfs(neighbor)|Accumulate the current edge reversal cost plus the recursive count from the child subtree|累加當前邊的反轉代價與遞迴探索子樹所得的反轉總數]]\n            return changes\n\n        return dfs(0)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "connections": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 5,
+        "connections": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 3,
+        "connections": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 5,
+        "connections": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 5,
+        "connections": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 2,
+        "connections": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2,
+        "connections": [
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

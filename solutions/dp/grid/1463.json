@@ -1,0 +1,248 @@
+{
+  "problemId": 1463,
+  "titleSlug": "cherry-pickup-ii",
+  "title": "Cherry Pickup II",
+  "titleZh": "摘櫻桃 II",
+  "difficulty": "Hard",
+  "rating": 1956.7,
+  "contest": "Biweekly Contest 27",
+  "leetcodeUrl": "https://leetcode.com/problems/cherry-pickup-ii/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m × n 網格，grid[r][c] 表示該格可採收的櫻桃數量",
+    "m": "網格的總列數 len(grid)",
+    "n": "網格的總欄數 len(grid[0])",
+    "dp": "滾動二維 DP 表格，dp[c1][c2] 表示兩台機器人分別位於下一列欄索引 c1 與 c2 時，從該列走到底部可採收的最大櫻桃數",
+    "r": "由下往上迭代的當前列索引（範圍 m - 1 遞減至 0）",
+    "next_dp": "當前列 r 的滾動二維 DP 表格，用於儲存由下一列轉移計算出的最大櫻桃數",
+    "c1": "機器人 1 在當前列 r 所在的欄索引",
+    "c2": "機器人 2 在當前列 r 所在的欄索引",
+    "best_next": "從下一列兩台機器人最多 3 × 3 種合法移動組合中取得的最大後續櫻桃數",
+    "nc1": "機器人 1 移動至下一列後的候選欄索引（c1 - 1、c1 或 c1 + 1）",
+    "nc2": "機器人 2 移動至下一列後的候選欄索引（c2 - 1、c2 或 c2 + 1）",
+    "cherries": "兩台機器人在當前列 r 所採收的櫻桃數（若 c1 == c2 位於同格則僅計一次）"
+  },
+  "complexity": {
+    "time": "O(m * n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "套用由下往上的滾動二維網格動態規劃（2D Grid DP）求解雙機器人同步採收最大櫻桃數的問題。由於兩台機器人每步皆同步向下移動一列，第 r 列的狀態僅需以兩台機器人的欄索引對 (c1, c2) 表示，定義 dp[c1][c2] 為兩台機器人從當前列分別位於 c1 與 c2 出發、走到底部所能採收的最大櫻桃總數。初始化 dp 為 n × n 的全零表格（代表網格底部的第 m 列邊界），接著令列索引 r 由 m - 1 遞減至 0 逐層建構 next_dp：對每組 (c1, c2)，枚舉兩台機器人在下一列各自向左下、正下、右下移動的 3 × 3 種合法組合 (nc1, nc2) 以取得最大值 best_next；當前列採收量 cherries 在 c1 == c2 重合於同一格時僅計算一次 grid[r][c1]，否則加總兩格 grid[r][c1] + grid[r][c2]，並令 next_dp[c1][c2] = cherries + best_next。完成所有列的滾動更新後，直接回傳兩台機器人初始起點對應的 dp[0][n - 1]。時間複雜度為 O(m * n^2)，滾動陣列將空間複雜度壓縮至 O(n^2)。",
+  "entryPoint": "cherryPickup",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def cherryPickup(self, grid: List[List[int]]) -> int:",
+    "        m, n = len(grid), len(grid[0])",
+    "        dp = [[0] * n for _ in range(n)]  # <- [MOD] 建立 n × n 滾動 DP 表，以兩台機器人的欄索引 (c1, c2) 為狀態並初始化底部邊界為 0",
+    "        for r in range(m - 1, -1, -1):  # <- [MOD] 改為由底列 m - 1 往上遞減至第 0 列逐層推進",
+    "            next_dp = [[0] * n for _ in range(n)]",
+    "            for c1 in range(n):",
+    "                for c2 in range(n):",
+    "                    best_next = 0",
+    "                    for nc1 in (c1 - 1, c1, c1 + 1):  # <- [NEW] 枚舉兩台機器人往下一列（左下、正下、右下）的 3 × 3 種合法移動組合",
+    "                        if 0 <= nc1 < n:",
+    "                            for nc2 in (c2 - 1, c2, c2 + 1):",
+    "                                if 0 <= nc2 < n and dp[nc1][nc2] > best_next:",
+    "                                    best_next = dp[nc1][nc2]",
+    "                    cherries = grid[r][c1] if c1 == c2 else grid[r][c1] + grid[r][c2]  # <- [NEW] 若兩台機器人位於同格 (c1 == c2)，該格櫻桃僅採收一次",
+    "                    next_dp[c1][c2] = cherries + best_next  # <- [MOD] 狀態轉移為當前列採收量加上下一列最佳後續總和",
+    "            dp = next_dp",
+    "        return dp[0][n - 1]  # <- [MOD] 回傳機器人分別從左上 (0, 0) 與右上 (0, n - 1) 出發的最大櫻桃數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def cherryPickup(self, grid: List[List[int]]) -> int:\n        m, n = len(grid), len(grid[0])\n        [[mod|dp = [[0] * n for _ in range(n)]|Use an n x n rolling DP table indexed by robot columns (c1, c2), initialized to 0 below the bottom row|建立 n × n 滾動 DP 表，以兩台機器人的欄索引 (c1, c2) 為狀態並初始化底部邊界為 0]]\n        [[mod|for r in range(m - 1, -1, -1):|Iterate rows bottom-up from m - 1 down to 0|改為由底列 m - 1 往上遞減至第 0 列逐層推進]]\n            next_dp = [[0] * n for _ in range(n)]\n            for c1 in range(n):\n                for c2 in range(n):\n                    best_next = 0\n                    [[new|for nc1 in (c1 - 1, c1, c1 + 1):|Enumerate all 3 x 3 valid next-row moves (down-left, down, down-right) for both robots|枚舉兩台機器人往下一列（左下、正下、右下）的 3 × 3 種合法移動組合]]\n                        if 0 <= nc1 < n:\n                            for nc2 in (c2 - 1, c2, c2 + 1):\n                                if 0 <= nc2 < n and dp[nc1][nc2] > best_next:\n                                    best_next = dp[nc1][nc2]\n                    [[new|cherries = grid[r][c1] if c1 == c2 else grid[r][c1] + grid[r][c2]|Count the cell once if both robots stand on the same column (c1 == c2)|若兩台機器人位於同格 (c1 == c2)，該格櫻桃僅採收一次]]\n                    [[mod|next_dp[c1][c2] = cherries + best_next|Transition by adding current-row cherries to the best reachable next-row value|狀態轉移為當前列採收量加上下一列最佳後續總和]]\n            dp = next_dp\n        [[mod|return dp[0][n - 1]|Return maximum cherries starting from (0, 0) and (0, n - 1)|回傳機器人分別從左上 (0, 0) 與右上 (0, n - 1) 出發的最大櫻桃數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            2,
+            5,
+            1
+          ],
+          [
+            1,
+            5,
+            5
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            2,
+            0,
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            5,
+            4,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            3,
+            0,
+            0,
+            6
+          ]
+        ]
+      },
+      "expected": 28
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            100,
+            0
+          ],
+          [
+            1,
+            100,
+            1
+          ]
+        ]
+      },
+      "expected": 203
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            10,
+            5,
+            20
+          ],
+          [
+            1,
+            50,
+            2
+          ]
+        ]
+      },
+      "expected": 82
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            10,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 12
+    }
+  ]
+}
