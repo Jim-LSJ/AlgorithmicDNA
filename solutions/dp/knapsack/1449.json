@@ -1,0 +1,169 @@
+{
+  "problemId": 1449,
+  "titleSlug": "form-largest-integer-with-digits-that-add-up-to-target",
+  "title": "Form Largest Integer With Digits That Add up to Target",
+  "titleZh": "數位成本和為目標值的最大數字",
+  "difficulty": "Hard",
+  "rating": 1927.4,
+  "contest": "Biweekly Contest 26",
+  "leetcodeUrl": "https://leetcode.com/problems/form-largest-integer-with-digits-that-add-up-to-target/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Knapsack Problem",
+    "Complete Knapsack"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_3.py",
+  "variableMapping": {
+    "cost": "長度為 9 的整數陣列，cost[i] 表示繪製數位 i + 1 所需的成本，對應完全背包的物品清單 items",
+    "target": "必須恰好花費的目標總成本，對應完全背包的目標容量 target",
+    "dp": "一維整數動態規劃陣列，dp[x] 表示恰好花費成本 x 時最多可組出的數位個數（-1 表示無法湊出）",
+    "item": "當前枚舉的數位成本（外層迴圈遍歷 cost，對應模板中的 item）",
+    "x": "當前更新的累計成本容量（內層正向遍歷 range(item, target + 1)，允許同一數位無限次重複選取）",
+    "res": "貪心還原最大整數時依序收集數位字元的列表",
+    "rem": "還原階段目前剩餘待分配的目標成本",
+    "digit": "還原階段由 9 遞減至 1 枚舉的候選數位",
+    "c": "當前候選數位 digit 對應的單次繪製成本 cost[digit - 1]"
+  },
+  "complexity": {
+    "time": "O(target)",
+    "space": "O(target)"
+  },
+  "summary": "本題為完全背包（Complete Knapsack）求最優位數並搭配貪心路徑還原的經典題型，以 knapsack_3.py 的完全背包正向遍歷框架為基礎進行變形。由於位數越多數值一定越大、位數相同時高位數位越大數值越大，因此可分兩階段求解：第一階段定義 dp[x] 為恰好花費成本 x 時所能組出的最大數位個數，初始化 dp = [-1] * (target + 1) 與 dp[0] = 0，外層遍歷每個數位成本 item、內層正向遍歷容量 x 從 item 到 target，僅從可達狀態（dp[x - item] != -1）轉移並取最大位數；若 dp[target] == -1 代表無法恰好湊出目標成本，直接回傳 \"0\"。第二階段從數位 9 遞減至 1 進行貪心還原：只要剩餘成本 rem 足夠支付該數位成本 c 且滿足 dp[rem] == dp[rem - c] + 1（代表選取該數位位於最優長度路徑上），便持續將該數位加入結果並扣除成本。因數位種類固定為 9 個常數，時間與空間複雜度皆為 O(target)。",
+  "entryPoint": "largestNumber",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def largestNumber(self, cost: List[int], target: int) -> str:",
+    "        dp = [-1] * (target + 1)  # <- [MOD] 初始化 DP 狀態為 -1 表示無法湊出，改為記錄最大位數而非組合數",
+    "        dp[0] = 0",
+    "",
+    "        for item in cost:",
+    "            for x in range(item, target + 1):",
+    "                if dp[x - item] != -1 and dp[x - item] + 1 > dp[x]:  # <- [MOD] 僅從可達狀態轉移，最大化可組出的總位數",
+    "                    dp[x] = dp[x - item] + 1",
+    "",
+    "        if dp[target] == -1:  # <- [NEW] 若目標成本無法恰好湊出，直接回傳 \"0\"",
+    "            return \"0\"",
+    "",
+    "        res: List[str] = []",
+    "        rem = target",
+    "        for digit in range(9, 0, -1):  # <- [NEW] 由大到小枚舉數位 9 至 1 貪心還原，確保字典序與數值最大",
+    "            c = cost[digit - 1]",
+    "            while rem >= c and dp[rem] == dp[rem - c] + 1:  # <- [NEW] 只要選取當前數位能維持最優位數轉移，便重複加入結果並扣除成本",
+    "                res.append(str(digit))",
+    "                rem -= c",
+    "",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def largestNumber(self, cost: List[int], target: int) -> str:\n        [[mod|dp = [-1] * (target + 1)|Initialize DP states to -1 (unreachable) to track maximum digit count instead of combination count|初始化 DP 狀態為 -1 表示無法湊出，改為記錄最大位數而非組合數]]\n        dp[0] = 0\n\n        for item in cost:\n            for x in range(item, target + 1):\n                [[mod|if dp[x - item] != -1 and dp[x - item] + 1 > dp[x]:|Transition only from reachable states to maximize total digit count|僅從可達狀態轉移，最大化可組出的總位數]]\n                    dp[x] = dp[x - item] + 1\n\n        [[new|if dp[target] == -1:|Return \"0\" early if exact target cost is unreachable|若目標成本無法恰好湊出，直接回傳 \"0\"]]\n            return \"0\"\n\n        res: List[str] = []\n        rem = target\n        [[new|for digit in range(9, 0, -1):|Greedily reconstruct from digit 9 down to 1 to maximize lexicographical value|由大到小枚舉數位 9 至 1 貪心還原，確保字典序與數值最大]]\n            c = cost[digit - 1]\n            [[new|while rem >= c and dp[rem] == dp[rem - c] + 1:|Repeatedly pick current digit whenever it lies on an optimal length transition|只要選取當前數位能維持最優位數轉移，便重複加入結果並扣除成本]]\n                res.append(str(digit))\n                rem -= c\n\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "cost": [
+          4,
+          3,
+          2,
+          5,
+          6,
+          7,
+          2,
+          5,
+          5
+        ],
+        "target": 9
+      },
+      "expected": "7772"
+    },
+    {
+      "input": {
+        "cost": [
+          7,
+          6,
+          5,
+          5,
+          5,
+          6,
+          8,
+          7,
+          8
+        ],
+        "target": 12
+      },
+      "expected": "85"
+    },
+    {
+      "input": {
+        "cost": [
+          2,
+          4,
+          6,
+          2,
+          4,
+          6,
+          4,
+          4,
+          4
+        ],
+        "target": 5
+      },
+      "expected": "0"
+    },
+    {
+      "input": {
+        "cost": [
+          6,
+          10,
+          15,
+          40,
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "target": 47
+      },
+      "expected": "32211"
+    },
+    {
+      "input": {
+        "cost": [
+          5,
+          1,
+          5,
+          5,
+          5,
+          1,
+          5,
+          5,
+          5
+        ],
+        "target": 1
+      },
+      "expected": "6"
+    },
+    {
+      "input": {
+        "cost": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "target": 9
+      },
+      "expected": "999"
+    }
+  ]
+}

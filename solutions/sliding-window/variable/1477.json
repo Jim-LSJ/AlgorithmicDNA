@@ -1,0 +1,192 @@
+{
+  "problemId": 1477,
+  "titleSlug": "find-two-non-overlapping-sub-arrays-each-with-target-sum",
+  "title": "Find Two Non-overlapping Sub-arrays Each With Target Sum",
+  "titleZh": "找兩個和為目標值且不重疊的子陣列",
+  "difficulty": "Medium",
+  "rating": 1850.6,
+  "contest": "Biweekly Contest 28",
+  "leetcodeUrl": "https://leetcode.com/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Dynamic Programming",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "arr": "輸入的正整數陣列",
+    "target": "目標子陣列總和",
+    "n": "陣列 arr 的長度",
+    "INF": "表示尚未找到合法子陣列的無窮大哨兵值",
+    "min_len": "前綴最小值陣列，min_len[i] 表示索引 0..i 內和為 target 的最短子陣列長度",
+    "best_so_far": "目前為止所見和為 target 的最短子陣列長度",
+    "ans": "兩段不重疊且和為 target 的子陣列最小總長度",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "total": "目前滑動視窗 [left, right] 內的元素總和",
+    "curr_len": "當前和恰好等於 target 的滑動視窗長度"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在正整數陣列 arr 中找出兩個互不重疊且元素總和皆等於 target 的連續子陣列，使兩者長度總和最小。由於陣列元素皆為正整數（arr[i] >= 1），視窗總和對擴張右邊界與收縮左邊界具嚴格單調性，因此可套用可變長度滑動視窗模板（variable_1.py）以 O(n) 時間找出所有以 right 結尾且總和為 target 的視窗。為了在不重疊的條件下配對前一段最佳子陣列，額外維護前綴最小值陣列 min_len，其中 min_len[i] 記錄索引 0 至 i 範圍內和為 target 的最短子陣列長度；每當視窗 [left, right] 滿足 total == target 時，查詢 min_len[left - 1] 即可取得嚴格位於目前視窗左側的最短合法子陣列，並以 curr_len + min_len[left - 1] 更新全域最小總長度 ans。左右指標各最多遍歷陣列一次，時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "minSumOfLengths",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minSumOfLengths(self, arr: List[int], target: int) -> int:",
+    "        n = len(arr)",
+    "        INF = math.inf",
+    "        min_len = [INF] * n  # <- [NEW] 新增前綴 DP 陣列，記錄每個索引（含）之前最短合法子陣列的長度",
+    "        best_so_far = INF",
+    "        ans = INF",
+    "        left = 0",
+    "        total = 0",
+    "",
+    "        for right in range(n):",
+    "            # expand",
+    "            total += arr[right]",
+    "",
+    "            # shrink",
+    "            while total > target:",
+    "                total -= arr[left]",
+    "                left += 1",
+    "",
+    "            # update",
+    "            if total == target:  # <- [MOD] 僅在視窗總和恰好等於 target 時更新答案",
+    "                curr_len = right - left + 1",
+    "                if left > 0 and min_len[left - 1] < INF:  # <- [NEW] 檢查左邊界之前是否存在不重疊的合法子陣列",
+    "                    ans = min(ans, curr_len + min_len[left - 1])  # <- [MOD] 將目前視窗長度與左方最短不重疊子陣列長度相加並更新最小總長",
+    "                best_so_far = min(best_so_far, curr_len)  # <- [NEW] 維護截至右邊界為止見過的最短合法子陣列長度",
+    "            min_len[right] = best_so_far  # <- [NEW] 將截至右邊界的最短合法長度寫入前綴表",
+    "",
+    "        return -1 if ans == INF else int(ans)  # <- [MOD] 若找不到兩段不重疊子陣列則回傳 -1，否則回傳最小總長度整數"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def minSumOfLengths(self, arr: List[int], target: int) -> int:\n        n = len(arr)\n        INF = math.inf\n        [[new|min_len = [INF] * n|Prefix DP array storing minimum valid subarray length ending at or before each index|新增前綴 DP 陣列，記錄每個索引（含）之前最短合法子陣列的長度]]\n        best_so_far = INF\n        ans = INF\n        left = 0\n        total = 0\n\n        for right in range(n):\n            # expand\n            total += arr[right]\n\n            # shrink\n            while total > target:\n                total -= arr[left]\n                left += 1\n\n            # update\n            [[mod|if total == target:|Only update when window sum equals target exactly|僅在視窗總和恰好等於 target 時更新答案]]\n                curr_len = right - left + 1\n                [[new|if left > 0 and min_len[left - 1] < INF:|Check if a non-overlapping valid subarray exists strictly before left|檢查左邊界之前是否存在不重疊的合法子陣列]]\n                    [[mod|ans = min(ans, curr_len + min_len[left - 1])|Combine current window length with best non-overlapping prefix length|將目前視窗長度與左方最短不重疊子陣列長度相加並更新最小總長]]\n                [[new|best_so_far = min(best_so_far, curr_len)|Track shortest valid subarray length seen up to right|維護截至右邊界為止見過的最短合法子陣列長度]]\n            [[new|min_len[right] = best_so_far|Record prefix minimum length ending at or before right|將截至右邊界的最短合法長度寫入前綴表]]\n\n        [[mod|return -1 if ans == INF else int(ans)|Return -1 if no two non-overlapping subarrays exist, else integer minimum length|若找不到兩段不重疊子陣列則回傳 -1，否則回傳最小總長度整數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          3,
+          2,
+          2,
+          4,
+          3
+        ],
+        "target": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [
+          7,
+          3,
+          4,
+          7
+        ],
+        "target": 7
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [
+          4,
+          3,
+          2,
+          6,
+          2,
+          3,
+          4
+        ],
+        "target": 6
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "arr": [
+          5,
+          5,
+          4,
+          4,
+          5
+        ],
+        "target": 3
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "arr": [
+          3,
+          1,
+          1,
+          1,
+          5,
+          1,
+          2,
+          1
+        ],
+        "target": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          4,
+          4
+        ],
+        "target": 6
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          6,
+          1
+        ],
+        "target": 7
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          2,
+          3,
+          2,
+          6,
+          7,
+          2,
+          1,
+          4,
+          8
+        ],
+        "target": 5
+      },
+      "expected": 4
+    }
+  ]
+}

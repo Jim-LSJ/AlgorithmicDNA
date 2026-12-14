@@ -1,0 +1,153 @@
+{
+  "problemId": 1444,
+  "titleSlug": "number-of-ways-of-cutting-a-pizza",
+  "title": "Number of Ways of Cutting a Pizza",
+  "titleZh": "切披薩的方案數",
+  "difficulty": "Hard",
+  "rating": 2126.7,
+  "contest": "Weekly Contest 188",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-of-cutting-a-pizza/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Memoization",
+    "Matrix",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "pizza": "輸入的 m × n 字元矩陣，'A' 表示蘋果，'.' 表示空白格",
+    "k": "需要切出的披薩總片數（總計進行 k - 1 次切割）",
+    "MOD": "方案數取模常數 10^9 + 7",
+    "m": "披薩矩陣的列數 len(pizza)",
+    "n": "披薩矩陣的欄數 len(pizza[0])",
+    "apples": "大小為 (m + 1) × (n + 1) 的二維後綴和表，apples[i][j] 表示右下子矩形 (i..m-1, j..n-1) 內的蘋果總數",
+    "dp": "大小為 m × n 的二維 DP 表，dp[i][j] 表示將右下子矩形 (i..m-1, j..n-1) 切成當前片數的合法方案數",
+    "next_dp": "滾動更新用的下一輪二維 DP 表，對應多切一刀後的方案數",
+    "i": "目前子矩形左上角的列索引",
+    "j": "目前子矩形左上角的欄索引",
+    "total": "目前狀態 (i, j) 枚舉所有合法水平與垂直切割後的方案數總和（對 MOD 取模）",
+    "nr": "水平切割後剩餘下方子矩形的新起始列索引（i + 1 <= nr < m）",
+    "nc": "垂直切割後剩餘右方子矩形的新起始欄索引（j + 1 <= nc < n）"
+  },
+  "complexity": {
+    "time": "O(k * m * n * (m + n))",
+    "space": "O(m * n)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）模板，結合二維後綴和與滾動二維表自底向上求解。首先由右下角往左上角預處理二維後綴和表 apples[i][j]，記錄子矩形 (i..m-1, j..n-1) 內的蘋果總數，使任意切出區塊的蘋果數量皆能在 O(1) 時間內驗證。接著初始化切為 1 片的基底狀態：若 apples[i][j] > 0 則 dp[i][j] = 1，否則為 0。隨後依序進行 k - 1 輪滾動更新，對每個仍有蘋果的子矩形 (i, j)，枚舉所有水平切割位置 nr（確保切出的上方區塊 apples[i][j] - apples[nr][j] > 0）累加 dp[nr][j]，並枚舉所有垂直切割位置 nc（確保切出的左方區塊 apples[i][j] - apples[i][nc] > 0）累加 dp[i][nc]，全程對 10^9 + 7 取模。經過 k - 1 輪滾動後，dp[0][0] 即為整塊披薩切成 k 片的合法方案數。時間複雜度為 O(k * m * n * (m + n))，空間複雜度為 O(m * n)。",
+  "entryPoint": "ways",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def ways(self, pizza: List[str], k: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        m, n = len(pizza), len(pizza[0])",
+    "        apples = [[0] * (n + 1) for _ in range(m + 1)]  # <- [NEW] 建立二維後綴和表，O(1) 查詢任意右下子矩形內的蘋果數",
+    "        for i in range(m - 1, -1, -1):",
+    "            for j in range(n - 1, -1, -1):",
+    "                apples[i][j] = (",
+    "                    (1 if pizza[i][j] == \"A\" else 0)",
+    "                    + apples[i + 1][j]",
+    "                    + apples[i][j + 1]",
+    "                    - apples[i + 1][j + 1]",
+    "                )",
+    "",
+    "        dp = [[1 if apples[i][j] > 0 else 0 for j in range(n)] for i in range(m)]  # <- [MOD] 基底狀態（1 片）：子矩形含至少一顆蘋果則為 1，否則為 0",
+    "        for _ in range(1, k):  # <- [NEW] 外層按切割次數滾動更新二維 DP 表共 k - 1 輪",
+    "            next_dp = [[0] * n for _ in range(m)]",
+    "            for i in range(m):",
+    "                for j in range(n):",
+    "                    if apples[i][j] == 0:",
+    "                        continue",
+    "                    total = 0",
+    "                    for nr in range(i + 1, m):",
+    "                        if apples[i][j] - apples[nr][j] > 0:  # <- [NEW] 驗證水平切出的上方區塊至少含有一顆蘋果",
+    "                            total = (total + dp[nr][j]) % MOD  # <- [MOD] 累加下方剩餘子矩形的方案數並對 10^9 + 7 取模",
+    "                    for nc in range(j + 1, n):",
+    "                        if apples[i][j] - apples[i][nc] > 0:  # <- [NEW] 驗證垂直切出的左方區塊至少含有一顆蘋果",
+    "                            total = (total + dp[i][nc]) % MOD  # <- [MOD] 累加右方剩餘子矩形的方案數並對 10^9 + 7 取模",
+    "                    next_dp[i][j] = total",
+    "            dp = next_dp",
+    "",
+    "        return dp[0][0]  # <- [MOD] 回傳整塊披薩起點 (0, 0) 的最終方案數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def ways(self, pizza: List[str], k: int) -> int:\n        MOD = 10**9 + 7\n        m, n = len(pizza), len(pizza[0])\n        [[new|apples = [[0] * (n + 1) for _ in range(m + 1)]|Build 2D suffix sum table to count apples in any sub-rectangle in O(1)|建立二維後綴和表，O(1) 查詢任意右下子矩形內的蘋果數]]\n        for i in range(m - 1, -1, -1):\n            for j in range(n - 1, -1, -1):\n                apples[i][j] = (\n                    (1 if pizza[i][j] == \"A\" else 0)\n                    + apples[i + 1][j]\n                    + apples[i][j + 1]\n                    - apples[i + 1][j + 1]\n                )\n\n        dp = [[[[mod|1 if apples[i][j] > 0 else 0|Base case for 1 piece: valid (1) iff sub-rectangle has at least one apple|基底狀態（1 片）：子矩形含至少一顆蘋果則為 1，否則為 0]] for j in range(n)] for i in range(m)]\n        [[new|for _ in range(1, k):|Roll the 2D DP table k - 1 times for each additional cut|外層按切割次數滾動更新二維 DP 表共 k - 1 輪]]\n            next_dp = [[0] * n for _ in range(m)]\n            for i in range(m):\n                for j in range(n):\n                    if apples[i][j] == 0:\n                        continue\n                    total = 0\n                    for nr in range(i + 1, m):\n                        [[new|if apples[i][j] - apples[nr][j] > 0:|Ensure horizontal cut upper slice contains at least one apple|驗證水平切出的上方區塊至少含有一顆蘋果]]\n                            [[mod|total = (total + dp[nr][j]) % MOD|Accumulate ways from lower remaining sub-rectangle modulo 10^9 + 7|累加下方剩餘子矩形的方案數並對 10^9 + 7 取模]]\n                    for nc in range(j + 1, n):\n                        [[new|if apples[i][j] - apples[i][nc] > 0:|Ensure vertical cut left slice contains at least one apple|驗證垂直切出的左方區塊至少含有一顆蘋果]]\n                            [[mod|total = (total + dp[i][nc]) % MOD|Accumulate ways from right remaining sub-rectangle modulo 10^9 + 7|累加右方剩餘子矩形的方案數並對 10^9 + 7 取模]]\n                    next_dp[i][j] = total\n            dp = next_dp\n\n        [[mod|return dp[0][0]|Return total ways for the full pizza starting at (0, 0)|回傳整塊披薩起點 (0, 0) 的最終方案數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "pizza": [
+          "A..",
+          "AAA",
+          "..."
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "pizza": [
+          "A..",
+          "AA.",
+          "..."
+        ],
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "pizza": [
+          "A..",
+          "A..",
+          "..."
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "pizza": [
+          "...",
+          "..."
+        ],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "pizza": [
+          "A"
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "pizza": [
+          "A"
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "pizza": [
+          "AA",
+          "AA"
+        ],
+        "k": 3
+      },
+      "expected": 2
+    }
+  ]
+}

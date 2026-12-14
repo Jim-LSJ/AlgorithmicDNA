@@ -1,0 +1,361 @@
+{
+  "problemId": 1483,
+  "titleSlug": "kth-ancestor-of-a-tree-node",
+  "title": "Kth Ancestor of a Tree Node",
+  "titleZh": "樹節點的第 K 個祖先",
+  "difficulty": "Hard",
+  "rating": 2115.1,
+  "contest": "Weekly Contest 193",
+  "leetcodeUrl": "https://leetcode.com/problems/kth-ancestor-of-a-tree-node/",
+  "officialTags": [
+    "Binary Search",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Design",
+    "Binary Lifting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.max_log": "倍增表的最大冪次層數，由節點數 n 的二進位位元長度決定",
+    "self.up": "二維倍增表，self.up[j][node] 儲存節點 node 的第 2^j 個祖先，不存在則為 -1",
+    "n": "樹中的節點總數（編號 0 至 n - 1）",
+    "parent": "輸入的父節點陣列，parent[i] 表示節點 i 的直接父節點，根節點為 -1",
+    "j": "目前處理的二進位冪次索引，對應向上跳躍 2^j 步",
+    "node": "目前所在的樹節點編號，查詢過程中會隨跳躍逐步更新為祖先節點",
+    "prev": "暫存節點 node 的第 2^(j - 1) 個祖先，作為倍增轉移的中繼節點",
+    "k": "剩餘需要向上查詢的祖先步數，透過位元右移逐位分解"
+  },
+  "complexity": {
+    "time": "O(n log n) init, O(log n) query",
+    "space": "O(n log n)"
+  },
+  "summary": "使用倍增法（Binary Lifting）預計算每個節點的 2^j 級祖先。建構時建立大小為 max_log x n 的二維表 self.up，第 0 層直接填入 parent，之後依序透過狀態轉移 self.up[j][node] = self.up[j - 1][self.up[j - 1][node]] 在 O(n log n) 時間內完成填表。查詢 getKthAncestor(node, k) 時，將 k 視為二進位表示逐位檢查：每當 k 的第 j 位為 1，就讓 node 透過 self.up[j][node] 向上跳躍 2^j 步；若過程中 j 超出最大層數或 node 變為 -1 則立即回傳 -1，達成單次查詢 O(log n) 的時間複雜度。",
+  "entryPoint": "TreeAncestor",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class TreeAncestor:",
+    "    def __init__(self, n: int, parent: List[int]) -> None:",
+    "        self.max_log: int = max(1, n.bit_length())",
+    "        self.up: List[List[int]] = [[-1] * n for _ in range(self.max_log)]  # <- [NEW] 建立倍增表，up[j][node] 儲存節點的第 2^j 個祖先",
+    "        self.up[0] = list(parent)",
+    "        for j in range(1, self.max_log):",
+    "            for node in range(n):",
+    "                prev = self.up[j - 1][node]",
+    "                if prev != -1:",
+    "                    self.up[j][node] = self.up[j - 1][prev]  # <- [NEW] 倍增狀態轉移：第 2^j 個祖先為第 2^(j-1) 個祖先再往上跳 2^(j-1) 步",
+    "",
+    "    def getKthAncestor(self, node: int, k: int) -> int:",
+    "        j = 0",
+    "        while k > 0 and node != -1:",
+    "            if k & 1:  # <- [NEW] 若 k 的第 j 個二進位位元為 1，則需向上跳躍 2^j 步",
+    "                if j >= self.max_log:  # <- [NEW] 若跳躍冪次超出樹的最大深度上限，代表不存在該祖先",
+    "                    return -1",
+    "                node = self.up[j][node]  # <- [NEW] 查表直接向上跳躍 2^j 層",
+    "            k >>= 1",
+    "            j += 1",
+    "        return node"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass TreeAncestor:\n    def __init__(self, n: int, parent: List[int]) -> None:\n        self.max_log: int = max(1, n.bit_length())\n        [[new|self.up: List[List[int]] = [[-1] * n for _ in range(self.max_log)]|Allocate binary lifting table where up[j][node] stores the 2^j-th ancestor|建立倍增表，up[j][node] 儲存節點的第 2^j 個祖先]]\n        self.up[0] = list(parent)\n        for j in range(1, self.max_log):\n            for node in range(n):\n                prev = self.up[j - 1][node]\n                if prev != -1:\n                    [[new|self.up[j][node] = self.up[j - 1][prev]|Binary lifting transition: 2^j-th ancestor is the 2^(j-1)-th ancestor of the 2^(j-1)-th ancestor|倍增狀態轉移：第 2^j 個祖先為第 2^(j-1) 個祖先再往上跳 2^(j-1) 步]]\n\n    def getKthAncestor(self, node: int, k: int) -> int:\n        j = 0\n        while k > 0 and node != -1:\n            [[new|if k & 1:|Check if the j-th bit of k is set to jump 2^j steps upward|若 k 的第 j 個二進位位元為 1，則需向上跳躍 2^j 步]]\n                [[new|if j >= self.max_log:|Guard against k exceeding the maximum possible tree height|若跳躍冪次超出樹的最大深度上限，代表不存在該祖先]]\n                    return -1\n                [[new|node = self.up[j][node]|Jump upward by 2^j levels using the precomputed table|查表直接向上跳躍 2^j 層]]\n            k >>= 1\n            j += 1\n        return node\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TreeAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor"
+        ],
+        "args": [
+          [
+            7,
+            [
+              -1,
+              0,
+              0,
+              1,
+              1,
+              2,
+              2
+            ]
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            6,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        0,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TreeAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor"
+        ],
+        "args": [
+          [
+            10,
+            [
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            9,
+            7
+          ],
+          [
+            9,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            9,
+            10
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        8,
+        7,
+        6,
+        5,
+        4,
+        2,
+        1,
+        0,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TreeAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor"
+        ],
+        "args": [
+          [
+            4,
+            [
+              -1,
+              0,
+              1,
+              2
+            ]
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            100
+          ],
+          [
+            2,
+            50000
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            10
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TreeAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor"
+        ],
+        "args": [
+          [
+            1,
+            [
+              -1
+            ]
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            50000
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TreeAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor",
+          "getKthAncestor"
+        ],
+        "args": [
+          [
+            6,
+            [
+              -1,
+              5,
+              4,
+              1,
+              0,
+              2
+            ]
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        5,
+        2,
+        4,
+        0,
+        -1,
+        4,
+        -1
+      ]
+    }
+  ]
+}

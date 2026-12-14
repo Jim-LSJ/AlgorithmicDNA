@@ -1,0 +1,166 @@
+{
+  "problemId": 1482,
+  "titleSlug": "minimum-number-of-days-to-make-m-bouquets",
+  "title": "Minimum Number of Days to Make m Bouquets",
+  "titleZh": "製作 m 束花所需的最少天數",
+  "difficulty": "Medium",
+  "rating": 1945.5,
+  "contest": "Weekly Contest 193",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/",
+  "officialTags": [
+    "Array",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "is_feasible": "單調可行性驗算函式，判斷在第 day 天時能否貪心製作出至少 m 束各由 k 朵相鄰已開花朵組成的花束",
+    "day": "可行性檢查中的候選等待天數",
+    "bouquets": "在當前候選天數 day 下已成功製作的花束數量",
+    "consecutive": "目前連續遇到且於第 day 天（含）前盛開的花朵數量",
+    "left": "半開區間 [left, right) 的左邊界，初始為 min(bloomDay)，最終收斂於最少可行天數",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 max(bloomDay) + 1",
+    "mid": "當前二分測試的候選天數"
+  },
+  "complexity": {
+    "time": "O(n log D)",
+    "space": "O(1)"
+  },
+  "summary": "在開花天數值域 [min(bloomDay), max(bloomDay)] 上套用最小可行解二分搜尋（solution-space_1）。若總花朵數小於 m * k 則必然無解，直接回傳 -1；否則由於等待天數越多、已盛開花朵越多，可製作的花束數對天數呈單調遞增，且在 max(bloomDay) 天時所有花朵皆已盛開，必然可行。每次驗算 is_feasible(day) 僅需 O(n) 線性掃描並貪心累計連續 k 朵已開花朵，搭配半開區間二分收斂至最少可行天數，整體時間複雜度為 O(n log D)（其中 D = max(bloomDay) - min(bloomDay)），額外空間複雜度為 O(1)。",
+  "entryPoint": "minDays",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minDays(self, bloomDay: List[int], m: int, k: int) -> int:",
+    "        if m * k > len(bloomDay):  # <- [NEW] 花朵總數不足 m * k 時無法湊齊 m 束花，直接回傳 -1",
+    "            return -1",
+    "",
+    "        def is_feasible(day: int) -> bool:  # <- [NEW] 可行性檢查：判斷在第 day 天時能否製作至少 m 束花",
+    "            bouquets = 0",
+    "            consecutive = 0",
+    "            for d in bloomDay:",
+    "                if d <= day:  # <- [NEW] 統計於第 day 天（含）前已盛開的連續花朵數量",
+    "                    consecutive += 1",
+    "                    if consecutive == k:  # <- [NEW] 累積滿 k 朵相鄰已開花朵時立即貪心紮成一束",
+    "                        bouquets += 1",
+    "                        consecutive = 0",
+    "                else:",
+    "                    consecutive = 0",
+    "            return bouquets >= m  # <- [NEW] 判斷可製作的花束總數是否達到目標 m 束",
+    "",
+    "        left, right = min(bloomDay), max(bloomDay) + 1  # <- [MOD] 設定天數搜尋的半開區間 [min(bloomDay), max(bloomDay) + 1)",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minDays(self, bloomDay: List[int], m: int, k: int) -> int:\n        [[new|if m * k > len(bloomDay):|Early exit when total flowers are insufficient for m bouquets of k|花朵總數不足 m * k 時無法湊齊 m 束花，直接回傳 -1]]\n            return -1\n\n        [[new|def is_feasible(day: int) -> bool:|Feasibility check: whether m bouquets can be formed by day|可行性檢查：判斷在第 day 天時能否製作至少 m 束花]]\n            bouquets = 0\n            consecutive = 0\n            for d in bloomDay:\n                [[new|if d <= day:|Count consecutive flowers that have bloomed on or before day|統計於第 day 天（含）前已盛開的連續花朵數量]]\n                    consecutive += 1\n                    [[new|if consecutive == k:|Greedily form a bouquet once k adjacent bloomed flowers accumulate|累積滿 k 朵相鄰已開花朵時立即貪心紮成一束]]\n                        bouquets += 1\n                        consecutive = 0\n                else:\n                    consecutive = 0\n            [[new|return bouquets >= m|Check whether the total formed bouquets reach the target m|判斷可製作的花束總數是否達到目標 m 束]]\n\n        [[mod|left, right = min(bloomDay), max(bloomDay) + 1|Set half-open search range [min(bloomDay), max(bloomDay) + 1) over bloom days|設定天數搜尋的半開區間 [min(bloomDay), max(bloomDay) + 1)]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "bloomDay": [
+          1,
+          10,
+          3,
+          10,
+          2
+        ],
+        "m": 3,
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "bloomDay": [
+          1,
+          10,
+          3,
+          10,
+          2
+        ],
+        "m": 3,
+        "k": 2
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "bloomDay": [
+          7,
+          7,
+          7,
+          7,
+          12,
+          7,
+          7
+        ],
+        "m": 2,
+        "k": 3
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "bloomDay": [
+          1000000000,
+          1000000000
+        ],
+        "m": 1,
+        "k": 1
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "bloomDay": [
+          1,
+          10,
+          2,
+          9,
+          3,
+          8,
+          4,
+          7,
+          5,
+          6
+        ],
+        "m": 4,
+        "k": 2
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "bloomDay": [
+          5,
+          3,
+          8,
+          1,
+          4,
+          2
+        ],
+        "m": 2,
+        "k": 3
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "bloomDay": [
+          42
+        ],
+        "m": 1,
+        "k": 1
+      },
+      "expected": 42
+    }
+  ]
+}

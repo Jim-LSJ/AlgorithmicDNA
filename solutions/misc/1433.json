@@ -1,0 +1,113 @@
+{
+  "problemId": 1433,
+  "titleSlug": "check-if-a-string-can-break-another-string",
+  "title": "Check If a String Can Break Another String",
+  "titleZh": "檢查一個字串是否可以打破另一個字串",
+  "difficulty": "Medium",
+  "rating": 1436.1,
+  "contest": "Biweekly Contest 25",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-a-string-can-break-another-string/",
+  "officialTags": [
+    "String",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s1": "第一個輸入字串",
+    "s2": "第二個輸入字串",
+    "cnt": "長度 26 的整數陣列，記錄各小寫字母在 s1 與 s2 的出現次數差值",
+    "ch1": "同步遍歷 s1 時的目前字元",
+    "ch2": "同步遍歷 s2 時的目前字元",
+    "diff": "由 'a' 掃描至目前字母的累計前綴個數差值",
+    "s1_breaks": "旗標，記錄是否存在 s1 的排列可打破 s2 的排列",
+    "s2_breaks": "旗標，記錄是否存在 s2 的排列可打破 s1 的排列",
+    "delta": "目前字母在 s1 與 s2 中的頻率差值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用貪婪與計數前綴差值（Counting + Prefix Balance）。由交換論證可知，s1 存在排列能打破 s2 的排列，若且唯若兩字串排序後每個位置皆滿足 sorted(s1)[i] >= sorted(s2)[i]。由於字元僅限 26 個小寫英文字母，無需實際排序：先以長度 26 的陣列 cnt 統計每個字母在 s1 減去 s2 的頻率差值，再由 'a' 到 'z' 累計前綴差值 diff（代表小於等於目前字母的字元個數差）。若全程 diff <= 0，表示 s1 較小字元不比 s2 多，故 s1 可打破 s2；若全程 diff >= 0，表示 s2 較小字元不比 s1 多，故 s2 可打破 s1。以兩個布林旗標同步檢查，只要任一方向成立即回傳 True。時間複雜度為 O(n)，額外空間僅需固定大小 26 的陣列，為 O(1)。",
+  "entryPoint": "checkIfCanBreak",
+  "devPreview": [
+    "class Solution:",
+    "    def checkIfCanBreak(self, s1: str, s2: str) -> bool:",
+    "        cnt = [0] * 26  # <- [NEW] 建立長度 26 的差值陣列，統計各小寫字母在 s1 減去 s2 的頻率差",
+    "        for ch1, ch2 in zip(s1, s2):",
+    "            cnt[ord(ch1) - 97] += 1",
+    "            cnt[ord(ch2) - 97] -= 1",
+    "        diff = 0",
+    "        s1_breaks = True",
+    "        s2_breaks = True",
+    "        for delta in cnt:",
+    "            diff += delta  # <- [NEW] 累計小於等於目前字母的字元個數前綴差值",
+    "            if diff > 0:  # <- [NEW] 若 s1 的較小字元較多，則 s1 無法打破 s2",
+    "                s1_breaks = False",
+    "            elif diff < 0:  # <- [NEW] 若 s2 的較小字元較多，則 s2 無法打破 s1",
+    "                s2_breaks = False",
+    "        return s1_breaks or s2_breaks"
+  ],
+  "annotatedCode": "class Solution:\n    def checkIfCanBreak(self, s1: str, s2: str) -> bool:\n        [[new|cnt = [0] * 26|Build a 26-letter frequency difference array (s1 minus s2)|建立長度 26 的差值陣列，統計各小寫字母在 s1 減去 s2 的頻率差]]\n        for ch1, ch2 in zip(s1, s2):\n            cnt[ord(ch1) - 97] += 1\n            cnt[ord(ch2) - 97] -= 1\n        diff = 0\n        s1_breaks = True\n        s2_breaks = True\n        for delta in cnt:\n            [[new|diff += delta|Accumulate prefix count difference for characters up to current letter|累計小於等於目前字母的字元個數前綴差值]]\n            [[new|if diff > 0:|If s1 has more smaller characters, s1 cannot break s2|若 s1 的較小字元較多，則 s1 無法打破 s2]]\n                s1_breaks = False\n            [[new|elif diff < 0:|If s2 has more smaller characters, s2 cannot break s1|若 s2 的較小字元較多，則 s2 無法打破 s1]]\n                s2_breaks = False\n        return s1_breaks or s2_breaks\n",
+  "testCases": [
+    {
+      "input": {
+        "s1": "abc",
+        "s2": "xya"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "abe",
+        "s2": "acd"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "leetcodee",
+        "s2": "interview"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "xya",
+        "s2": "abc"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "abc",
+        "s2": "cba"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "a",
+        "s2": "z"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "a",
+        "s2": "a"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "az",
+        "s2": "by"
+      },
+      "expected": false
+    }
+  ]
+}

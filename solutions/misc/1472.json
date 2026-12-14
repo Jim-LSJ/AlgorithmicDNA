@@ -1,0 +1,319 @@
+{
+  "problemId": 1472,
+  "titleSlug": "design-browser-history",
+  "title": "Design Browser History",
+  "titleZh": "設計瀏覽器歷史紀錄",
+  "difficulty": "Medium",
+  "rating": 1453.8,
+  "contest": "Weekly Contest 192",
+  "leetcodeUrl": "https://leetcode.com/problems/design-browser-history/",
+  "officialTags": [
+    "Array",
+    "Linked List",
+    "Stack",
+    "Design",
+    "Doubly-Linked List",
+    "Data Stream"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.history": "儲存瀏覽紀錄網址的動態陣列，索引 0 至 self.last 為有效區間",
+    "self.curr": "指向目前所在網頁在歷史紀錄中的索引位置",
+    "self.last": "指向目前有效歷史紀錄尾端的索引位置，用於邏輯截斷前進紀錄",
+    "homepage": "初始化瀏覽器時的起始首頁網址",
+    "url": "呼叫 visit 時要前往的新網頁網址",
+    "steps": "呼叫 back 或 forward 時欲移動的步數上限"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(n)"
+  },
+  "summary": "使用動態陣列 self.history 搭配兩個索引指標 self.curr（目前位置）與 self.last（有效歷史紀錄尾端）維護瀏覽狀態。呼叫 visit 時將 self.curr 往前推進一格，若仍在陣列長度內就直接覆寫該位置，否則附加於陣列尾端，並將 self.last 設為 self.curr，以 O(1) 時間邏輯清除所有前進紀錄而免去陣列切片成本。呼叫 back 與 forward 時，分別將 self.curr 夾在 [0, self.last] 的有效區間內並直接以 O(1) 隨機存取回傳對應網址。",
+  "entryPoint": "BrowserHistory",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class BrowserHistory:",
+    "    def __init__(self, homepage: str) -> None:",
+    "        self.history: List[str] = [homepage]",
+    "        self.curr: int = 0",
+    "        self.last: int = 0",
+    "",
+    "    def visit(self, url: str) -> None:",
+    "        self.curr += 1",
+    "        if self.curr < len(self.history):",
+    "            self.history[self.curr] = url  # <- [NEW] 直接覆寫既有陣列空間，免去切片開銷",
+    "        else:",
+    "            self.history.append(url)",
+    "        self.last = self.curr  # <- [NEW] 更新有效尾端邊界，以 O(1) 邏輯清除所有前進紀錄",
+    "",
+    "    def back(self, steps: int) -> str:",
+    "        self.curr = max(0, self.curr - steps)  # <- [NEW] 將目前指標向後移動並限制不低於起點索引 0",
+    "        return self.history[self.curr]",
+    "",
+    "    def forward(self, steps: int) -> str:",
+    "        self.curr = min(self.last, self.curr + steps)  # <- [NEW] 將目前指標向前移動並限制不超過有效尾端邊界",
+    "        return self.history[self.curr]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass BrowserHistory:\n    def __init__(self, homepage: str) -> None:\n        self.history: List[str] = [homepage]\n        self.curr: int = 0\n        self.last: int = 0\n\n    def visit(self, url: str) -> None:\n        self.curr += 1\n        if self.curr < len(self.history):\n            [[new|self.history[self.curr] = url|Reuse existing array slot in O(1) without slicing|直接覆寫既有陣列空間，免去切片開銷]]\n        else:\n            self.history.append(url)\n        [[new|self.last = self.curr|Update valid tail boundary to logically clear forward history in O(1)|更新有效尾端邊界，以 O(1) 邏輯清除所有前進紀錄]]\n\n    def back(self, steps: int) -> str:\n        [[new|self.curr = max(0, self.curr - steps)|Clamp backward pointer at index 0|將目前指標向後移動並限制不低於起點索引 0]]\n        return self.history[self.curr]\n\n    def forward(self, steps: int) -> str:\n        [[new|self.curr = min(self.last, self.curr + steps)|Clamp forward pointer at valid tail boundary|將目前指標向前移動並限制不超過有效尾端邊界]]\n        return self.history[self.curr]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BrowserHistory",
+          "visit",
+          "visit",
+          "visit",
+          "back",
+          "back",
+          "forward",
+          "visit",
+          "forward",
+          "back",
+          "back"
+        ],
+        "args": [
+          [
+            "leetcode.com"
+          ],
+          [
+            "google.com"
+          ],
+          [
+            "facebook.com"
+          ],
+          [
+            "youtube.com"
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            "linkedin.com"
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            7
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        "facebook.com",
+        "google.com",
+        "facebook.com",
+        null,
+        "linkedin.com",
+        "google.com",
+        "leetcode.com"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BrowserHistory",
+          "back",
+          "forward",
+          "visit",
+          "forward",
+          "back",
+          "back",
+          "forward"
+        ],
+        "args": [
+          [
+            "home.com"
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            "a.com"
+          ],
+          [
+            10
+          ],
+          [
+            1
+          ],
+          [
+            10
+          ],
+          [
+            10
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        "home.com",
+        "home.com",
+        null,
+        "a.com",
+        "home.com",
+        "home.com",
+        "a.com"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BrowserHistory",
+          "visit",
+          "visit",
+          "visit",
+          "visit",
+          "back",
+          "back",
+          "back",
+          "visit",
+          "forward",
+          "back",
+          "forward"
+        ],
+        "args": [
+          [
+            "p0"
+          ],
+          [
+            "p1"
+          ],
+          [
+            "p2"
+          ],
+          [
+            "p3"
+          ],
+          [
+            "p4"
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            "new1"
+          ],
+          [
+            5
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "p3",
+        "p2",
+        "p1",
+        null,
+        "new1",
+        "p1",
+        "new1"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BrowserHistory",
+          "visit",
+          "visit",
+          "back",
+          "back",
+          "visit",
+          "visit",
+          "visit",
+          "back",
+          "forward",
+          "forward"
+        ],
+        "args": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            "d"
+          ],
+          [
+            "e"
+          ],
+          [
+            "f"
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        "b",
+        "a",
+        null,
+        null,
+        null,
+        "d",
+        "e",
+        "f"
+      ]
+    }
+  ]
+}

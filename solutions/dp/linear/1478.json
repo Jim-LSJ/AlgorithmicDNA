@@ -1,0 +1,152 @@
+{
+  "problemId": 1478,
+  "titleSlug": "allocate-mailboxes",
+  "title": "Allocate Mailboxes",
+  "titleZh": "安排郵筒",
+  "difficulty": "Hard",
+  "rating": 2190.2,
+  "contest": "Biweekly Contest 28",
+  "leetcodeUrl": "https://leetcode.com/problems/allocate-mailboxes/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "houses": "houses（輸入的房屋座標陣列，排序後使每個郵筒覆蓋一段連續區間）",
+    "k": "k（可安排的郵筒總數）",
+    "n": "n（房屋總數 len(houses)）",
+    "cost": "cost（n × n 二維陣列，cost[l][r] 表示在 houses[l..r] 中位數放置 1 個郵筒的最小總距離）",
+    "l": "l（預計算 cost 表時倒序枚舉的區間左端點索引）",
+    "r": "r（預計算 cost 表時正序枚舉的區間右端點索引）",
+    "dp": "dp（長度 n + 1 的滾動一維 DP 陣列，dp[i] 表示用目前 m 個郵筒覆蓋前 i 棟房屋的最小總距離）",
+    "INF": "INF（無窮大常數 math.inf，用於初始化下一層 DP 狀態）",
+    "m": "m（外層迴圈枚舉的郵筒數量，範圍 2 至 k）",
+    "next_dp": "next_dp（長度 n + 1 的滾動陣列，記錄使用 m 個郵筒覆蓋各前綴的最小總距離）",
+    "i": "i（當前考慮的前綴房屋數，範圍 m 至 n）",
+    "j": "j（第 m 個郵筒所覆蓋最後一段 houses[j..i-1] 的起始切分點，範圍 m - 1 至 i - 1）"
+  },
+  "complexity": {
+    "time": "O(k * n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題以一維前綴動態規劃（dp/linear 的 linear_2 變體）為骨架，結合排序、中位數區間成本預計算與滾動分組轉移求解。首先將房屋座標 houses 由小到大排序，使每個郵筒所服務的房屋必為一段連續區間；對任意區間 houses[l..r]，放置單一郵筒的最佳位置為中位數，其最小總距離滿足遞推關係 cost[l][r] = cost[l + 1][r - 1] + houses[r] - houses[l]，可在 O(n^2) 時間內預先計算完成。接著進行滾動前綴 DP：以 1 個郵筒覆蓋前 i 棟房屋的成本初始化 dp[i] = cost[0][i - 1]，再由 m = 2 枚舉至 k，對每個前綴長度 i（m 至 n）枚舉最後一段起點 j（m - 1 至 i - 1），以 next_dp[i] = min(dp[j] + cost[j][i - 1]) 完成狀態轉移並滾動更新 dp。最終回傳 int(dp[n])，時間複雜度為 O(k * n^2)，空間複雜度為 O(n^2)。",
+  "entryPoint": "minDistance",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minDistance(self, houses: List[int], k: int) -> int:",
+    "        houses.sort()  # <- [NEW] 將房屋座標排序，確保每個郵筒覆蓋一段連續區間",
+    "        n = len(houses)",
+    "        cost = [[0] * n for _ in range(n)]",
+    "        for l in range(n - 2, -1, -1):",
+    "            for r in range(l + 1, n):",
+    "                cost[l][r] = cost[l + 1][r - 1] + houses[r] - houses[l]  # <- [NEW] 利用中位數性質預先計算單一郵筒覆蓋 houses[l..r] 的最小總距離",
+    "",
+    "        dp = [0] + [cost[0][i - 1] for i in range(1, n + 1)]  # <- [MOD] 初始化為放置 1 個郵筒覆蓋前 i 棟房屋的最小總距離",
+    "        INF = math.inf",
+    "        for m in range(2, k + 1):  # <- [NEW] 外層枚舉郵筒數量 m（2 至 k）進行滾動前綴轉移",
+    "            next_dp = [INF] * (n + 1)",
+    "            for i in range(m, n + 1):",
+    "                next_dp[i] = min(dp[j] + cost[j][i - 1] for j in range(m - 1, i))  # <- [MOD] 枚舉最後一段起點 j，將第 m 個郵筒覆蓋 houses[j..i-1] 取最小總距離",
+    "            dp = next_dp",
+    "",
+    "        return int(dp[n])"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def minDistance(self, houses: List[int], k: int) -> int:\n        [[new|houses.sort()|Sort house positions so each mailbox covers a contiguous interval|將房屋座標排序，確保每個郵筒覆蓋一段連續區間]]\n        n = len(houses)\n        cost = [[0] * n for _ in range(n)]\n        for l in range(n - 2, -1, -1):\n            for r in range(l + 1, n):\n                [[new|cost[l][r] = cost[l + 1][r - 1] + houses[r] - houses[l]|Precompute 1-mailbox median distance cost for houses[l..r]|利用中位數性質預先計算單一郵筒覆蓋 houses[l..r] 的最小總距離]]\n\n        [[mod|dp = [0] + [cost[0][i - 1] for i in range(1, n + 1)]|Initialize 1D DP table with 1-mailbox prefix costs instead of boolean flags|初始化為放置 1 個郵筒覆蓋前 i 棟房屋的最小總距離]]\n        INF = math.inf\n        [[new|for m in range(2, k + 1):|Roll prefix DP across m = 2..k mailboxes|外層枚舉郵筒數量 m（2 至 k）進行滾動前綴轉移]]\n            next_dp = [INF] * (n + 1)\n            for i in range(m, n + 1):\n                [[mod|next_dp[i] = min(dp[j] + cost[j][i - 1] for j in range(m - 1, i))|Transition by assigning the m-th mailbox to houses[j..i-1] over split point j|枚舉最後一段起點 j，將第 m 個郵筒覆蓋 houses[j..i-1] 取最小總距離]]\n            dp = next_dp\n\n        return int(dp[n])\n",
+  "testCases": [
+    {
+      "input": {
+        "houses": [
+          1,
+          4,
+          8,
+          10,
+          20
+        ],
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "houses": [
+          2,
+          3,
+          5,
+          12,
+          18
+        ],
+        "k": 2
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "houses": [
+          1,
+          3,
+          5,
+          7
+        ],
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "houses": [
+          5
+        ],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "houses": [
+          20,
+          1,
+          10,
+          4,
+          8
+        ],
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "houses": [
+          7,
+          4,
+          6,
+          1
+        ],
+        "k": 1
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "houses": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 2
+      },
+      "expected": 3
+    }
+  ]
+}

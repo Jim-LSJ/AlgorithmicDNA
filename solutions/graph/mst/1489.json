@@ -1,0 +1,391 @@
+{
+  "problemId": 1489,
+  "titleSlug": "find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree",
+  "title": "Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree",
+  "titleZh": "找到最小生成樹裡的關鍵邊和偽關鍵邊",
+  "difficulty": "Hard",
+  "rating": 2571.6,
+  "contest": "Weekly Contest 194",
+  "leetcodeUrl": "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/",
+  "officialTags": [
+    "Union-Find",
+    "Graph Theory",
+    "Sorting",
+    "Minimum Spanning Tree",
+    "Strongly Connected Component",
+    "Prim's Algorithm",
+    "Kruskal's Algorithm",
+    "Borůvka's Algorithm"
+  ],
+  "patternIds": [
+    "graph/mst"
+  ],
+  "templateVariant": "patterns/graph/mst_1.py",
+  "variableMapping": {
+    "n": "無向連通圖的節點總數，對應模板中的 n",
+    "edges": "輸入的帶權無向邊清單 [u, v, cost]，對應模板中的 edges",
+    "indexed_edges": "附帶原始索引的邊清單 (u, v, cost, idx)，排序後仍可還原輸出所需的原始編號",
+    "parent": "並查集父節點陣列，對應模板中的 parent",
+    "find": "帶路徑壓縮的並查集查詢函式，對應模板中的 find",
+    "union": "並查集合併函式，回傳是否成功合併兩個連通分量，對應模板中的 union",
+    "edge_count": "目前已選入生成樹的邊數，對應模板中的 edge_count",
+    "min_cost": "目前生成樹累計的邊權總和，對應模板中的 min_cost",
+    "skip_idx": "Kruskal 輔助函式中指定排除不選的排序後邊索引",
+    "force_idx": "Kruskal 輔助函式中指定強制優先納入的排序後邊索引",
+    "base_mst": "原圖最小生成樹的基準總權重",
+    "critical": "所有關鍵邊的原始索引清單",
+    "pseudo": "所有偽關鍵邊的原始索引清單"
+  },
+  "complexity": {
+    "time": "O(E^2 * alpha(V))",
+    "space": "O(V + E)"
+  },
+  "summary": "先保留每條邊的原始索引並依權重升冪排序，以標準 Kruskal 演算法求出原圖最小生成樹的基準權重 base_mst。接著將 Kruskal 封裝為支援排除單邊（skip_idx）與強制選取單邊（force_idx）的輔助函式：逐一檢驗每條邊，若排除該邊後最小生成樹權重嚴格大於 base_mst（或無法連通回傳 math.inf），代表該邊必在所有最小生成樹中，為關鍵邊；否則若強制先納入該邊後仍能湊出總權重等於 base_mst 的最小生成樹，則為偽關鍵邊。由於所有邊僅需排序一次，每條邊最多執行兩次線性掃描的 Kruskal 合併，總時間複雜度為 O(E^2 * alpha(V))，空間複雜度為 O(V + E)。",
+  "entryPoint": "findCriticalAndPseudoCriticalEdges",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findCriticalAndPseudoCriticalEdges(self, n: int, edges: List[List[int]]) -> List[List[int]]:",
+    "        indexed_edges = [(u, v, cost, idx) for idx, (u, v, cost) in enumerate(edges)]  # <- [NEW] 保留原始邊索引以便排序後還原輸出編號",
+    "        indexed_edges.sort(key=lambda edge: edge[2])",
+    "",
+    "        def kruskal(skip_idx: int = -1, force_idx: int = -1) -> float:  # <- [MOD] 將 Kruskal 封裝為支援排除或強制選取單邊的輔助函式",
+    "            parent = [i for i in range(n)]",
+    "",
+    "            def find(i: int) -> int:",
+    "                if parent[i] != i:",
+    "                    parent[i] = find(parent[i])",
+    "                return parent[i]",
+    "",
+    "            def union(i: int, j: int) -> bool:",
+    "                root_i = find(i)",
+    "                root_j = find(j)",
+    "                if root_i == root_j:",
+    "                    return False",
+    "                else:",
+    "                    parent[root_j] = root_i",
+    "                    return True",
+    "",
+    "            edge_count = 0",
+    "            min_cost = 0",
+    "            if force_idx != -1:  # <- [NEW] 若指定強制選取的邊，先納入該邊並更新權重與邊數",
+    "                u, v, cost, _ = indexed_edges[force_idx]",
+    "                union(u, v)",
+    "                min_cost += cost",
+    "                edge_count += 1",
+    "",
+    "            for i, (u, v, cost, _) in enumerate(indexed_edges):",
+    "                if i == skip_idx:  # <- [NEW] 若為指定排除的邊則跳過不納入",
+    "                    continue",
+    "                if union(u, v):",
+    "                    min_cost += cost",
+    "                    edge_count += 1",
+    "                if edge_count == n - 1:",
+    "                    break",
+    "",
+    "            return min_cost if edge_count == n - 1 else math.inf  # <- [MOD] 無法連通時改回傳 math.inf，方便直接與 base_mst 比較大小",
+    "",
+    "        base_mst = kruskal()  # <- [NEW] 計算原圖最小生成樹的基準總權重",
+    "        critical: List[int] = []",
+    "        pseudo: List[int] = []",
+    "",
+    "        for i, (_, _, _, orig_idx) in enumerate(indexed_edges):",
+    "            if kruskal(skip_idx=i) > base_mst:  # <- [NEW] 排除該邊導致 MST 權重上升或不連通，判定為關鍵邊",
+    "                critical.append(orig_idx)",
+    "            elif kruskal(force_idx=i) == base_mst:  # <- [NEW] 強制納入該邊仍可達基準權重，判定為偽關鍵邊",
+    "                pseudo.append(orig_idx)",
+    "",
+    "        critical.sort()",
+    "        pseudo.sort()",
+    "        return [critical, pseudo]"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def findCriticalAndPseudoCriticalEdges(self, n: int, edges: List[List[int]]) -> List[List[int]]:\n        [[new|indexed_edges = [(u, v, cost, idx) for idx, (u, v, cost) in enumerate(edges)]|Preserve original edge indices before sorting by weight|保留原始邊索引以便排序後還原輸出編號]]\n        indexed_edges.sort(key=lambda edge: edge[2])\n\n        [[mod|def kruskal(skip_idx: int = -1, force_idx: int = -1) -> float:|Wrap Kruskal into a helper supporting edge exclusion and forced inclusion|將 Kruskal 封裝為支援排除或強制選取單邊的輔助函式]]\n            parent = [i for i in range(n)]\n\n            def find(i: int) -> int:\n                if parent[i] != i:\n                    parent[i] = find(parent[i])\n                return parent[i]\n\n            def union(i: int, j: int) -> bool:\n                root_i = find(i)\n                root_j = find(j)\n                if root_i == root_j:\n                    return False\n                else:\n                    parent[root_j] = root_i\n                    return True\n\n            edge_count = 0\n            min_cost = 0\n            [[new|if force_idx != -1:|Pre-include the forced edge first and update cost and edge count|若指定強制選取的邊，先納入該邊並更新權重與邊數]]\n                u, v, cost, _ = indexed_edges[force_idx]\n                union(u, v)\n                min_cost += cost\n                edge_count += 1\n\n            for i, (u, v, cost, _) in enumerate(indexed_edges):\n                [[new|if i == skip_idx:|Skip the excluded edge during Kruskal traversal|若為指定排除的邊則跳過不納入]]\n                    continue\n                if union(u, v):\n                    min_cost += cost\n                    edge_count += 1\n                if edge_count == n - 1:\n                    break\n\n            [[mod|return min_cost if edge_count == n - 1 else math.inf|Return math.inf instead of -1 when disconnected for direct comparison with base_mst|無法連通時改回傳 math.inf，方便直接與 base_mst 比較大小]]\n\n        [[new|base_mst = kruskal()|Compute baseline MST total weight of the original graph|計算原圖最小生成樹的基準總權重]]\n        critical: List[int] = []\n        pseudo: List[int] = []\n\n        for i, (_, _, _, orig_idx) in enumerate(indexed_edges):\n            [[new|if kruskal(skip_idx=i) > base_mst:|Excluding this edge increases MST cost or disconnects the graph, so it is critical|排除該邊導致 MST 權重上升或不連通，判定為關鍵邊]]\n                critical.append(orig_idx)\n            [[new|elif kruskal(force_idx=i) == base_mst:|Forcing this edge still achieves base_mst, so it is pseudo-critical|強制納入該邊仍可達基準權重，判定為偽關鍵邊]]\n                pseudo.append(orig_idx)\n\n        critical.sort()\n        pseudo.sort()\n        return [critical, pseudo]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            2
+          ],
+          [
+            0,
+            3,
+            2
+          ],
+          [
+            0,
+            4,
+            3
+          ],
+          [
+            3,
+            4,
+            3
+          ],
+          [
+            1,
+            4,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3,
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            0,
+            3,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2,
+            3,
+            8
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1,
+          2
+        ],
+        []
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            4,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            2,
+            3,
+            3
+          ],
+          [
+            0,
+            3,
+            10
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            0,
+            1,
+            7
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0
+        ],
+        []
+      ]
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            4,
+            2
+          ],
+          [
+            4,
+            5,
+            2
+          ],
+          [
+            3,
+            5,
+            2
+          ],
+          [
+            0,
+            5,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        [
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6
+        ]
+      ]
+    }
+  ]
+}

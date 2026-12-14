@@ -1,0 +1,129 @@
+{
+  "problemId": 1442,
+  "titleSlug": "count-triplets-that-can-form-two-arrays-of-equal-xor",
+  "title": "Count Triplets That Can Form Two Arrays of Equal XOR",
+  "titleZh": "形成兩個互斥或相等陣列的三元組數目",
+  "difficulty": "Medium",
+  "rating": 1524.6,
+  "contest": "Weekly Contest 188",
+  "leetcodeUrl": "https://leetcode.com/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Bit Manipulation",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/subarray-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/subarray-sum_1.py",
+  "variableMapping": {
+    "arr": "輸入的正整數陣列（對應模板參數 nums）",
+    "count": "目前累計滿足 a == b 的有效三元組 (i, j, k) 總數",
+    "curr_xor": "從陣列開頭至目前索引 k 的累積前綴互斥或值（對應模板變數 curr_sum）",
+    "prefix_xor_freq": "雜湊表，記錄各前綴互斥或值目前已出現的次數（預置 0 出現 1 次以涵蓋 i = 0）",
+    "prefix_xor_idx_sum": "雜湊表，記錄各前綴互斥或值所有出現位置的前綴索引總和（i = 0 時索引和預設為 0）",
+    "k": "目前遍歷到的陣列元素索引，作為三元組右端點",
+    "num": "目前遍歷到的陣列元素值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "由於兩段連續子陣列互斥或相等（a == b）等價於整段區間 [i, k] 的互斥和為 0（a ^ b == 0），亦即前綴互斥或值滿足 prefix_xor[i] == prefix_xor[k + 1]。一旦選定滿足條件的端點 (i, k)，區間內任意切割點 j（i < j <= k）皆能使左右兩段互斥和相等，因此每對 (i, k) 可貢獻 (k - i) 組有效三元組。套用前綴雜湊表模板（subarray-sum_1.py）進行單次掃描，除了以 prefix_xor_freq 記錄各前綴互斥或值出現次數（初始化 prefix_xor_freq[0] = 1 以涵蓋空前綴 i = 0），額外維護 prefix_xor_idx_sum 累加該值對應的前綴索引總和。遍歷至索引 k 時，所有先前出現過 curr_xor 的索引合計貢獻 prefix_xor_freq[curr_xor] * k - prefix_xor_idx_sum[curr_xor]，隨後將當前前綴索引 k + 1 更新至兩個雜湊表。整體僅需一次線性掃描，時間複雜度 O(n)，空間複雜度 O(n)。",
+  "entryPoint": "countTriplets",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countTriplets(self, arr: List[int]) -> int:",
+    "        count = 0",
+    "        curr_xor = 0",
+    "        prefix_xor_freq = defaultdict(int)",
+    "        prefix_xor_freq[0] = 1",
+    "        prefix_xor_idx_sum = defaultdict(int)  # <- [NEW] 額外維護各前綴互斥或值對應的起始索引總和，以便 O(1) 計算所有有效 j 的數量",
+    "",
+    "        for k, num in enumerate(arr):",
+    "            curr_xor ^= num  # <- [MOD] 改以位元互斥或累加前綴 XOR 值，取代原本的前綴加法",
+    "            count += prefix_xor_freq[curr_xor] * k - prefix_xor_idx_sum[curr_xor]  # <- [MOD] 每個先前相同前綴 XOR 的索引 i 皆貢獻 (k - i) 組三元組，合併為 freq * k - idx_sum",
+    "            prefix_xor_freq[curr_xor] += 1",
+    "            prefix_xor_idx_sum[curr_xor] += k + 1  # <- [NEW] 記錄前綴索引 k + 1 至索引總和表，供後續相減計算區間長度",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def countTriplets(self, arr: List[int]) -> int:\n        count = 0\n        curr_xor = 0\n        prefix_xor_freq = defaultdict(int)\n        prefix_xor_freq[0] = 1\n        [[new|prefix_xor_idx_sum = defaultdict(int)|Track the sum of prefix indices i for each prefix XOR value to count all valid j in O(1)|額外維護各前綴互斥或值對應的起始索引總和，以便 O(1) 計算所有有效 j 的數量]]\n\n        for k, num in enumerate(arr):\n            [[mod|curr_xor ^= num|Maintain running prefix XOR instead of prefix sum|改以位元互斥或累加前綴 XOR 值，取代原本的前綴加法]]\n            [[mod|count += prefix_xor_freq[curr_xor] * k - prefix_xor_idx_sum[curr_xor]|Each prior matching prefix XOR at index i contributes (k - i) valid triplets, aggregated as freq * k - idx_sum|每個先前相同前綴 XOR 的索引 i 皆貢獻 (k - i) 組三元組，合併為 freq * k - idx_sum]]\n            prefix_xor_freq[curr_xor] += 1\n            [[new|prefix_xor_idx_sum[curr_xor] += k + 1|Record the prefix index (k + 1) into the index sum map for future (k' - i) calculations|記錄前綴索引 k + 1 至索引總和表，供後續相減計算區間長度]]\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          2,
+          3,
+          1,
+          6,
+          7
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "arr": [
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          3
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          7,
+          11,
+          12,
+          9,
+          5,
+          2,
+          7,
+          17,
+          22
+        ]
+      },
+      "expected": 8
+    }
+  ]
+}

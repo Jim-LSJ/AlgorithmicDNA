@@ -891,6 +891,39 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
     for idx, tc in enumerate(test_cases):
         inp = tc.get("input", {})
         expected = tc.get("expected")
+        if tc.get("avoidFloodTest"):
+            rains = list(inp["rains"])
+            try:
+                actual = entry_fn(list(rains))
+            except Exception as exc:
+                errors.append(f"Test case #{idx} raised {type(exc).__name__}: {exc}")
+                continue
+            if expected is False:
+                if actual != []:
+                    errors.append(f"Test case #{idx} failed: expected [] (impossible), got {actual!r}")
+                continue
+            if not isinstance(actual, list) or len(actual) != len(rains):
+                errors.append(f"Test case #{idx} failed: expected list of length {len(rains)}, got {actual!r}")
+                continue
+            full_lakes = set()
+            flood_err = None
+            for day_i, (lake, choice) in enumerate(zip(rains, actual)):
+                if lake > 0:
+                    if choice != -1:
+                        flood_err = f"day {day_i} rained on lake {lake} so ans[{day_i}] must be -1, got {choice!r}"
+                        break
+                    if lake in full_lakes:
+                        flood_err = f"day {day_i} flooded lake {lake}"
+                        break
+                    full_lakes.add(lake)
+                else:
+                    if not isinstance(choice, int) or isinstance(choice, bool) or choice < 1:
+                        flood_err = f"day {day_i} is dry day so ans[{day_i}] must be a positive lake id, got {choice!r}"
+                        break
+                    full_lakes.discard(choice)
+            if flood_err:
+                errors.append(f"Test case #{idx} failed: {flood_err}")
+            continue
         if tc.get("clonedTreeTargetTest"):
             original_root = list_to_tree(inp["tree"])
             cloned_root = list_to_tree(inp["tree"])

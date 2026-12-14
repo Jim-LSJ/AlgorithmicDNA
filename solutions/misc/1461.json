@@ -1,0 +1,113 @@
+{
+  "problemId": 1461,
+  "titleSlug": "check-if-a-string-contains-all-binary-codes-of-size-k",
+  "title": "Check If a String Contains All Binary Codes of Size K",
+  "titleZh": "檢查一個字串是否包含所有長度為 K 的二進位子字串",
+  "difficulty": "Medium",
+  "rating": 1504.0,
+  "contest": "Biweekly Contest 27",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-a-string-contains-all-binary-codes-of-size-k/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Bit Manipulation",
+    "Rolling Hash",
+    "Hash Function",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "僅由字元 '0' 與 '1' 組成的輸入二進位字串",
+    "k": "欲檢查的二進位子字串長度",
+    "need": "長度為 k 的所有相異二進位編碼總數，即 2^k",
+    "mask": "保留最低 k 個位元的位元遮罩，值為 (1 << k) - 1",
+    "seen": "長度為 2^k 的布林陣列，記錄各 k 位元整數編碼是否已出現過",
+    "remaining": "尚未在 s 中出現過的二進位編碼剩餘數量",
+    "curr": "當前長度為 k 的滾動位元雜湊整數值",
+    "i": "當前掃描到的字元索引位置",
+    "ch": "字串 s 中索引 i 對應的二進位字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(min(n, 2^k))"
+  },
+  "summary": "題目要求判斷二進位字串 s 是否包含所有 2^k 種長度為 k 的二進位子字串。首先計算所需總數 need = 1 << k，若字串中長度為 k 的子字串總數 len(s) - k + 1 小於 need，可直接剪枝回傳 False，同時確保後續配置空間不會超過 O(n)。接著使用滾動 k 位元整數雜湊（Rolling Hash）：以遮罩 mask = need - 1 保留最低 k 個位元，每次掃描新字元時將 curr 左移一位、套用遮罩並加上當前位元值（因左移後最低位必為 0，加法等價於位元 OR），即可在 O(1) 時間更新視窗對應的整數編碼。當索引 i >= k - 1 時視窗長度達 k，若 seen[curr] 尚未標記則標記為 True 並遞減 remaining；一旦 remaining 歸零便立即回傳 True。若掃描完畢仍未集齊所有編碼則回傳 False。整體時間複雜度為 O(n)，空間複雜度為 O(min(n, 2^k))。",
+  "entryPoint": "hasAllCodes",
+  "devPreview": [
+    "class Solution:",
+    "    def hasAllCodes(self, s: str, k: int) -> bool:",
+    "        need = 1 << k",
+    "        if len(s) - k + 1 < need:  # <- [NEW] 若長度為 k 的子字串數量不足 2^k，提前剪枝回傳 False",
+    "            return False",
+    "",
+    "        mask = need - 1  # <- [NEW] 建立 k 位元遮罩以在滾動雜湊中保留最低 k 個位元",
+    "        seen = [False] * need",
+    "        remaining = need",
+    "        curr = 0",
+    "",
+    "        for i, ch in enumerate(s):",
+    "            curr = ((curr << 1) & mask) + (1 if ch == \"1\" else 0)  # <- [NEW] O(1) 滾動更新 k 位元整數雜湊值",
+    "            if i >= k - 1 and not seen[curr]:  # <- [NEW] 視窗滿長度 k 且該編碼未出現過時進行記錄",
+    "                seen[curr] = True",
+    "                remaining -= 1",
+    "                if remaining == 0:  # <- [NEW] 集齊全部 2^k 種二進位編碼即提前回傳 True",
+    "                    return True",
+    "",
+    "        return False"
+  ],
+  "annotatedCode": "class Solution:\n    def hasAllCodes(self, s: str, k: int) -> bool:\n        need = 1 << k\n        [[new|if len(s) - k + 1 < need:|Early exit if s has fewer than 2^k substrings of length k|若長度為 k 的子字串數量不足 2^k，提前剪枝回傳 False]]\n            return False\n\n        [[new|mask = need - 1|Bitmask to keep only the lowest k bits in the rolling hash|建立 k 位元遮罩以在滾動雜湊中保留最低 k 個位元]]\n        seen = [False] * need\n        remaining = need\n        curr = 0\n\n        for i, ch in enumerate(s):\n            [[new|curr = ((curr << 1) & mask) + (1 if ch == \"1\" else 0)|Update the k-bit rolling integer hash in O(1) time|O(1) 滾動更新 k 位元整數雜湊值]]\n            [[new|if i >= k - 1 and not seen[curr]:|Record a newly seen k-bit code once the window reaches size k|視窗滿長度 k 且該編碼未出現過時進行記錄]]\n                seen[curr] = True\n                remaining -= 1\n                [[new|if remaining == 0:|Return True early once all 2^k binary codes have been found|集齊全部 2^k 種二進位編碼即提前回傳 True]]\n                    return True\n\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "00110110",
+        "k": 2
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0110",
+        "k": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "0110",
+        "k": 2
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "01",
+        "k": 3
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "0001011100",
+        "k": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "000000",
+        "k": 2
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "0",
+        "k": 1
+      },
+      "expected": false
+    }
+  ]
+}

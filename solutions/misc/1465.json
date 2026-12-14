@@ -1,0 +1,166 @@
+{
+  "problemId": 1465,
+  "titleSlug": "maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts",
+  "title": "Maximum Area of a Piece of Cake After Horizontal and Vertical Cuts",
+  "titleZh": "切割後面積最大的蛋糕",
+  "difficulty": "Medium",
+  "rating": 1444.6,
+  "contest": "Weekly Contest 191",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-area-of-a-piece-of-cake-after-horizontal-and-vertical-cuts/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "h": "矩形蛋糕的總高度",
+    "w": "矩形蛋糕的總寬度",
+    "horizontalCuts": "水平切割線距離蛋糕頂部的座標陣列",
+    "verticalCuts": "垂直切割線距離蛋糕左側的座標陣列",
+    "MOD": "題目要求的取餘常數 10^9 + 7",
+    "limit": "單一維度上的蛋糕總邊長（高度 h 或寬度 w）",
+    "cuts": "該維度上的切割線位置陣列",
+    "best": "該維度上目前找到的最大相鄰間距",
+    "i": "走訪排序後切割線陣列的索引",
+    "gap": "兩條相鄰切割線之間的間距長度",
+    "max_h": "所有水平切片中的最大高度",
+    "max_w": "所有垂直切片中的最大寬度"
+  },
+  "complexity": {
+    "time": "O(H log H + W log W)",
+    "space": "O(H + W)"
+  },
+  "summary": "由於水平切割與垂直切割彼此完全獨立，任一塊切出來的矩形蛋糕面積等於其對應的水平區間高度乘以垂直區間寬度。因此，要讓單塊蛋糕面積最大，只需以貪心策略分別在水平方向找出最大高度間距 max_h、在垂直方向找出最大寬度間距 max_w，最後相乘並對 10^9 + 7 取餘即可。實作上將切割線陣列原地排序後，先計算兩端邊界區間 cuts[0] 與 limit - cuts[-1] 的較大值作為初始最大間距，再線性掃描所有相鄰切割線差值 cuts[i] - cuts[i - 1] 更新最大值。設水平與垂直切割數分別為 H 與 W，排序主導時間複雜度為 O(H log H + W log W)；除輸入原地排序外僅使用 O(1) 額外變數，若計入 Python Timsort 的內部暫存空間則為 O(H + W)。",
+  "entryPoint": "maxArea",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxArea(self, h: int, w: int, horizontalCuts: List[int], verticalCuts: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "",
+    "        def max_gap(limit: int, cuts: List[int]) -> int:",
+    "            cuts.sort()  # <- [NEW] 將切割座標排序，以便依序計算相鄰間距",
+    "            best = max(cuts[0], limit - cuts[-1])  # <- [NEW] 先納入兩端邊界區間（0 至 cuts[0] 與 cuts[-1] 至 limit）",
+    "            for i in range(1, len(cuts)):",
+    "                gap = cuts[i] - cuts[i - 1]  # <- [NEW] 計算兩條相鄰切割線之間的區間長度",
+    "                if gap > best:",
+    "                    best = gap",
+    "            return best",
+    "",
+    "        max_h = max_gap(h, horizontalCuts)",
+    "        max_w = max_gap(w, verticalCuts)",
+    "        return (max_h * max_w) % MOD  # <- [NEW] 水平與垂直維度獨立，最大高乘最大寬並對 10^9 + 7 取餘"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxArea(self, h: int, w: int, horizontalCuts: List[int], verticalCuts: List[int]) -> int:\n        MOD = 10**9 + 7\n\n        def max_gap(limit: int, cuts: List[int]) -> int:\n            [[new|cuts.sort()|Sort cut positions to inspect consecutive gaps in order|將切割座標排序，以便依序計算相鄰間距]]\n            [[new|best = max(cuts[0], limit - cuts[-1])|Initialize with the two boundary gaps (0 to cuts[0] and cuts[-1] to limit)|先納入兩端邊界區間（0 至 cuts[0] 與 cuts[-1] 至 limit）]]\n            for i in range(1, len(cuts)):\n                [[new|gap = cuts[i] - cuts[i - 1]|Compute the interval length between adjacent cuts|計算兩條相鄰切割線之間的區間長度]]\n                if gap > best:\n                    best = gap\n            return best\n\n        max_h = max_gap(h, horizontalCuts)\n        max_w = max_gap(w, verticalCuts)\n        [[new|return (max_h * max_w) % MOD|Horizontal and vertical cuts are independent; multiply max gaps modulo 10^9 + 7|水平與垂直維度獨立，最大高乘最大寬並對 10^9 + 7 取餘]]\n",
+  "testCases": [
+    {
+      "input": {
+        "h": 5,
+        "w": 4,
+        "horizontalCuts": [
+          1,
+          2,
+          4
+        ],
+        "verticalCuts": [
+          1,
+          3
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "h": 5,
+        "w": 4,
+        "horizontalCuts": [
+          3,
+          1
+        ],
+        "verticalCuts": [
+          1
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "h": 5,
+        "w": 4,
+        "horizontalCuts": [
+          3
+        ],
+        "verticalCuts": [
+          3
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "h": 1000000000,
+        "w": 1000000000,
+        "horizontalCuts": [
+          2
+        ],
+        "verticalCuts": [
+          2
+        ]
+      },
+      "expected": 81
+    },
+    {
+      "input": {
+        "h": 10,
+        "w": 10,
+        "horizontalCuts": [
+          8,
+          2,
+          5
+        ],
+        "verticalCuts": [
+          9,
+          1,
+          4
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "h": 2,
+        "w": 2,
+        "horizontalCuts": [
+          1
+        ],
+        "verticalCuts": [
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "h": 100,
+        "w": 50,
+        "horizontalCuts": [
+          1,
+          2,
+          3
+        ],
+        "verticalCuts": [
+          47,
+          48,
+          49
+        ]
+      },
+      "expected": 4559
+    }
+  ]
+}
