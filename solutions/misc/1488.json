@@ -1,0 +1,180 @@
+{
+  "problemId": 1488,
+  "titleSlug": "avoid-flood-in-the-city",
+  "title": "Avoid Flood in The City",
+  "titleZh": "避免洪水氾濫",
+  "difficulty": "Medium",
+  "rating": 1973.7,
+  "contest": "Weekly Contest 194",
+  "leetcodeUrl": "https://leetcode.com/problems/avoid-flood-in-the-city/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "rains": "輸入的每日降雨陣列，正整數代表該編號湖泊降雨，0 代表晴天可選擇抽乾一座湖泊",
+    "n": "降雨紀錄的總天數 len(rains)",
+    "next_rain": "預先計算的陣列，記錄第 i 天降雨的湖泊下一次再度降雨的日期索引，若之後不再降雨則為 -1",
+    "last_seen": "雜湊表，由右向左掃描時記錄每個湖泊下一次出現降雨的日期索引",
+    "full": "集合，追蹤目前已蓄滿水且尚未抽乾的湖泊編號",
+    "urgent_heap": "最小堆積，儲存 (next_rain_day, lake)，優先取出最早會再度降雨的滿水湖泊",
+    "ans": "結果陣列，降雨日固定為 -1，晴天則填入抽乾的湖泊編號（無急迫湖泊時填 1）",
+    "dry_lake": "晴天時從最小堆積彈出、最急迫需要抽乾的湖泊編號"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "題目給定每日降雨序列 rains，若湖泊已滿又再度降雨就會發生洪水，而晴天（rains[i] == 0）可選擇抽乾任一座湖泊。採用「最早截止時間優先」的貪心策略：先由右向左掃描預先計算 next_rain[i]，記錄第 i 天降雨的湖泊下一次再度降雨的日期索引。接著由左向右模擬每一天，並以集合 full 追蹤目前滿水的湖泊，以最小堆積 urgent_heap 維護所有「目前滿水且未來會再度降雨」的 (next_rain[i], lake)。遇到降雨日若該湖泊已在 full 中則必定氾濫而回傳 []，否則將其加入 full，若未來還會降雨就推入 urgent_heap；遇到晴天則從 urgent_heap 彈出下一次最早會再度降雨的湖泊抽乾並移出 full，若堆積為空則任意填 1。每座湖泊最多進出堆積一次，總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "avoidFlood",
+  "devPreview": [
+    "import heapq",
+    "from typing import Dict, List, Set, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def avoidFlood(self, rains: List[int]) -> List[int]:",
+    "        n = len(rains)",
+    "        next_rain = [-1] * n",
+    "        last_seen: Dict[int, int] = {}",
+    "        for i in range(n - 1, -1, -1):",
+    "            lake = rains[i]",
+    "            if lake > 0:",
+    "                if lake in last_seen:",
+    "                    next_rain[i] = last_seen[lake]  # <- [NEW] 預先記錄第 i 天降雨的湖泊下一次再度降雨的日期索引",
+    "                last_seen[lake] = i",
+    "",
+    "        full: Set[int] = set()",
+    "        urgent_heap: List[Tuple[int, int]] = []  # <- [NEW] 最小堆積儲存 (下次降雨日, 湖泊編號)，維護最急迫的滿水湖泊",
+    "        ans = [-1] * n",
+    "",
+    "        for i, lake in enumerate(rains):",
+    "            if lake > 0:",
+    "                if lake in full:  # <- [NEW] 若該湖泊目前仍是滿水狀態，再度降雨必然引發洪水",
+    "                    return []",
+    "                full.add(lake)",
+    "                if next_rain[i] != -1:",
+    "                    heapq.heappush(urgent_heap, (next_rain[i], lake))  # <- [NEW] 未來還會再下雨的滿水湖泊依下次降雨日加入最小堆積",
+    "            else:",
+    "                if urgent_heap:",
+    "                    _, dry_lake = heapq.heappop(urgent_heap)  # <- [NEW] 貪心選擇下一次最早會再度降雨的滿水湖泊優先抽乾",
+    "                    full.remove(dry_lake)  # <- [NEW] 將已抽乾的湖泊自滿水集合移除",
+    "                    ans[i] = dry_lake",
+    "                else:",
+    "                    ans[i] = 1",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import Dict, List, Set, Tuple\n\n\nclass Solution:\n    def avoidFlood(self, rains: List[int]) -> List[int]:\n        n = len(rains)\n        next_rain = [-1] * n\n        last_seen: Dict[int, int] = {}\n        for i in range(n - 1, -1, -1):\n            lake = rains[i]\n            if lake > 0:\n                if lake in last_seen:\n                    [[new|next_rain[i] = last_seen[lake]|Record the next rain day index for the lake raining on day i|預先記錄第 i 天降雨的湖泊下一次再度降雨的日期索引]]\n                last_seen[lake] = i\n\n        full: Set[int] = set()\n        [[new|urgent_heap: List[Tuple[int, int]] = []|Min-heap of (next_rain_day, lake) prioritizing the most urgent full lake|最小堆積儲存 (下次降雨日, 湖泊編號)，維護最急迫的滿水湖泊]]\n        ans = [-1] * n\n\n        for i, lake in enumerate(rains):\n            if lake > 0:\n                [[new|if lake in full:|If the lake is already full, raining again causes an unavoidable flood|若該湖泊目前仍是滿水狀態，再度降雨必然引發洪水]]\n                    return []\n                full.add(lake)\n                if next_rain[i] != -1:\n                    [[new|heapq.heappush(urgent_heap, (next_rain[i], lake))|Push full lakes that will rain again into the min-heap by next rain day|未來還會再下雨的滿水湖泊依下次降雨日加入最小堆積]]\n            else:\n                if urgent_heap:\n                    [[new|_, dry_lake = heapq.heappop(urgent_heap)|Greedily dry the full lake with the earliest upcoming rain day|貪心選擇下一次最早會再度降雨的滿水湖泊優先抽乾]]\n                    [[new|full.remove(dry_lake)|Remove the dried lake from the set of full lakes|將已抽乾的湖泊自滿水集合移除]]\n                    ans[i] = dry_lake\n                else:\n                    ans[i] = 1\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "rains": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": true,
+      "avoidFloodTest": true
+    },
+    {
+      "input": {
+        "rains": [
+          1,
+          2,
+          0,
+          0,
+          2,
+          1
+        ]
+      },
+      "expected": true,
+      "avoidFloodTest": true
+    },
+    {
+      "input": {
+        "rains": [
+          1,
+          2,
+          0,
+          1,
+          2
+        ]
+      },
+      "expected": false,
+      "avoidFloodTest": true
+    },
+    {
+      "input": {
+        "rains": [
+          69,
+          0,
+          0,
+          0,
+          69
+        ]
+      },
+      "expected": true,
+      "avoidFloodTest": true
+    },
+    {
+      "input": {
+        "rains": [
+          10,
+          20,
+          20
+        ]
+      },
+      "expected": false,
+      "avoidFloodTest": true
+    },
+    {
+      "input": {
+        "rains": [
+          0,
+          1,
+          1
+        ]
+      },
+      "expected": false,
+      "avoidFloodTest": true
+    },
+    {
+      "input": {
+        "rains": [
+          1,
+          0,
+          2,
+          0,
+          2,
+          1
+        ]
+      },
+      "expected": true,
+      "avoidFloodTest": true
+    },
+    {
+      "input": {
+        "rains": [
+          1,
+          2,
+          0,
+          2,
+          0,
+          1
+        ]
+      },
+      "expected": true,
+      "avoidFloodTest": true
+    }
+  ]
+}
