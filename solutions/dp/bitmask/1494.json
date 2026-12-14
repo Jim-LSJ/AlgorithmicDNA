@@ -1,0 +1,234 @@
+{
+  "problemId": 1494,
+  "titleSlug": "parallel-courses-ii",
+  "title": "Parallel Courses II",
+  "titleZh": "並行課程 II",
+  "difficulty": "Hard",
+  "rating": 2081.8,
+  "contest": "Biweekly Contest 29",
+  "leetcodeUrl": "https://leetcode.com/problems/parallel-courses-ii/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Graph Theory",
+    "Bitmask",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "n": "課程總數（編號 1 至 n，同時決定位元遮罩的位元長度）",
+    "relations": "先修關係清單，每筆 [prev, nxt] 表示課程 prev 必須在課程 nxt 之前修畢",
+    "k": "單一學期最多可同時選修的課程數上限",
+    "prereq": "長度為 n 的陣列，prereq[i] 以位元遮罩記錄第 i 門課（0-indexed）的所有先修課程",
+    "prev": "先修關係中的前置課程編號（1-indexed）",
+    "nxt": "先修關係中的後續課程編號（1-indexed）",
+    "full_mask": "所有課程皆已修畢的目標全滿位元遮罩 (1 << n) - 1",
+    "dp": "記憶化遞迴函數 dp(used_mask)，回傳在已修課程狀態為 used_mask 時修完剩餘課程所需的最少學期數",
+    "used_mask": "已修課程的位元遮罩，第 i 位為 1 表示第 i 門課（0-indexed）已修畢",
+    "avail": "本學期可選修的課程位元遮罩（未修畢且所有先修課皆已完成的課程集合）",
+    "i": "課程的 0-indexed 索引（範圍 0 至 n - 1）",
+    "min_sem": "當前狀態下完成剩餘所有課程所需的最少學期數",
+    "sub": "枚舉 avail 的非空子遮罩，代表本學期實際選擇修習的課程組合"
+  },
+  "complexity": {
+    "time": "O(3^n)",
+    "space": "O(2^n)"
+  },
+  "summary": "本題要求在有向無環圖（DAG）的先修限制下，每學期最多修習 k 門課，求修完所有 n 門課程所需的最少學期數。由於僅依拓撲排序或出度進行貪心選擇可能落入局部最佳解，且課程數 n 上限僅為 15，適合採用位元遮罩動態規劃搭配子遮罩枚舉。先將每門課的先修課壓縮為位元遮罩陣列 prereq，並定義記憶化遞迴 dp(used_mask) 表示已修課程遮罩為 used_mask 時完成剩餘課程的最少學期數。當 used_mask == full_mask 時代表全部修畢，回傳 0；否則掃描所有未修且先修課皆已滿足的課程組成可選集合 avail。若 avail 中可修課程數不超過 k，直接全部修完必為最優（1 + dp(used_mask | avail)）；否則利用標準子遮罩技巧 sub = (sub - 1) & avail 枚舉所有大小恰好為 k 的子集合並取最小值。由於每個位元在狀態與子遮罩中共有 3 種組合，總時間複雜度為 O(3^n)，空間複雜度為 O(2^n)。",
+  "entryPoint": "minNumberOfSemesters",
+  "devPreview": [
+    "from functools import lru_cache",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minNumberOfSemesters(self, n: int, relations: List[List[int]], k: int) -> int:",
+    "        prereq = [0] * n  # <- [NEW] 預處理每門課程的先修課位元遮罩",
+    "        for prev, nxt in relations:",
+    "            prereq[nxt - 1] |= 1 << (prev - 1)",
+    "        full_mask = (1 << n) - 1",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int) -> int:  # <- [MOD] 狀態僅需追蹤已修課程遮罩 used_mask（移除 curr_idx）",
+    "            if used_mask == full_mask:",
+    "                return 0",
+    "",
+    "            avail = 0",
+    "            for i in range(n):",
+    "                if (used_mask & (1 << i)) == 0 and (used_mask & prereq[i]) == prereq[i]:  # <- [MOD] 僅當課程 i 未修且其所有先修課皆已完成時才可選修",
+    "                    avail |= 1 << i",
+    "",
+    "            if bin(avail).count(\"1\") <= k:  # <- [NEW] 貪心剪枝：若本學期可修課程數不超過 k，直接全部修完",
+    "                return 1 + dp(used_mask | avail)",
+    "",
+    "            min_sem = math.inf",
+    "            sub = avail",
+    "            while sub > 0:  # <- [NEW] 枚舉所有可修課程集合的非空子遮罩",
+    "                if bin(sub).count(\"1\") == k:  # <- [NEW] 本學期恰好選修 k 門課以最大化進度",
+    "                    min_sem = min(min_sem, 1 + dp(used_mask | sub))",
+    "                sub = (sub - 1) & avail  # <- [NEW] 標準子遮罩枚舉位元運算，跳至下一個 avail 的子集合",
+    "            return min_sem",
+    "",
+    "        return dp(0)  # <- [MOD] 從空遮罩 0 開始進行記憶化遞迴"
+  ],
+  "annotatedCode": "from functools import lru_cache\nimport math\nfrom typing import List\n\n\nclass Solution:\n    def minNumberOfSemesters(self, n: int, relations: List[List[int]], k: int) -> int:\n        [[new|prereq = [0] * n|Precompute prerequisite bitmask for each course from DAG edges|預處理每門課程的先修課位元遮罩]]\n        for prev, nxt in relations:\n            prereq[nxt - 1] |= 1 << (prev - 1)\n        full_mask = (1 << n) - 1\n\n        @lru_cache(None)\n        [[mod|def dp(used_mask: int) -> int:|State depends only on completed courses bitmask used_mask (drop curr_idx)|狀態僅需追蹤已修課程遮罩 used_mask（移除 curr_idx）]]\n            if used_mask == full_mask:\n                return 0\n\n            avail = 0\n            for i in range(n):\n                [[mod|if (used_mask & (1 << i)) == 0 and (used_mask & prereq[i]) == prereq[i]:|Course i is available only if untaken and all its prerequisites are completed|僅當課程 i 未修且其所有先修課皆已完成時才可選修]]\n                    avail |= 1 << i\n\n            [[new|if bin(avail).count(\"1\") <= k:|Greedy pruning: take all available courses at once if count <= k|貪心剪枝：若本學期可修課程數不超過 k，直接全部修完]]\n                return 1 + dp(used_mask | avail)\n\n            min_sem = math.inf\n            sub = avail\n            [[new|while sub > 0:|Enumerate all non-empty submasks of available courses|枚舉所有可修課程集合的非空子遮罩]]\n                [[new|if bin(sub).count(\"1\") == k:|Select exactly k courses to maximize progress in this semester|本學期恰好選修 k 門課以最大化進度]]\n                    min_sem = min(min_sem, 1 + dp(used_mask | sub))\n                [[new|sub = (sub - 1) & avail|Standard bitmask trick to advance to the next submask of avail|標準子遮罩枚舉位元運算，跳至下一個 avail 的子集合]]\n            return min_sem\n\n        [[mod|return dp(0)|Start recursion from empty completed-course bitmask 0|從空遮罩 0 開始進行記憶化遞迴]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "relations": [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 5,
+        "relations": [
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 11,
+        "relations": [],
+        "k": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 4,
+        "relations": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 6,
+        "relations": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 1,
+        "relations": [],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 12,
+        "relations": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            7,
+            6
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            11,
+            12
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 6
+    }
+  ]
+}
