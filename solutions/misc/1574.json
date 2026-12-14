@@ -1,0 +1,142 @@
+{
+  "problemId": 1574,
+  "titleSlug": "shortest-subarray-to-be-removed-to-make-array-sorted",
+  "title": "Shortest Subarray to be Removed to Make Array Sorted",
+  "titleZh": "刪除最短的子陣列使剩餘陣列有序",
+  "difficulty": "Medium",
+  "rating": 1931.7,
+  "contest": "Biweekly Contest 34",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-subarray-to-be-removed-to-make-array-sorted/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Stack",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "arr": "輸入的整數陣列",
+    "n": "陣列長度",
+    "left": "最長非遞減前綴的結束索引",
+    "right": "最長非遞減後綴的起始索引",
+    "min_remove": "演算法過程中記錄的最短移除子陣列長度",
+    "i": "雙指標合併階段中指向前綴區間的索引變數",
+    "j": "雙指標合併階段中指向後綴區間的索引變數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用前綴與後綴雙指標合併策略。由於只能移除一個連續子陣列，剩餘元素必由某段非遞減前綴與某段非遞減後綴拼接而成。先線性掃描找出最長非遞減前綴的右端點 left（若 left == n - 1 表示原陣列已有序，直接回傳 0）與最長非遞減後綴的左端點 right。接著以僅保留前綴（移除 n - 1 - left 個元素）或僅保留後綴（移除 right 個元素）作為基準答案，再用雙指標 i 與 j 分別從 0 與 right 出發，當 arr[i] <= arr[j] 時代表前綴 arr[:i+1] 可與後綴 arr[j:] 合法銜接，更新最短移除長度 j - i - 1 並遞增 i，否則遞增 j 尋找更大的後綴元素。時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "findLengthOfShortestSubarray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findLengthOfShortestSubarray(self, arr: List[int]) -> int:",
+    "        n = len(arr)",
+    "        left = 0",
+    "        while left + 1 < n and arr[left] <= arr[left + 1]:  # <- [NEW] 找出最長非遞減前綴的結束索引 left",
+    "            left += 1",
+    "        if left == n - 1:",
+    "            return 0",
+    "",
+    "        right = n - 1",
+    "        while right > 0 and arr[right - 1] <= arr[right]:  # <- [NEW] 找出最長非遞減後綴的起始索引 right",
+    "            right -= 1",
+    "",
+    "        min_remove = min(n - 1 - left, right)  # <- [NEW] 基準解：僅保留最長前綴或僅保留最長後綴時需移除的長度",
+    "",
+    "        i = 0",
+    "        j = right",
+    "        while i <= left and j < n:",
+    "            if arr[i] <= arr[j]:  # <- [NEW] 若前綴尾端 arr[i] 不大於後綴開頭 arr[j]，兩段可合法合併",
+    "                min_remove = min(min_remove, j - i - 1)  # <- [NEW] 更新移除中間區間 (i, j) 的最短長度並嘗試擴大前綴",
+    "                i += 1",
+    "            else:",
+    "                j += 1",
+    "",
+    "        return min_remove"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def findLengthOfShortestSubarray(self, arr: List[int]) -> int:\n        n = len(arr)\n        left = 0\n        [[new|while left + 1 < n and arr[left] <= arr[left + 1]:|Find the end index of the longest non-decreasing prefix|找出最長非遞減前綴的結束索引 left]]\n            left += 1\n        if left == n - 1:\n            return 0\n\n        right = n - 1\n        [[new|while right > 0 and arr[right - 1] <= arr[right]:|Find the start index of the longest non-decreasing suffix|找出最長非遞減後綴的起始索引 right]]\n            right -= 1\n\n        [[new|min_remove = min(n - 1 - left, right)|Baseline removal keeping only the prefix or only the suffix|基準解：僅保留最長前綴或僅保留最長後綴時需移除的長度]]\n\n        i = 0\n        j = right\n        while i <= left and j < n:\n            [[new|if arr[i] <= arr[j]:|Check whether prefix ending at i can merge with suffix starting at j|若前綴尾端 arr[i] 不大於後綴開頭 arr[j]，兩段可合法合併]]\n                [[new|min_remove = min(min_remove, j - i - 1)|Update minimum removed subarray length between i and j|更新移除中間區間 (i, j) 的最短長度並嘗試擴大前綴]]\n                i += 1\n            else:\n                j += 1\n\n        return min_remove\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          10,
+          4,
+          2,
+          3,
+          5
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [
+          2,
+          2,
+          2,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr": [
+          1,
+          2,
+          3,
+          10,
+          0,
+          7,
+          8,
+          9
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

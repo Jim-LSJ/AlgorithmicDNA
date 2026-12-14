@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1568`
-- **Solved Problems**: `1205` (total solution entries: `1206`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `362`
+- **Next Problem ID**: `1575`
+- **Solved Problems**: `1210` (total solution entries: `1211`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `364`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 502 | **Rating Avg (Min–Max)**: 1534 (1084–2863)
+- **Count**: 507 | **Rating Avg (Min–Max)**: 1539 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -664,3 +664,8 @@
 - [#1563 Stone Game V](solutions/misc/1563.json) (Rating: 2087.2)
 - [#1566 Detect Pattern of Length M Repeated K or More Times](solutions/misc/1566.json) (Rating: 1486.5)
 - [#1567 Maximum Length of Subarray With Positive Product](solutions/misc/1567.json) (Rating: 1710.3)
+- [#1568 Minimum Number of Days to Disconnect Island](solutions/misc/1568.json) (Rating: 2208.6)
+- [#1569 Number of Ways to Reorder Array to Get Same BST](solutions/misc/1569.json) (Rating: 2288.2)
+- [#1572 Matrix Diagonal Sum](solutions/misc/1572.json) (Rating: 1280.3)
+- [#1573 Number of Ways to Split a String](solutions/misc/1573.json) (Rating: 1590.5)
+- [#1574 Shortest Subarray to be Removed to Make Array Sorted](solutions/misc/1574.json) (Rating: 1931.7)
