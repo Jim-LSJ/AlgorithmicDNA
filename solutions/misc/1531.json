@@ -1,0 +1,129 @@
+{
+  "problemId": 1531,
+  "titleSlug": "string-compression-ii",
+  "title": "String Compression II",
+  "titleZh": "壓縮字串 II",
+  "difficulty": "Hard",
+  "rating": 2576.0,
+  "contest": "Weekly Contest 199",
+  "leetcodeUrl": "https://leetcode.com/problems/string-compression-ii/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的原始小寫英文字串",
+    "k": "最多允許刪除的字元數量",
+    "n": "輸入字串 s 的總長度",
+    "dp": "二維動態規劃表，dp[i][j] 表示前 i 個字元最多刪除 j 個後的最小游程編碼長度",
+    "same": "向左掃描時與結尾字元 s[i - 1] 相同的字元累計數量",
+    "diff": "向左掃描時與結尾字元 s[i - 1] 相異、必須刪除的字元累計數量",
+    "rle_len": "輔助函式，回傳重複 count 次的單一字元區塊在游程編碼後的長度"
+  },
+  "complexity": {
+    "time": "O(n^2 * k)",
+    "space": "O(n * k)"
+  },
+  "summary": "採用由底向上的二維動態規劃。定義 dp[i][j] 為處理前綴 s[:i] 且最多刪除 j 個字元後的最小游程編碼（RLE）長度，初始化 dp[0][j] = 0。對每個位置 i 與刪除額度 j，有兩種決策：第一，刪除 s[i - 1]（當 j > 0），由 dp[i - 1][j - 1] 轉移；第二，保留 s[i - 1] 作為最後一個壓縮區塊的結尾字元，從 m = i 向左掃描至 1，累計與 s[i - 1] 相同的字元數 same 與不同的字元數 diff（這些異字元必須刪除以便合併相同字元）。一旦 diff > j 即中止掃描；否則以 dp[m - 1][j - diff] + rle_len(same) 更新 dp[i][j]，其中 rle_len(c) 依 c 為 1、2~9、10~99、100 分別回傳 1、2、3、4。最終答案為 dp[n][k]，時間複雜度 O(n^2 * k)，空間複雜度 O(n * k)。",
+  "entryPoint": "getLengthOfOptimalCompression",
+  "devPreview": [
+    "class Solution:",
+    "    def getLengthOfOptimalCompression(self, s: str, k: int) -> int:",
+    "        def rle_len(count: int) -> int:  # <- [NEW] 計算連續相同字元出現 count 次後的游程編碼長度（1 次為 1、2~9 次為 2、10~99 次為 3、100 次為 4）",
+    "            if count == 1:",
+    "                return 1",
+    "            if count < 10:",
+    "                return 2",
+    "            if count < 100:",
+    "                return 3",
+    "            return 4",
+    "",
+    "        n = len(s)",
+    "        inf = 10 ** 9",
+    "        dp = [[inf] * (k + 1) for _ in range(n + 1)]  # <- [NEW] 建立二維 DP 表，dp[i][j] 表示前 i 個字元最多刪除 j 個後的最小編碼長度",
+    "        for j in range(k + 1):",
+    "            dp[0][j] = 0",
+    "",
+    "        for i in range(1, n + 1):",
+    "            for j in range(k + 1):",
+    "                if j > 0:",
+    "                    dp[i][j] = dp[i - 1][j - 1]  # <- [NEW] 決策一：刪除當前字元 s[i - 1]，消耗 1 次刪除額度並繼承 dp[i - 1][j - 1] 的結果",
+    "                same = 0",
+    "                diff = 0",
+    "                for m in range(i, 0, -1):  # <- [NEW] 決策二：保留 s[i - 1] 作為結尾區塊，向左掃描以合併相同字元並刪除中間異字元",
+    "                    if s[m - 1] == s[i - 1]:",
+    "                        same += 1",
+    "                    else:",
+    "                        diff += 1",
+    "                    if diff > j:  # <- [NEW] 若需刪除的相異字元數 diff 超過額度 j，提前結束向左延伸",
+    "                        break",
+    "                    cand = dp[m - 1][j - diff] + rle_len(same)  # <- [NEW] 轉移：前綴 s[:m - 1] 使用剩餘額度 j - diff 的最佳解加上當前合併區塊編碼長度",
+    "                    if cand < dp[i][j]:",
+    "                        dp[i][j] = cand",
+    "",
+    "        return dp[n][k]"
+  ],
+  "annotatedCode": "class Solution:\n    def getLengthOfOptimalCompression(self, s: str, k: int) -> int:\n        [[new|def rle_len(count: int) -> int:|Compute encoded length of a character run of size count|計算連續相同字元出現 count 次後的游程編碼長度（1 次為 1、2~9 次為 2、10~99 次為 3、100 次為 4）]]\n            if count == 1:\n                return 1\n            if count < 10:\n                return 2\n            if count < 100:\n                return 3\n            return 4\n\n        n = len(s)\n        inf = 10 ** 9\n        [[new|dp = [[inf] * (k + 1) for _ in range(n + 1)]|Allocate 2D DP table for minimum encoded length|建立二維 DP 表，dp[i][j] 表示前 i 個字元最多刪除 j 個後的最小編碼長度]]\n        for j in range(k + 1):\n            dp[0][j] = 0\n\n        for i in range(1, n + 1):\n            for j in range(k + 1):\n                if j > 0:\n                    [[new|dp[i][j] = dp[i - 1][j - 1]|Option 1: delete current character s[i - 1]|決策一：刪除當前字元 s[i - 1]，消耗 1 次刪除額度並繼承 dp[i - 1][j - 1] 的結果]]\n                same = 0\n                diff = 0\n                [[new|for m in range(i, 0, -1):|Option 2: extend a run ending at s[i - 1] backward|決策二：保留 s[i - 1] 作為結尾區塊，向左掃描以合併相同字元並刪除中間異字元]]\n                    if s[m - 1] == s[i - 1]:\n                        same += 1\n                    else:\n                        diff += 1\n                    [[new|if diff > j:|Stop extending once deletions exceed budget j|若需刪除的相異字元數 diff 超過額度 j，提前結束向左延伸]]\n                        break\n                    [[new|cand = dp[m - 1][j - diff] + rle_len(same)|Transition from prefix s[:m - 1] plus merged run length|轉移：前綴 s[:m - 1] 使用剩餘額度 j - diff 的最佳解加上當前合併區塊編碼長度]]\n                    if cand < dp[i][j]:\n                        dp[i][j] = cand\n\n        return dp[n][k]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aaabcccd",
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "aabbaa",
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aaaaaaaaaaa",
+        "k": 0
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abc",
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aabaabbcbbbaccc",
+        "k": 6
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "k": 0
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "k": 1
+      },
+      "expected": 3
+    }
+  ]
+}

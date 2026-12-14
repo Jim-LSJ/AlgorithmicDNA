@@ -1,0 +1,173 @@
+{
+  "problemId": 1530,
+  "titleSlug": "number-of-good-leaf-nodes-pairs",
+  "title": "Number of Good Leaf Nodes Pairs",
+  "titleZh": "好葉節點對的數量",
+  "difficulty": "Medium",
+  "rating": 1745.7,
+  "contest": "Weekly Contest 199",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-good-leaf-nodes-pairs/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_3.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "distance": "好葉節點對所允許的最大最短路徑距離上限",
+    "good_pairs": "累計的好葉節點對總數",
+    "postorder": "後序遞迴函式（對應模板的 postorder），回傳各距離至父節點的葉節點數量陣列",
+    "node": "當前進行後序走訪的二元樹節點（對應模板的 node）",
+    "counts": "長度為 distance + 1 的計數陣列，counts[d] 表示當前子樹中與父節點距離為 d 的葉節點數",
+    "left": "左子樹回傳的葉節點距離計數陣列",
+    "right": "右子樹回傳的葉節點距離計數陣列",
+    "d1": "左子樹葉節點到當前節點的距離",
+    "d2": "右子樹葉節點到當前節點的距離",
+    "d": "葉節點到當前節點的距離索引，向上回傳時移位至 d + 1"
+  },
+  "complexity": {
+    "time": "O(n * d^2)",
+    "space": "O(h * d)"
+  },
+  "summary": "欲統計二元樹中兩兩最短路徑距離不超過 distance 的葉節點對數量，沿用二元樹後序走訪遞迴模板（binary-tree/dfs_3 的 postorder(node)），在每個節點處統計以該節點為最近共同祖先（LCA）的跨左右子樹葉節點配對。每次後序呼叫回傳長度為 distance + 1 的陣列 counts，其中 counts[d] 代表當前子樹中距離其父節點為 d 的葉節點個數：空節點回傳全零陣列，葉節點回傳 counts[1] = 1；內部節點取得左右子樹計數後，枚舉所有滿足 d1 + d2 <= distance 的距離組合並依乘法原理累加 left[d1] * right[d2] 至 good_pairs，最後將左右計數向右移一位（距離加 1）合併後向上回傳。時間複雜度為 O(n * d^2)，空間複雜度為 O(h * d)，其中 d = distance <= 10。",
+  "entryPoint": "countPairs",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def countPairs(self, root: Optional[TreeNode], distance: int) -> int:",
+    "        good_pairs = 0  # <- [NEW] 記錄符合距離條件的好葉節點對總數",
+    "",
+    "        def postorder(node: Optional[TreeNode]) -> List[int]:",
+    "            nonlocal good_pairs",
+    "            if not node:",
+    "                return [0] * (distance + 1)  # <- [MOD] 空子樹在各距離上的葉節點數皆為 0",
+    "            if not node.left and not node.right:  # <- [NEW] 葉節點作為基底情況，至父節點距離為 1",
+    "                counts = [0] * (distance + 1)",
+    "                counts[1] = 1",
+    "                return counts",
+    "            left = postorder(node.left)",
+    "            right = postorder(node.right)",
+    "            for d1 in range(1, distance):  # <- [NEW] 枚舉左右子樹中總距離不超過 distance 的葉節點配對",
+    "                for d2 in range(1, distance - d1 + 1):",
+    "                    good_pairs += left[d1] * right[d2]  # <- [NEW] 依乘法原理累加跨左右子樹的好葉節點對數",
+    "            counts = [0] * (distance + 1)",
+    "            for d in range(1, distance):",
+    "                counts[d + 1] = left[d] + right[d]  # <- [MOD] 向上回傳至父節點時將所有葉節點距離加 1",
+    "            return counts",
+    "",
+    "        postorder(root)",
+    "        return good_pairs"
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def countPairs(self, root: Optional[TreeNode], distance: int) -> int:\n        [[new|good_pairs = 0|Track total count of good leaf node pairs|記錄符合距離條件的好葉節點對總數]]\n\n        def postorder(node: Optional[TreeNode]) -> List[int]:\n            nonlocal good_pairs\n            if not node:\n                [[mod|return [0] * (distance + 1)|Empty subtree has zero leaves at every distance|空子樹在各距離上的葉節點數皆為 0]]\n            [[new|if not node.left and not node.right:|Base case for leaf node at distance 1 from its parent|葉節點作為基底情況，至父節點距離為 1]]\n                counts = [0] * (distance + 1)\n                counts[1] = 1\n                return counts\n            left = postorder(node.left)\n            right = postorder(node.right)\n            [[new|for d1 in range(1, distance):|Pair left and right leaves whose combined distance <= distance|枚舉左右子樹中總距離不超過 distance 的葉節點配對]]\n                for d2 in range(1, distance - d1 + 1):\n                    [[new|good_pairs += left[d1] * right[d2]|Accumulate valid cross-subtree leaf pairs via product rule|依乘法原理累加跨左右子樹的好葉節點對數]]\n            counts = [0] * (distance + 1)\n            for d in range(1, distance):\n                [[mod|counts[d + 1] = left[d] + right[d]|Shift leaf distances by +1 when returning to parent|向上回傳至父節點時將所有葉節點距離加 1]]\n            return counts\n\n        postorder(root)\n        return good_pairs\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          null,
+          4
+        ],
+        "distance": 3
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distance": 3
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 2
+    },
+    {
+      "input": {
+        "root": [
+          7,
+          1,
+          4,
+          6,
+          null,
+          5,
+          3,
+          null,
+          null,
+          null,
+          null,
+          null,
+          2
+        ],
+        "distance": 3
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 1
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ],
+        "distance": 3
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3
+        ],
+        "distance": 1
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "distance": 4
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 6
+    }
+  ]
+}
