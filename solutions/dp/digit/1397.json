@@ -1,0 +1,156 @@
+{
+  "problemId": 1397,
+  "titleSlug": "find-all-good-strings",
+  "title": "Find All Good Strings",
+  "titleZh": "找到所有好字串",
+  "difficulty": "Hard",
+  "rating": 2666.7,
+  "contest": "Weekly Contest 182",
+  "leetcodeUrl": "https://leetcode.com/problems/find-all-good-strings/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "String Matching"
+  ],
+  "patternIds": [
+    "dp/digit"
+  ],
+  "templateVariant": "patterns/dp/digit_1.py",
+  "variableMapping": {
+    "n": "目標好字串的固定長度",
+    "s1": "字典序下界字串（好字串須滿足 s1 <= s）",
+    "s2": "字典序上界字串（好字串須滿足 s <= s2）",
+    "evil": "禁止出現於好字串中的子字串",
+    "MOD": "題目要求的取模常數 10^9 + 7",
+    "m": "禁止子字串 evil 的長度",
+    "lps": "evil 的 KMP 最長相等前後綴陣列（Longest Proper Prefix which is also Suffix）",
+    "trans": "預計算的 KMP 狀態轉移自動機表，trans[state][c] 表示匹配長度 state 遇到字元 c 後的新匹配長度",
+    "dfs": "記憶化數位 DP 遞迴函數，計算從目前狀態出發能構造出的合法好字串總數",
+    "pos": "目前正在決策的字串索引位置（由 0 遞增至 n）",
+    "matched": "目前已構造前綴的後綴與 evil 前綴相符的最大長度（0 <= matched <= m）",
+    "tight_low": "布林旗標，表示目前前綴是否貼齊下界 s1 的前綴",
+    "tight_high": "布林旗標，表示目前前綴是否貼齊上界 s2 的前綴",
+    "low": "目前位置可填入的最小字母索引（0..25）",
+    "high": "目前位置可填入的最大字母索引（0..25）",
+    "total": "從目前狀態出發累計的所有合法好字串數量（回傳前取模 MOD）"
+  },
+  "complexity": {
+    "time": "O(n * m * 26)",
+    "space": "O(n * m)"
+  },
+  "summary": "採用「KMP 自動機 + 雙界限數位動態規劃（Digit DP）」解法。首先針對禁止子字串 evil（長度 m）建立 KMP 的最長相等前後綴陣列 lps，並進一步預先計算 m × 26 的確定性有限狀態自動機轉移表 trans：對每個已匹配長度 state（0 <= state < m）與字母索引 c（0..25），若該字母等於 evil[state] 則推進至 state + 1，否則在 state > 0 時直接透過 lps[state - 1] 回退查詢 trans[lps[state - 1]][c]，使後續 DP 轉移能在 O(1) 時間內取得下一個匹配狀態。接著使用 @lru_cache(None) 實作由上而下的雙界限數位 DP dfs(pos, matched, tight_low, tight_high)：若 matched == m 表示已完整包含 evil，立即剪枝回傳 0；若 pos == n 表示成功構造完長度 n 且不含 evil 的好字串，回傳 1。在每一層依 tight_low 與 tight_high 決定本位可選字母範圍 [low, high]，枚舉所有合法字母 c 並透過 trans[matched][c] 更新 KMP 匹配長度，同時更新雙邊貼界旗標，最後將累加結果對 10^9 + 7 取模。總狀態數為 O(n * m * 2 * 2) = O(n * m)，每個狀態最多枚舉 26 個字母，因此時間複雜度為 O(n * m * 26)，空間複雜度為 O(n * m)。",
+  "entryPoint": "findGoodStrings",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def findGoodStrings(self, n: int, s1: str, s2: str, evil: str) -> int:",
+    "        MOD = 10**9 + 7",
+    "        m = len(evil)",
+    "        lps = [0] * m  # <- [NEW] 建立 evil 的 KMP 前綴函數陣列 lps，供失配回退使用",
+    "        j = 0",
+    "        for i in range(1, m):",
+    "            while j > 0 and evil[i] != evil[j]:",
+    "                j = lps[j - 1]",
+    "            if evil[i] == evil[j]:",
+    "                j += 1",
+    "                lps[i] = j",
+    "",
+    "        base = ord(\"a\")",
+    "        trans = [[0] * 26 for _ in range(m)]  # <- [NEW] 預計算 m x 26 的 KMP 自動機狀態轉移表，使 DP 轉移為 O(1)",
+    "        for state in range(m):",
+    "            for c in range(26):",
+    "                if chr(base + c) == evil[state]:",
+    "                    trans[state][c] = state + 1",
+    "                elif state > 0:",
+    "                    trans[state][c] = trans[lps[state - 1]][c]  # <- [NEW] 字元失配時依 lps 回退至已計算的較短前綴轉移狀態",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(pos: int, matched: int, tight_low: bool, tight_high: bool) -> int:  # <- [MOD] 擴充為雙界限數位 DP 並追蹤目前與 evil 匹配的長度 matched",
+    "            if matched == m:  # <- [NEW] 一旦完整匹配禁止子字串 evil，立即剪枝回傳 0",
+    "                return 0",
+    "            if pos == n:",
+    "                return 1",
+    "",
+    "            low = ord(s1[pos]) - base if tight_low else 0  # <- [MOD] 同時維護字典序下界 low 與上界 high，限制本位合法字母區間",
+    "            high = ord(s2[pos]) - base if tight_high else 25",
+    "            total = 0",
+    "            for c in range(low, high + 1):",
+    "                total += dfs(",
+    "                    pos + 1,",
+    "                    trans[matched][c],  # <- [MOD] 透過 KMP 自動機表在 O(1) 時間內推進下一個匹配狀態",
+    "                    tight_low and (c == low),",
+    "                    tight_high and (c == high),",
+    "                )",
+    "            return total % MOD  # <- [MOD] 依題目要求對 10^9 + 7 取模回傳",
+    "",
+    "        return dfs(0, 0, True, True)"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def findGoodStrings(self, n: int, s1: str, s2: str, evil: str) -> int:\n        MOD = 10**9 + 7\n        m = len(evil)\n        [[new|lps = [0] * m|Build KMP prefix-function array lps for evil to handle mismatch fallbacks|建立 evil 的 KMP 前綴函數陣列 lps，供失配回退使用]]\n        j = 0\n        for i in range(1, m):\n            while j > 0 and evil[i] != evil[j]:\n                j = lps[j - 1]\n            if evil[i] == evil[j]:\n                j += 1\n                lps[i] = j\n\n        base = ord(\"a\")\n        [[new|trans = [[0] * 26 for _ in range(m)]|Precompute m x 26 KMP DFA transition table for O(1) state transitions in DP|預計算 m x 26 的 KMP 自動機狀態轉移表，使 DP 轉移為 O(1)]]\n        for state in range(m):\n            for c in range(26):\n                if chr(base + c) == evil[state]:\n                    trans[state][c] = state + 1\n                elif state > 0:\n                    [[new|trans[state][c] = trans[lps[state - 1]][c]|On mismatch, fall back via lps to reuse the already-computed shorter prefix transition|字元失配時依 lps 回退至已計算的較短前綴轉移狀態]]\n\n        @lru_cache(None)\n        [[mod|def dfs(pos: int, matched: int, tight_low: bool, tight_high: bool) -> int:|Extend Digit DP to dual bounds (tight_low, tight_high) and KMP matched length state|擴充為雙界限數位 DP 並追蹤目前與 evil 匹配的長度 matched]]\n            [[new|if matched == m:|Prune any branch that has fully matched the forbidden substring evil|一旦完整匹配禁止子字串 evil，立即剪枝回傳 0]]\n                return 0\n            if pos == n:\n                return 1\n\n            [[mod|low = ord(s1[pos]) - base if tight_low else 0|Track both lower bound s1 and upper bound s2 to constrain allowed characters at pos|同時維護字典序下界 low 與上界 high，限制本位合法字母區間]]\n            high = ord(s2[pos]) - base if tight_high else 25\n            total = 0\n            for c in range(low, high + 1):\n                total += dfs(\n                    pos + 1,\n                    [[mod|trans[matched][c],|Advance KMP matched prefix length in O(1) using the precomputed DFA table|透過 KMP 自動機表在 O(1) 時間內推進下一個匹配狀態]]\n                    tight_low and (c == low),\n                    tight_high and (c == high),\n                )\n            [[mod|return total % MOD|Return count modulo 10^9 + 7 as required|依題目要求對 10^9 + 7 取模回傳]]\n\n        return dfs(0, 0, True, True)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "s1": "aa",
+        "s2": "da",
+        "evil": "b"
+      },
+      "expected": 51
+    },
+    {
+      "input": {
+        "n": 8,
+        "s1": "leetcode",
+        "s2": "leetgoes",
+        "evil": "leet"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2,
+        "s1": "gx",
+        "s2": "gz",
+        "evil": "x"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4,
+        "s1": "abba",
+        "s2": "abba",
+        "evil": "bb"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 4,
+        "s1": "abba",
+        "s2": "abba",
+        "evil": "aba"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "s1": "aaaa",
+        "s2": "dddd",
+        "evil": "aba"
+      },
+      "expected": 54808
+    },
+    {
+      "input": {
+        "n": 8,
+        "s1": "aaaaaaaa",
+        "s2": "zzzzzzzz",
+        "evil": "abc"
+      },
+      "expected": 755778920
+    }
+  ]
+}

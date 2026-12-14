@@ -1,0 +1,201 @@
+{
+  "problemId": 1386,
+  "titleSlug": "cinema-seat-allocation",
+  "title": "Cinema Seat Allocation",
+  "titleZh": "安排電影院座位",
+  "difficulty": "Medium",
+  "rating": 1636.7,
+  "contest": "Biweekly Contest 22",
+  "leetcodeUrl": "https://leetcode.com/problems/cinema-seat-allocation/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "電影院總排數（1 至 10^9）",
+    "reservedSeats": "已被預訂的座位座標清單 [row, col]",
+    "reserved": "紀錄每排（僅計第 2 至 9 號位）已預訂座位的位元遮罩雜湊表",
+    "left_block": "左側四人座區塊（第 2 至 5 號位）的位元遮罩",
+    "mid_block": "中間四人座區塊（第 4 至 7 號位）的位元遮罩",
+    "right_block": "右側四人座區塊（第 6 至 9 號位）的位元遮罩",
+    "ans": "可安排的四人家庭最大總數",
+    "mask": "當前排已預訂座位的位元遮罩"
+  },
+  "complexity": {
+    "time": "O(m)",
+    "space": "O(m)"
+  },
+  "summary": "由於排數 n 可達 10^9，不可逐排掃描，而是以雜湊表搭配位元遮罩僅紀錄在有效座位區間（第 2 至 9 號位）有預訂紀錄的排。第 1 與第 10 號靠走道座位不影響任何合法四人座區塊（2-5、4-7、6-9），可直接忽略。未被紀錄的排必可容納 2 組家庭；凡是有第 2 至 9 號位被預訂的排，最多只能容納 1 組家庭，只要左、中、右三個四人區塊中至少有一個完全空閒即加 1。",
+  "entryPoint": "maxNumberOfFamilies",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxNumberOfFamilies(self, n: int, reservedSeats: List[List[int]]) -> int:",
+    "        reserved: Dict[int, int] = defaultdict(int)",
+    "        for row, col in reservedSeats:",
+    "            if 2 <= col <= 9:  # <- [NEW] 忽略第 1 與第 10 號位，僅紀錄影響四人座區塊的座位",
+    "                reserved[row] |= 1 << col",
+    "",
+    "        left_block = 0b0000111100",
+    "        mid_block = 0b0011110000",
+    "        right_block = 0b1111000000",
+    "",
+    "        ans = 2 * (n - len(reserved))  # <- [NEW] 未受影響的每一排皆可直接安排 2 組四人家庭",
+    "        for mask in reserved.values():",
+    "            if (mask & left_block) == 0 or (mask & right_block) == 0 or (mask & mid_block) == 0:  # <- [NEW] 有預訂紀錄的排最多容納 1 組，任一區塊全空即加 1",
+    "                ans += 1",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def maxNumberOfFamilies(self, n: int, reservedSeats: List[List[int]]) -> int:\n        reserved: Dict[int, int] = defaultdict(int)\n        for row, col in reservedSeats:\n            [[new|if 2 <= col <= 9:|Ignore aisle seats 1 and 10 since they never affect any four-seat block|忽略第 1 與第 10 號位，僅紀錄影響四人座區塊的座位]]\n                reserved[row] |= 1 << col\n\n        left_block = 0b0000111100\n        mid_block = 0b0011110000\n        right_block = 0b1111000000\n\n        [[new|ans = 2 * (n - len(reserved))|Every unaffected row can accommodate two four-person families|未受影響的每一排皆可直接安排 2 組四人家庭]]\n        for mask in reserved.values():\n            [[new|if (mask & left_block) == 0 or (mask & right_block) == 0 or (mask & mid_block) == 0:|Any row with a reserved seat in 2..9 fits at most one family if any valid block is free|有預訂紀錄的排最多容納 1 組，任一區塊全空即加 1]]\n                ans += 1\n        return ans",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "reservedSeats": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            10
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 2,
+        "reservedSeats": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4,
+        "reservedSeats": [
+          [
+            4,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            1,
+            7
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 1000000000,
+        "reservedSeats": [
+          [
+            500000000,
+            5
+          ]
+        ]
+      },
+      "expected": 1999999999
+    },
+    {
+      "input": {
+        "n": 2,
+        "reservedSeats": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 1,
+        "reservedSeats": [
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            7
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 1,
+        "reservedSeats": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            9
+          ]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

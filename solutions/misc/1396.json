@@ -1,0 +1,490 @@
+{
+  "problemId": 1396,
+  "titleSlug": "design-underground-system",
+  "title": "Design Underground System",
+  "titleZh": "設計地鐵系統",
+  "difficulty": "Medium",
+  "rating": 1464.5,
+  "contest": "Weekly Contest 182",
+  "leetcodeUrl": "https://leetcode.com/problems/design-underground-system/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.active": "記錄目前在站內乘客之卡號對應 (進站站名, 進站時間) 的雜湊表",
+    "self.route_stats": "以有向路線 (起站, 訖站) 為鍵、記錄 [累計總耗時, 累計行程次數] 的雜湊表",
+    "id": "乘客的卡片識別碼",
+    "stationName": "進站或出站的車站名稱",
+    "t": "進站或出站發生的時間戳",
+    "start_station": "乘客本次行程的進站車站名稱",
+    "start_time": "乘客本次行程的進站時間戳",
+    "route": "由起站與訖站組成的有向路線元組",
+    "startStation": "查詢平均耗時的起點車站名稱",
+    "endStation": "查詢平均耗時的終點車站名稱",
+    "total_time": "該有向路線所有已完成行程的累計總耗時",
+    "trip_count": "該有向路線已完成的總行程次數"
+  },
+  "complexity": {
+    "time": "O(1) per operation",
+    "space": "O(P + R)"
+  },
+  "summary": "使用兩個雜湊表分別維護進行中的乘客行程與各路線的歷史統計。self.active 以乘客卡號 id 為鍵，在 checkIn 時以 O(1) 記錄 (進站站名, 進站時間)；在 checkOut 時彈出該筆進站紀錄，計算單趟耗時 t - start_time，並以有向起訖站元組 (start_station, stationName) 作為鍵更新 self.route_stats 中的 [累計總耗時, 累計趟數]。由於 A->B 與 B->A 在元組順序上自然區分，呼叫 getAverageTime 時只需以 O(1) 查表並回傳 total_time / trip_count 即可。",
+  "entryPoint": "UndergroundSystem",
+  "devPreview": [
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class UndergroundSystem:",
+    "    def __init__(self) -> None:",
+    "        self.active: Dict[int, Tuple[str, int]] = {}",
+    "        self.route_stats: Dict[Tuple[str, str], List[int]] = {}",
+    "",
+    "    def checkIn(self, id: int, stationName: str, t: int) -> None:",
+    "        self.active[id] = (stationName, t)  # <- [NEW] 以乘客卡號記錄進站站名與進站時間戳",
+    "",
+    "    def checkOut(self, id: int, stationName: str, t: int) -> None:",
+    "        start_station, start_time = self.active.pop(id)  # <- [NEW] 出站時彈出該乘客的進站紀錄並釋放暫存狀態",
+    "        route = (start_station, stationName)  # <- [NEW] 以有向起訖站名元組作為路線統計鍵值",
+    "        if route not in self.route_stats:",
+    "            self.route_stats[route] = [0, 0]",
+    "        self.route_stats[route][0] += t - start_time  # <- [NEW] 將本次行程耗時累加至該有向路線的總時間",
+    "        self.route_stats[route][1] += 1",
+    "",
+    "    def getAverageTime(self, startStation: str, endStation: str) -> float:",
+    "        total_time, trip_count = self.route_stats[(startStation, endStation)]",
+    "        return total_time / trip_count  # <- [NEW] 直接以累計總時間除以總趟數在 O(1) 時間算出平均耗時"
+  ],
+  "annotatedCode": "from typing import Dict, List, Tuple\n\n\nclass UndergroundSystem:\n    def __init__(self) -> None:\n        self.active: Dict[int, Tuple[str, int]] = {}\n        self.route_stats: Dict[Tuple[str, str], List[int]] = {}\n\n    def checkIn(self, id: int, stationName: str, t: int) -> None:\n        [[new|self.active[id] = (stationName, t)|Record passenger check-in station and timestamp by card ID|以乘客卡號記錄進站站名與進站時間戳]]\n\n    def checkOut(self, id: int, stationName: str, t: int) -> None:\n        [[new|start_station, start_time = self.active.pop(id)|Pop active check-in record upon checkout to free state|出站時彈出該乘客的進站紀錄並釋放暫存狀態]]\n        [[new|route = (start_station, stationName)|Use directed station pair tuple as route key|以有向起訖站名元組作為路線統計鍵值]]\n        if route not in self.route_stats:\n            self.route_stats[route] = [0, 0]\n        [[new|self.route_stats[route][0] += t - start_time|Accumulate trip duration into route total time|將本次行程耗時累加至該有向路線的總時間]]\n        self.route_stats[route][1] += 1\n\n    def getAverageTime(self, startStation: str, endStation: str) -> float:\n        total_time, trip_count = self.route_stats[(startStation, endStation)]\n        [[new|return total_time / trip_count|Compute average travel time in O(1) from running aggregates|直接以累計總時間除以總趟數在 O(1) 時間算出平均耗時]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "UndergroundSystem",
+          "checkIn",
+          "checkIn",
+          "checkIn",
+          "checkOut",
+          "checkOut",
+          "checkOut",
+          "getAverageTime",
+          "getAverageTime",
+          "checkIn",
+          "getAverageTime",
+          "checkOut",
+          "getAverageTime"
+        ],
+        "args": [
+          [],
+          [
+            45,
+            "Leyton",
+            3
+          ],
+          [
+            32,
+            "Paradise",
+            8
+          ],
+          [
+            27,
+            "Leyton",
+            10
+          ],
+          [
+            45,
+            "Waterloo",
+            15
+          ],
+          [
+            27,
+            "Waterloo",
+            20
+          ],
+          [
+            32,
+            "Cambridge",
+            22
+          ],
+          [
+            "Paradise",
+            "Cambridge"
+          ],
+          [
+            "Leyton",
+            "Waterloo"
+          ],
+          [
+            10,
+            "Leyton",
+            24
+          ],
+          [
+            "Leyton",
+            "Waterloo"
+          ],
+          [
+            10,
+            "Waterloo",
+            38
+          ],
+          [
+            "Leyton",
+            "Waterloo"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        14.0,
+        11.0,
+        null,
+        11.0,
+        null,
+        12.0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "UndergroundSystem",
+          "checkIn",
+          "checkOut",
+          "getAverageTime",
+          "checkIn",
+          "checkOut",
+          "getAverageTime",
+          "checkIn",
+          "checkOut",
+          "getAverageTime"
+        ],
+        "args": [
+          [],
+          [
+            10,
+            "Leyton",
+            3
+          ],
+          [
+            10,
+            "Paradise",
+            8
+          ],
+          [
+            "Leyton",
+            "Paradise"
+          ],
+          [
+            5,
+            "Leyton",
+            10
+          ],
+          [
+            5,
+            "Paradise",
+            16
+          ],
+          [
+            "Leyton",
+            "Paradise"
+          ],
+          [
+            2,
+            "Leyton",
+            21
+          ],
+          [
+            2,
+            "Paradise",
+            30
+          ],
+          [
+            "Leyton",
+            "Paradise"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        5.0,
+        null,
+        null,
+        5.5,
+        null,
+        null,
+        6.666666666666667
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "UndergroundSystem",
+          "checkIn",
+          "checkIn",
+          "checkOut",
+          "checkOut",
+          "getAverageTime",
+          "getAverageTime",
+          "checkIn",
+          "checkIn",
+          "checkOut",
+          "checkOut",
+          "getAverageTime",
+          "getAverageTime"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            "A",
+            1
+          ],
+          [
+            2,
+            "B",
+            2
+          ],
+          [
+            1,
+            "B",
+            11
+          ],
+          [
+            2,
+            "A",
+            22
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "A"
+          ],
+          [
+            3,
+            "A",
+            5
+          ],
+          [
+            4,
+            "B",
+            10
+          ],
+          [
+            3,
+            "B",
+            11
+          ],
+          [
+            4,
+            "A",
+            40
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "A"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        10.0,
+        20.0,
+        null,
+        null,
+        null,
+        null,
+        8.0,
+        25.0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "UndergroundSystem",
+          "checkIn",
+          "checkOut",
+          "checkIn",
+          "checkOut",
+          "checkIn",
+          "checkOut",
+          "getAverageTime",
+          "getAverageTime"
+        ],
+        "args": [
+          [],
+          [
+            7,
+            "X",
+            1
+          ],
+          [
+            7,
+            "Y",
+            4
+          ],
+          [
+            7,
+            "Y",
+            5
+          ],
+          [
+            7,
+            "Z",
+            12
+          ],
+          [
+            7,
+            "X",
+            15
+          ],
+          [
+            7,
+            "Y",
+            24
+          ],
+          [
+            "X",
+            "Y"
+          ],
+          [
+            "Y",
+            "Z"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        6.0,
+        7.0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "UndergroundSystem",
+          "checkIn",
+          "checkOut",
+          "getAverageTime",
+          "checkIn",
+          "checkOut",
+          "getAverageTime",
+          "checkIn",
+          "checkOut",
+          "getAverageTime",
+          "checkIn",
+          "checkOut",
+          "getAverageTime"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            "S1",
+            1
+          ],
+          [
+            1,
+            "S2",
+            2
+          ],
+          [
+            "S1",
+            "S2"
+          ],
+          [
+            2,
+            "S1",
+            2
+          ],
+          [
+            2,
+            "S2",
+            4
+          ],
+          [
+            "S1",
+            "S2"
+          ],
+          [
+            3,
+            "S1",
+            3
+          ],
+          [
+            3,
+            "S2",
+            10
+          ],
+          [
+            "S1",
+            "S2"
+          ],
+          [
+            4,
+            "S1",
+            10
+          ],
+          [
+            4,
+            "S2",
+            11
+          ],
+          [
+            "S1",
+            "S2"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        1.0,
+        null,
+        null,
+        1.5,
+        null,
+        null,
+        3.3333333333333335,
+        null,
+        null,
+        2.75
+      ]
+    }
+  ]
+}

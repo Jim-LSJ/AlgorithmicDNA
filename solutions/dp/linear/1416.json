@@ -1,0 +1,106 @@
+{
+  "problemId": 1416,
+  "titleSlug": "restore-the-array",
+  "title": "Restore The Array",
+  "titleZh": "恢復陣列",
+  "difficulty": "Hard",
+  "rating": 1919.6,
+  "contest": "Biweekly Contest 24",
+  "leetcodeUrl": "https://leetcode.com/problems/restore-the-array/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "s": "s (輸入的純數字字串，代表未印出空格的陣列輸出)",
+    "k": "k (陣列中每個正整數允許的最大上限值)",
+    "MOD": "MOD (取餘常數 10^9 + 7，避免方案數溢位)",
+    "n": "n (字串 s 的長度)",
+    "dp": "dp (長度為 n + 1 的一維整數 DP 陣列，dp[i] 表示後綴 s[i:] 可還原的合法陣列數量)",
+    "i": "i (外層倒序枚舉的後綴起點索引，範圍由 n - 1 遞減至 0)",
+    "num": "num (目前由 s[i..j] 逐位累加解析出的整數值)",
+    "j": "j (內層向右擴展的當前數字結尾索引，範圍由 i 至 n - 1)"
+  },
+  "complexity": {
+    "time": "O(n * log k)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維倒序動態規劃（dp/linear 的 linear_2 變體），統計將數字字串 s 切分為若干個介於 [1, k] 且不含前導零之正整數的合法方案總數。定義 dp[i] 為後綴 s[i:] 可還原的合法陣列數量，基底狀態 dp[n] = 1（空後綴恰有 1 種還原方式）。由右向左枚舉起點 i（從 n - 1 遞減至 0）：若 s[i] == '0'，因題目不允許前導零，dp[i] 直接維持 0；否則從 j = i 向右逐位累加數值 num = num * 10 + int(s[j])，當 num > k 時立即中止內層迴圈，並在 num <= k 時將 dp[j + 1] 累加進 dp[i] 並對 10^9 + 7 取餘。由於 k <= 10^9，內層迴圈最多執行 log10(k) + 1 次，最終回傳 dp[0]，時間複雜度為 O(n * log k)，空間複雜度為 O(n)。",
+  "entryPoint": "numberOfArrays",
+  "devPreview": [
+    "class Solution:",
+    "    def numberOfArrays(self, s: str, k: int) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        n = len(s)",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改以整數陣列 dp[i] 統計後綴 s[i:] 的合法切分方式數，取代布林可達性狀態",
+    "        dp[n] = 1",
+    "",
+    "        for i in range(n - 1, -1, -1):  # <- [MOD] 改由後往前枚舉後綴起點 i，方便立即排除前導零並依上限 k 提早剪枝",
+    "            if s[i] == \"0\":  # <- [NEW] 跳過字元為 '0' 的起點，因題目規定陣列元素不可含前導零",
+    "                continue",
+    "            num = 0",
+    "            for j in range(i, n):",
+    "                num = num * 10 + int(s[j])",
+    "                if num > k:  # <- [MOD] 當累加解析出的數值超過上限 k 時立即中斷內層掃描",
+    "                    break",
+    "                dp[i] = (dp[i] + dp[j + 1]) % MOD  # <- [MOD] 將合法後綴方案數 dp[j + 1] 累加並對 10^9 + 7 取餘，取代布林標記",
+    "",
+    "        return dp[0]"
+  ],
+  "annotatedCode": "class Solution:\n    def numberOfArrays(self, s: str, k: int) -> int:\n        MOD = 10 ** 9 + 7\n        n = len(s)\n        [[mod|dp = [0] * (n + 1)|Count valid array partitions for suffix s[i:] instead of boolean reachability|改以整數陣列 dp[i] 統計後綴 s[i:] 的合法切分方式數，取代布林可達性狀態]]\n        dp[n] = 1\n\n        [[mod|for i in range(n - 1, -1, -1):|Iterate backward over suffix start indices so leading zeros and upper bound k prune immediately|改由後往前枚舉後綴起點 i，方便立即排除前導零並依上限 k 提早剪枝]]\n            [[new|if s[i] == \"0\":|Skip positions starting with zero because array elements cannot have leading zeros|跳過字元為 '0' 的起點，因題目規定陣列元素不可含前導零]]\n                continue\n            num = 0\n            for j in range(i, n):\n                num = num * 10 + int(s[j])\n                [[mod|if num > k:|Prune inner scan once parsed integer exceeds upper bound k|當累加解析出的數值超過上限 k 時立即中斷內層掃描]]\n                    break\n                [[mod|dp[i] = (dp[i] + dp[j + 1]) % MOD|Accumulate valid suffix counts modulo 10^9 + 7 instead of setting a boolean flag|將合法後綴方案數 dp[j + 1] 累加並對 10^9 + 7 取餘，取代布林標記]]\n\n        return dp[0]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "1000",
+        "k": 10000
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "1000",
+        "k": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "1317",
+        "k": 2000
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "s": "2020",
+        "k": 30
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "1234567890",
+        "k": 90
+      },
+      "expected": 34
+    },
+    {
+      "input": {
+        "s": "1",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "9",
+        "k": 8
+      },
+      "expected": 0
+    }
+  ]
+}

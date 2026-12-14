@@ -7,7 +7,7 @@ import json
 import math
 import re
 import sys
-from collections import deque
+from collections import Counter, deque
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -891,6 +891,29 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
     for idx, tc in enumerate(test_cases):
         inp = tc.get("input", {})
         expected = tc.get("expected")
+        if tc.get("clonedTreeTargetTest"):
+            original_root = list_to_tree(inp["tree"])
+            cloned_root = list_to_tree(inp["tree"])
+            target_orig = original_root
+            target_clone = cloned_root
+            for step in inp.get("targetPath", ""):
+                if step == "L":
+                    target_orig = target_orig.left
+                    target_clone = target_clone.left
+                elif step == "R":
+                    target_orig = target_orig.right
+                    target_clone = target_clone.right
+            try:
+                actual = entry_fn(original_root, cloned_root, target_orig)
+            except Exception as exc:
+                errors.append(f"Test case #{idx} raised {type(exc).__name__}: {exc}")
+                continue
+            if actual is not target_clone or (actual is not None and actual.val != expected):
+                got_val = actual.val if isinstance(actual, TreeNode) else actual
+                errors.append(
+                    f"Test case #{idx} failed: expected cloned node with val={expected!r}, got {got_val!r} (same_obj={actual is target_clone})"
+                )
+            continue
         linked_inputs = set(tc.get("linkedListInputs", []))
         linked_array_inputs = set(tc.get("linkedListArrayInputs", []))
         linked_output = bool(tc.get("linkedListOutput", False))
@@ -1541,6 +1564,59 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and all(type(_v) is int and _v > 0 and "0" not in str(_v) for _v in actual)
                 and sum(actual) == _n
             )
+        elif tc.get("oddCountStringTest"):
+            _n = inp["n"]
+            matched = (
+                isinstance(actual, str)
+                and len(actual) == _n
+                and all("a" <= _ch <= "z" for _ch in actual)
+                and all(_cnt % 2 == 1 for _cnt in Counter(actual).values())
+            )
+        elif tc.get("balancedBstOutput"):
+            _vals: List[int] = []
+            _balanced = [True]
+
+            def _check_bst(_node: Optional[TreeNode]) -> int:
+                if _node is None:
+                    return 0
+                _lh = _check_bst(_node.left)
+                _vals.append(_node.val)
+                _rh = _check_bst(_node.right)
+                if abs(_lh - _rh) > 1:
+                    _balanced[0] = False
+                return max(_lh, _rh) + 1
+
+            if actual is None or isinstance(actual, TreeNode):
+                _check_bst(actual)
+                matched = (
+                    _balanced[0]
+                    and _vals == expected
+                    and all(_vals[_i] < _vals[_i + 1] for _i in range(len(_vals) - 1))
+                )
+            else:
+                matched = False
+        elif tc.get("happyStringTest"):
+            _cnt = Counter(actual) if isinstance(actual, str) else None
+            matched = (
+                isinstance(actual, str)
+                and len(actual) == len(expected)
+                and all(_ch in ("a", "b", "c") for _ch in actual)
+                and "aaa" not in actual
+                and "bbb" not in actual
+                and "ccc" not in actual
+                and _cnt["a"] <= inp["a"]
+                and _cnt["b"] <= inp["b"]
+                and _cnt["c"] <= inp["c"]
+            )
+        elif tc.get("reformatAlternatingTest"):
+            if expected == "":
+                matched = actual == ""
+            else:
+                matched = (
+                    isinstance(actual, str)
+                    and Counter(actual) == Counter(inp["s"])
+                    and all(actual[_i].isdigit() != actual[_i + 1].isdigit() for _i in range(len(actual) - 1))
+                )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)

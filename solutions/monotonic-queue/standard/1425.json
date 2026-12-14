@@ -1,0 +1,150 @@
+{
+  "problemId": 1425,
+  "titleSlug": "constrained-subsequence-sum",
+  "title": "Constrained Subsequence Sum",
+  "titleZh": "帶限制的子序列和",
+  "difficulty": "Hard",
+  "rating": 2032.5,
+  "contest": "Weekly Contest 186",
+  "leetcodeUrl": "https://leetcode.com/problems/constrained-subsequence-sum/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Queue",
+    "Sliding Window",
+    "Heap (Priority Queue)",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "monotonic-queue/standard"
+  ],
+  "templateVariant": "patterns/monotonic-queue/standard_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列，需從中選出相鄰索引距離不超過 k 的最大和非空子序列",
+    "k": "子序列中相鄰兩元素的最大允許索引距離",
+    "dq": "單調遞減雙端佇列（collections.deque），儲存視窗 [i - k, i - 1] 內的陣列索引，依對應的 dp 值由隊首至隊尾嚴格遞減",
+    "dp": "動態規劃陣列，dp[i] 代表以索引 i 結尾且滿足距離限制的非空子序列最大和",
+    "i": "目前遍歷到的陣列索引",
+    "num": "當前索引 i 對應的數值 nums[i]",
+    "best_prev": "視窗 [i - k, i - 1] 內的最大 dp 值（佇列為空時為 0）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用動態規劃結合單調遞減雙端佇列（Monotonic Queue）在 O(n) 時間內求解帶距離限制的最大子序列和。定義 dp[i] 為以索引 i 結尾的非空合法子序列最大和，狀態轉移方程為 dp[i] = nums[i] + max(0, max_{i-k <= j < i} dp[j])，其中取 max(0, ...) 代表若前面視窗內的最佳和為負數，則直接以 nums[i] 作為新子序列的起點。佇列 dq 儲存索引並維持對應 dp 值嚴格遞減：遍歷索引 i 時，先將超出距離 k 的隊首索引（dq[0] < i - k）彈出，利用隊首 dp[dq[0]] 計算 dp[i]，再將隊尾所有 dp 值小於等於 dp[i] 的索引彈出後推入 i。最後回傳 max(dp) 以確保子序列非空（全負數陣列會回傳最大單一元素）。每個索引至多進出佇列一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "constrainedSubsetSum",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def constrainedSubsetSum(self, nums: List[int], k: int) -> int:",
+    "        dq = deque()",
+    "        dp = [0] * len(nums)  # <- [NEW] 記錄以每個索引結尾的最大子序列和",
+    "",
+    "        for i, num in enumerate(nums):",
+    "            if dq and dq[0] < i - k:  # <- [MOD] 允許索引距離最多為 k（視窗為 [i - k, i - 1]）",
+    "                dq.popleft()",
+    "            best_prev = dp[dq[0]] if dq else 0",
+    "            dp[i] = num + max(0, best_prev)  # <- [NEW] 從視窗內最佳正數 DP 轉移或重新開始子序列",
+    "            while dq and dp[dq[-1]] <= dp[i]:",
+    "                dq.pop()",
+    "            dq.append(i)",
+    "",
+    "        return max(dp)  # <- [MOD] 回傳所有非空子序列和的最大值"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def constrainedSubsetSum(self, nums: List[int], k: int) -> int:\n        dq = deque()\n        [[new|dp = [0] * len(nums)|Track max subsequence sum ending at each index|記錄以每個索引結尾的最大子序列和]]\n\n        for i, num in enumerate(nums):\n            if dq and [[mod|dq[0] < i - k|Allow index distance up to k (window [i - k, i - 1])|允許索引距離最多為 k（視窗為 [i - k, i - 1]）]]:\n                dq.popleft()\n            best_prev = dp[dq[0]] if dq else 0\n            [[new|dp[i] = num + max(0, best_prev)|Transition from best positive previous DP sum or start fresh|從視窗內最佳正數 DP 轉移或重新開始子序列]]\n            while dq and dp[dq[-1]] <= dp[i]:\n                dq.pop()\n            dq.append(i)\n\n        return [[mod|max(dp)|Return max over all non-empty subsequences|回傳所有非空子序列和的最大值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          10,
+          2,
+          -10,
+          5,
+          20
+        ],
+        "k": 2
+      },
+      "expected": 37
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -2,
+          -3
+        ],
+        "k": 1
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          -2,
+          -10,
+          -5,
+          20
+        ],
+        "k": 2
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "nums": [
+          -5
+        ],
+        "k": 1
+      },
+      "expected": -5
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          -2,
+          -10,
+          -5,
+          20
+        ],
+        "k": 1
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          -8269,
+          3217,
+          -4023,
+          -4138,
+          -683,
+          6455,
+          -3621,
+          9242,
+          4015,
+          -3790
+        ],
+        "k": 1
+      },
+      "expected": 16091
+    }
+  ]
+}

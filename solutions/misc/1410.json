@@ -1,0 +1,102 @@
+{
+  "problemId": 1410,
+  "titleSlug": "html-entity-parser",
+  "title": "HTML Entity Parser",
+  "titleZh": "HTML 實體解析器",
+  "difficulty": "Medium",
+  "rating": 1405.4,
+  "contest": "Weekly Contest 184",
+  "leetcodeUrl": "https://leetcode.com/problems/html-entity-parser/",
+  "officialTags": [
+    "Hash Table",
+    "String"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "text": "輸入的 HTML 原始字串",
+    "entities": "六種 HTML 實體與對應特殊字元的對照字典",
+    "res": "存放解析後字元片段的結果串列",
+    "i": "單次掃描的當前字元索引指標",
+    "n": "輸入字串的長度",
+    "matched": "標記當前 & 位置是否成功匹配任一 HTML 實體",
+    "entity": "當前嘗試比對的 HTML 實體字串",
+    "ch": "對應實體解碼後的單一字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "使用單次由左至右的指標掃描搭配常數大小的實體對照表進行解析。每當掃描指標 i 遇到 '&' 時，透過 text.startswith(entity, i) 逐一比對六種 HTML 實體；若成功匹配，則將解碼字元加入結果串列並將指標直接前進 len(entity) 格，避免已解碼字元被再次掃描（防止如 \"&amp;gt;\" 被錯誤二次解碼為 \">\"，而是正確輸出 \"&gt;\"）。若未匹配任何實體，則保留原字元 text[i] 並前進 1 格，使如 \"&&gt;\" 能在下一個 '&' 處正確匹配並輸出 \"&>\"。實體種類與最大長度皆為常數，時間與空間複雜度均為 O(n)。",
+  "entryPoint": "entityParser",
+  "devPreview": [
+    "class Solution:",
+    "    def entityParser(self, text: str) -> str:",
+    "        entities = {",
+    "            \"&quot;\": '\"',",
+    "            \"&apos;\": \"'\",",
+    "            \"&amp;\": \"&\",",
+    "            \"&gt;\": \">\",",
+    "            \"&lt;\": \"<\",",
+    "            \"&frasl;\": \"/\",",
+    "        }",
+    "        res = []",
+    "        i = 0",
+    "        n = len(text)",
+    "        while i < n:",
+    "            if text[i] == \"&\":  # <- [NEW] 僅在遇到 & 字元時嘗試比對 HTML 實體",
+    "                matched = False",
+    "                for entity, ch in entities.items():",
+    "                    if text.startswith(entity, i):  # <- [NEW] 直接於當前索引比對實體前綴，避免額外切片開銷",
+    "                        res.append(ch)",
+    "                        i += len(entity)  # <- [NEW] 單次掃描直接跳過整個實體長度，避免如 &amp;gt; 被二次解碼",
+    "                        matched = True",
+    "                        break",
+    "                if matched:",
+    "                    continue",
+    "            res.append(text[i])  # <- [NEW] 未匹配任何實體時保留原字元，確保 &&gt; 正確解碼為 &>",
+    "            i += 1",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "class Solution:\n    def entityParser(self, text: str) -> str:\n        entities = {\n            \"&quot;\": '\"',\n            \"&apos;\": \"'\",\n            \"&amp;\": \"&\",\n            \"&gt;\": \">\",\n            \"&lt;\": \"<\",\n            \"&frasl;\": \"/\",\n        }\n        res = []\n        i = 0\n        n = len(text)\n        while i < n:\n            [[new|if text[i] == \"&\":|Only check HTML entity matches when encountering an ampersand|僅在遇到 & 字元時嘗試比對 HTML 實體]]\n                matched = False\n                for entity, ch in entities.items():\n                    [[new|if text.startswith(entity, i):|Match known HTML entity directly at current index without slicing|直接於當前索引比對實體前綴，避免額外切片開銷]]\n                        res.append(ch)\n                        [[new|i += len(entity)|Advance pointer past the entire matched entity to prevent double decoding|單次掃描直接跳過整個實體長度，避免如 &amp;gt; 被二次解碼]]\n                        matched = True\n                        break\n                if matched:\n                    continue\n            [[new|res.append(text[i])|Keep original character when no entity matches at current position|未匹配任何實體時保留原字元，確保 &&gt; 正確解碼為 &>]]\n            i += 1\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "text": "&amp; is an HTML entity but &ambassador; is not."
+      },
+      "expected": "& is an HTML entity but &ambassador; is not."
+    },
+    {
+      "input": {
+        "text": "and I quote: &quot;...&quot;"
+      },
+      "expected": "and I quote: \"...\""
+    },
+    {
+      "input": {
+        "text": "&amp;gt;"
+      },
+      "expected": "&gt;"
+    },
+    {
+      "input": {
+        "text": "&&gt;"
+      },
+      "expected": "&>"
+    },
+    {
+      "input": {
+        "text": "&quot;&apos;&amp;&gt;&lt;&frasl;"
+      },
+      "expected": "\"'&></"
+    },
+    {
+      "input": {
+        "text": "hello world 123"
+      },
+      "expected": "hello world 123"
+    }
+  ]
+}

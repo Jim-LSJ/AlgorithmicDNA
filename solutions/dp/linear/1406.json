@@ -1,0 +1,140 @@
+{
+  "problemId": 1406,
+  "titleSlug": "stone-game-iii",
+  "title": "Stone Game III",
+  "titleZh": "石子遊戲 III",
+  "difficulty": "Hard",
+  "rating": 2026.9,
+  "contest": "Weekly Contest 183",
+  "leetcodeUrl": "https://leetcode.com/problems/stone-game-iii/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Minimax",
+    "Game Theory",
+    "Zero-Sum Game"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "stoneValue": "stoneValue (輸入的石子價值陣列，元素可能為負數)",
+    "n": "n (石子總數 len(stoneValue))",
+    "dp1": "dp1 (滾動狀態 dp[i + 1]，從索引 i + 1 開始時當前玩家可獲得的最大分數差)",
+    "dp2": "dp2 (滾動狀態 dp[i + 2]，從索引 i + 2 開始時當前玩家可獲得的最大分數差)",
+    "dp3": "dp3 (滾動狀態 dp[i + 3]，從索引 i + 3 開始時當前玩家可獲得的最大分數差)",
+    "i": "i (由後往前枚舉的剩餘石子起始索引，範圍 n - 1 至 0)",
+    "take": "take (當前玩家自索引 i 起連續取走 1、2 或 3 顆石子的累積分數)",
+    "curr": "curr (狀態 dp[i]，從索引 i 開始時當前玩家對對手的最大淨勝分)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題為零和博弈，採用由後往前的一維滾動動態規劃（dp/linear 的 linear_1 變體）求解。定義 dp[i] 為面對剩餘石子 stoneValue[i..n-1] 時，當前先手玩家最多能領先對手的分數差（可為負數，因石子價值含負值），邊界 dp[n] = 0。由於每回合可依序取走 1、2 或 3 顆石子，狀態轉移為 dp[i] = max_{k in {1,2,3}, i+k<=n}(sum(stoneValue[i:i+k]) - dp[i + k])。因為 dp[i] 僅依賴後方三個狀態 dp[i + 1]、dp[i + 2]、dp[i + 3]，只需維護三個滾動變數 dp1、dp2、dp3 由 n - 1 倒推至 0，即可將空間壓縮至 O(1)。最終依 dp1（即 dp[0]）大於、小於或等於 0 分別回傳 Alice、Bob 或 Tie，時間複雜度 O(n)、空間複雜度 O(1)。",
+  "entryPoint": "stoneGameIII",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def stoneGameIII(self, stoneValue: List[int]) -> str:",
+    "        n = len(stoneValue)",
+    "        dp1, dp2, dp3 = 0, 0, 0  # <- [MOD] 維護三個滾動狀態 dp[i+1..i+3]（初始皆為 0），取代原本的兩個前驅狀態",
+    "",
+    "        for i in range(n - 1, -1, -1):  # <- [MOD] 由後往前倒推剩餘子局，使轉移可直接讀取後方三個最佳分數差",
+    "            take = stoneValue[i]",
+    "            curr = take - dp1  # <- [MOD] 零和極大極小轉移：本回合取走石子得分減去對手在剩餘子局的最佳淨勝分",
+    "            if i + 1 < n:",
+    "                take += stoneValue[i + 1]",
+    "                curr = max(curr, take - dp2)",
+    "            if i + 2 < n:",
+    "                take += stoneValue[i + 2]",
+    "                curr = max(curr, take - dp3)",
+    "            dp1, dp2, dp3 = curr, dp1, dp2  # <- [MOD] 將三狀態滾動視窗往左平移一格以供前一個索引使用",
+    "",
+    "        if dp1 > 0:  # <- [NEW] 依最終淨勝分 dp[0] 的正負號判定勝負或平手",
+    "            return \"Alice\"",
+    "        if dp1 < 0:",
+    "            return \"Bob\"",
+    "        return \"Tie\""
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def stoneGameIII(self, stoneValue: List[int]) -> str:\n        n = len(stoneValue)\n        [[mod|dp1, dp2, dp3 = 0, 0, 0|Maintain three rolling lookahead states dp[i+1..i+3] initialized to 0 instead of two previous states|維護三個滾動狀態 dp[i+1..i+3]（初始皆為 0），取代原本的兩個前驅狀態]]\n\n        [[mod|for i in range(n - 1, -1, -1):|Iterate backward over suffix subgames so each transition reads the next three optimal score diffs|由後往前倒推剩餘子局，使轉移可直接讀取後方三個最佳分數差]]\n            take = stoneValue[i]\n            [[mod|curr = take - dp1|Zero-sum minimax transition: gain from taken stones minus opponent's optimal score diff on remaining suffix|零和極大極小轉移：本回合取走石子得分減去對手在剩餘子局的最佳淨勝分]]\n            if i + 1 < n:\n                take += stoneValue[i + 1]\n                curr = max(curr, take - dp2)\n            if i + 2 < n:\n                take += stoneValue[i + 2]\n                curr = max(curr, take - dp3)\n            [[mod|dp1, dp2, dp3 = curr, dp1, dp2|Shift the 3-state rolling window backward by one index for the preceding position|將三狀態滾動視窗往左平移一格以供前一個索引使用]]\n\n        [[new|if dp1 > 0:|Map the final net score difference dp[0] to Alice, Bob, or Tie|依最終淨勝分 dp[0] 的正負號判定勝負或平手]]\n            return \"Alice\"\n        if dp1 < 0:\n            return \"Bob\"\n        return \"Tie\"\n",
+  "testCases": [
+    {
+      "input": {
+        "stoneValue": [
+          1,
+          2,
+          3,
+          7
+        ]
+      },
+      "expected": "Bob"
+    },
+    {
+      "input": {
+        "stoneValue": [
+          1,
+          2,
+          3,
+          -9
+        ]
+      },
+      "expected": "Alice"
+    },
+    {
+      "input": {
+        "stoneValue": [
+          1,
+          2,
+          3,
+          6
+        ]
+      },
+      "expected": "Tie"
+    },
+    {
+      "input": {
+        "stoneValue": [
+          -1,
+          -2,
+          -3
+        ]
+      },
+      "expected": "Tie"
+    },
+    {
+      "input": {
+        "stoneValue": [
+          -2
+        ]
+      },
+      "expected": "Bob"
+    },
+    {
+      "input": {
+        "stoneValue": [
+          0
+        ]
+      },
+      "expected": "Tie"
+    },
+    {
+      "input": {
+        "stoneValue": [
+          1,
+          2,
+          3,
+          -1,
+          -2,
+          -3,
+          7
+        ]
+      },
+      "expected": "Alice"
+    }
+  ]
+}

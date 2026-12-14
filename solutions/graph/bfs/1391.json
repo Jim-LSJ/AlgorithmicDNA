@@ -1,0 +1,203 @@
+{
+  "problemId": 1391,
+  "titleSlug": "check-if-there-is-a-valid-path-in-a-grid",
+  "title": "Check if There is a Valid Path in a Grid",
+  "titleZh": "檢查網格中是否存在有效路徑",
+  "difficulty": "Medium",
+  "rating": 1745.6,
+  "contest": "Weekly Contest 181",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-there-is-a-valid-path-in-a-grid/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 網格，每格數值 1 至 6 代表不同類型的街道",
+    "rows": "網格列數（m）",
+    "cols": "網格行數（n）",
+    "street_dirs": "街道類型 1 至 6 對應的兩個可連通方向位移查表字典",
+    "visited": "二維布林陣列，記錄各儲存格是否已被 BFS 造訪（對應模板 visited）",
+    "queue": "廣度優先搜尋雙端佇列，儲存待展開的儲存格座標（對應模板 queue）",
+    "r": "當前展開儲存格的列索引（對應模板 node）",
+    "c": "當前展開儲存格的行索引（對應模板 node）",
+    "dr": "當前街道出口方向的列位移量",
+    "dc": "當前街道出口方向的行位移量",
+    "nr": "相鄰儲存格的列索引（對應模板 neighbor）",
+    "nc": "相鄰儲存格的行索引（對應模板 neighbor）"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），將 m x n 網格視為隱式無向圖，判斷是否存在從起點 (0, 0) 到終點 (rows - 1, cols - 1) 的有效街道路徑。先建立 street_dirs 將街道類型 1 至 6 各自對應到兩個可連通的 (dr, dc) 位移方向，並以二維布林陣列 visited 與 deque 佇列從 (0, 0) 開始展開。每次彈出 (r, c) 時，若已抵達右下角終點 (rows - 1, cols - 1) 則立即回傳 True；否則僅沿 street_dirs[grid[r][c]] 允許的兩個方向計算鄰格 (nr, nc)，確認未越界、尚未造訪，且鄰格街道包含反向位移 (-dr, -dc) 以確保雙向連通，才標記已造訪並加入佇列。若佇列清空仍未抵達終點則回傳 False。每個儲存格最多入隊並展開一次，時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "hasValidPath",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def hasValidPath(self, grid: List[List[int]]) -> bool:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        street_dirs: Dict[int, Tuple[Tuple[int, int], Tuple[int, int]]] = {  # <- [NEW] 建立街道類型 1 至 6 對應的兩個可連通方向位移對照表",
+    "            1: ((0, -1), (0, 1)),",
+    "            2: ((-1, 0), (1, 0)),",
+    "            3: ((0, -1), (1, 0)),",
+    "            4: ((0, 1), (1, 0)),",
+    "            5: ((0, -1), (-1, 0)),",
+    "            6: ((0, 1), (-1, 0)),",
+    "        }",
+    "",
+    "        visited = [[False] * cols for _ in range(rows)]",
+    "        visited[0][0] = True",
+    "        queue = deque([(0, 0)])",
+    "",
+    "        while queue:",
+    "            r, c = queue.popleft()",
+    "            if r == rows - 1 and c == cols - 1:  # <- [NEW] 抵達右下角終點儲存格時立即回傳 True",
+    "                return True",
+    "            for dr, dc in street_dirs[grid[r][c]]:  # <- [MOD] 依當前街道類型的兩個出口方向展開鄰居，取代鄰接表遍歷",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols and not visited[nr][nc] and (-dr, -dc) in street_dirs[grid[nr][nc]]:  # <- [MOD] 檢查邊界、未造訪狀態，並驗證鄰格街道包含反向出口以確保雙向連通",
+    "                    visited[nr][nc] = True",
+    "                    queue.append((nr, nc))",
+    "",
+    "        return False  # <- [NEW] 若所有可達儲存格皆展開完畢仍未抵達終點，回傳 False"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import Dict, List, Tuple\n\n\nclass Solution:\n    def hasValidPath(self, grid: List[List[int]]) -> bool:\n        rows, cols = len(grid), len(grid[0])\n        [[new|street_dirs: Dict[int, Tuple[Tuple[int, int], Tuple[int, int]]] = {|Map each street type 1..6 to its two valid (dr, dc) exit directions|建立街道類型 1 至 6 對應的兩個可連通方向位移對照表]]\n            1: ((0, -1), (0, 1)),\n            2: ((-1, 0), (1, 0)),\n            3: ((0, -1), (1, 0)),\n            4: ((0, 1), (1, 0)),\n            5: ((0, -1), (-1, 0)),\n            6: ((0, 1), (-1, 0)),\n        }\n\n        visited = [[False] * cols for _ in range(rows)]\n        visited[0][0] = True\n        queue = deque([(0, 0)])\n\n        while queue:\n            r, c = queue.popleft()\n            [[new|if r == rows - 1 and c == cols - 1:|Return True immediately upon reaching the bottom-right destination cell|抵達右下角終點儲存格時立即回傳 True]]\n                return True\n            [[mod|for dr, dc in street_dirs[grid[r][c]]:|Iterate over the two exit directions of the current street type instead of an adjacency list|依當前街道類型的兩個出口方向展開鄰居，取代鄰接表遍歷]]\n                nr, nc = r + dr, c + dc\n                [[mod|if 0 <= nr < rows and 0 <= nc < cols and not visited[nr][nc] and (-dr, -dc) in street_dirs[grid[nr][nc]]:|Check bounds, unvisited state, and reciprocal reverse direction on the neighbor street|檢查邊界、未造訪狀態，並驗證鄰格街道包含反向出口以確保雙向連通]]\n                    visited[nr][nc] = True\n                    queue.append((nr, nc))\n\n        [[new|return False|Return False if all reachable cells are exhausted without reaching the destination|若所有可達儲存格皆展開完畢仍未抵達終點，回傳 False]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            2,
+            4,
+            3
+          ],
+          [
+            6,
+            5,
+            2
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            6
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            4
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            4,
+            1
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

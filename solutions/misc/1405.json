@@ -1,0 +1,119 @@
+{
+  "problemId": 1405,
+  "titleSlug": "longest-happy-string",
+  "title": "Longest Happy String",
+  "titleZh": "最長快樂字串",
+  "difficulty": "Medium",
+  "rating": 1820.6,
+  "contest": "Weekly Contest 183",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-happy-string/",
+  "officialTags": [
+    "String",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "a": "字元 'a' 最多可使用的次數",
+    "b": "字元 'b' 最多可使用的次數",
+    "c": "字元 'c' 最多可使用的次數",
+    "heap": "以負數計數模擬的最大堆積，儲存 (負剩餘次數, 字元) 以便優先取用剩餘最多的字元",
+    "res": "逐步建構最長快樂字串的字元陣列",
+    "cnt1": "當前剩餘次數最多字元的負計數",
+    "ch1": "當前剩餘次數最多的字元",
+    "cnt2": "當前剩餘次數次多字元的負計數",
+    "ch2": "當前剩餘次數次多的字元"
+  },
+  "complexity": {
+    "time": "O(a + b + c)",
+    "space": "O(a + b + c)"
+  },
+  "summary": "採用貪婪演算法搭配最大堆積。為了讓快樂字串盡可能長，每一步都應優先消耗剩餘次數最多的字元，以保留較少字元作為日後隔開連續字元的資源。將所有剩餘次數大於 0 的字元以 (-cnt, ch) 放入最大堆積；每次彈出剩餘最多的字元 ch1，若結果陣列末尾已連續出現兩個 ch1，則改為彈出次多的字元 ch2 加入結果並將 ch1 放回堆積（若已無其他可用字元則提前結束），否則直接加入 ch1 並更新其剩餘次數後放回堆積。由於堆積大小最多只有 3，每次堆積操作皆為 O(1)，總時間與空間複雜度均為 O(a + b + c)。",
+  "entryPoint": "longestDiverseString",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def longestDiverseString(self, a: int, b: int, c: int) -> str:",
+    "        heap = [(-cnt, ch) for cnt, ch in ((a, \"a\"), (b, \"b\"), (c, \"c\")) if cnt > 0]  # <- [NEW] 以負數計數建立最大堆積，追蹤各字元剩餘可用次數",
+    "        heapq.heapify(heap)",
+    "        res: List[str] = []",
+    "        while heap:",
+    "            cnt1, ch1 = heapq.heappop(heap)",
+    "            if len(res) >= 2 and res[-1] == ch1 and res[-2] == ch1:  # <- [NEW] 若直接加入剩餘最多的字元會造成連續三個相同字元，則改用次多字元間隔",
+    "                if not heap:",
+    "                    break",
+    "                cnt2, ch2 = heapq.heappop(heap)  # <- [NEW] 彈出剩餘次多的字元作為間隔，避免產生連續三個相同字元",
+    "                res.append(ch2)",
+    "                if cnt2 + 1 < 0:",
+    "                    heapq.heappush(heap, (cnt2 + 1, ch2))",
+    "                heapq.heappush(heap, (cnt1, ch1))  # <- [NEW] 將本輪未使用到的最多字元放回最大堆積，供下一輪繼續分配",
+    "            else:",
+    "                res.append(ch1)",
+    "                if cnt1 + 1 < 0:",
+    "                    heapq.heappush(heap, (cnt1 + 1, ch1))",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def longestDiverseString(self, a: int, b: int, c: int) -> str:\n        [[new|heap = [(-cnt, ch) for cnt, ch in ((a, \"a\"), (b, \"b\"), (c, \"c\")) if cnt > 0]|Build a max-heap using negated counts to track remaining characters|以負數計數建立最大堆積，追蹤各字元剩餘可用次數]]\n        heapq.heapify(heap)\n        res: List[str] = []\n        while heap:\n            cnt1, ch1 = heapq.heappop(heap)\n            [[new|if len(res) >= 2 and res[-1] == ch1 and res[-2] == ch1:|Check if appending the most frequent character would create three in a row|若直接加入剩餘最多的字元會造成連續三個相同字元，則改用次多字元間隔]]\n                if not heap:\n                    break\n                [[new|cnt2, ch2 = heapq.heappop(heap)|Pop the second most frequent character to break the consecutive streak|彈出剩餘次多的字元作為間隔，避免產生連續三個相同字元]]\n                res.append(ch2)\n                if cnt2 + 1 < 0:\n                    heapq.heappush(heap, (cnt2 + 1, ch2))\n                [[new|heapq.heappush(heap, (cnt1, ch1))|Push the unused most frequent character back into the max-heap|將本輪未使用到的最多字元放回最大堆積，供下一輪繼續分配]]\n            else:\n                res.append(ch1)\n                if cnt1 + 1 < 0:\n                    heapq.heappush(heap, (cnt1 + 1, ch1))\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "a": 1,
+        "b": 1,
+        "c": 7
+      },
+      "expected": "ccaccbcc",
+      "happyStringTest": true
+    },
+    {
+      "input": {
+        "a": 7,
+        "b": 1,
+        "c": 0
+      },
+      "expected": "aabaa",
+      "happyStringTest": true
+    },
+    {
+      "input": {
+        "a": 0,
+        "b": 0,
+        "c": 0
+      },
+      "expected": "",
+      "happyStringTest": true
+    },
+    {
+      "input": {
+        "a": 2,
+        "b": 2,
+        "c": 1
+      },
+      "expected": "aabbc",
+      "happyStringTest": true
+    },
+    {
+      "input": {
+        "a": 0,
+        "b": 8,
+        "c": 11
+      },
+      "expected": "bccbccbccbccbccbcbb",
+      "happyStringTest": true
+    },
+    {
+      "input": {
+        "a": 10,
+        "b": 0,
+        "c": 0
+      },
+      "expected": "aa",
+      "happyStringTest": true
+    }
+  ]
+}

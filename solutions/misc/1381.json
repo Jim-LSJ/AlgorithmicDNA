@@ -1,0 +1,374 @@
+{
+  "problemId": 1381,
+  "titleSlug": "design-a-stack-with-increment-operation",
+  "title": "Design a Stack With Increment Operation",
+  "titleZh": "設計一個支援增量操作的堆疊",
+  "difficulty": "Medium",
+  "rating": 1286.0,
+  "contest": "Weekly Contest 180",
+  "leetcodeUrl": "https://leetcode.com/problems/design-a-stack-with-increment-operation/",
+  "officialTags": [
+    "Array",
+    "Stack",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.stack": "儲存堆疊元素原始值的動態陣列",
+    "self.inc": "延遲增量陣列，self.inc[i] 代表需加到索引 0 至 i 所有元素的累積增量",
+    "self.max_size": "堆疊允許容納的最大元素數量上限",
+    "idx": "目前堆疊頂端元素的索引位置",
+    "add_val": "堆疊頂端元素待套用並向下傳遞的累積增量",
+    "limit": "increment(k, val) 影響範圍內的最高有效索引 min(k, len(self.stack)) - 1"
+  },
+  "complexity": {
+    "time": "O(1) per operation",
+    "space": "O(maxSize)"
+  },
+  "summary": "使用延遲增量（Lazy Propagation）技巧將 increment(k, val) 從 O(k) 降至 O(1)。除了維護原始堆疊 self.stack 外，額外維護等長陣列 self.inc，其中 self.inc[i] 表示索引 0 至 i 所有元素共用的待加總增量。呼叫 increment(k, val) 時，只需將 val 累加在受影響範圍的最高索引 limit = min(k, len(self.stack)) - 1 上；呼叫 pop() 時，彈出頂端增量 add_val 並將其向下傳遞至 self.inc[idx - 1]，再回傳 self.stack.pop() + add_val，使所有操作皆為嚴格 O(1) 時間複雜度。",
+  "entryPoint": "CustomStack",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class CustomStack:",
+    "    def __init__(self, maxSize: int):",
+    "        self.stack: List[int] = []",
+    "        self.inc: List[int] = []  # <- [NEW] 延遲增量陣列，inc[i] 記錄需加到索引 0..i 所有元素的累積增量",
+    "        self.max_size: int = maxSize",
+    "",
+    "    def push(self, x: int) -> None:",
+    "        if len(self.stack) < self.max_size:",
+    "            self.stack.append(x)",
+    "            self.inc.append(0)",
+    "",
+    "    def pop(self) -> int:",
+    "        if not self.stack:",
+    "            return -1",
+    "        idx = len(self.stack) - 1",
+    "        add_val = self.inc.pop()  # <- [NEW] 取出堆疊頂端元素累積的延遲增量",
+    "        if idx > 0:",
+    "            self.inc[idx - 1] += add_val  # <- [NEW] 在 O(1) 時間內將累積增量向下傳遞給前一個元素",
+    "        return self.stack.pop() + add_val  # <- [NEW] 彈出頂端元素並加上其累積的延遲增量",
+    "",
+    "    def increment(self, k: int, val: int) -> None:",
+    "        limit = min(k, len(self.stack)) - 1  # <- [NEW] 計算目前堆疊大小內受增量影響的最高索引",
+    "        if limit >= 0:",
+    "            self.inc[limit] += val  # <- [NEW] 僅在受影響的邊界索引記錄延遲增量，達成 O(1) 區間加值"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass CustomStack:\n    def __init__(self, maxSize: int):\n        self.stack: List[int] = []\n        [[new|self.inc: List[int] = []|Lazy increment array where inc[i] stores pending additions for indices 0..i|延遲增量陣列，inc[i] 記錄需加到索引 0..i 所有元素的累積增量]]\n        self.max_size: int = maxSize\n\n    def push(self, x: int) -> None:\n        if len(self.stack) < self.max_size:\n            self.stack.append(x)\n            self.inc.append(0)\n\n    def pop(self) -> int:\n        if not self.stack:\n            return -1\n        idx = len(self.stack) - 1\n        [[new|add_val = self.inc.pop()|Retrieve the accumulated lazy increment for the top element|取出堆疊頂端元素累積的延遲增量]]\n        if idx > 0:\n            [[new|self.inc[idx - 1] += add_val|Propagate pending increment down to the next element below in O(1)|在 O(1) 時間內將累積增量向下傳遞給前一個元素]]\n        [[new|return self.stack.pop() + add_val|Pop top value and apply its accumulated lazy increment|彈出頂端元素並加上其累積的延遲增量]]\n\n    def increment(self, k: int, val: int) -> None:\n        [[new|limit = min(k, len(self.stack)) - 1|Find the highest affected index within the current stack size|計算目前堆疊大小內受增量影響的最高索引]]\n        if limit >= 0:\n            [[new|self.inc[limit] += val|Record lazy increment only at the boundary index in O(1)|僅在受影響的邊界索引記錄延遲增量，達成 O(1) 區間加值]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CustomStack",
+          "push",
+          "push",
+          "pop",
+          "push",
+          "push",
+          "push",
+          "increment",
+          "increment",
+          "pop",
+          "pop",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            5,
+            100
+          ],
+          [
+            2,
+            100
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        2,
+        null,
+        null,
+        null,
+        null,
+        null,
+        103,
+        202,
+        201,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CustomStack",
+          "pop",
+          "push",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [
+            2
+          ],
+          [],
+          [
+            7
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        null,
+        7,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CustomStack",
+          "increment",
+          "push",
+          "increment",
+          "pop",
+          "increment",
+          "pop"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [],
+          [
+            2,
+            20
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        9,
+        null,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CustomStack",
+          "push",
+          "push",
+          "push",
+          "increment",
+          "increment",
+          "increment",
+          "pop",
+          "push",
+          "pop",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [
+            4
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            2,
+            20
+          ],
+          [
+            1,
+            30
+          ],
+          [],
+          [
+            4
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        13,
+        null,
+        4,
+        32,
+        61
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CustomStack",
+          "push",
+          "push",
+          "push",
+          "push",
+          "increment",
+          "pop",
+          "push",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [
+            2
+          ],
+          [
+            10
+          ],
+          [
+            20
+          ],
+          [
+            30
+          ],
+          [
+            40
+          ],
+          [
+            5,
+            5
+          ],
+          [],
+          [
+            50
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        25,
+        null,
+        50,
+        15
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CustomStack",
+          "push",
+          "push",
+          "increment",
+          "increment",
+          "pop",
+          "pop"
+        ],
+        "args": [
+          [
+            1
+          ],
+          [
+            5
+          ],
+          [
+            6
+          ],
+          [
+            10,
+            7
+          ],
+          [
+            1,
+            3
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        15,
+        -1
+      ]
+    }
+  ]
+}
