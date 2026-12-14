@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1410`
-- **Solved Problems**: `1085` (total solution entries: `1086`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `324`
+- **Next Problem ID**: `1416`
+- **Solved Problems**: `1090` (total solution entries: `1091`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `325`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -133,7 +133,7 @@
 | Backtracking | `backtracking/grid` `[auto_added]` | [grid_1](patterns/backtracking/grid_1.py)* | 3 | 1747 (1663–1830) | [#79](solutions/backtracking/grid/79.json), [#980](solutions/backtracking/grid/980.json), [#1219](solutions/backtracking/grid/1219.json) |
 | Dynamic Programming | `dp/interval` `[auto_added]` | [interval_1](patterns/dp/interval_1.py)*, [interval_2](patterns/dp/interval_2.py)* | 15 | 1958 (1590–2422) | [#87](solutions/dp/interval/87.json), [#95](solutions/dp/interval/95.json), [#96](solutions/dp/interval/96.json), [#241](solutions/dp/interval/241.json), [#312](solutions/dp/interval/312.json), [#375](solutions/dp/interval/375.json), [#486](solutions/dp/interval/486.json), [#546](solutions/dp/interval/546.json), [#664](solutions/dp/interval/664.json), [#877](solutions/dp/interval/877.json), [#894](solutions/dp/interval/894.json), [#1000](solutions/dp/interval/1000.json), [#1039](solutions/dp/interval/1039.json), [#1140](solutions/dp/interval/1140.json), [#1312](solutions/dp/interval/1312.json) |
 | Binary Tree | `binary-tree/construct` `[auto_added]` | [construct_1](patterns/binary-tree/construct_1.py)*, [construct_2](patterns/binary-tree/construct_2.py)* | 4 | 1732 (1732–1732) | [#105](solutions/binary-tree/construct/105.json), [#106](solutions/binary-tree/construct/106.json), [#108](solutions/binary-tree/construct/108.json), [#889](solutions/binary-tree/construct/889.json) |
-| Dynamic Programming | `dp/state-machine` `[auto_added]` | [state-machine_1](patterns/dp/state-machine_1.py)*, [state-machine_2](patterns/dp/state-machine_2.py)* | 18 | 1873 (1393–2594) | [#121](solutions/dp/state-machine/121.json), [#122](solutions/dp/state-machine/122.json), [#123](solutions/dp/state-machine/123.json), [#188](solutions/dp/state-machine/188.json), [#309](solutions/dp/state-machine/309.json), [#376](solutions/dp/state-machine/376.json), [#552](solutions/dp/state-machine/552.json), [#714](solutions/dp/state-machine/714.json), [#801](solutions/dp/state-machine/801.json), [#926](solutions/dp/state-machine/926.json), [#935](solutions/dp/state-machine/935.json), [#964](solutions/dp/state-machine/964.json), [#978](solutions/dp/state-machine/978.json), [#1220](solutions/dp/state-machine/1220.json), [#1223](solutions/dp/state-machine/1223.json), [#1262](solutions/dp/state-machine/1262.json), [#1269](solutions/dp/state-machine/1269.json), [#1320](solutions/dp/state-machine/1320.json) |
+| Dynamic Programming | `dp/state-machine` `[auto_added]` | [state-machine_1](patterns/dp/state-machine_1.py)*, [state-machine_2](patterns/dp/state-machine_2.py)* | 19 | 1870 (1393–2594) | [#121](solutions/dp/state-machine/121.json), [#122](solutions/dp/state-machine/122.json), [#123](solutions/dp/state-machine/123.json), [#188](solutions/dp/state-machine/188.json), [#309](solutions/dp/state-machine/309.json), [#376](solutions/dp/state-machine/376.json), [#552](solutions/dp/state-machine/552.json), [#714](solutions/dp/state-machine/714.json), [#801](solutions/dp/state-machine/801.json), [#926](solutions/dp/state-machine/926.json), [#935](solutions/dp/state-machine/935.json), [#964](solutions/dp/state-machine/964.json), [#978](solutions/dp/state-machine/978.json), [#1220](solutions/dp/state-machine/1220.json), [#1223](solutions/dp/state-machine/1223.json), [#1262](solutions/dp/state-machine/1262.json), [#1269](solutions/dp/state-machine/1269.json), [#1320](solutions/dp/state-machine/1320.json), [#1411](solutions/dp/state-machine/1411.json) |
 | Design | `design/lru-cache` `[auto_added]` | [lru-cache_1](patterns/design/lru-cache_1.py)* | 1 | - | [#146](solutions/design/lru-cache/146.json) |
 | Trie | `trie/standard` `[auto_added]` | [standard_1](patterns/trie/standard_1.py)* | 12 | 1680 (1545–1970) | [#208](solutions/trie/standard/208.json), [#211](solutions/trie/standard/211.json), [#421](solutions/trie/standard/421.json), [#648](solutions/trie/standard/648.json), [#676](solutions/trie/standard/676.json), [#677](solutions/trie/standard/677.json), [#720](solutions/trie/standard/720.json), [#745](solutions/trie/standard/745.json), [#820](solutions/trie/standard/820.json), [#1032](solutions/trie/standard/1032.json), [#1233](solutions/trie/standard/1233.json), [#1268](solutions/trie/standard/1268.json) |
 | Dynamic Programming | `dp/digit` `[auto_added]` | [digit_1](patterns/dp/digit_1.py)* | 4 | 2328 (1990–2667) | [#233](solutions/dp/digit/233.json), [#600](solutions/dp/digit/600.json), [#902](solutions/dp/digit/902.json), [#1397](solutions/dp/digit/1397.json) |
@@ -159,7 +159,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 422 | **Rating Avg (Min–Max)**: 1532 (1084–2863)
+- **Count**: 426 | **Rating Avg (Min–Max)**: 1530 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -583,3 +583,7 @@
 - [#1405 Longest Happy String](solutions/misc/1405.json) (Rating: 1820.6)
 - [#1408 String Matching in an Array](solutions/misc/1408.json) (Rating: 1223.4)
 - [#1409 Queries on a Permutation With Key](solutions/misc/1409.json) (Rating: 1334.6)
+- [#1410 HTML Entity Parser](solutions/misc/1410.json) (Rating: 1405.4)
+- [#1413 Minimum Value to Get Positive Step by Step Sum](solutions/misc/1413.json) (Rating: 1212.2)
+- [#1414 Find the Minimum Number of Fibonacci Numbers Whose Sum Is K](solutions/misc/1414.json) (Rating: 1465.7)
+- [#1415 The k-th Lexicographical String of All Happy Strings of Length n](solutions/misc/1415.json) (Rating: 1575.6)
