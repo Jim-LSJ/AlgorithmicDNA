@@ -1,0 +1,121 @@
+{
+  "problemId": 1675,
+  "titleSlug": "minimize-deviation-in-array",
+  "title": "Minimize Deviation in Array",
+  "titleZh": "陣列的最小偏移量",
+  "difficulty": "Hard",
+  "rating": 2533.3,
+  "contest": "Weekly Contest 217",
+  "leetcodeUrl": "https://leetcode.com/problems/minimize-deviation-in-array/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Heap (Priority Queue)",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "heap": "以負值模擬的最大堆，存放各元素目前數值",
+    "min_val": "目前所有元素中的最小值",
+    "ans": "過程中記錄到的最小偏移量",
+    "val": "從最大堆彈出的目前最大值",
+    "half": "將目前最大值除以 2 後的新數值"
+  },
+  "complexity": {
+    "time": "O(n log M log n)",
+    "space": "O(n)"
+  },
+  "summary": "由於奇數最多只能乘以 2 一次變成偶數，而偶數可以不斷除以 2，我們先將陣列中所有奇數乘以 2，讓每個元素都從其最大可達值出發，從而消除「變大」的選擇方向，只剩下單向縮小的貪心決策。使用最大堆維護所有元素的目前數值並以變數記錄目前的最小值：只要目前最大值仍為偶數，就將其彈出、更新最小偏移量，再將其除以 2 後推回最大堆並同步更新最小值。當最大堆頂端變成奇數時，最大值已無法再縮小，此時任何操作都只會拉大或維持偏移量，因此補做最後一次偏移量檢查即可結束演算法。",
+  "entryPoint": "minimumDeviation",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumDeviation(self, nums: List[int]) -> int:",
+    "        heap = [-(num * 2 if num % 2 else num) for num in nums]  # <- [NEW] 將奇數乘以 2，使所有元素以最大可達值存入最大堆",
+    "        heapq.heapify(heap)",
+    "        min_val = -max(heap)",
+    "        ans = -heap[0] - min_val",
+    "",
+    "        while heap[0] % 2 == 0:  # <- [NEW] 當目前最大值為偶數時持續減半，以嘗試縮小偏移量",
+    "            val = -heapq.heappop(heap)",
+    "            ans = min(ans, val - min_val)",
+    "            half = val // 2",
+    "            min_val = min(min_val, half)  # <- [NEW] 若減半後的元素成為新的最小值，則更新最小追蹤值",
+    "            heapq.heappush(heap, -half)",
+    "",
+    "        return min(ans, -heap[0] - min_val)  # <- [NEW] 當最大值變為奇數無法再縮小時，補做最後一次偏移量檢查並回傳結果"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def minimumDeviation(self, nums: List[int]) -> int:\n        [[new|heap = [-(num * 2 if num % 2 else num) for num in nums]|Double odd numbers so all elements start at their maximum reachable values in a max-heap|將奇數乘以 2，使所有元素以最大可達值存入最大堆]]\n        heapq.heapify(heap)\n        min_val = -max(heap)\n        ans = -heap[0] - min_val\n\n        [[new|while heap[0] % 2 == 0:|Repeatedly halve the current maximum while it is even to shrink the deviation|當目前最大值為偶數時持續減半，以嘗試縮小偏移量]]\n            val = -heapq.heappop(heap)\n            ans = min(ans, val - min_val)\n            half = val // 2\n            [[new|min_val = min(min_val, half)|Update the tracked minimum value if the halved element becomes the new minimum|若減半後的元素成為新的最小值，則更新最小追蹤值]]\n            heapq.heappush(heap, -half)\n\n        [[new|return min(ans, -heap[0] - min_val)|Perform a final deviation check once the current maximum is odd and can no longer decrease|當最大值變為奇數無法再縮小時，補做最後一次偏移量檢查並回傳結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          1,
+          5,
+          20,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          10,
+          8
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          5
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          8,
+          1,
+          2,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          4,
+          3
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}
