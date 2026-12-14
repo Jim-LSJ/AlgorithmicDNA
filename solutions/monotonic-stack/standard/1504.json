@@ -1,0 +1,189 @@
+{
+  "problemId": 1504,
+  "titleSlug": "count-submatrices-with-all-ones",
+  "title": "Count Submatrices With All Ones",
+  "titleZh": "統計全 1 子矩形",
+  "difficulty": "Medium",
+  "rating": 1845.0,
+  "contest": "Weekly Contest 196",
+  "leetcodeUrl": "https://leetcode.com/problems/count-submatrices-with-all-ones/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Stack",
+    "Matrix",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "mat": "輸入的二元矩陣，元素為 0 或 1",
+    "cols": "矩陣的欄位總數",
+    "heights": "各欄位截至當前列為止的連續 1 高度直方圖陣列（對應模板中的 nums）",
+    "ans": "所有全 1 子矩形的累積總數",
+    "row": "當前遍歷的矩陣列",
+    "c": "當前處理的欄位索引",
+    "stack": "維護高度嚴格遞增的欄位索引單調堆疊（對應模板中的 stack）",
+    "row_dp": "記錄以當前列各欄位作為右下角的全 1 子矩形數量",
+    "h": "當前欄位的連續 1 高度（對應模板中的 num）",
+    "prev": "堆疊頂端所指的左側最近且嚴格較矮的欄位索引"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(n)"
+  },
+  "summary": "將二維矩陣逐列壓縮為直方圖高度陣列 heights，再搭配單調遞增堆疊（Monotonic Stack）與動態規劃計算每列的全 1 子矩形數量。遍歷每一列時，若該格為 1 則對應欄位高度加 1，否則歸零；接著對 heights 由左至右維護高度嚴格遞增的欄位索引堆疊 stack，並以 row_dp[c] 記錄以 (當前列, c) 為右下角的全 1 子矩形數。對每個欄位 c，彈出堆疊頂端所有高度大於等於 h 的欄位後：若堆疊非空，令 prev = stack[-1] 為左側最近且嚴格較矮的欄位，則延伸過 prev 的子矩形數等同於 row_dp[prev]，加上右端點在 c 且左端點落在 (prev, c] 的 h * (c - prev) 個子矩形；若堆疊為空，代表左側皆不低於 h，故共有 h * (c + 1) 個子矩形。最後將 row_dp[c] 累加至 ans。每列每個欄位至多進出堆疊各一次，時間複雜度為 O(m * n)，空間複雜度為 O(n)。",
+  "entryPoint": "numSubmat",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numSubmat(self, mat: List[List[int]]) -> int:",
+    "        cols = len(mat[0])",
+    "        heights = [0] * cols",
+    "        ans = 0",
+    "        for row in mat:",
+    "            for c in range(cols):",
+    "                heights[c] = heights[c] + 1 if row[c] == 1 else 0  # <- [NEW] 逐列累積各欄位連續 1 的直方圖高度，遇 0 則重置",
+    "            stack: List[int] = []",
+    "            row_dp = [0] * cols  # <- [NEW] 記錄以當前列各欄位作為右下角的全 1 子矩形數量",
+    "            for c, h in enumerate(heights):",
+    "                while stack and heights[stack[-1]] >= h:  # <- [MOD] 依直方圖高度比較並彈出不矮於當前高度的欄位索引",
+    "                    stack.pop()",
+    "                if stack:",
+    "                    prev = stack[-1]",
+    "                    row_dp[c] = row_dp[prev] + h * (c - prev)  # <- [NEW] 繼承左側較矮欄位 prev 的子矩形數，加上區間 (prev, c] 內以高度 h 形成的新子矩形",
+    "                else:",
+    "                    row_dp[c] = h * (c + 1)  # <- [NEW] 左側無更矮欄位時，寬度 1 至 c + 1 且高度不超過 h 的子矩形皆有效",
+    "                stack.append(c)",
+    "                ans += row_dp[c]  # <- [NEW] 累加當前列以欄位 c 結尾的全 1 子矩形數",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def numSubmat(self, mat: List[List[int]]) -> int:\n        cols = len(mat[0])\n        heights = [0] * cols\n        ans = 0\n        for row in mat:\n            for c in range(cols):\n                [[new|heights[c] = heights[c] + 1 if row[c] == 1 else 0|Accumulate vertical histogram heights of consecutive 1s per column, resetting to 0 on 0|逐列累積各欄位連續 1 的直方圖高度，遇 0 則重置]]\n            stack: List[int] = []\n            [[new|row_dp = [0] * cols|Track count of all-1 submatrices ending at each column in the current row|記錄以當前列各欄位作為右下角的全 1 子矩形數量]]\n            for c, h in enumerate(heights):\n                while stack and [[mod|heights[stack[-1]] >= h|Pop columns with height >= h to find the nearest strictly shorter column on the left|依直方圖高度比較並彈出不矮於當前高度的欄位索引]]:\n                    stack.pop()\n                if stack:\n                    prev = stack[-1]\n                    [[new|row_dp[c] = row_dp[prev] + h * (c - prev)|Inherit submatrices bounded by prev and add h * (c - prev) new submatrices in (prev, c]|繼承左側較矮欄位 prev 的子矩形數，加上區間 (prev, c] 內以高度 h 形成的新子矩形]]\n                else:\n                    [[new|row_dp[c] = h * (c + 1)|When no shorter column exists to the left, all c + 1 widths up to height h form valid submatrices|左側無更矮欄位時，寬度 1 至 c + 1 且高度不超過 h 的子矩形皆有效]]\n                stack.append(c)\n                [[new|ans += row_dp[c]|Add the count of all-1 submatrices with bottom-right corner at (row, c) to the total|累加當前列以欄位 c 結尾的全 1 子矩形數]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            0,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 9
+    }
+  ]
+}
