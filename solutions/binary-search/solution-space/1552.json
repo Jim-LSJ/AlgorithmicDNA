@@ -1,0 +1,131 @@
+{
+  "problemId": 1552,
+  "titleSlug": "magnetic-force-between-two-balls",
+  "title": "Magnetic Force Between Two Balls",
+  "titleZh": "兩球之間的磁力",
+  "difficulty": "Medium",
+  "rating": 1919.7,
+  "contest": "Weekly Contest 202",
+  "leetcodeUrl": "https://leetcode.com/problems/magnetic-force-between-two-balls/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "variableMapping": {
+    "position": "籃子座標陣列，排序後用於計算間距與貪心放球",
+    "m": "需要放置的球總數",
+    "is_feasible": "單調可行性檢查函式，驗證最小磁力為 min_dist 時能否放入至少 m 顆球",
+    "min_dist": "當前測試的兩球最小磁力（最小間距）",
+    "placed": "目前已成功放置的球數",
+    "last_pos": "上一顆球放置的籃子座標",
+    "pos": "遍歷排序後籃子陣列的當前座標",
+    "left": "半開區間 [left, right) 的左邊界，收斂後 left - 1 即為最大可行磁力",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為最大平均間距加 1",
+    "mid": "當前二分搜尋測試的候選最小磁力"
+  },
+  "complexity": {
+    "time": "O(n log n + n log(max_pos - min_pos))",
+    "space": "O(1)"
+  },
+  "summary": "先將籃子座標陣列排序，由於最小磁力越大越難放滿 m 顆球，可行性具備單調性，因此在答案值域 [1, (position[-1] - position[0]) // (m - 1)] 上套用最大化可行解二分搜尋（solution-space_2）。對於每個候選最小磁力 mid，以貪心策略從第一個籃子起依序在距離達標處放球並驗證總數是否達 m。時間複雜度為 O(n log n + n log(max_pos - min_pos))，額外空間複雜度為 O(1)（不含排序）。",
+  "entryPoint": "maxDistance",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxDistance(self, position: List[int], m: int) -> int:",
+    "        position.sort()  # <- [NEW] 將籃子位置由小到大排序，以利貪心放球並計算距離上界",
+    "",
+    "        def is_feasible(min_dist: int) -> bool:  # <- [NEW] 可行性檢查：貪心驗證是否能以至少 min_dist 的間距放入 m 顆球",
+    "            placed = 1",
+    "            last_pos = position[0]",
+    "            for pos in position[1:]:",
+    "                if pos - last_pos >= min_dist:  # <- [NEW] 當當前籃子與上一顆球距離達到 min_dist 時立即放置",
+    "                    placed += 1",
+    "                    last_pos = pos",
+    "            return placed >= m",
+    "",
+    "        left, right = 1, (position[-1] - position[0]) // (m - 1) + 1  # <- [MOD] 設定半開搜尋區間 [1, 最大可能間距 + 1)，以平均最大間距作為上界",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left - 1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxDistance(self, position: List[int], m: int) -> int:\n        [[new|position.sort()|Sort basket positions to enable greedy placement and distance bounds|將籃子位置由小到大排序，以利貪心放球並計算距離上界]]\n\n        [[new|def is_feasible(min_dist: int) -> bool:|Feasibility check: greedily verify whether m balls can be placed at least min_dist apart|可行性檢查：貪心驗證是否能以至少 min_dist 的間距放入 m 顆球]]\n            placed = 1\n            last_pos = position[0]\n            for pos in position[1:]:\n                [[new|if pos - last_pos >= min_dist:|Place a ball whenever distance from the previous ball reaches min_dist|當當前籃子與上一顆球距離達到 min_dist 時立即放置]]\n                    placed += 1\n                    last_pos = pos\n            return placed >= m\n\n        left, right = [[mod|1, (position[-1] - position[0]) // (m - 1) + 1|Set half-open search range [1, max_gap + 1) using average max spacing as upper bound|設定半開搜尋區間 [1, 最大可能間距 + 1)，以平均最大間距作為上界]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        return left - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "position": [
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "m": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "position": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          1000000000
+        ],
+        "m": 2
+      },
+      "expected": 999999999
+    },
+    {
+      "input": {
+        "position": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "m": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "position": [
+          1,
+          2,
+          8,
+          4,
+          9
+        ],
+        "m": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "position": [
+          79,
+          74,
+          57,
+          22
+        ],
+        "m": 4
+      },
+      "expected": 5
+    }
+  ]
+}

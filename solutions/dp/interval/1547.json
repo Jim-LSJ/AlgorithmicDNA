@@ -1,0 +1,108 @@
+{
+  "problemId": 1547,
+  "titleSlug": "minimum-cost-to-cut-a-stick",
+  "title": "Minimum Cost to Cut a Stick",
+  "titleZh": "切棍子的最小成本",
+  "difficulty": "Hard",
+  "rating": 2116.5,
+  "contest": "Weekly Contest 201",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-cut-a-stick/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "n": "原始木棍的總長度",
+    "cuts": "需要進行切割的位置陣列",
+    "points": "將 cuts 排序並在頭尾補上 0 與 n 後的端點陣列",
+    "dfs": "帶 @lru_cache(None) 記憶化的區間遞迴函式，回傳完成開區間 (points[left], points[right]) 內所有切割的最小成本",
+    "left": "目前木棍子區間的左端點索引（對應 points）",
+    "right": "目前木棍子區間的右端點索引（對應 points）",
+    "res": "目前子區間枚舉所有第一刀切割點 k 後的最小總成本",
+    "k": "枚舉開區間 (left, right) 內作為第一刀的切割點索引",
+    "left_res": "在 k 切下後，處理左側子木棍 (left, k) 內所有切割的最小成本",
+    "right_res": "在 k 切下後，處理右側子木棍 (k, right) 內所有切割的最小成本"
+  },
+  "complexity": {
+    "time": "O(m^3)",
+    "space": "O(m^2)"
+  },
+  "summary": "本題採用由上而下記憶化區間動態規劃（Interval DP with @lru_cache(None)）求解。先將 cuts 排序並在兩端補上木棍起點 0 與終點 n，形成端點陣列 points = [0] + sorted(cuts) + [n]。定義 dfs(left, right) 為完成嚴格位於開區間 (points[left], points[right]) 內所有切割所需的最小成本：當 left + 1 >= right 時，區間內已無切割點，基底回傳 0；否則枚舉第一刀的切割點 k in range(left + 1, right)，此刀的即時成本為當前木棍長度 points[right] - points[left]，切完後分裂為兩個完全獨立的子區間 (left, k) 與 (k, right)，轉移式為 res = min(res, dfs(left, k) + dfs(k, right) + points[right] - points[left])。最終回傳 int(dfs(0, len(points) - 1))。令 m = len(cuts)，共有 O(m^2) 個區間狀態，每個狀態枚舉 O(m) 個切分點，總時間複雜度 O(m^3)，空間複雜度 O(m^2)。",
+  "entryPoint": "minCost",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minCost(self, n: int, cuts: List[int]) -> int:",
+    "        points = [0] + sorted(cuts) + [n]  # <- [NEW] 將切割點排序並在兩端補上木棍起點 0 與終點 n",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(left: int, right: int) -> int:",
+    "            if left + 1 >= right:  # <- [MOD] 開區間 (left, right) 內已無任何切割點時，成本為 0",
+    "                return 0",
+    "",
+    "            res = float(\"inf\")",
+    "            for k in range(left + 1, right):  # <- [MOD] 枚舉嚴格位於 left 與 right 之間的切割點 k 作為第一刀",
+    "                left_res = dfs(left, k)",
+    "                right_res = dfs(k, right)",
+    "                res = min(res, left_res + right_res + points[right] - points[left])  # <- [MOD] 加上當前木棍長度作為切割成本，取左右子區間總成本的最小值",
+    "            return res",
+    "",
+    "        return int(dfs(0, len(points) - 1))"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def minCost(self, n: int, cuts: List[int]) -> int:\n        [[new|points = [0] + sorted(cuts) + [n]|Sort cuts and pad with stick endpoints 0 and n|將切割點排序並在兩端補上木棍起點 0 與終點 n]]\n\n        @lru_cache(None)\n        def dfs(left: int, right: int) -> int:\n            [[mod|if left + 1 >= right:|Base case: no cuts strictly inside open interval (left, right), so cost is 0|開區間 (left, right) 內已無任何切割點時，成本為 0]]\n                return 0\n\n            res = float(\"inf\")\n            [[mod|for k in range(left + 1, right):|Enumerate each internal cut point k strictly between left and right as the first cut|枚舉嚴格位於 left 與 right 之間的切割點 k 作為第一刀]]\n                left_res = dfs(left, k)\n                right_res = dfs(k, right)\n                [[mod|res = min(res, left_res + right_res + points[right] - points[left])|Add current stick length as cut cost and minimize total cost across sub-intervals|加上當前木棍長度作為切割成本，取左右子區間總成本的最小值]]\n            return res\n\n        return int(dfs(0, len(points) - 1))\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 7,
+        "cuts": [
+          1,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "n": 9,
+        "cuts": [
+          5,
+          6,
+          1,
+          4,
+          2
+        ]
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "n": 2,
+        "cuts": [
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 10,
+        "cuts": [
+          2,
+          4,
+          7
+        ]
+      },
+      "expected": 20
+    }
+  ]
+}
