@@ -1,0 +1,150 @@
+{
+  "problemId": 1423,
+  "titleSlug": "maximum-points-you-can-obtain-from-cards",
+  "title": "Maximum Points You Can Obtain from Cards",
+  "titleZh": "可獲得的最大點數",
+  "difficulty": "Medium",
+  "rating": 1573.8,
+  "contest": "Weekly Contest 186",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/",
+  "officialTags": [
+    "Array",
+    "Sliding Window",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "cardPoints": "輸入的卡牌點數陣列",
+    "k": "必須從陣列兩端選取的卡牌總數",
+    "n": "卡牌陣列的總長度",
+    "total": "所有卡牌的點數總和",
+    "window_size": "留在中間不選取的連續子陣列固定長度（n - k）",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "window_sum": "目前滑動視窗 [left, right] 內的點數總和",
+    "min_sum": "所有長度為 window_size 的連續子陣列中之最小點數總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "從陣列兩端共選取 k 張卡牌並最大化得分，等價於在陣列中留下一個長度為 window_size = n - k 的連續子陣列並使其總和最小化。當 window_size == 0（即 k == n）時直接回傳全部卡牌總和 total；否則套用滑動視窗模板（variable_2.py）維護固定長度 window_size 的視窗 [left, right] 與視窗總和 window_sum，右指標每次擴張累加 cardPoints[right]，長度超過 window_size 時收縮左邊界並扣除 cardPoints[left]，當視窗長度恰為 window_size 時更新最小子陣列總和 min_sum，最後回傳 total - min_sum。時間複雜度 O(n)，空間複雜度 O(1)。",
+  "entryPoint": "maxScore",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxScore(self, cardPoints: List[int], k: int) -> int:",
+    "        n = len(cardPoints)",
+    "        total = sum(cardPoints)",
+    "        window_size = n - k  # <- [NEW] 將從兩端取 k 張卡等價轉換為中間留下長度 n - k 的固定視窗",
+    "        if window_size == 0:  # <- [NEW] 若 k == n 需取走全部卡牌，直接回傳總和",
+    "            return total",
+    "",
+    "        left = 0",
+    "        window_sum = 0",
+    "        min_sum = total",
+    "",
+    "        for right in range(n):",
+    "            # expand",
+    "            window_sum += cardPoints[right]",
+    "",
+    "            # shrink while invalid",
+    "            while right + 1 - left > window_size:  # <- [MOD] 當視窗長度超過固定大小 n - k 時收縮左邊界",
+    "                window_sum -= cardPoints[left]",
+    "                left += 1",
+    "",
+    "            # update",
+    "            if right + 1 - left == window_size:  # <- [MOD] 視窗長度恰為 n - k 時更新最小連續子陣列總和",
+    "                min_sum = min(min_sum, window_sum)",
+    "",
+    "        return total - min_sum  # <- [MOD] 以總點數扣除中間最小視窗總和即為兩端最大得分"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxScore(self, cardPoints: List[int], k: int) -> int:\n        n = len(cardPoints)\n        total = sum(cardPoints)\n        [[new|window_size = n - k|Convert taking k end cards into leaving a middle window of size n - k|將從兩端取 k 張卡等價轉換為中間留下長度 n - k 的固定視窗]]\n        [[new|if window_size == 0:|Return total directly when k == n and all cards must be taken|若 k == n 需取走全部卡牌，直接回傳總和]]\n            return total\n\n        left = 0\n        window_sum = 0\n        min_sum = total\n\n        for right in range(n):\n            # expand\n            window_sum += cardPoints[right]\n\n            # shrink while invalid\n            [[mod|while right + 1 - left > window_size:|Shrink left boundary when window length exceeds fixed size n - k|當視窗長度超過固定大小 n - k 時收縮左邊界]]\n                window_sum -= cardPoints[left]\n                left += 1\n\n            # update\n            [[mod|if right + 1 - left == window_size:|Update minimum subarray sum whenever window reaches exact size n - k|視窗長度恰為 n - k 時更新最小連續子陣列總和]]\n                min_sum = min(min_sum, window_sum)\n\n        [[mod|return total - min_sum|Subtract minimum middle window sum from total for maximum end-card score|以總點數扣除中間最小視窗總和即為兩端最大得分]]\n",
+  "testCases": [
+    {
+      "input": {
+        "cardPoints": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          1
+        ],
+        "k": 3
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "cardPoints": [
+          2,
+          2,
+          2
+        ],
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "cardPoints": [
+          9,
+          7,
+          7,
+          9,
+          7,
+          7,
+          9
+        ],
+        "k": 7
+      },
+      "expected": 55
+    },
+    {
+      "input": {
+        "cardPoints": [
+          100,
+          40,
+          17,
+          9,
+          73,
+          75
+        ],
+        "k": 3
+      },
+      "expected": 248
+    },
+    {
+      "input": {
+        "cardPoints": [
+          1,
+          79,
+          80,
+          1,
+          1,
+          1,
+          200,
+          1
+        ],
+        "k": 3
+      },
+      "expected": 202
+    },
+    {
+      "input": {
+        "cardPoints": [
+          5
+        ],
+        "k": 1
+      },
+      "expected": 5
+    }
+  ]
+}
