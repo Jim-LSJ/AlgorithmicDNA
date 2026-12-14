@@ -1595,6 +1595,19 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 )
             else:
                 matched = False
+        elif tc.get("happyStringTest"):
+            _cnt = Counter(actual) if isinstance(actual, str) else None
+            matched = (
+                isinstance(actual, str)
+                and len(actual) == len(expected)
+                and all(_ch in ("a", "b", "c") for _ch in actual)
+                and "aaa" not in actual
+                and "bbb" not in actual
+                and "ccc" not in actual
+                and _cnt["a"] <= inp["a"]
+                and _cnt["b"] <= inp["b"]
+                and _cnt["c"] <= inp["c"]
+            )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
