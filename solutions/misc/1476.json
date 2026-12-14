@@ -1,0 +1,428 @@
+{
+  "problemId": 1476,
+  "titleSlug": "subrectangle-queries",
+  "title": "Subrectangle Queries",
+  "titleZh": "子矩形查詢",
+  "difficulty": "Medium",
+  "rating": 1326.4,
+  "contest": "Biweekly Contest 28",
+  "leetcodeUrl": "https://leetcode.com/problems/subrectangle-queries/",
+  "officialTags": [
+    "Array",
+    "Design",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.rectangle": "保存初始二維矩陣的參考，當座標未被任何更新覆蓋時作為預設回傳值",
+    "self.updates": "依時間順序記錄所有子矩形更新操作 (row1, col1, row2, col2, newValue) 的歷史清單",
+    "rectangle": "建構子傳入的初始二維整數矩陣",
+    "row1": "更新子矩形左上角的列索引",
+    "col1": "更新子矩形左上角的行索引",
+    "row2": "更新子矩形右下角的列索引",
+    "col2": "更新子矩形右下角的行索引",
+    "newValue": "要寫入目標子矩形範圍的新數值",
+    "row": "查詢目標座標的列索引",
+    "col": "查詢目標座標的行索引",
+    "r1": "歷史更新紀錄中子矩形左上角的列索引",
+    "c1": "歷史更新紀錄中子矩形左上角的行索引",
+    "r2": "歷史更新紀錄中子矩形右下角的列索引",
+    "c2": "歷史更新紀錄中子矩形右下角的行索引",
+    "val": "歷史更新紀錄中該次更新所設定的數值"
+  },
+  "complexity": {
+    "time": "O(1) update, O(U) query",
+    "space": "O(U)"
+  },
+  "summary": "採用延遲更新（Lazy Update）歷史紀錄策略，不直接逐格修改原始矩陣。建構時僅保存 self.rectangle 參考並初始化空清單 self.updates；呼叫 updateSubrectangle 時直接將 (row1, col1, row2, col2, newValue) 附加至 self.updates 尾端，達成 O(1) 時間更新。呼叫 getValue(row, col) 時則透過 reversed(self.updates) 從最新到最舊逆序掃描更新紀錄，只要找到第一筆滿足 r1 <= row <= r2 且 c1 <= col <= c2 的紀錄即直接回傳對應數值；若沒有任何更新覆蓋該座標，則回退回傳原始矩陣 self.rectangle[row][col]。",
+  "entryPoint": "SubrectangleQueries",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class SubrectangleQueries:",
+    "    def __init__(self, rectangle: List[List[int]]) -> None:",
+    "        self.rectangle: List[List[int]] = rectangle",
+    "        self.updates: List[Tuple[int, int, int, int, int]] = []",
+    "",
+    "    def updateSubrectangle(self, row1: int, col1: int, row2: int, col2: int, newValue: int) -> None:",
+    "        self.updates.append((row1, col1, row2, col2, newValue))  # <- [NEW] 以 O(1) 延遲記錄子矩形更新範圍與新值，避免直接修改原矩陣",
+    "",
+    "    def getValue(self, row: int, col: int) -> int:",
+    "        for r1, c1, r2, c2, val in reversed(self.updates):  # <- [NEW] 逆序遍歷更新歷史紀錄，確保套用最新一次覆蓋該座標的更新",
+    "            if r1 <= row <= r2 and c1 <= col <= c2:  # <- [NEW] 檢查目標座標是否落在此更新矩形範圍內，命中即為最新值",
+    "                return val",
+    "        return self.rectangle[row][col]"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass SubrectangleQueries:\n    def __init__(self, rectangle: List[List[int]]) -> None:\n        self.rectangle: List[List[int]] = rectangle\n        self.updates: List[Tuple[int, int, int, int, int]] = []\n\n    def updateSubrectangle(self, row1: int, col1: int, row2: int, col2: int, newValue: int) -> None:\n        [[new|self.updates.append((row1, col1, row2, col2, newValue))|Record subrectangle update lazily in O(1) without mutating the matrix|以 O(1) 延遲記錄子矩形更新範圍與新值，避免直接修改原矩陣]]\n\n    def getValue(self, row: int, col: int) -> int:\n        [[new|for r1, c1, r2, c2, val in reversed(self.updates):|Traverse update history in reverse so the most recent covering update wins|逆序遍歷更新歷史紀錄，確保套用最新一次覆蓋該座標的更新]]\n            [[new|if r1 <= row <= r2 and c1 <= col <= c2:|Check whether the queried cell falls inside this historical update region|檢查目標座標是否落在此更新矩形範圍內，命中即為最新值]]\n                return val\n        return self.rectangle[row][col]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SubrectangleQueries",
+          "getValue",
+          "updateSubrectangle",
+          "getValue",
+          "getValue",
+          "updateSubrectangle",
+          "getValue",
+          "getValue"
+        ],
+        "args": [
+          [
+            [
+              [
+                1,
+                2,
+                1
+              ],
+              [
+                4,
+                3,
+                4
+              ],
+              [
+                3,
+                2,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            3,
+            2,
+            5
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            0,
+            3,
+            2,
+            10
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        null,
+        5,
+        5,
+        null,
+        10,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SubrectangleQueries",
+          "getValue",
+          "updateSubrectangle",
+          "getValue",
+          "getValue",
+          "updateSubrectangle",
+          "getValue"
+        ],
+        "args": [
+          [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                2,
+                2,
+                2
+              ],
+              [
+                3,
+                3,
+                3
+              ]
+            ]
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            2,
+            100
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            2,
+            2,
+            20
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        null,
+        100,
+        100,
+        null,
+        20
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SubrectangleQueries",
+          "updateSubrectangle",
+          "updateSubrectangle",
+          "updateSubrectangle",
+          "getValue",
+          "getValue",
+          "getValue",
+          "getValue",
+          "getValue",
+          "getValue",
+          "getValue"
+        ],
+        "args": [
+          [
+            [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9
+              ]
+            ]
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            10
+          ],
+          [
+            1,
+            1,
+            2,
+            2,
+            20
+          ],
+          [
+            0,
+            1,
+            2,
+            1,
+            30
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        10,
+        30,
+        20,
+        3,
+        7,
+        10,
+        30
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SubrectangleQueries",
+          "getValue",
+          "getValue",
+          "getValue",
+          "getValue"
+        ],
+        "args": [
+          [
+            [
+              [
+                5,
+                10
+              ],
+              [
+                15,
+                20
+              ]
+            ]
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        5,
+        10,
+        15,
+        20
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SubrectangleQueries",
+          "getValue",
+          "updateSubrectangle",
+          "getValue",
+          "updateSubrectangle",
+          "getValue"
+        ],
+        "args": [
+          [
+            [
+              [
+                42
+              ]
+            ]
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            99
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        42,
+        null,
+        99,
+        null,
+        7
+      ]
+    }
+  ]
+}
