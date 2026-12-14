@@ -1,0 +1,162 @@
+{
+  "problemId": 1520,
+  "titleSlug": "maximum-number-of-non-overlapping-substrings",
+  "title": "Maximum Number of Non-Overlapping Substrings",
+  "titleZh": "最多的不重疊子字串",
+  "difficulty": "Hard",
+  "rating": 2362.6,
+  "contest": "Weekly Contest 198",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "first": "記錄每個字元在字串 s 中首次出現索引的雜湊表",
+    "last": "記錄每個字元在字串 s 中最後出現索引的雜湊表",
+    "idx": "遍歷字串 s 時的當前索引",
+    "ch": "遍歷字串或字元表時的當前字元",
+    "intervals": "儲存所有合法自包含區間 (left, right) 的列表",
+    "start": "當前字元 ch 首次出現的起始位置",
+    "left": "候選區間的左端點索引",
+    "right": "候選區間動態向右擴張後的右端點索引",
+    "i": "檢查區間 [left, right] 內所有字元時的掃描指標",
+    "valid": "標記以 left 為起點擴張出的區間是否合法",
+    "cur": "區間擴張過程中索引 i 處的當前字元",
+    "ans": "貪心選取後得到的最多不重疊合法子字串列表",
+    "prev_end": "上一個已選取子字串的右端點索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用「字元區間擴張」結合「最早結束時間貪心排程」求解。首先單次掃描字串 s，記錄每個相異字元首次與最後出現的位置 first[ch] 與 last[ch]。接著針對至多 26 個相異字元，嘗試以 [first[ch], last[ch]] 作為候選區間向右擴張：掃描區間內每個字元 cur，若發現 first[cur] < left，表示該區間必然向左延伸，以 left 為起點無法形成自包含子字串，直接捨棄（對應的合法區間會在處理 cur 時被找到）；否則持續以 last[cur] 更新右邊界 right，直到掃描完畢，即得到一個合法的自包含區間 (left, right)。最後將所有合法區間依右端點由小到大排序（同右端點時長度較短者優先），以經典區間排程貪心策略依序選取滿足 left > prev_end 的區間並輸出對應子字串。由於最多擴張 26 次且每次掃描 O(n)，時間複雜度為 O(n)（即 O(26 * n)）；額外輔助空間為 O(1)，含輸出子字串的總空間複雜度為 O(n)。",
+  "entryPoint": "maxNumOfSubstrings",
+  "devPreview": [
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def maxNumOfSubstrings(self, s: str) -> List[str]:",
+    "        first: Dict[str, int] = {}",
+    "        last: Dict[str, int] = {}",
+    "        for idx, ch in enumerate(s):",
+    "            if ch not in first:",
+    "                first[ch] = idx",
+    "            last[ch] = idx",
+    "",
+    "        intervals: List[Tuple[int, int]] = []",
+    "        for ch, start in first.items():",
+    "            left = start",
+    "            right = last[ch]",
+    "            i = left",
+    "            valid = True",
+    "            while i <= right:",
+    "                cur = s[i]",
+    "                if first[cur] < left:  # <- [NEW] 若內部字元首次出現早於 left，代表無法以 left 為起點自包含，直接捨棄",
+    "                    valid = False",
+    "                    break",
+    "                right = max(right, last[cur])  # <- [NEW] 向右擴張區間邊界以涵蓋內部字元的所有出現位置",
+    "                i += 1",
+    "            if valid:",
+    "                intervals.append((left, right))  # <- [NEW] 記錄合法的自包含子字串區間 (left, right)",
+    "",
+    "        intervals.sort(key=lambda iv: (iv[1], iv[1] - iv[0]))  # <- [NEW] 依右端點由小到大排序（同右端點則取較短者），準備貪心排程",
+    "        ans: List[str] = []",
+    "        prev_end = -1",
+    "        for left, right in intervals:",
+    "            if left > prev_end:  # <- [NEW] 貪心選取與前一個已選區間不重疊且最早結束的子字串",
+    "                ans.append(s[left : right + 1])",
+    "                prev_end = right  # <- [NEW] 更新上一個已選區間的右端點位置",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List, Tuple\n\n\nclass Solution:\n    def maxNumOfSubstrings(self, s: str) -> List[str]:\n        first: Dict[str, int] = {}\n        last: Dict[str, int] = {}\n        for idx, ch in enumerate(s):\n            if ch not in first:\n                first[ch] = idx\n            last[ch] = idx\n\n        intervals: List[Tuple[int, int]] = []\n        for ch, start in first.items():\n            left = start\n            right = last[ch]\n            i = left\n            valid = True\n            while i <= right:\n                cur = s[i]\n                [[new|if first[cur] < left:|Discard span if an inner char appears before left; it is not self-contained at this start|若內部字元首次出現早於 left，代表無法以 left 為起點自包含，直接捨棄]]\n                    valid = False\n                    break\n                [[new|right = max(right, last[cur])|Expand right boundary to include all occurrences of every character inside the span|向右擴張區間邊界以涵蓋內部字元的所有出現位置]]\n                i += 1\n            if valid:\n                [[new|intervals.append((left, right))|Record the validated self-contained substring interval|記錄合法的自包含子字串區間 (left, right)]]\n\n        [[new|intervals.sort(key=lambda iv: (iv[1], iv[1] - iv[0]))|Sort valid intervals by earliest right endpoint (shorter length on ties) for greedy scheduling|依右端點由小到大排序（同右端點則取較短者），準備貪心排程]]\n        ans: List[str] = []\n        prev_end = -1\n        for left, right in intervals:\n            [[new|if left > prev_end:|Greedily pick the earliest-ending interval that does not overlap the previous choice|貪心選取與前一個已選區間不重疊且最早結束的子字串]]\n                ans.append(s[left : right + 1])\n                [[new|prev_end = right|Advance the greedy boundary to the newly selected interval end|更新上一個已選區間的右端點位置]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "adefaddaccc"
+      },
+      "expected": [
+        "e",
+        "f",
+        "ccc"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "abbaccd"
+      },
+      "expected": [
+        "d",
+        "bb",
+        "cc"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "cabcccbaa"
+      },
+      "expected": [
+        "cabcccbaa"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "abab"
+      },
+      "expected": [
+        "abab"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "abc"
+      },
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "bbcacbaba"
+      },
+      "expected": [
+        "bbcacbaba"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": [
+        "a"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "s": "abacdc"
+      },
+      "expected": [
+        "b",
+        "d"
+      ],
+      "unordered": true
+    }
+  ]
+}
