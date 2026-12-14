@@ -1608,6 +1608,15 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 and _cnt["b"] <= inp["b"]
                 and _cnt["c"] <= inp["c"]
             )
+        elif tc.get("reformatAlternatingTest"):
+            if expected == "":
+                matched = actual == ""
+            else:
+                matched = (
+                    isinstance(actual, str)
+                    and Counter(actual) == Counter(inp["s"])
+                    and all(actual[_i].isdigit() != actual[_i + 1].isdigit() for _i in range(len(actual) - 1))
+                )
         elif unordered and isinstance(actual, list) and isinstance(expected, list):
             try:
                 matched = sorted(actual) == sorted(expected)
