@@ -1,0 +1,121 @@
+{
+  "problemId": 1575,
+  "titleSlug": "count-all-possible-routes",
+  "title": "Count All Possible Routes",
+  "titleZh": "統計所有可行路徑",
+  "difficulty": "Hard",
+  "rating": 2055.1,
+  "contest": "Biweekly Contest 34",
+  "leetcodeUrl": "https://leetcode.com/problems/count-all-possible-routes/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Memoization"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "locations": "各城市在數線上的座標陣列",
+    "start": "出發城市的索引",
+    "finish": "終點城市的索引",
+    "fuel": "初始可用的總油量",
+    "MOD": "結果取餘數所使用的模數常數 10^9 + 7",
+    "n": "城市總數",
+    "dfs": "計算從指定城市與剩餘油量出發到達終點路徑數的記憶化遞迴函數",
+    "city": "當前所在城市的索引變數",
+    "rem_fuel": "當前剩餘油量變數",
+    "ways": "從當前狀態出發可到達終點的累計路徑數",
+    "nxt": "枚舉的下一個目標城市索引",
+    "cost": "從當前城市移動到 nxt 所需的油量消耗"
+  },
+  "complexity": {
+    "time": "O(n^2 * fuel)",
+    "space": "O(n * fuel)"
+  },
+  "summary": "採用由上而下的記憶化動態規劃演算法。定義狀態 dfs(city, rem_fuel) 為當前位於城市 city 且剩餘油量為 rem_fuel 時，能抵達終點 finish 的可行路徑總數（對 10^9 + 7 取餘）。若當前城市與終點的距離 abs(locations[city] - locations[finish]) 大於 rem_fuel，則連直接前往終點都無法達成，可立即剪枝回傳 0。由於題目允許重複造訪終點，當 city == finish 時先計入 1 條直接停留的路徑，接著枚舉所有異於 city 的下一個城市 nxt；只要移動耗油量 cost <= rem_fuel，便遞迴累加 dfs(nxt, rem_fuel - cost)。搭配 @lru_cache(None) 快取每個狀態，共有 O(n * fuel) 個狀態，每個狀態轉移需 O(n)，時間複雜度為 O(n^2 * fuel)，空間複雜度為 O(n * fuel)。",
+  "entryPoint": "countRoutes",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countRoutes(self, locations: List[int], start: int, finish: int, fuel: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(locations)",
+    "",
+    "        @lru_cache(None)  # <- [NEW] 記憶化快取狀態 (city, rem_fuel)，避免重複計算子問題",
+    "        def dfs(city: int, rem_fuel: int) -> int:",
+    "            if abs(locations[city] - locations[finish]) > rem_fuel:  # <- [NEW] 提前剪枝：若剩餘油量連直達終點都不夠則回傳 0",
+    "                return 0",
+    "            ways = 1 if city == finish else 0  # <- [NEW] 若當前已在終點先計 1 條路徑，後續仍可繼續移動並再次造訪",
+    "            for nxt in range(n):",
+    "                if nxt == city:",
+    "                    continue",
+    "                cost = abs(locations[city] - locations[nxt])  # <- [NEW] 計算從當前城市移動到下一個城市 nxt 所需的油量",
+    "                if cost <= rem_fuel:",
+    "                    ways = (ways + dfs(nxt, rem_fuel - cost)) % MOD  # <- [NEW] 累加從 nxt 出發且扣除油量後的路徑數並對 MOD 取餘",
+    "            return ways",
+    "",
+    "        return dfs(start, fuel)"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def countRoutes(self, locations: List[int], start: int, finish: int, fuel: int) -> int:\n        MOD = 10**9 + 7\n        n = len(locations)\n\n        [[new|@lru_cache(None)|Memoize DP states (city, rem_fuel) to avoid recomputation|記憶化快取狀態 (city, rem_fuel)，避免重複計算子問題]]\n        def dfs(city: int, rem_fuel: int) -> int:\n            [[new|if abs(locations[city] - locations[finish]) > rem_fuel:|Prune early if remaining fuel cannot even reach finish directly|提前剪枝：若剩餘油量連直達終點都不夠則回傳 0]]\n                return 0\n            [[new|ways = 1 if city == finish else 0|Count stopping at finish while still allowing further visits|若當前已在終點先計 1 條路徑，後續仍可繼續移動並再次造訪]]\n            for nxt in range(n):\n                if nxt == city:\n                    continue\n                [[new|cost = abs(locations[city] - locations[nxt])|Compute fuel required to move from current city to next city|計算從當前城市移動到下一個城市 nxt 所需的油量]]\n                if cost <= rem_fuel:\n                    [[new|ways = (ways + dfs(nxt, rem_fuel - cost)) % MOD|Accumulate routes from next city with updated remaining fuel modulo MOD|累加從 nxt 出發且扣除油量後的路徑數並對 MOD 取餘]]\n            return ways\n\n        return dfs(start, fuel)\n",
+  "testCases": [
+    {
+      "input": {
+        "locations": [
+          2,
+          3,
+          6,
+          8,
+          4
+        ],
+        "start": 1,
+        "finish": 3,
+        "fuel": 5
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "locations": [
+          4,
+          3,
+          1
+        ],
+        "start": 1,
+        "finish": 0,
+        "fuel": 6
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "locations": [
+          5,
+          2,
+          1
+        ],
+        "start": 0,
+        "finish": 2,
+        "fuel": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "locations": [
+          1,
+          2,
+          3
+        ],
+        "start": 0,
+        "finish": 0,
+        "fuel": 2
+      },
+      "expected": 2
+    }
+  ]
+}

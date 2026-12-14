@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1575`
-- **Solved Problems**: `1210` (total solution entries: `1211`)
+- **Next Problem ID**: `1580`
+- **Solved Problems**: `1215` (total solution entries: `1216`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `364`
 - **Registered Patterns**: `61`
 
@@ -87,7 +87,7 @@
 | Dynamic Programming | `dp/lcs` | [lcs_1](patterns/dp/lcs_1.py), [lcs_2](patterns/dp/lcs_2.py) | 12 | 1869 (1806–1977) | [#10](solutions/dp/lcs/10.json), [#44](solutions/dp/lcs/44.json), [#72](solutions/dp/lcs/72.json), [#97](solutions/dp/lcs/97.json), [#115](solutions/dp/lcs/115.json), [#583](solutions/dp/lcs/583.json), [#712](solutions/dp/lcs/712.json), [#718](solutions/dp/lcs/718.json), [#1035](solutions/dp/lcs/1035.json), [#1092](solutions/dp/lcs/1092.json), [#1143](solutions/dp/lcs/1143.json), [#1458](solutions/dp/lcs/1458.json) |
 | Dynamic Programming | `dp/bitmask` | [bitmask_1](patterns/dp/bitmask_1.py) | 10 | 2235 (2082–2386) | [#464](solutions/dp/bitmask/464.json), [#526](solutions/dp/bitmask/526.json), [#691](solutions/dp/bitmask/691.json), [#698](solutions/dp/bitmask/698.json), [#943](solutions/dp/bitmask/943.json), [#1012](solutions/dp/bitmask/1012.json), [#1125](solutions/dp/bitmask/1125.json), [#1349](solutions/dp/bitmask/1349.json), [#1434](solutions/dp/bitmask/1434.json), [#1494](solutions/dp/bitmask/1494.json) |
 | Graph | `graph/bfs` | [bfs_1](patterns/graph/bfs_1.py), [bfs_2](patterns/graph/bfs_2.py) | 40 | 1849 (1396–2567) | [#127](solutions/graph/bfs/127.json), [#130](solutions/graph/bfs/130.json), [#133](solutions/graph/bfs/133.json), [#200](solutions/graph/bfs/200.json), [#301](solutions/graph/bfs/301.json), [#433](solutions/graph/bfs/433.json), [#488](solutions/graph/bfs/488.json), [#542](solutions/graph/bfs/542.json), [#675](solutions/graph/bfs/675.json), [#752](solutions/graph/bfs/752.json), [#773](solutions/graph/bfs/773.json), [#785](solutions/graph/bfs/785.json), [#815](solutions/graph/bfs/815.json), [#847](solutions/graph/bfs/847.json), [#854](solutions/graph/bfs/854.json), [#863](solutions/graph/bfs/863.json), [#864](solutions/graph/bfs/864.json), [#886](solutions/graph/bfs/886.json), [#909](solutions/graph/bfs/909.json), [#913](solutions/graph/bfs/913.json), [#967](solutions/graph/bfs/967.json), [#994](solutions/graph/bfs/994.json), [#1030](solutions/graph/bfs/1030.json), [#1036](solutions/graph/bfs/1036.json), [#1091](solutions/graph/bfs/1091.json), [#1129](solutions/graph/bfs/1129.json), [#1162](solutions/graph/bfs/1162.json), [#1210](solutions/graph/bfs/1210.json), [#1263](solutions/graph/bfs/1263.json), [#1284](solutions/graph/bfs/1284.json), [#1293](solutions/graph/bfs/1293.json), [#1298](solutions/graph/bfs/1298.json), [#1306](solutions/graph/bfs/1306.json), [#1311](solutions/graph/bfs/1311.json), [#1345](solutions/graph/bfs/1345.json), [#1361](solutions/graph/bfs/1361.json), [#1368](solutions/graph/bfs/1368.json), [#1376](solutions/graph/bfs/1376.json), [#1377](solutions/graph/bfs/1377.json), [#1391](solutions/graph/bfs/1391.json) |
-| Graph | `graph/union-find` | [union-find_1](patterns/graph/union-find_1.py), [union-find_2](patterns/graph/union-find_2.py) | 17 | 2007 (1633–2765) | [#547](solutions/graph/union-find/547.json), [#684](solutions/graph/union-find/684.json), [#685](solutions/graph/union-find/685.json), [#721](solutions/graph/union-find/721.json), [#765](solutions/graph/union-find/765.json), [#803](solutions/graph/union-find/803.json), [#839](solutions/graph/union-find/839.json), [#924](solutions/graph/union-find/924.json), [#928](solutions/graph/union-find/928.json), [#947](solutions/graph/union-find/947.json), [#952](solutions/graph/union-find/952.json), [#959](solutions/graph/union-find/959.json), [#990](solutions/graph/union-find/990.json), [#1061](solutions/graph/union-find/1061.json), [#1202](solutions/graph/union-find/1202.json), [#1319](solutions/graph/union-find/1319.json), [#1559](solutions/graph/union-find/1559.json) |
+| Graph | `graph/union-find` | [union-find_1](patterns/graph/union-find_1.py), [union-find_2](patterns/graph/union-find_2.py) | 18 | 2016 (1633–2765) | [#547](solutions/graph/union-find/547.json), [#684](solutions/graph/union-find/684.json), [#685](solutions/graph/union-find/685.json), [#721](solutions/graph/union-find/721.json), [#765](solutions/graph/union-find/765.json), [#803](solutions/graph/union-find/803.json), [#839](solutions/graph/union-find/839.json), [#924](solutions/graph/union-find/924.json), [#928](solutions/graph/union-find/928.json), [#947](solutions/graph/union-find/947.json), [#952](solutions/graph/union-find/952.json), [#959](solutions/graph/union-find/959.json), [#990](solutions/graph/union-find/990.json), [#1061](solutions/graph/union-find/1061.json), [#1202](solutions/graph/union-find/1202.json), [#1319](solutions/graph/union-find/1319.json), [#1559](solutions/graph/union-find/1559.json), [#1579](solutions/graph/union-find/1579.json) |
 | Graph | `graph/topo-sort` | [topo-sort_1](patterns/graph/topo-sort_1.py), [topo-sort_2](patterns/graph/topo-sort_2.py) | 7 | 2164 (1693–2583) | [#207](solutions/graph/topo-sort/207.json), [#210](solutions/graph/topo-sort/210.json), [#310](solutions/graph/topo-sort/310.json), [#802](solutions/graph/topo-sort/802.json), [#936](solutions/graph/topo-sort/936.json), [#1203](solutions/graph/topo-sort/1203.json), [#1462](solutions/graph/topo-sort/1462.json) |
 | Graph | `graph/dijkstra` | [dijkstra_1](patterns/graph/dijkstra_1.py), [dijkstra_2](patterns/graph/dijkstra_2.py) | 6 | 2032 (1846–2328) | [#407](solutions/graph/dijkstra/407.json), [#743](solutions/graph/dijkstra/743.json), [#778](solutions/graph/dijkstra/778.json), [#882](solutions/graph/dijkstra/882.json), [#1334](solutions/graph/dijkstra/1334.json), [#1514](solutions/graph/dijkstra/1514.json) |
 | Graph | `graph/mst` | [mst_1](patterns/graph/mst_1.py), [mst_2](patterns/graph/mst_2.py) | 1 | 2572 (2572–2572) | [#1489](solutions/graph/mst/1489.json) |
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 507 | **Rating Avg (Min–Max)**: 1539 (1084–2863)
+- **Count**: 511 | **Rating Avg (Min–Max)**: 1541 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -669,3 +669,7 @@
 - [#1572 Matrix Diagonal Sum](solutions/misc/1572.json) (Rating: 1280.3)
 - [#1573 Number of Ways to Split a String](solutions/misc/1573.json) (Rating: 1590.5)
 - [#1574 Shortest Subarray to be Removed to Make Array Sorted](solutions/misc/1574.json) (Rating: 1931.7)
+- [#1575 Count All Possible Routes](solutions/misc/1575.json) (Rating: 2055.1)
+- [#1576 Replace All ?'s to Avoid Consecutive Repeating Characters](solutions/misc/1576.json) (Rating: 1368.0)
+- [#1577 Number of Ways Where Square of Number Is Equal to Product of Two Numbers](solutions/misc/1577.json) (Rating: 1593.9)
+- [#1578 Minimum Time to Make Rope Colorful](solutions/misc/1578.json) (Rating: 1574.0)

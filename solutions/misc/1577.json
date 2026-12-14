@@ -1,0 +1,129 @@
+{
+  "problemId": 1577,
+  "titleSlug": "number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers",
+  "title": "Number of Ways Where Square of Number Is Equal to Product of Two Numbers",
+  "titleZh": "數的平方等於兩數乘積的方法數",
+  "difficulty": "Medium",
+  "rating": 1593.9,
+  "contest": "Weekly Contest 205",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-where-square-of-number-is-equal-to-product-of-two-numbers/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Two Pointers"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums1": "第一個正整數陣列",
+    "nums2": "第二個正整數陣列",
+    "count_type": "計算單一方向三元組數量的對稱輔助函數",
+    "a": "作為平方項來源的陣列",
+    "b": "作為兩數乘積來源的陣列",
+    "total": "單一方向累計的有效三元組總數",
+    "freq_a": "記錄陣列 a 中各不重複數值出現次數的雜湊計數表",
+    "x": "陣列 a 中的當前不重複數值",
+    "cnt_x": "數值 x 在陣列 a 中出現的次數",
+    "target": "當前目標平方值 x * x",
+    "seen": "記錄陣列 b 中已走訪元素出現次數的雜湊表",
+    "y": "陣列 b 中當前走訪的元素"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m + n)"
+  },
+  "summary": "定義對稱輔助函數 count_type(a, b) 計算所有滿足 a[i]^2 == b[j] * b[k]（j < k）的三元組數量。先以雜湊表 freq_a 統計陣列 a 中各不重複數值 x 的出現次數 cnt_x，避免重複掃描相同數值；對每個 x 計算目標平方值 target = x * x，並以雜湊表 seen 在單次走訪陣列 b 時記錄先前元素的出現次數。每當 target 可被當前元素 y 整除時，即查詢互補因數 target // y 在 seen 中的次數並乘上 cnt_x 累加至答案，隨後更新 seen[y]。最後對稱呼叫 count_type(nums1, nums2) + count_type(nums2, nums1) 即得兩種類型三元組的總和。設兩陣列長度分別為 m 與 n，最壞情況下時間複雜度為 O(m * n)，空間複雜度為 O(m + n)。",
+  "entryPoint": "numTriplets",
+  "devPreview": [
+    "from collections import Counter, defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numTriplets(self, nums1: List[int], nums2: List[int]) -> int:",
+    "        def count_type(a: List[int], b: List[int]) -> int:",
+    "            total = 0",
+    "            freq_a = Counter(a)  # <- [NEW] 統計陣列 a 中各數值出現次數，避免重複計算相同數值的平方",
+    "            for x, cnt_x in freq_a.items():",
+    "                target = x * x  # <- [NEW] 計算目標平方值，轉換為在陣列 b 中尋找兩數乘積等於 target",
+    "                seen = defaultdict(int)",
+    "                for y in b:",
+    "                    if target % y == 0:  # <- [NEW] 僅在 target 能被 y 整除時，才查詢互補因數是否已出現過",
+    "                        total += cnt_x * seen[target // y]  # <- [NEW] 將 x 的出現次數乘上先前已記錄的互補因數次數，累加有效三元組數",
+    "                    seen[y] += 1",
+    "            return total",
+    "",
+    "        return count_type(nums1, nums2) + count_type(nums2, nums1)  # <- [NEW] 對稱呼叫輔助函數，分別累計類型一與類型二的三元組總數"
+  ],
+  "annotatedCode": "from collections import Counter, defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def numTriplets(self, nums1: List[int], nums2: List[int]) -> int:\n        def count_type(a: List[int], b: List[int]) -> int:\n            total = 0\n            [[new|freq_a = Counter(a)|Count unique values in a to avoid redundant scans|統計陣列 a 中各數值出現次數，避免重複計算相同數值的平方]]\n            for x, cnt_x in freq_a.items():\n                [[new|target = x * x|Compute squared target for two-product lookup in b|計算目標平方值，轉換為在陣列 b 中尋找兩數乘積等於 target]]\n                seen = defaultdict(int)\n                for y in b:\n                    [[new|if target % y == 0:|Check divisibility before querying complement factor|僅在 target 能被 y 整除時，才查詢互補因數是否已出現過]]\n                        [[new|total += cnt_x * seen[target // y]|Accumulate triplets weighted by frequency of x and complement count|將 x 的出現次數乘上先前已記錄的互補因數次數，累加有效三元組數]]\n                    seen[y] += 1\n            return total\n\n        [[new|return count_type(nums1, nums2) + count_type(nums2, nums1)|Sum Type 1 and Type 2 triplets via symmetric helper calls|對稱呼叫輔助函數，分別累計類型一與類型二的三元組總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          7,
+          4
+        ],
+        "nums2": [
+          5,
+          2,
+          8,
+          9
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          1
+        ],
+        "nums2": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums1": [
+          7,
+          7,
+          8,
+          3
+        ],
+        "nums2": [
+          1,
+          2,
+          9,
+          7
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums1": [
+          4,
+          7,
+          9,
+          11,
+          23
+        ],
+        "nums2": [
+          3,
+          5,
+          1024,
+          12,
+          18
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}
