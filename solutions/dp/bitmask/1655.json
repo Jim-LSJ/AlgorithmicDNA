@@ -1,0 +1,138 @@
+{
+  "problemId": 1655,
+  "titleSlug": "distribute-repeating-integers",
+  "title": "Distribute Repeating Integers",
+  "titleZh": "分配重複整數",
+  "difficulty": "Hard",
+  "rating": 2307.0,
+  "contest": "Biweekly Contest 39",
+  "leetcodeUrl": "https://leetcode.com/problems/distribute-repeating-integers/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Counting",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "nums": "包含重複元素的原始整數陣列（至多 50 種相異數值）",
+    "quantity": "每位顧客所需的相同整數數量陣列",
+    "freqs": "各相異整數出現次數由大到小排序後的陣列",
+    "m": "顧客總數，同時為位元遮罩的位元數",
+    "full_mask": "代表所有顧客皆尚未被滿足的初始全 1 位元遮罩",
+    "sub_sum": "預先計算的陣列，記錄每個顧客子集遮罩所需的總整數數量",
+    "mask": "預處理 sub_sum 時迭代的非空顧客子集位元遮罩",
+    "lowbit": "當前遮罩的最低位 1（mask & -mask），用於遞推子集需求總和",
+    "dp": "帶 @lru_cache(None) 記憶化的狀態壓縮遞迴函式，判斷剩餘顧客能否由後續數值滿足",
+    "rem_mask": "位元遮罩，第 i 個位元為 1 表示第 i 位顧客尚未獲得分配",
+    "curr_idx": "目前正在考慮分配的相異整數頻率索引",
+    "sub": "枚舉 rem_mask 的非空子集遮罩，代表打算全數分配給當前整數的顧客集合"
+  },
+  "complexity": {
+    "time": "O(U * 3^m)",
+    "space": "O(U * 2^m)"
+  },
+  "summary": "本題採用由上而下記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）結合子集枚舉來判斷能否滿足所有顧客的相同整數訂單。由於實際數值本身不影響分配結果，只需統計 nums 中每種相異整數的出現次數並由大到小排序為 freqs（至多 U <= 50 種），再針對至多 m <= 10 位顧客預先以 lowbit 遞推計算所有 2^m 種顧客子集的需求總和 sub_sum。接著定義遞迴狀態 dp(rem_mask, curr_idx)，表示在剩餘未滿足顧客集合為 rem_mask、且目前考慮到索引 curr_idx 的整數頻率時，是否能完成所有分配。若 rem_mask 為 0 代表所有顧客皆已滿足，回傳 True；若 curr_idx 抵達 freqs 尾端則回傳 False。轉移時可選擇跳過當前頻率，或利用標準子集枚舉技巧 sub = (sub - 1) & rem_mask 遍歷 rem_mask 的每個非空子集 sub：只要 sub_sum[sub] <= freqs[curr_idx]，即可將該子集顧客全數分配給當前整數並遞迴查詢 dp(rem_mask ^ sub, curr_idx + 1)。每個頻率對應的子集枚舉總計 O(3^m) 次轉移，總時間複雜度為 O(U * 3^m)，記憶化狀態空間複雜度為 O(U * 2^m)。",
+  "entryPoint": "canDistribute",
+  "devPreview": [
+    "from collections import Counter",
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def canDistribute(self, nums: List[int], quantity: List[int]) -> bool:",
+    "        freqs = sorted(Counter(nums).values(), reverse=True)  # <- [NEW] 統計各相異整數的出現次數並由大到小排序，讓大桶優先嘗試滿足顧客",
+    "        m = len(quantity)",
+    "        full_mask = (1 << m) - 1",
+    "",
+    "        sub_sum = [0] * (1 << m)  # <- [NEW] 預先以 lowbit 遞推計算所有顧客子集遮罩所需的總整數數量",
+    "        for mask in range(1, 1 << m):",
+    "            lowbit = mask & -mask",
+    "            sub_sum[mask] = sub_sum[mask ^ lowbit] + quantity[lowbit.bit_length() - 1]",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(rem_mask: int, curr_idx: int) -> bool:  # <- [MOD] 以位元遮罩記錄尚未滿足的顧客集合，並追蹤當前相異整數的頻率索引",
+    "            if rem_mask == 0:",
+    "                return True",
+    "            if curr_idx == len(freqs):  # <- [NEW] 所有相異整數頻率皆已耗盡但仍有顧客未滿足，回傳 False",
+    "                return False",
+    "",
+    "            if dp(rem_mask, curr_idx + 1):  # <- [NEW] 允許跳過當前整數頻率，不分配給任何剩餘顧客",
+    "                return True",
+    "",
+    "            sub = rem_mask",
+    "            while sub:  # <- [MOD] 枚舉剩餘顧客遮罩的所有非空子集，嘗試一併分配給當前整數",
+    "                if sub_sum[sub] <= freqs[curr_idx] and dp(rem_mask ^ sub, curr_idx + 1):  # <- [MOD] 檢查子集總需求不超過當前頻率，並遞迴驗證剩餘顧客能否由後續數值滿足",
+    "                    return True",
+    "                sub = (sub - 1) & rem_mask  # <- [NEW] 利用位元運算技巧前進至 rem_mask 的下一個非空子集",
+    "            return False",
+    "",
+    "        return dp(full_mask, 0)"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def canDistribute(self, nums: List[int], quantity: List[int]) -> bool:\n        [[new|freqs = sorted(Counter(nums).values(), reverse=True)|Count frequencies of unique integers and sort descending so larger buckets satisfy customers first|統計各相異整數的出現次數並由大到小排序，讓大桶優先嘗試滿足顧客]]\n        m = len(quantity)\n        full_mask = (1 << m) - 1\n\n        [[new|sub_sum = [0] * (1 << m)|Precompute total required quantity for every customer subset bitmask using lowbit DP|預先以 lowbit 遞推計算所有顧客子集遮罩所需的總整數數量]]\n        for mask in range(1, 1 << m):\n            lowbit = mask & -mask\n            sub_sum[mask] = sub_sum[mask ^ lowbit] + quantity[lowbit.bit_length() - 1]\n\n        @lru_cache(None)\n        [[mod|def dp(rem_mask: int, curr_idx: int) -> bool:|Track remaining unsatisfied customers bitmask and current unique-value frequency index|以位元遮罩記錄尚未滿足的顧客集合，並追蹤當前相異整數的頻率索引]]\n            if rem_mask == 0:\n                return True\n            [[new|if curr_idx == len(freqs):|Return False when all unique integer frequencies are exhausted while customers remain|所有相異整數頻率皆已耗盡但仍有顧客未滿足，回傳 False]]\n                return False\n\n            [[new|if dp(rem_mask, curr_idx + 1):|Allow skipping the current integer frequency without assigning any customer to it|允許跳過當前整數頻率，不分配給任何剩餘顧客]]\n                return True\n\n            sub = rem_mask\n            [[mod|while sub:|Enumerate all non-empty submasks of remaining customers to assign to the current frequency|枚舉剩餘顧客遮罩的所有非空子集，嘗試一併分配給當前整數]]\n                [[mod|if sub_sum[sub] <= freqs[curr_idx] and dp(rem_mask ^ sub, curr_idx + 1):|Verify subset demand fits current frequency and recurse on remaining customers with next value|檢查子集總需求不超過當前頻率，並遞迴驗證剩餘顧客能否由後續數值滿足]]\n                    return True\n                [[new|sub = (sub - 1) & rem_mask|Advance to the next non-empty submask of rem_mask via standard bitmask iteration|利用位元運算技巧前進至 rem_mask 的下一個非空子集]]\n            return False\n\n        return dp(full_mask, 0)\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 3, 4],
+        "quantity": [2]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 3],
+        "quantity": [2]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [1, 1, 2, 2],
+        "quantity": [2, 2]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 1, 1, 2, 2, 2, 2],
+        "quantity": [3, 2, 2, 2]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 2, 2, 2],
+        "quantity": [2, 2, 2]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2],
+        "quantity": [4, 3, 3, 2]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7, 7, 7],
+        "quantity": [1, 2, 3]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [1, 1, 2, 2, 3],
+        "quantity": [2, 2, 2]
+      },
+      "expected": false
+    }
+  ]
+}

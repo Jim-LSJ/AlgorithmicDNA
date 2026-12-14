@@ -1,0 +1,117 @@
+{
+  "problemId": 1658,
+  "titleSlug": "minimum-operations-to-reduce-x-to-zero",
+  "title": "Minimum Operations to Reduce X to Zero",
+  "titleZh": "將 x 減到 0 的最小操作數",
+  "difficulty": "Medium",
+  "rating": 1817.2,
+  "contest": "Weekly Contest 215",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-operations-to-reduce-x-to-zero/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Sliding Window",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "x": "需從陣列兩端移除元素使其總和減至 0 的目標值",
+    "target": "中間保留連續子陣列的目標總和（sum(nums) - x）",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "total": "目前視窗 [left, right] 內元素的總和",
+    "max_len": "總和恰好等於 target 的最長連續子陣列長度（-1 表示尚未找到）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求從正整數陣列 nums 的最左端或最右端移除最少個數的元素，使其總和恰好等於 x。透過反向思考，移除兩端最少元素等價於在陣列中間保留一段總和恰好為 target = sum(nums) - x 的最長連續子陣列；若 target < 0 代表全部元素總和仍小於 x，直接回傳 -1。由於陣列元素皆為正整數，視窗總和具有單調性，因此可套用可變長度滑動視窗模板（variable_1.py）：以左右邊界索引 left 與 right 維護視窗，並用變數 total 記錄視窗元素總和；每次右指標擴張後，若 total > target 便持續向右收縮左指標，並在 total == target 時以 right - left + 1 更新最長長度 max_len。最後若找到合法子陣列則回傳 len(nums) - max_len，否則回傳 -1。此演算法左右指標各最多遍歷陣列一次且僅使用常數額外空間，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "minOperations",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperations(self, nums: List[int], x: int) -> int:",
+    "        target = sum(nums) - x  # <- [NEW] 將問題轉換為尋找總和為陣列總和減去 x 的最長連續子陣列",
+    "        if target < 0:  # <- [NEW] 若 x 大於陣列總和則無法湊出目標，直接提前回傳 -1",
+    "            return -1",
+    "",
+    "        left = 0",
+    "        total = 0",
+    "        max_len = -1",
+    "",
+    "        for right in range(len(nums)):",
+    "            # expand",
+    "            total += nums[right]",
+    "",
+    "            # shrink",
+    "            while total > target:",
+    "                total -= nums[left]",
+    "                left += 1",
+    "",
+    "            # update",
+    "            if total == target:  # <- [MOD] 僅當視窗總和恰好等於 target 時才更新答案",
+    "                max_len = max(max_len, right - left + 1)  # <- [MOD] 改為維護最長合法子陣列長度，取代模板原本的累加子陣列數量",
+    "",
+    "        return len(nums) - max_len if max_len != -1 else -1  # <- [MOD] 將最長保留子陣列長度換算為最少移除操作次數，無解則回傳 -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minOperations(self, nums: List[int], x: int) -> int:\n        [[new|target = sum(nums) - x|Convert to finding the longest subarray summing to total minus x|將問題轉換為尋找總和為陣列總和減去 x 的最長連續子陣列]]\n        [[new|if target < 0:|Early exit when x exceeds the sum of all elements|若 x 大於陣列總和則無法湊出目標，直接提前回傳 -1]]\n            return -1\n\n        left = 0\n        total = 0\n        max_len = -1\n\n        for right in range(len(nums)):\n            # expand\n            total += nums[right]\n\n            # shrink\n            while total > target:\n                total -= nums[left]\n                left += 1\n\n            # update\n            [[mod|if total == target:|Update answer only when the window sum matches target exactly|僅當視窗總和恰好等於 target 時才更新答案]]\n                [[mod|max_len = max(max_len, right - left + 1)|Track the longest valid subarray instead of counting subarrays|改為維護最長合法子陣列長度，取代模板原本的累加子陣列數量]]\n\n        [[mod|return len(nums) - max_len if max_len != -1 else -1|Convert longest kept subarray length back to minimum removals|將最長保留子陣列長度換算為最少移除操作次數，無解則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 1, 4, 2, 3],
+        "x": 5
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [5, 6, 7, 8, 9],
+        "x": 4
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [3, 2, 20, 1, 1, 3],
+        "x": 10
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [1, 1],
+        "x": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [1, 1],
+        "x": 3
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [5],
+        "x": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [5],
+        "x": 3
+      },
+      "expected": -1
+    }
+  ]
+}

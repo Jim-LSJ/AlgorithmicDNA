@@ -1,0 +1,144 @@
+{
+  "problemId": 1659,
+  "titleSlug": "maximize-grid-happiness",
+  "title": "Maximize Grid Happiness",
+  "titleZh": "最大化網格幸福感",
+  "difficulty": "Hard",
+  "rating": 2655.2,
+  "contest": "Weekly Contest 215",
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-grid-happiness/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Memoization",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "m": "網格列數（轉置後保留較大維度以壓縮輪廓寬度）",
+    "n": "網格行數（轉置後不超過 5，決定三進位輪廓長度）",
+    "introvertsCount": "可放置的內向者總人數上限",
+    "extrovertsCount": "可放置的外向者總人數上限",
+    "mod": "三進位權重常數 3^(n - 1)，用於取出上方鄰居並滑動遮罩",
+    "delta": "3x3 相鄰人員雙向互動幸福感增量表（0 空位、1 內向、2 外向）",
+    "dp": "記憶化遞迴函數，回傳從目前格子狀態出發可得的最大總幸福感",
+    "pos": "目前處理的扁平化格子索引（範圍 0 至 m * n - 1）",
+    "in_left": "尚未放置的內向者剩餘人數",
+    "ex_left": "尚未放置的外向者剩餘人數",
+    "mask": "記錄前 n 個格子居住狀態的三進位輪廓遮罩",
+    "up": "目前格子正上方鄰居的類型（0 空位、1 內向、2 外向）",
+    "left": "目前格子正左方鄰居的類型（位於列首時固定為 0）",
+    "next_base": "輪廓遮罩左移一位並騰出最低位後的下一個基準值",
+    "best": "目前狀態在空置、放內向者與放外向者三種決策中的最佳幸福感",
+    "gain": "於目前格子放置人員的基礎幸福感加上與上、左鄰居的互動變化量"
+  },
+  "complexity": {
+    "time": "O(m * n * I * E * 3^min(m, n))",
+    "space": "O(m * n * I * E * 3^min(m, n))"
+  },
+  "summary": "本題要求在 m x n 網格中放置至多 introvertsCount 位內向者與 extrovertsCount 位外向者，使整體幸福感最大化。由於網格對稱，先在 n > m 時轉置網格以確保行數 n <= min(m, n) <= 5，進而採用插頭動態規劃（輪廓線狀態壓縮）：逐格依序決策時，目前格子 pos 的幸福感變化僅取決於正上方鄰居（距離 n 格前）與正左方鄰居（距離 1 格前）。因此以三進位遮罩 mask 記錄最近 n 格的狀態（0 表空位、1 表內向者、2 表外向者），狀態數上限僅 3^5 = 243。配合預先建立的雙向互動增量表 delta（內向遇內向 -60、內向遇外向 -10、外向遇外向 +40），定義記憶化遞迴函數 dp(pos, in_left, ex_left, mask)，每次由 mask // mod 與 mask % 3 取出上方與左方鄰居狀態，並比較不放置、放置內向者（基礎 +120）與放置外向者（基礎 +40）三種選擇的最大值；當格子遍歷完畢或剩餘人數皆歸零時回傳 0。時間與空間複雜度皆為 O(m * n * I * E * 3^min(m, n))。",
+  "entryPoint": "getMaxGridHappiness",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def getMaxGridHappiness(self, m: int, n: int, introvertsCount: int, extrovertsCount: int) -> int:",
+    "        if n > m:  # <- [NEW] 透過轉置確保行數 n <= m，將三進位輪廓狀態上限壓縮至 3^min(m, n)",
+    "            m, n = n, m",
+    "        mod = 3 ** (n - 1)  # <- [NEW] 預計算三進位除數，用於取出上方鄰居並滑動更新輪廓遮罩",
+    "        delta = (",
+    "            (0, 0, 0),",
+    "            (0, -60, -10),",
+    "            (0, -10, 40),",
+    "        )",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(pos: int, in_left: int, ex_left: int, mask: int) -> int:  # <- [MOD] 狀態擴充為格子索引、剩餘內外向人數與最近 n 格的三進位輪廓遮罩",
+    "            if pos == m * n or (in_left == 0 and ex_left == 0):  # <- [MOD] 所有格子處理完畢或已無人可放置時提前終止遞迴",
+    "                return 0",
+    "            up = mask // mod  # <- [NEW] 從輪廓遮罩最高位三進位數字解碼正上方鄰居的居住狀態",
+    "            left = mask % 3 if pos % n > 0 else 0  # <- [NEW] 非該列首格時從最低位三進位數字解碼左方鄰居狀態",
+    "            next_base = (mask % mod) * 3",
+    "",
+    "            best = dp(pos + 1, in_left, ex_left, next_base)",
+    "            if in_left > 0:",
+    "                gain = 120 + delta[1][up] + delta[1][left]  # <- [NEW] 計算放置內向者的基礎幸福感與上方、左方鄰居的雙向互動變化量",
+    "                best = max(best, gain + dp(pos + 1, in_left - 1, ex_left, next_base + 1))",
+    "            if ex_left > 0:",
+    "                gain = 40 + delta[2][up] + delta[2][left]  # <- [NEW] 計算放置外向者的基礎幸福感與上方、左方鄰居的雙向互動變化量",
+    "                best = max(best, gain + dp(pos + 1, in_left, ex_left - 1, next_base + 2))",
+    "            return best",
+    "",
+    "        return dp(0, introvertsCount, extrovertsCount, 0)"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def getMaxGridHappiness(self, m: int, n: int, introvertsCount: int, extrovertsCount: int) -> int:\n        [[new|if n > m:|Ensure n <= m by transposing the grid to cap the ternary profile at 3^min(m, n)|透過轉置確保行數 n <= m，將三進位輪廓狀態上限壓縮至 3^min(m, n)]]\n            m, n = n, m\n        [[new|mod = 3 ** (n - 1)|Precompute base-3 divisor to extract the top neighbor and shift the sliding window|預計算三進位除數，用於取出上方鄰居並滑動更新輪廓遮罩]]\n        delta = (\n            (0, 0, 0),\n            (0, -60, -10),\n            (0, -10, 40),\n        )\n\n        @lru_cache(None)\n        [[mod|def dp(pos: int, in_left: int, ex_left: int, mask: int) -> int:|Extend mask-DP state to cell index, remaining counts, and ternary broken-profile mask|狀態擴充為格子索引、剩餘內外向人數與最近 n 格的三進位輪廓遮罩]]\n            [[mod|if pos == m * n or (in_left == 0 and ex_left == 0):|Terminate when all cells are visited or no people remain to place|所有格子處理完畢或已無人可放置時提前終止遞迴]]\n                return 0\n            [[new|up = mask // mod|Decode the top neighbor from the most significant base-3 digit of the profile|從輪廓遮罩最高位三進位數字解碼正上方鄰居的居住狀態]]\n            [[new|left = mask % 3 if pos % n > 0 else 0|Decode the left neighbor from the lowest base-3 digit when not on column 0|非該列首格時從最低位三進位數字解碼左方鄰居狀態]]\n            next_base = (mask % mod) * 3\n\n            best = dp(pos + 1, in_left, ex_left, next_base)\n            if in_left > 0:\n                [[new|gain = 120 + delta[1][up] + delta[1][left]|Compute introvert base happiness plus pairwise interaction deltas with top and left neighbors|計算放置內向者的基礎幸福感與上方、左方鄰居的雙向互動變化量]]\n                best = max(best, gain + dp(pos + 1, in_left - 1, ex_left, next_base + 1))\n            if ex_left > 0:\n                [[new|gain = 40 + delta[2][up] + delta[2][left]|Compute extrovert base happiness plus pairwise interaction deltas with top and left neighbors|計算放置外向者的基礎幸福感與上方、左方鄰居的雙向互動變化量]]\n                best = max(best, gain + dp(pos + 1, in_left, ex_left - 1, next_base + 2))\n            return best\n\n        return dp(0, introvertsCount, extrovertsCount, 0)\n",
+  "testCases": [
+    {
+      "input": {
+        "m": 2,
+        "n": 3,
+        "introvertsCount": 1,
+        "extrovertsCount": 2
+      },
+      "expected": 240
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 1,
+        "introvertsCount": 2,
+        "extrovertsCount": 1
+      },
+      "expected": 260
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 2,
+        "introvertsCount": 4,
+        "extrovertsCount": 0
+      },
+      "expected": 240
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 1,
+        "introvertsCount": 0,
+        "extrovertsCount": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 3,
+        "introvertsCount": 3,
+        "extrovertsCount": 3
+      },
+      "expected": 550
+    },
+    {
+      "input": {
+        "m": 5,
+        "n": 5,
+        "introvertsCount": 6,
+        "extrovertsCount": 6
+      },
+      "expected": 1240
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 5,
+        "introvertsCount": 3,
+        "extrovertsCount": 2
+      },
+      "expected": 400
+    }
+  ]
+}

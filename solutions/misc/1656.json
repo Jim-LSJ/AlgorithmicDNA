@@ -1,0 +1,169 @@
+{
+  "problemId": 1656,
+  "titleSlug": "design-an-ordered-stream",
+  "title": "Design an Ordered Stream",
+  "titleZh": "設計有序串流",
+  "difficulty": "Easy",
+  "rating": 1418.8,
+  "contest": "Weekly Contest 215",
+  "leetcodeUrl": "https://leetcode.com/problems/design-an-ordered-stream/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Design",
+    "Data Stream"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "串流預期的元素總數",
+    "self.stream": "長度為 n + 1 的 1-indexed 緩衝陣列，存放已插入的字串值",
+    "self.ptr": "指向下一個待輸出位置（1-indexed）的指標",
+    "idKey": "本次插入元素的 1-indexed 編號",
+    "value": "本次插入編號對應的字串值",
+    "start": "本次推進前指標的起始索引，用於切片回傳連續區段"
+  },
+  "complexity": {
+    "time": "O(1) amortized per insert call (O(n) total across n insertions since self.ptr advances at most n times)",
+    "space": "O(n) for the 1-indexed buffer array of size n + 1"
+  },
+  "summary": "以長度為 n + 1 的 1-indexed 陣列 self.stream 儲存已寫入的字串，並以指標 self.ptr（初始為 1）追蹤下一個應輸出的連續位置。每次呼叫 insert(idKey, value) 時，直接將 value 寫入對應索引 self.stream[idKey]，紀錄當前指標位置 start 後，持續向前推進 self.ptr 直到越界或遇到尚未寫入的空字串，最後回傳切片 self.stream[start : self.ptr]。由於 self.ptr 單調遞增且最多移動 n 次，整體演算法在單次插入上的均攤時間複雜度為 O(1)。",
+  "entryPoint": "OrderedStream",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class OrderedStream:",
+    "    def __init__(self, n: int):",
+    "        self.stream: List[str] = [\"\"] * (n + 1)  # <- [NEW] 配置長度為 n + 1 的 1-indexed 緩衝陣列，以空字串標記尚未寫入的位置",
+    "        self.ptr = 1",
+    "",
+    "    def insert(self, idKey: int, value: str) -> List[str]:",
+    "        self.stream[idKey] = value",
+    "        start = self.ptr",
+    "        while self.ptr < len(self.stream) and self.stream[self.ptr]:  # <- [NEW] 從 ptr 開始持續向前推進指標，走訪所有連續已寫入的位置",
+    "            self.ptr += 1",
+    "        return self.stream[start : self.ptr]  # <- [NEW] 回傳本次推進解鎖的連續區段（若 ptr 未移動則回傳空串列）"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass OrderedStream:\n    def __init__(self, n: int):\n        [[new|self.stream: List[str] = [\"\"] * (n + 1)|Allocate a 1-indexed buffer of size n + 1 where empty strings mark unfilled slots|配置長度為 n + 1 的 1-indexed 緩衝陣列，以空字串標記尚未寫入的位置]]\n        self.ptr = 1\n\n    def insert(self, idKey: int, value: str) -> List[str]:\n        self.stream[idKey] = value\n        start = self.ptr\n        [[new|while self.ptr < len(self.stream) and self.stream[self.ptr]:|Advance pointer across all consecutive filled slots starting from ptr|從 ptr 開始持續向前推進指標，走訪所有連續已寫入的位置]]\n            self.ptr += 1\n        [[new|return self.stream[start : self.ptr]|Return the contiguous chunk of newly unlocked values (empty if ptr did not move)|回傳本次推進解鎖的連續區段（若 ptr 未移動則回傳空串列）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "commands": [
+          "OrderedStream",
+          "insert",
+          "insert",
+          "insert",
+          "insert",
+          "insert"
+        ],
+        "args": [
+          [
+            5
+          ],
+          [
+            3,
+            "ccccc"
+          ],
+          [
+            1,
+            "aaaaa"
+          ],
+          [
+            2,
+            "bbbbb"
+          ],
+          [
+            5,
+            "eeeee"
+          ],
+          [
+            4,
+            "ddddd"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        [],
+        [
+          "aaaaa"
+        ],
+        [
+          "bbbbb",
+          "ccccc"
+        ],
+        [],
+        [
+          "ddddd",
+          "eeeee"
+        ]
+      ],
+      "classCommands": true
+    },
+    {
+      "input": {
+        "commands": [
+          "OrderedStream",
+          "insert"
+        ],
+        "args": [
+          [
+            1
+          ],
+          [
+            1,
+            "alpha"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        [
+          "alpha"
+        ]
+      ],
+      "classCommands": true
+    },
+    {
+      "input": {
+        "commands": [
+          "OrderedStream",
+          "insert",
+          "insert",
+          "insert"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            3,
+            "ccc"
+          ],
+          [
+            2,
+            "bbb"
+          ],
+          [
+            1,
+            "aaa"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        [],
+        [],
+        [
+          "aaa",
+          "bbb",
+          "ccc"
+        ]
+      ],
+      "classCommands": true
+    }
+  ]
+}
