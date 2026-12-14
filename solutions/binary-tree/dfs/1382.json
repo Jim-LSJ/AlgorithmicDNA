@@ -1,0 +1,199 @@
+{
+  "problemId": 1382,
+  "titleSlug": "balance-a-binary-search-tree",
+  "title": "Balance a Binary Search Tree",
+  "titleZh": "將二元搜尋樹變平衡",
+  "difficulty": "Medium",
+  "rating": 1540.6,
+  "contest": "Weekly Contest 180",
+  "leetcodeUrl": "https://leetcode.com/problems/balance-a-binary-search-tree/",
+  "officialTags": [
+    "Divide and Conquer",
+    "Greedy",
+    "Tree",
+    "Depth-First Search",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_1.py",
+  "variableMapping": {
+    "root": "root (輸入的二元搜尋樹根節點)",
+    "vals": "vals (中序遍歷收集到的嚴格遞增節點值串列)",
+    "node": "node (當前中序遞迴造訪的樹節點)",
+    "lo": "lo (分治建樹時當前陣列區間的左邊界索引)",
+    "hi": "hi (分治建樹時當前陣列區間的右邊界索引)",
+    "mid": "mid (當前區間的中點索引，對應平衡子樹的根節點)",
+    "left_node": "left_node (左半區間遞迴建構出的平衡左子樹)",
+    "right_node": "right_node (右半區間遞迴建構出的平衡右子樹)"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "利用二元搜尋樹（BST）中序遍歷必為嚴格遞增序列的性質，先套用 binary-tree/dfs_1 的 inorder(node) 模板，將原本的 print(node.val) 改為收集節點值至遞增串列 vals。接著透過分治遞迴 build(lo, hi)，每次選取區間中點 mid 作為子樹根節點，並分別以左半區間 [lo, mid - 1] 與右半區間 [mid + 1, hi] 遞迴建構左右子樹，即可確保任意節點的左右子樹高度差不超過 1。整體時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "balanceBST",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def balanceBST(self, root: Optional[TreeNode]) -> Optional[TreeNode]:",
+    "        vals: List[int] = []  # <- [NEW] 建立串列以收集 BST 中序遍歷的遞增數值",
+    "",
+    "        def inorder(node: Optional[TreeNode]) -> None:",
+    "            if not node:",
+    "                return",
+    "            inorder(node.left)",
+    "            vals.append(node.val)  # <- [MOD] 將原模板的 print(node.val) 改為收集遞增節點值",
+    "            inorder(node.right)",
+    "",
+    "        def build(lo: int, hi: int) -> Optional[TreeNode]:  # <- [NEW] 以分治遞迴將遞增陣列區間重建為平衡二元搜尋樹",
+    "            if lo > hi:",
+    "                return None",
+    "            mid = (lo + hi) // 2  # <- [NEW] 選取區間中點作為根節點，確保左右子樹節點數差不超過 1",
+    "            left_node = build(lo, mid - 1)",
+    "            right_node = build(mid + 1, hi)",
+    "            return TreeNode(vals[mid], left_node, right_node)  # <- [NEW] 以中點值建立節點並掛載遞迴建構的左右平衡子樹",
+    "",
+    "        inorder(root)",
+    "        return build(0, len(vals) - 1)  # <- [NEW] 從完整遞增陣列重建並回傳平衡二元搜尋樹根節點"
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def balanceBST(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        [[new|vals: List[int] = []|Collect sorted BST values via inorder traversal|建立串列以收集 BST 中序遍歷的遞增數值]]\n\n        def inorder(node: Optional[TreeNode]) -> None:\n            if not node:\n                return\n            inorder(node.left)\n            [[mod|vals.append(node.val)|Append node value to sorted list instead of printing|將原模板的 print(node.val) 改為收集遞增節點值]]\n            inorder(node.right)\n\n        [[new|def build(lo: int, hi: int) -> Optional[TreeNode]:|Divide-and-conquer builder to construct a height-balanced BST|以分治遞迴將遞增陣列區間重建為平衡二元搜尋樹]]\n            if lo > hi:\n                return None\n            [[new|mid = (lo + hi) // 2|Pick middle element as root so left and right subtree sizes differ by at most 1|選取區間中點作為根節點，確保左右子樹節點數差不超過 1]]\n            left_node = build(lo, mid - 1)\n            right_node = build(mid + 1, hi)\n            [[new|return TreeNode(vals[mid], left_node, right_node)|Assemble balanced subtree root with recursively built children|以中點值建立節點並掛載遞迴建構的左右平衡子樹]]\n\n        inorder(root)\n        [[new|return build(0, len(vals) - 1)|Rebuild balanced BST from the full sorted value array|從完整遞增陣列重建並回傳平衡二元搜尋樹根節點]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          2,
+          null,
+          3,
+          null,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "balancedBstOutput": true,
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          1,
+          3
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "balancedBstOutput": true,
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "balancedBstOutput": true,
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          4,
+          3,
+          null,
+          2,
+          null,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "balancedBstOutput": true,
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          2,
+          null,
+          3,
+          null,
+          4,
+          null,
+          5,
+          null,
+          6,
+          null,
+          7
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "balancedBstOutput": true,
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "input": {
+        "root": [
+          3,
+          1,
+          5,
+          null,
+          2,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "balancedBstOutput": true,
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ]
+}

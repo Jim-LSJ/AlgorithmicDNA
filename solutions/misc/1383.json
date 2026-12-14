@@ -1,0 +1,197 @@
+{
+  "problemId": 1383,
+  "titleSlug": "maximum-performance-of-a-team",
+  "title": "Maximum Performance of a Team",
+  "titleZh": "最大的團隊表現值",
+  "difficulty": "Hard",
+  "rating": 2091.4,
+  "contest": "Weekly Contest 180",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-performance-of-a-team/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "工程師總數",
+    "speed": "每位工程師的速度陣列",
+    "efficiency": "每位工程師的效率陣列",
+    "k": "團隊最多可選取的工程師人數上限",
+    "MOD": "結果取模的常數 10^9 + 7",
+    "engineers": "依效率由高至低排序後的 (效率, 速度) 配對陣列",
+    "speed_heap": "維護目前已選工程師中最多 k 個最高速度的最小堆積",
+    "speed_sum": "目前 speed_heap 中所有工程師速度的總和",
+    "best": "遍歷過程中記錄的未取模最大團隊表現值",
+    "eff": "當前考慮的工程師效率（作為當前團隊的最低效率瓶頸）",
+    "spd": "當前考慮的工程師速度"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序結合最小堆積的貪婪策略。團隊表現值取決於「速度總和」與「最低效率」的乘積，若先將所有工程師依效率由高至低排序並依序枚舉，則當前工程師的效率 eff 必然是已考慮成員中的最低效率。在此條件下，為了最大化速度總和，使用最小堆積 speed_heap 動態維護至多 k 個最高速度並同步更新速度總和 speed_sum；當堆積大小超過 k 時彈出最小速度。每次更新都以未取模的 speed_sum * eff 刷新全域最大值 best（因題目允許團隊人數少於 k，每次迴圈皆為合法候選），最後才對 10^9 + 7 取模回傳，避免提前取模破壞大小比較。排序耗時 O(n log n)，堆積操作總計 O(n log k)，總時間複雜度 O(n log n)，空間複雜度 O(n)。",
+  "entryPoint": "maxPerformance",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxPerformance(self, n: int, speed: List[int], efficiency: List[int], k: int) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        engineers = sorted(zip(efficiency, speed), reverse=True)  # <- [NEW] 依效率由高至低排序，使當前枚舉的 eff 成為團隊最低效率",
+    "        speed_heap: List[int] = []",
+    "        speed_sum = 0",
+    "        best = 0",
+    "",
+    "        for eff, spd in engineers:",
+    "            heapq.heappush(speed_heap, spd)",
+    "            speed_sum += spd",
+    "            if len(speed_heap) > k:  # <- [NEW] 團隊人數上限為 k，超過時須淘汰速度最慢的成員",
+    "                speed_sum -= heapq.heappop(speed_heap)  # <- [NEW] 從最小堆積彈出最低速度並扣除，保留速度前 k 大的成員",
+    "            best = max(best, speed_sum * eff)  # <- [NEW] 以未取模的總速度乘以當前最低效率更新最佳表現值",
+    "",
+    "        return best % MOD  # <- [NEW] 僅在求得全域最大值後才對 10^9 + 7 取模，避免比較失真"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def maxPerformance(self, n: int, speed: List[int], efficiency: List[int], k: int) -> int:\n        MOD = 10 ** 9 + 7\n        [[new|engineers = sorted(zip(efficiency, speed), reverse=True)|Sort engineers by efficiency descending so current eff is the team minimum|依效率由高至低排序，使當前枚舉的 eff 成為團隊最低效率]]\n        speed_heap: List[int] = []\n        speed_sum = 0\n        best = 0\n\n        for eff, spd in engineers:\n            heapq.heappush(speed_heap, spd)\n            speed_sum += spd\n            [[new|if len(speed_heap) > k:|Enforce the at-most-k team size limit|團隊人數上限為 k，超過時須淘汰速度最慢的成員]]\n                [[new|speed_sum -= heapq.heappop(speed_heap)|Evict the smallest speed from the min-heap to keep top k speeds|從最小堆積彈出最低速度並扣除，保留速度前 k 大的成員]]\n            [[new|best = max(best, speed_sum * eff)|Update unmoduloed best performance using current minimum efficiency|以未取模的總速度乘以當前最低效率更新最佳表現值]]\n\n        [[new|return best % MOD|Apply modulo 10^9 + 7 only after finding the global maximum|僅在求得全域最大值後才對 10^9 + 7 取模，避免比較失真]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "speed": [
+          2,
+          10,
+          3,
+          1,
+          5,
+          8
+        ],
+        "efficiency": [
+          5,
+          4,
+          3,
+          9,
+          7,
+          2
+        ],
+        "k": 2
+      },
+      "expected": 60
+    },
+    {
+      "input": {
+        "n": 6,
+        "speed": [
+          2,
+          10,
+          3,
+          1,
+          5,
+          8
+        ],
+        "efficiency": [
+          5,
+          4,
+          3,
+          9,
+          7,
+          2
+        ],
+        "k": 3
+      },
+      "expected": 68
+    },
+    {
+      "input": {
+        "n": 6,
+        "speed": [
+          2,
+          10,
+          3,
+          1,
+          5,
+          8
+        ],
+        "efficiency": [
+          5,
+          4,
+          3,
+          9,
+          7,
+          2
+        ],
+        "k": 4
+      },
+      "expected": 72
+    },
+    {
+      "input": {
+        "n": 4,
+        "speed": [
+          2,
+          8,
+          5,
+          10
+        ],
+        "efficiency": [
+          10,
+          4,
+          7,
+          2
+        ],
+        "k": 1
+      },
+      "expected": 35
+    },
+    {
+      "input": {
+        "n": 1,
+        "speed": [
+          7
+        ],
+        "efficiency": [
+          9
+        ],
+        "k": 1
+      },
+      "expected": 63
+    },
+    {
+      "input": {
+        "n": 3,
+        "speed": [
+          10,
+          1,
+          1
+        ],
+        "efficiency": [
+          100,
+          1,
+          1
+        ],
+        "k": 3
+      },
+      "expected": 1000
+    },
+    {
+      "input": {
+        "n": 2,
+        "speed": [
+          100000,
+          100000
+        ],
+        "efficiency": [
+          100000000,
+          10000000
+        ],
+        "k": 2
+      },
+      "expected": 999930007
+    }
+  ]
+}
