@@ -1,0 +1,159 @@
+{
+  "problemId": 1632,
+  "titleSlug": "rank-transform-of-a-matrix",
+  "title": "Rank Transform of a Matrix",
+  "titleZh": "矩陣轉換後的秩",
+  "difficulty": "Hard",
+  "rating": 2529.5,
+  "contest": "Weekly Contest 212",
+  "leetcodeUrl": "https://leetcode.com/problems/rank-transform-of-a-matrix/",
+  "officialTags": [
+    "Array",
+    "Union-Find",
+    "Graph Theory",
+    "Topological Sort",
+    "Sorting",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "matrix": "輸入的 m × n 整數矩陣",
+    "m": "矩陣的總列數",
+    "n": "矩陣的總欄數",
+    "val_to_cells": "以元素數值為鍵、對應所有座標 (r, c) 列表為值的雜湊表",
+    "r": "矩陣的列索引，在並查集中直接作為列節點編號（0 至 m - 1）",
+    "c": "矩陣的欄索引，在並查集中偏移為欄節點編號（c + m）",
+    "rank": "長度為 m + n 的陣列，記錄各列與各欄目前已分配的最大秩",
+    "ans": "存放轉換後各位置秩的 m × n 結果矩陣",
+    "val": "當前批次處理的元素數值，依升序遍歷",
+    "parent": "單批局部並查集的父節點雜湊表，僅儲存本批出現的列與欄節點",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "groups": "以連通分量根節點為鍵、該分量所有等值格子座標為值的雜湊表",
+    "cells": "同一連通分量內所有共享相同秩的等值格子座標列表",
+    "new_rank": "當前連通分量所有格子應分配的新秩（所涉列與欄既有最大秩加 1）"
+  },
+  "complexity": {
+    "time": "O(m * n * log(m * n))",
+    "space": "O(m * n)"
+  },
+  "summary": "將矩陣所有格子依數值分組並由小到大分批處理，以確保較小元素的秩先確定。對同一數值的批次，建立稀疏局部並查集（Union-Find），把每個格子 (r, c) 視為連接列節點 r 與偏移欄節點 c + m 的二分圖無向邊，使同列或同欄（含多跳傳遞）的等值格子歸入同一個連通分量。最後以長度 m + n 的 rank 陣列追蹤各列與各欄既有最大秩，為每個連通分量統一指派其所涉列與欄既有最大秩加 1 作為新秩並同步更新。",
+  "entryPoint": "matrixRankTransform",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def matrixRankTransform(self, matrix: List[List[int]]) -> List[List[int]]:",
+    "        m, n = len(matrix), len(matrix[0])",
+    "        val_to_cells = defaultdict(list)  # <- [NEW] 依元素數值分組座標，以便由小到大分批處理相同數值的格子",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                val_to_cells[matrix[r][c]].append((r, c))",
+    "",
+    "        rank = [0] * (m + n)  # <- [NEW] 以長度 m + n 的陣列分別追蹤各列與各欄目前的最大秩",
+    "        ans = [[0] * n for _ in range(m)]",
+    "",
+    "        for val in sorted(val_to_cells):  # <- [NEW] 依數值由小到大遍歷，確保較小元素的秩先確定",
+    "            parent: Dict[int, int] = {}  # <- [MOD] 改用稀疏雜湊表建立單批局部並查集，僅納入本批出現的列與欄節點",
+    "",
+    "            def find(i: int) -> int:",
+    "                if parent[i] != i:",
+    "                    parent[i] = find(parent[i])",
+    "                return parent[i]",
+    "",
+    "            def union(i: int, j: int) -> None:",
+    "                parent[find(j)] = find(i)",
+    "",
+    "            for r, c in val_to_cells[val]:",
+    "                parent.setdefault(r, r)",
+    "                parent.setdefault(c + m, c + m)",
+    "                union(r, c + m)  # <- [MOD] 將列節點 r 與偏移後的欄節點 c + m 合併，使同列或同欄的等值格子歸入同一連通分量",
+    "",
+    "            groups = defaultdict(list)  # <- [MOD] 改以連通分量根節點將等值格子分組，取代原範本計算連通分量總數",
+    "            for r, c in val_to_cells[val]:",
+    "                groups[find(r)].append((r, c))",
+    "",
+    "            for cells in groups.values():",
+    "                new_rank = max(max(rank[r], rank[c + m]) for r, c in cells) + 1  # <- [NEW] 同一連通分量內所有等值格子共享相同的秩，取所涉列與欄既有最大秩加 1",
+    "                for r, c in cells:",
+    "                    ans[r][c] = new_rank",
+    "                    rank[r] = new_rank",
+    "                    rank[c + m] = new_rank",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def matrixRankTransform(self, matrix: List[List[int]]) -> List[List[int]]:\n        m, n = len(matrix), len(matrix[0])\n        [[new|val_to_cells = defaultdict(list)|Group cell coordinates by value to process matrix entries in ascending batches|依元素數值分組座標，以便由小到大分批處理相同數值的格子]]\n        for r in range(m):\n            for c in range(n):\n                val_to_cells[matrix[r][c]].append((r, c))\n\n        [[new|rank = [0] * (m + n)|Track the current maximum rank for each row (0..m-1) and column (m..m+n-1)|以長度 m + n 的陣列分別追蹤各列與各欄目前的最大秩]]\n        ans = [[0] * n for _ in range(m)]\n\n        [[new|for val in sorted(val_to_cells):|Process distinct values in ascending order so smaller values finalize their ranks first|依數值由小到大遍歷，確保較小元素的秩先確定]]\n            [[mod|parent: Dict[int, int] = {}|Use a sparse dict for the batch-local Union-Find over only touched row/column nodes|改用稀疏雜湊表建立單批局部並查集，僅納入本批出現的列與欄節點]]\n\n            def find(i: int) -> int:\n                if parent[i] != i:\n                    parent[i] = find(parent[i])\n                return parent[i]\n\n            def union(i: int, j: int) -> None:\n                parent[find(j)] = find(i)\n\n            for r, c in val_to_cells[val]:\n                parent.setdefault(r, r)\n                parent.setdefault(c + m, c + m)\n                [[mod|union(r, c + m)|Connect row r and offset column c + m in a bipartite graph so equal cells share a component|將列節點 r 與偏移後的欄節點 c + m 合併，使同列或同欄的等值格子歸入同一連通分量]]\n\n            [[mod|groups = defaultdict(list)|Group equal-value cells by component root instead of counting unique roots|改以連通分量根節點將等值格子分組，取代原範本計算連通分量總數]]\n            for r, c in val_to_cells[val]:\n                groups[find(r)].append((r, c))\n\n            for cells in groups.values():\n                [[new|new_rank = max(max(rank[r], rank[c + m]) for r, c in cells) + 1|Assign every cell in the connected component the maximum prior row/col rank plus one|同一連通分量內所有等值格子共享相同的秩，取所涉列與欄既有最大秩加 1]]\n                for r, c in cells:\n                    ans[r][c] = new_rank\n                    rank[r] = new_rank\n                    rank[c + m] = new_rank\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "matrix": [
+          [1, 2],
+          [3, 4]
+        ]
+      },
+      "expected": [
+        [1, 2],
+        [2, 3]
+      ]
+    },
+    {
+      "input": {
+        "matrix": [
+          [7, 7],
+          [7, 7]
+        ]
+      },
+      "expected": [
+        [1, 1],
+        [1, 1]
+      ]
+    },
+    {
+      "input": {
+        "matrix": [
+          [20, -21, 14],
+          [-19, 4, 19],
+          [22, -47, 24],
+          [-19, 4, 19]
+        ]
+      },
+      "expected": [
+        [4, 2, 3],
+        [1, 3, 4],
+        [5, 1, 6],
+        [1, 3, 4]
+      ]
+    },
+    {
+      "input": {
+        "matrix": [
+          [5, 8, 5],
+          [9, 1, 9],
+          [9, 2, 9],
+          [9, 5, 5]
+        ]
+      },
+      "expected": [
+        [3, 4, 3],
+        [4, 1, 4],
+        [4, 2, 4],
+        [4, 3, 3]
+      ]
+    },
+    {
+      "input": {
+        "matrix": [
+          [0]
+        ]
+      },
+      "expected": [
+        [1]
+      ]
+    }
+  ]
+}
