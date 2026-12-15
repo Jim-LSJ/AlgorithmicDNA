@@ -1,0 +1,113 @@
+{
+  "problemId": 1830,
+  "titleSlug": "minimum-number-of-operations-to-make-string-sorted",
+  "title": "Minimum Number of Operations to Make String Sorted",
+  "titleZh": "使字串有序的最少操作次數",
+  "difficulty": "Hard",
+  "rating": 2620.4,
+  "contest": "Biweekly Contest 50",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-operations-to-make-string-sorted/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "String",
+    "Combinatorics",
+    "Counting",
+    "Fermat's Little Theorem"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "MOD": "取餘數用的質數模數 10^9 + 7",
+    "n": "輸入字串的總長度",
+    "fact": "預計算的階乘陣列，紀錄 0! 至 n! 對模數取餘的結果",
+    "inv_fact": "預計算的階乘模逆元陣列，紀錄各階乘在模數下的乘法逆元",
+    "cnt": "紀錄目前已掃描後綴中 26 個小寫字母各自出現的次數",
+    "inv_denom": "目前後綴中所有字母出現次數之階乘乘積的模逆元",
+    "ans": "累計嚴格小於輸入字串的不重複排列總數（即最少操作次數）",
+    "length": "目前所考量後綴的字元長度",
+    "ch": "由右至左掃描時當下處理的字元",
+    "idx": "當前字元對應至 0 至 25 的字母索引",
+    "smaller": "目前後綴中字典序嚴格小於當前字元的字元總數"
+  },
+  "complexity": {
+    "time": "O(n * 26)",
+    "space": "O(n)"
+  },
+  "summary": "觀察題目定義的單次操作：尋找最右側滿足 s[i] < s[i - 1] 的位置 i，再找出最右側的 j >= i 使得 s[j] < s[i - 1]，交換 s[i - 1] 與 s[j] 後反轉 s[i..n-1]。此流程恰好等價於求當前字串在字典序中的前一個排列（prev_permutation）。因此，不斷執行操作直到字串完全遞增排序，所需的總操作次數即為「在 s 的多重集所有不重複排列中，字典序嚴格小於 s 的排列個數」（即 0-indexed 字典序排名）對 10^9 + 7 取餘的結果。演算法先以費馬小定理與反向線性遞推預計算 0! 至 n! 的階乘與階乘模逆元；接著由右至左掃描字串，動態維護當前長度為 length 之已掃描後綴的各字母頻率 cnt 以及分母階乘乘積的模逆元 inv_denom。對每個字元 ch，統計後綴中嚴格小於 ch 的字元總數 smaller，若將其中任一較小字元置於該位置，剩餘 length - 1 個字元的不重複排列數為 (length - 1)! * cnt[c] / (∏ cnt[d]!)，對所有 c < idx 加總即得 smaller * (length - 1)! * inv_denom。累計所有位置之貢獻即為解答，時間複雜度 O(n * 26)，空間複雜度 O(n)。",
+  "entryPoint": "makeStringSorted",
+  "devPreview": [
+    "class Solution:",
+    "    def makeStringSorted(self, s: str) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(s)",
+    "        fact = [1] * (n + 1)",
+    "        for i in range(1, n + 1):",
+    "            fact[i] = fact[i - 1] * i % MOD",
+    "",
+    "        inv_fact = [1] * (n + 1)",
+    "        inv_fact[n] = pow(fact[n], MOD - 2, MOD)  # <- [NEW] 以費馬小定理計算 n! 在模數下的乘法逆元",
+    "        for i in range(n, 0, -1):",
+    "            inv_fact[i - 1] = inv_fact[i] * i % MOD  # <- [NEW] 由後往前線性遞推預計算 0! 至 (n-1)! 的階乘模逆元",
+    "",
+    "        cnt = [0] * 26",
+    "        inv_denom = 1",
+    "        ans = 0",
+    "        for length, ch in enumerate(reversed(s), 1):  # <- [NEW] 由右至左掃描字串，逐位計算字典序嚴格小於原字串的後綴排列數",
+    "            idx = ord(ch) - 97",
+    "            cnt[idx] += 1",
+    "            inv_denom = inv_denom * fact[cnt[idx] - 1] % MOD * inv_fact[cnt[idx]] % MOD  # <- [NEW] 以 (k-1)!/k! = 1/k 更新目前後綴各字母頻率階乘乘積的模逆元",
+    "            smaller = sum(cnt[:idx])  # <- [NEW] 統計目前後綴中字典序嚴格小於當前字元的字元總數",
+    "            ans = (ans + smaller * fact[length - 1] % MOD * inv_denom) % MOD  # <- [NEW] 累加將較小字元置於此位時其餘字元的多重集不重複排列總數",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def makeStringSorted(self, s: str) -> int:\n        MOD = 10**9 + 7\n        n = len(s)\n        fact = [1] * (n + 1)\n        for i in range(1, n + 1):\n            fact[i] = fact[i - 1] * i % MOD\n\n        inv_fact = [1] * (n + 1)\n        [[new|inv_fact[n] = pow(fact[n], MOD - 2, MOD)|Compute modular inverse of n! via Fermat's Little Theorem|以費馬小定理計算 n! 在模數下的乘法逆元]]\n        for i in range(n, 0, -1):\n            [[new|inv_fact[i - 1] = inv_fact[i] * i % MOD|Precompute inverse factorials backward in linear time|由後往前線性遞推預計算 0! 至 (n-1)! 的階乘模逆元]]\n\n        cnt = [0] * 26\n        inv_denom = 1\n        ans = 0\n        [[new|for length, ch in enumerate(reversed(s), 1):|Scan right to left to count strictly smaller suffix permutations|由右至左掃描字串，逐位計算字典序嚴格小於原字串的後綴排列數]]\n            idx = ord(ch) - 97\n            cnt[idx] += 1\n            [[new|inv_denom = inv_denom * fact[cnt[idx] - 1] % MOD * inv_fact[cnt[idx]] % MOD|Update modular inverse of the product of frequency factorials using 1/k = (k-1)!/k!|以 (k-1)!/k! = 1/k 更新目前後綴各字母頻率階乘乘積的模逆元]]\n            [[new|smaller = sum(cnt[:idx])|Count suffix characters strictly smaller than the current character|統計目前後綴中字典序嚴格小於當前字元的字元總數]]\n            [[new|ans = (ans + smaller * fact[length - 1] % MOD * inv_denom) % MOD|Accumulate distinct multiset permutations starting with a smaller character|累加將較小字元置於此位時其餘字元的多重集不重複排列總數]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "cba"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "aabaa"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "cdbea"
+      },
+      "expected": 63
+    },
+    {
+      "input": {
+        "s": "leetcodeleetcodeleetcode"
+      },
+      "expected": 982157772
+    },
+    {
+      "input": {
+        "s": "abc"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "z"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "dcba"
+      },
+      "expected": 23
+    }
+  ]
+}
