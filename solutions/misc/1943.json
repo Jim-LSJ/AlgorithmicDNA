@@ -1,0 +1,97 @@
+{
+  "problemId": 1943,
+  "titleSlug": "describe-the-painting",
+  "title": "Describe the Painting",
+  "titleZh": "描述繪畫結果",
+  "difficulty": "Medium",
+  "rating": 1969.2,
+  "contest": "Biweekly Contest 57",
+  "leetcodeUrl": "https://leetcode.com/problems/describe-the-painting/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sorting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "segments": "輸入的線段陣列，每個元素為 [起點, 終點, 顏色]",
+    "diff": "記錄各事件座標顏色總和變化量的差分雜湊表",
+    "start": "目前線段的起始座標（包含）",
+    "end": "目前線段的結束座標（不包含）",
+    "color": "目前線段獨一無二的顏色編號",
+    "res": "儲存最終不重疊混合顏色線段的結果陣列",
+    "curr_sum": "掃描線目前所在區間的混合顏色總和",
+    "prev": "上一個事件點的座標位置",
+    "pos": "目前掃描到的事件點座標位置"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用掃描線演算法搭配差分雜湊表來描述重疊線段的混合顏色結果。由於題目保證每條線段的顏色值皆不相同，只要有任何線段在某個座標開始或結束，該座標前後的混合顏色集合必然改變；因此即使某座標的淨變化量為零，仍須將其保留在差分雜湊表中作為切分點。首先走訪輸入陣列，對每個線段 [start, end, color] 執行 diff[start] += color 與 diff[end] -= color，接著依座標遞增順序掃描所有事件點 pos：若目前累計顏色總和 curr_sum 大於零，代表區間 [prev, pos) 已有上色，將 [prev, pos, curr_sum] 加入結果陣列，再更新 curr_sum 與 prev。掃描完成後回傳結果陣列，時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "splitPainting",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def splitPainting(self, segments: List[List[int]]) -> List[List[int]]:",
+    "        diff: Dict[int, int] = {}",
+    "        for start, end, color in segments:",
+    "            diff[start] = diff.get(start, 0) + color  # <- [NEW] 在差分雜湊表中記錄線段起點的顏色增量",
+    "            diff[end] = diff.get(end, 0) - color  # <- [NEW] 在線段終點扣除顏色，即使淨變化為零仍保留鍵值作為切分點",
+    "",
+    "        res: List[List[int]] = []",
+    "        curr_sum = 0",
+    "        prev = 0",
+    "        for pos in sorted(diff):  # <- [NEW] 依座標遞增順序掃描所有顏色變化的事件點",
+    "            if curr_sum > 0:  # <- [NEW] 僅在當前混合顏色總和大於零時輸出已上色區間 [prev, pos)",
+    "                res.append([prev, pos, curr_sum])",
+    "            curr_sum += diff[pos]",
+    "            prev = pos",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass Solution:\n    def splitPainting(self, segments: List[List[int]]) -> List[List[int]]:\n        diff: Dict[int, int] = {}\n        for start, end, color in segments:\n            [[new|diff[start] = diff.get(start, 0) + color|Record color addition at segment start in difference map|在差分雜湊表中記錄線段起點的顏色增量]]\n            [[new|diff[end] = diff.get(end, 0) - color|Record color removal at segment end while retaining split points even if net delta is zero|在線段終點扣除顏色，即使淨變化為零仍保留鍵值作為切分點]]\n\n        res: List[List[int]] = []\n        curr_sum = 0\n        prev = 0\n        [[new|for pos in sorted(diff):|Sweep through all event coordinates in ascending order|依座標遞增順序掃描所有顏色變化的事件點]]\n            [[new|if curr_sum > 0:|Emit painted interval [prev, pos) only when active color sum is positive|僅在當前混合顏色總和大於零時輸出已上色區間 [prev, pos)]]\n                res.append([prev, pos, curr_sum])\n            curr_sum += diff[pos]\n            prev = pos\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "segments": [[1, 4, 5], [4, 7, 7], [1, 7, 9]]
+      },
+      "expected": [[1, 4, 14], [4, 7, 16]]
+    },
+    {
+      "input": {
+        "segments": [[1, 7, 9], [6, 8, 15], [8, 10, 7]]
+      },
+      "expected": [[1, 6, 9], [6, 7, 24], [7, 8, 15], [8, 10, 7]]
+    },
+    {
+      "input": {
+        "segments": [[1, 4, 5], [1, 4, 7], [4, 7, 1], [4, 7, 11]]
+      },
+      "expected": [[1, 4, 12], [4, 7, 12]]
+    },
+    {
+      "input": {
+        "segments": [[1, 3, 10], [5, 8, 20]]
+      },
+      "expected": [[1, 3, 10], [5, 8, 20]]
+    },
+    {
+      "input": {
+        "segments": [[1, 100000, 1000000000]]
+      },
+      "expected": [[1, 100000, 1000000000]]
+    },
+    {
+      "input": {
+        "segments": [[1, 5, 3], [2, 4, 6], [5, 7, 9], [10, 12, 4]]
+      },
+      "expected": [[1, 2, 3], [2, 4, 9], [4, 5, 3], [5, 7, 9], [10, 12, 4]]
+    }
+  ]
+}

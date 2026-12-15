@@ -1,0 +1,171 @@
+{
+  "problemId": 1932,
+  "titleSlug": "merge-bsts-to-create-single-bst",
+  "title": "Merge BSTs to Create Single BST",
+  "titleZh": "合併多棵二元搜尋樹",
+  "difficulty": "Hard",
+  "rating": 2483.9,
+  "contest": "Weekly Contest 249",
+  "leetcodeUrl": "https://leetcode.com/problems/merge-bsts-to-create-single-bst/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "trees": "輸入的 n 棵小二元搜尋樹根節點清單",
+    "leaf_vals": "所有輸入樹中出現過的葉節點數值集合",
+    "tree": "遍歷輸入清單時的當前子樹根節點",
+    "candidates": "根節點值未出現在任何葉節點中的候選根清單",
+    "root": "唯一合法的最終合併樹根節點",
+    "root_map": "其餘待合併子樹的根節點值至樹節點雜湊表",
+    "stack": "迭代式深度優先搜尋堆疊，儲存 (節點, 下界, 上界)",
+    "node": "當前從堆疊取出驗證與合併的樹節點",
+    "low": "當前節點允許值的嚴格下界",
+    "high": "當前節點允許值的嚴格上界",
+    "merged": "自待合併雜湊表取出並接至當前葉節點的子樹"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "由於每棵輸入二元搜尋樹最多只有 3 個節點且所有根節點值互不相同，若能透過 n - 1 次合併組成單一合法二元搜尋樹，除最終根節點外其餘 n - 1 個根節點值必定各自取代某個葉節點，因此最終根節點必然是唯一未出現在任何輸入樹葉節點值集合中的根。先蒐集所有子節點值建立葉節點集合並找出唯一候選根（若數量不等於 1 直接回傳 None），再將其餘 n - 1 棵子樹以根節點值存入雜湊表。為避免最多 50,000 棵子樹接成歪斜樹時超出 Python 遞迴深度上限，採用顯式堆疊執行迭代式深度優先搜尋，同時維護每個節點必須滿足的嚴格區間 (low, high)：每取出節點先檢查 low < node.val < high（同時保證 BST 嚴格順序與全樹數值唯一性）；若其為葉節點且數值存在於雜湊表中，便將對應子樹的左右子指標接上並自雜湊表移除，再將左右子節點與更新後的上下界壓入堆疊。遍歷結束後僅當雜湊表為空（代表所有 n - 1 棵子樹皆已接上且無孤立循環子樹）時回傳根節點，否則回傳 None。每棵樹與節點皆僅處理常數次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "canMerge",
+  "devPreview": [
+    "from typing import Dict, List, Optional, Set, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def canMerge(self, trees: List[TreeNode]) -> Optional[TreeNode]:",
+    "        leaf_vals: Set[int] = set()",
+    "        for tree in trees:",
+    "            if tree.left:",
+    "                leaf_vals.add(tree.left.val)",
+    "            if tree.right:",
+    "                leaf_vals.add(tree.right.val)",
+    "",
+    "        candidates = [tree for tree in trees if tree.val not in leaf_vals]  # <- [NEW] 最終合併樹的唯一根節點絕不會出現在任何輸入樹的葉節點值中",
+    "        if len(candidates) != 1:",
+    "            return None",
+    "        root = candidates[0]",
+    "",
+    "        root_map: Dict[int, TreeNode] = {tree.val: tree for tree in trees if tree is not root}  # <- [NEW] 以根節點值索引其餘 n - 1 棵子樹，供葉節點合併時以 O(1) 查詢",
+    "        stack: List[Tuple[TreeNode, float, float]] = [(root, float(\"-inf\"), float(\"inf\"))]  # <- [NEW] 以迭代式 DFS 搭配數值上下界堆疊遍歷，避免歪斜樹觸發遞迴深度上限",
+    "",
+    "        while stack:",
+    "            node, low, high = stack.pop()",
+    "            if not (low < node.val < high):  # <- [NEW] 驗證每個節點值皆嚴格落於祖先所限制的合法 BST 區間內",
+    "                return None",
+    "            if node.left is None and node.right is None and node.val in root_map:  # <- [NEW] 若當前葉節點值對應未合併子樹，於展開子節點前將該子樹接上",
+    "                merged = root_map.pop(node.val)",
+    "                node.left, node.right = merged.left, merged.right",
+    "            if node.right:",
+    "                stack.append((node.right, node.val, high))",
+    "            if node.left:",
+    "                stack.append((node.left, low, node.val))",
+    "",
+    "        return root if not root_map else None  # <- [NEW] 僅在所有 n - 1 棵子樹皆完成合併且無孤立子樹殘留時回傳根節點"
+  ],
+  "annotatedCode": "from typing import Dict, List, Optional, Set, Tuple\n\n\nclass Solution:\n    def canMerge(self, trees: List[TreeNode]) -> Optional[TreeNode]:\n        leaf_vals: Set[int] = set()\n        for tree in trees:\n            if tree.left:\n                leaf_vals.add(tree.left.val)\n            if tree.right:\n                leaf_vals.add(tree.right.val)\n\n        [[new|candidates = [tree for tree in trees if tree.val not in leaf_vals]|Only the final merged root never appears as a leaf in any input tree|最終合併樹的唯一根節點絕不會出現在任何輸入樹的葉節點值中]]\n        if len(candidates) != 1:\n            return None\n        root = candidates[0]\n\n        [[new|root_map: Dict[int, TreeNode] = {tree.val: tree for tree in trees if tree is not root}|Index the remaining n - 1 subtrees by root value for O(1) leaf attachment|以根節點值索引其餘 n - 1 棵子樹，供葉節點合併時以 O(1) 查詢]]\n        [[new|stack: List[Tuple[TreeNode, float, float]] = [(root, float(\"-inf\"), float(\"inf\"))]|Use iterative DFS with value bounds to avoid Python recursion limit on skewed trees|以迭代式 DFS 搭配數值上下界堆疊遍歷，避免歪斜樹觸發遞迴深度上限]]\n\n        while stack:\n            node, low, high = stack.pop()\n            [[new|if not (low < node.val < high):|Enforce strict BST ordering for every node within its ancestor-constrained range|驗證每個節點值皆嚴格落於祖先所限制的合法 BST 區間內]]\n                return None\n            [[new|if node.left is None and node.right is None and node.val in root_map:|Replace a matching leaf with the corresponding unmerged subtree before descending|若當前葉節點值對應未合併子樹，於展開子節點前將該子樹接上]]\n                merged = root_map.pop(node.val)\n                node.left, node.right = merged.left, merged.right\n            if node.right:\n                stack.append((node.right, node.val, high))\n            if node.left:\n                stack.append((node.left, low, node.val))\n\n        [[new|return root if not root_map else None|Succeed only if all n - 1 subtrees were attached with no disconnected trees left|僅在所有 n - 1 棵子樹皆完成合併且無孤立子樹殘留時回傳根節點]]\n",
+  "testCases": [
+    {
+      "input": {
+        "trees": [
+          [2, 1],
+          [3, 2, 5],
+          [5, 4]
+        ]
+      },
+      "treeArrayInputs": ["trees"],
+      "treeOutput": true,
+      "expected": [3, 2, 5, 1, null, 4]
+    },
+    {
+      "input": {
+        "trees": [
+          [5, 3, 8],
+          [3, 2, 6]
+        ]
+      },
+      "treeArrayInputs": ["trees"],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "trees": [
+          [5, 4],
+          [3]
+        ]
+      },
+      "treeArrayInputs": ["trees"],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "trees": [
+          [7, 3, 9]
+        ]
+      },
+      "treeArrayInputs": ["trees"],
+      "treeOutput": true,
+      "expected": [7, 3, 9]
+    },
+    {
+      "input": {
+        "trees": [
+          [2, 1],
+          [1, null, 2]
+        ]
+      },
+      "treeArrayInputs": ["trees"],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "trees": [
+          [3, 2, 5],
+          [2, 1],
+          [5, 2, 6]
+        ]
+      },
+      "treeArrayInputs": ["trees"],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "trees": [
+          [5, 4],
+          [2, 1],
+          [1, null, 2]
+        ]
+      },
+      "treeArrayInputs": ["trees"],
+      "treeOutput": true,
+      "expected": []
+    },
+    {
+      "input": {
+        "trees": [
+          [4, 3],
+          [3, 2],
+          [2, 1],
+          [5, 4]
+        ]
+      },
+      "treeArrayInputs": ["trees"],
+      "treeOutput": true,
+      "expected": [5, 4, null, 3, null, 2, null, 1]
+    }
+  ]
+}

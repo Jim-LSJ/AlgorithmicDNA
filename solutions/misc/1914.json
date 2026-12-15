@@ -1,0 +1,159 @@
+{
+  "problemId": 1914,
+  "titleSlug": "cyclically-rotating-a-grid",
+  "title": "Cyclically Rotating a Grid",
+  "titleZh": "循環輪轉矩陣",
+  "difficulty": "Medium",
+  "rating": 1766.3,
+  "contest": "Weekly Contest 247",
+  "leetcodeUrl": "https://leetcode.com/problems/cyclically-rotating-a-grid/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的 m x n 整數矩陣",
+    "k": "逆時針循環輪轉的次數",
+    "m": "矩陣的列數",
+    "n": "矩陣的行數",
+    "layers": "矩陣的同心環層總數",
+    "layer": "目前處理的環層編號（由外而內）",
+    "top": "當前環層的上邊界列索引",
+    "bottom": "當前環層的下邊界列索引",
+    "left": "當前環層的左邊界行索引",
+    "right": "當前環層的右邊界行索引",
+    "coords": "當前環層依順時針順序排列的座標串列",
+    "vals": "當前環層依順時針順序取出的元素值串列",
+    "shift": "當前環層實際需要輪轉的有效步數",
+    "idx": "座標在當前環層序列中的位置索引",
+    "r": "矩陣元素的列索引",
+    "c": "矩陣元素的行索引"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m + n)"
+  },
+  "summary": "本題將 m x n 矩陣拆解為多個互不重疊的同心環層，逐層獨立執行逆時針循環輪轉。由於題目保證列數 m 與行數 n 皆為偶數，總共有 min(m, n) // 2 個同心環層，每一層的邊界皆滿足 top < bottom 且 left < right。對每個環層，演算法先依順時針順序（上邊、右邊、下邊、左邊）收集所有格子的座標串列 coords 並取出對應元素值 vals。因為每輪轉一整圈（長度為 len(coords)）就會回到原狀，只需以變數 shift = k % len(coords) 計算有效步數；而順時針序列向左位移 shift 格即等價於矩陣上的逆時針輪轉 shift 次，因此將 vals[(idx + shift) % len(coords)] 寫回原座標即可。所有格子各被讀取與寫回一次，時間複雜度為 O(m * n)，額外空間複雜度為單層周長 O(m + n)。",
+  "entryPoint": "rotateGrid",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def rotateGrid(self, grid: List[List[int]], k: int) -> List[List[int]]:",
+    "        m, n = len(grid), len(grid[0])",
+    "        layers = min(m, n) // 2  # <- [NEW] 因 m 與 n 皆為偶數，計算矩陣的同心環層總數",
+    "        for layer in range(layers):",
+    "            top, bottom = layer, m - 1 - layer",
+    "            left, right = layer, n - 1 - layer",
+    "            coords = (",
+    "                [(top, c) for c in range(left, right)]",
+    "                + [(r, right) for r in range(top, bottom)]",
+    "                + [(bottom, c) for c in range(right, left, -1)]",
+    "                + [(r, left) for r in range(bottom, top, -1)]",
+    "            )",
+    "            vals = [grid[r][c] for r, c in coords]  # <- [NEW] 依順時針順序取出當前環層的所有元素值",
+    "            shift = k % len(coords)  # <- [NEW] 將輪轉次數對該層周長取餘數以去除完整循環",
+    "            for idx, (r, c) in enumerate(coords):",
+    "                grid[r][c] = vals[(idx + shift) % len(coords)]  # <- [NEW] 將順時針序列左移 shift 格以達成逆時針輪轉並寫回矩陣",
+    "        return grid"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def rotateGrid(self, grid: List[List[int]], k: int) -> List[List[int]]:\n        m, n = len(grid), len(grid[0])\n        [[new|layers = min(m, n) // 2|Compute the number of concentric layers since both m and n are even|因 m 與 n 皆為偶數，計算矩陣的同心環層總數]]\n        for layer in range(layers):\n            top, bottom = layer, m - 1 - layer\n            left, right = layer, n - 1 - layer\n            coords = (\n                [(top, c) for c in range(left, right)]\n                + [(r, right) for r in range(top, bottom)]\n                + [(bottom, c) for c in range(right, left, -1)]\n                + [(r, left) for r in range(bottom, top, -1)]\n            )\n            [[new|vals = [grid[r][c] for r, c in coords]|Extract current layer values in clockwise order|依順時針順序取出當前環層的所有元素值]]\n            [[new|shift = k % len(coords)|Reduce rotation steps modulo the layer perimeter length|將輪轉次數對該層周長取餘數以去除完整循環]]\n            for idx, (r, c) in enumerate(coords):\n                [[new|grid[r][c] = vals[(idx + shift) % len(coords)]|Shift clockwise sequence left by shift to achieve counter-clockwise rotation|將順時針序列左移 shift 格以達成逆時針輪轉並寫回矩陣]]\n        return grid\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [40, 10],
+          [30, 20]
+        ],
+        "k": 1
+      },
+      "expected": [
+        [10, 20],
+        [40, 30]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3, 4],
+          [5, 6, 7, 8],
+          [9, 10, 11, 12],
+          [13, 14, 15, 16]
+        ],
+        "k": 2
+      },
+      "expected": [
+        [3, 4, 8, 12],
+        [2, 11, 10, 16],
+        [1, 7, 6, 15],
+        [5, 9, 13, 14]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3, 4],
+          [5, 6, 7, 8]
+        ],
+        "k": 3
+      },
+      "expected": [
+        [4, 8, 7, 6],
+        [3, 2, 1, 5]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2],
+          [3, 4],
+          [5, 6],
+          [7, 8]
+        ],
+        "k": 5
+      },
+      "expected": [
+        [7, 5],
+        [8, 3],
+        [6, 1],
+        [4, 2]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3, 4],
+          [5, 6, 7, 8],
+          [9, 10, 11, 12],
+          [13, 14, 15, 16]
+        ],
+        "k": 1000000000
+      },
+      "expected": [
+        [8, 12, 16, 15],
+        [4, 6, 7, 14],
+        [3, 10, 11, 13],
+        [2, 1, 5, 9]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [10, 20],
+          [30, 40]
+        ],
+        "k": 4
+      },
+      "expected": [
+        [10, 20],
+        [30, 40]
+      ]
+    }
+  ]
+}

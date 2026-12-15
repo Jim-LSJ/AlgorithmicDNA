@@ -1,0 +1,122 @@
+{
+  "problemId": 1896,
+  "titleSlug": "minimum-cost-to-change-the-final-value-of-expression",
+  "title": "Minimum Cost to Change the Final Value of Expression",
+  "titleZh": "反轉布林運算式值的最少操作次數",
+  "difficulty": "Hard",
+  "rating": 2531.6,
+  "contest": "Biweekly Contest 54",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-change-the-final-value-of-expression/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Dynamic Programming",
+    "Stack"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "expression": "由 '0'、'1'、'&'、'|' 與括號組成的合法布林運算式字串",
+    "val_stack": "儲存各子運算式轉為 0 與轉為 1 所需最少操作次數配對的堆疊",
+    "op_stack": "儲存尚未結算之二元運算子與左括號的堆疊",
+    "op": "從運算子堆疊彈出的當前待結算二元運算子",
+    "l0": "左子運算式求值為 0 所需的最少操作次數",
+    "l1": "左子運算式求值為 1 所需的最少操作次數",
+    "r0": "右子運算式求值為 0 所需的最少操作次數",
+    "r1": "右子運算式求值為 1 所需的最少操作次數",
+    "cost0": "合併後子運算式求值為 0 的最少操作次數",
+    "cost1": "合併後子運算式求值為 1 的最少操作次數",
+    "ch": "由左至右掃描運算式時讀取的當前字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用堆疊搭配樹狀動態規劃（Stack + Expression DP）。為每個子運算式維護二元狀態 (cost0, cost1)，分別代表將該子運算式最終求值變為 0 與變為 1 所需的最少操作次數；由於原始求值不需任何操作，兩者之中必有一項為 0、另一項即為反轉該子運算式結果的最少代價。由於題目規定 '&' 與 '|' 優先度相同且由左至右結合，我們使用數值堆疊與運算子堆疊由左至右掃描字元：遇見 '0' 或 '1' 時推入對應初始狀態 (0, 1) 或 (1, 0) 並立即嘗試與堆疊頂端運算子合併；遇見 ')' 時彈出配對的 '(' 後同樣立即合併。合併左右子狀態 (l0, l1) 與 (r0, r1) 時，若運算子為 '&'，欲得 0 只需至少一側為 0，故 cost0 = min(l0, r0)，欲得 1 可維持 '&' 令兩側皆為 1（l1 + r1）或花費 1 次將 '&' 改為 '|' 再令一側為 1（min(l1, r1) + 1）；若運算子為 '|' 則對稱處理。掃描結束後，堆疊僅存整個運算式的最終狀態，回傳 max(cost0, cost1) 即為反轉結果的最少操作次數。每個字元至多進出堆疊一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "minOperationsToFlip",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperationsToFlip(self, expression: str) -> int:",
+    "        val_stack: List[Tuple[int, int]] = []",
+    "        op_stack: List[str] = []",
+    "",
+    "        def merge_top() -> None:",
+    "            if not op_stack or op_stack[-1] == \"(\":  # <- [NEW] 若無待結算運算子或遇左括號邊界則停止合併",
+    "                return",
+    "            op = op_stack.pop()",
+    "            r0, r1 = val_stack.pop()",
+    "            l0, l1 = val_stack.pop()",
+    "            if op == \"&\":",
+    "                cost0 = min(l0, r0)  # <- [NEW] AND 運算欲得 0 只需讓左或右子運算式其一為 0",
+    "                cost1 = min(l1 + r1, min(l1, r1) + 1)  # <- [NEW] AND 欲得 1 可雙側為 1，或花 1 次改為 OR 後僅需單側為 1",
+    "            else:",
+    "                cost0 = min(l0 + r0, min(l0, r0) + 1)  # <- [NEW] OR 欲得 0 可雙側為 0，或花 1 次改為 AND 後僅需單側為 0",
+    "                cost1 = min(l1, r1)  # <- [NEW] OR 運算欲得 1 只需讓左或右子運算式其一為 1",
+    "            val_stack.append((cost0, cost1))  # <- [NEW] 將合併後的 (轉為 0 最少代價, 轉為 1 最少代價) 狀態推回數值堆疊",
+    "",
+    "        for ch in expression:",
+    "            if ch == \"0\":",
+    "                val_stack.append((0, 1))",
+    "                merge_top()",
+    "            elif ch == \"1\":",
+    "                val_stack.append((1, 0))",
+    "                merge_top()",
+    "            elif ch == \")\":",
+    "                op_stack.pop()  # <- [NEW] 遇右括號時彈出對應左括號，隨即將括號結果向左合併",
+    "                merge_top()",
+    "            else:",
+    "                op_stack.append(ch)",
+    "",
+    "        return max(val_stack[0])  # <- [NEW] 原始結果代價為 0，另一項較大值即為反轉最終值的最少操作次數"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def minOperationsToFlip(self, expression: str) -> int:\n        val_stack: List[Tuple[int, int]] = []\n        op_stack: List[str] = []\n\n        def merge_top() -> None:\n            [[new|if not op_stack or op_stack[-1] == \"(\":|Stop merging when no pending operator exists or at an open parenthesis|若無待結算運算子或遇左括號邊界則停止合併]]\n                return\n            op = op_stack.pop()\n            r0, r1 = val_stack.pop()\n            l0, l1 = val_stack.pop()\n            if op == \"&\":\n                [[new|cost0 = min(l0, r0)|For AND to yield 0, making either operand 0 suffices|AND 運算欲得 0 只需讓左或右子運算式其一為 0]]\n                [[new|cost1 = min(l1 + r1, min(l1, r1) + 1)|For AND to yield 1, make both 1 or flip operator to OR with one 1|AND 欲得 1 可雙側為 1，或花 1 次改為 OR 後僅需單側為 1]]\n            else:\n                [[new|cost0 = min(l0 + r0, min(l0, r0) + 1)|For OR to yield 0, make both 0 or flip operator to AND with one 0|OR 欲得 0 可雙側為 0，或花 1 次改為 AND 後僅需單側為 0]]\n                [[new|cost1 = min(l1, r1)|For OR to yield 1, making either operand 1 suffices|OR 運算欲得 1 只需讓左或右子運算式其一為 1]]\n            [[new|val_stack.append((cost0, cost1))|Push merged (cost to 0, cost to 1) DP pair back onto the value stack|將合併後的 (轉為 0 最少代價, 轉為 1 最少代價) 狀態推回數值堆疊]]\n\n        for ch in expression:\n            if ch == \"0\":\n                val_stack.append((0, 1))\n                merge_top()\n            elif ch == \"1\":\n                val_stack.append((1, 0))\n                merge_top()\n            elif ch == \")\":\n                [[new|op_stack.pop()|Pop matching open parenthesis before folding the sub-expression leftward|遇右括號時彈出對應左括號，隨即將括號結果向左合併]]\n                merge_top()\n            else:\n                op_stack.append(ch)\n\n        [[new|return max(val_stack[0])|Original value costs 0 so the larger cost is the minimum flips to invert it|原始結果代價為 0，另一項較大值即為反轉最終值的最少操作次數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "expression": "1&(0|1)"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "expression": "(0&0)&(0&0&0)"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "expression": "(0|(1|0&1))"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "expression": "0"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "expression": "1"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "expression": "(1|1)|(1|1|1)"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "expression": "(((1))|(0))&(1|0)&(0|1)"
+      },
+      "expected": 1
+    }
+  ]
+}

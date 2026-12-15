@@ -1,0 +1,158 @@
+{
+  "problemId": 1928,
+  "titleSlug": "minimum-cost-to-reach-destination-in-time",
+  "title": "Minimum Cost to Reach Destination in Time",
+  "titleZh": "規定時間內到達終點的最小花費",
+  "difficulty": "Hard",
+  "rating": 2413.4,
+  "contest": "Biweekly Contest 56",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Graph Theory",
+    "Dijkstra's Algorithm"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "maxTime": "允許從起點抵達終點的最大總耗時上限",
+    "edges": "輸入的無向道路清單，每條邊包含兩端城市編號與通行時間",
+    "passingFees": "各城市的過路費清單，走訪對應城市時須累加該費用",
+    "n": "城市總數（即過路費清單長度）",
+    "adj": "無向加權鄰接表，記錄各城市相鄰城市與通行時間元組",
+    "u": "目前處理的城市編號或道路的一端城市",
+    "v": "相鄰城市編號或道路的另一端城市",
+    "travel_time": "通行單條雙向道路所需的分鐘數",
+    "min_time": "記錄已展開狀態抵達各城市的最短累計時間，用於支配剪枝",
+    "heap": "最小堆，依累計過路費排序並儲存（累計花費、累計時間、城市編號）",
+    "cost": "從最小堆彈出的目前路徑累計過路費",
+    "cur_time": "從最小堆彈出的目前路徑累計耗時",
+    "next_time": "從目前城市沿道路移動至相鄰城市後的累計耗時"
+  },
+  "complexity": {
+    "time": "O((V + E) * T log(E * T))",
+    "space": "O(V + E * T)"
+  },
+  "summary": "本題要求在總耗時不超過 maxTime 的限制下，找出從城市 0 到城市 n - 1 的最小過路費總和，屬於帶資源上限的最短路徑問題。我們改寫標準 Dijkstra 演算法模板：先將所有雙向道路（包含兩城市間的多重平行邊）建立為鄰接表 adj，並以最小堆 heap 維護狀態 (cost, cur_time, u)，由累計過路費 cost 決定彈出順序，初始推入起點 (passingFees[0], 0, 0)。由於各城市過路費皆為正數，首度彈出終點 n - 1 時即保證為全域最小花費，可直接提前回傳。針對同一城市可能出現「花費較高但耗時更短」的有效路徑，改以 min_time 陣列記錄每個城市已展開的最早抵達時間；若彈出狀態滿足 cur_time >= min_time[u]，代表先前已用不超過此花費且更早的時間展開過該城市，可直接剪枝略過；否則更新 min_time[u] = cur_time，並僅對滿足 next_time <= maxTime 且 next_time < min_time[v] 的鄰居推進新狀態 (cost + passingFees[v], next_time, v)。設 V = n、E = len(edges)、T = maxTime，每個城市最多因 min_time 嚴格遞減而展開 O(T) 次，時間複雜度為 O((V + E) * T log(E * T))，空間複雜度為 O(V + E * T)。",
+  "entryPoint": "minCost",
+  "devPreview": [
+    "import heapq",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minCost(self, maxTime: int, edges: List[List[int]], passingFees: List[int]) -> int:",
+    "        n = len(passingFees)",
+    "        adj: List[List[Tuple[int, int]]] = [[] for _ in range(n)]",
+    "        for u, v, travel_time in edges:",
+    "            adj[u].append((v, travel_time))",
+    "            adj[v].append((u, travel_time))",
+    "",
+    "        min_time = [maxTime + 1] * n  # <- [MOD] 改以各城市的最早抵達時間剪枝，讓花費較高但耗時更短的路徑仍有機會被探索",
+    "        heap = [(passingFees[0], 0, 0)]  # <- [MOD] 最小堆以累計過路費排序，並同時攜帶累計時間與目前城市編號",
+    "",
+    "        while heap:",
+    "            cost, cur_time, u = heapq.heappop(heap)",
+    "            if u == n - 1:  # <- [NEW] 最小堆依花費由小到大彈出，首度彈出終點城市即可提前回傳最小花費",
+    "                return cost",
+    "            if cur_time >= min_time[u]:  # <- [MOD] 若目前抵達時間不優於先前已展開的更便宜狀態，則此狀態完全劣於舊解而略過",
+    "                continue",
+    "            min_time[u] = cur_time",
+    "            for v, travel_time in adj[u]:",
+    "                next_time = cur_time + travel_time",
+    "                if next_time <= maxTime and next_time < min_time[v]:  # <- [MOD] 僅在總耗時不超過 maxTime 且嚴格早於鄰居已知最短抵達時間時才推進狀態",
+    "                    heapq.heappush(heap, (cost + passingFees[v], next_time, v))  # <- [MOD] 推入堆時累加目標城市的過路費作為優先權，而非累加邊權重",
+    "",
+    "        return -1"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def minCost(self, maxTime: int, edges: List[List[int]], passingFees: List[int]) -> int:\n        n = len(passingFees)\n        adj: List[List[Tuple[int, int]]] = [[] for _ in range(n)]\n        for u, v, travel_time in edges:\n            adj[u].append((v, travel_time))\n            adj[v].append((u, travel_time))\n\n        [[mod|min_time = [maxTime + 1] * n|Track earliest expanded arrival time per city so strictly faster paths can still be explored|改以各城市的最早抵達時間剪枝，讓花費較高但耗時更短的路徑仍有機會被探索]]\n        [[mod|heap = [(passingFees[0], 0, 0)]|Order min-heap by cumulative passing fee while carrying elapsed time and city index|最小堆以累計過路費排序，並同時攜帶累計時間與目前城市編號]]\n\n        while heap:\n            cost, cur_time, u = heapq.heappop(heap)\n            [[new|if u == n - 1:|Return immediately on first pop of destination since heap pops in non-decreasing cost order|最小堆依花費由小到大彈出，首度彈出終點城市即可提前回傳最小花費]]\n                return cost\n            [[mod|if cur_time >= min_time[u]:|Prune states arriving no earlier than a cheaper already-expanded state at the same city|若目前抵達時間不優於先前已展開的更便宜狀態，則此狀態完全劣於舊解而略過]]\n                continue\n            min_time[u] = cur_time\n            for v, travel_time in adj[u]:\n                next_time = cur_time + travel_time\n                [[mod|if next_time <= maxTime and next_time < min_time[v]:|Relax only within maxTime and when strictly improving the best known arrival time at v|僅在總耗時不超過 maxTime 且嚴格早於鄰居已知最短抵達時間時才推進狀態]]\n                    [[mod|heapq.heappush(heap, (cost + passingFees[v], next_time, v))|Accumulate destination city passing fee rather than edge weight as priority key|推入堆時累加目標城市的過路費作為優先權，而非累加邊權重]]\n\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "maxTime": 30,
+        "edges": [
+          [0, 1, 10],
+          [1, 2, 10],
+          [2, 5, 10],
+          [0, 3, 1],
+          [3, 4, 10],
+          [4, 5, 15]
+        ],
+        "passingFees": [5, 1, 2, 20, 20, 3]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "maxTime": 29,
+        "edges": [
+          [0, 1, 10],
+          [1, 2, 10],
+          [2, 5, 10],
+          [0, 3, 1],
+          [3, 4, 10],
+          [4, 5, 15]
+        ],
+        "passingFees": [5, 1, 2, 20, 20, 3]
+      },
+      "expected": 48
+    },
+    {
+      "input": {
+        "maxTime": 25,
+        "edges": [
+          [0, 1, 10],
+          [1, 2, 10],
+          [2, 5, 10],
+          [0, 3, 1],
+          [3, 4, 10],
+          [4, 5, 15]
+        ],
+        "passingFees": [5, 1, 2, 20, 20, 3]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "maxTime": 20,
+        "edges": [
+          [0, 1, 10],
+          [1, 3, 5],
+          [3, 4, 10],
+          [0, 2, 2],
+          [2, 3, 2],
+          [0, 1, 15]
+        ],
+        "passingFees": [1, 1, 50, 1, 1]
+      },
+      "expected": 53
+    },
+    {
+      "input": {
+        "maxTime": 100,
+        "edges": [
+          [0, 1, 5],
+          [1, 2, 5],
+          [0, 2, 5]
+        ],
+        "passingFees": [1, 2, 3, 4]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "maxTime": 3,
+        "edges": [
+          [0, 1, 5],
+          [0, 1, 3],
+          [0, 1, 4]
+        ],
+        "passingFees": [10, 20]
+      },
+      "expected": 30
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "problemId": 1923,
+  "titleSlug": "longest-common-subpath",
+  "title": "Longest Common Subpath",
+  "titleZh": "最長公共子路徑",
+  "difficulty": "Hard",
+  "rating": 2661.1,
+  "contest": "Weekly Contest 248",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-common-subpath/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Rolling Hash",
+    "Suffix Array",
+    "Hash Function",
+    "Suffix Automaton",
+    "Suffix Tree"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "variableMapping": {
+    "n": "城市總數",
+    "paths": "所有朋友的旅行路徑二維陣列",
+    "BASE1": "第一組滾動雜湊的質數基數",
+    "MOD1": "第一組滾動雜湊的質數模數",
+    "BASE2": "第二組滾動雜湊的質數基數",
+    "MOD2": "第二組滾動雜湊的質數模數",
+    "ordered_paths": "依路徑長度由短到長排序後的路徑陣列",
+    "is_feasible": "單調可行性檢查函式，驗證是否存在指定長度的公共子路徑",
+    "length": "當前測試的候選公共子路徑長度",
+    "pow1": "第一組雜湊用於移除視窗最左元素的次方權重",
+    "pow2": "第二組雜湊用於移除視窗最左元素的次方權重",
+    "common": "已掃描路徑共同擁有的雙重雜湊集合",
+    "path": "當前走訪的單一路徑陣列",
+    "h1": "當前視窗的第一組滾動雜湊值",
+    "h2": "當前視窗的第二組滾動雜湊值",
+    "current": "當前路徑中符合先前交集的雙重雜湊集合",
+    "idx": "當前城市在路徑中的索引位置",
+    "city": "當前走訪的城市編號",
+    "val": "平移加 1 後的城市數值，避免 0 值歧義",
+    "out": "滑出視窗左端且已平移加 1 的城市數值",
+    "pair": "代表當前子路徑的雙重雜湊值元組",
+    "left": "半開搜尋區間的左邊界，收斂後減 1 即為最長公共子路徑長度",
+    "right": "半開搜尋區間的右邊界（不含），初始為最短路徑長度加 1",
+    "mid": "當前二分搜尋測試的候選子路徑長度",
+    "p": "計算最短路徑長度時的單一路徑參考"
+  },
+  "complexity": {
+    "time": "O(S log L_min + m log m)",
+    "space": "O(m + L_min)"
+  },
+  "summary": "若所有朋友的路徑都包含一條長度為 L 的公共子路徑，則任何小於 L 的長度也必然存在公共子路徑；反之若長度 L 不存在，更長的公共子路徑也不可能存在。由於可行性具備單調性，可在答案值域 [0, 最短路徑長度] 上套用最大化可行解二分搜尋（solution-space_2）。在可行性檢查函式中，先依路徑長度由短到長排序，對每條路徑以雙重滾動雜湊（將城市編號平移加 1 避免 0 值歧義）計算所有長度為 length 的子路徑雜湊對，並持續與先前交集比對；一旦共同雜湊集合為空即提前回傳 False。設總路徑長度為 S、路徑數為 m、最短路徑長度為 L_min，整體時間複雜度為 O(S log L_min + m log m)，額外空間複雜度為 O(m + L_min)。",
+  "entryPoint": "longestCommonSubpath",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def longestCommonSubpath(self, n: int, paths: List[List[int]]) -> int:",
+    "        BASE1, MOD1 = 100003, 10**9 + 7  # <- [NEW] 設定第一組滾動雜湊的基數與質數模數，降低雜湊碰撞機率",
+    "        BASE2, MOD2 = 100019, 10**9 + 9",
+    "        ordered_paths = sorted(paths, key=len)  # <- [NEW] 依路徑長度排序，從最短路徑開始建立最小初始雜湊集合以加速交集",
+    "",
+    "        def is_feasible(length: int) -> bool:  # <- [NEW] 可行性檢查：驗證所有路徑是否存在指定長度的公共子路徑",
+    "            if length == 0:",
+    "                return True",
+    "            pow1 = pow(BASE1, length, MOD1)",
+    "            pow2 = pow(BASE2, length, MOD2)",
+    "            common = None",
+    "            for path in ordered_paths:",
+    "                h1 = 0",
+    "                h2 = 0",
+    "                current = set()",
+    "                for idx, city in enumerate(path):",
+    "                    val = city + 1",
+    "                    h1 = (h1 * BASE1 + val) % MOD1  # <- [NEW] 將城市編號加 1 後推進雙重滾動雜湊，避免編號 0 造成雜湊歧義",
+    "                    h2 = (h2 * BASE2 + val) % MOD2",
+    "                    if idx >= length:",
+    "                        out = path[idx - length] + 1",
+    "                        h1 = (h1 - out * pow1) % MOD1",
+    "                        h2 = (h2 - out * pow2) % MOD2",
+    "                    if idx >= length - 1:",
+    "                        pair = (h1, h2)",
+    "                        if common is None or pair in common:  # <- [NEW] 僅保留存在於先前路徑交集中的雙重雜湊值，維護共同子路徑集合",
+    "                            current.add(pair)",
+    "                if not current:  # <- [NEW] 一旦共同雜湊集合為空即提前回傳 False，剪枝後續路徑掃描",
+    "                    return False",
+    "                common = current",
+    "            return True",
+    "",
+    "        left, right = 0, min(len(p) for p in paths) + 1  # <- [MOD] 設定半開搜尋區間 [0, 最短路徑長度 + 1)，搜尋最長公共子路徑長度",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left - 1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def longestCommonSubpath(self, n: int, paths: List[List[int]]) -> int:\n        [[new|BASE1, MOD1 = 100003, 10**9 + 7|Configure first rolling hash base and prime modulus to minimize collisions|設定第一組滾動雜湊的基數與質數模數，降低雜湊碰撞機率]]\n        BASE2, MOD2 = 100019, 10**9 + 9\n        [[new|ordered_paths = sorted(paths, key=len)|Sort paths by length so the shortest path seeds the smallest initial hash set|依路徑長度排序，從最短路徑開始建立最小初始雜湊集合以加速交集]]\n\n        [[new|def is_feasible(length: int) -> bool:|Feasibility check: verify whether all paths share a common subpath of given length|可行性檢查：驗證所有路徑是否存在指定長度的公共子路徑]]\n            if length == 0:\n                return True\n            pow1 = pow(BASE1, length, MOD1)\n            pow2 = pow(BASE2, length, MOD2)\n            common = None\n            for path in ordered_paths:\n                h1 = 0\n                h2 = 0\n                current = set()\n                for idx, city in enumerate(path):\n                    val = city + 1\n                    [[new|h1 = (h1 * BASE1 + val) % MOD1|Advance double rolling hash with shifted city value (city + 1) to avoid zero ambiguity|將城市編號加 1 後推進雙重滾動雜湊，避免編號 0 造成雜湊歧義]]\n                    h2 = (h2 * BASE2 + val) % MOD2\n                    if idx >= length:\n                        out = path[idx - length] + 1\n                        h1 = (h1 - out * pow1) % MOD1\n                        h2 = (h2 - out * pow2) % MOD2\n                    if idx >= length - 1:\n                        pair = (h1, h2)\n                        [[new|if common is None or pair in common:|Filter rolling hashes against the running intersection across previous paths|僅保留存在於先前路徑交集中的雙重雜湊值，維護共同子路徑集合]]\n                            current.add(pair)\n                [[new|if not current:|Early-exit once no common subpath hash survives across paths|一旦共同雜湊集合為空即提前回傳 False，剪枝後續路徑掃描]]\n                    return False\n                common = current\n            return True\n\n        left, right = [[mod|0, min(len(p) for p in paths) + 1|Set half-open search range [0, min_path_len + 1) for maximum common subpath length|設定半開搜尋區間 [0, 最短路徑長度 + 1)，搜尋最長公共子路徑長度]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        return left - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "paths": [
+          [0, 1, 2, 3, 4],
+          [2, 3, 4],
+          [4, 0, 1, 2, 3]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 3,
+        "paths": [
+          [0],
+          [1],
+          [2]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 5,
+        "paths": [
+          [0, 1, 2, 3, 4],
+          [4, 3, 2, 1, 0]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "paths": [
+          [0, 1, 2, 3],
+          [0, 1, 2, 3],
+          [0, 1, 2, 3]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 3,
+        "paths": [
+          [0, 1, 0, 1, 2, 0, 1],
+          [2, 0, 1, 0, 1, 2],
+          [1, 0, 1, 2, 0]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 100000,
+        "paths": [
+          [0, 99999, 50000, 1],
+          [99999, 50000, 1, 0],
+          [50000, 1, 99999, 0]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

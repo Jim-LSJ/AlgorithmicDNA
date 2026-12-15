@@ -1,0 +1,103 @@
+{
+  "problemId": 1906,
+  "titleSlug": "minimum-absolute-difference-queries",
+  "title": "Minimum Absolute Difference Queries",
+  "titleZh": "查詢差絕對值的最小值",
+  "difficulty": "Medium",
+  "rating": 2146.6,
+  "contest": "Weekly Contest 246",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-absolute-difference-queries/",
+  "officialTags": [
+    "Array",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列（元素範圍 1 至 100）",
+    "queries": "查詢區間陣列，每筆為 [left, right]",
+    "pos": "依數值分桶儲存各元素在陣列中的遞增索引清單",
+    "vals": "依遞增順序排列且實際出現於陣列中的相異數值",
+    "ans": "對應每筆查詢的最小絕對差結果陣列",
+    "left": "當前查詢子陣列的左界索引（含）",
+    "right": "當前查詢子陣列的右界索引（含）",
+    "prev": "當前查詢區間內前一個確認存在的相異數值",
+    "best": "當前查詢區間內已找到的最小相異元素差值",
+    "v": "目前枚舉檢查的候選數值",
+    "indices": "候選數值在原陣列中所有出現位置的遞增索引清單",
+    "idx": "二分搜尋找到第一個大於等於左界的位置索引"
+  },
+  "complexity": {
+    "time": "O(n + q * V log n)",
+    "space": "O(n + V)"
+  },
+  "summary": "利用題目元素值域極小（1 <= nums[i] <= 100，令值域上限 V = 100）的特性，採用值域分桶索引搭配二分搜尋。預處理階段掃描陣列一次，將每個數值出現的索引依序存入對應清單 pos[v]（天然遞增），並整理實際出現過的相異數值遞增清單 vals。處理每筆區間查詢 [left, right] 時，依序枚舉 vals 中的每個數值 v，透過 bisect_left 在 pos[v] 中搜尋第一個大於等於 left 的索引位置；若該位置存在且不超過 right，表示 v 出現於查詢區間內。由於 vals 已遞增排序，最小非零絕對差必發生在區間內相鄰存在的兩個相異數值之間，因此只需維護前一個存在數值 prev 並更新最小差值 best（若 best 降至 1 即可提前結束該筆查詢）。若整個區間相異數值少於兩個則回傳 -1。時間複雜度為 O(n + q * V log n)，空間複雜度為 O(n + V)。",
+  "entryPoint": "minDifference",
+  "devPreview": [
+    "from bisect import bisect_left",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minDifference(self, nums: List[int], queries: List[List[int]]) -> List[int]:",
+    "        pos = [[] for _ in range(101)]  # <- [NEW] 針對值域 1 至 100 的每個數值建立遞增出現索引清單",
+    "        for i, num in enumerate(nums):",
+    "            pos[num].append(i)",
+    "        vals = [v for v, p in enumerate(pos) if p]  # <- [NEW] 依遞增順序收集實際出現過的相異數值以略過不存在的值",
+    "        ans = []",
+    "        for left, right in queries:",
+    "            prev = -1",
+    "            best = 101",
+    "            for v in vals:",
+    "                indices = pos[v]",
+    "                idx = bisect_left(indices, left)  # <- [NEW] 以二分搜尋找出數值在左界或其後首次出現的位置",
+    "                if idx < len(indices) and indices[idx] <= right:  # <- [NEW] 確認該數值至少在查詢區間內出現一次",
+    "                    if prev != -1 and v - prev < best:  # <- [NEW] 利用遞增順序中相鄰出現的兩數值更新最小絕對差",
+    "                        best = v - prev",
+    "                        if best == 1:",
+    "                            break",
+    "                    prev = v",
+    "            ans.append(best if best <= 100 else -1)  # <- [NEW] 若區間內相異數值少於兩個則記錄 -1",
+    "        return ans"
+  ],
+  "annotatedCode": "from bisect import bisect_left\nfrom typing import List\n\n\nclass Solution:\n    def minDifference(self, nums: List[int], queries: List[List[int]]) -> List[int]:\n        [[new|pos = [[] for _ in range(101)]|Bucket sorted occurrence indices for each possible value in 1..100|針對值域 1 至 100 的每個數值建立遞增出現索引清單]]\n        for i, num in enumerate(nums):\n            pos[num].append(i)\n        [[new|vals = [v for v, p in enumerate(pos) if p]|Collect distinct present values in ascending order to skip absent ones|依遞增順序收集實際出現過的相異數值以略過不存在的值]]\n        ans = []\n        for left, right in queries:\n            prev = -1\n            best = 101\n            for v in vals:\n                indices = pos[v]\n                [[new|idx = bisect_left(indices, left)|Binary search for the first occurrence of v at or after left|以二分搜尋找出數值在左界或其後首次出現的位置]]\n                [[new|if idx < len(indices) and indices[idx] <= right:|Verify that v appears at least once within the query range [left, right]|確認該數值至少在查詢區間內出現一次]]\n                    [[new|if prev != -1 and v - prev < best:|Update minimum difference using adjacent present values in sorted order|利用遞增順序中相鄰出現的兩數值更新最小絕對差]]\n                        best = v - prev\n                        if best == 1:\n                            break\n                    prev = v\n            [[new|ans.append(best if best <= 100 else -1)|Record -1 if fewer than two distinct values exist in the subarray|若區間內相異數值少於兩個則記錄 -1]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 3, 4, 8],
+        "queries": [[0, 1], [1, 2], [2, 3], [0, 3]]
+      },
+      "expected": [2, 1, 4, 1]
+    },
+    {
+      "input": {
+        "nums": [4, 5, 2, 2, 7, 10],
+        "queries": [[2, 3], [0, 2], [0, 5], [3, 5]]
+      },
+      "expected": [-1, 1, 1, 3]
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7],
+        "queries": [[0, 1], [0, 3], [1, 2]]
+      },
+      "expected": [-1, -1, -1]
+    },
+    {
+      "input": {
+        "nums": [1, 100, 1, 50, 100],
+        "queries": [[0, 1], [0, 2], [1, 3], [0, 4], [2, 4]]
+      },
+      "expected": [99, 99, 49, 49, 49]
+    },
+    {
+      "input": {
+        "nums": [10, 20, 10, 30, 25, 26],
+        "queries": [[0, 2], [1, 3], [3, 5], [0, 5]]
+      },
+      "expected": [10, 10, 1, 1]
+    }
+  ]
+}

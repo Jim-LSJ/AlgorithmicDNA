@@ -1,0 +1,94 @@
+{
+  "problemId": 1915,
+  "titleSlug": "number-of-wonderful-substrings",
+  "title": "Number of Wonderful Substrings",
+  "titleZh": "最美子字串的數目",
+  "difficulty": "Medium",
+  "rating": 2234.9,
+  "contest": "Weekly Contest 247",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-wonderful-substrings/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Bit Manipulation",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "word": "僅包含字母 a 至 j 的輸入字串",
+    "freq": "長度 1024 的陣列，記錄各前綴位元遮罩已出現的次數",
+    "mask": "從開頭至目前位置的字元出現次數奇偶性位元遮罩",
+    "ans": "符合條件的最美非空子字串總數",
+    "ch": "目前遍歷到的字元",
+    "b": "枚舉翻轉的字母位元索引（0 至 9）"
+  },
+  "complexity": {
+    "time": "O(10 * n)",
+    "space": "O(2^10)"
+  },
+  "summary": "本題要求計算字串 word 中「最多只有一個字母出現奇數次」的非空子字串數量。由於字元集僅包含小寫英文字母 a 至 j 共 10 種，我們可用 10 位元整數作為前綴 XOR 位元遮罩（狀態壓縮），第 b 個位元為 1 代表該字母在前綴中出現奇數次，為 0 代表出現偶數次。若子字串 word[i..j] 為最美子字串，則前綴遮罩 mask[j] 與 mask[i-1] 的 XOR 結果必為 0（所有字母皆為偶數次）或僅有一個位元為 1（恰有一個字母為奇數次）。演算法維護長度為 1024 的計數陣列 freq 並初始化 freq[0] = 1（代表空前綴），遍歷每個字元時先翻轉對應位元更新變數 mask，接著將 freq[mask] 以及所有單一位元翻轉後的 freq[mask ^ (1 << b)]（b 由 0 到 9）累加至 ans，最後將 freq[mask] 加 1 並於遍歷結束後回傳總數。時間複雜度為 O(10 * n)，空間複雜度為 O(2^10)。",
+  "entryPoint": "wonderfulSubstrings",
+  "devPreview": [
+    "class Solution:",
+    "    def wonderfulSubstrings(self, word: str) -> int:",
+    "        freq = [0] * 1024",
+    "        freq[0] = 1",
+    "        mask = 0",
+    "        ans = 0",
+    "        for ch in word:",
+    "            mask ^= 1 << (ord(ch) - ord(\"a\"))  # <- [NEW] 翻轉前綴 XOR 位元遮罩中對應目前字母的奇偶位元",
+    "            ans += freq[mask]  # <- [NEW] 累加相同遮罩的歷史前綴次數（子字串內所有字母皆出現偶數次）",
+    "            for b in range(10):",
+    "                ans += freq[mask ^ (1 << b)]  # <- [NEW] 累加僅相差一位元的歷史前綴次數（子字串內恰有一個字母出現奇數次）",
+    "            freq[mask] += 1  # <- [NEW] 記錄目前前綴位元遮罩的出現次數供後續子字串配對",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def wonderfulSubstrings(self, word: str) -> int:\n        freq = [0] * 1024\n        freq[0] = 1\n        mask = 0\n        ans = 0\n        for ch in word:\n            [[new|mask ^= 1 << (ord(ch) - ord(\"a\"))|Flip the parity bit corresponding to the current letter in the prefix XOR mask|翻轉前綴 XOR 位元遮罩中對應目前字母的奇偶位元]]\n            [[new|ans += freq[mask]|Count prior prefixes with the identical mask (all letters appear an even number of times)|累加相同遮罩的歷史前綴次數（子字串內所有字母皆出現偶數次）]]\n            for b in range(10):\n                [[new|ans += freq[mask ^ (1 << b)]|Count prior prefixes differing by one bit (exactly one letter appears an odd number of times)|累加僅相差一位元的歷史前綴次數（子字串內恰有一個字母出現奇數次）]]\n            [[new|freq[mask] += 1|Record the current prefix bitmask frequency for future substrings|記錄目前前綴位元遮罩的出現次數供後續子字串配對]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "word": "aba"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "word": "aabb"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "word": "he"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "abcdefghij"
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "word": "ccjjc"
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "word": "aaaa"
+      },
+      "expected": 10
+    }
+  ]
+}

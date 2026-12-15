@@ -1,0 +1,123 @@
+{
+  "problemId": 1931,
+  "titleSlug": "painting-a-grid-with-three-different-colors",
+  "title": "Painting a Grid With Three Different Colors",
+  "titleZh": "用三種不同顏色為網格塗色",
+  "difficulty": "Hard",
+  "rating": 2170.0,
+  "contest": "Weekly Contest 249",
+  "leetcodeUrl": "https://leetcode.com/problems/painting-a-grid-with-three-different-colors/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Graph Coloring"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "m": "網格的列數（高度，最多為 5）",
+    "n": "網格的欄數（寬度，最多為 1000）",
+    "MOD": "結果取餘數的質數模數 10^9 + 7",
+    "states": "所有不含上下同色的合法單欄塗色狀態清單",
+    "mask": "枚舉單欄塗色配置的三進位整數遮罩",
+    "colors": "解碼目前遮罩所得的單欄顏色序列",
+    "cur": "解碼三進位遮罩時的暫存商數",
+    "valid": "標記目前單欄塗色狀態是否合法",
+    "digit": "目前解碼出的單格顏色編號（0、1 或 2）",
+    "num_states": "合法單欄塗色狀態的總數",
+    "neighbors": "各狀態可相鄰轉移的相容狀態索引清單",
+    "i": "目前處理的狀態索引",
+    "j": "檢查相容性或轉移來源的相鄰狀態索引",
+    "c1": "第一個狀態在同列的顏色編號",
+    "c2": "第二個狀態在同列的顏色編號",
+    "dp": "紀錄目前欄位各合法狀態塗色方法數的動態規劃陣列",
+    "next_dp": "暫存下一欄各合法狀態塗色方法數的陣列"
+  },
+  "complexity": {
+    "time": "O(m * 3^m + n * 4^m)",
+    "space": "O(4^m)"
+  },
+  "summary": "由於網格高度 m 最多僅為 5，而欄數 n 最高達 1000，本題適合採用基於三進位狀態壓縮的輪廓線動態規劃（Column-Profile DP）演算法。首先枚舉 0 到 3^m - 1 的所有三進位遮罩，解碼為長度為 m 的單欄顏色序列，過濾掉任何上下相鄰格子顏色相同的無效配置，最多僅會保留 3 * 2^(m - 1) <= 48 種合法單欄狀態。接著預先計算相容鄰居清單 neighbors：只要兩個合法單欄狀態在每一列的對應顏色皆不相同，即可合法左右相鄰。動態規劃初始化第一欄各狀態方法數皆為 1，之後逐欄迭代 n - 1 次，對每個狀態累加所有相容前一欄狀態的方法數並對 10^9 + 7 取餘數。最後回傳最後一欄所有合法狀態方法數的總和取模結果。時間複雜度為 O(m * 3^m + n * 4^m)，空間複雜度為 O(4^m)。",
+  "entryPoint": "colorTheGrid",
+  "devPreview": [
+    "class Solution:",
+    "    def colorTheGrid(self, m: int, n: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        states = []",
+    "        for mask in range(3**m):  # <- [NEW] 枚舉長度為 m 的所有三進位單欄塗色狀態",
+    "            colors = []",
+    "            cur = mask",
+    "            valid = True",
+    "            for _ in range(m):",
+    "                digit = cur % 3",
+    "                if colors and colors[-1] == digit:  # <- [NEW] 排除同一欄中上下相鄰格子顏色相同的無效狀態",
+    "                    valid = False",
+    "                    break",
+    "                colors.append(digit)",
+    "                cur //= 3",
+    "            if valid:",
+    "                states.append(tuple(colors))",
+    "",
+    "        num_states = len(states)",
+    "        neighbors = [[] for _ in range(num_states)]",
+    "        for i in range(num_states):",
+    "            for j in range(num_states):",
+    "                if all(c1 != c2 for c1, c2 in zip(states[i], states[j])):  # <- [NEW] 若兩欄在每個列位置顏色皆不相同，則彼此相鄰相容",
+    "                    neighbors[i].append(j)",
+    "",
+    "        dp = [1] * num_states  # <- [NEW] 初始化第一欄各合法狀態的塗色方法數皆為 1",
+    "        for _ in range(n - 1):",
+    "            next_dp = [0] * num_states",
+    "            for i in range(num_states):",
+    "                next_dp[i] = sum(dp[j] for j in neighbors[i]) % MOD  # <- [NEW] 透過所有相容前一欄狀態的方法數總和進行狀態轉移",
+    "            dp = next_dp",
+    "",
+    "        return sum(dp) % MOD  # <- [NEW] 加總最後一欄所有合法狀態的方法數並取模回傳"
+  ],
+  "annotatedCode": "class Solution:\n    def colorTheGrid(self, m: int, n: int) -> int:\n        MOD = 10**9 + 7\n        states = []\n        [[new|for mask in range(3**m):|Enumerate all base-3 column colorings of height m|枚舉長度為 m 的所有三進位單欄塗色狀態]]\n            colors = []\n            cur = mask\n            valid = True\n            for _ in range(m):\n                digit = cur % 3\n                [[new|if colors and colors[-1] == digit:|Reject columns with two vertically adjacent cells of the same color|排除同一欄中上下相鄰格子顏色相同的無效狀態]]\n                    valid = False\n                    break\n                colors.append(digit)\n                cur //= 3\n            if valid:\n                states.append(tuple(colors))\n\n        num_states = len(states)\n        neighbors = [[] for _ in range(num_states)]\n        for i in range(num_states):\n            for j in range(num_states):\n                [[new|if all(c1 != c2 for c1, c2 in zip(states[i], states[j])):|Two column profiles are compatible if every row has distinct colors|若兩欄在每個列位置顏色皆不相同，則彼此相鄰相容]]\n                    neighbors[i].append(j)\n\n        [[new|dp = [1] * num_states|Initialize each valid single-column state with 1 way for the first column|初始化第一欄各合法狀態的塗色方法數皆為 1]]\n        for _ in range(n - 1):\n            next_dp = [0] * num_states\n            for i in range(num_states):\n                [[new|next_dp[i] = sum(dp[j] for j in neighbors[i]) % MOD|Transition column profile DP by summing ways from all compatible previous states|透過所有相容前一欄狀態的方法數總和進行狀態轉移]]\n            dp = next_dp\n\n        [[new|return sum(dp) % MOD|Sum all valid states of the last column modulo 10^9 + 7|加總最後一欄所有合法狀態的方法數並取模回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "m": 1,
+        "n": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "m": 5,
+        "n": 5
+      },
+      "expected": 580986
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 2
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 3
+      },
+      "expected": 246
+    },
+    {
+      "input": {
+        "m": 5,
+        "n": 1000
+      },
+      "expected": 408208448
+    }
+  ]
+}

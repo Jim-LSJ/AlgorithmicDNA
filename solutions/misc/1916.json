@@ -1,0 +1,116 @@
+{
+  "problemId": 1916,
+  "titleSlug": "count-ways-to-build-rooms-in-an-ant-colony",
+  "title": "Count Ways to Build Rooms in an Ant Colony",
+  "titleZh": "統計為蟻群構築房間的不同順序",
+  "difficulty": "Hard",
+  "rating": 2486.2,
+  "contest": "Weekly Contest 247",
+  "leetcodeUrl": "https://leetcode.com/problems/count-ways-to-build-rooms-in-an-ant-colony/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Combinatorics",
+    "DP on Trees",
+    "Fermat's Little Theorem"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "prevRoom": "各房間的前置父房間編號陣列，根節點 0 為 -1",
+    "MOD": "結果取餘數的質數模數 10^9 + 7",
+    "n": "蟻群房間總數",
+    "in_deg": "各房間尚未處理完畢的子房間數量",
+    "size": "以各房間為根的子樹節點總數",
+    "queue": "存放已無未處理子房間的葉節點佇列",
+    "u": "目前從佇列取出的房間編號",
+    "parent": "目前房間的前置父房間編號",
+    "fact_n": "階乘 n! 取模後的分子數值",
+    "denom": "所有子樹大小連乘取模後的分母數值",
+    "i": "迴圈遍歷使用的索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題可將房間建構相依關係視為以房間 0 為根的有根樹，題目所求即為該樹的合法拓撲排序總數。對任意有根樹而言，若節點 u 的子樹大小為 size[u]，由樹形動態規劃與多項式係數化簡可得經典的樹拓撲排序公式：總方法數等於 n! / prod(size[u])。由於 n 最高可達 10^5，退化成鏈狀樹時遞迴深度會觸發 Python 遞迴上限，因此本解法採用迭代式由下而上的剝葉演算法：先統計各房間的子節點數量 in_deg，將所有無子節點的葉房間放入佇列 queue，每次取出節點 u 並將其子樹大小 size[u] 累加至父房間 parent，同時遞減 in_deg[parent]，當父房間所有子樹皆處理完畢時再推入佇列。最後在單次迴圈內計算分子 fact_n = n! mod (10^9 + 7) 與分母 denom = prod(size[u]) mod (10^9 + 7)，再利用費馬小定理求模逆元回傳結果。時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "waysToBuildRooms",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def waysToBuildRooms(self, prevRoom: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(prevRoom)",
+    "        in_deg = [0] * n",
+    "        for i in range(1, n):",
+    "            in_deg[prevRoom[i]] += 1",
+    "",
+    "        size = [1] * n",
+    "        queue = deque(u for u in range(n) if in_deg[u] == 0)  # <- [NEW] 從所有無子節點的葉房間出發，進行迭代由下而上的剝葉計算",
+    "        while queue:",
+    "            u = queue.popleft()",
+    "            parent = prevRoom[u]",
+    "            if parent != -1:",
+    "                size[parent] += size[u]  # <- [NEW] 將目前節點的子樹大小累加至父房間",
+    "                in_deg[parent] -= 1",
+    "                if in_deg[parent] == 0:",
+    "                    queue.append(parent)",
+    "",
+    "        fact_n = 1",
+    "        denom = 1",
+    "        for i in range(n):",
+    "            fact_n = (fact_n * (i + 1)) % MOD  # <- [NEW] 計算 n! 取模作為樹拓撲排序公式的分子",
+    "            denom = (denom * size[i]) % MOD  # <- [NEW] 將所有節點的子樹大小連乘取模作為分母",
+    "",
+    "        return fact_n * pow(denom, MOD - 2, MOD) % MOD  # <- [NEW] 利用費馬小定理求模逆元，回傳 n! / prod(size) mod (10^9 + 7)"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def waysToBuildRooms(self, prevRoom: List[int]) -> int:\n        MOD = 10**9 + 7\n        n = len(prevRoom)\n        in_deg = [0] * n\n        for i in range(1, n):\n            in_deg[prevRoom[i]] += 1\n\n        size = [1] * n\n        [[new|queue = deque(u for u in range(n) if in_deg[u] == 0)|Start iterative bottom-up leaf peeling from all rooms with no children|從所有無子節點的葉房間出發，進行迭代由下而上的剝葉計算]]\n        while queue:\n            u = queue.popleft()\n            parent = prevRoom[u]\n            if parent != -1:\n                [[new|size[parent] += size[u]|Accumulate the current subtree size into its parent room|將目前節點的子樹大小累加至父房間]]\n                in_deg[parent] -= 1\n                if in_deg[parent] == 0:\n                    queue.append(parent)\n\n        fact_n = 1\n        denom = 1\n        for i in range(n):\n            [[new|fact_n = (fact_n * (i + 1)) % MOD|Compute n! modulo 10^9 + 7 as the numerator of the tree topological order formula|計算 n! 取模作為樹拓撲排序公式的分子]]\n            [[new|denom = (denom * size[i]) % MOD|Multiply all subtree sizes modulo 10^9 + 7 as the denominator|將所有節點的子樹大小連乘取模作為分母]]\n\n        [[new|return fact_n * pow(denom, MOD - 2, MOD) % MOD|Apply Fermat's Little Theorem for modular inverse to return n! / prod(size) mod (10^9 + 7)|利用費馬小定理求模逆元，回傳 n! / prod(size) mod (10^9 + 7)]]\n",
+  "testCases": [
+    {
+      "input": {
+        "prevRoom": [-1, 0, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "prevRoom": [-1, 0, 0, 1, 2]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "prevRoom": [-1, 0, 0, 0, 0, 0]
+      },
+      "expected": 120
+    },
+    {
+      "input": {
+        "prevRoom": [-1, 0, 0, 1, 1, 2, 2]
+      },
+      "expected": 80
+    },
+    {
+      "input": {
+        "prevRoom": [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "prevRoom": [-1, 2, 0, 1, 2, 0, 5]
+      },
+      "expected": 45
+    }
+  ]
+}

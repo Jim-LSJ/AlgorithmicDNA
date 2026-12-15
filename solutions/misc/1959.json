@@ -1,0 +1,154 @@
+{
+  "problemId": 1959,
+  "titleSlug": "minimum-total-space-wasted-with-k-resizing-operations",
+  "title": "Minimum Total Space Wasted With K Resizing Operations",
+  "titleZh": "K 次調整陣列大小浪費的最小總空間",
+  "difficulty": "Medium",
+  "rating": 2310.4,
+  "contest": "Biweekly Contest 58",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-total-space-wasted-with-k-resizing-operations/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "各時間點動態陣列所需容納的元素數量清單",
+    "k": "最多可執行調整陣列大小操作的次數",
+    "n": "輸入清單的長度",
+    "dp": "一維滾動動態規劃表，記錄目前調整次數下各前綴的最小浪費空間",
+    "cur_max": "從索引 0 累計至目前位置的前綴最大值",
+    "cur_sum": "從索引 0 累計至目前位置的前綴元素總和",
+    "seg_max": "最後一段連續區間內的最大元素值",
+    "seg_sum": "最後一段連續區間內的元素總和",
+    "best": "目前右端點在本層調整次數下的最小浪費空間"
+  },
+  "complexity": {
+    "time": "O(k * n^2)",
+    "space": "O(n)"
+  },
+  "summary": "採用區間切分動態規劃演算法並搭配一維滾動陣列優化空間。最多執行 k 次調整大小，等價於將整個陣列切分為至多 k + 1 段非空連續子區間；對於任一區間 nums[j..i]，為容納其中所有元素，最佳容量必為區間最大值，浪費空間為 max(nums[j..i]) * (i - j + 1) - sum(nums[j..i])。先以一次遍歷初始化不調整大小時各前綴的浪費空間，接著逐層疊代調整次數，由後往前枚舉右端點索引 i 並向左擴展最後一段左端點索引 j，同時在 O(1) 時間內維護該段最大值與總和，將前綴 dp[j - 1] 與最後一段浪費相加更新最小值，最終回傳 dp[-1]。時間複雜度為 O(k * n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "minSpaceWastedKResizing",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minSpaceWastedKResizing(self, nums: List[int], k: int) -> int:",
+    "        n = len(nums)",
+    "        dp = [0] * n",
+    "        cur_max = 0",
+    "        cur_sum = 0",
+    "        for i, num in enumerate(nums):",
+    "            if num > cur_max:",
+    "                cur_max = num",
+    "            cur_sum += num",
+    "            dp[i] = cur_max * (i + 1) - cur_sum  # <- [NEW] 計算不調整大小時，前綴 nums[0..i] 以區間最大值作為容量所浪費的總空間",
+    "",
+    "        for _ in range(k):",
+    "            for i in range(n - 1, 0, -1):  # <- [NEW] 由後往前枚舉右端點索引，使一維滾動陣列 dp[j - 1] 保留上一層調整次數的狀態",
+    "                seg_max = 0",
+    "                seg_sum = 0",
+    "                best = dp[i]",
+    "                for j in range(i, 0, -1):  # <- [NEW] 向左擴展最後一段 nums[j..i]，同步以 O(1) 維護該區段最大值與總和",
+    "                    val = nums[j]",
+    "                    if val > seg_max:",
+    "                        seg_max = val",
+    "                    seg_sum += val",
+    "                    cand = dp[j - 1] + seg_max * (i - j + 1) - seg_sum  # <- [NEW] 狀態轉移：將前綴 nums[0..j-1] 的最小浪費加上最後一段 nums[j..i] 的浪費空間",
+    "                    if cand < best:",
+    "                        best = cand",
+    "                dp[i] = best",
+    "",
+    "        return dp[-1]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minSpaceWastedKResizing(self, nums: List[int], k: int) -> int:\n        n = len(nums)\n        dp = [0] * n\n        cur_max = 0\n        cur_sum = 0\n        for i, num in enumerate(nums):\n            if num > cur_max:\n                cur_max = num\n            cur_sum += num\n            [[new|dp[i] = cur_max * (i + 1) - cur_sum|Compute zero-resize wasted space for prefix nums[0..i] using prefix max and sum|計算不調整大小時，前綴 nums[0..i] 以區間最大值作為容量所浪費的總空間]]\n\n        for _ in range(k):\n            [[new|for i in range(n - 1, 0, -1):|Iterate end index backwards so 1D rolling dp[j - 1] keeps previous resize layer|由後往前枚舉右端點索引，使一維滾動陣列 dp[j - 1] 保留上一層調整次數的狀態]]\n                seg_max = 0\n                seg_sum = 0\n                best = dp[i]\n                [[new|for j in range(i, 0, -1):|Expand the last segment nums[j..i] leftward while tracking segment max and sum in O(1)|向左擴展最後一段 nums[j..i]，同步以 O(1) 維護該區段最大值與總和]]\n                    val = nums[j]\n                    if val > seg_max:\n                        seg_max = val\n                    seg_sum += val\n                    [[new|cand = dp[j - 1] + seg_max * (i - j + 1) - seg_sum|Transition by adding last segment waste to the optimal cost of prefix nums[0..j-1]|狀態轉移：將前綴 nums[0..j-1] 的最小浪費加上最後一段 nums[j..i] 的浪費空間]]\n                    if cand < best:\n                        best = cand\n                dp[i] = best\n\n        return dp[-1]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          10,
+          20
+        ],
+        "k": 0
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          20,
+          30
+        ],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          20,
+          15,
+          30,
+          20
+        ],
+        "k": 2
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          20,
+          15,
+          30,
+          20
+        ],
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          42
+        ],
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          30,
+          10,
+          25,
+          5,
+          20,
+          15
+        ],
+        "k": 2
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "k": 0
+      },
+      "expected": 0
+    }
+  ]
+}

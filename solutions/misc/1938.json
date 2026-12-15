@@ -1,0 +1,167 @@
+{
+  "problemId": 1938,
+  "titleSlug": "maximum-genetic-difference-query",
+  "title": "Maximum Genetic Difference Query",
+  "titleZh": "查詢最大基因差",
+  "difficulty": "Hard",
+  "rating": 2502.5,
+  "contest": "Weekly Contest 250",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-genetic-difference-query/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Bit Manipulation",
+    "Depth-First Search",
+    "Trie"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "parents": "各節點的父節點索引陣列（根節點為 -1）",
+    "queries": "查詢清單，每筆包含目標節點與待計算 XOR 的數值",
+    "n": "樹的節點總數",
+    "children": "每個節點的子節點清單",
+    "root": "樹的根節點編號",
+    "node": "建樹或分組查詢時目前處理的節點編號",
+    "parent": "目前節點的父節點編號",
+    "node_queries": "依目標節點分組的離線查詢清單，每筆儲存目標數值與原始索引",
+    "q_idx": "查詢在原始清單中的索引位置",
+    "val": "查詢所指定的目標基因數值",
+    "child0": "二元位元字典樹中各節點的 0 位元子節點索引陣列",
+    "child1": "二元位元字典樹中各節點的 1 位元子節點索引陣列",
+    "cnt": "二元位元字典樹中各節點目前於路徑上的引用計數",
+    "num": "要插入或從字典樹移除的節點數值",
+    "delta": "字典樹引用計數的增減量（+1 插入，-1 移除）",
+    "cur": "走訪字典樹時所在的目前節點索引",
+    "bit": "由高位 17 降至低位 0 的二進位位元位置",
+    "nxt": "字典樹中下一層目標位元對應的子節點索引",
+    "best": "目前查詢所能取得的最大 XOR 結果",
+    "want": "為最大化 XOR 結果而在目前位元期望匹配的相反位元",
+    "preferred": "字典樹中對應期望位元的子節點索引",
+    "ans": "儲存各筆查詢最大基因差結果的回傳陣列",
+    "stack": "用於模擬深度優先搜尋的顯式堆疊，儲存節點與進入或離開狀態",
+    "u": "深度優先搜尋目前處理的節點編號",
+    "entering": "標記目前是否為初次進入節點（True 進入、False 離開）",
+    "v": "目前節點的子節點編號"
+  },
+  "complexity": {
+    "time": "O((n + q) log M)",
+    "space": "O(n log M + q)"
+  },
+  "summary": "本題要求針對樹上多個離線查詢 (node, val)，找出從根節點到 node 路徑上所有節點編號與 val 做位元 XOR 後的最大值。演算法結合離線深度優先搜尋（Offline DFS）與可刪除的二元位元字典樹（Binary Bit-Trie）：首先依 parents 建立子節點鄰接清單並找出根節點，再將所有查詢依目標節點分組至 node_queries。由於所有節點編號與查詢值皆不超過 2 * 10^5 < 2^18，字典樹僅需維護 18 個位元（由第 17 位元至第 0 位元），並以平坦陣列 child0、child1 與引用計數陣列 cnt 實作，避免遞迴物件開銷。為防止鏈狀樹（深度達 10^5）在 Python 觸發 RecursionError，改用帶有進入與離開旗標的顯式堆疊進行迭代式深度優先搜尋：初次進入節點 u 時將其加入字典樹並逐一回答掛載於 u 的所有查詢（由高位至低位貪婪搜尋存在且引用計數大於 0 的相反位元分支），並將離開事件與子節點壓入堆疊；離開節點 u 時再將其引用計數減 1 移除。最後回傳所有查詢結果陣列。令 M = max(n, max(val))，時間複雜度為 O((n + q) log M)，空間複雜度為 O(n log M + q)。",
+  "entryPoint": "maxGeneticDifference",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def maxGeneticDifference(self, parents: List[int], queries: List[List[int]]) -> List[int]:",
+    "        n = len(parents)",
+    "        children: List[List[int]] = [[] for _ in range(n)]",
+    "        root = -1",
+    "        for node, parent in enumerate(parents):",
+    "            if parent == -1:",
+    "                root = node",
+    "            else:",
+    "                children[parent].append(node)",
+    "",
+    "        node_queries: List[List[Tuple[int, int]]] = [[] for _ in range(n)]",
+    "        for q_idx, (node, val) in enumerate(queries):  # <- [NEW] 將所有查詢依目標節點離線分組以利單次 DFS 回答",
+    "            node_queries[node].append((val, q_idx))",
+    "",
+    "        child0 = [-1]  # <- [NEW] 以平坦陣列與引用計數建構 18 位元二元字典樹",
+    "        child1 = [-1]",
+    "        cnt = [0]",
+    "",
+    "        def update(num: int, delta: int) -> None:  # <- [NEW] 依進入或離開狀態將數值插入或從字典樹移除",
+    "            cur = 0",
+    "            for bit in range(17, -1, -1):",
+    "                if (num >> bit) & 1:",
+    "                    nxt = child1[cur]",
+    "                    if nxt == -1:",
+    "                        nxt = len(cnt)",
+    "                        child1[cur] = nxt",
+    "                        child0.append(-1)",
+    "                        child1.append(-1)",
+    "                        cnt.append(0)",
+    "                else:",
+    "                    nxt = child0[cur]",
+    "                    if nxt == -1:",
+    "                        nxt = len(cnt)",
+    "                        child0[cur] = nxt",
+    "                        child0.append(-1)",
+    "                        child1.append(-1)",
+    "                        cnt.append(0)",
+    "                cur = nxt",
+    "                cnt[cur] += delta",
+    "",
+    "        def query_max(val: int) -> int:",
+    "            cur = 0",
+    "            best = 0",
+    "            for bit in range(17, -1, -1):",
+    "                want = ((val >> bit) & 1) ^ 1  # <- [NEW] 由高位至低位貪婪尋找相反位元以最大化 XOR 結果",
+    "                preferred = child1[cur] if want else child0[cur]",
+    "                if preferred != -1 and cnt[preferred] > 0:  # <- [NEW] 僅當期望分支存在且引用計數大於 0 時才走訪該分支",
+    "                    best += 1 << bit",
+    "                    cur = preferred",
+    "                else:",
+    "                    cur = child0[cur] if want else child1[cur]",
+    "            return best",
+    "",
+    "        ans = [0] * len(queries)",
+    "        stack: List[Tuple[int, bool]] = [(root, True)]",
+    "        while stack:  # <- [NEW] 使用顯式堆疊與進入離開旗標執行迭代式 DFS 以避免遞迴溢位",
+    "            u, entering = stack.pop()",
+    "            if entering:",
+    "                update(u, 1)  # <- [NEW] 進入節點時將其加入目前路徑的字典樹中",
+    "                for val, q_idx in node_queries[u]:",
+    "                    ans[q_idx] = query_max(val)",
+    "                stack.append((u, False))  # <- [NEW] 壓入離開事件以便於子樹走訪完畢後回溯移除該節點",
+    "                for v in children[u]:",
+    "                    stack.append((v, True))",
+    "            else:",
+    "                update(u, -1)  # <- [NEW] 離開節點時扣減引用計數以還原字典樹狀態",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def maxGeneticDifference(self, parents: List[int], queries: List[List[int]]) -> List[int]:\n        n = len(parents)\n        children: List[List[int]] = [[] for _ in range(n)]\n        root = -1\n        for node, parent in enumerate(parents):\n            if parent == -1:\n                root = node\n            else:\n                children[parent].append(node)\n\n        node_queries: List[List[Tuple[int, int]]] = [[] for _ in range(n)]\n        [[new|for q_idx, (node, val) in enumerate(queries):|Group offline queries by target node to answer during a single DFS|將所有查詢依目標節點離線分組以利單次 DFS 回答]]\n            node_queries[node].append((val, q_idx))\n\n        [[new|child0 = [-1]|Build an 18-bit binary trie using flat arrays and reference counts|以平坦陣列與引用計數建構 18 位元二元字典樹]]\n        child1 = [-1]\n        cnt = [0]\n\n        [[new|def update(num: int, delta: int) -> None:|Insert or remove a value in the trie based on enter or exit delta|依進入或離開狀態將數值插入或從字典樹移除]]\n            cur = 0\n            for bit in range(17, -1, -1):\n                if (num >> bit) & 1:\n                    nxt = child1[cur]\n                    if nxt == -1:\n                        nxt = len(cnt)\n                        child1[cur] = nxt\n                        child0.append(-1)\n                        child1.append(-1)\n                        cnt.append(0)\n                else:\n                    nxt = child0[cur]\n                    if nxt == -1:\n                        nxt = len(cnt)\n                        child0[cur] = nxt\n                        child0.append(-1)\n                        child1.append(-1)\n                        cnt.append(0)\n                cur = nxt\n                cnt[cur] += delta\n\n        def query_max(val: int) -> int:\n            cur = 0\n            best = 0\n            for bit in range(17, -1, -1):\n                [[new|want = ((val >> bit) & 1) ^ 1|Greedily seek the opposite bit from MSB to LSB to maximize XOR|由高位至低位貪婪尋找相反位元以最大化 XOR 結果]]\n                preferred = child1[cur] if want else child0[cur]\n                [[new|if preferred != -1 and cnt[preferred] > 0:|Follow the opposite-bit branch only if it exists with positive active count|僅當期望分支存在且引用計數大於 0 時才走訪該分支]]\n                    best += 1 << bit\n                    cur = preferred\n                else:\n                    cur = child0[cur] if want else child1[cur]\n            return best\n\n        ans = [0] * len(queries)\n        stack: List[Tuple[int, bool]] = [(root, True)]\n        [[new|while stack:|Run iterative DFS with an enter-exit flag to avoid recursion overflow|使用顯式堆疊與進入離開旗標執行迭代式 DFS 以避免遞迴溢位]]\n            u, entering = stack.pop()\n            if entering:\n                [[new|update(u, 1)|Insert the current node into the active path trie upon entering|進入節點時將其加入目前路徑的字典樹中]]\n                for val, q_idx in node_queries[u]:\n                    ans[q_idx] = query_max(val)\n                [[new|stack.append((u, False))|Schedule an exit event to remove this node after its subtree finishes|壓入離開事件以便於子樹走訪完畢後回溯移除該節點]]\n                for v in children[u]:\n                    stack.append((v, True))\n            else:\n                [[new|update(u, -1)|Decrement reference counts to remove the node upon exiting|離開節點時扣減引用計數以還原字典樹狀態]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "parents": [-1, 0, 1, 1],
+        "queries": [[0, 2], [3, 2], [2, 5]]
+      },
+      "expected": [2, 3, 7]
+    },
+    {
+      "input": {
+        "parents": [3, 7, -1, 2, 0, 7, 0, 2],
+        "queries": [[4, 6], [1, 15], [0, 5]]
+      },
+      "expected": [6, 14, 7]
+    },
+    {
+      "input": {
+        "parents": [-1, 0, 1, 2, 3],
+        "queries": [[4, 0], [4, 200000], [4, 4], [0, 0], [0, 200000]]
+      },
+      "expected": [4, 200004, 7, 0, 200000]
+    },
+    {
+      "input": {
+        "parents": [1, -1],
+        "queries": [[0, 0], [0, 1], [1, 0], [1, 200000]]
+      },
+      "expected": [1, 1, 1, 200001]
+    },
+    {
+      "input": {
+        "parents": [2, 2, -1, 0, 0, 1, 1],
+        "queries": [[3, 7], [3, 0], [5, 200000], [6, 6], [2, 199999]]
+      },
+      "expected": [7, 3, 200005, 7, 199997]
+    }
+  ]
+}

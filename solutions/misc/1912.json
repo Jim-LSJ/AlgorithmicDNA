@@ -1,0 +1,254 @@
+{
+  "problemId": 1912,
+  "titleSlug": "design-movie-rental-system",
+  "title": "Design Movie Rental System",
+  "titleZh": "設計電影租借系統",
+  "difficulty": "Hard",
+  "rating": 2181.8,
+  "contest": "Biweekly Contest 55",
+  "leetcodeUrl": "https://leetcode.com/problems/design-movie-rental-system/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Design",
+    "Heap (Priority Queue)",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.price": "記錄各 (商店, 電影) 對應租借價格的雜湊表",
+    "self.available": "依電影編號分組的最小堆積字典，每筆以 (價格, 商店) 排序",
+    "self.rented": "記錄目前處於已租出狀態的 (商店, 電影) 集合",
+    "self.rented_heap": "全域已租出電影的最小堆積，以 (價格, 商店, 電影) 排序",
+    "n": "商店總數",
+    "entries": "初始電影庫存清單，每筆為 [shop, movie, price]",
+    "shop": "商店編號",
+    "movie": "電影編號",
+    "price": "租借價格",
+    "heap": "目標電影對應的未租出最小堆積",
+    "picked": "暫存本次查詢收集到的最多 5 筆有效結果，查詢結束後會放回堆積",
+    "seen": "本次查詢中已收集項目的去重集合，用來過濾重複堆積紀錄",
+    "item": "待放回最小堆積的有效項目"
+  },
+  "complexity": {
+    "time": "O(m log m) for __init__, O(log(m + q)) for rent/drop, amortized O(log(m + q)) for search/report",
+    "space": "O(m + q)"
+  },
+  "summary": "採用「多組最小堆積 + 集合狀態追蹤 + 延遲刪除（Lazy Deletion）」設計，完全僅使用 Python 標準函式庫即可高效支援所有操作。初始化時以雜湊表 self.price 記錄各 (shop, movie) 的價格，並針對每部電影建立最小堆積 self.available[movie] 儲存 (price, shop)；同時以集合 self.rented 維護當前已租出項目，並以全域最小堆積 self.rented_heap 儲存 (price, shop, movie)。執行 rent 與 drop 時僅更新集合狀態並將項目推入對應堆積；執行 search 與 report 時則從堆積頂端彈出元素，跳過狀態已失效或重複出現的過期紀錄，收集最多 5 筆有效結果後再推回堆積並回傳，確保均攤對數時間複雜度。",
+  "entryPoint": "MovieRentingSystem",
+  "devPreview": [
+    "from collections import defaultdict",
+    "import heapq",
+    "from typing import Dict, List, Set, Tuple",
+    "",
+    "",
+    "class MovieRentingSystem:",
+    "    def __init__(self, n: int, entries: List[List[int]]) -> None:",
+    "        self.price: Dict[Tuple[int, int], int] = {}",
+    "        self.available: Dict[int, List[Tuple[int, int]]] = defaultdict(list)",
+    "        self.rented: Set[Tuple[int, int]] = set()",
+    "        self.rented_heap: List[Tuple[int, int, int]] = []",
+    "        for shop, movie, price in entries:",
+    "            self.price[(shop, movie)] = price",
+    "            heapq.heappush(self.available[movie], (price, shop))  # <- [NEW] 依電影編號將各商店副本以 (price, shop) 推入對應的最小堆積",
+    "",
+    "    def search(self, movie: int) -> List[int]:",
+    "        heap = self.available[movie]",
+    "        picked: List[Tuple[int, int]] = []",
+    "        seen: Set[int] = set()",
+    "        while heap and len(picked) < 5:",
+    "            price, shop = heapq.heappop(heap)",
+    "            if (shop, movie) in self.rented or shop in seen:  # <- [NEW] 延遲刪除目前已租出的副本並跳過堆積中的重複紀錄",
+    "                continue",
+    "            seen.add(shop)",
+    "            picked.append((price, shop))",
+    "        for item in picked:",
+    "            heapq.heappush(heap, item)  # <- [NEW] 將最多 5 筆有效的最便宜副本重新放回該電影的最小堆積",
+    "        return [shop for _, shop in picked]",
+    "",
+    "    def rent(self, shop: int, movie: int) -> None:",
+    "        self.rented.add((shop, movie))",
+    "        heapq.heappush(self.rented_heap, (self.price[(shop, movie)], shop, movie))  # <- [NEW] 將租出的電影依 (price, shop, movie) 推入全域已租出最小堆積",
+    "",
+    "    def drop(self, shop: int, movie: int) -> None:",
+    "        self.rented.discard((shop, movie))",
+    "        heapq.heappush(self.available[movie], (self.price[(shop, movie)], shop))  # <- [NEW] 將歸還的電影重新推回對應電影的最小堆積供後續搜尋",
+    "",
+    "    def report(self) -> List[List[int]]:",
+    "        picked: List[Tuple[int, int, int]] = []",
+    "        seen: Set[Tuple[int, int]] = set()",
+    "        while self.rented_heap and len(picked) < 5:",
+    "            price, shop, movie = heapq.heappop(self.rented_heap)",
+    "            if (shop, movie) not in self.rented or (shop, movie) in seen:  # <- [NEW] 延遲刪除已歸還的副本並跳過已租出堆積中的重複紀錄",
+    "                continue",
+    "            seen.add((shop, movie))",
+    "            picked.append((price, shop, movie))",
+    "        for item in picked:",
+    "            heapq.heappush(self.rented_heap, item)",
+    "        return [[shop, movie] for _, shop, movie in picked]"
+  ],
+  "annotatedCode": "from collections import defaultdict\nimport heapq\nfrom typing import Dict, List, Set, Tuple\n\n\nclass MovieRentingSystem:\n    def __init__(self, n: int, entries: List[List[int]]) -> None:\n        self.price: Dict[Tuple[int, int], int] = {}\n        self.available: Dict[int, List[Tuple[int, int]]] = defaultdict(list)\n        self.rented: Set[Tuple[int, int]] = set()\n        self.rented_heap: List[Tuple[int, int, int]] = []\n        for shop, movie, price in entries:\n            self.price[(shop, movie)] = price\n            [[new|heapq.heappush(self.available[movie], (price, shop))|Index each copy into its movie min-heap ordered by price then shop|依電影編號將各商店副本以 (price, shop) 推入對應的最小堆積]]\n\n    def search(self, movie: int) -> List[int]:\n        heap = self.available[movie]\n        picked: List[Tuple[int, int]] = []\n        seen: Set[int] = set()\n        while heap and len(picked) < 5:\n            price, shop = heapq.heappop(heap)\n            [[new|if (shop, movie) in self.rented or shop in seen:|Lazily discard currently rented copies and duplicate heap entries|延遲刪除目前已租出的副本並跳過堆積中的重複紀錄]]\n                continue\n            seen.add(shop)\n            picked.append((price, shop))\n        for item in picked:\n            [[new|heapq.heappush(heap, item)|Restore the up to 5 valid cheapest copies back into the movie min-heap|將最多 5 筆有效的最便宜副本重新放回該電影的最小堆積]]\n        return [shop for _, shop in picked]\n\n    def rent(self, shop: int, movie: int) -> None:\n        self.rented.add((shop, movie))\n        [[new|heapq.heappush(self.rented_heap, (self.price[(shop, movie)], shop, movie))|Push the rented copy into the global rented min-heap ordered by price, shop, and movie|將租出的電影依 (price, shop, movie) 推入全域已租出最小堆積]]\n\n    def drop(self, shop: int, movie: int) -> None:\n        self.rented.discard((shop, movie))\n        [[new|heapq.heappush(self.available[movie], (self.price[(shop, movie)], shop))|Re-insert the dropped copy into its movie min-heap for future searches|將歸還的電影重新推回對應電影的最小堆積供後續搜尋]]\n\n    def report(self) -> List[List[int]]:\n        picked: List[Tuple[int, int, int]] = []\n        seen: Set[Tuple[int, int]] = set()\n        while self.rented_heap and len(picked) < 5:\n            price, shop, movie = heapq.heappop(self.rented_heap)\n            [[new|if (shop, movie) not in self.rented or (shop, movie) in seen:|Lazily discard already dropped copies and duplicate rented heap entries|延遲刪除已歸還的副本並跳過已租出堆積中的重複紀錄]]\n                continue\n            seen.add((shop, movie))\n            picked.append((price, shop, movie))\n        for item in picked:\n            heapq.heappush(self.rented_heap, item)\n        return [[shop, movie] for _, shop, movie in picked]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MovieRentingSystem",
+          "search",
+          "rent",
+          "rent",
+          "report",
+          "drop",
+          "search"
+        ],
+        "args": [
+          [
+            3,
+            [
+              [0, 1, 5],
+              [0, 2, 6],
+              [0, 3, 7],
+              [1, 1, 4],
+              [1, 2, 7],
+              [2, 1, 5]
+            ]
+          ],
+          [1],
+          [0, 1],
+          [1, 2],
+          [],
+          [1, 2],
+          [2]
+        ]
+      },
+      "expected": [
+        null,
+        [1, 0, 2],
+        null,
+        null,
+        [[0, 1], [1, 2]],
+        null,
+        [0, 1]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MovieRentingSystem",
+          "search",
+          "report",
+          "rent",
+          "drop",
+          "rent",
+          "drop",
+          "search",
+          "rent",
+          "rent",
+          "report",
+          "search",
+          "drop",
+          "drop",
+          "report"
+        ],
+        "args": [
+          [
+            2,
+            [
+              [0, 10, 5],
+              [1, 10, 5]
+            ]
+          ],
+          [99],
+          [],
+          [0, 10],
+          [0, 10],
+          [0, 10],
+          [0, 10],
+          [10],
+          [0, 10],
+          [1, 10],
+          [],
+          [10],
+          [1, 10],
+          [0, 10],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        [],
+        [],
+        null,
+        null,
+        null,
+        null,
+        [0, 1],
+        null,
+        null,
+        [[0, 10], [1, 10]],
+        [],
+        null,
+        null,
+        []
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MovieRentingSystem",
+          "search",
+          "rent",
+          "rent",
+          "rent",
+          "rent",
+          "rent",
+          "rent",
+          "report",
+          "search"
+        ],
+        "args": [
+          [
+            7,
+            [
+              [5, 1, 10],
+              [2, 1, 10],
+              [0, 1, 10],
+              [3, 1, 5],
+              [1, 1, 5],
+              [4, 1, 10],
+              [6, 1, 10],
+              [1, 2, 5],
+              [0, 2, 5]
+            ]
+          ],
+          [1],
+          [1, 2],
+          [1, 1],
+          [0, 2],
+          [3, 1],
+          [2, 1],
+          [0, 1],
+          [],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        [1, 3, 0, 2, 4],
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        [[0, 2], [1, 1], [1, 2], [3, 1], [0, 1]],
+        [4, 5, 6]
+      ]
+    }
+  ]
+}

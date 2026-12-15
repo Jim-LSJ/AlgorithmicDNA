@@ -1,0 +1,150 @@
+{
+  "problemId": 1958,
+  "titleSlug": "check-if-move-is-legal",
+  "title": "Check if Move is Legal",
+  "titleZh": "檢查操作是否合法",
+  "difficulty": "Medium",
+  "rating": 1658.6,
+  "contest": "Biweekly Contest 58",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-move-is-legal/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "board": "8x8 棋盤矩陣，包含空格 '.'、白棋 'W' 與黑棋 'B'",
+    "rMove": "本次落子的目標列索引",
+    "cMove": "本次落子的目標行索引",
+    "color": "本次落子的己方棋子顏色（'B' 或 'W'）",
+    "opp": "需夾在好線段中間的對手棋子顏色",
+    "directions": "八個射線掃描方向（正交與對角）的位移元組",
+    "dr": "當前射線方向的列位移量",
+    "dc": "當前射線方向的行位移量",
+    "r": "沿射線推進時的當前追蹤列索引",
+    "c": "沿射線推進時的當前追蹤行索引",
+    "steps": "當前射線上已連續經過的對手棋子數量"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "採用八方向射線掃描演算法（8-Direction Ray Casting）。先依己方棋子顏色決定對手顏色，再從落子座標 (rMove, cMove) 依序朝上、下、左、右及四條對角線共八個方向逐格推進。沿每條射線在 8x8 棋盤邊界內前進時，只要格子為對手顏色便持續累計步數；一旦遇到空格、己方顏色或超出邊界即停止。若累計步數至少為 1（確保線段總長度至少為 3）且停止處仍在邊界內並為己方顏色，代表此落子成為合法好線段的端點，立即回傳 True；若八個方向皆無法形成好線段，則回傳 False。由於棋盤大小固定為 8x8，最多掃描八條射線共不超過 56 格，時間與空間複雜度皆為 O(1)。",
+  "entryPoint": "checkMove",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def checkMove(self, board: List[List[str]], rMove: int, cMove: int, color: str) -> bool:",
+    "        opp = \"W\" if color == \"B\" else \"B\"  # <- [NEW] 決定夾在兩個端點之間的對手棋子顏色",
+    "        directions = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))",
+    "        for dr, dc in directions:  # <- [NEW] 沿著八個正交與對角方向依序向外發射射線掃描",
+    "            r, c = rMove + dr, cMove + dc",
+    "            steps = 0",
+    "            while 0 <= r < 8 and 0 <= c < 8 and board[r][c] == opp:  # <- [NEW] 在棋盤邊界內沿射線推進，累計連續出現的對手棋子數",
+    "                r += dr",
+    "                c += dc",
+    "                steps += 1",
+    "            if steps >= 1 and 0 <= r < 8 and 0 <= c < 8 and board[r][c] == color:  # <- [NEW] 確認至少夾住一顆對手棋子且緊接著遇到同色端點，構成合法好線段",
+    "                return True",
+    "        return False"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def checkMove(self, board: List[List[str]], rMove: int, cMove: int, color: str) -> bool:\n        [[new|opp = \"W\" if color == \"B\" else \"B\"|Determine the opposite color that must appear strictly between the endpoints|決定夾在兩個端點之間的對手棋子顏色]]\n        directions = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))\n        [[new|for dr, dc in directions:|Scan outward along each of the 8 orthogonal and diagonal rays|沿著八個正交與對角方向依序向外發射射線掃描]]\n            r, c = rMove + dr, cMove + dc\n            steps = 0\n            [[new|while 0 <= r < 8 and 0 <= c < 8 and board[r][c] == opp:|Advance along the ray while cells stay in bounds and match the opposite color|在棋盤邊界內沿射線推進，累計連續出現的對手棋子數]]\n                r += dr\n                c += dc\n                steps += 1\n            [[new|if steps >= 1 and 0 <= r < 8 and 0 <= c < 8 and board[r][c] == color:|Verify at least one opposite cell is immediately closed by a same-color endpoint|確認至少夾住一顆對手棋子且緊接著遇到同色端點，構成合法好線段]]\n                return True\n        return False",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [".", ".", ".", "B", ".", ".", ".", "."],
+          [".", ".", ".", "W", ".", ".", ".", "."],
+          [".", ".", ".", "W", ".", ".", ".", "."],
+          [".", ".", ".", "W", ".", ".", ".", "."],
+          ["W", "B", "B", ".", "W", "W", "W", "B"],
+          [".", ".", ".", "B", ".", ".", ".", "."],
+          [".", ".", ".", "B", ".", ".", ".", "."],
+          [".", ".", ".", "W", ".", ".", ".", "."]
+        ],
+        "rMove": 4,
+        "cMove": 3,
+        "color": "B"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", "B", ".", ".", "W", ".", ".", "."],
+          [".", ".", "W", ".", ".", ".", ".", "."],
+          [".", ".", ".", "W", "B", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", "B", "W", ".", "."],
+          [".", ".", ".", ".", ".", ".", "W", "."],
+          [".", ".", ".", ".", ".", ".", ".", "B"]
+        ],
+        "rMove": 4,
+        "cMove": 4,
+        "color": "W"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", "B", ".", ".", ".", ".", ".", "."],
+          [".", ".", "W", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."]
+        ],
+        "rMove": 0,
+        "cMove": 0,
+        "color": "W"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", "W", ".", ".", ".", ".", "."],
+          [".", ".", ".", "B", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", "B", "W", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."]
+        ],
+        "rMove": 4,
+        "cMove": 4,
+        "color": "B"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          [".", "W", ".", "B", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."],
+          [".", ".", ".", ".", ".", ".", ".", "."]
+        ],
+        "rMove": 0,
+        "cMove": 0,
+        "color": "B"
+      },
+      "expected": false
+    }
+  ]
+}

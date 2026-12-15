@@ -952,6 +952,7 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
         linked_output = bool(tc.get("linkedListOutput", False))
         linked_array_output = bool(tc.get("linkedListArrayOutput", False))
         tree_inputs = set(tc.get("treeInputs", []))
+        tree_array_inputs = set(tc.get("treeArrayInputs", []))
         tree_output = bool(tc.get("treeOutput", False))
         tree_array_output = bool(tc.get("treeArrayOutput", False))
         nary_tree_inputs = set(tc.get("naryTreeInputs", []))
@@ -1013,6 +1014,8 @@ def validate_file(path: Path, valid_patterns: set) -> List[str]:
                 kwargs[k] = [list_to_linked(item) for item in v]
             elif k in tree_inputs:
                 kwargs[k] = list_to_tree(v)
+            elif k in tree_array_inputs:
+                kwargs[k] = [list_to_tree(item) for item in v]
             elif k in nary_tree_inputs:
                 kwargs[k] = list_to_nary_tree(v)
             elif k in employee_inputs:
