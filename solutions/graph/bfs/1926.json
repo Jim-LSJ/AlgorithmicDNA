@@ -1,0 +1,247 @@
+{
+  "problemId": 1926,
+  "titleSlug": "nearest-exit-from-entrance-in-maze",
+  "title": "Nearest Exit from Entrance in Maze",
+  "titleZh": "迷宮中離入口最近的出口",
+  "difficulty": "Medium",
+  "rating": 1638.3,
+  "contest": "Biweekly Contest 56",
+  "leetcodeUrl": "https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "maze": "輸入的迷宮二維字元矩陣（'.' 表空地、'+' 表牆壁）",
+    "entrance": "入口座標 [列索引, 行索引]",
+    "rows": "迷宮總列數",
+    "cols": "迷宮總行數",
+    "sr": "入口列索引",
+    "sc": "入口行索引",
+    "visited": "二維布林矩陣，記錄各格是否已造訪",
+    "queue": "廣度優先搜尋雙端佇列，儲存 (列索引, 行索引, 步數)",
+    "r": "當前展開格子的列索引",
+    "c": "當前展開格子的行索引",
+    "steps": "從入口抵達當前格子的步數",
+    "nr": "四方向相鄰格子的列索引",
+    "nc": "四方向相鄰格子的行索引"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），將迷宮視為無權重二維網格圖，求從入口出發至最近邊界出口的最短路徑步數。建立與迷宮同尺寸的二維布林矩陣 visited 標記已造訪狀態，先將入口座標 (sr, sc) 標記為已造訪並將 (sr, sc, 0) 推入雙端佇列 queue。每次從佇列左側彈出 (r, c, steps)，向四方向檢查相鄰格 (nr, nc)：若未越界、為空地 '.' 且尚未造訪，由於入口於初始階段已標記為已造訪，任何落在迷宮邊界（nr 為 0 或 rows - 1，或 nc 為 0 或 cols - 1）的合法鄰居必不同於入口，故可直接回傳 steps + 1；否則標記已造訪並將 (nr, nc, steps + 1) 加入佇列。若佇列清空仍未觸及任何邊界出口，回傳 -1。時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "nearestExit",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def nearestExit(self, maze: List[List[str]], entrance: List[int]) -> int:",
+    "        rows, cols = len(maze), len(maze[0])",
+    "        sr, sc = entrance",
+    "        visited = [[False] * cols for _ in range(rows)]",
+    "        visited[sr][sc] = True",
+    "        queue = deque([(sr, sc, 0)])  # <- [MOD] 在佇列中儲存二維座標與步數，取代單一節點編號",
+    "",
+    "        while queue:",
+    "            r, c, steps = queue.popleft()",
+    "            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):  # <- [MOD] 走訪上下左右四方向網格鄰居，取代鄰接表走訪",
+    "                if 0 <= nr < rows and 0 <= nc < cols and maze[nr][nc] == \".\" and not visited[nr][nc]:  # <- [MOD] 檢查網格邊界、空地通行條件與未造訪狀態",
+    "                    if nr == 0 or nr == rows - 1 or nc == 0 or nc == cols - 1:  # <- [NEW] 判斷是否抵達不同於入口的迷宮邊界出口",
+    "                        return steps + 1  # <- [NEW] 首次抵達出口時立即回傳最短步數",
+    "                    visited[nr][nc] = True",
+    "                    queue.append((nr, nc, steps + 1))",
+    "",
+    "        return -1  # <- [NEW] 無法從入口抵達任何邊界出口時回傳 -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def nearestExit(self, maze: List[List[str]], entrance: List[int]) -> int:\n        rows, cols = len(maze), len(maze[0])\n        sr, sc = entrance\n        visited = [[False] * cols for _ in range(rows)]\n        visited[sr][sc] = True\n        [[mod|queue = deque([(sr, sc, 0)])|Store 2D coordinates and step count in the queue instead of a single node ID|在佇列中儲存二維座標與步數，取代單一節點編號]]\n\n        while queue:\n            r, c, steps = queue.popleft()\n            [[mod|for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):|Explore 4-directional grid neighbors instead of an adjacency list|走訪上下左右四方向網格鄰居，取代鄰接表走訪]]\n                [[mod|if 0 <= nr < rows and 0 <= nc < cols and maze[nr][nc] == \".\" and not visited[nr][nc]:|Check grid bounds, empty cell passability, and visited state|檢查網格邊界、空地通行條件與未造訪狀態]]\n                    [[new|if nr == 0 or nr == rows - 1 or nc == 0 or nc == cols - 1:|Detect reaching any border exit cell distinct from the entrance|判斷是否抵達不同於入口的迷宮邊界出口]]\n                        [[new|return steps + 1|Return the shortest step count immediately on the first exit reached|首次抵達出口時立即回傳最短步數]]\n                    visited[nr][nc] = True\n                    queue.append((nr, nc, steps + 1))\n\n        [[new|return -1|Return -1 when no border exit is reachable from the entrance|無法從入口抵達任何邊界出口時回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "maze": [
+          [
+            "+",
+            "+",
+            ".",
+            "+"
+          ],
+          [
+            ".",
+            ".",
+            ".",
+            "+"
+          ],
+          [
+            "+",
+            "+",
+            "+",
+            "."
+          ]
+        ],
+        "entrance": [
+          1,
+          2
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "maze": [
+          [
+            "+",
+            "+",
+            "+"
+          ],
+          [
+            ".",
+            ".",
+            "."
+          ],
+          [
+            "+",
+            "+",
+            "+"
+          ]
+        ],
+        "entrance": [
+          1,
+          0
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "maze": [
+          [
+            ".",
+            "+"
+          ]
+        ],
+        "entrance": [
+          0,
+          0
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "maze": [
+          [
+            "."
+          ]
+        ],
+        "entrance": [
+          0,
+          0
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "maze": [
+          [
+            ".",
+            "."
+          ]
+        ],
+        "entrance": [
+          0,
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "maze": [
+          [
+            "+",
+            "+",
+            "+",
+            "+",
+            "+"
+          ],
+          [
+            "+",
+            ".",
+            ".",
+            ".",
+            "+"
+          ],
+          [
+            "+",
+            ".",
+            "+",
+            ".",
+            "+"
+          ],
+          [
+            "+",
+            ".",
+            "+",
+            ".",
+            "."
+          ],
+          [
+            "+",
+            "+",
+            "+",
+            "+",
+            "+"
+          ]
+        ],
+        "entrance": [
+          1,
+          1
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "maze": [
+          [
+            "+",
+            "+",
+            "+",
+            "+"
+          ],
+          [
+            "+",
+            ".",
+            ".",
+            "+"
+          ],
+          [
+            "+",
+            ".",
+            ".",
+            "+"
+          ],
+          [
+            "+",
+            "+",
+            "+",
+            "+"
+          ]
+        ],
+        "entrance": [
+          1,
+          1
+        ]
+      },
+      "expected": -1
+    }
+  ]
+}
