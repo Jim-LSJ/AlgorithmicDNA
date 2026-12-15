@@ -1,0 +1,138 @@
+{
+  "problemId": 1948,
+  "titleSlug": "delete-duplicate-folders-in-system",
+  "title": "Delete Duplicate Folders in System",
+  "titleZh": "刪除系統中的重複資料夾",
+  "difficulty": "Hard",
+  "rating": 2533.8,
+  "contest": "Weekly Contest 251",
+  "leetcodeUrl": "https://leetcode.com/problems/delete-duplicate-folders-in-system/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Depth-First Search",
+    "Trie",
+    "Sorting",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "paths": "輸入的所有資料夾絕對路徑陣列",
+    "root": "代表檔案系統根目錄的字典樹根節點",
+    "sig_to_id": "將排序後的子樹結構簽章對應至唯一整數編號的雜湊表",
+    "freq": "記錄各非空子樹編號出現次數的雜湊表",
+    "order": "儲存前序走訪節點序列以供反轉為後序的陣列",
+    "stack": "用於迭代走訪字典樹節點的堆疊",
+    "sig": "由排序後的子資料夾名稱與其子樹編號組成的規範簽章元組",
+    "res": "儲存刪除重複資料夾後剩餘路徑的結果陣列",
+    "dfs_stack": "第二階段收集存活路徑與剪枝所使用的深度優先搜尋堆疊"
+  },
+  "complexity": {
+    "time": "O(L + N log N)",
+    "space": "O(L)"
+  },
+  "summary": "採用資料夾字典樹搭配由下而上的規範子樹編號雜湊演算法來標記並刪除重複資料夾。首先將所有輸入路徑插入以根目錄為起點的字典樹中；接著透過迭代式後序走訪，自底向上為每個含有子資料夾的節點計算規範簽章，作法是將其子節點依名稱排序後組成 (子資料夾名稱, 子樹編號) 的元組，並透過雜湊表將每個相異的非空子樹簽章壓縮為唯一正整數編號，同時累計該編號的出現次數；空資料夾的編號保持為 0，永遠不會被判定為重複。第二階段自根目錄向下走訪，只要遇到非空且子樹編號出現次數大於 1 的節點便直接剪枝跳過整棵子樹，其餘節點則將完整路徑加入結果陣列並繼續展開。設 N 為資料夾總數、L 為所有輸入路徑的總元素數，排序與雜湊時間複雜度為 O(L + N log N)，空間複雜度為 O(L)。",
+  "entryPoint": "deleteDuplicateFolder",
+  "devPreview": [
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class _TrieNode:",
+    "    def __init__(self) -> None:",
+    "        self.children: Dict[str, \"_TrieNode\"] = {}",
+    "        self.sid: int = 0",
+    "",
+    "",
+    "class Solution:",
+    "    def deleteDuplicateFolder(self, paths: List[List[str]]) -> List[List[str]]:",
+    "        root = _TrieNode()",
+    "        for path in paths:",
+    "            node = root",
+    "            for folder in path:",
+    "                if folder not in node.children:",
+    "                    node.children[folder] = _TrieNode()  # <- [NEW] 依輸入路徑逐層建立資料夾字典樹節點",
+    "                node = node.children[folder]",
+    "",
+    "        sig_to_id: Dict[Tuple[Tuple[str, int], ...], int] = {}",
+    "        freq: Dict[int, int] = {}",
+    "",
+    "        order: List[_TrieNode] = []",
+    "        stack: List[_TrieNode] = list(root.children.values())",
+    "        while stack:",
+    "            curr = stack.pop()",
+    "            order.append(curr)",
+    "            for child in curr.children.values():",
+    "                stack.append(child)",
+    "",
+    "        for node in reversed(order):  # <- [NEW] 以迭代後序由底向上處理所有子資料夾節點",
+    "            if not node.children:  # <- [NEW] 空資料夾維持編號 0，永遠不會被標記為重複",
+    "                continue",
+    "            sig = tuple((name, child.sid) for name, child in sorted(node.children.items()))  # <- [NEW] 將子資料夾依名稱排序並與子樹編號組成規範簽章",
+    "            if sig not in sig_to_id:",
+    "                sig_to_id[sig] = len(sig_to_id) + 1",
+    "            node.sid = sig_to_id[sig]  # <- [NEW] 為當前非空子樹結構指派唯一整數編號",
+    "            freq[node.sid] = freq.get(node.sid, 0) + 1  # <- [NEW] 累計各子樹編號在整個系統中的出現次數",
+    "",
+    "        res: List[List[str]] = []",
+    "        dfs_stack: List[Tuple[_TrieNode, List[str]]] = [(root, [])]",
+    "        while dfs_stack:",
+    "            node, cur_path = dfs_stack.pop()",
+    "            for name, child in node.children.items():",
+    "                if child.sid != 0 and freq[child.sid] > 1:  # <- [NEW] 若非空子樹編號出現超過一次，直接剪枝跳過整棵子樹",
+    "                    continue",
+    "                next_path = cur_path + [name]",
+    "                res.append(next_path)",
+    "                dfs_stack.append((child, next_path))",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import Dict, List, Tuple\n\n\nclass _TrieNode:\n    def __init__(self) -> None:\n        self.children: Dict[str, \"_TrieNode\"] = {}\n        self.sid: int = 0\n\n\nclass Solution:\n    def deleteDuplicateFolder(self, paths: List[List[str]]) -> List[List[str]]:\n        root = _TrieNode()\n        for path in paths:\n            node = root\n            for folder in path:\n                if folder not in node.children:\n                    [[new|node.children[folder] = _TrieNode()|Build folder trie nodes level by level from input paths|依輸入路徑逐層建立資料夾字典樹節點]]\n                node = node.children[folder]\n\n        sig_to_id: Dict[Tuple[Tuple[str, int], ...], int] = {}\n        freq: Dict[int, int] = {}\n\n        order: List[_TrieNode] = []\n        stack: List[_TrieNode] = list(root.children.values())\n        while stack:\n            curr = stack.pop()\n            order.append(curr)\n            for child in curr.children.values():\n                stack.append(child)\n\n        [[new|for node in reversed(order):|Process all folder nodes bottom-up in iterative post-order|以迭代後序由底向上處理所有子資料夾節點]]\n            [[new|if not node.children:|Keep empty folders at ID 0 so they are never marked duplicate|空資料夾維持編號 0，永遠不會被標記為重複]]\n                continue\n            [[new|sig = tuple((name, child.sid) for name, child in sorted(node.children.items()))|Build canonical sorted subtree signature from child names and subtree IDs|將子資料夾依名稱排序並與子樹編號組成規範簽章]]\n            if sig not in sig_to_id:\n                sig_to_id[sig] = len(sig_to_id) + 1\n            [[new|node.sid = sig_to_id[sig]|Assign canonical integer ID to this non-empty subtree structure|為當前非空子樹結構指派唯一整數編號]]\n            [[new|freq[node.sid] = freq.get(node.sid, 0) + 1|Count occurrences of each non-empty subtree ID across the system|累計各子樹編號在整個系統中的出現次數]]\n\n        res: List[List[str]] = []\n        dfs_stack: List[Tuple[_TrieNode, List[str]]] = [(root, [])]\n        while dfs_stack:\n            node, cur_path = dfs_stack.pop()\n            for name, child in node.children.items():\n                [[new|if child.sid != 0 and freq[child.sid] > 1:|Prune entire subtree when non-empty subtree ID appears more than once|若非空子樹編號出現超過一次，直接剪枝跳過整棵子樹]]\n                    continue\n                next_path = cur_path + [name]\n                res.append(next_path)\n                dfs_stack.append((child, next_path))\n\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "paths": [["a"], ["c"], ["d"], ["a", "b"], ["c", "b"], ["d", "a"]]
+      },
+      "expected": [["d"], ["d", "a"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [["a"], ["c"], ["a", "b"], ["c", "b"], ["a", "b", "x"], ["a", "b", "x", "y"], ["w"], ["w", "y"]]
+      },
+      "expected": [["c"], ["c", "b"], ["a"], ["a", "b"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [["a", "b"], ["c", "d"], ["c"], ["a"]]
+      },
+      "expected": [["c"], ["c", "d"], ["a"], ["a", "b"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [["a"], ["a", "x"], ["a", "x", "y"], ["a", "z"], ["b"], ["b", "x"], ["b", "x", "y"], ["b", "z"]]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [["a"], ["a", "x"], ["a", "x", "y"], ["a", "z"], ["b"], ["b", "x"], ["b", "x", "y"], ["b", "z"], ["b", "w"]]
+      },
+      "expected": [["a"], ["a", "z"], ["b"], ["b", "z"], ["b", "w"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "paths": [["a"], ["b"], ["c"]]
+      },
+      "expected": [["a"], ["b"], ["c"]],
+      "unordered": true
+    }
+  ]
+}

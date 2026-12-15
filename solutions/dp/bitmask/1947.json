@@ -1,0 +1,177 @@
+{
+  "problemId": 1947,
+  "titleSlug": "maximum-compatibility-score-sum",
+  "title": "Maximum Compatibility Score Sum",
+  "titleZh": "最大相容性評分和",
+  "difficulty": "Medium",
+  "rating": 1704.4,
+  "contest": "Weekly Contest 251",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-compatibility-score-sum/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Bitmask",
+    "Hungarian Algorithm",
+    "Bipartite Graph",
+    "Successive Shortest Path Algorithm",
+    "Matching (Graph)",
+    "Perfect Matching",
+    "Minimum-Cost Flow",
+    "Flow Network"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "students": "學生作答紀錄的二維整數陣列",
+    "mentors": "導師作答紀錄的二維整數陣列",
+    "m": "學生與導師的總人數",
+    "n": "問卷的題目總數",
+    "score": "預先計算各學生與導師配對相容性評分的二維查表陣列",
+    "i": "預計算迴圈中的學生索引",
+    "j": "導師索引",
+    "matches": "當前學生與導師相同答案的題數累計",
+    "q": "問卷題目索引",
+    "total_masks": "所有位元遮罩狀態的總數",
+    "popcnt": "預先計算各遮罩二進位中 1 的個數之查表陣列",
+    "dp": "一維動態規劃表，記錄各已指派導師子集遮罩對應的最大相容性評分和",
+    "mask": "代表目前已指派之導師子集的位元遮罩",
+    "student_idx": "當前正在配對導師的學生索引",
+    "best": "當前遮罩狀態下由各前驅轉移求得的最大相容性評分和",
+    "prev": "清除候選導師位元後的前驅位元遮罩狀態",
+    "cand": "由前驅狀態加上當前配對相容性評分所構成的候選總和"
+  },
+  "complexity": {
+    "time": "O(m^2 * n + m * 2^m)",
+    "space": "O(m^2 + 2^m)"
+  },
+  "summary": "本題要求為 m 位學生與 m 位導師建立一對一配對，使所有配對的問卷相容性評分總和最大化，本質上是二分圖最大權重完美匹配問題。由於 m <= 8，可先在 O(m^2 * n) 時間內預先計算二維陣列 score[i][j] 作為學生 i 與導師 j 的相同答案題數，再採用由下而上的一維位元遮罩動態規劃（Bitmask DP）求解。以位元遮罩 mask 表示目前已被指派的導師子集，並透過遞推公式 popcnt[mask] = popcnt[mask >> 1] + (mask & 1) 計算遮罩內 1 的個數（相容 Python 3.9）。當 mask 中恰有 k 個 1 時，代表前 k 位學生已完成指派，因此最後一位被配對的學生索引為 student_idx = popcnt[mask] - 1。對每個在 mask 中為 1 的位元 j，將第 j 位元以 XOR 清除得到前驅狀態 prev = mask ^ (1 << j)，再以 dp[prev] + score[student_idx][j] 更新 dp[mask] 的最大值。初始條件為 dp[0] = 0，最終回傳滿遮罩狀態 dp[(1 << m) - 1]。此演算法的時間複雜度為 O(m^2 * n + m * 2^m)，空間複雜度為 O(m^2 + 2^m)。",
+  "entryPoint": "maxCompatibilitySum",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxCompatibilitySum(self, students: List[List[int]], mentors: List[List[int]]) -> int:",
+    "        m = len(students)",
+    "        n = len(students[0])",
+    "        score = [[0] * m for _ in range(m)]",
+    "        for i in range(m):",
+    "            for j in range(m):",
+    "                matches = 0",
+    "                for q in range(n):",
+    "                    if students[i][q] == mentors[j][q]:",
+    "                        matches += 1",
+    "                score[i][j] = matches  # <- [NEW] 預先計算學生與導師配對的相容性評分表",
+    "",
+    "        total_masks = 1 << m",
+    "        popcnt = [0] * total_masks",
+    "        dp = [0] * total_masks  # <- [MOD] 改採由下而上的一維位元遮罩動態規劃表，記錄已指派導師子集的最大評分和",
+    "",
+    "        for mask in range(1, total_masks):",
+    "            popcnt[mask] = popcnt[mask >> 1] + (mask & 1)  # <- [NEW] 透過右移與最低位元遞推計算 1 的個數，相容 Python 3.9",
+    "            student_idx = popcnt[mask] - 1  # <- [NEW] 由遮罩中已指派導師數量直接推得當前配對的學生索引",
+    "            best = 0",
+    "            for j in range(m):",
+    "                if (mask >> j) & 1:",
+    "                    prev = mask ^ (1 << j)  # <- [MOD] 以 XOR 清除第 j 位元，取得尚未指派該導師前的前驅狀態",
+    "                    cand = dp[prev] + score[student_idx][j]  # <- [MOD] 將前驅狀態總分加上當前學生與導師的相容性評分",
+    "                    if cand > best:",
+    "                        best = cand",
+    "            dp[mask] = best",
+    "",
+    "        return dp[total_masks - 1]  # <- [MOD] 回傳所有導師皆完成配對時的最大相容性評分和"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxCompatibilitySum(self, students: List[List[int]], mentors: List[List[int]]) -> int:\n        m = len(students)\n        n = len(students[0])\n        score = [[0] * m for _ in range(m)]\n        for i in range(m):\n            for j in range(m):\n                matches = 0\n                for q in range(n):\n                    if students[i][q] == mentors[j][q]:\n                        matches += 1\n                [[new|score[i][j] = matches|Precompute pairwise compatibility score between student i and mentor j|預先計算學生與導師配對的相容性評分表]]\n\n        total_masks = 1 << m\n        popcnt = [0] * total_masks\n        [[mod|dp = [0] * total_masks|Use bottom-up 1D bitmask DP table tracking max score sum per assigned mentor subset|改採由下而上的一維位元遮罩動態規劃表，記錄已指派導師子集的最大評分和]]\n\n        for mask in range(1, total_masks):\n            [[new|popcnt[mask] = popcnt[mask >> 1] + (mask & 1)|Compute set-bit count via right shift and LSB for Python 3.9 compatibility|透過右移與最低位元遞推計算 1 的個數，相容 Python 3.9]]\n            [[new|student_idx = popcnt[mask] - 1|Derive the currently paired student index from the count of assigned mentors|由遮罩中已指派導師數量直接推得當前配對的學生索引]]\n            best = 0\n            for j in range(m):\n                if (mask >> j) & 1:\n                    [[mod|prev = mask ^ (1 << j)|Clear bit j via XOR to obtain the predecessor state before assigning mentor j|以 XOR 清除第 j 位元，取得尚未指派該導師前的前驅狀態]]\n                    [[mod|cand = dp[prev] + score[student_idx][j]|Add the compatibility score of pairing student_idx with mentor j to the predecessor sum|將前驅狀態總分加上當前學生與導師的相容性評分]]\n                    if cand > best:\n                        best = cand\n            dp[mask] = best\n\n        [[mod|return dp[total_masks - 1]|Return the maximum compatibility score sum when all mentors are assigned|回傳所有導師皆完成配對時的最大相容性評分和]]\n",
+  "testCases": [
+    {
+      "input": {
+        "students": [
+          [1, 1, 0],
+          [1, 0, 1],
+          [0, 0, 1]
+        ],
+        "mentors": [
+          [1, 0, 0],
+          [0, 0, 1],
+          [1, 1, 0]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "students": [
+          [0, 0],
+          [0, 0],
+          [0, 0]
+        ],
+        "mentors": [
+          [1, 1],
+          [1, 1],
+          [1, 1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "students": [
+          [1, 0, 1, 0]
+        ],
+        "mentors": [
+          [1, 1, 1, 0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "students": [
+          [0]
+        ],
+        "mentors": [
+          [1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "students": [
+          [1, 1, 0, 1],
+          [0, 1, 1, 0],
+          [1, 0, 0, 1],
+          [0, 0, 1, 1]
+        ],
+        "mentors": [
+          [0, 0, 1, 1],
+          [1, 0, 0, 1],
+          [1, 1, 0, 1],
+          [0, 1, 1, 0]
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "students": [
+          [1, 1, 1, 0, 0],
+          [1, 0, 1, 1, 0],
+          [0, 1, 0, 1, 1],
+          [0, 0, 0, 1, 1]
+        ],
+        "mentors": [
+          [1, 1, 0, 0, 0],
+          [0, 1, 0, 0, 1],
+          [1, 0, 1, 1, 1],
+          [0, 0, 1, 1, 0]
+        ]
+      },
+      "expected": 15
+    }
+  ]
+}
