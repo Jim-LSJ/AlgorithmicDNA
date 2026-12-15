@@ -1,0 +1,169 @@
+{
+  "problemId": 1905,
+  "titleSlug": "count-sub-islands",
+  "title": "Count Sub Islands",
+  "titleZh": "統計子島嶼",
+  "difficulty": "Medium",
+  "rating": 1678.7,
+  "contest": "Weekly Contest 246",
+  "leetcodeUrl": "https://leetcode.com/problems/count-sub-islands/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "grid1": "第一個 m x n 二維二元矩陣（1 為陸地，0 為水域），作為覆蓋檢查基準",
+    "grid2": "第二個 m x n 二維二元矩陣，待統計子島嶼數量的目標地圖",
+    "rows": "網格的列數 m",
+    "cols": "網格的行數 n",
+    "directions": "上下左右四個相鄰方向的座標偏移量",
+    "visited": "二維布林矩陣，記錄各網格座標是否已被 BFS 造訪",
+    "sub_islands": "累計符合子島嶼條件的島嶼總數",
+    "r": "外層掃描網格時的列索引",
+    "c": "外層掃描網格時的行索引",
+    "queue": "廣度優先搜尋使用的雙端佇列，存放待展開的陸地座標",
+    "is_sub": "布林旗標，標記當前島嶼是否所有陸地皆位於第一張地圖的陸地上",
+    "cr": "從佇列前端取出的目前格子列索引",
+    "cc": "從佇列前端取出的目前格子行索引",
+    "dr": "四方向偏移量的列位移",
+    "dc": "四方向偏移量的行位移",
+    "nr": "相鄰候選格子的列索引",
+    "nc": "相鄰候選格子的行索引"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "掃描第二張 m x n 二維網格，每當遇到尚未造訪的陸地格子時，啟動迭代式佇列廣度優先搜尋（BFS）走訪整座連通島嶼，以避免在 500 x 500 大網格上發生遞迴深度超限。走訪過程中以布林旗標檢查該島嶼的每一格陸地在第一張網格對應位置是否皆為 1；即使中途發現某格在第一張網格為水域，仍須持續完成整個連通塊的 BFS 標記，避免同一座無效島嶼的剩餘格子被誤判為獨立子島嶼。每完成一座島嶼的搜尋後，若旗標仍為真則將計數加一，最後回傳總數。每個格子至多入列與出列一次，時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "countSubIslands",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countSubIslands(self, grid1: List[List[int]], grid2: List[List[int]]) -> int:",
+    "        rows, cols = len(grid2), len(grid2[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "        visited = [[False] * cols for _ in range(rows)]  # <- [MOD] 將模板的一維造訪陣列改為二維布林矩陣以記錄網格座標",
+    "        sub_islands = 0  # <- [NEW] 記錄符合子島嶼條件的島嶼總數",
+    "",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if grid2[r][c] == 1 and not visited[r][c]:  # <- [NEW] 從 grid2 中每一個尚未造訪的陸地格子啟動 BFS",
+    "                    visited[r][c] = True",
+    "                    queue = deque([(r, c)])",
+    "                    is_sub = grid1[r][c] == 1  # <- [NEW] 檢查起點陸地在 grid1 對應位置是否同樣為陸地",
+    "",
+    "                    while queue:",
+    "                        cr, cc = queue.popleft()",
+    "                        for dr, dc in directions:",
+    "                            nr, nc = cr + dr, cc + dc",
+    "                            if 0 <= nr < rows and 0 <= nc < cols and not visited[nr][nc] and grid2[nr][nc] == 1:  # <- [MOD] 將鄰接表走訪改為四方向邊界內未造訪的 grid2 陸地檢查",
+    "                                visited[nr][nc] = True",
+    "                                if grid1[nr][nc] == 0:",
+    "                                    is_sub = False  # <- [NEW] 若任一格在 grid1 為水域則標記非子島嶼，但仍走完整座島嶼",
+    "                                queue.append((nr, nc))",
+    "",
+    "                    if is_sub:",
+    "                        sub_islands += 1  # <- [NEW] 整座島嶼皆被 grid1 陸地涵蓋時才將子島嶼計數加一",
+    "",
+    "        return sub_islands"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def countSubIslands(self, grid1: List[List[int]], grid2: List[List[int]]) -> int:\n        rows, cols = len(grid2), len(grid2[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n        [[mod|visited = [[False] * cols for _ in range(rows)]|Use a 2D boolean matrix instead of a 1D array to track visited grid cells|將模板的一維造訪陣列改為二維布林矩陣以記錄網格座標]]\n        [[new|sub_islands = 0|Track total count of valid sub-islands in grid2|記錄符合子島嶼條件的島嶼總數]]\n\n        for r in range(rows):\n            for c in range(cols):\n                [[new|if grid2[r][c] == 1 and not visited[r][c]:|Start BFS from each unvisited land cell in grid2|從 grid2 中每一個尚未造訪的陸地格子啟動 BFS]]\n                    visited[r][c] = True\n                    queue = deque([(r, c)])\n                    [[new|is_sub = grid1[r][c] == 1|Check if the starting land cell is also land in grid1|檢查起點陸地在 grid1 對應位置是否同樣為陸地]]\n\n                    while queue:\n                        cr, cc = queue.popleft()\n                        for dr, dc in directions:\n                            nr, nc = cr + dr, cc + dc\n                            [[mod|if 0 <= nr < rows and 0 <= nc < cols and not visited[nr][nc] and grid2[nr][nc] == 1:|Check in-bounds unvisited 4-directional land neighbors in grid2 instead of adjacency list|將鄰接表走訪改為四方向邊界內未造訪的 grid2 陸地檢查]]\n                                visited[nr][nc] = True\n                                if grid1[nr][nc] == 0:\n                                    [[new|is_sub = False|Mark island invalid if any cell is water in grid1 while still finishing BFS|若任一格在 grid1 為水域則標記非子島嶼，但仍走完整座島嶼]]\n                                queue.append((nr, nc))\n\n                    if is_sub:\n                        [[new|sub_islands += 1|Increment count only when every cell of the island is covered by grid1|整座島嶼皆被 grid1 陸地涵蓋時才將子島嶼計數加一]]\n\n        return sub_islands\n",
+  "testCases": [
+    {
+      "input": {
+        "grid1": [
+          [1, 1, 1, 0, 0],
+          [0, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0],
+          [1, 1, 0, 1, 1]
+        ],
+        "grid2": [
+          [1, 1, 1, 0, 0],
+          [0, 0, 1, 1, 1],
+          [0, 1, 0, 0, 0],
+          [1, 0, 1, 1, 0],
+          [0, 1, 0, 1, 0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid1": [
+          [1, 0, 1, 0, 1],
+          [1, 1, 1, 1, 1],
+          [0, 0, 0, 0, 0],
+          [1, 1, 1, 1, 1],
+          [1, 0, 1, 0, 1]
+        ],
+        "grid2": [
+          [0, 0, 0, 0, 0],
+          [1, 1, 1, 1, 1],
+          [0, 1, 0, 1, 0],
+          [0, 1, 0, 1, 0],
+          [1, 0, 0, 0, 1]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid1": [
+          [1]
+        ],
+        "grid2": [
+          [1]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid1": [
+          [0]
+        ],
+        "grid2": [
+          [1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid1": [
+          [1, 1],
+          [1, 1]
+        ],
+        "grid2": [
+          [0, 0],
+          [0, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid1": [
+          [0, 1, 1],
+          [1, 1, 1]
+        ],
+        "grid2": [
+          [1, 1, 1],
+          [1, 0, 1]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

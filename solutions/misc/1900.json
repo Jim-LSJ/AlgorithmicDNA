@@ -1,0 +1,139 @@
+{
+  "problemId": 1900,
+  "titleSlug": "the-earliest-and-latest-rounds-where-players-compete",
+  "title": "The Earliest and Latest Rounds Where Players Compete",
+  "titleZh": "最佳運動員的比拚回合",
+  "difficulty": "Hard",
+  "rating": 2454.8,
+  "contest": "Weekly Contest 245",
+  "leetcodeUrl": "https://leetcode.com/problems/the-earliest-and-latest-rounds-where-players-compete/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Memoization"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "初始參賽運動員總數",
+    "firstPlayer": "第一位最佳運動員的初始 1-indexed 位置",
+    "secondPlayer": "第二位最佳運動員的初始 1-indexed 位置",
+    "rem": "當前對戰回合剩餘的運動員人數",
+    "first": "當前對戰回合中較左側最佳運動員的 1-indexed 位置",
+    "second": "當前對戰回合中較右側最佳運動員的 1-indexed 位置",
+    "next_rem": "下一回合晉級的運動員人數",
+    "earliest": "兩位最佳運動員最早相遇的回合數",
+    "latest": "兩位最佳運動員最晚相遇的回合數",
+    "s_mirror": "右側強者在左半部的對稱對手位置",
+    "mid_winners": "介於對稱對手與右側強者之間固定晉級的人數",
+    "i": "排在左側強者之前並晉級下一回合的勝者數",
+    "j": "自由配對區間內晉級下一回合的勝者數"
+  },
+  "complexity": {
+    "time": "O(n^4)",
+    "space": "O(n^2)"
+  },
+  "summary": "採用記憶化搜尋（Top-Down DP）結合對稱正規化。定義狀態 dp(rem, first, second) 回傳在剩餘 rem 位運動員、兩位強者位於 1-indexed 位置 first 與 second（first < second）時，最早與最晚相遇的回合數。若 first + second == rem + 1，兩人本輪直接對決，回傳 (1, 1)；若 first + second > rem + 1，將整排左右鏡像翻轉為 (rem + 1 - second, rem + 1 - first) 而不影響結果，藉此保證 first 嚴格位於左半部且比 second 更靠近邊緣。設下一輪人數 next_rem = (rem + 1) // 2，分兩類轉移：（1）若 second <= next_rem，兩者皆在左半部（或 second 為輪空的中間位），枚舉 first 左側晉級人數 i 與兩者之間晉級人數 j，下一輪位置為 (i + 1, i + j + 2)；（2）若 second > next_rem，設其對稱對手為 s_mirror = rem + 1 - second，則 s_mirror 必敗於 second，且嚴格介於 s_mirror 與 second 之間的選手皆彼此配對（含奇數時的輪空位），固定產生 mid_winners = (second - s_mirror) // 2 位勝者，因此枚舉 first 左側勝者數 i 與 first 到 s_mirror 之間的勝者數 j，下一輪位置為 (i + 1, i + j + mid_winners + 2)。因 rem 每輪折半，總狀態數依等比級數收斂為 O(n^2)，總轉移量為 O(n^4)，在 n <= 28 下可極速求解。",
+  "entryPoint": "earliestAndLatest",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def earliestAndLatest(self, n: int, firstPlayer: int, secondPlayer: int) -> List[int]:",
+    "        @lru_cache(maxsize=None)",
+    "        def dp(rem: int, first: int, second: int) -> Tuple[int, int]:",
+    "            if first + second == rem + 1:  # <- [NEW] 終止條件：兩位強者剛好對稱配對，於本回合直接相遇",
+    "                return (1, 1)",
+    "            if first + second > rem + 1:",
+    "                return dp(rem, rem + 1 - second, rem + 1 - first)  # <- [NEW] 利用左右對稱性鏡像翻轉，確保左側強者更靠近邊緣",
+    "",
+    "            next_rem = (rem + 1) // 2  # <- [NEW] 計算下一回合晉級人數（奇數時包含中間輪空選手）",
+    "            earliest = rem",
+    "            latest = 0",
+    "",
+    "            if second <= next_rem:  # <- [NEW] 情況一：兩位強者皆位於左半部（或右側強者剛好在中間輪空位）",
+    "                for i in range(first):",
+    "                    for j in range(second - first):",
+    "                        e, l = dp(next_rem, i + 1, i + j + 2)  # <- [NEW] 枚舉左側與中間區間晉級人數，轉移至下一回合位置",
+    "                        if e + 1 < earliest:",
+    "                            earliest = e + 1",
+    "                        if l + 1 > latest:",
+    "                            latest = l + 1",
+    "            else:",
+    "                s_mirror = rem + 1 - second  # <- [NEW] 情況二：求出右側強者在左半部的對稱對手位置（該對手必敗）",
+    "                mid_winners = (second - s_mirror) // 2  # <- [NEW] 介於對稱對手與右側強者之間兩兩互打，固定產生的晉級人數",
+    "                for i in range(first):",
+    "                    for j in range(s_mirror - first):",
+    "                        e, l = dp(next_rem, i + 1, i + j + mid_winners + 2)  # <- [NEW] 將固定晉級人數計入間距，轉移至下一回合位置",
+    "                        if e + 1 < earliest:",
+    "                            earliest = e + 1",
+    "                        if l + 1 > latest:",
+    "                            latest = l + 1",
+    "",
+    "            return (earliest, latest)",
+    "",
+    "        return list(dp(n, firstPlayer, secondPlayer))"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def earliestAndLatest(self, n: int, firstPlayer: int, secondPlayer: int) -> List[int]:\n        @lru_cache(maxsize=None)\n        def dp(rem: int, first: int, second: int) -> Tuple[int, int]:\n            [[new|if first + second == rem + 1:|Base case where the two players face each other in this round|終止條件：兩位強者剛好對稱配對，於本回合直接相遇]]\n                return (1, 1)\n            if first + second > rem + 1:\n                [[new|return dp(rem, rem + 1 - second, rem + 1 - first)|Mirror positions by symmetry so first is strictly closer to the left edge|利用左右對稱性鏡像翻轉，確保左側強者更靠近邊緣]]\n\n            [[new|next_rem = (rem + 1) // 2|Compute next round player count including any middle bye|計算下一回合晉級人數（奇數時包含中間輪空選手）]]\n            earliest = rem\n            latest = 0\n\n            [[new|if second <= next_rem:|Case 1 where both players are in the left half or second holds the middle bye|情況一：兩位強者皆位於左半部（或右側強者剛好在中間輪空位）]]\n                for i in range(first):\n                    for j in range(second - first):\n                        [[new|e, l = dp(next_rem, i + 1, i + j + 2)|Transition with i winners before first and j winners between first and second|枚舉左側與中間區間晉級人數，轉移至下一回合位置]]\n                        if e + 1 < earliest:\n                            earliest = e + 1\n                        if l + 1 > latest:\n                            latest = l + 1\n            else:\n                [[new|s_mirror = rem + 1 - second|Case 2 mirror opponent of second in the left half who must lose|情況二：求出右側強者在左半部的對稱對手位置（該對手必敗）]]\n                [[new|mid_winners = (second - s_mirror) // 2|Fixed number of winners from self-paired players strictly between s_mirror and second|介於對稱對手與右側強者之間兩兩互打，固定產生的晉級人數]]\n                for i in range(first):\n                    for j in range(s_mirror - first):\n                        [[new|e, l = dp(next_rem, i + 1, i + j + mid_winners + 2)|Transition adding fixed middle winners to the gap before second|將固定晉級人數計入間距，轉移至下一回合位置]]\n                        if e + 1 < earliest:\n                            earliest = e + 1\n                        if l + 1 > latest:\n                            latest = l + 1\n\n            return (earliest, latest)\n\n        return list(dp(n, firstPlayer, secondPlayer))\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 11,
+        "firstPlayer": 2,
+        "secondPlayer": 4
+      },
+      "expected": [3, 4]
+    },
+    {
+      "input": {
+        "n": 5,
+        "firstPlayer": 1,
+        "secondPlayer": 5
+      },
+      "expected": [1, 1]
+    },
+    {
+      "input": {
+        "n": 2,
+        "firstPlayer": 1,
+        "secondPlayer": 2
+      },
+      "expected": [1, 1]
+    },
+    {
+      "input": {
+        "n": 28,
+        "firstPlayer": 1,
+        "secondPlayer": 2
+      },
+      "expected": [5, 5]
+    },
+    {
+      "input": {
+        "n": 28,
+        "firstPlayer": 2,
+        "secondPlayer": 27
+      },
+      "expected": [1, 1]
+    },
+    {
+      "input": {
+        "n": 28,
+        "firstPlayer": 10,
+        "secondPlayer": 20
+      },
+      "expected": [2, 5]
+    },
+    {
+      "input": {
+        "n": 27,
+        "firstPlayer": 4,
+        "secondPlayer": 20
+      },
+      "expected": [2, 5]
+    }
+  ]
+}
