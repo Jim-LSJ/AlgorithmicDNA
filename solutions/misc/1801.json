@@ -1,0 +1,208 @@
+{
+  "problemId": 1801,
+  "titleSlug": "number-of-orders-in-the-backlog",
+  "title": "Number of Orders in the Backlog",
+  "titleZh": "積壓訂單中的訂單總數",
+  "difficulty": "Medium",
+  "rating": 1711.1,
+  "contest": "Weekly Contest 233",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-orders-in-the-backlog/",
+  "officialTags": [
+    "Array",
+    "Heap (Priority Queue)",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "orders": "依序輸入的訂單清單，每筆包含價格、數量與買賣類型",
+    "MOD": "結果取餘數所用的模數 10^9 + 7",
+    "buy_heap": "以負價格模擬最大堆積的積壓買單優先佇列",
+    "sell_heap": "以原價格維護最小堆積的積壓賣單優先佇列",
+    "price": "當前訂單的價格",
+    "amount": "當前訂單尚未撮合的剩餘數量",
+    "order_type": "訂單類型（0 為買單，1 為賣單）",
+    "matched": "本次與對手盤堆頂訂單撮合成交的數量",
+    "total": "所有訂單處理完畢後的積壓訂單總數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用雙堆積（Dual-Heap）模擬限價訂單簿撮合流程。維護兩個優先佇列：`buy_heap` 以負價格 `[-price, amount]` 模擬最大堆積，隨時可取得出價最高的積壓買單；`sell_heap` 以 `[price, amount]` 作為最小堆積，隨時可取得要價最低的積壓賣單。依序處理每筆訂單：若為買單（`order_type == 0`），當剩餘數量大於 0 且 `sell_heap` 堆頂賣價小於等於當前買價時，持續以兩者數量的較小值進行撮合，扣除雙方數量並在堆頂賣單耗盡時彈出；若仍有剩餘買單則推入 `buy_heap`。若為賣單（`order_type == 1`），則對稱地與 `buy_heap` 中最高買價大於等於當前賣價的買單持續撮合，剩餘賣單推入 `sell_heap`。每筆輸入訂單最多入堆一次、出堆一次，整體時間複雜度為 O(n log n)，空間複雜度為 O(n)，最後加總雙堆積剩餘數量並對 10^9 + 7 取餘數。",
+  "entryPoint": "getNumberOfBacklogOrders",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def getNumberOfBacklogOrders(self, orders: List[List[int]]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        buy_heap: List[List[int]] = []",
+    "        sell_heap: List[List[int]] = []",
+    "",
+    "        for price, amount, order_type in orders:",
+    "            if order_type == 0:",
+    "                while amount > 0 and sell_heap and sell_heap[0][0] <= price:  # <- [NEW] 買單持續與最低價且不超過買價的積壓賣單撮合",
+    "                    matched = min(amount, sell_heap[0][1])",
+    "                    amount -= matched",
+    "                    sell_heap[0][1] -= matched",
+    "                    if sell_heap[0][1] == 0:",
+    "                        heapq.heappop(sell_heap)",
+    "                if amount > 0:",
+    "                    heapq.heappush(buy_heap, [-price, amount])  # <- [NEW] 剩餘買單以負價格推入最大堆積",
+    "            else:",
+    "                while amount > 0 and buy_heap and -buy_heap[0][0] >= price:  # <- [NEW] 賣單持續與最高價且不低於賣價的積壓買單撮合",
+    "                    matched = min(amount, buy_heap[0][1])",
+    "                    amount -= matched",
+    "                    buy_heap[0][1] -= matched",
+    "                    if buy_heap[0][1] == 0:",
+    "                        heapq.heappop(buy_heap)",
+    "                if amount > 0:",
+    "                    heapq.heappush(sell_heap, [price, amount])  # <- [NEW] 剩餘賣單以原價格推入最小堆積",
+    "",
+    "        total = sum(amount for _, amount in buy_heap) + sum(amount for _, amount in sell_heap)  # <- [NEW] 加總買賣雙堆積中所有未成交的積壓訂單數量",
+    "        return total % MOD"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def getNumberOfBacklogOrders(self, orders: List[List[int]]) -> int:\n        MOD = 10**9 + 7\n        buy_heap: List[List[int]] = []\n        sell_heap: List[List[int]] = []\n\n        for price, amount, order_type in orders:\n            if order_type == 0:\n                [[new|while amount > 0 and sell_heap and sell_heap[0][0] <= price:|Match buy order against lowest-priced eligible sell orders|買單持續與最低價且不超過買價的積壓賣單撮合]]\n                    matched = min(amount, sell_heap[0][1])\n                    amount -= matched\n                    sell_heap[0][1] -= matched\n                    if sell_heap[0][1] == 0:\n                        heapq.heappop(sell_heap)\n                if amount > 0:\n                    [[new|heapq.heappush(buy_heap, [-price, amount])|Push remaining buy order into max-heap using negated price|剩餘買單以負價格推入最大堆積]]\n            else:\n                [[new|while amount > 0 and buy_heap and -buy_heap[0][0] >= price:|Match sell order against highest-priced eligible buy orders|賣單持續與最高價且不低於賣價的積壓買單撮合]]\n                    matched = min(amount, buy_heap[0][1])\n                    amount -= matched\n                    buy_heap[0][1] -= matched\n                    if buy_heap[0][1] == 0:\n                        heapq.heappop(buy_heap)\n                if amount > 0:\n                    [[new|heapq.heappush(sell_heap, [price, amount])|Push remaining sell order into min-heap|剩餘賣單以原價格推入最小堆積]]\n\n        [[new|total = sum(amount for _, amount in buy_heap) + sum(amount for _, amount in sell_heap)|Sum remaining backlog quantities across both heaps|加總買賣雙堆積中所有未成交的積壓訂單數量]]\n        return total % MOD\n",
+  "testCases": [
+    {
+      "input": {
+        "orders": [
+          [
+            10,
+            5,
+            0
+          ],
+          [
+            15,
+            2,
+            1
+          ],
+          [
+            25,
+            1,
+            1
+          ],
+          [
+            30,
+            4,
+            0
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "orders": [
+          [
+            7,
+            1000000000,
+            1
+          ],
+          [
+            15,
+            3,
+            0
+          ],
+          [
+            5,
+            999999995,
+            0
+          ],
+          [
+            5,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 999999984
+    },
+    {
+      "input": {
+        "orders": [
+          [
+            10,
+            5,
+            0
+          ],
+          [
+            10,
+            5,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "orders": [
+          [
+            5,
+            3,
+            0
+          ],
+          [
+            8,
+            4,
+            0
+          ],
+          [
+            10,
+            2,
+            1
+          ],
+          [
+            12,
+            6,
+            1
+          ]
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "orders": [
+          [
+            20,
+            3,
+            0
+          ],
+          [
+            15,
+            4,
+            0
+          ],
+          [
+            10,
+            5,
+            0
+          ],
+          [
+            12,
+            6,
+            1
+          ],
+          [
+            18,
+            2,
+            1
+          ],
+          [
+            25,
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}

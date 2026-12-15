@@ -1,0 +1,109 @@
+{
+  "problemId": 1802,
+  "titleSlug": "maximum-value-at-a-given-index-in-a-bounded-array",
+  "title": "Maximum Value at a Given Index in a Bounded Array",
+  "titleZh": "有界陣列中指定索引處的最大值",
+  "difficulty": "Medium",
+  "rating": 1929.3,
+  "contest": "Weekly Contest 233",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-value-at-a-given-index-in-a-bounded-array/",
+  "officialTags": [
+    "Math",
+    "Binary Search",
+    "Greedy"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "variableMapping": {
+    "n": "目標陣列的總長度",
+    "index": "欲最大化元素值的目標索引",
+    "maxSum": "陣列所有正整數元素的總和上限",
+    "side_sum": "計算峰值單側最小元素總和的輔助函式",
+    "peak": "目標索引處的候選峰值",
+    "count": "目標索引單側需要填入的元素數量",
+    "is_feasible": "單調可行性檢查函式，驗證指定峰值能否滿足總和上限",
+    "val": "當前測試放置於目標索引的候選數值",
+    "left": "半開搜尋區間的左邊界，收斂後減 1 即為最大可行值",
+    "right": "半開搜尋區間的右邊界（不含），初始為總和上限加 1",
+    "mid": "當前二分搜尋測試的候選峰值"
+  },
+  "complexity": {
+    "time": "O(log(maxSum))",
+    "space": "O(1)"
+  },
+  "summary": "為了讓目標索引處的數值盡可能大且總和不超過上限，貪心策略是從峰值向左右兩側每次遞減 1，遞減至 1 後剩餘位置全填 1。由於目標值越大所需的最小陣列總和越嚴格，可行性具備單調性，因此可在答案值域 [1, maxSum] 上套用最大化可行解二分搜尋（solution-space_2），並以等差數列公式在 O(1) 時間內計算兩側最小總和。時間複雜度為 O(log(maxSum))，額外空間複雜度為 O(1)。",
+  "entryPoint": "maxValue",
+  "devPreview": [
+    "class Solution:",
+    "    def maxValue(self, n: int, index: int, maxSum: int) -> int:",
+    "        def side_sum(peak: int, count: int) -> int:  # <- [NEW] 計算單側長度 count 的最小總和：從 peak - 1 遞減至最低 1",
+    "            if peak - 1 >= count:",
+    "                return (peak - 1 + peak - count) * count // 2",
+    "            return (peak - 1) * peak // 2 + (count - (peak - 1))",
+    "",
+    "        def is_feasible(val: int) -> bool:  # <- [NEW] 可行性檢查：驗證在 index 處放置 val 時，整體最小總和是否不超過 maxSum",
+    "            return val + side_sum(val, index) + side_sum(val, n - 1 - index) <= maxSum  # <- [NEW] 加總峰值與左右兩側最小總和，檢查是否不超過 maxSum",
+    "",
+    "        left, right = 1, maxSum + 1  # <- [MOD] 設定半開搜尋區間 [1, maxSum + 1)，搜尋 index 處的最大可行值",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left - 1"
+  ],
+  "annotatedCode": "class Solution:\n    def maxValue(self, n: int, index: int, maxSum: int) -> int:\n        [[new|def side_sum(peak: int, count: int) -> int:|Compute minimum sum of count positive integers decreasing by 1 from peak - 1 (clamped at 1)|計算單側長度 count 的最小總和：從 peak - 1 遞減至最低 1]]\n            if peak - 1 >= count:\n                return (peak - 1 + peak - count) * count // 2\n            return (peak - 1) * peak // 2 + (count - (peak - 1))\n\n        [[new|def is_feasible(val: int) -> bool:|Feasibility check: verify whether placing val at index fits within maxSum|可行性檢查：驗證在 index 處放置 val 時，整體最小總和是否不超過 maxSum]]\n            [[new|return val + side_sum(val, index) + side_sum(val, n - 1 - index) <= maxSum|Combine peak with minimum left and right side sums against maxSum|加總峰值與左右兩側最小總和，檢查是否不超過 maxSum]]\n\n        left, right = [[mod|1, maxSum + 1|Set half-open search range [1, maxSum + 1) for the maximum feasible value at index|設定半開搜尋區間 [1, maxSum + 1)，搜尋 index 處的最大可行值]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        return left - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "index": 2,
+        "maxSum": 6
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 6,
+        "index": 1,
+        "maxSum": 10
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 1,
+        "index": 0,
+        "maxSum": 100
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "n": 5,
+        "index": 0,
+        "maxSum": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 8,
+        "index": 7,
+        "maxSum": 14
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 1000000000,
+        "index": 500000000,
+        "maxSum": 1000000000
+      },
+      "expected": 1
+    }
+  ]
+}
