@@ -1,0 +1,124 @@
+{
+  "problemId": 1697,
+  "titleSlug": "checking-existence-of-edge-length-limited-paths",
+  "title": "Checking Existence of Edge Length Limited Paths",
+  "titleZh": "檢查邊長度限制的路徑是否存在",
+  "difficulty": "Hard",
+  "rating": 2300.2,
+  "contest": "Weekly Contest 220",
+  "leetcodeUrl": "https://leetcode.com/problems/checking-existence-of-edge-length-limited-paths/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Union-Find",
+    "Graph Theory",
+    "Sorting"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "n": "圖中的節點總數（編號 0 至 n - 1）",
+    "edgeList": "無向邊清單，每條邊為 [u, v, dis]",
+    "queries": "查詢清單，每筆查詢為 [p, q, limit]",
+    "parent": "並查集的父節點陣列",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "indexed_queries": "附帶原始索引並依限制值由小到大排序的查詢清單",
+    "ans": "對應各筆原始查詢順序的布林結果陣列",
+    "edge_idx": "指向下一條尚未合併之邊的雙指標索引",
+    "q_idx": "目前處理之查詢的原始索引",
+    "p": "查詢路徑的起點節點編號",
+    "q": "查詢路徑的終點節點編號",
+    "limit": "查詢允許的邊權重嚴格上限"
+  },
+  "complexity": {
+    "time": "O(E log E + Q log Q + (n + E + Q) * alpha(n))",
+    "space": "O(n + Q)"
+  },
+  "summary": "本題要求判斷多組起點與終點之間，是否存在一條所有邊權重皆嚴格小於 limit 的路徑。若對每筆查詢獨立建圖會超時，因此採用離線查詢排序搭配並查集（Union-Find）與雙指標演算法：先將邊清單依權重由小到大排序，並將查詢附帶原始索引後依 limit 由小到大排序；接著依序處理每筆查詢，利用雙指標漸進將所有權重嚴格小於目前 limit 的邊加入並查集合併，最後透過 find 函式判斷兩端點是否屬於同一連通分量，並將結果寫回原始索引位置。",
+  "entryPoint": "distanceLimitedPathsExist",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def distanceLimitedPathsExist(self, n: int, edgeList: List[List[int]], queries: List[List[int]]) -> List[bool]:",
+    "        parent = [i for i in range(n)]",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        edgeList.sort(key=lambda e: e[2])  # <- [NEW] 依邊權重由小到大排序，以便漸進式合併",
+    "        indexed_queries = sorted(enumerate(queries), key=lambda x: x[1][2])  # <- [NEW] 離線將查詢依限制值排序並保留原始索引",
+    "",
+    "        ans = [False] * len(queries)",
+    "        edge_idx = 0",
+    "",
+    "        for q_idx, (p, q, limit) in indexed_queries:",
+    "            while edge_idx < len(edgeList) and edgeList[edge_idx][2] < limit:  # <- [MOD] 僅漸進合併權重嚴格小於 limit 的邊，取代一次合併全部邊",
+    "                union(edgeList[edge_idx][0], edgeList[edge_idx][1])",
+    "                edge_idx += 1",
+    "            ans[q_idx] = find(p) == find(q)  # <- [MOD] 檢查 p 與 q 是否連通並寫回原索引，取代統計連通分量數",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def distanceLimitedPathsExist(self, n: int, edgeList: List[List[int]], queries: List[List[int]]) -> List[bool]:\n        parent = [i for i in range(n)]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        [[new|edgeList.sort(key=lambda e: e[2])|Sort edges ascending by weight for incremental Union-Find|依邊權重由小到大排序，以便漸進式合併]]\n        [[new|indexed_queries = sorted(enumerate(queries), key=lambda x: x[1][2])|Sort queries offline by limit while preserving original indices|離線將查詢依限制值排序並保留原始索引]]\n\n        ans = [False] * len(queries)\n        edge_idx = 0\n\n        for q_idx, (p, q, limit) in indexed_queries:\n            [[mod|while edge_idx < len(edgeList) and edgeList[edge_idx][2] < limit:|Incrementally union only edges strictly shorter than limit instead of all edges|僅漸進合併權重嚴格小於 limit 的邊，取代一次合併全部邊]]\n                union(edgeList[edge_idx][0], edgeList[edge_idx][1])\n                edge_idx += 1\n            [[mod|ans[q_idx] = find(p) == find(q)|Check connectivity of p and q for each query instead of counting components|檢查 p 與 q 是否連通並寫回原索引，取代統計連通分量數]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "edgeList": [
+          [0, 1, 2],
+          [1, 2, 4],
+          [2, 0, 8],
+          [1, 0, 16]
+        ],
+        "queries": [
+          [0, 1, 2],
+          [0, 2, 5]
+        ]
+      },
+      "expected": [false, true]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edgeList": [
+          [0, 1, 10],
+          [1, 2, 5],
+          [2, 3, 9],
+          [3, 4, 13]
+        ],
+        "queries": [
+          [0, 4, 14],
+          [1, 4, 13]
+        ]
+      },
+      "expected": [true, false]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edgeList": [
+          [0, 1, 10],
+          [0, 1, 3],
+          [1, 2, 4]
+        ],
+        "queries": [
+          [0, 2, 5],
+          [0, 1, 4],
+          [0, 1, 3],
+          [0, 3, 100]
+        ]
+      },
+      "expected": [true, true, false, false]
+    }
+  ]
+}
