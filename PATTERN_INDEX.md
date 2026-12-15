@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1906`
-- **Solved Problems**: `1460` (total solution entries: `1461`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `445`
+- **Next Problem ID**: `1913`
+- **Solved Problems**: `1465` (total solution entries: `1466`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `447`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 660 | **Rating Avg (Min–Max)**: 1579 (1084–3018)
+- **Count**: 665 | **Rating Avg (Min–Max)**: 1582 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -822,3 +822,8 @@
 - [#1900 The Earliest and Latest Rounds Where Players Compete](solutions/misc/1900.json) (Rating: 2454.8)
 - [#1903 Largest Odd Number in String](solutions/misc/1903.json) (Rating: 1248.9)
 - [#1904 The Number of Full Rounds You Have Played](solutions/misc/1904.json) (Rating: 1498.2)
+- [#1906 Minimum Absolute Difference Queries](solutions/misc/1906.json) (Rating: 2146.6)
+- [#1909 Remove One Element to Make the Array Strictly Increasing](solutions/misc/1909.json) (Rating: 1461.3)
+- [#1910 Remove All Occurrences of a Substring](solutions/misc/1910.json) (Rating: 1460.9)
+- [#1911 Maximum Alternating Subsequence Sum](solutions/misc/1911.json) (Rating: 1785.7)
+- [#1912 Design Movie Rental System](solutions/misc/1912.json) (Rating: 2181.8)
