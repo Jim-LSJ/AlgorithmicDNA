@@ -36,7 +36,7 @@
     "time": "O(V^2)",
     "space": "O(V + E)"
   },
-  "summary": "利用有根樹中祖先與後代關係的度數性質求解。先將 pairs 轉為無向鄰接集合 adj，設總節點數為 V。任何合法有根樹的根節點必為所有其他節點的祖先，故必存在至少一個度數等於 V - 1 的節點作為根；若不存在則直接回傳 0。對於非根節點 node，其所有祖先與後代皆與其相鄰，且直接父節點 parent 的鄰接集合必然包含 node 的所有其他鄰居（即度數滿足 deg(parent) >= deg(node)）。因此只需在 node 的鄰居中挑選度數不小於 curr_deg 且最小者作為 parent，並逐一檢查 node 的其餘鄰居是否皆屬於 adj[parent]；只要任一節點找不到合法父節點或違反包含關係，便無法構成合法樹而回傳 0。若存在某組父子節點滿足 parent_deg == curr_deg，代表兩者在樹中上下位置可互換，合法方案數大於 1，將結果設為 2。設 V 為節點數、E 為配對數，每個節點掃描其鄰居驗證子集關係，總時間複雜度為 O(V^2)，空間複雜度為 O(V + E)。",
+  "summary": "利用有根樹中祖先與後代關係的度數性質與嚴格全序求解。先將 pairs 轉為無向鄰接集合 adj，設總節點數為 V。任何合法有根樹的根節點必與其餘所有節點相鄰（度數為 V - 1），我們在所有候選根節點中挑選編號最大者作為 root；若不存在則直接回傳 0。對於非根節點 node，其直接父節點 parent 的鄰接集合必包含 node 的所有其他鄰居（度數滿足 deg(parent) >= deg(node)）。為避免同度數的雙生節點互選為父節點而形成環、繞過祖先子集檢查，我們以 (度數, 節點編號) 建立嚴格全序：在鄰居中挑選嚴格大於 (curr_deg, node) 且最小者作為 parent，再檢查 node 的其餘鄰居是否皆屬於 adj[parent]；若找不到合法 parent 或違反包含關係則回傳 0。若存在某組父子節點滿足 parent_deg == curr_deg，代表兩者位置可互換，將結果設為 2。設 V 為節點數、E 為配對數，總時間複雜度為 O(V^2)，空間複雜度為 O(V + E)。",
   "entryPoint": "checkWays",
   "devPreview": [
     "from collections import defaultdict",
@@ -51,11 +51,7 @@
     "            adj[v].add(u)",
     "",
     "        total = len(adj)",
-    "        root = -1",
-    "        for node, neighbors in adj.items():",
-    "            if len(neighbors) == total - 1:  # <- [NEW] 根節點必須與其餘所有節點皆存在祖先或後代關係",
-    "                root = node",
-    "                break",
+    "        root = max((node for node, neighbors in adj.items() if len(neighbors) == total - 1), default=-1)  # <- [NEW] 在度數為 V - 1 的候選根中選編號最大者，確保嚴格全序",
     "        if root == -1:",
     "            return 0",
     "",
@@ -68,7 +64,7 @@
     "            parent_deg = total + 1",
     "            for nbr in neighbors:",
     "                nbr_deg = len(adj[nbr])",
-    "                if curr_deg <= nbr_deg < parent_deg:  # <- [NEW] 在度數不小於當前節點的鄰居中，挑選度數最小者作為直接父節點",
+    "                if (curr_deg, node) < (nbr_deg, nbr) < (parent_deg, parent):  # <- [NEW] 依 (度數, 編號) 嚴格全序挑選最小合法父節點，避免同度數雙生節點互指成環",
     "                    parent = nbr",
     "                    parent_deg = nbr_deg",
     "            if parent == -1:",
@@ -80,7 +76,7 @@
     "                ans = 2",
     "        return ans"
   ],
-  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List, Set\n\n\nclass Solution:\n    def checkWays(self, pairs: List[List[int]]) -> int:\n        [[new|adj: Dict[int, Set[int]] = defaultdict(set)|Build adjacency sets for all ancestor-descendant pairs|建立鄰接集合記錄每個節點的所有祖先與後代關係]]\n        for u, v in pairs:\n            adj[u].add(v)\n            adj[v].add(u)\n\n        total = len(adj)\n        root = -1\n        for node, neighbors in adj.items():\n            [[new|if len(neighbors) == total - 1:|Root must be comparable with every other node in the tree|根節點必須與其餘所有節點皆存在祖先或後代關係]]\n                root = node\n                break\n        if root == -1:\n            return 0\n\n        ans = 1\n        for node, neighbors in adj.items():\n            if node == root:\n                continue\n            curr_deg = len(neighbors)\n            parent = -1\n            parent_deg = total + 1\n            for nbr in neighbors:\n                nbr_deg = len(adj[nbr])\n                [[new|if curr_deg <= nbr_deg < parent_deg:|Pick neighbor with smallest degree >= curr_deg as immediate parent|在度數不小於當前節點的鄰居中，挑選度數最小者作為直接父節點]]\n                    parent = nbr\n                    parent_deg = nbr_deg\n            if parent == -1:\n                return 0\n            for nbr in neighbors:\n                [[new|if nbr != parent and nbr not in adj[parent]:|Every neighbor of node must also be a neighbor of its parent|當前節點的所有鄰居（父節點除外）皆須屬於父節點的鄰接集合]]\n                    return 0\n            [[new|if parent_deg == curr_deg:|Equal degree means node and parent are interchangeable, yielding multiple trees|父子度數相等表示兩者位置可互換，合法樹方案數大於 1]]\n                ans = 2\n        return ans\n",
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List, Set\n\n\nclass Solution:\n    def checkWays(self, pairs: List[List[int]]) -> int:\n        [[new|adj: Dict[int, Set[int]] = defaultdict(set)|Build adjacency sets for all ancestor-descendant pairs|建立鄰接集合記錄每個節點的所有祖先與後代關係]]\n        for u, v in pairs:\n            adj[u].add(v)\n            adj[v].add(u)\n\n        total = len(adj)\n        [[new|root = max((node for node, neighbors in adj.items() if len(neighbors) == total - 1), default=-1)|Pick the max-ID node with degree V - 1 as root to anchor strict total order|在度數為 V - 1 的候選根中選編號最大者，確保嚴格全序]]\n        if root == -1:\n            return 0\n\n        ans = 1\n        for node, neighbors in adj.items():\n            if node == root:\n                continue\n            curr_deg = len(neighbors)\n            parent = -1\n            parent_deg = total + 1\n            for nbr in neighbors:\n                nbr_deg = len(adj[nbr])\n                [[new|if (curr_deg, node) < (nbr_deg, nbr) < (parent_deg, parent):|Use strict total order (degree, id) to pick immediate parent and prevent twin cycles|依 (度數, 編號) 嚴格全序挑選最小合法父節點，避免同度數雙生節點互指成環]]\n                    parent = nbr\n                    parent_deg = nbr_deg\n            if parent == -1:\n                return 0\n            for nbr in neighbors:\n                [[new|if nbr != parent and nbr not in adj[parent]:|Every neighbor of node must also be a neighbor of its parent|當前節點的所有鄰居（父節點除外）皆須屬於父節點的鄰接集合]]\n                    return 0\n            [[new|if parent_deg == curr_deg:|Equal degree means node and parent are interchangeable, yielding multiple trees|父子度數相等表示兩者位置可互換，合法樹方案數大於 1]]\n                ans = 2\n        return ans\n",
   "testCases": [
     {
       "input": {
@@ -152,6 +148,26 @@
           [2, 4],
           [3, 4],
           [2, 5]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "pairs": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [1, 5],
+          [1, 6],
+          [1, 7],
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [2, 6],
+          [3, 5],
+          [3, 7],
+          [5, 7]
         ]
       },
       "expected": 0
