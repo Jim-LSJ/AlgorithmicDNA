@@ -1,0 +1,168 @@
+{
+  "problemId": 1738,
+  "titleSlug": "find-kth-largest-xor-coordinate-value",
+  "title": "Find Kth Largest XOR Coordinate Value",
+  "titleZh": "找出第 K 大的異或座標值",
+  "difficulty": "Medium",
+  "rating": 1671.5,
+  "contest": "Weekly Contest 225",
+  "leetcodeUrl": "https://leetcode.com/problems/find-kth-largest-xor-coordinate-value/",
+  "officialTags": [
+    "Array",
+    "Divide and Conquer",
+    "Bit Manipulation",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Matrix",
+    "Prefix Sum",
+    "Quickselect"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_2.py",
+  "variableMapping": {
+    "matrix": "輸入的二維非負整數矩陣",
+    "k": "由大到小排序後的目標名次（1-indexed）",
+    "m": "輸入矩陣的列數（高度）",
+    "n": "輸入矩陣的欄數（寬度）",
+    "prefix": "大小為 (列數 + 1) x (欄數 + 1) 的 1-indexed 二維前綴異或表，儲存左上角至各座標的子矩陣 XOR 值",
+    "min_heap": "容量上限為目標名次的最小堆積，動態維護目前已遍歷到的前 k 大異或座標值",
+    "r": "遍歷矩陣時的 0-indexed 列索引",
+    "c": "遍歷矩陣時的 0-indexed 欄索引",
+    "val": "當前座標的二維前綴異或結果"
+  },
+  "complexity": {
+    "time": "O(m * n log k)",
+    "space": "O(m * n)"
+  },
+  "summary": "本題要求計算 m x n 矩陣中每個座標 (r, c) 對應之左上角子矩陣 (0, 0) 至 (r, c) 所有元素的 XOR 結果，並找出所有座標值中的第 k 大值。套用二維前綴和模板（range-sum_2.py），建立大小為 (m + 1) x (n + 1) 的 1-indexed 前綴表 prefix。由於 XOR 運算具備結合律、交換律與自反性（a ^ a = 0），原本的二維前綴和排容公式可直接改寫為前綴異或公式：val = matrix[r][c] ^ prefix[r][c + 1] ^ prefix[r + 1][c] ^ prefix[r][c]，其中重疊區域 prefix[r][c] 因被異或兩次而抵銷，再多異或一次即可精確還原整個子矩陣的 XOR 值。計算出每個座標值 val 的同時，利用容量上限為 k 的最小堆積 min_heap 維護目前已見的前 k 大數值：若堆積元素不足 k 個則直接加入，否則僅在 val 大於堆頂最小值 min_heap[0] 時以 heapreplace 替換。遍歷結束後，堆頂 min_heap[0] 即為所有座標值中的第 k 大值。整體時間複雜度為 O(m * n log k)，空間複雜度為 O(m * n)。",
+  "entryPoint": "kthLargestValue",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def kthLargestValue(self, matrix: List[List[int]], k: int) -> int:",
+    "        m, n = len(matrix), len(matrix[0])",
+    "        prefix = [[0] * (n + 1) for _ in range(m + 1)]",
+    "        min_heap: List[int] = []",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                val = matrix[r][c] ^ prefix[r][c + 1] ^ prefix[r + 1][c] ^ prefix[r][c]  # <- [MOD] 將二維前綴和的加減排容改為 XOR 運算以計算左上角子矩陣異或值",
+    "                prefix[r + 1][c + 1] = val",
+    "                if len(min_heap) < k:",
+    "                    heapq.heappush(min_heap, val)  # <- [NEW] 堆積未滿 k 個元素時直接推入當前異或座標值",
+    "                elif val > min_heap[0]:",
+    "                    heapq.heapreplace(min_heap, val)  # <- [NEW] 當前值大於堆頂最小值時替換堆頂，維持前 k 大集合",
+    "        return min_heap[0]  # <- [NEW] 大小為 k 的最小堆積堆頂即為第 k 大的異或座標值"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def kthLargestValue(self, matrix: List[List[int]], k: int) -> int:\n        m, n = len(matrix), len(matrix[0])\n        prefix = [[0] * (n + 1) for _ in range(m + 1)]\n        min_heap: List[int] = []\n        for r in range(m):\n            for c in range(n):\n                [[mod|val = matrix[r][c] ^ prefix[r][c + 1] ^ prefix[r + 1][c] ^ prefix[r][c]|Replace 2D prefix sum addition/subtraction with XOR inclusion-exclusion|將二維前綴和的加減排容改為 XOR 運算以計算左上角子矩陣異或值]]\n                prefix[r + 1][c + 1] = val\n                if len(min_heap) < k:\n                    [[new|heapq.heappush(min_heap, val)|Push coordinate XOR value while min-heap has fewer than k elements|堆積未滿 k 個元素時直接推入當前異或座標值]]\n                elif val > min_heap[0]:\n                    [[new|heapq.heapreplace(min_heap, val)|Replace heap minimum when current value is larger to maintain top k values|當前值大於堆頂最小值時替換堆頂，維持前 k 大集合]]\n        [[new|return min_heap[0]|The root of the size-k min-heap is the k-th largest XOR coordinate value|大小為 k 的最小堆積堆頂即為第 k 大的異或座標值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "matrix": [
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            6
+          ]
+        ],
+        "k": 1
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            6
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            6
+          ]
+        ],
+        "k": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            5,
+            2
+          ],
+          [
+            1,
+            6
+          ]
+        ],
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            10
+          ]
+        ],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            1,
+            2,
+            4
+          ]
+        ],
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "k": 3
+      },
+      "expected": 0
+    }
+  ]
+}
