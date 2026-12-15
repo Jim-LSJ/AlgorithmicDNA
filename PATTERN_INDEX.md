@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1960`
-- **Solved Problems**: `1500` (total solution entries: `1501`)
+- **Next Problem ID**: `1965`
+- **Solved Problems**: `1505` (total solution entries: `1506`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `459`
 - **Registered Patterns**: `61`
 
@@ -82,7 +82,7 @@
 
 | Category | Pattern | Variants | Count | Rating Avg (Min–Max) | Problems |
 | :--- | :--- | :--- | ---: | :--- | :--- |
-| Dynamic Programming | `dp/lis` | [lis_1](patterns/dp/lis_1.py), [lis_2](patterns/dp/lis_2.py) | 11 | 2010 (1599–2351) | [#300](solutions/dp/lis/300.json), [#334](solutions/dp/lis/334.json), [#354](solutions/dp/lis/354.json), [#368](solutions/dp/lis/368.json), [#960](solutions/dp/lis/960.json), [#1027](solutions/dp/lis/1027.json), [#1048](solutions/dp/lis/1048.json), [#1626](solutions/dp/lis/1626.json), [#1671](solutions/dp/lis/1671.json), [#1691](solutions/dp/lis/1691.json), [#1713](solutions/dp/lis/1713.json) |
+| Dynamic Programming | `dp/lis` | [lis_1](patterns/dp/lis_1.py), [lis_2](patterns/dp/lis_2.py) | 12 | 2000 (1599–2351) | [#300](solutions/dp/lis/300.json), [#334](solutions/dp/lis/334.json), [#354](solutions/dp/lis/354.json), [#368](solutions/dp/lis/368.json), [#960](solutions/dp/lis/960.json), [#1027](solutions/dp/lis/1027.json), [#1048](solutions/dp/lis/1048.json), [#1626](solutions/dp/lis/1626.json), [#1671](solutions/dp/lis/1671.json), [#1691](solutions/dp/lis/1691.json), [#1713](solutions/dp/lis/1713.json), [#1964](solutions/dp/lis/1964.json) |
 | Dynamic Programming | `dp/number-of-lis` | [number-of-lis_1](patterns/dp/number-of-lis_1.py), [number-of-lis_2](patterns/dp/number-of-lis_2.py) | 1 | - | [#673](solutions/dp/number-of-lis/673.json) |
 | Dynamic Programming | `dp/lcs` | [lcs_1](patterns/dp/lcs_1.py), [lcs_2](patterns/dp/lcs_2.py) | 14 | 1886 (1745–2082) | [#10](solutions/dp/lcs/10.json), [#44](solutions/dp/lcs/44.json), [#72](solutions/dp/lcs/72.json), [#97](solutions/dp/lcs/97.json), [#115](solutions/dp/lcs/115.json), [#583](solutions/dp/lcs/583.json), [#712](solutions/dp/lcs/712.json), [#718](solutions/dp/lcs/718.json), [#1035](solutions/dp/lcs/1035.json), [#1092](solutions/dp/lcs/1092.json), [#1143](solutions/dp/lcs/1143.json), [#1458](solutions/dp/lcs/1458.json), [#1638](solutions/dp/lcs/1638.json), [#1639](solutions/dp/lcs/1639.json) |
 | Dynamic Programming | `dp/bitmask` | [bitmask_1](patterns/dp/bitmask_1.py) | 18 | 2250 (1704–2655) | [#464](solutions/dp/bitmask/464.json), [#526](solutions/dp/bitmask/526.json), [#691](solutions/dp/bitmask/691.json), [#698](solutions/dp/bitmask/698.json), [#943](solutions/dp/bitmask/943.json), [#1012](solutions/dp/bitmask/1012.json), [#1125](solutions/dp/bitmask/1125.json), [#1349](solutions/dp/bitmask/1349.json), [#1434](solutions/dp/bitmask/1434.json), [#1494](solutions/dp/bitmask/1494.json), [#1595](solutions/dp/bitmask/1595.json), [#1655](solutions/dp/bitmask/1655.json), [#1659](solutions/dp/bitmask/1659.json), [#1681](solutions/dp/bitmask/1681.json), [#1723](solutions/dp/bitmask/1723.json), [#1799](solutions/dp/bitmask/1799.json), [#1879](solutions/dp/bitmask/1879.json), [#1947](solutions/dp/bitmask/1947.json) |
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 693 | **Rating Avg (Min–Max)**: 1591 (1084–3018)
+- **Count**: 697 | **Rating Avg (Min–Max)**: 1592 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -855,3 +855,7 @@
 - [#1957 Delete Characters to Make Fancy String](solutions/misc/1957.json) (Rating: 1357.7)
 - [#1958 Check if Move is Legal](solutions/misc/1958.json) (Rating: 1658.6)
 - [#1959 Minimum Total Space Wasted With K Resizing Operations](solutions/misc/1959.json) (Rating: 2310.4)
+- [#1960 Maximum Product of the Length of Two Palindromic Substrings](solutions/misc/1960.json) (Rating: 2690.6)
+- [#1961 Check If String Is a Prefix of Array](solutions/misc/1961.json) (Rating: 1234.1)
+- [#1962 Remove Stones to Minimize the Total](solutions/misc/1962.json) (Rating: 1418.7)
+- [#1963 Minimum Number of Swaps to Make the String Balanced](solutions/misc/1963.json) (Rating: 1688.9)

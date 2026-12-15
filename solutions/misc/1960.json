@@ -1,0 +1,132 @@
+{
+  "problemId": 1960,
+  "titleSlug": "maximum-product-of-the-length-of-two-palindromic-substrings",
+  "title": "Maximum Product of the Length of Two Palindromic Substrings",
+  "titleZh": "兩個迴文子字串長度的最大乘積",
+  "difficulty": "Hard",
+  "rating": 2690.6,
+  "contest": "Biweekly Contest 58",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-product-of-the-length-of-two-palindromic-substrings/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Rolling Hash",
+    "Hash Function",
+    "Manacher",
+    "Palindromic Tree"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入字串",
+    "n": "輸入字串的長度",
+    "d": "以各索引為中心的最長奇數長度迴文半徑陣列",
+    "left": "目前延伸至最右端之奇數迴文的左邊界索引",
+    "right": "目前延伸至最右端之奇數迴文的右邊界索引",
+    "k": "目前中心可向外擴展的奇數迴文半徑",
+    "max_end": "前綴區間內最長奇數迴文子字串長度陣列",
+    "max_start": "後綴區間內最長奇數迴文子字串長度陣列",
+    "ans": "兩段不重疊奇數迴文子字串長度的最大乘積"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用奇數長度 Manacher 演算法搭配前後綴極值動態維護。先以 Manacher 演算法在 O(n) 時間內求出以每個索引 i 為中心的最長奇數迴文半徑 d[i]（對應長度 2 * d[i] - 1）。接著將各中心展開的最長迴文長度分別登記至其右端點 max_end 與左端點 max_start，再透過向內遞減 2 的方式（因去掉迴文頭尾字元仍為合法奇數迴文）還原以各位置結尾與開頭的最長迴文長度，並分別取前綴最大值與後綴最大值，使 max_end[i] 代表區間 s[0..i] 內最長奇數迴文、max_start[i] 代表區間 s[i..n-1] 內最長奇數迴文。最後枚舉所有切分點 i，計算 max_end[i] * max_start[i + 1] 並回傳最大乘積。時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "maxProduct",
+  "devPreview": [
+    "class Solution:",
+    "    def maxProduct(self, s: str) -> int:",
+    "        n = len(s)",
+    "        d = [0] * n",
+    "        left = 0",
+    "        right = -1",
+    "        for i in range(n):",
+    "            k = 1 if i > right else min(d[left + right - i], right - i + 1)  # <- [NEW] 利用 Manacher 對稱性質初始化奇數迴文半徑，避免重複比對",
+    "            while i - k >= 0 and i + k < n and s[i - k] == s[i + k]:",
+    "                k += 1",
+    "            d[i] = k",
+    "            if i + k - 1 > right:",
+    "                left = i - k + 1",
+    "                right = i + k - 1",
+    "",
+    "        max_end = [1] * n",
+    "        max_start = [1] * n",
+    "        for i in range(n):",
+    "            length = 2 * d[i] - 1",
+    "            end_idx = i + d[i] - 1",
+    "            start_idx = i - d[i] + 1",
+    "            if length > max_end[end_idx]:",
+    "                max_end[end_idx] = length  # <- [NEW] 將以 i 為中心的最長奇數迴文長度登記至其右端點索引",
+    "            if length > max_start[start_idx]:",
+    "                max_start[start_idx] = length",
+    "",
+    "        for i in range(n - 2, -1, -1):",
+    "            if max_end[i + 1] - 2 > max_end[i]:",
+    "                max_end[i] = max_end[i + 1] - 2  # <- [NEW] 由右向左縮減 2，將外層迴文向內傳遞至所有內層結尾位置",
+    "        for i in range(1, n):",
+    "            if max_end[i - 1] > max_end[i]:",
+    "                max_end[i] = max_end[i - 1]  # <- [NEW] 取前綴最大值，使 max_end[i] 代表 s[0..i] 內最長奇數迴文長度",
+    "",
+    "        for i in range(1, n):",
+    "            if max_start[i - 1] - 2 > max_start[i]:",
+    "                max_start[i] = max_start[i - 1] - 2  # <- [NEW] 由左向右縮減 2，將外層迴文向內傳遞至所有內層開頭位置",
+    "        for i in range(n - 2, -1, -1):",
+    "            if max_start[i + 1] > max_start[i]:",
+    "                max_start[i] = max_start[i + 1]",
+    "",
+    "        ans = 0",
+    "        for i in range(n - 1):",
+    "            prod = max_end[i] * max_start[i + 1]  # <- [NEW] 枚舉不重疊切分點，計算左前綴與右後綴最長奇數迴文長度的乘積",
+    "            if prod > ans:",
+    "                ans = prod",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def maxProduct(self, s: str) -> int:\n        n = len(s)\n        d = [0] * n\n        left = 0\n        right = -1\n        for i in range(n):\n            [[new|k = 1 if i > right else min(d[left + right - i], right - i + 1)|Initialize odd palindrome radius using Manacher mirror symmetry to avoid redundant checks|利用 Manacher 對稱性質初始化奇數迴文半徑，避免重複比對]]\n            while i - k >= 0 and i + k < n and s[i - k] == s[i + k]:\n                k += 1\n            d[i] = k\n            if i + k - 1 > right:\n                left = i - k + 1\n                right = i + k - 1\n\n        max_end = [1] * n\n        max_start = [1] * n\n        for i in range(n):\n            length = 2 * d[i] - 1\n            end_idx = i + d[i] - 1\n            start_idx = i - d[i] + 1\n            if length > max_end[end_idx]:\n                [[new|max_end[end_idx] = length|Record the maximal odd palindrome length centered at i at its right endpoint|將以 i 為中心的最長奇數迴文長度登記至其右端點索引]]\n            if length > max_start[start_idx]:\n                max_start[start_idx] = length\n\n        for i in range(n - 2, -1, -1):\n            if max_end[i + 1] - 2 > max_end[i]:\n                [[new|max_end[i] = max_end[i + 1] - 2|Shrink palindromes inward by 2 from right to left to cover inner ending indices|由右向左縮減 2，將外層迴文向內傳遞至所有內層結尾位置]]\n        for i in range(1, n):\n            if max_end[i - 1] > max_end[i]:\n                [[new|max_end[i] = max_end[i - 1]|Compute prefix maximum so max_end[i] holds the longest odd palindrome in s[0..i]|取前綴最大值，使 max_end[i] 代表 s[0..i] 內最長奇數迴文長度]]\n\n        for i in range(1, n):\n            if max_start[i - 1] - 2 > max_start[i]:\n                [[new|max_start[i] = max_start[i - 1] - 2|Shrink palindromes inward by 2 from left to right to cover inner starting indices|由左向右縮減 2，將外層迴文向內傳遞至所有內層開頭位置]]\n        for i in range(n - 2, -1, -1):\n            if max_start[i + 1] > max_start[i]:\n                max_start[i] = max_start[i + 1]\n\n        ans = 0\n        for i in range(n - 1):\n            [[new|prod = max_end[i] * max_start[i + 1]|Enumerate every non-overlapping split point and multiply best prefix and suffix lengths|枚舉不重疊切分點，計算左前綴與右後綴最長奇數迴文長度的乘積]]\n            if prod > ans:\n                ans = prod\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "ababbb"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "s": "zaaaxbbby"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "s": "ab"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aaaaa"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "ggbswiymmlevedhkbdhntnhdbkhdevelmmyiwsbgg"
+      },
+      "expected": 45
+    },
+    {
+      "input": {
+        "s": "abacaba"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "s": "xyzabcbaxyz"
+      },
+      "expected": 5
+    }
+  ]
+}
