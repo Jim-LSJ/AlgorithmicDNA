@@ -1,0 +1,99 @@
+{
+  "problemId": 1690,
+  "titleSlug": "stone-game-vii",
+  "title": "Stone Game VII",
+  "titleZh": "石子遊戲 VII",
+  "difficulty": "Medium",
+  "rating": 1951.2,
+  "contest": "Weekly Contest 219",
+  "leetcodeUrl": "https://leetcode.com/problems/stone-game-vii/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Minimax",
+    "Game Theory",
+    "Zero-Sum Game"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "stones": "輸入的石子價值陣列",
+    "n": "石子總數 len(stones)",
+    "prefix": "長度為 n + 1 的前綴和陣列，用於在 O(1) 時間內查詢任意子區間石子總和",
+    "i": "建立前綴和時的石子索引",
+    "val": "建立前綴和時目前走訪到的石子價值",
+    "dp": "一維滾動區間動態規劃陣列，外層迴圈處理至 left 時，dp[right] 代表閉區間 [left, right] 上當前先手玩家相對對手的最大得分差",
+    "left": "目前閉區間的左邊界索引（含），由 n - 2 遞減至 0",
+    "right": "目前閉區間的右邊界索引（含），由 left + 1 遞增至 n - 1",
+    "remove_left": "移除左端石子後，當前玩家所能獲得的淨得分差",
+    "remove_right": "移除右端石子後，當前玩家所能獲得的淨得分差"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用由下而上的區間動態規劃（Bottom-Up Interval DP）結合零和賽局極小極大（Minimax）思維與前綴和優化求解。首先建立前綴和陣列 prefix，使任意閉區間 stones[l..r] 的價值總和能以 prefix[r + 1] - prefix[l] 在 O(1) 時間內計算。定義狀態 dp[left][right] 為剩餘閉區間 [left, right] 時，當前行動玩家相對對手所能取得的最大得分差；當僅剩單顆石子時移除後剩餘總和為 0，故基底為 dp[i][i] = 0。由於轉移只依賴 dp[left + 1][right]（上一列）與 dp[left][right - 1]（同列前一欄），可將二維狀態壓縮為長度 n 的一維滾動陣列 dp，外層索引 left 由 n - 2 遞減至 0、內層索引 right 由 left + 1 遞增至 n - 1，分別計算移除左端或右端石子後的剩餘總和減去對手最佳分差並取較大值，最後回傳 dp[n - 1]。此演算法避免 Python 遞迴與二維陣列記憶體開銷，時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "stoneGameVII",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def stoneGameVII(self, stones: List[int]) -> int:",
+    "        n = len(stones)",
+    "        prefix = [0] * (n + 1)  # <- [NEW] 建立前綴和陣列，以 O(1) 時間查詢移除端點後的剩餘石子總和",
+    "        for i, val in enumerate(stones):",
+    "            prefix[i + 1] = prefix[i] + val",
+    "",
+    "        dp = [0] * n  # <- [NEW] 一維滾動 DP 陣列，dp[right] 記錄目前區間 [left, right] 的最大得分差",
+    "        for left in range(n - 2, -1, -1):",
+    "            for right in range(left + 1, n):",
+    "                remove_left = prefix[right + 1] - prefix[left + 1] - dp[right]  # <- [MOD] 移除左端石子：獲得剩餘區間總和，並扣除對手在 [left + 1, right] 的最佳分差",
+    "                remove_right = prefix[right] - prefix[left] - dp[right - 1]  # <- [MOD] 移除右端石子：獲得剩餘區間總和，並扣除對手在 [left, right - 1] 的最佳分差",
+    "                dp[right] = max(remove_left, remove_right)",
+    "",
+    "        return dp[n - 1]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def stoneGameVII(self, stones: List[int]) -> int:\n        n = len(stones)\n        [[new|prefix = [0] * (n + 1)|Build prefix sums to query remaining subarray stone sums in O(1) time|建立前綴和陣列，以 O(1) 時間查詢移除端點後的剩餘石子總和]]\n        for i, val in enumerate(stones):\n            prefix[i + 1] = prefix[i] + val\n\n        [[new|dp = [0] * n|Rolling 1D DP array where dp[right] tracks optimal score difference on [left, right]|一維滾動 DP 陣列，dp[right] 記錄目前區間 [left, right] 的最大得分差]]\n        for left in range(n - 2, -1, -1):\n            for right in range(left + 1, n):\n                [[mod|remove_left = prefix[right + 1] - prefix[left + 1] - dp[right]|Remove stones[left]: gain remaining sum minus opponent's optimal difference on [left + 1, right]|移除左端石子：獲得剩餘區間總和，並扣除對手在 [left + 1, right] 的最佳分差]]\n                [[mod|remove_right = prefix[right] - prefix[left] - dp[right - 1]|Remove stones[right]: gain remaining sum minus opponent's optimal difference on [left, right - 1]|移除右端石子：獲得剩餘區間總和，並扣除對手在 [left, right - 1] 的最佳分差]]\n                dp[right] = max(remove_left, remove_right)\n\n        return dp[n - 1]\n",
+  "testCases": [
+    {
+      "input": {
+        "stones": [
+          5,
+          3,
+          1,
+          4,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "stones": [
+          7,
+          90,
+          5,
+          1,
+          100,
+          10,
+          10,
+          2
+        ]
+      },
+      "expected": 122
+    },
+    {
+      "input": {
+        "stones": [
+          3,
+          7
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}
