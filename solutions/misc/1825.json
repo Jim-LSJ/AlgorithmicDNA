@@ -1,0 +1,446 @@
+{
+  "problemId": 1825,
+  "titleSlug": "finding-mk-average",
+  "title": "Finding MK Average",
+  "titleZh": "求出 MK 平均值",
+  "difficulty": "Hard",
+  "rating": 2395.9,
+  "contest": "Weekly Contest 236",
+  "leetcodeUrl": "https://leetcode.com/problems/finding-mk-average/",
+  "officialTags": [
+    "Design",
+    "Queue",
+    "Heap (Priority Queue)",
+    "Data Stream",
+    "Ordered Set",
+    "Treap"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.m": "滑動視窗保留的最新元素個數上限 m",
+    "self.k": "計算平均值時於最小端與最大端各移除的元素個數 k",
+    "self.max_val": "數值值域上界 10^5，亦為樹狀陣列的最大索引",
+    "self.max_bit": "不超過 self.max_val 的最大 2 的冪次（2^16 = 65536），用於樹狀陣列倍增查詢",
+    "self.queue": "先進先出雙端佇列，保存資料流中最近最多 m 個元素以支援過期淘汰",
+    "self.cnt_bit": "計數樹狀陣列（Fenwick Tree），動態維護視窗內各數值的出現頻率前綴和",
+    "self.sum_bit": "總和樹狀陣列（Fenwick Tree），動態維護視窗內各數值的數值總和前綴和",
+    "idx": "樹狀陣列的 1-indexed 數值索引，亦作為倍增搜尋的目前位置",
+    "cnt_delta": "計數樹狀陣列的單點增量（加入元素為 +1，淘汰元素為 -1）",
+    "sum_delta": "總和樹狀陣列的單點增量（加入元素為 +num，淘汰元素為 -old）",
+    "target": "欲求前綴總和的最小元素個數（查詢時傳入 m - k 與 k）",
+    "acc_cnt": "倍增過程中累計的前綴元素個數，始終維持嚴格小於 target",
+    "acc_sum": "倍增過程中與 acc_cnt 同步累計的前綴數值總和",
+    "step": "倍增搜尋目前的二進位跳躍步長，由 self.max_bit 逐次右移減半",
+    "nxt": "倍增嘗試跳躍的候選索引 idx + step",
+    "old": "當視窗長度超過 m 時從佇列前端淘汰的最舊元素",
+    "mid_sum": "扣除最小 k 個與最大 k 個元素後，中間 m - 2k 個元素的總和"
+  },
+  "complexity": {
+    "time": "O(log V) addElement, O(log V) calculateMKAverage (V = 10^5)",
+    "space": "O(V + m)"
+  },
+  "summary": "由於題目限制輸入數值範圍為 1 <= num <= 10^5，不需依賴外部平衡樹套件，直接以佇列搭配兩棵值域樹狀陣列（Fenwick Tree）即可同時在 O(log V) 內完成插入、淘汰與 MK 平均值查詢。使用雙端佇列 self.queue 追蹤最近最多 m 個元素，並以 self.cnt_bit 與 self.sum_bit 分別維護視窗內各數值的出現頻率與數值總和：呼叫 addElement(num) 時同步更新兩棵樹狀陣列，若佇列長度超過 m 則彈出最舊元素 old 並將其計數與數值從兩棵樹狀陣列扣除。呼叫 calculateMKAverage() 時，若元素不足 m 個回傳 -1；否則透過樹狀陣列倍增（Binary Lifting）實作 _prefix_sum_of_k(target)，由高位步長 self.max_bit 向下試探，找出前綴個數嚴格小於 target 的最大數值索引 idx，同時累加對應的 acc_cnt 與 acc_sum，此時第 target 小的元素值必為 idx + 1，補上剩餘 (target - acc_cnt) 個 (idx + 1) 即可精確處理跨界重複值並得到最小 target 個元素總和。最後將 _prefix_sum_of_k(m - k) 減去 _prefix_sum_of_k(k) 即為中間 m - 2k 個元素的總和，整除 (m - 2k) 即得答案。設 V = 10^5，單次 addElement 與 calculateMKAverage 時間複雜度皆為 O(log V)，空間複雜度為 O(V + m)。",
+  "entryPoint": "MKAverage",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import Deque, List",
+    "",
+    "",
+    "class MKAverage:",
+    "    def __init__(self, m: int, k: int):",
+    "        self.m = m",
+    "        self.k = k",
+    "        self.max_val = 100000",
+    "        self.max_bit = 1 << (self.max_val.bit_length() - 1)",
+    "        self.queue: Deque[int] = deque()",
+    "        self.cnt_bit: List[int] = [0] * (self.max_val + 1)  # <- [NEW] 建立計數樹狀陣列，追蹤視窗內值域 1..10^5 的元素頻率",
+    "        self.sum_bit: List[int] = [0] * (self.max_val + 1)  # <- [NEW] 建立總和樹狀陣列，同步維護值域 1..10^5 的元素數值總和",
+    "",
+    "    def _update(self, idx: int, cnt_delta: int, sum_delta: int) -> None:",
+    "        while idx <= self.max_val:",
+    "            self.cnt_bit[idx] += cnt_delta",
+    "            self.sum_bit[idx] += sum_delta",
+    "            idx += idx & -idx",
+    "",
+    "    def _prefix_sum_of_k(self, target: int) -> int:",
+    "        idx = 0",
+    "        acc_cnt = 0",
+    "        acc_sum = 0",
+    "        step = self.max_bit",
+    "        while step > 0:",
+    "            nxt = idx + step",
+    "            if nxt <= self.max_val and acc_cnt + self.cnt_bit[nxt] < target:  # <- [NEW] 在計數樹狀陣列上執行倍增，尋找前綴個數嚴格小於 target 的最大索引",
+    "                idx = nxt",
+    "                acc_cnt += self.cnt_bit[nxt]",
+    "                acc_sum += self.sum_bit[nxt]  # <- [NEW] 與前綴個數同步累加對應區間的數值總和",
+    "            step >>= 1",
+    "        return acc_sum + (target - acc_cnt) * (idx + 1)  # <- [NEW] 補齊落在邊界值 idx + 1 上的剩餘重複元素總和",
+    "",
+    "    def addElement(self, num: int) -> None:",
+    "        self.queue.append(num)",
+    "        self._update(num, 1, num)",
+    "        if len(self.queue) > self.m:  # <- [NEW] 當滑動視窗元素超過 m 個時，淘汰佇列前端的最舊元素",
+    "            old = self.queue.popleft()",
+    "            self._update(old, -1, -old)  # <- [NEW] 從兩棵樹狀陣列同步扣除被淘汰元素的頻率與數值",
+    "",
+    "    def calculateMKAverage(self) -> int:",
+    "        if len(self.queue) < self.m:",
+    "            return -1",
+    "        mid_sum = self._prefix_sum_of_k(self.m - self.k) - self._prefix_sum_of_k(self.k)  # <- [NEW] 以最小 m - k 個元素總和減去最小 k 個元素總和，取得中間區間總和",
+    "        return mid_sum // (self.m - 2 * self.k)  # <- [NEW] 將中間總和對 m - 2k 向下取整即為 MK 平均值"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import Deque, List\n\n\nclass MKAverage:\n    def __init__(self, m: int, k: int):\n        self.m = m\n        self.k = k\n        self.max_val = 100000\n        self.max_bit = 1 << (self.max_val.bit_length() - 1)\n        self.queue: Deque[int] = deque()\n        [[new|self.cnt_bit: List[int] = [0] * (self.max_val + 1)|Initialize frequency Fenwick tree over value range 1..10^5|建立計數樹狀陣列，追蹤視窗內值域 1..10^5 的元素頻率]]\n        [[new|self.sum_bit: List[int] = [0] * (self.max_val + 1)|Initialize value-sum Fenwick tree over value range 1..10^5|建立總和樹狀陣列，同步維護值域 1..10^5 的元素數值總和]]\n\n    def _update(self, idx: int, cnt_delta: int, sum_delta: int) -> None:\n        while idx <= self.max_val:\n            self.cnt_bit[idx] += cnt_delta\n            self.sum_bit[idx] += sum_delta\n            idx += idx & -idx\n\n    def _prefix_sum_of_k(self, target: int) -> int:\n        idx = 0\n        acc_cnt = 0\n        acc_sum = 0\n        step = self.max_bit\n        while step > 0:\n            nxt = idx + step\n            [[new|if nxt <= self.max_val and acc_cnt + self.cnt_bit[nxt] < target:|Binary lift on cnt_bit to find largest value with prefix count strictly less than target|在計數樹狀陣列上執行倍增，尋找前綴個數嚴格小於 target 的最大索引]]\n                idx = nxt\n                acc_cnt += self.cnt_bit[nxt]\n                [[new|acc_sum += self.sum_bit[nxt]|Accumulate prefix sum in lockstep with prefix count during binary lifting|與前綴個數同步累加對應區間的數值總和]]\n            step >>= 1\n        [[new|return acc_sum + (target - acc_cnt) * (idx + 1)|Add remaining copies of boundary value idx + 1 to handle duplicates accurately|補齊落在邊界值 idx + 1 上的剩餘重複元素總和]]\n\n    def addElement(self, num: int) -> None:\n        self.queue.append(num)\n        self._update(num, 1, num)\n        [[new|if len(self.queue) > self.m:|Evict the oldest element when the sliding window exceeds size m|當滑動視窗元素超過 m 個時，淘汰佇列前端的最舊元素]]\n            old = self.queue.popleft()\n            [[new|self._update(old, -1, -old)|Remove the evicted element from both count and sum Fenwick trees|從兩棵樹狀陣列同步扣除被淘汰元素的頻率與數值]]\n\n    def calculateMKAverage(self) -> int:\n        if len(self.queue) < self.m:\n            return -1\n        [[new|mid_sum = self._prefix_sum_of_k(self.m - self.k) - self._prefix_sum_of_k(self.k)|Subtract sum of smallest k elements from sum of smallest m - k elements|以最小 m - k 個元素總和減去最小 k 個元素總和，取得中間區間總和]]\n        [[new|return mid_sum // (self.m - 2 * self.k)|Floor-divide middle sum by m - 2k for MKAverage|將中間總和對 m - 2k 向下取整即為 MK 平均值]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MKAverage",
+          "addElement",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "addElement",
+          "addElement",
+          "calculateMKAverage"
+        ],
+        "args": [
+          [
+            3,
+            1
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [],
+          [
+            10
+          ],
+          [],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        -1,
+        null,
+        3,
+        null,
+        null,
+        null,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MKAverage",
+          "addElement",
+          "addElement",
+          "addElement",
+          "addElement",
+          "addElement",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage"
+        ],
+        "args": [
+          [
+            6,
+            2
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            5
+          ],
+          [
+            10
+          ],
+          [],
+          [
+            1
+          ],
+          [],
+          [
+            10
+          ],
+          [],
+          [
+            10
+          ],
+          [],
+          [
+            10
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        5,
+        null,
+        5,
+        null,
+        5,
+        null,
+        7,
+        null,
+        10
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MKAverage",
+          "addElement",
+          "addElement",
+          "addElement",
+          "addElement",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage"
+        ],
+        "args": [
+          [
+            5,
+            1
+          ],
+          [
+            100
+          ],
+          [
+            1
+          ],
+          [
+            50
+          ],
+          [
+            20
+          ],
+          [
+            80
+          ],
+          [],
+          [
+            10
+          ],
+          [],
+          [
+            90
+          ],
+          [],
+          [
+            30
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        50,
+        null,
+        26,
+        null,
+        50,
+        null,
+        43
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MKAverage",
+          "calculateMKAverage",
+          "addElement",
+          "addElement",
+          "addElement",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage"
+        ],
+        "args": [
+          [
+            4,
+            1
+          ],
+          [],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [],
+          [
+            100000
+          ],
+          [],
+          [
+            100000
+          ],
+          [],
+          [
+            100000
+          ],
+          [],
+          [
+            100000
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        1,
+        null,
+        50000,
+        null,
+        100000,
+        null,
+        100000
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "MKAverage",
+          "addElement",
+          "addElement",
+          "addElement",
+          "addElement",
+          "addElement",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage",
+          "addElement",
+          "calculateMKAverage"
+        ],
+        "args": [
+          [
+            6,
+            2
+          ],
+          [
+            2
+          ],
+          [
+            9
+          ],
+          [
+            4
+          ],
+          [
+            7
+          ],
+          [
+            1
+          ],
+          [
+            6
+          ],
+          [],
+          [
+            10
+          ],
+          [],
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        5,
+        null,
+        6,
+        null,
+        5
+      ]
+    }
+  ]
+}

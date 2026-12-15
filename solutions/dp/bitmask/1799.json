@@ -1,0 +1,157 @@
+{
+  "problemId": 1799,
+  "titleSlug": "maximize-score-after-n-operations",
+  "title": "Maximize Score After N Operations",
+  "titleZh": "N 次操作後的最大分數和",
+  "difficulty": "Hard",
+  "rating": 2072.7,
+  "contest": "Biweekly Contest 48",
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-score-after-n-operations/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Number Theory",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "nums": "長度為 2n 的正整數輸入陣列",
+    "m": "輸入陣列的總長度（即 2n），同時為位元遮罩的位元數",
+    "full_mask": "代表所有元素皆已配對移除的目標全 1 位元遮罩",
+    "g": "預先計算的二維陣列，記錄每對索引元素之間的最大公因數",
+    "popcnt": "預先計算的陣列，記錄每個位元遮罩中位元 1 的個數",
+    "dp": "由下而上的一維位元遮罩動態規劃表，記錄各已移除集合遮罩的最大累積分數",
+    "mask": "當前迭代的已移除元素集合位元遮罩",
+    "cnt": "當前位元遮罩中已被移除的元素個數",
+    "op": "當前即將執行的操作輪次編號（1-indexed），作為本次配對的加權倍率",
+    "base": "當前狀態遮罩已累積的最佳分數和",
+    "i": "本次操作選取的第一個尚未移除元素的索引",
+    "j": "本次操作選取的第二個尚未移除元素的索引（大於第一個索引）",
+    "nxt": "同時加入本次配對的兩個元素後所推進至的下一個狀態遮罩",
+    "score": "選取該對元素進行本次操作後得到的候選總分"
+  },
+  "complexity": {
+    "time": "O(m^2 * 2^m)",
+    "space": "O(2^m + m^2)"
+  },
+  "summary": "本題採用由下而上的狀態壓縮動態規劃（Bitmask DP），令 m = len(nums) = 2n（m <= 14），以長度為 m 的位元遮罩 mask 表示目前已配對移除的元素集合，dp[mask] 則代表移除該集合後能獲得的最大分數和。首先預先計算所有索引對 (i < j) 的最大公因數 g[i][j] = gcd(nums[i], nums[j])，並透過遞推式 popcnt[mask] = popcnt[mask >> 1] + (mask & 1) 預處理每個遮罩的位元 1 個數。由於每次操作必成對移除兩個元素，因此僅需處理 cnt = popcnt[mask] 為偶數的合法狀態，並可直接由 cnt 推算出當前為第 op = cnt // 2 + 1 次操作（1-indexed 倍率）。特別注意的是，因為各次操作的加權倍率 op 不同，不能僅固定最低位未選元素來配對，而必須枚舉所有尚未被移除的索引對 (i, j)（i < j），以 nxt = mask + (1 << i) + (1 << j) 推進狀態，並用 dp[mask] + op * g[i][j] 鬆弛更新 dp[nxt]。最終回傳所有元素皆移除後的 dp[full_mask]。時間複雜度為 O(m^2 * 2^m)，空間複雜度為 O(2^m + m^2)。",
+  "entryPoint": "maxScore",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxScore(self, nums: List[int]) -> int:",
+    "        m = len(nums)",
+    "        full_mask = (1 << m) - 1",
+    "",
+    "        g = [[0] * m for _ in range(m)]",
+    "        for i in range(m):",
+    "            for j in range(i + 1, m):",
+    "                g[i][j] = math.gcd(nums[i], nums[j])  # <- [NEW] 預先計算所有索引對 (i < j) 的最大公因數，避免在狀態轉移中重複計算",
+    "",
+    "        popcnt = [0] * (1 << m)",
+    "        for mask in range(1, 1 << m):",
+    "            popcnt[mask] = popcnt[mask >> 1] + (mask & 1)  # <- [NEW] 預先遞推每個位元遮罩的已選元素個數，供判斷合法偶數狀態與操作輪次",
+    "",
+    "        dp = [0] * (1 << m)  # <- [MOD] 改採由下而上的一維位元遮罩動態規劃表，記錄各已移除集合能獲得的最大分數",
+    "        for mask in range(full_mask):",
+    "            cnt = popcnt[mask]",
+    "            if cnt & 1:  # <- [NEW] 跳過已選數量為奇數的無效遮罩，因每次操作皆成對移除兩個元素",
+    "                continue",
+    "            op = cnt // 2 + 1  # <- [NEW] 由目前已移除的配對數直接推算當前為第幾次操作（1-indexed 倍率）",
+    "            base = dp[mask]",
+    "            for i in range(m):",
+    "                if mask & (1 << i):",
+    "                    continue",
+    "                for j in range(i + 1, m):",
+    "                    if mask & (1 << j):",
+    "                        continue",
+    "                    nxt = mask + (1 << i) + (1 << j)  # <- [MOD] 同時將兩個尚未使用的索引 i 與 j 標記為已移除以推進至下一個狀態",
+    "                    score = base + op * g[i][j]  # <- [MOD] 累加本次配對的加權分數 op * gcd(nums[i], nums[j]) 以最大化總分",
+    "                    if score > dp[nxt]:",
+    "                        dp[nxt] = score",
+    "",
+    "        return dp[full_mask]"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def maxScore(self, nums: List[int]) -> int:\n        m = len(nums)\n        full_mask = (1 << m) - 1\n\n        g = [[0] * m for _ in range(m)]\n        for i in range(m):\n            for j in range(i + 1, m):\n                [[new|g[i][j] = math.gcd(nums[i], nums[j])|Precompute pairwise GCDs for all index pairs (i < j) to avoid redundant calculations during DP transitions|預先計算所有索引對 (i < j) 的最大公因數，避免在狀態轉移中重複計算]]\n\n        popcnt = [0] * (1 << m)\n        for mask in range(1, 1 << m):\n            [[new|popcnt[mask] = popcnt[mask >> 1] + (mask & 1)|Precompute set-bit counts for every bitmask to determine valid even-sized states and operation index|預先遞推每個位元遮罩的已選元素個數，供判斷合法偶數狀態與操作輪次]]\n\n        [[mod|dp = [0] * (1 << m)|Use a bottom-up 1D bitmask DP table tracking the maximum score for each removed-element mask|改採由下而上的一維位元遮罩動態規劃表，記錄各已移除集合能獲得的最大分數]]\n        for mask in range(full_mask):\n            cnt = popcnt[mask]\n            [[new|if cnt & 1:|Skip odd-popcount masks since each operation always removes a pair of elements|跳過已選數量為奇數的無效遮罩，因每次操作皆成對移除兩個元素]]\n                continue\n            [[new|op = cnt // 2 + 1|Derive the 1-indexed operation multiplier directly from the number of already removed pairs|由目前已移除的配對數直接推算當前為第幾次操作（1-indexed 倍率）]]\n            base = dp[mask]\n            for i in range(m):\n                if mask & (1 << i):\n                    continue\n                for j in range(i + 1, m):\n                    if mask & (1 << j):\n                        continue\n                    [[mod|nxt = mask + (1 << i) + (1 << j)|Transition by marking two previously unused indices i and j simultaneously as removed|同時將兩個尚未使用的索引 i 與 j 標記為已移除以推進至下一個狀態]]\n                    [[mod|score = base + op * g[i][j]|Accumulate the weighted pair score op * gcd(nums[i], nums[j]) to maximize the total score|累加本次配對的加權分數 op * gcd(nums[i], nums[j]) 以最大化總分]]\n                    if score > dp[nxt]:\n                        dp[nxt] = score\n\n        return dp[full_mask]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          4,
+          6,
+          8
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          697035,
+          181412,
+          384958,
+          575458
+        ]
+      },
+      "expected": 869
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          11,
+          14,
+          15,
+          21,
+          25,
+          30,
+          35
+        ]
+      },
+      "expected": 96
+    }
+  ]
+}

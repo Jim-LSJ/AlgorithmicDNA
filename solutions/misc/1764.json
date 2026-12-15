@@ -1,0 +1,250 @@
+{
+  "problemId": 1764,
+  "titleSlug": "form-array-by-concatenating-subarrays-of-another-array",
+  "title": "Form Array by Concatenating Subarrays of Another Array",
+  "titleZh": "透過連接另一個陣列的子陣列得到一個陣列",
+  "difficulty": "Medium",
+  "rating": 1588.4,
+  "contest": "Biweekly Contest 46",
+  "leetcodeUrl": "https://leetcode.com/problems/form-array-by-concatenating-subarrays-of-another-array/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Greedy",
+    "String Matching",
+    "Knuth–Morris–Pratt Algorithm"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "groups": "依序須在主陣列中找到的目標子陣列清單",
+    "nums": "待搜尋的整數主陣列",
+    "n": "主陣列的長度",
+    "pos": "主陣列中目前掃描到的索引位置（單調遞增不回退）",
+    "group": "目前正在嘗試匹配的目標子陣列",
+    "m": "目前目標子陣列的長度",
+    "lps": "目前目標子陣列的 KMP 最長相同前後綴長度表",
+    "i": "建構前綴表時的掃描索引",
+    "j": "建構前綴表時目前匹配的前綴長度",
+    "matched": "目前目標子陣列已連續匹配成功的元素個數"
+  },
+  "complexity": {
+    "time": "O(n + L)",
+    "space": "O(M)"
+  },
+  "summary": "由於各個目標子陣列必須依序且互不重疊地出現在主陣列中，採用貪心策略為每個群組選擇「最早出現」的合法匹配一定是最優的，因為這能為後續群組保留最多的剩餘搜尋空間。對每個群組先建構 KMP 最長相同前後綴表 lps，再從目前主陣列索引 pos 開始向後掃描；失配時僅透過 lps 回退比對長度 matched，而 pos 單調遞增永不回頭。一旦 matched 達到群組長度即完成該群組的匹配，且 pos 恰好停在匹配區間之後以確保不相交；若掃完整個主陣列仍未匹配完成則回傳 False。設 n 為 nums 長度、L 為所有群組總長度、M 為單一群組最大長度，時間複雜度為 O(n + L)，空間複雜度為 O(M)。",
+  "entryPoint": "canChoose",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def canChoose(self, groups: List[List[int]], nums: List[int]) -> bool:",
+    "        n = len(nums)",
+    "        pos = 0",
+    "        for group in groups:",
+    "            m = len(group)",
+    "            lps = [0] * m  # <- [NEW] 為目前子陣列建立 KMP 最長相同前後綴表",
+    "            j = 0",
+    "            for i in range(1, m):",
+    "                while j > 0 and group[i] != group[j]:",
+    "                    j = lps[j - 1]  # <- [NEW] 建表失配時沿前綴表回退，避免重複比對",
+    "                if group[i] == group[j]:",
+    "                    j += 1",
+    "                    lps[i] = j",
+    "            matched = 0",
+    "            while pos < n and matched < m:  # <- [NEW] 從當前位置起貪心尋找最早出現且不重疊的匹配",
+    "                while matched > 0 and nums[pos] != group[matched]:",
+    "                    matched = lps[matched - 1]  # <- [NEW] 失配時透過前綴表回退比對進度，主陣列索引不回頭",
+    "                if nums[pos] == group[matched]:",
+    "                    matched += 1",
+    "                pos += 1",
+    "            if matched < m:  # <- [NEW] 若掃完主陣列仍未完整匹配目前群組，立即回傳 False",
+    "                return False",
+    "        return True"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def canChoose(self, groups: List[List[int]], nums: List[int]) -> bool:\n        n = len(nums)\n        pos = 0\n        for group in groups:\n            m = len(group)\n            [[new|lps = [0] * m|Build KMP longest proper prefix-suffix table for the current group|為目前子陣列建立 KMP 最長相同前後綴表]]\n            j = 0\n            for i in range(1, m):\n                while j > 0 and group[i] != group[j]:\n                    [[new|j = lps[j - 1]|Fall back along the prefix table on mismatch while building lps|建表失配時沿前綴表回退，避免重複比對]]\n                if group[i] == group[j]:\n                    j += 1\n                    lps[i] = j\n            matched = 0\n            [[new|while pos < n and matched < m:|Greedily find the earliest disjoint match starting from pos|從當前位置起貪心尋找最早出現且不重疊的匹配]]\n                while matched > 0 and nums[pos] != group[matched]:\n                    [[new|matched = lps[matched - 1]|Shift pattern progress via lps without moving pos backward|失配時透過前綴表回退比對進度，主陣列索引不回頭]]\n                if nums[pos] == group[matched]:\n                    matched += 1\n                pos += 1\n            [[new|if matched < m:|Fail immediately if nums is exhausted before matching the current group|若掃完主陣列仍未完整匹配目前群組，立即回傳 False]]\n                return False\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "groups": [
+          [
+            1,
+            -1,
+            -1
+          ],
+          [
+            3,
+            -2,
+            0
+          ]
+        ],
+        "nums": [
+          1,
+          -1,
+          0,
+          1,
+          -1,
+          -1,
+          3,
+          -2,
+          0
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "groups": [
+          [
+            10,
+            -2
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          10,
+          -2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "groups": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "nums": [
+          7,
+          7,
+          1,
+          2,
+          3,
+          4,
+          7,
+          7
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "groups": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ],
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "groups": [
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        "nums": [
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "groups": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "groups": [
+          [
+            -10000000
+          ],
+          [
+            10000000
+          ]
+        ],
+        "nums": [
+          0,
+          -10000000,
+          10000000
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "groups": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "nums": [
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": true
+    }
+  ]
+}

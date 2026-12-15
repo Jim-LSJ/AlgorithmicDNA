@@ -1,0 +1,113 @@
+{
+  "problemId": 1771,
+  "titleSlug": "maximize-palindrome-length-from-subsequences",
+  "title": "Maximize Palindrome Length From Subsequences",
+  "titleZh": "由子序列構造的最長回文串的長度",
+  "difficulty": "Hard",
+  "rating": 2182.1,
+  "contest": "Weekly Contest 229",
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-palindrome-length-from-subsequences/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "word1": "第一個輸入的小寫英文字母字串",
+    "word2": "第二個輸入的小寫英文字母字串",
+    "s": "將兩輸入字串依序串接後的合併字串",
+    "m": "第一段輸入字串的長度，作為跨界檢查的分界點",
+    "n": "合併字串的總長度",
+    "dp": "一維滾動區間動態規劃陣列，記錄目前固定左端點時各右端點區間的最長回文子序列長度",
+    "ans": "同時包含兩側非空子序列的最長回文長度",
+    "i": "目前閉區間的左端點索引，由右向左遞減枚舉",
+    "j": "目前閉區間的右端點索引，由左端點右側遞增枚舉",
+    "prev_diag": "暫存內部子區間（左端加一、右端減一）的舊狀態值，供對角轉移使用",
+    "temp": "覆寫目前欄位前先保存上一列的舊狀態值，供下一輪迭代更新對角前驅"
+  },
+  "complexity": {
+    "time": "O((m + n)^2)",
+    "space": "O(m + n)"
+  },
+  "summary": "本題採用由下而上的區間動態規劃（Interval DP）搭配一維滾動陣列優化求解。先將兩輸入字串串接為單一字串 s = word1 + word2，並記錄分界索引 m = len(word1) 與總長度 n = len(s)，接著在 s 上計算所有閉區間 [i, j] 的最長回文子序列長度（LPS）。核心觀察在於：任何由 word1 非空子序列與 word2 非空子序列組成的回文串，其最左端字元必來自 word1（索引 i < m）、最右端字元必來自 word2（索引 j >= m），且兩端字元必須相等（s[i] == s[j]）；反之，只要有一對橫跨分界點 m 的相等字元作為外層端點，內部任意搭配 s[i + 1..j - 1] 的最長回文子序列（可為空）皆能保證兩側子序列非空。因此由右向左枚舉左端點 i、由左向右枚舉右端點 j：當 s[i] == s[j] 時，以對角前驅 prev_diag 加上 2 更新狀態，且僅於 i < m <= j 時更新全域答案 ans；否則取捨棄左端或右端後的較大值。透過一維陣列 dp 與變數 prev_diag 滾動維護上一列資訊，在兩輸入字串長度分別為 m 與 n 時，總時間複雜度為 O((m + n)^2)，空間複雜度降為 O(m + n)。",
+  "entryPoint": "longestPalindrome",
+  "devPreview": [
+    "class Solution:",
+    "    def longestPalindrome(self, word1: str, word2: str) -> int:",
+    "        s = word1 + word2  # <- [NEW] 將兩字串串接為單一字串，統一以區間 DP 計算最長回文子序列",
+    "        m = len(word1)  # <- [NEW] 記錄第一段字串長度，作為判斷是否橫跨兩字串的分界點",
+    "        n = len(s)",
+    "        dp = [0] * n  # <- [NEW] 一維滾動 DP 陣列，dp[j] 記錄目前區間 [i, j] 的最長回文子序列長度",
+    "        ans = 0",
+    "",
+    "        for i in range(n - 1, -1, -1):",
+    "            dp[i] = 1",
+    "            prev_diag = 0",
+    "            for j in range(i + 1, n):",
+    "                temp = dp[j]",
+    "                if s[i] == s[j]:",
+    "                    dp[j] = prev_diag + 2  # <- [MOD] 兩端字元相同時，由內部子區間 [i + 1, j - 1] 加上 2 轉移",
+    "                    if i < m <= j:  # <- [NEW] 僅當匹配的外層端點橫跨分界時，保證兩側子序列皆非空並更新答案",
+    "                        ans = max(ans, dp[j])",
+    "                else:",
+    "                    dp[j] = max(dp[j], dp[j - 1])  # <- [MOD] 兩端字元不同時，取捨棄左端或右端後的較大子區間長度",
+    "                prev_diag = temp",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def longestPalindrome(self, word1: str, word2: str) -> int:\n        [[new|s = word1 + word2|Concatenate both strings into one to compute LPS uniformly with interval DP|將兩字串串接為單一字串，統一以區間 DP 計算最長回文子序列]]\n        [[new|m = len(word1)|Record boundary index separating word1 and word2|記錄第一段字串長度，作為判斷是否橫跨兩字串的分界點]]\n        n = len(s)\n        [[new|dp = [0] * n|Rolling 1D DP array where dp[j] tracks LPS length on interval [i, j]|一維滾動 DP 陣列，dp[j] 記錄目前區間 [i, j] 的最長回文子序列長度]]\n        ans = 0\n\n        for i in range(n - 1, -1, -1):\n            dp[i] = 1\n            prev_diag = 0\n            for j in range(i + 1, n):\n                temp = dp[j]\n                if s[i] == s[j]:\n                    [[mod|dp[j] = prev_diag + 2|When endpoints match, extend inner interval [i + 1, j - 1] by 2|兩端字元相同時，由內部子區間 [i + 1, j - 1] 加上 2 轉移]]\n                    [[new|if i < m <= j:|Only update answer when matched outer endpoints cross the word1/word2 boundary|僅當匹配的外層端點橫跨分界時，保證兩側子序列皆非空並更新答案]]\n                        ans = max(ans, dp[j])\n                else:\n                    [[mod|dp[j] = max(dp[j], dp[j - 1])|When endpoints differ, take the larger LPS from dropping either endpoint|兩端字元不同時，取捨棄左端或右端後的較大子區間長度]]\n                prev_diag = temp\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "word1": "cacb",
+        "word2": "cbba"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "word1": "ab",
+        "word2": "ab"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word1": "aa",
+        "word2": "bb"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word1": "a",
+        "word2": "a"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word1": "a",
+        "word2": "b"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word1": "eeeecd",
+        "word2": "eabfbeeb"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "word1": "afaaadacb",
+        "word2": "ca"
+      },
+      "expected": 6
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "problemId": 1761,
+  "titleSlug": "minimum-degree-of-a-connected-trio-in-a-graph",
+  "title": "Minimum Degree of a Connected Trio in a Graph",
+  "titleZh": "一個圖中連通三元組的最小度數",
+  "difficulty": "Hard",
+  "rating": 2005.3,
+  "contest": "Weekly Contest 228",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-degree-of-a-connected-trio-in-a-graph/",
+  "officialTags": [
+    "Graph Theory",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "圖中的節點總數（從 1 開始編號）",
+    "edges": "無向邊清單，每條邊記錄相鄰兩節點編號",
+    "deg": "各節點在原無向圖中的度數陣列",
+    "directed": "依度數由小指向大建立的有向鄰接集合陣列",
+    "ans": "目前找到的最小連通三元組度數",
+    "u": "三元組中度數排序最小的起點節點",
+    "v": "三元組中度數排序居中的中間節點",
+    "w": "三元組中度數排序最大的終點節點",
+    "trio_deg": "當前連通三元組的外部連接度數"
+  },
+  "complexity": {
+    "time": "O(E^(3/2))",
+    "space": "O(V + E)"
+  },
+  "summary": "採用度數定向的三角形列舉演算法（Degree-Oriented Triangle Enumeration）。先統計每個節點在原無向圖中的度數 deg，接著將每條無向邊定向為由度數較小的節點指向度數較大的節點（若度數相同則由編號小指向編號大），建立有向鄰接集合 directed。此定向規則保證形成無環有向圖，且每個節點的出度皆不超過 O(sqrt(E))；同時任意連通三元組（三角形）必存在唯一的拓撲順序 u -> v -> w 與 u -> w，因此每個三角形只會被精確列舉一次。對每組構成三元組的 (u, v, w)，其外部度數即為 deg[u] + deg[v] + deg[w] - 6（扣除三條內部邊各被兩端點計算一次），取最小值即為答案；若無任何連通三元組則回傳 -1。時間複雜度為 O(E^(3/2))（在稠密圖最多 O(n^3)），空間複雜度為 O(V + E)。",
+  "entryPoint": "minTrioDegree",
+  "devPreview": [
+    "from typing import List, Set",
+    "",
+    "",
+    "class Solution:",
+    "    def minTrioDegree(self, n: int, edges: List[List[int]]) -> int:",
+    "        deg: List[int] = [0] * (n + 1)",
+    "        for u, v in edges:",
+    "            deg[u] += 1",
+    "            deg[v] += 1",
+    "",
+    "        directed: List[Set[int]] = [set() for _ in range(n + 1)]",
+    "        for u, v in edges:",
+    "            if (deg[u], u) < (deg[v], v):  # <- [NEW] 將無向邊定向為度數較小指向較大（相同則比編號），確保每個節點出度不超過 O(sqrt(E))",
+    "                directed[u].add(v)",
+    "            else:",
+    "                directed[v].add(u)",
+    "",
+    "        ans = float(\"inf\")",
+    "        for u in range(1, n + 1):",
+    "            for v in directed[u]:",
+    "                for w in directed[v]:  # <- [NEW] 列舉定向路徑 u -> v -> w，確保每個三角形只被計算一次",
+    "                    if w in directed[u]:  # <- [NEW] 確認存在有向邊 u -> w，代表 (u, v, w) 構成連通三元組",
+    "                        trio_deg = deg[u] + deg[v] + deg[w] - 6  # <- [NEW] 三節點度數總和扣除 6（三條內部邊各被兩端點重複計算一次）即為三元組度數",
+    "                        if trio_deg < ans:",
+    "                            ans = trio_deg",
+    "",
+    "        return -1 if ans == float(\"inf\") else int(ans)  # <- [NEW] 若圖中無任何連通三元組則回傳 -1，否則回傳最小三元組度數"
+  ],
+  "annotatedCode": "from typing import List, Set\n\n\nclass Solution:\n    def minTrioDegree(self, n: int, edges: List[List[int]]) -> int:\n        deg: List[int] = [0] * (n + 1)\n        for u, v in edges:\n            deg[u] += 1\n            deg[v] += 1\n\n        directed: List[Set[int]] = [set() for _ in range(n + 1)]\n        for u, v in edges:\n            [[new|if (deg[u], u) < (deg[v], v):|Orient each edge from lower to higher degree (tie-break by node ID) to bound out-degree by O(sqrt(E))|將無向邊定向為度數較小指向較大（相同則比編號），確保每個節點出度不超過 O(sqrt(E))]]\n                directed[u].add(v)\n            else:\n                directed[v].add(u)\n\n        ans = float(\"inf\")\n        for u in range(1, n + 1):\n            for v in directed[u]:\n                [[new|for w in directed[v]:|Enumerate directed paths u -> v -> w so each triangle is visited exactly once|列舉定向路徑 u -> v -> w，確保每個三角形只被計算一次]]\n                    [[new|if w in directed[u]:|Confirm u -> w exists to form a connected trio (u, v, w)|確認存在有向邊 u -> w，代表 (u, v, w) 構成連通三元組]]\n                        [[new|trio_deg = deg[u] + deg[v] + deg[w] - 6|Subtract 6 to exclude the 3 internal trio edges counted twice in the degree sum|三節點度數總和扣除 6（三條內部邊各被兩端點重複計算一次）即為三元組度數]]\n                        if trio_deg < ans:\n                            ans = trio_deg\n\n        [[new|return -1 if ans == float(\"inf\") else int(ans)|Return -1 if no connected trio exists; otherwise return the minimum trio degree|若圖中無任何連通三元組則回傳 -1，否則回傳最小三元組度數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            3,
+            6
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            1,
+            3
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": -1
+    }
+  ]
+}

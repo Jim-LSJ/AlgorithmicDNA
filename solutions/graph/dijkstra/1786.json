@@ -1,0 +1,285 @@
+{
+  "problemId": 1786,
+  "titleSlug": "number-of-restricted-paths-from-first-to-last-node",
+  "title": "Number of Restricted Paths From First to Last Node",
+  "titleZh": "從第一個節點出發到最後一個節點的受限路徑數",
+  "difficulty": "Medium",
+  "rating": 2078.5,
+  "contest": "Weekly Contest 231",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-restricted-paths-from-first-to-last-node/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Graph Theory",
+    "Topological Sort",
+    "Heap (Priority Queue)",
+    "Shortest Path",
+    "Dijkstra's Algorithm"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "n": "無向圖中的節點總數（編號 1 至總數）",
+    "edges": "輸入的無向加權邊清單，每筆包含兩端點與權重",
+    "MOD": "結果取餘數的模數常數 10^9 + 7",
+    "graph": "1-indexed 無向加權鄰接表，儲存相鄰節點與邊權重",
+    "u": "無向邊的其中一個端點編號",
+    "v": "無向邊的另一個端點編號",
+    "w": "無向邊的正整數權重",
+    "min_dist": "從終點出發到各節點的最短距離陣列",
+    "heap": "最小堆，儲存 (累計距離, 節點編號)",
+    "prev_dist": "從最小堆彈出的當前節點累計最短距離",
+    "node": "當前處理的節點編號",
+    "next_node": "當前節點的相鄰節點編號",
+    "dist": "相鄰兩節點之間的邊權重",
+    "ways": "各節點出發到達終點的受限路徑總數（已取模）"
+  },
+  "complexity": {
+    "time": "O((V + E) log V)",
+    "space": "O(V + E)"
+  },
+  "summary": "本題要求計算從節點 1 到節點 n 且沿途各點至終點最短距離嚴格遞減的受限路徑總數。由於無向邊權重皆為正整數，先將邊清單建成 1-indexed 無向加權鄰接表，並以終點 n 作為起點執行標準 Dijkstra 演算法（搭配最小堆與延遲刪除），一次求出所有節點到節點 n 的最短距離 min_dist。因為受限路徑僅允許從距離較大的節點走向距離嚴格較小的相鄰節點，所有合法轉移自然構成有向無環圖（DAG）；將所有節點依 min_dist 由小到大排序後進行動態規劃，令 ways[n] = 1，依序累加所有滿足 min_dist[next_node] < min_dist[node] 的相鄰節點路徑數並對 10^9 + 7 取模，處理完節點 1 即可提前結束並回傳 ways[1]。設 V = n、E = len(edges)，時間複雜度為 O((V + E) log V)，空間複雜度為 O(V + E)。",
+  "entryPoint": "countRestrictedPaths",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def countRestrictedPaths(self, n: int, edges: List[List[int]]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n + 1)]",
+    "        for u, v, w in edges:",
+    "            graph[u].append((v, w))  # <- [NEW] 建立 1-indexed 無向加權鄰接表以儲存所有邊與權重",
+    "            graph[v].append((u, w))",
+    "",
+    "        min_dist = [math.inf] * (n + 1)  # <- [MOD] 節點編號為 1..n，配置長度 n + 1 的最短距離陣列",
+    "        min_dist[n] = 0  # <- [MOD] 反向以終點 n 為源點執行 Dijkstra 演算法",
+    "        heap = [(0, n)]",
+    "",
+    "        while heap:",
+    "            prev_dist, node = heapq.heappop(heap)",
+    "            if min_dist[node] < prev_dist:",
+    "                continue",
+    "            for next_node, dist in graph[node]:",
+    "                if min_dist[next_node] > prev_dist + dist:",
+    "                    min_dist[next_node] = prev_dist + dist",
+    "                    heapq.heappush(heap, (prev_dist + dist, next_node))",
+    "",
+    "        ways = [0] * (n + 1)  # <- [NEW] 初始化動態規劃陣列記錄各節點到終點的受限路徑數",
+    "        ways[n] = 1",
+    "        for node in sorted(range(1, n + 1), key=lambda x: min_dist[x]):  # <- [NEW] 依最短距離由小到大走訪，確保拓撲順序正確",
+    "            for next_node, _ in graph[node]:",
+    "                if min_dist[next_node] < min_dist[node]:  # <- [NEW] 僅累加前往最短距離嚴格較小鄰居的合法轉移",
+    "                    ways[node] = (ways[node] + ways[next_node]) % MOD  # <- [NEW] 累加受限路徑數並取模避免溢位",
+    "            if node == 1:  # <- [NEW] 節點 1 計算完畢後即可提前結束迴圈",
+    "                break",
+    "",
+    "        return ways[1]"
+  ],
+  "annotatedCode": "import heapq\nimport math\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def countRestrictedPaths(self, n: int, edges: List[List[int]]) -> int:\n        MOD = 10**9 + 7\n        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n + 1)]\n        for u, v, w in edges:\n            [[new|graph[u].append((v, w))|Build 1-indexed undirected weighted adjacency list|建立 1-indexed 無向加權鄰接表以儲存所有邊與權重]]\n            graph[v].append((u, w))\n\n        [[mod|min_dist = [math.inf] * (n + 1)|Allocate size n + 1 for 1-indexed nodes 1..n|節點編號為 1..n，配置長度 n + 1 的最短距離陣列]]\n        [[mod|min_dist[n] = 0|Run reverse Dijkstra starting from last node n|反向以終點 n 為源點執行 Dijkstra 演算法]]\n        heap = [(0, n)]\n\n        while heap:\n            prev_dist, node = heapq.heappop(heap)\n            if min_dist[node] < prev_dist:\n                continue\n            for next_node, dist in graph[node]:\n                if min_dist[next_node] > prev_dist + dist:\n                    min_dist[next_node] = prev_dist + dist\n                    heapq.heappush(heap, (prev_dist + dist, next_node))\n\n        [[new|ways = [0] * (n + 1)|Initialize DP array for number of restricted paths to node n|初始化動態規劃陣列記錄各節點到終點的受限路徑數]]\n        ways[n] = 1\n        [[new|for node in sorted(range(1, n + 1), key=lambda x: min_dist[x]):|Iterate nodes in ascending order of min_dist as DAG topological order|依最短距離由小到大走訪，確保拓撲順序正確]]\n            for next_node, _ in graph[node]:\n                [[new|if min_dist[next_node] < min_dist[node]:|Only transition to neighbors with strictly smaller distance to n|僅累加前往最短距離嚴格較小鄰居的合法轉移]]\n                    [[new|ways[node] = (ways[node] + ways[next_node]) % MOD|Accumulate restricted path counts modulo 10^9 + 7|累加受限路徑數並取模避免溢位]]\n            [[new|if node == 1:|Early exit once restricted path count for node 1 is finalized|節點 1 計算完畢後即可提前結束迴圈]]\n                break\n\n        return ways[1]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            3,
+            3
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            1,
+            4,
+            2
+          ],
+          [
+            5,
+            2,
+            2
+          ],
+          [
+            3,
+            5,
+            1
+          ],
+          [
+            5,
+            4,
+            10
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            4,
+            1,
+            2
+          ],
+          [
+            7,
+            3,
+            4
+          ],
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            5,
+            6,
+            1
+          ],
+          [
+            6,
+            7,
+            2
+          ],
+          [
+            7,
+            5,
+            3
+          ],
+          [
+            2,
+            6,
+            4
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": []
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            1,
+            2,
+            5
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            2,
+            4,
+            1
+          ],
+          [
+            3,
+            4,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            2,
+            4,
+            1
+          ],
+          [
+            3,
+            4,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            4,
+            10
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            4,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

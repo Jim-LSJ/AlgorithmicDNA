@@ -1,0 +1,167 @@
+{
+  "problemId": 1775,
+  "titleSlug": "equal-sum-arrays-with-minimum-number-of-operations",
+  "title": "Equal Sum Arrays With Minimum Number of Operations",
+  "titleZh": "透過最少操作次數使陣列的和相等",
+  "difficulty": "Medium",
+  "rating": 1850.4,
+  "contest": "Weekly Contest 230",
+  "leetcodeUrl": "https://leetcode.com/problems/equal-sum-arrays-with-minimum-number-of-operations/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums1": "第一個整數陣列（元素值介於 1 到 6），正規化後代表總和較小的一側",
+    "nums2": "第二個整數陣列（元素值介於 1 到 6），正規化後代表總和較大的一側",
+    "sum1": "第一個陣列的目前總和",
+    "sum2": "第二個陣列的目前總和",
+    "diff": "兩陣列之間尚待消除的總和差值",
+    "gains": "長度為 6 的計數桶，記錄各單次操作最大貢獻量（0 到 5）的可用次數",
+    "x": "目前遍歷到的陣列元素值",
+    "ops": "累積執行的最少操作次數",
+    "gain": "目前貪心枚舉的單次操作最大貢獻量（從 5 遞減至 1）",
+    "take": "在目前貢獻量桶中實際取用的操作次數"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(1)"
+  },
+  "summary": "先檢查兩陣列可達到的總和區間 [len, 6 * len] 是否有交集，若無交集則直接回傳 -1。接著透過交換確保 nums1 的總和小於 nums2，並計算總和差值 diff。由於每個元素皆介於 1 到 6 之間，對 nums1 中的元素 x 調大至 6 最多可縮小差值 6 - x，對 nums2 中的元素 x 調小至 1 最多可縮小差值 x - 1；將所有元素的最大貢獻量統計進長度為 6 的計數桶 gains 後，從貢獻量 5 遞減至 1 貪心取用，每次以無條件進位除法計算所需次數並扣除差值，直到 diff <= 0 即得最少操作次數。設 n、m 分別為兩陣列長度，時間複雜度為 O(n + m)，額外空間複雜度為 O(1)。",
+  "entryPoint": "minOperations",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperations(self, nums1: List[int], nums2: List[int]) -> int:",
+    "        if len(nums1) * 6 < len(nums2) or len(nums2) * 6 < len(nums1):  # <- [NEW] 檢查兩陣列可達到的總和區間是否完全無交集",
+    "            return -1",
+    "",
+    "        sum1, sum2 = sum(nums1), sum(nums2)",
+    "        if sum1 == sum2:",
+    "            return 0",
+    "        if sum1 > sum2:",
+    "            nums1, nums2 = nums2, nums1",
+    "            sum1, sum2 = sum2, sum1",
+    "",
+    "        diff = sum2 - sum1",
+    "        gains = [0] * 6",
+    "        for x in nums1:",
+    "            gains[6 - x] += 1  # <- [NEW] 統計較小總和陣列中每個元素調大至 6 的最大貢獻量",
+    "        for x in nums2:",
+    "            gains[x - 1] += 1  # <- [NEW] 統計較大總和陣列中每個元素調小至 1 的最大貢獻量",
+    "",
+    "        ops = 0",
+    "        for gain in range(5, 0, -1):  # <- [NEW] 由大到小貪心消耗單次操作最大貢獻量（從 5 到 1）",
+    "            if diff <= 0:",
+    "                break",
+    "            take = min(gains[gain], (diff + gain - 1) // gain)  # <- [NEW] 透過無條件進位除法計算此貢獻量桶最多需取用的操作次數",
+    "            diff -= take * gain",
+    "            ops += take",
+    "        return ops"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minOperations(self, nums1: List[int], nums2: List[int]) -> int:\n        [[new|if len(nums1) * 6 < len(nums2) or len(nums2) * 6 < len(nums1):|Check if the two arrays' achievable sum ranges [len, 6*len] do not overlap|檢查兩陣列可達到的總和區間是否完全無交集]]\n            return -1\n\n        sum1, sum2 = sum(nums1), sum(nums2)\n        if sum1 == sum2:\n            return 0\n        if sum1 > sum2:\n            nums1, nums2 = nums2, nums1\n            sum1, sum2 = sum2, sum1\n\n        diff = sum2 - sum1\n        gains = [0] * 6\n        for x in nums1:\n            [[new|gains[6 - x] += 1|Record max upward gain (up to 6) for each element in the smaller-sum array|統計較小總和陣列中每個元素調大至 6 的最大貢獻量]]\n        for x in nums2:\n            [[new|gains[x - 1] += 1|Record max downward gain (down to 1) for each element in the larger-sum array|統計較大總和陣列中每個元素調小至 1 的最大貢獻量]]\n\n        ops = 0\n        [[new|for gain in range(5, 0, -1):|Greedily consume the largest available per-operation gains from 5 down to 1|由大到小貪心消耗單次操作最大貢獻量（從 5 到 1）]]\n            if diff <= 0:\n                break\n            [[new|take = min(gains[gain], (diff + gain - 1) // gain)|Compute how many operations of this gain are needed via ceiling division|透過無條件進位除法計算此貢獻量桶最多需取用的操作次數]]\n            diff -= take * gain\n            ops += take\n        return ops\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "nums2": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "nums2": [
+          6
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [
+          6,
+          6
+        ],
+        "nums2": [
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums1": [
+          2,
+          3,
+          4
+        ],
+        "nums2": [
+          4,
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          6
+        ],
+        "nums2": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2
+        ],
+        "nums2": [
+          5,
+          2
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

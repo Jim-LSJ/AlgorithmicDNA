@@ -1,0 +1,155 @@
+{
+  "problemId": 1787,
+  "titleSlug": "make-the-xor-of-all-segments-equal-to-zero",
+  "title": "Make the XOR of All Segments Equal to Zero",
+  "titleZh": "使所有區間的異或結果為零",
+  "difficulty": "Hard",
+  "rating": 2640.4,
+  "contest": "Weekly Contest 231",
+  "leetcodeUrl": "https://leetcode.com/problems/make-the-xor-of-all-segments-equal-to-zero/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入整數陣列",
+    "k": "要求異或和為零的固定區間長度",
+    "MAXX": "元素值域上限，因數值小於 2 的 10 次方故為 1024",
+    "INF": "動態規劃不可達狀態的極大初始值",
+    "n": "輸入陣列長度",
+    "dp": "處理至目前同餘分組為止，達成各異或值所需的最少修改次數",
+    "g": "依索引模 k 劃分的同餘分組編號",
+    "cnt": "當前同餘分組內各數值的出現次數統計",
+    "size": "當前同餘分組包含的元素總數",
+    "t2min": "前一階段動態規劃陣列中的最小修改次數",
+    "new_dp": "納入當前同餘分組後的下一階段動態規劃陣列",
+    "x": "納入當前分組後的目標累積異或值",
+    "val": "當前分組中已存在的候選保留數值",
+    "freq": "候選數值在當前分組中的出現次數",
+    "cand": "保留當前候選數值以達成目標異或值的修改次數候選解"
+  },
+  "complexity": {
+    "time": "O(n * 1024 + k * 1024)",
+    "space": "O(1024)"
+  },
+  "summary": "利用週期性質與狀態空間動態規劃（XOR-Periodic DP）。任意相鄰兩個長度為 k 的區間異或和皆為 0，等價於對所有 i 滿足 nums[i] == nums[i + k]，且前 k 個位置（即依索引模 k 劃分的 k 個同餘分組）最終選定的數值異或和為 0。定義 dp[x] 為處理前 g 個同餘分組後累積異或和為 x 的最少修改次數，並以 10 位元值域上限 1024 建立滾動陣列。處理第 g 組時，若將該組全部修改為未出現在組內的任意數值，皆可從前一階段最小值 t2min 以 t2min + size 的代價轉移至任意目標異或值 x；若保留組內既有數值 val，則僅需修改 size - freq 個元素並由 dp[x ^ val] 轉移。所有分組中不同數值的總數不超過 n，故整體時間複雜度為 O(n * 1024 + k * 1024)，額外空間複雜度為 O(1024)。",
+  "entryPoint": "minChanges",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minChanges(self, nums: List[int], k: int) -> int:",
+    "        MAXX = 1024",
+    "        INF = 10**9",
+    "        n = len(nums)",
+    "        dp = [INF] * MAXX",
+    "        dp[0] = 0",
+    "",
+    "        for g in range(k):",
+    "            cnt = Counter(nums[g::k])  # <- [NEW] 依索引模 k 的週期性將第 g 個同餘分組元素分群計數",
+    "            size = (n - 1 - g) // k + 1",
+    "            t2min = min(dp)  # <- [NEW] 記錄前階段最小修改次數，供全組改為任意新值時轉移",
+    "            new_dp = [t2min + size] * MAXX  # <- [NEW] 初始化基準上界：將本組全部修改以達成任意目標異或值",
+    "            for x in range(MAXX):",
+    "                for val, freq in cnt.items():",
+    "                    cand = dp[x ^ val] + size - freq  # <- [NEW] 保留本組既有數值 val，只需修改其餘 size - freq 個元素",
+    "                    if cand < new_dp[x]:",
+    "                        new_dp[x] = cand",
+    "            dp = new_dp",
+    "",
+    "        return dp[0]  # <- [NEW] 回傳所有 k 個同餘分組累積異或和為 0 的最少修改次數"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def minChanges(self, nums: List[int], k: int) -> int:\n        MAXX = 1024\n        INF = 10**9\n        n = len(nums)\n        dp = [INF] * MAXX\n        dp[0] = 0\n\n        for g in range(k):\n            [[new|cnt = Counter(nums[g::k])|Group elements by index modulo k using periodicity and count frequencies|依索引模 k 的週期性將第 g 個同餘分組元素分群計數]]\n            size = (n - 1 - g) // k + 1\n            [[new|t2min = min(dp)|Record previous minimum cost for changing the whole group to an arbitrary value|記錄前階段最小修改次數，供全組改為任意新值時轉移]]\n            [[new|new_dp = [t2min + size] * MAXX|Initialize baseline cost assuming all elements in this group are changed|初始化基準上界：將本組全部修改以達成任意目標異或值]]\n            for x in range(MAXX):\n                for val, freq in cnt.items():\n                    [[new|cand = dp[x ^ val] + size - freq|Keep existing value val in group g so only size - freq elements change|保留本組既有數值 val，只需修改其餘 size - freq 個元素]]\n                    if cand < new_dp[x]:\n                        new_dp[x] = cand\n            dp = new_dp\n\n        [[new|return dp[0]|Return minimum changes to achieve total XOR of 0 across all k groups|回傳所有 k 個同餘分組累積異或和為 0 的最少修改次數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          0,
+          3,
+          0
+        ],
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          4,
+          5,
+          2,
+          1,
+          7,
+          3,
+          4,
+          7
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          1,
+          2,
+          5,
+          1,
+          2,
+          6
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          1,
+          2,
+          3
+        ],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4
+        ],
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 1
+      },
+      "expected": 1
+    }
+  ]
+}

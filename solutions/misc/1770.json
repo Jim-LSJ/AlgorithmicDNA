@@ -1,0 +1,182 @@
+{
+  "problemId": 1770,
+  "titleSlug": "maximum-score-from-performing-multiplication-operations",
+  "title": "Maximum Score from Performing Multiplication Operations",
+  "titleZh": "執行乘法運算的最大分數",
+  "difficulty": "Hard",
+  "rating": 2068.0,
+  "contest": "Weekly Contest 229",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-score-from-performing-multiplication-operations/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "待選取兩端元素的整數陣列",
+    "multipliers": "依序進行乘法運算的乘數陣列",
+    "n": "主陣列的長度",
+    "m": "乘數陣列的長度，亦即總操作次數",
+    "dp": "滾動一維動態規劃表，儲存各左端選取次數對應的後續最大分數",
+    "op": "目前反向推導的操作輪次索引",
+    "mult": "目前操作輪次所使用的乘數",
+    "left": "截至目前為止已從左端取走的元素個數，亦即下一個左端可用索引",
+    "right": "目前剩餘區間的右端可用索引",
+    "pick_left": "本輪選擇左端元素加上後續最佳解的總分",
+    "pick_right": "本輪選擇右端元素加上後續最佳解的總分"
+  },
+  "complexity": {
+    "time": "O(m^2)",
+    "space": "O(m)"
+  },
+  "summary": "每次操作只能從 nums 的最左端或最右端取出元素並乘上對應的乘數。若已完成 op 次操作且其中有 left 次取自左端，則已從右端取走 op - left 個元素，因此目前右端可用索引唯一決定為 right = n - 1 - (op - left)，無須額外記錄右指標，將狀態壓縮為 (op, left) 共 O(m^2) 個狀態。定義狀態值為從第 op 輪起至結束所能獲得的最大分數，由最後一輪 op = m - 1 反向推回至 0，每輪在取左端（轉移自 op + 1, left + 1）與取右端（轉移自 op + 1, left）之間取較大值。由於內層迴圈以 left 遞增走訪，更新 dp[left] 時 dp[left + 1] 仍保留下一輪的數值，故可直接以長度 m + 1 的滾動一維陣列原地更新，最終答案即為 dp[0]。時間複雜度為 O(m^2)，空間複雜度為 O(m)。",
+  "entryPoint": "maximumScore",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumScore(self, nums: List[int], multipliers: List[int]) -> int:",
+    "        n = len(nums)",
+    "        m = len(multipliers)",
+    "        dp = [0] * (m + 1)  # <- [NEW] 滾動一維 DP 陣列，記錄已取 left 個左端元素時的後續最大分數",
+    "        for op in range(m - 1, -1, -1):  # <- [NEW] 由最後一次操作反向推回第一次操作，由底向上填表",
+    "            mult = multipliers[op]",
+    "            for left in range(op + 1):",
+    "                right = n - 1 - (op - left)  # <- [NEW] 由總操作數與已取左端個數推算目前右端可用索引",
+    "                pick_left = mult * nums[left] + dp[left + 1]",
+    "                pick_right = mult * nums[right] + dp[left]",
+    "                dp[left] = max(pick_left, pick_right)  # <- [NEW] 因 left 遞增走訪，dp[left + 1] 仍保留下一層狀態，可直接原地更新",
+    "        return dp[0]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumScore(self, nums: List[int], multipliers: List[int]) -> int:\n        n = len(nums)\n        m = len(multipliers)\n        [[new|dp = [0] * (m + 1)|Rolling 1D DP table storing max suffix score for each left count|滾動一維 DP 陣列，記錄已取 left 個左端元素時的後續最大分數]]\n        [[new|for op in range(m - 1, -1, -1):|Fill DP bottom-up from the last operation back to the first|由最後一次操作反向推回第一次操作，由底向上填表]]\n            mult = multipliers[op]\n            for left in range(op + 1):\n                [[new|right = n - 1 - (op - left)|Derive current rightmost index from total operations and left picks|由總操作數與已取左端個數推算目前右端可用索引]]\n                pick_left = mult * nums[left] + dp[left + 1]\n                pick_right = mult * nums[right] + dp[left]\n                [[new|dp[left] = max(pick_left, pick_right)|Update in-place since left ascends and dp[left + 1] still holds op + 1|因 left 遞增走訪，dp[left + 1] 仍保留下一層狀態，可直接原地更新]]\n        return dp[0]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "multipliers": [
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -3,
+          -3,
+          -2,
+          7,
+          1
+        ],
+        "multipliers": [
+          -10,
+          -5,
+          3,
+          4,
+          6
+        ]
+      },
+      "expected": 102
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "multipliers": [
+          -2
+        ]
+      },
+      "expected": -10
+    },
+    {
+      "input": {
+        "nums": [
+          -10,
+          4,
+          -2,
+          8
+        ],
+        "multipliers": [
+          -3
+        ]
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -2,
+          -3,
+          -4
+        ],
+        "multipliers": [
+          -5,
+          -6,
+          -7
+        ]
+      },
+      "expected": 52
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -2,
+          -3,
+          -4
+        ],
+        "multipliers": [
+          5,
+          6,
+          7
+        ]
+      },
+      "expected": -38
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          -5,
+          3,
+          -8
+        ],
+        "multipliers": [
+          2,
+          -3,
+          4,
+          -1
+        ]
+      },
+      "expected": 61
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "multipliers": [
+          100,
+          -100,
+          50
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

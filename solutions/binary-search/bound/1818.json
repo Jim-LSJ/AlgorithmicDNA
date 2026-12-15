@@ -1,0 +1,173 @@
+{
+  "problemId": 1818,
+  "titleSlug": "minimum-absolute-sum-difference",
+  "title": "Minimum Absolute Sum Difference",
+  "titleZh": "絕對差值和",
+  "difficulty": "Medium",
+  "rating": 1934.4,
+  "contest": "Weekly Contest 235",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-absolute-sum-difference/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sorting",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "nums1": "輸入的第一個正整數陣列，可替換其中至多一個元素",
+    "nums2": "輸入的第二個正整數陣列",
+    "lower_bound": "尋找首個大於等於目標值位置的下界二分搜尋輔助函式",
+    "nums": "傳入輔助函式的排序陣列",
+    "target": "傳入輔助函式的搜尋目標值",
+    "left": "半開區間的左邊界，迴圈結束時指向首個大於等於目標值的索引",
+    "right": "半開區間的不含端點右邊界，初始化為陣列長度",
+    "mid": "二分搜尋的中點索引",
+    "MOD": "題目要求的取餘數常數 10^9 + 7",
+    "sorted_nums1": "排序後的第一陣列副本，供二分搜尋快速定位最近候選值",
+    "n": "輸入陣列的長度",
+    "total": "未替換任何元素時的原始絕對差值總和",
+    "max_gain": "單次元素替換所能獲得的最大差值縮減量",
+    "a": "遍歷時第一個陣列在當前位置的原始元素",
+    "b": "遍歷時第二個陣列在當前位置的目標元素",
+    "diff": "當前位置的原始絕對差值",
+    "idx": "排序陣列中首個大於等於目標值的下界索引"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "由於最多僅能替換 nums1 中的一個元素，最小化總絕對差值和等價於最大化單一位置替換後的差值縮減量 diff - |cand - b|。先將 nums1 複製並排序為 sorted_nums1，接著遍歷每組 (a, b)，累加原始絕對差值 diff = |a - b| 至 total，並直接套用下界二分搜尋模板（bound_1.py）找出 sorted_nums1 中首個大於等於 b 的索引 idx。最接近 b 的候選元素必為右鄰居 sorted_nums1[idx]（當 idx < n）或左鄰居 sorted_nums1[idx - 1]（當 idx > 0），分別計算替換後的差值縮減量並更新 max_gain。最後回傳 (total - max_gain) % (10^9 + 7)。排序與 n 次二分搜尋的時間複雜度為 O(n log n)，儲存排序副本的額外空間複雜度為 O(n)。",
+  "entryPoint": "minAbsoluteSumDiff",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minAbsoluteSumDiff(self, nums1: List[int], nums2: List[int]) -> int:",
+    "        def lower_bound(nums, target):",
+    "            left, right = 0, len(nums)",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if nums[mid] < target:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        MOD = 10**9 + 7",
+    "        sorted_nums1 = sorted(nums1)  # <- [NEW] 複製並排序 nums1，供下界二分搜尋搜尋最接近 b 的候選值",
+    "        n = len(nums1)",
+    "        total = 0",
+    "        max_gain = 0",
+    "",
+    "        for a, b in zip(nums1, nums2):",
+    "            diff = abs(a - b)",
+    "            total += diff",
+    "            idx = lower_bound(sorted_nums1, b)  # <- [NEW] 以模板 lower_bound 找出首個大於等於 b 的索引",
+    "            if idx < n:",
+    "                max_gain = max(max_gain, diff - abs(sorted_nums1[idx] - b))  # <- [NEW] 檢查右鄰居 sorted_nums1[idx] 能帶來的最大差值縮減量",
+    "            if idx > 0:",
+    "                max_gain = max(max_gain, diff - abs(sorted_nums1[idx - 1] - b))  # <- [NEW] 檢查左鄰居 sorted_nums1[idx - 1] 能帶來的最大差值縮減量",
+    "",
+    "        return (total - max_gain) % MOD  # <- [MOD] 扣除單次替換可獲得的最大縮減量並對 10^9 + 7 取餘數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minAbsoluteSumDiff(self, nums1: List[int], nums2: List[int]) -> int:\n        def lower_bound(nums, target):\n            left, right = 0, len(nums)\n            while left < right:\n                mid = left + (right - left) // 2\n                if nums[mid] < target:\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        MOD = 10**9 + 7\n        [[new|sorted_nums1 = sorted(nums1)|Sort a copy of nums1 so binary search can find the closest candidate to b|複製並排序 nums1，供下界二分搜尋搜尋最接近 b 的候選值]]\n        n = len(nums1)\n        total = 0\n        max_gain = 0\n\n        for a, b in zip(nums1, nums2):\n            diff = abs(a - b)\n            total += diff\n            [[new|idx = lower_bound(sorted_nums1, b)|Find the first index in sorted_nums1 with value >= b via lower_bound|以模板 lower_bound 找出首個大於等於 b 的索引]]\n            if idx < n:\n                [[new|max_gain = max(max_gain, diff - abs(sorted_nums1[idx] - b))|Check right neighbor sorted_nums1[idx] for maximum difference reduction|檢查右鄰居 sorted_nums1[idx] 能帶來的最大差值縮減量]]\n            if idx > 0:\n                [[new|max_gain = max(max_gain, diff - abs(sorted_nums1[idx - 1] - b))|Check left neighbor sorted_nums1[idx - 1] for maximum difference reduction|檢查左鄰居 sorted_nums1[idx - 1] 能帶來的最大差值縮減量]]\n\n        [[mod|return (total - max_gain) % MOD|Subtract the best single-element gain and return the result modulo 10^9 + 7|扣除單次替換可獲得的最大縮減量並對 10^9 + 7 取餘數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          1,
+          7,
+          5
+        ],
+        "nums2": [
+          2,
+          3,
+          5
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums1": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "nums2": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          10,
+          4,
+          4,
+          2,
+          7
+        ],
+        "nums2": [
+          9,
+          3,
+          5,
+          1,
+          7,
+          4
+        ]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums1": [
+          5
+        ],
+        "nums2": [
+          10
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums1": [
+          10,
+          20
+        ],
+        "nums2": [
+          10,
+          1
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums1": [
+          10,
+          20
+        ],
+        "nums2": [
+          100,
+          20
+        ]
+      },
+      "expected": 80
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "problemId": 1766,
+  "titleSlug": "tree-of-coprimes",
+  "title": "Tree of Coprimes",
+  "titleZh": "互質樹",
+  "difficulty": "Hard",
+  "rating": 2231.8,
+  "contest": "Biweekly Contest 46",
+  "leetcodeUrl": "https://leetcode.com/problems/tree-of-coprimes/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Tree",
+    "Depth-First Search",
+    "Number Theory"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "nums": "各節點對應的正整數數值陣列（範圍 1 至 50）",
+    "edges": "無向樹的邊列表，每筆元素代表相連的兩個節點編號",
+    "n": "樹中的節點總數",
+    "graph": "由邊列表建構而成的無向樹鄰接表",
+    "u": "建構鄰接表時無向邊的其中一個端點編號",
+    "v": "建構鄰接表時無向邊的另一個端點編號",
+    "coprimes": "預先計算 1 至 50 每個數值對應的所有互質數清單",
+    "x": "預計算互質表時枚舉的候選數值（1 至 50）",
+    "visited": "記錄各節點是否已造訪的布林陣列，避免走回父節點",
+    "ans": "結果陣列，儲存每個節點最近的互質祖先編號（無則為 -1）",
+    "ancestors": "記錄當前根至節點路徑上各數值最深祖先的（深度, 節點編號）陣列",
+    "dfs": "遞迴深度優先搜尋函式，維護路徑祖先狀態並計算各節點答案",
+    "node": "當前正在造訪的節點編號",
+    "depth": "當前節點距離根節點 0 的深度",
+    "val": "當前節點所對應的數值",
+    "best_depth": "當前節點已找到之最近互質祖先的最大深度",
+    "best_node": "當前節點已找到之最近互質祖先的節點編號",
+    "c": "遍歷當前數值互質清單時的候選祖先數值",
+    "anc_depth": "候選互質數值在目前路徑上最近祖先的深度",
+    "anc_node": "候選互質數值在目前路徑上最近祖先的節點編號",
+    "prev": "進入子樹前暫存的同數值原祖先狀態，用於回溯還原",
+    "neighbor": "當前節點在鄰接表中的相鄰節點編號"
+  },
+  "complexity": {
+    "time": "O(n * 50)",
+    "space": "O(n)"
+  },
+  "summary": "問題要求對一棵以節點 0 為根的無向樹，找出每個節點 i 距離最近且數值互質的祖先節點。由於節點數值範圍極小（1 至 50），可先預先計算 1 至 50 各數值對應的互質清單 coprimes。接著由 edges 建立鄰接表並從根節點 0 啟動遞迴深度優先搜尋（DFS），同時以長度 51 的陣列 ancestors 記錄目前根至當前節點路徑上每個數值最後一次出現的（深度, 節點編號）。造訪節點 node 時，先掃描 coprimes[val] 選出深度最大者作為最近互質祖先寫入 ans[node]；進入子樹前暫存原狀態 prev 並更新 ancestors[val] = (depth, node)，離開子樹回溯時再將 ancestors[val] 還原為 prev，確保不同兄弟分支的祖先狀態互不干擾。每個節點最多檢查 50 個互質候選值，時間複雜度為 O(n * 50)，空間複雜度為 O(n)。",
+  "entryPoint": "getCoprimes",
+  "devPreview": [
+    "import math",
+    "import sys",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def getCoprimes(self, nums: List[int], edges: List[List[int]]) -> List[int]:",
+    "        n = len(nums)",
+    "        sys.setrecursionlimit(max(sys.getrecursionlimit(), n + 100))",
+    "",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        coprimes = [[x for x in range(1, 51) if math.gcd(val, x) == 1] for val in range(51)]  # <- [NEW] 預先計算 1 至 50 每個數值的所有互質候選數清單",
+    "",
+    "        visited = [False] * n",
+    "        ans = [-1] * n  # <- [MOD] 建立答案陣列儲存各節點最近的互質祖先編號，取代模板中的走訪順序",
+    "        ancestors = [(-1, -1)] * 51  # <- [NEW] 維護當前根至節點路徑上各數值最深祖先的（深度, 節點編號）",
+    "",
+    "        def dfs(node: int, depth: int) -> None:  # <- [MOD] 擴充 DFS 參數加入當前節點深度，以便比較互質祖先的遠近",
+    "            visited[node] = True",
+    "            val = nums[node]",
+    "            best_depth = -1",
+    "            best_node = -1",
+    "            for c in coprimes[val]:  # <- [NEW] 掃描與當前數值互質的所有候選值，尋找深度最大的活躍祖先",
+    "                anc_depth, anc_node = ancestors[c]",
+    "                if anc_depth > best_depth:",
+    "                    best_depth = anc_depth",
+    "                    best_node = anc_node",
+    "            ans[node] = best_node  # <- [NEW] 記錄當前節點找到的最近互質祖先編號",
+    "",
+    "            prev = ancestors[val]  # <- [NEW] 暫存同數值原本的祖先狀態，供子樹回溯時還原",
+    "            ancestors[val] = (depth, node)  # <- [NEW] 將當前節點登記為路徑上該數值的最深祖先",
+    "            for neighbor in graph[node]:",
+    "                if not visited[neighbor]:",
+    "                    dfs(neighbor, depth + 1)",
+    "            ancestors[val] = prev  # <- [NEW] 回溯離開子樹時還原祖先狀態，避免兄弟分支互相汙染",
+    "",
+    "        dfs(0, 0)",
+    "        return ans"
+  ],
+  "annotatedCode": "import math\nimport sys\nfrom typing import List\n\n\nclass Solution:\n    def getCoprimes(self, nums: List[int], edges: List[List[int]]) -> List[int]:\n        n = len(nums)\n        sys.setrecursionlimit(max(sys.getrecursionlimit(), n + 100))\n\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[new|coprimes = [[x for x in range(1, 51) if math.gcd(val, x) == 1] for val in range(51)]|Precompute coprime candidate lists for each value in 1..50|預先計算 1 至 50 每個數值的所有互質候選數清單]]\n\n        visited = [False] * n\n        [[mod|ans = [-1] * n|Store closest coprime ancestor per node instead of traversal order|建立答案陣列儲存各節點最近的互質祖先編號，取代模板中的走訪順序]]\n        [[new|ancestors = [(-1, -1)] * 51|Track deepest (depth, node) along current root-to-node path per value|維護當前根至節點路徑上各數值最深祖先的（深度, 節點編號）]]\n\n        [[mod|def dfs(node: int, depth: int) -> None:|Pass current node depth into DFS to compare ancestor closeness|擴充 DFS 參數加入當前節點深度，以便比較互質祖先的遠近]]\n            visited[node] = True\n            val = nums[node]\n            best_depth = -1\n            best_node = -1\n            [[new|for c in coprimes[val]:|Scan all coprime candidate values to find the deepest active ancestor|掃描與當前數值互質的所有候選值，尋找深度最大的活躍祖先]]\n                anc_depth, anc_node = ancestors[c]\n                if anc_depth > best_depth:\n                    best_depth = anc_depth\n                    best_node = anc_node\n            [[new|ans[node] = best_node|Record closest coprime ancestor for current node|記錄當前節點找到的最近互質祖先編號]]\n\n            [[new|prev = ancestors[val]|Save previous ancestor state for val before descending|暫存同數值原本的祖先狀態，供子樹回溯時還原]]\n            [[new|ancestors[val] = (depth, node)|Register current node as deepest ancestor for val on current path|將當前節點登記為路徑上該數值的最深祖先]]\n            for neighbor in graph[node]:\n                if not visited[neighbor]:\n                    dfs(neighbor, depth + 1)\n            [[new|ancestors[val] = prev|Restore ancestor state on backtrack to isolate sibling branches|回溯離開子樹時還原祖先狀態，避免兄弟分支互相汙染]]\n\n        dfs(0, 0)\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          3,
+          2
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          6,
+          10,
+          2,
+          3,
+          6,
+          15
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "edges": []
+      },
+      "expected": [
+        -1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        0,
+        1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          6
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          5,
+          7,
+          2,
+          10
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        0,
+        1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          3,
+          4,
+          4
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        0,
+        1,
+        2,
+        0
+      ]
+    }
+  ]
+}

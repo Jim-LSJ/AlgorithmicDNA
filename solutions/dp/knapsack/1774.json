@@ -1,0 +1,191 @@
+{
+  "problemId": 1774,
+  "titleSlug": "closest-dessert-cost",
+  "title": "Closest Dessert Cost",
+  "titleZh": "最接近目標價格的甜點成本",
+  "difficulty": "Medium",
+  "rating": 1701.8,
+  "contest": "Weekly Contest 230",
+  "leetcodeUrl": "https://leetcode.com/problems/closest-dessert-cost/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Knapsack Problem",
+    "Mixed Knapsack"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_2.py",
+  "variableMapping": {
+    "baseCosts": "冰淇淋基底的價格陣列，每次製作必須恰好選擇其中一種",
+    "toppingCosts": "配料的價格陣列，每種配料最多可選擇兩份",
+    "target": "目標甜點總價格",
+    "low": "最便宜的基底價格，用於提前結束判斷與設定上界",
+    "limit": "動態規劃搜尋的最高有效成本上限，超過此值不可能優於最便宜基底",
+    "dp": "一維布林動態規劃陣列，記錄各總成本是否可被湊出",
+    "base": "當前初始化的冰淇淋基底價格",
+    "topping": "當前枚舉的配料價格（展開兩份後視為 0-1 背包物品）",
+    "x": "反向遍歷更新的總成本容量",
+    "diff": "與目標價格的絕對差值，由小到大向外搜尋最接近的可達成本"
+  },
+  "complexity": {
+    "time": "O(n + m * target)",
+    "space": "O(target)"
+  },
+  "summary": "本題為 0-1 背包（0-1 Knapsack）子集和可達性的變形題。每份甜點必須恰好選擇一種基底，且每種配料最多可選 0、1 或 2 份。首先求出最便宜的基底價格 low = min(baseCosts)；若 low >= target，由於所有配料價格皆為正數，加上任何配料或換成更貴的基底只會離目標更遠，直接回傳 low。當 low < target 時，任何總成本 >= 2 * target - low 的方案與目標的距離皆至少為 target - low，且成本嚴格大於 low，依平手時取較低價格的規則絕不可能優於 low，因此只需將動態規劃的容量上界設為 limit = 2 * target - low - 1。初始化時將所有不超過 limit 的基底價格標記為 dp[base] = True；再將 toppingCosts 複製一份展開為兩份獨立物品，對每個配料反向遍歷 x 從 limit 遞減至 topping 執行 0-1 背包轉移 dp[x] = dp[x] or dp[x - topping]。最後由 diff = 0 遞增至 target - low - 1 向兩側搜尋，優先檢查較低成本 dp[target - diff] 再檢查 dp[target + diff]，即可在差值相同時自動回傳較低價格；若皆不可達則回傳 low。時間複雜度為 O(n + m * target)，空間複雜度為 O(target)。",
+  "entryPoint": "closestCost",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def closestCost(self, baseCosts: List[int], toppingCosts: List[int], target: int) -> int:",
+    "        low = min(baseCosts)",
+    "        if low >= target:  # <- [NEW] 最便宜基底已不小於目標時直接回傳，避免無意義搜尋",
+    "            return low",
+    "",
+    "        limit = 2 * target - low - 1  # <- [NEW] 設定最高有效成本上界，超過此值不可能優於最便宜基底",
+    "        dp = [False] * (limit + 1)",
+    "        for base in baseCosts:",
+    "            if base <= limit:",
+    "                dp[base] = True  # <- [MOD] 以所有合法基底價格初始化可達狀態，取代模板的 dp[0] = True",
+    "",
+    "        for topping in toppingCosts + toppingCosts:  # <- [MOD] 將配料陣列展開為兩份，把每種最多選兩份轉化為標準 0-1 背包",
+    "            for x in range(limit, topping - 1, -1):",
+    "                dp[x] = dp[x] or dp[x - topping]",
+    "",
+    "        for diff in range(target - low):  # <- [MOD] 從目標價格向兩側由近而遠搜尋最接近的可達成本",
+    "            if dp[target - diff]:  # <- [NEW] 優先檢查較低成本以滿足差值相同時回傳較小價格的規則",
+    "                return target - diff",
+    "            if dp[target + diff]:",
+    "                return target + diff",
+    "",
+    "        return low"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def closestCost(self, baseCosts: List[int], toppingCosts: List[int], target: int) -> int:\n        low = min(baseCosts)\n        [[new|if low >= target:|Early return when the cheapest base already meets or exceeds target|最便宜基底已不小於目標時直接回傳，避免無意義搜尋]]\n            return low\n\n        [[new|limit = 2 * target - low - 1|Cap DP range at 2 * target - low - 1 since higher costs cannot beat low|設定最高有效成本上界，超過此值不可能優於最便宜基底]]\n        dp = [False] * (limit + 1)\n        for base in baseCosts:\n            if base <= limit:\n                [[mod|dp[base] = True|Initialize reachable costs from each valid base instead of dp[0] = True|以所有合法基底價格初始化可達狀態，取代模板的 dp[0] = True]]\n\n        [[mod|for topping in toppingCosts + toppingCosts:|Duplicate toppingCosts to convert at-most-two selection into 0-1 knapsack|將配料陣列展開為兩份，把每種最多選兩份轉化為標準 0-1 背包]]\n            for x in range(limit, topping - 1, -1):\n                dp[x] = dp[x] or dp[x - topping]\n\n        [[mod|for diff in range(target - low):|Expand outward from target by distance diff instead of querying only dp[target]|從目標價格向兩側由近而遠搜尋最接近的可達成本]]\n            [[new|if dp[target - diff]:|Check lower cost first to break ties in favor of the smaller price|優先檢查較低成本以滿足差值相同時回傳較小價格的規則]]\n                return target - diff\n            if dp[target + diff]:\n                return target + diff\n\n        return low\n",
+  "testCases": [
+    {
+      "input": {
+        "baseCosts": [
+          1,
+          7
+        ],
+        "toppingCosts": [
+          3,
+          4
+        ],
+        "target": 10
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "baseCosts": [
+          2,
+          3
+        ],
+        "toppingCosts": [
+          4,
+          5,
+          100
+        ],
+        "target": 18
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "baseCosts": [
+          3,
+          10
+        ],
+        "toppingCosts": [
+          2,
+          5
+        ],
+        "target": 9
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "baseCosts": [
+          10
+        ],
+        "toppingCosts": [
+          1
+        ],
+        "target": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "baseCosts": [
+          4
+        ],
+        "toppingCosts": [
+          9
+        ],
+        "target": 9
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "baseCosts": [
+          4
+        ],
+        "toppingCosts": [
+          10
+        ],
+        "target": 9
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "baseCosts": [
+          5
+        ],
+        "toppingCosts": [
+          3
+        ],
+        "target": 11
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "baseCosts": [
+          12,
+          8,
+          15
+        ],
+        "toppingCosts": [
+          2,
+          3
+        ],
+        "target": 5
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "baseCosts": [
+          1,
+          5,
+          9
+        ],
+        "toppingCosts": [
+          2,
+          6
+        ],
+        "target": 13
+      },
+      "expected": 13
+    }
+  ]
+}

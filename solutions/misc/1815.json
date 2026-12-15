@@ -1,0 +1,201 @@
+{
+  "problemId": 1815,
+  "titleSlug": "maximum-number-of-groups-getting-fresh-donuts",
+  "title": "Maximum Number of Groups Getting Fresh Donuts",
+  "titleZh": "得到新鮮甜甜圈的最多組數",
+  "difficulty": "Hard",
+  "rating": 2559.4,
+  "contest": "Biweekly Contest 49",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-groups-getting-fresh-donuts/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Memoization",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "batchSize": "每批烤製的甜甜圈數量",
+    "groups": "各組顧客人數列表",
+    "cnt": "各餘數對應的剩餘顧客組數陣列",
+    "happy": "透過貪婪配對先確定的滿意組數累計",
+    "r": "目前配對處理的餘數值",
+    "pairs": "互補餘數可貪婪配對的組對數",
+    "half": "偶數批次大小的一半餘數",
+    "rem": "先前已排入顧客總數除以批次大小的餘數",
+    "state": "剩餘各非零餘數組數組成的不可變狀態元組",
+    "best": "當前狀態下能額外獲得的最大滿意組數",
+    "bonus": "當前餘數為零時本組可得新鮮甜甜圈的加分",
+    "nxt": "扣減一組餘數後的下一狀態列表"
+  },
+  "complexity": {
+    "time": "O(n + B * prod(cnt[r] + 1))",
+    "space": "O(prod(cnt[r] + 1))"
+  },
+  "summary": "由於每組顧客是否能吃到新鮮甜甜圈，只取決於排在它之前所有顧客總數除以 batchSize（記為 B）的餘數是否為 0，因此可先將每組人數對 B 取餘並統計各餘數的組數 cnt。餘數為 0 的顧客可全部排在最前面，每組必能直接得到新鮮甜甜圈且不改變後續餘數。接著利用交換論證進行貪婪縮減：任一組互補餘數對 (r, B - r) 恰好湊滿整批，優先配對必不劣於拆入更長循環；當 B 為偶數時，餘數 B // 2 亦可兩兩自我配對。貪婪配對後，每對互補餘數至多只剩一邊非零（B 為偶數時 B // 2 至多剩 1 組），大幅壓縮剩餘狀態空間。最後以記憶化遞迴 dfs(rem, state) 在剩餘餘數頻率元組上搜尋最佳排列：當 rem == 0 時下一組可獲 1 分，枚舉每種仍有剩餘的餘數扣減 1 並轉移至 (rem + r) % B。在本題 B <= 9、n <= 30 的限制下，縮減後至多只有 4 個非零餘數維度，總狀態數不超過數千，可在毫秒內求解。",
+  "entryPoint": "maxHappyGroups",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def maxHappyGroups(self, batchSize: int, groups: List[int]) -> int:",
+    "        cnt = [0] * batchSize",
+    "        for g in groups:",
+    "            cnt[g % batchSize] += 1  # <- [NEW] 僅餘數影響是否湊滿整批，統計各餘數出現次數",
+    "",
+    "        happy = cnt[0]  # <- [NEW] 餘數為 0 的組別直接排在最前，每組都能吃到新鮮甜甜圈",
+    "        cnt[0] = 0",
+    "",
+    "        for r in range(1, (batchSize + 1) // 2):",
+    "            pairs = min(cnt[r], cnt[batchSize - r])  # <- [NEW] 貪婪配對互補餘數 (r, batchSize - r)，每對貢獻 1 組滿意",
+    "            happy += pairs",
+    "            cnt[r] -= pairs",
+    "            cnt[batchSize - r] -= pairs",
+    "",
+    "        if batchSize % 2 == 0:",
+    "            half = batchSize // 2",
+    "            pairs = cnt[half] // 2  # <- [NEW] 偶數批次時將一半餘數兩兩自我配對",
+    "            happy += pairs",
+    "            cnt[half] %= 2",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(rem: int, state: Tuple[int, ...]) -> int:  # <- [NEW] 以剩餘餘數頻率元組進行記憶化動態規劃",
+    "            best = 0",
+    "            bonus = 1 if rem == 0 else 0  # <- [NEW] 當前餘數歸零代表下一組將開啟全新批次",
+    "            for i, c in enumerate(state):",
+    "                if c > 0:",
+    "                    nxt = list(state)",
+    "                    nxt[i] -= 1",
+    "                    val = bonus + dfs((rem + i + 1) % batchSize, tuple(nxt))  # <- [NEW] 嘗試排入餘數 i + 1 並轉移至新餘數與剩餘狀態",
+    "                    if val > best:",
+    "                        best = val",
+    "            return best",
+    "",
+    "        return happy + dfs(0, tuple(cnt[1:]))"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def maxHappyGroups(self, batchSize: int, groups: List[int]) -> int:\n        cnt = [0] * batchSize\n        for g in groups:\n            [[new|cnt[g % batchSize] += 1|Count groups by remainder modulo batchSize|僅餘數影響是否湊滿整批，統計各餘數出現次數]]\n\n        [[new|happy = cnt[0]|Place all zero-remainder groups first for guaranteed fresh donuts|餘數為 0 的組別直接排在最前，每組都能吃到新鮮甜甜圈]]\n        cnt[0] = 0\n\n        for r in range(1, (batchSize + 1) // 2):\n            [[new|pairs = min(cnt[r], cnt[batchSize - r])|Greedily pair complementary remainders summing to batchSize|貪婪配對互補餘數 (r, batchSize - r)，每對貢獻 1 組滿意]]\n            happy += pairs\n            cnt[r] -= pairs\n            cnt[batchSize - r] -= pairs\n\n        if batchSize % 2 == 0:\n            half = batchSize // 2\n            [[new|pairs = cnt[half] // 2|Self-pair half remainders when batchSize is even|偶數批次時將一半餘數兩兩自我配對]]\n            happy += pairs\n            cnt[half] %= 2\n\n        @lru_cache(None)\n        [[new|def dfs(rem: int, state: Tuple[int, ...]) -> int:|Memoized DP over remaining remainder-frequency tuple|以剩餘餘數頻率元組進行記憶化動態規劃]]\n            best = 0\n            [[new|bonus = 1 if rem == 0 else 0|Next group gets fresh donuts iff current remainder is zero|當前餘數歸零代表下一組將開啟全新批次]]\n            for i, c in enumerate(state):\n                if c > 0:\n                    nxt = list(state)\n                    nxt[i] -= 1\n                    [[new|val = bonus + dfs((rem + i + 1) % batchSize, tuple(nxt))|Transition by picking remainder i + 1 and updating remainder|嘗試排入餘數 i + 1 並轉移至新餘數與剩餘狀態]]\n                    if val > best:\n                        best = val\n            return best\n\n        return happy + dfs(0, tuple(cnt[1:]))\n",
+  "testCases": [
+    {
+      "input": {
+        "batchSize": 3,
+        "groups": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "batchSize": 4,
+        "groups": [
+          1,
+          3,
+          2,
+          5,
+          2,
+          2,
+          1,
+          6
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "batchSize": 1,
+        "groups": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "batchSize": 5,
+        "groups": [
+          5,
+          10,
+          15,
+          20
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "batchSize": 7,
+        "groups": [
+          13
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "batchSize": 6,
+        "groups": [
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "batchSize": 9,
+        "groups": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "batchSize": 9,
+        "groups": [
+          1,
+          2,
+          4,
+          7,
+          1,
+          2,
+          4,
+          7,
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": 5
+    }
+  ]
+}

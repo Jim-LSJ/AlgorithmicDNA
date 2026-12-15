@@ -1,0 +1,226 @@
+{
+  "problemId": 1765,
+  "titleSlug": "map-of-highest-peak",
+  "title": "Map of Highest Peak",
+  "titleZh": "地圖中的最高點",
+  "difficulty": "Medium",
+  "rating": 1783.0,
+  "contest": "Biweekly Contest 46",
+  "leetcodeUrl": "https://leetcode.com/problems/map-of-highest-peak/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "isWater": "輸入的二維水域與陸地網格，1 代表水域、0 代表陸地",
+    "m": "網格的總列數",
+    "n": "網格的總行數",
+    "height": "二維高度矩陣，初始為 -1 代表尚未造訪的陸地",
+    "queue": "存放待展開座標的雙端佇列",
+    "r": "當前網格的列索引",
+    "c": "當前網格的行索引",
+    "dr": "四方向移動的列偏移量",
+    "dc": "四方向移動的行偏移量",
+    "nr": "相鄰格的列索引",
+    "nc": "相鄰格的行索引"
+  },
+  "complexity": {
+    "time": "O(m * n) (each cell is enqueued and relaxed at most once)",
+    "space": "O(m * n) (height matrix and BFS queue store at most m * n cells)"
+  },
+  "summary": "套用佇列式廣度優先搜尋演算法模板（graph/bfs_1 的 bfs_queue）並擴充為多源 BFS。由於每個水域格的高度必須為 0，且相鄰兩格的高度差至多為 1，任一格能達到的最大合法高度即為其到最近水域格的四方向最短距離（曼哈頓距離）。建立同尺寸的高度矩陣 height 並初始化為 -1（兼作未造訪標記，取代布林陣列 visited），先掃描整個網格將所有水域格（isWater[r][c] == 1）的高度設為 0 並同時加入佇列作為多源起點。接著從佇列依序取出座標 (r, c) 向四個方向擴散，每當相鄰格 (nr, nc) 在邊界內且尚未造訪（height[nr][nc] == -1）時，將其高度設為 height[r][c] + 1 並加入佇列。因無權圖 BFS 依距離由近而遠展開，每個陸地格首次被造訪時即獲得最大合法高度，整體時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "highestPeak",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def highestPeak(self, isWater: List[List[int]]) -> List[List[int]]:",
+    "        m, n = len(isWater), len(isWater[0])",
+    "        height = [[-1] * n for _ in range(m)]  # <- [MOD] 以二維高度表（-1 表示未造訪）取代一維布林陣列 visited",
+    "        queue = deque()",
+    "",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                if isWater[r][c] == 1:  # <- [NEW] 找出所有水域格作為多源 BFS 起點",
+    "                    height[r][c] = 0  # <- [MOD] 將水域起點高度設為 0 並標記為已造訪",
+    "                    queue.append((r, c))",
+    "",
+    "        while queue:",
+    "            r, c = queue.popleft()",
+    "            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # <- [MOD] 改為遍歷上下左右四方向網格鄰居",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < m and 0 <= nc < n and height[nr][nc] == -1:  # <- [MOD] 檢查鄰居在網格邊界內且尚未造訪",
+    "                    height[nr][nc] = height[r][c] + 1  # <- [MOD] 填入相鄰陸地高度並同步標記已造訪",
+    "                    queue.append((nr, nc))",
+    "",
+    "        return height"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def highestPeak(self, isWater: List[List[int]]) -> List[List[int]]:\n        m, n = len(isWater), len(isWater[0])\n        [[mod|height = [[-1] * n for _ in range(m)]|Use 2D height matrix with -1 as unvisited instead of 1D boolean visited array|以二維高度表（-1 表示未造訪）取代一維布林陣列 visited]]\n        queue = deque()\n\n        for r in range(m):\n            for c in range(n):\n                [[new|if isWater[r][c] == 1:|Locate all water cells as multi-source BFS origins|找出所有水域格作為多源 BFS 起點]]\n                    [[mod|height[r][c] = 0|Set water origin height to 0 and mark as visited|將水域起點高度設為 0 並標記為已造訪]]\n                    queue.append((r, c))\n\n        while queue:\n            r, c = queue.popleft()\n            [[mod|for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):|Explore 4-directional grid neighbors instead of adjacency list|改為遍歷上下左右四方向網格鄰居]]\n                nr, nc = r + dr, c + dc\n                [[mod|if 0 <= nr < m and 0 <= nc < n and height[nr][nc] == -1:|Check neighbor is within grid bounds and unvisited|檢查鄰居在網格邊界內且尚未造訪]]\n                    [[mod|height[nr][nc] = height[r][c] + 1|Assign adjacent land height and mark as visited|填入相鄰陸地高度並同步標記已造訪]]\n                    queue.append((nr, nc))\n\n        return height\n",
+  "testCases": [
+    {
+      "input": {
+        "isWater": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "isWater": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "input": {
+        "isWater": [
+          [
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "isWater": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "isWater": [
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "input": {
+        "isWater": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        [
+          2,
+          1,
+          2
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          2,
+          1,
+          2
+        ]
+      ]
+    }
+  ]
+}

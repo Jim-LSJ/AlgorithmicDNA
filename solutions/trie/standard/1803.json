@@ -1,0 +1,177 @@
+{
+  "problemId": 1803,
+  "titleSlug": "count-pairs-with-xor-in-a-range",
+  "title": "Count Pairs With XOR in a Range",
+  "titleZh": "統計異或值在範圍內的數對有多少",
+  "difficulty": "Hard",
+  "rating": 2479.3,
+  "contest": "Weekly Contest 233",
+  "leetcodeUrl": "https://leetcode.com/problems/count-pairs-with-xor-in-a-range/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "二進位字典樹節點，記錄 0 與 1 子節點及子樹元素個數",
+    "children": "長度為 2 的子節點陣列，分別對應位元 0 與位元 1 的分支",
+    "cnt": "經過目前節點的子樹內已插入整數總數",
+    "Trie": "支援 15 位元整數插入與區間上限異或計數查詢的二進位字典樹",
+    "root": "二進位字典樹的根節點",
+    "num": "目前正在查詢與插入的陣列整數",
+    "b": "目前走訪的位元索引，由第 14 位遞減至第 0 位",
+    "bit": "整數在目前位元索引的值（0 或 1）",
+    "limit": "嚴格小於比較所使用的異或值上界",
+    "total": "單次查詢累計滿足異或值嚴格小於上界的已插入元素個數",
+    "nb": "查詢目標整數在目前位元索引的值（0 或 1）",
+    "lb": "上界在目前位元索引的值（0 或 1）",
+    "same": "與查詢目標目前位元相同、可使異或位元為 0 的子節點分支",
+    "nums": "輸入的正整數陣列",
+    "low": "合法異或值閉區間的下界",
+    "high": "合法異或值閉區間的上界",
+    "trie": "動態維護已走訪元素的二進位字典樹實例",
+    "ans": "滿足異或值落在閉區間內的數對總數"
+  },
+  "complexity": {
+    "time": "O(N * 15)",
+    "space": "O(N * 15)"
+  },
+  "summary": "以標準字典樹（trie/standard）改造成 15 位元二進位字典樹並搭配前綴差技巧求解。因元素與上界皆不超過 20000（小於 2^15 = 32768），每個節點僅需維護長度為 2 的子節點陣列與子樹計數 cnt。將異或值落在 [low, high] 的數對數拆解為 count_less(num, high + 1) - count_less(num, low)：在 count_less 函式中由最高位（第 14 位）至最低位（第 0 位）走訪，若上界該位元 lb 為 1，則與 num 相同位元（異或結果為 0）的整棵子樹皆嚴格小於上界，直接累加其計數後轉往相反位元分支繼續比對；若 lb 為 0，則僅能沿相同位元分支前進以維持異或結果為 0。依序對每個元素先查詢再插入字典樹，即可不重不漏統計所有滿足 i < j 的合法數對。",
+  "entryPoint": "countPairs",
+  "devPreview": [
+    "from typing import Any, List",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: List[Any] = [None, None]  # <- [MOD] 改用長度為 2 的陣列儲存位元 0 與 1 分支，建構 15 位元二進位字典樹",
+    "        self.cnt: int = 0  # <- [MOD] 以子樹元素計數取代 is_end 標記，支援整棵子樹的區間個數累加",
+    "",
+    "",
+    "class Trie:",
+    "    def __init__(self):",
+    "        self.root = TrieNode()",
+    "",
+    "    def insert(self, num: int) -> None:",
+    "        node = self.root",
+    "        node.cnt += 1",
+    "        for b in range(14, -1, -1):  # <- [MOD] 因數值上限 20000 小於 2^15，由第 14 位至第 0 位逐位元插入",
+    "            bit = (num >> b) & 1",
+    "            if node.children[bit] is None:",
+    "                node.children[bit] = TrieNode()",
+    "            node = node.children[bit]",
+    "            node.cnt += 1  # <- [NEW] 沿插入路徑遞增子樹計數，記錄每個前綴分支包含的數字數量",
+    "",
+    "    def count_less(self, num: int, limit: int) -> int:  # <- [NEW] 新增計數查詢函式，統計與 num 異或值嚴格小於 limit 的已插入數字個數",
+    "        if limit >= (1 << 15):",
+    "            return self.root.cnt",
+    "        node = self.root",
+    "        total = 0",
+    "        for b in range(14, -1, -1):",
+    "            if node is None:",
+    "                break",
+    "            nb = (num >> b) & 1",
+    "            lb = (limit >> b) & 1",
+    "            if lb == 1:  # <- [NEW] 上界該位元為 1 時，異或位元為 0 的分支必然嚴格小於上界",
+    "                same = node.children[nb]",
+    "                if same is not None:",
+    "                    total += same.cnt  # <- [NEW] 一次累加整個異或為 0 子樹的元素個數",
+    "                node = node.children[nb ^ 1]  # <- [NEW] 繼續走訪異或為 1 的分支以比對更低位元",
+    "            else:",
+    "                node = node.children[nb]  # <- [NEW] 上界該位元為 0 時，只能走訪異或為 0 的分支避免超過上界",
+    "        return total",
+    "",
+    "",
+    "class Solution:",
+    "    def countPairs(self, nums: List[int], low: int, high: int) -> int:",
+    "        trie = Trie()",
+    "        ans = 0",
+    "        for num in nums:",
+    "            ans += trie.count_less(num, high + 1) - trie.count_less(num, low)  # <- [NEW] 透過前綴差計算異或值落在 [low, high] 內的合法配對數",
+    "            trie.insert(num)  # <- [NEW] 先查詢再插入，確保每組 i < j 數對只會被計算一次",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Any, List\n\n\nclass TrieNode:\n    def __init__(self):\n        [[mod|self.children: List[Any] = [None, None]|Use a 2-element list for binary bits 0 and 1 instead of a character dict|改用長度為 2 的陣列儲存位元 0 與 1 分支，建構 15 位元二進位字典樹]]\n        [[mod|self.cnt: int = 0|Track subtree element count instead of is_end to support bulk range counting|以子樹元素計數取代 is_end 標記，支援整棵子樹的區間個數累加]]\n\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, num: int) -> None:\n        node = self.root\n        node.cnt += 1\n        [[mod|for b in range(14, -1, -1):|Iterate 15 bits from MSB (14) to LSB (0) since values are at most 20000 < 2^15|因數值上限 20000 小於 2^15，由第 14 位至第 0 位逐位元插入]]\n            bit = (num >> b) & 1\n            if node.children[bit] is None:\n                node.children[bit] = TrieNode()\n            node = node.children[bit]\n            [[new|node.cnt += 1|Increment subtree count along the insertion path to track prefix frequencies|沿插入路徑遞增子樹計數，記錄每個前綴分支包含的數字數量]]\n\n    [[new|def count_less(self, num: int, limit: int) -> int:|Count inserted numbers whose XOR with num is strictly less than limit|新增計數查詢函式，統計與 num 異或值嚴格小於 limit 的已插入數字個數]]\n        if limit >= (1 << 15):\n            return self.root.cnt\n        node = self.root\n        total = 0\n        for b in range(14, -1, -1):\n            if node is None:\n                break\n            nb = (num >> b) & 1\n            lb = (limit >> b) & 1\n            [[new|if lb == 1:|When limit bit is 1, any branch giving XOR bit 0 is strictly smaller than limit|上界該位元為 1 時，異或位元為 0 的分支必然嚴格小於上界]]\n                same = node.children[nb]\n                if same is not None:\n                    [[new|total += same.cnt|Add the entire subtree count of the strictly-smaller XOR-0 branch|一次累加整個異或為 0 子樹的元素個數]]\n                [[new|node = node.children[nb ^ 1]|Continue down the XOR-1 branch to compare lower bits against limit|繼續走訪異或為 1 的分支以比對更低位元]]\n            else:\n                [[new|node = node.children[nb]|When limit bit is 0, must follow the XOR-0 branch to avoid exceeding limit|上界該位元為 0 時，只能走訪異或為 0 的分支避免超過上界]]\n        return total\n\n\nclass Solution:\n    def countPairs(self, nums: List[int], low: int, high: int) -> int:\n        trie = Trie()\n        ans = 0\n        for num in nums:\n            [[new|ans += trie.count_less(num, high + 1) - trie.count_less(num, low)|Use prefix difference to count pairs with XOR in [low, high]|透過前綴差計算異或值落在 [low, high] 內的合法配對數]]\n            [[new|trie.insert(num)|Insert after querying so each pair (i, j) with i < j is counted once|先查詢再插入，確保每組 i < j 數對只會被計算一次]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          2,
+          7
+        ],
+        "low": 2,
+        "high": 6
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          8,
+          4,
+          2,
+          1
+        ],
+        "low": 5,
+        "high": 14
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "low": 1,
+        "high": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          3
+        ],
+        "low": 1,
+        "high": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "low": 3,
+        "high": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          20000,
+          19999,
+          10000
+        ],
+        "low": 1,
+        "high": 20000
+      },
+      "expected": 3
+    }
+  ]
+}
