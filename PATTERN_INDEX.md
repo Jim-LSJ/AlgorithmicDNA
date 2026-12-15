@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1754`
-- **Solved Problems**: `1345` (total solution entries: `1346`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `408`
+- **Next Problem ID**: `1761`
+- **Solved Problems**: `1350` (total solution entries: `1351`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `410`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -96,7 +96,7 @@
 | Binary Search | `binary-search/standard` | [standard_1](patterns/binary-search/standard_1.py) | 4 | - | [#4](solutions/binary-search/standard/4.json), [#74](solutions/binary-search/standard/74.json), [#374](solutions/binary-search/standard/374.json), [#704](solutions/binary-search/standard/704.json) |
 | Binary Search | `binary-search/bound` | [bound_1](patterns/binary-search/bound_1.py), [bound_2](patterns/binary-search/bound_2.py) | 21 | 1472 (1179–2001) | [#34](solutions/binary-search/bound/34.json), [#35](solutions/binary-search/bound/35.json), [#162](solutions/binary-search/bound/162.json), [#275](solutions/binary-search/bound/275.json), [#436](solutions/binary-search/bound/436.json), [#475](solutions/binary-search/bound/475.json), [#497](solutions/binary-search/bound/497.json), [#528](solutions/binary-search/bound/528.json), [#540](solutions/binary-search/bound/540.json), [#658](solutions/binary-search/bound/658.json), [#744](solutions/binary-search/bound/744.json), [#852](solutions/binary-search/bound/852.json), [#911](solutions/binary-search/bound/911.json), [#981](solutions/binary-search/bound/981.json), [#1095](solutions/binary-search/bound/1095.json), [#1146](solutions/binary-search/bound/1146.json), [#1170](solutions/binary-search/bound/1170.json), [#1287](solutions/binary-search/bound/1287.json), [#1337](solutions/binary-search/bound/1337.json), [#1385](solutions/binary-search/bound/1385.json), [#1539](solutions/binary-search/bound/1539.json) |
 | Binary Search | `binary-search/rotated-array` | [rotated-array_1](patterns/binary-search/rotated-array_1.py), [rotated-array_2](patterns/binary-search/rotated-array_2.py) | 4 | - | [#33](solutions/binary-search/rotated-array/33.json), [#81](solutions/binary-search/rotated-array/81.json), [#153](solutions/binary-search/rotated-array/153.json), [#154](solutions/binary-search/rotated-array/154.json) |
-| Binary Search | `binary-search/solution-space` | [solution-space_1](patterns/binary-search/solution-space_1.py), [solution-space_2](patterns/binary-search/solution-space_2.py) | 20 | 1935 (1542–2429) | [#69](solutions/binary-search/solution-space/69.json), [#278](solutions/binary-search/solution-space/278.json), [#367](solutions/binary-search/solution-space/367.json), [#378](solutions/binary-search/solution-space/378.json), [#410](solutions/binary-search/solution-space/410.json), [#441](solutions/binary-search/solution-space/441.json), [#668](solutions/binary-search/solution-space/668.json), [#719](solutions/binary-search/solution-space/719.json), [#793](solutions/binary-search/solution-space/793.json), [#875](solutions/binary-search/solution-space/875.json), [#878](solutions/binary-search/solution-space/878.json), [#1011](solutions/binary-search/solution-space/1011.json), [#1044](solutions/binary-search/solution-space/1044.json), [#1201](solutions/binary-search/solution-space/1201.json), [#1283](solutions/binary-search/solution-space/1283.json), [#1300](solutions/binary-search/solution-space/1300.json), [#1482](solutions/binary-search/solution-space/1482.json), [#1552](solutions/binary-search/solution-space/1552.json), [#1648](solutions/binary-search/solution-space/1648.json), [#1739](solutions/binary-search/solution-space/1739.json) |
+| Binary Search | `binary-search/solution-space` | [solution-space_1](patterns/binary-search/solution-space_1.py), [solution-space_2](patterns/binary-search/solution-space_2.py) | 21 | 1935 (1542–2429) | [#69](solutions/binary-search/solution-space/69.json), [#278](solutions/binary-search/solution-space/278.json), [#367](solutions/binary-search/solution-space/367.json), [#378](solutions/binary-search/solution-space/378.json), [#410](solutions/binary-search/solution-space/410.json), [#441](solutions/binary-search/solution-space/441.json), [#668](solutions/binary-search/solution-space/668.json), [#719](solutions/binary-search/solution-space/719.json), [#793](solutions/binary-search/solution-space/793.json), [#875](solutions/binary-search/solution-space/875.json), [#878](solutions/binary-search/solution-space/878.json), [#1011](solutions/binary-search/solution-space/1011.json), [#1044](solutions/binary-search/solution-space/1044.json), [#1201](solutions/binary-search/solution-space/1201.json), [#1283](solutions/binary-search/solution-space/1283.json), [#1300](solutions/binary-search/solution-space/1300.json), [#1482](solutions/binary-search/solution-space/1482.json), [#1552](solutions/binary-search/solution-space/1552.json), [#1648](solutions/binary-search/solution-space/1648.json), [#1739](solutions/binary-search/solution-space/1739.json), [#1760](solutions/binary-search/solution-space/1760.json) |
 | Interval | `interval/merge` | [merge_1](patterns/interval/merge_1.py) | 4 | 1806 (1375–2236) | [#56](solutions/interval/merge/56.json), [#57](solutions/interval/merge/57.json), [#850](solutions/interval/merge/850.json), [#1288](solutions/interval/merge/1288.json) |
 | Interval | `interval/max-non-overlapping` | [max-non-overlapping_1](patterns/interval/max-non-overlapping_1.py) | 4 | 2379 (2379–2379) | [#435](solutions/interval/max-non-overlapping/435.json), [#452](solutions/interval/max-non-overlapping/452.json), [#646](solutions/interval/max-non-overlapping/646.json), [#757](solutions/interval/max-non-overlapping/757.json) |
 | Interval | `interval/max-overlap` | [max-overlap_1](patterns/interval/max-overlap_1.py), [max-overlap_2](patterns/interval/max-overlap_2.py) | 4 | 1441 (1441–1441) | [#218](solutions/interval/max-overlap/218.json), [#731](solutions/interval/max-overlap/731.json), [#732](solutions/interval/max-overlap/732.json), [#1094](solutions/interval/max-overlap/1094.json) |
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 577 | **Rating Avg (Min–Max)**: 1564 (1084–3018)
+- **Count**: 581 | **Rating Avg (Min–Max)**: 1566 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -739,3 +739,7 @@
 - [#1743 Restore the Array From Adjacent Pairs](solutions/misc/1743.json) (Rating: 1579.2)
 - [#1752 Check if Array Is Sorted and Rotated](solutions/misc/1752.json) (Rating: 1324.5)
 - [#1753 Maximum Score From Removing Stones](solutions/misc/1753.json) (Rating: 1487.6)
+- [#1754 Largest Merge Of Two Strings](solutions/misc/1754.json) (Rating: 1828.6)
+- [#1755 Closest Subsequence Sum](solutions/misc/1755.json) (Rating: 2363.5)
+- [#1758 Minimum Changes To Make Alternating Binary String](solutions/misc/1758.json) (Rating: 1353.6)
+- [#1759 Count Number of Homogenous Substrings](solutions/misc/1759.json) (Rating: 1490.9)

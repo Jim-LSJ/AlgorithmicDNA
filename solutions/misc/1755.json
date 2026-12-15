@@ -1,0 +1,162 @@
+{
+  "problemId": 1755,
+  "titleSlug": "closest-subsequence-sum",
+  "title": "Closest Subsequence Sum",
+  "titleZh": "最接近目標值的子序列和",
+  "difficulty": "Hard",
+  "rating": 2363.5,
+  "contest": "Weekly Contest 227",
+  "leetcodeUrl": "https://leetcode.com/problems/closest-subsequence-sum/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Meet in the Middle",
+    "Sorting",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "goal": "目標總和",
+    "arr": "傳入輔助函式的半段陣列",
+    "sums": "累積中的子序列和集合",
+    "mid": "將陣列平分為左右兩半的切分索引",
+    "left_sums": "左半部所有子序列和的遞增排序清單",
+    "right_sums": "右半部所有子序列和的遞增排序清單",
+    "ans": "目前找到與目標值的最小絕對差",
+    "i": "指向左半部排序清單的遞增指標",
+    "j": "指向右半部排序清單的遞減指標",
+    "cur": "左右兩半各選一個子序列和相加後的總和"
+  },
+  "complexity": {
+    "time": "O(n * 2^(n/2))",
+    "space": "O(2^(n/2))"
+  },
+  "summary": "由於陣列長度 n 最多為 40，直接枚舉所有 2^n 個子序列和會超時，但 n/2 最多為 20，因此採用折半枚舉（Meet in the Middle）搭配雙指標掃描。先將 nums 從中間索引 mid 切成左右兩半，透過輔助函式 get_sums 分別以集合迭代展開並排序，求得左半部與右半部各自所有子序列和（包含空子序列的 0），得到遞增清單 left_sums 與 right_sums。接著將指標 i 置於 left_sums 起點（最小值），指標 j 置於 right_sums 終點（最大值），每次計算 cur = left_sums[i] + right_sums[j] 並更新最小絕對差 ans = min(ans, abs(cur - goal))；若 cur == goal 即可提前回傳 0，若 cur < goal 則右移 i 以增大總和，否則左移 j 以減小總和。兩段各最多產生 2^(n/2) 個子序列和，排序需 O(n * 2^(n/2)) 時間，雙指標掃描需 O(2^(n/2)) 時間，整體時間複雜度為 O(n * 2^(n/2))，空間複雜度為 O(2^(n/2))。",
+  "entryPoint": "minAbsDifference",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minAbsDifference(self, nums: List[int], goal: int) -> int:",
+    "        def get_sums(arr: List[int]) -> List[int]:",
+    "            sums = {0}",
+    "            for x in arr:",
+    "                sums.update(s + x for s in list(sums))  # <- [NEW] 以集合迭代展開所有子序列和並自動去重",
+    "            return sorted(sums)",
+    "",
+    "        mid = len(nums) // 2",
+    "        left_sums = get_sums(nums[:mid])  # <- [NEW] 折半枚舉左半部所有子序列和並遞增排序",
+    "        right_sums = get_sums(nums[mid:])",
+    "",
+    "        ans = abs(goal)",
+    "        i, j = 0, len(right_sums) - 1",
+    "        while i < len(left_sums) and j >= 0:  # <- [NEW] 以雙指標跨兩個排序清單逼近目標值",
+    "            cur = left_sums[i] + right_sums[j]",
+    "            ans = min(ans, abs(cur - goal))  # <- [NEW] 更新目前與目標值的最小絕對差",
+    "            if cur == goal:",
+    "                return 0",
+    "            if cur < goal:  # <- [NEW] 總和小於目標值時右移左指標以增大總和，否則左移右指標",
+    "                i += 1",
+    "            else:",
+    "                j -= 1",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minAbsDifference(self, nums: List[int], goal: int) -> int:\n        def get_sums(arr: List[int]) -> List[int]:\n            sums = {0}\n            for x in arr:\n                [[new|sums.update(s + x for s in list(sums))|Iteratively expand all subset sums in a set to deduplicate|以集合迭代展開所有子序列和並自動去重]]\n            return sorted(sums)\n\n        mid = len(nums) // 2\n        [[new|left_sums = get_sums(nums[:mid])|Meet in the middle: generate sorted subset sums for the left half|折半枚舉左半部所有子序列和並遞增排序]]\n        right_sums = get_sums(nums[mid:])\n\n        ans = abs(goal)\n        i, j = 0, len(right_sums) - 1\n        [[new|while i < len(left_sums) and j >= 0:|Two-pointer scan across the two sorted half-sum arrays|以雙指標跨兩個排序清單逼近目標值]]\n            cur = left_sums[i] + right_sums[j]\n            [[new|ans = min(ans, abs(cur - goal))|Update minimum absolute difference to goal|更新目前與目標值的最小絕對差]]\n            if cur == goal:\n                return 0\n            [[new|if cur < goal:|Advance left pointer to increase sum, or retreat right pointer to decrease it|總和小於目標值時右移左指標以增大總和，否則左移右指標]]\n                i += 1\n            else:\n                j -= 1\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          5,
+          -7,
+          3,
+          5
+        ],
+        "goal": 6
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          -9,
+          15,
+          -2
+        ],
+        "goal": -5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "goal": -7
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "goal": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "goal": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          -10,
+          -20,
+          -30
+        ],
+        "goal": -25
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          3076,
+          2108,
+          -7339,
+          4610,
+          -2075,
+          3605,
+          3480,
+          -8881,
+          -6915,
+          -842,
+          -3899,
+          -2070,
+          -7660,
+          -2268,
+          5892,
+          -8989
+        ],
+        "goal": -14149
+      },
+      "expected": 1
+    }
+  ]
+}
