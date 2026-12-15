@@ -1,0 +1,129 @@
+{
+  "problemId": 1856,
+  "titleSlug": "maximum-subarray-min-product",
+  "title": "Maximum Subarray Min-Product",
+  "titleZh": "子陣列最小乘積的最大值",
+  "difficulty": "Medium",
+  "rating": 2051.1,
+  "contest": "Weekly Contest 240",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-subarray-min-product/",
+  "officialTags": [
+    "Array",
+    "Stack",
+    "Monotonic Stack",
+    "Prefix Sum",
+    "Cartesian Tree"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列，對應柱狀圖高度陣列",
+    "MOD": "結果取餘數用的模數常數 10^9 + 7",
+    "prefix": "長度為 n + 1 的前綴和陣列，用於 O(1) 查詢區間總和",
+    "stack": "儲存索引的單調遞增堆疊",
+    "best": "取餘數前找到的最大子陣列最小乘積",
+    "min_val": "彈出索引所對應的子陣列最小值",
+    "left": "彈出元素左側第一個嚴格較小元素的索引，無則為 -1",
+    "sub_sum": "以彈出元素為最小值的極大子陣列元素總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "將本題視為「柱狀圖中最大的矩形」的變體，把矩形寬度替換為子陣列元素總和，結合前綴和與單調遞增堆疊演算法求解。先預先建立長度為 n + 1 的前綴和陣列，再以尾端哨兵 0 掃描所有索引，當當前數值小於堆疊頂端對應數值時，彈出頂端索引作為子陣列最小值 min_val，此時新的堆疊頂端 left（堆疊為空時為 -1）與當前索引 i 分別為左右第一個嚴格較小邊界，對應極大區間 [left + 1, i - 1] 的總和可由 prefix[i] - prefix[left + 1] 在 O(1) 取得。全程以未取餘數的真實乘積更新最大值 best，最後再對 10^9 + 7 取餘數。每個元素至多進出堆疊各一次，時間複雜度 O(n)，空間複雜度 O(n)。",
+  "entryPoint": "maxSumMinProduct",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxSumMinProduct(self, nums: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(nums)",
+    "        prefix = [0] * (n + 1)",
+    "        for i in range(n):",
+    "            prefix[i + 1] = prefix[i] + nums[i]  # <- [NEW] 預先計算前綴和，以 O(1) 查詢任意子陣列總和",
+    "",
+    "        stack = []",
+    "        best = 0",
+    "        for i in range(n + 1):",
+    "            h = nums[i] if i < n else 0",
+    "            while stack and nums[stack[-1]] > h:",
+    "                idx = stack.pop()",
+    "                min_val = nums[idx]",
+    "                left = stack[-1] if stack else -1",
+    "                sub_sum = prefix[i] - prefix[left + 1]  # <- [MOD] 以開區間 (left, i) 的前綴和差值取代原本的矩形寬度",
+    "                best = max(best, min_val * sub_sum)  # <- [MOD] 以未取餘數的最小乘積更新最大值",
+    "            stack.append(i)",
+    "        return best % MOD  # <- [MOD] 比較完最大值後，僅在最後回傳時對 10^9 + 7 取餘數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxSumMinProduct(self, nums: List[int]) -> int:\n        MOD = 10**9 + 7\n        n = len(nums)\n        prefix = [0] * (n + 1)\n        for i in range(n):\n            [[new|prefix[i + 1] = prefix[i] + nums[i]|Precompute prefix sums to query any subarray sum in O(1)|預先計算前綴和，以 O(1) 查詢任意子陣列總和]]\n\n        stack = []\n        best = 0\n        for i in range(n + 1):\n            h = nums[i] if i < n else 0\n            while stack and nums[stack[-1]] > h:\n                idx = stack.pop()\n                min_val = nums[idx]\n                left = stack[-1] if stack else -1\n                [[mod|sub_sum = prefix[i] - prefix[left + 1]|Replace rectangle width with the subarray sum over open interval (left, i) via prefix sums|以開區間 (left, i) 的前綴和差值取代原本的矩形寬度]]\n                [[mod|best = max(best, min_val * sub_sum)|Update the maximum min-product using exact unmoduloed values|以未取餘數的最小乘積更新最大值]]\n            stack.append(i)\n        [[mod|return best % MOD|Apply modulo 10^9 + 7 only at the end after maximizing|比較完最大值後，僅在最後回傳時對 10^9 + 7 取餘數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          2
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          3,
+          1,
+          2
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          1,
+          5,
+          6,
+          4,
+          2
+        ]
+      },
+      "expected": 60
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ]
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "nums": [
+          10000000,
+          10000000
+        ]
+      },
+      "expected": 998600007
+    }
+  ]
+}

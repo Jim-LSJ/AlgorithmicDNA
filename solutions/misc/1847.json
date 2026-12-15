@@ -1,0 +1,353 @@
+{
+  "problemId": 1847,
+  "titleSlug": "closest-room",
+  "title": "Closest Room",
+  "titleZh": "最近的房間",
+  "difficulty": "Hard",
+  "rating": 2081.8,
+  "contest": "Biweekly Contest 51",
+  "leetcodeUrl": "https://leetcode.com/problems/closest-room/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sorting",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "rooms": "輸入的房間清單，每項為 [房間編號, 面積]",
+    "queries": "輸入的查詢清單，每項為 [偏好編號, 最小面積]",
+    "ids": "由小到大排序後的唯一房間編號清單（座標壓縮對照表）",
+    "m": "房間總數，亦為樹狀陣列的有效長度",
+    "bit": "1 基底的樹狀陣列，記錄各壓縮索引的房間啟用狀態",
+    "max_step": "樹狀陣列倍增搜尋時的最大二次冪步長",
+    "sorted_rooms": "依房間面積由大到小排序後的房間清單",
+    "indexed_queries": "附帶原始索引且依最小面積由大到小排序的查詢清單",
+    "ans": "各查詢對應的最近房間編號結果清單，預設為 -1",
+    "ptr": "掃描已排序房間清單的單調指標",
+    "active": "目前已啟用（加入樹狀陣列）的房間總數",
+    "pos": "編號不大於偏好值的房間總數（壓縮索引上界）",
+    "left_cnt": "編號不大於偏好值的已啟用房間數量",
+    "best_id": "當前查詢的最佳候選房間編號",
+    "succ": "編號大於偏好值的最小已啟用房間（後繼候選）"
+  },
+  "complexity": {
+    "time": "O((n + k) log n + k log k)",
+    "space": "O(n + k)"
+  },
+  "summary": "採用離線排序結合座標壓縮樹狀陣列（Fenwick Tree）與倍增搜尋。首先將所有唯一房間編號排序作為座標壓縮對照表，再將房間依面積由大到小排序、查詢依最小面積需求由大到小排序。依序處理查詢時，以單調指標將所有滿足當前最小面積門檻的房間加入樹狀陣列（單點加 1），確保樹狀陣列中僅包含合法房間。接著透過二分搜尋取得編號不大於偏好值的壓縮索引上界，查詢前綴和得知小於等於偏好值的啟用房間數 left_cnt：若 left_cnt > 0，則以 O(log n) 樹狀陣列倍增法找出第 left_cnt 個啟用房間作為前驅候選；若 left_cnt < active，則找出第 left_cnt + 1 個啟用房間作為後繼候選。最後比較兩者與偏好值的距離，僅當後繼嚴格更近時才替換，以確保距離相等時優先選擇編號較小的前驅。此解法純粹使用 Python 標準函式庫即可達到最壞情況 O((n + k) log n + k log k) 時間與 O(n + k) 空間複雜度。",
+  "entryPoint": "closestRoom",
+  "devPreview": [
+    "from bisect import bisect_left, bisect_right",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def closestRoom(self, rooms: List[List[int]], queries: List[List[int]]) -> List[int]:",
+    "        ids = sorted(room_id for room_id, _ in rooms)  # <- [NEW] 對所有唯一房間編號排序進行座標壓縮，供樹狀陣列索引使用",
+    "        m = len(ids)",
+    "        bit = [0] * (m + 1)",
+    "        max_step = 1 << (m.bit_length() - 1) if m else 0",
+    "",
+    "        def add(idx: int) -> None:",
+    "            while idx <= m:",
+    "                bit[idx] += 1",
+    "                idx += idx & -idx",
+    "",
+    "        def prefix_sum(idx: int) -> int:",
+    "            total = 0",
+    "            while idx > 0:",
+    "                total += bit[idx]",
+    "                idx -= idx & -idx",
+    "            return total",
+    "",
+    "        def kth(k: int) -> int:",
+    "            idx = 0",
+    "            step = max_step",
+    "            while step > 0:",
+    "                nxt = idx + step",
+    "                if nxt <= m and bit[nxt] < k:  # <- [NEW] 在樹狀陣列上以倍增法於 O(log n) 時間內定位第 k 個啟用的房間",
+    "                    k -= bit[nxt]",
+    "                    idx = nxt",
+    "                step >>= 1",
+    "            return ids[idx]",
+    "",
+    "        sorted_rooms = sorted(rooms, key=lambda r: r[1], reverse=True)  # <- [NEW] 依房間面積由大到小排序以進行離線掃描",
+    "        indexed_queries = sorted([(min_size, preferred, q_idx) for q_idx, (preferred, min_size) in enumerate(queries)], reverse=True)  # <- [NEW] 保留原始索引並依最小面積需求由大到小排序查詢",
+    "",
+    "        ans = [-1] * len(queries)",
+    "        ptr = 0",
+    "        active = 0",
+    "",
+    "        for min_size, preferred, q_idx in indexed_queries:",
+    "            while ptr < m and sorted_rooms[ptr][1] >= min_size:  # <- [NEW] 將所有面積大於等於當前查詢門檻的房間加入樹狀陣列",
+    "                rank = bisect_left(ids, sorted_rooms[ptr][0]) + 1",
+    "                add(rank)",
+    "                active += 1",
+    "                ptr += 1",
+    "",
+    "            if active == 0:",
+    "                continue",
+    "",
+    "            pos = bisect_right(ids, preferred)",
+    "            left_cnt = prefix_sum(pos)  # <- [NEW] 計算編號不大於偏好值的啟用房間數，以區分前驅與後繼候選",
+    "",
+    "            best_id = -1",
+    "            if left_cnt > 0:",
+    "                best_id = kth(left_cnt)  # <- [NEW] 查詢前驅：編號不大於偏好值的最大啟用房間",
+    "            if left_cnt < active:",
+    "                succ = kth(left_cnt + 1)",
+    "                if best_id == -1 or abs(succ - preferred) < abs(best_id - preferred):  # <- [NEW] 僅當後繼距離嚴格更近時才更新；距離相等時保留較小編號的前驅",
+    "                    best_id = succ",
+    "            ans[q_idx] = best_id",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from bisect import bisect_left, bisect_right\nfrom typing import List\n\n\nclass Solution:\n    def closestRoom(self, rooms: List[List[int]], queries: List[List[int]]) -> List[int]:\n        [[new|ids = sorted(room_id for room_id, _ in rooms)|Coordinate-compress sorted unique room IDs for Fenwick Tree indexing|對所有唯一房間編號排序進行座標壓縮，供樹狀陣列索引使用]]\n        m = len(ids)\n        bit = [0] * (m + 1)\n        max_step = 1 << (m.bit_length() - 1) if m else 0\n\n        def add(idx: int) -> None:\n            while idx <= m:\n                bit[idx] += 1\n                idx += idx & -idx\n\n        def prefix_sum(idx: int) -> int:\n            total = 0\n            while idx > 0:\n                total += bit[idx]\n                idx -= idx & -idx\n            return total\n\n        def kth(k: int) -> int:\n            idx = 0\n            step = max_step\n            while step > 0:\n                nxt = idx + step\n                [[new|if nxt <= m and bit[nxt] < k:|Binary lifting on Fenwick Tree to locate the k-th active room in O(log n)|在樹狀陣列上以倍增法於 O(log n) 時間內定位第 k 個啟用的房間]]\n                    k -= bit[nxt]\n                    idx = nxt\n                step >>= 1\n            return ids[idx]\n\n        [[new|sorted_rooms = sorted(rooms, key=lambda r: r[1], reverse=True)|Sort rooms by descending size for offline sweep|依房間面積由大到小排序以進行離線掃描]]\n        [[new|indexed_queries = sorted([(min_size, preferred, q_idx) for q_idx, (preferred, min_size) in enumerate(queries)], reverse=True)|Sort queries by descending minSize while preserving original indices|保留原始索引並依最小面積需求由大到小排序查詢]]\n\n        ans = [-1] * len(queries)\n        ptr = 0\n        active = 0\n\n        for min_size, preferred, q_idx in indexed_queries:\n            [[new|while ptr < m and sorted_rooms[ptr][1] >= min_size:|Activate all rooms meeting the current query's minSize threshold|將所有面積大於等於當前查詢門檻的房間加入樹狀陣列]]\n                rank = bisect_left(ids, sorted_rooms[ptr][0]) + 1\n                add(rank)\n                active += 1\n                ptr += 1\n\n            if active == 0:\n                continue\n\n            pos = bisect_right(ids, preferred)\n            [[new|left_cnt = prefix_sum(pos)|Count active rooms with ID <= preferred to split predecessor and successor|計算編號不大於偏好值的啟用房間數，以區分前驅與後繼候選]]\n\n            best_id = -1\n            if left_cnt > 0:\n                [[new|best_id = kth(left_cnt)|Query predecessor: largest active room ID <= preferred|查詢前驅：編號不大於偏好值的最大啟用房間]]\n            if left_cnt < active:\n                succ = kth(left_cnt + 1)\n                [[new|if best_id == -1 or abs(succ - preferred) < abs(best_id - preferred):|Pick successor only if strictly closer; ties favor smaller ID (predecessor)|僅當後繼距離嚴格更近時才更新；距離相等時保留較小編號的前驅]]\n                    best_id = succ\n            ans[q_idx] = best_id\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "rooms": [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "queries": [
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            5,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        -1,
+        3
+      ]
+    },
+    {
+      "input": {
+        "rooms": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            2
+          ]
+        ],
+        "queries": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "input": {
+        "rooms": [
+          [
+            10,
+            5
+          ],
+          [
+            20,
+            5
+          ]
+        ],
+        "queries": [
+          [
+            15,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            100,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        10,
+        10,
+        20
+      ]
+    },
+    {
+      "input": {
+        "rooms": [
+          [
+            5,
+            3
+          ],
+          [
+            12,
+            2
+          ],
+          [
+            25,
+            4
+          ]
+        ],
+        "queries": [
+          [
+            10,
+            10
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            25,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "rooms": [
+          [
+            42,
+            7
+          ]
+        ],
+        "queries": [
+          [
+            1,
+            7
+          ],
+          [
+            42,
+            7
+          ],
+          [
+            100,
+            7
+          ],
+          [
+            42,
+            8
+          ]
+        ]
+      },
+      "expected": [
+        42,
+        42,
+        42,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "rooms": [
+          [
+            100,
+            10
+          ],
+          [
+            50,
+            20
+          ],
+          [
+            150,
+            20
+          ],
+          [
+            75,
+            15
+          ],
+          [
+            125,
+            15
+          ]
+        ],
+        "queries": [
+          [
+            100,
+            20
+          ],
+          [
+            100,
+            15
+          ],
+          [
+            100,
+            10
+          ],
+          [
+            87,
+            15
+          ],
+          [
+            88,
+            15
+          ]
+        ]
+      },
+      "expected": [
+        50,
+        75,
+        100,
+        75,
+        75
+      ]
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "problemId": 1865,
+  "titleSlug": "finding-pairs-with-a-certain-sum",
+  "title": "Finding Pairs With a Certain Sum",
+  "titleZh": "找出和為指定值的索引對",
+  "difficulty": "Medium",
+  "rating": 1680.8,
+  "contest": "Weekly Contest 241",
+  "leetcodeUrl": "https://leetcode.com/problems/finding-pairs-with-a-certain-sum/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.nums1": "長度較短的第一個整數陣列（最多 1000 個元素），供 count 查詢時走訪",
+    "self.nums2": "長度較長的第二個整數陣列，支援依索引原地加上指定數值",
+    "self.freq2": "雜湊表（Counter），維護 self.nums2 中各數值的出現次數以支援 O(1) 查詢與更新",
+    "old_val": "執行 add 操作前，self.nums2[index] 的原始數值",
+    "new_val": "執行 add 操作後，將原始數值加上 val 所得的新數值",
+    "ans": "累計滿足 nums1[i] + nums2[j] == tot 的索引對總數",
+    "x": "走訪 self.nums1 時的當前元素值，用來計算所需補數 tot - x"
+  },
+  "complexity": {
+    "time": "O(m) init, O(1) add, O(n) count",
+    "space": "O(n + m)"
+  },
+  "summary": "利用題目限制 nums1 長度較短（最多 1000）而 nums2 較長（最多 10^5）的不對稱特性，初始化時以雜湊表 self.freq2 統計 nums2 各數值的出現次數。執行 add(index, val) 時，先將舊值 self.nums2[index] 的計數減 1（歸零則移除以控制空間），更新陣列元素後再將新值計數加 1，耗時 O(1)。執行 count(tot) 時，走訪較短的 self.nums1，累加每個元素對應補數 tot - x 在 self.freq2 中的出現次數，單次查詢僅需 O(len(nums1)) 時間。",
+  "entryPoint": "FindSumPairs",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class FindSumPairs:",
+    "    def __init__(self, nums1: List[int], nums2: List[int]):",
+    "        self.nums1 = nums1",
+    "        self.nums2 = nums2",
+    "        self.freq2 = Counter(nums2)  # <- [NEW] 預先統計較長陣列 nums2 的數值頻率，支援 O(1) 補數查詢",
+    "",
+    "    def add(self, index: int, val: int) -> None:",
+    "        old_val = self.nums2[index]",
+    "        self.freq2[old_val] -= 1  # <- [NEW] 在 O(1) 時間內遞減舊值計數",
+    "        if self.freq2[old_val] == 0:",
+    "            del self.freq2[old_val]",
+    "        new_val = old_val + val",
+    "        self.nums2[index] = new_val",
+    "        self.freq2[new_val] += 1  # <- [NEW] 在 O(1) 時間內遞增更新後新值的計數",
+    "",
+    "    def count(self, tot: int) -> int:",
+    "        ans = 0",
+    "        for x in self.nums1:",
+    "            ans += self.freq2[tot - x]  # <- [NEW] 走訪較短的 nums1 並累加補數 tot - x 的出現次數",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass FindSumPairs:\n    def __init__(self, nums1: List[int], nums2: List[int]):\n        self.nums1 = nums1\n        self.nums2 = nums2\n        [[new|self.freq2 = Counter(nums2)|Precompute frequency map of larger array nums2 for O(1) complement lookup|預先統計較長陣列 nums2 的數值頻率，支援 O(1) 補數查詢]]\n\n    def add(self, index: int, val: int) -> None:\n        old_val = self.nums2[index]\n        [[new|self.freq2[old_val] -= 1|Decrement count of the previous value in O(1)|在 O(1) 時間內遞減舊值計數]]\n        if self.freq2[old_val] == 0:\n            del self.freq2[old_val]\n        new_val = old_val + val\n        self.nums2[index] = new_val\n        [[new|self.freq2[new_val] += 1|Increment count of the updated value in O(1)|在 O(1) 時間內遞增更新後新值的計數]]\n\n    def count(self, tot: int) -> int:\n        ans = 0\n        for x in self.nums1:\n            [[new|ans += self.freq2[tot - x]|Iterate over smaller nums1 and accumulate complement frequency|走訪較短的 nums1 並累加補數 tot - x 的出現次數]]\n        return ans\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FindSumPairs",
+          "count",
+          "add",
+          "count",
+          "count",
+          "add",
+          "add",
+          "count"
+        ],
+        "args": [
+          [
+            [
+              1,
+              1,
+              2,
+              2,
+              2,
+              3
+            ],
+            [
+              1,
+              4,
+              5,
+              2,
+              5,
+              4
+            ]
+          ],
+          [
+            7
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            8
+          ],
+          [
+            4
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            7
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        8,
+        null,
+        2,
+        1,
+        null,
+        null,
+        11
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FindSumPairs",
+          "count",
+          "count",
+          "add",
+          "count",
+          "count"
+        ],
+        "args": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              10,
+              20
+            ]
+          ],
+          [
+            5
+          ],
+          [
+            100
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            11
+          ],
+          [
+            16
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        0,
+        null,
+        0,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FindSumPairs",
+          "count",
+          "add",
+          "count",
+          "count",
+          "add",
+          "count",
+          "count"
+        ],
+        "args": [
+          [
+            [
+              5,
+              10
+            ],
+            [
+              1
+            ]
+          ],
+          [
+            6
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            6
+          ],
+          [
+            10
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            15
+          ],
+          [
+            20
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        null,
+        0,
+        1,
+        null,
+        1,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FindSumPairs",
+          "count",
+          "add",
+          "count",
+          "count"
+        ],
+        "args": [
+          [
+            [
+              2,
+              2,
+              2
+            ],
+            [
+              3,
+              3,
+              3,
+              3
+            ]
+          ],
+          [
+            5
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            5
+          ],
+          [
+            7
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        12,
+        null,
+        9,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FindSumPairs",
+          "count",
+          "add",
+          "count",
+          "add",
+          "count",
+          "count"
+        ],
+        "args": [
+          [
+            [
+              999900000,
+              999800000
+            ],
+            [
+              100000,
+              100000
+            ]
+          ],
+          [
+            1000000000
+          ],
+          [
+            0,
+            100000
+          ],
+          [
+            1000000000
+          ],
+          [
+            1,
+            100000
+          ],
+          [
+            1000000000
+          ],
+          [
+            1000100000
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        2,
+        null,
+        2,
+        null,
+        2,
+        2
+      ]
+    }
+  ]
+}

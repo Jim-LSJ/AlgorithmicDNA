@@ -1,0 +1,161 @@
+{
+  "problemId": 1879,
+  "titleSlug": "minimum-xor-sum-of-two-arrays",
+  "title": "Minimum XOR Sum of Two Arrays",
+  "titleZh": "兩個陣列最小的異或值之和",
+  "difficulty": "Hard",
+  "rating": 2145.2,
+  "contest": "Biweekly Contest 53",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-xor-sum-of-two-arrays/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Bitmask",
+    "Hungarian Algorithm",
+    "Bipartite Graph",
+    "Successive Shortest Path Algorithm"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "nums1": "第一個整數陣列",
+    "nums2": "第二個整數陣列（可重新排列以最小化異或值總和）",
+    "n": "輸入陣列的長度",
+    "total_masks": "所有位元遮罩狀態的總數",
+    "popcnt": "預先計算各遮罩二進位中 1 的個數之查表陣列",
+    "dp": "一維動態規劃表，記錄各已選子集遮罩對應的最小異或值總和",
+    "mask": "代表目前已配對之第二個陣列元素子集的位元遮罩",
+    "i": "當前正在與第二個陣列元素配對的第一個陣列索引",
+    "best": "當前遮罩狀態下由各前驅轉移求得的最小異或值總和",
+    "j": "迴圈中嘗試作為最後配對對象的第二個陣列索引",
+    "prev": "清除該候選位元後的前驅位元遮罩狀態",
+    "cand": "由前驅狀態加上當前配對異或值所構成的候選總和"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(2^n)"
+  },
+  "summary": "本題要求重新排列 nums2，使所有對應位置元素之異或值總和最小，本質上是兩個大小為 n 的集合間之最小權重完美匹配問題。由於 n <= 14，可採用由下而上的一維位元遮罩動態規劃（Bitmask DP）求解。以二進位遮罩 mask 表示 nums2 中已被選取配對的元素子集，並透過遞推公式 popcnt[mask] = popcnt[mask >> 1] + (mask & 1) 計算遮罩內 1 的個數（相容 Python 3.9）。當 mask 中恰有 k 個 1 時，代表我們剛為 nums1[0..k-1] 完成配對，因此當前配對的 nums1 索引必為 i = popcnt[mask] - 1。對每個在 mask 中為 1 的位元 j，將第 j 位元以 XOR 清除得到前驅狀態 prev = mask ^ (1 << j)，再以 dp[prev] + (nums1[i] ^ nums2[j]) 更新 dp[mask] 的最小值。初始條件為 dp[0] = 0，最終答案即為滿遮罩狀態 dp[(1 << n) - 1]。此演算法的時間複雜度為 O(n * 2^n)，空間複雜度為 O(2^n)。",
+  "entryPoint": "minimumXORSum",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumXORSum(self, nums1: List[int], nums2: List[int]) -> int:",
+    "        n = len(nums1)",
+    "        total_masks = 1 << n",
+    "        popcnt = [0] * total_masks",
+    "        dp = [math.inf] * total_masks  # <- [MOD] 改採由下而上的一維位元遮罩動態規劃表，以已選取的 nums2 子集遮罩為索引",
+    "        dp[0] = 0",
+    "",
+    "        for mask in range(1, total_masks):",
+    "            popcnt[mask] = popcnt[mask >> 1] + (mask & 1)  # <- [NEW] 透過右移與最低位元遞推計算 1 的個數，相容 Python 3.9",
+    "            i = popcnt[mask] - 1  # <- [NEW] 由遮罩中已選元素數量直接推得當前配對的 nums1 索引",
+    "            best = math.inf",
+    "            for j in range(n):",
+    "                if (mask >> j) & 1:",
+    "                    prev = mask ^ (1 << j)  # <- [MOD] 以 XOR 清除第 j 位元，取得尚未配對 nums2[j] 前的前驅狀態",
+    "                    cand = dp[prev] + (nums1[i] ^ nums2[j])  # <- [MOD] 將前驅狀態成本加上 nums1[i] 與 nums2[j] 的異或值作為候選總和",
+    "                    if cand < best:",
+    "                        best = cand",
+    "            dp[mask] = best",
+    "",
+    "        return int(dp[total_masks - 1])  # <- [MOD] 回傳所有 nums2 元素皆完成配對時的最小異或值總和"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def minimumXORSum(self, nums1: List[int], nums2: List[int]) -> int:\n        n = len(nums1)\n        total_masks = 1 << n\n        popcnt = [0] * total_masks\n        [[mod|dp = [math.inf] * total_masks|Use bottom-up 1D bitmask DP table indexed by chosen nums2 subset mask|改採由下而上的一維位元遮罩動態規劃表，以已選取的 nums2 子集遮罩為索引]]\n        dp[0] = 0\n\n        for mask in range(1, total_masks):\n            [[new|popcnt[mask] = popcnt[mask >> 1] + (mask & 1)|Compute set-bit count via right shift and LSB for Python 3.9 compatibility|透過右移與最低位元遞推計算 1 的個數，相容 Python 3.9]]\n            [[new|i = popcnt[mask] - 1|Derive the paired nums1 index directly from the number of chosen elements|由遮罩中已選元素數量直接推得當前配對的 nums1 索引]]\n            best = math.inf\n            for j in range(n):\n                if (mask >> j) & 1:\n                    [[mod|prev = mask ^ (1 << j)|Clear bit j via XOR to locate the predecessor state before pairing nums2[j]|以 XOR 清除第 j 位元，取得尚未配對 nums2[j] 前的前驅狀態]]\n                    [[mod|cand = dp[prev] + (nums1[i] ^ nums2[j])|Add the pairwise XOR cost between nums1[i] and nums2[j] to the predecessor cost|將前驅狀態成本加上 nums1[i] 與 nums2[j] 的異或值作為候選總和]]\n                    if cand < best:\n                        best = cand\n            dp[mask] = best\n\n        [[mod|return int(dp[total_masks - 1])|Return the minimum XOR sum when all elements of nums2 are paired|回傳所有 nums2 元素皆完成配對時的最小異或值總和]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          1,
+          2
+        ],
+        "nums2": [
+          2,
+          3
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          0,
+          3
+        ],
+        "nums2": [
+          5,
+          3,
+          4
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums1": [
+          0
+        ],
+        "nums2": [
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          5,
+          10,
+          15
+        ],
+        "nums2": [
+          15,
+          5,
+          10
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          3
+        ],
+        "nums2": [
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          72,
+          97,
+          8,
+          32,
+          15
+        ],
+        "nums2": [
+          63,
+          97,
+          57,
+          60,
+          83
+        ]
+      },
+      "expected": 152
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "problemId": 1883,
+  "titleSlug": "minimum-skips-to-arrive-at-meeting-on-time",
+  "title": "Minimum Skips to Arrive at Meeting On Time",
+  "titleZh": "準時抵達會議現場的最小跳過休息次數",
+  "difficulty": "Hard",
+  "rating": 2587.9,
+  "contest": "Weekly Contest 243",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-skips-to-arrive-at-meeting-on-time/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "dist": "各段道路的距離陣列",
+    "speed": "固定行進速度",
+    "hoursBefore": "會議開始前的總時限（小時）",
+    "n": "道路總段數",
+    "limit": "乘以速度後的純整數時間上限",
+    "inf": "代表不可達狀態的極大值哨兵",
+    "dp": "滾動一維動態規劃陣列，記錄累計跳過次數對應的最小放大時間",
+    "i": "目前處理的道路索引",
+    "d": "目前道路的距離",
+    "j": "累計使用的跳過休息次數",
+    "rest": "本段道路結束後選擇休息的最小放大時間",
+    "skip": "本段道路結束後選擇跳過休息的最小放大時間"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在時限內抵達會議現場的最少跳過休息次數。若直接以浮點數計算每段道路耗時 dist[i] / speed 並取無條件進位，極易因二進位浮點誤差導致整數邊界被誤判進位。關鍵技巧是將所有時間統一乘以 speed 轉為純整數尺度：不跳過休息時，累加本段距離後以 ((t + d + speed - 1) // speed) * speed 進位至下一個 speed 的倍數；跳過休息時，則直接累加距離 t + d。由於最後一段道路抵達後不需再休息，只需對前 n - 1 段道路執行滾動一維動態規劃，由大到小枚舉跳過次數以原地更新狀態 dp[j]（處理完目前道路且使用 j 次跳過時的最小放大時間）。最後從小到大檢查哪一個最小的 j 滿足 dp[j] + dist[-1] <= hoursBefore * speed 即可。時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "minSkips",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minSkips(self, dist: List[int], speed: int, hoursBefore: int) -> int:",
+    "        n = len(dist)",
+    "        limit = hoursBefore * speed  # <- [NEW] 將時間上限乘以速度轉為純整數尺度，徹底避免浮點數精度誤差",
+    "        inf = 10**18",
+    "        dp = [inf] * n",
+    "        dp[0] = 0",
+    "",
+    "        for i in range(n - 1):  # <- [NEW] 僅處理前 n - 1 段道路，因最後一段抵達後不需等待整點休息",
+    "            d = dist[i]",
+    "            for j in range(i + 1, -1, -1):",
+    "                rest = ((dp[j] + d + speed - 1) // speed) * speed if dp[j] < inf else inf  # <- [NEW] 不跳過休息時，以純整數無條件進位至下一個速度倍數",
+    "                skip = dp[j - 1] + d if j > 0 and dp[j - 1] < inf else inf  # <- [NEW] 消耗一次跳過次數，直接累加距離而不進行整點進位",
+    "                dp[j] = min(rest, skip)",
+    "",
+    "        for j in range(n):",
+    "            if dp[j] + dist[-1] <= limit:  # <- [NEW] 找出加上最後一段距離後不超過整數上限的最小跳過次數",
+    "                return j",
+    "        return -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minSkips(self, dist: List[int], speed: int, hoursBefore: int) -> int:\n        n = len(dist)\n        [[new|limit = hoursBefore * speed|Scale time limit by speed to compute purely in integers|將時間上限乘以速度轉為純整數尺度，徹底避免浮點數精度誤差]]\n        inf = 10**18\n        dp = [inf] * n\n        dp[0] = 0\n\n        [[new|for i in range(n - 1):|Process only the first n - 1 roads since no rest is needed after the last road|僅處理前 n - 1 段道路，因最後一段抵達後不需等待整點休息]]\n            d = dist[i]\n            for j in range(i + 1, -1, -1):\n                [[new|rest = ((dp[j] + d + speed - 1) // speed) * speed if dp[j] < inf else inf|Round scaled time up to the next multiple of speed when resting|不跳過休息時，以純整數無條件進位至下一個速度倍數]]\n                [[new|skip = dp[j - 1] + d if j > 0 and dp[j - 1] < inf else inf|Use one skip to add distance directly without ceiling rounding|消耗一次跳過次數，直接累加距離而不進行整點進位]]\n                dp[j] = min(rest, skip)\n\n        for j in range(n):\n            [[new|if dp[j] + dist[-1] <= limit:|Find the smallest skip count whose total scaled time fits within limit|找出加上最後一段距離後不超過整數上限的最小跳過次數]]\n                return j\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "dist": [
+          1,
+          3,
+          2
+        ],
+        "speed": 4,
+        "hoursBefore": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "dist": [
+          7,
+          3,
+          5,
+          5
+        ],
+        "speed": 2,
+        "hoursBefore": 10
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "dist": [
+          7,
+          3,
+          5,
+          5
+        ],
+        "speed": 1,
+        "hoursBefore": 10
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "dist": [
+          10
+        ],
+        "speed": 5,
+        "hoursBefore": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "dist": [
+          11
+        ],
+        "speed": 5,
+        "hoursBefore": 2
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "dist": [
+          1,
+          1,
+          1
+        ],
+        "speed": 3,
+        "hoursBefore": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "dist": [
+          2,
+          4,
+          6
+        ],
+        "speed": 2,
+        "hoursBefore": 6
+      },
+      "expected": 0
+    }
+  ]
+}

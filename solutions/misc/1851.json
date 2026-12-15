@@ -1,0 +1,260 @@
+{
+  "problemId": 1851,
+  "titleSlug": "minimum-interval-to-include-each-query",
+  "title": "Minimum Interval to Include Each Query",
+  "titleZh": "包含每個查詢的最小區間",
+  "difficulty": "Hard",
+  "rating": 2286.1,
+  "contest": "Weekly Contest 239",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-interval-to-include-each-query/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sweep Line",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "intervals": "輸入的區間清單，每項為 [左端點, 右端點]",
+    "queries": "輸入的查詢點清單",
+    "sorted_intervals": "依左端點由小到大排序後的區間複本",
+    "indexed_queries": "附帶原始索引並依查詢值由小到大排序的查詢清單",
+    "min_heap": "儲存候選區間 (長度, 右端點) 的最小堆積",
+    "ans": "各查詢對應的最小區間長度結果清單，預設為 -1",
+    "n": "區間總數",
+    "ptr": "掃描已排序區間清單的單調指標",
+    "q": "當前處理的查詢點數值",
+    "q_idx": "當前查詢點在原始清單中的索引",
+    "left": "當前區間的左端點",
+    "right": "當前區間的右端點"
+  },
+  "complexity": {
+    "time": "O((n + q) log n + q log q)",
+    "space": "O(n + q)"
+  },
+  "summary": "採用離線掃描線搭配最小堆積（Min-Heap）求解。首先不更動原始輸入，將所有區間依左端點由小到大排序，同時將查詢點附帶原始索引後由小到大排序。依序處理每個查詢點時，透過單調指標掃描所有左端點小於等於當前查詢值的區間，若其右端點也大於等於查詢值，便以 (區間長度, 右端點) 推入最小堆積中。接著採用延遲刪除策略，持續彈出堆積頂端右端點已小於當前查詢值的過期區間；由於查詢點單調遞增，這些過期區間對後續查詢也必不再合法。最後若堆積非空，堆積頂端元素即為涵蓋當前查詢點的最小區間長度，寫回對應原始索引即可。每個區間至多進出堆積一次，總時間複雜度為 O((n + q) log n + q log q)，空間複雜度為 O(n + q)。",
+  "entryPoint": "minInterval",
+  "devPreview": [
+    "import heapq",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minInterval(self, intervals: List[List[int]], queries: List[int]) -> List[int]:",
+    "        sorted_intervals = sorted(intervals)  # <- [NEW] 依左端點由小到大排序區間以進行離線掃描，且不更動原始輸入",
+    "        indexed_queries = sorted((q, q_idx) for q_idx, q in enumerate(queries))  # <- [NEW] 保留查詢的原始索引並依查詢值由小到大排序",
+    "",
+    "        min_heap: List[Tuple[int, int]] = []",
+    "        ans = [-1] * len(queries)",
+    "        n = len(sorted_intervals)",
+    "        ptr = 0",
+    "",
+    "        for q, q_idx in indexed_queries:",
+    "            while ptr < n and sorted_intervals[ptr][0] <= q:",
+    "                left, right = sorted_intervals[ptr]",
+    "                if right >= q:",
+    "                    heapq.heappush(min_heap, (right - left + 1, right))  # <- [NEW] 將左端點已涵蓋查詢且尚未過期的區間以 (長度, 右端點) 推入最小堆積",
+    "                ptr += 1",
+    "",
+    "            while min_heap and min_heap[0][1] < q:  # <- [NEW] 延遲彈出右端點小於當前查詢值的過期區間",
+    "                heapq.heappop(min_heap)",
+    "",
+    "            if min_heap:",
+    "                ans[q_idx] = min_heap[0][0]  # <- [NEW] 最小堆積頂端即為涵蓋當前查詢的最小區間長度",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def minInterval(self, intervals: List[List[int]], queries: List[int]) -> List[int]:\n        [[new|sorted_intervals = sorted(intervals)|Sort intervals by left endpoint ascending for offline sweep without mutating input|依左端點由小到大排序區間以進行離線掃描，且不更動原始輸入]]\n        [[new|indexed_queries = sorted((q, q_idx) for q_idx, q in enumerate(queries))|Pair queries with original indices and sort ascending|保留查詢的原始索引並依查詢值由小到大排序]]\n\n        min_heap: List[Tuple[int, int]] = []\n        ans = [-1] * len(queries)\n        n = len(sorted_intervals)\n        ptr = 0\n\n        for q, q_idx in indexed_queries:\n            while ptr < n and sorted_intervals[ptr][0] <= q:\n                left, right = sorted_intervals[ptr]\n                if right >= q:\n                    [[new|heapq.heappush(min_heap, (right - left + 1, right))|Push active interval's (size, right) into min-heap|將左端點已涵蓋查詢且尚未過期的區間以 (長度, 右端點) 推入最小堆積]]\n                ptr += 1\n\n            [[new|while min_heap and min_heap[0][1] < q:|Lazily pop expired intervals whose right endpoint is smaller than q|延遲彈出右端點小於當前查詢值的過期區間]]\n                heapq.heappop(min_heap)\n\n            if min_heap:\n                [[new|ans[q_idx] = min_heap[0][0]|Heap top yields the smallest valid interval size covering q|最小堆積頂端即為涵蓋當前查詢的最小區間長度]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "queries": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": [
+        3,
+        3,
+        1,
+        4
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            20,
+            25
+          ]
+        ],
+        "queries": [
+          2,
+          19,
+          5,
+          22
+        ]
+      },
+      "expected": [
+        2,
+        -1,
+        4,
+        6
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        "queries": [
+          3,
+          3,
+          1,
+          3,
+          5,
+          5
+        ]
+      },
+      "expected": [
+        2,
+        2,
+        5,
+        2,
+        5,
+        5
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            10,
+            20
+          ],
+          [
+            30,
+            40
+          ]
+        ],
+        "queries": [
+          1,
+          9,
+          21,
+          29,
+          41
+        ]
+      },
+      "expected": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            5,
+            5
+          ]
+        ],
+        "queries": [
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": [
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "intervals": [
+          [
+            1,
+            100
+          ],
+          [
+            10,
+            90
+          ],
+          [
+            20,
+            80
+          ],
+          [
+            50,
+            50
+          ]
+        ],
+        "queries": [
+          50,
+          25,
+          15,
+          5,
+          101
+        ]
+      },
+      "expected": [
+        1,
+        61,
+        81,
+        100,
+        -1
+      ]
+    }
+  ]
+}

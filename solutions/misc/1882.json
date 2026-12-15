@@ -1,0 +1,203 @@
+{
+  "problemId": 1882,
+  "titleSlug": "process-tasks-using-servers",
+  "title": "Process Tasks Using Servers",
+  "titleZh": "使用伺服器處理任務",
+  "difficulty": "Medium",
+  "rating": 1979.1,
+  "contest": "Weekly Contest 243",
+  "leetcodeUrl": "https://leetcode.com/problems/process-tasks-using-servers/",
+  "officialTags": [
+    "Array",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "servers": "各伺服器的權重陣列",
+    "tasks": "各任務所需的處理秒數陣列",
+    "free": "存放閒置伺服器的最小堆積，元素為 (權重, 索引)",
+    "busy": "存放忙碌伺服器的最小堆積，元素為 (完工時間, 權重, 索引)",
+    "curr_time": "模擬推進的目前時間戳記",
+    "ans": "記錄每個任務所指派之伺服器索引的結果陣列",
+    "i": "初始化閒置堆積時的伺服器索引",
+    "j": "目前待指派任務的索引與最早可開始時刻",
+    "duration": "目前任務所需的處理秒數",
+    "w": "伺服器的權重值",
+    "idx": "伺服器的索引編號"
+  },
+  "complexity": {
+    "time": "O((n + m) log n)",
+    "space": "O(n + m)"
+  },
+  "summary": "使用雙最小堆積模擬伺服器排程：以 free 依 (權重, 索引) 維護所有閒置伺服器，以 busy 依 (完工時間, 權重, 索引) 維護執行中的伺服器。依序處理第 j 個任務時，先將目前時間 curr_time 推進至至少為 j；若此時無任何閒置伺服器，直接將 curr_time 快轉至 busy 堆積頂端的最早完工時刻，避免逐秒空轉。接著將所有完工時間小於等於 curr_time 的伺服器自 busy 彈出並放回 free，再從 free 取出權重最小（相同時索引最小）的伺服器指派給第 j 個任務，最後將其更新後的完工時間推入 busy。設 n 為伺服器數量、m 為任務數量，建堆耗時 O(n)，每個任務最多觸發常數次堆積進出操作，總時間複雜度為 O((n + m) log n)，空間複雜度為 O(n + m)。",
+  "entryPoint": "assignTasks",
+  "devPreview": [
+    "import heapq",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def assignTasks(self, servers: List[int], tasks: List[int]) -> List[int]:",
+    "        free = [(w, i) for i, w in enumerate(servers)]  # <- [NEW] 以 (權重, 索引) 建立閒置伺服器的最小堆積",
+    "        heapq.heapify(free)",
+    "        busy: List[Tuple[int, int, int]] = []",
+    "        curr_time = 0",
+    "        ans = [0] * len(tasks)",
+    "        for j, duration in enumerate(tasks):",
+    "            curr_time = max(curr_time, j)",
+    "            if not free:",
+    "                curr_time = max(curr_time, busy[0][0])  # <- [NEW] 若無閒置伺服器，將目前時間快轉至最早完工時刻",
+    "            while busy and busy[0][0] <= curr_time:  # <- [NEW] 將所有在目前時間前已完工的伺服器移回閒置堆積",
+    "                _, w, idx = heapq.heappop(busy)",
+    "                heapq.heappush(free, (w, idx))",
+    "            w, idx = heapq.heappop(free)  # <- [NEW] 取出權重最小且索引最小的閒置伺服器執行任務",
+    "            ans[j] = idx",
+    "            heapq.heappush(busy, (curr_time + duration, w, idx))  # <- [NEW] 記錄完工時間並推入忙碌伺服器的最小堆積",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def assignTasks(self, servers: List[int], tasks: List[int]) -> List[int]:\n        [[new|free = [(w, i) for i, w in enumerate(servers)]|Build min-heap of free servers ordered by (weight, index)|以 (權重, 索引) 建立閒置伺服器的最小堆積]]\n        heapq.heapify(free)\n        busy: List[Tuple[int, int, int]] = []\n        curr_time = 0\n        ans = [0] * len(tasks)\n        for j, duration in enumerate(tasks):\n            curr_time = max(curr_time, j)\n            if not free:\n                [[new|curr_time = max(curr_time, busy[0][0])|Fast-forward current time to earliest server completion when none are free|若無閒置伺服器，將目前時間快轉至最早完工時刻]]\n            [[new|while busy and busy[0][0] <= curr_time:|Release all servers that have finished by curr_time back to free heap|將所有在目前時間前已完工的伺服器移回閒置堆積]]\n                _, w, idx = heapq.heappop(busy)\n                heapq.heappush(free, (w, idx))\n            [[new|w, idx = heapq.heappop(free)|Pick the free server with smallest weight and smallest index|取出權重最小且索引最小的閒置伺服器執行任務]]\n            ans[j] = idx\n            [[new|heapq.heappush(busy, (curr_time + duration, w, idx))|Record completion time and push server into busy min-heap|記錄完工時間並推入忙碌伺服器的最小堆積]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "servers": [
+          3,
+          3,
+          2
+        ],
+        "tasks": [
+          1,
+          2,
+          3,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": [
+        2,
+        2,
+        0,
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "servers": [
+          5,
+          1,
+          4,
+          3,
+          2
+        ],
+        "tasks": [
+          2,
+          1,
+          2,
+          4,
+          5,
+          2,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        4,
+        1,
+        4,
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "input": {
+        "servers": [
+          10
+        ],
+        "tasks": [
+          5,
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "servers": [
+          4,
+          2
+        ],
+        "tasks": [
+          5,
+          3,
+          1,
+          2
+        ]
+      },
+      "expected": [
+        1,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "input": {
+        "servers": [
+          5,
+          5,
+          5
+        ],
+        "tasks": [
+          3,
+          3,
+          3,
+          1,
+          1
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "servers": [
+          10,
+          5,
+          5
+        ],
+        "tasks": [
+          6,
+          5,
+          4,
+          1,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        0,
+        1,
+        2
+      ]
+    }
+  ]
+}

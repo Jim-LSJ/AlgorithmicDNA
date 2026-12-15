@@ -1,0 +1,229 @@
+{
+  "problemId": 1861,
+  "titleSlug": "rotating-the-box",
+  "title": "Rotating the Box",
+  "titleZh": "旋轉盒子",
+  "difficulty": "Medium",
+  "rating": 1536.7,
+  "contest": "Biweekly Contest 52",
+  "leetcodeUrl": "https://leetcode.com/problems/rotating-the-box/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "boxGrid": "輸入的 m x n 原始盒子字元矩陣",
+    "m": "原始盒子的列數",
+    "n": "原始盒子的欄數",
+    "res": "順時針旋轉 90 度且石頭受重力落下後的 n x m 結果矩陣",
+    "r": "目前遍歷的原始列索引",
+    "target_col": "旋轉後在新矩陣中對應的欄索引",
+    "empty": "旋轉後目標欄位中下一個石頭可落下的最低列索引",
+    "c": "目前由右向左掃描的原始欄索引",
+    "cell": "原始盒子目前位置的字元"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "將 m x n 的盒子順時針旋轉 90 度後，原矩陣座標 (r, c) 會映射到 n x m 結果矩陣的 (c, m - 1 - r)，而旋轉後向下的重力方向正好對應原矩陣中由左向右的方向。因此不需先旋轉再模擬下落，只需建立預先填滿 '.' 的 n x m 結果矩陣 res，對每一列 r 計算對應的目標欄 target_col = m - 1 - r，並以雙指標維護該欄目前可供石頭落下的最低列索引 empty（初始為 n - 1），由右向左掃描 c。若遇到固定障礙物 '*'，則將其寫入 res[c][target_col] 並把 empty 重設為 c - 1；若遇到石頭 '#'，則直接放入 res[empty][target_col] 並將 empty 減 1；空位 '.' 則略過。每個格子僅存取一次，時間複雜度為 O(m * n)，空間複雜度為 O(m * n)。",
+  "entryPoint": "rotateTheBox",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def rotateTheBox(self, boxGrid: List[List[str]]) -> List[List[str]]:",
+    "        m, n = len(boxGrid), len(boxGrid[0])",
+    "        res = [[\".\"] * m for _ in range(n)]",
+    "        for r in range(m):",
+    "            target_col = m - 1 - r  # <- [NEW] 順時針旋轉 90 度後，原第 r 列對應至新矩陣的第 m - 1 - r 欄",
+    "            empty = n - 1",
+    "            for c in range(n - 1, -1, -1):  # <- [NEW] 由右向左掃描原列，等同於在旋轉後的欄位中由底向上模擬重力下落",
+    "                cell = boxGrid[r][c]",
+    "                if cell == \"*\":",
+    "                    res[c][target_col] = \"*\"",
+    "                    empty = c - 1  # <- [NEW] 遇到固定障礙物時，將下一個可落下的空位重設至障礙物正上方",
+    "                elif cell == \"#\":",
+    "                    res[empty][target_col] = \"#\"  # <- [NEW] 將石頭直接放置於旋轉後目標欄位的最低空位",
+    "                    empty -= 1",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\nclass Solution:\n    def rotateTheBox(self, boxGrid: List[List[str]]) -> List[List[str]]:\n        m, n = len(boxGrid), len(boxGrid[0])\n        res = [[\".\"] * m for _ in range(n)]\n        for r in range(m):\n            [[new|target_col = m - 1 - r|Map original row r to rotated column m - 1 - r|順時針旋轉 90 度後，原第 r 列對應至新矩陣的第 m - 1 - r 欄]]\n            empty = n - 1\n            [[new|for c in range(n - 1, -1, -1):|Scan right to left to simulate gravity bottom-up|由右向左掃描原列，等同於在旋轉後的欄位中由底向上模擬重力下落]]\n                cell = boxGrid[r][c]\n                if cell == \"*\":\n                    res[c][target_col] = \"*\"\n                    [[new|empty = c - 1|Reset lowest available slot above the obstacle|遇到固定障礙物時，將下一個可落下的空位重設至障礙物正上方]]\n                elif cell == \"#\":\n                    [[new|res[empty][target_col] = \"#\"|Drop stone directly into lowest available slot in rotated grid|將石頭直接放置於旋轉後目標欄位的最低空位]]\n                    empty -= 1\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "boxGrid": [
+          [
+            "#",
+            ".",
+            "#"
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "."
+        ],
+        [
+          "#"
+        ],
+        [
+          "#"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "boxGrid": [
+          [
+            "#",
+            ".",
+            "*",
+            "."
+          ],
+          [
+            "#",
+            "#",
+            "*",
+            "."
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "#",
+          "."
+        ],
+        [
+          "#",
+          "#"
+        ],
+        [
+          "*",
+          "*"
+        ],
+        [
+          ".",
+          "."
+        ]
+      ]
+    },
+    {
+      "input": {
+        "boxGrid": [
+          [
+            "#",
+            "#",
+            "*",
+            ".",
+            "*",
+            "."
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            "*",
+            ".",
+            "."
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            ".",
+            "#",
+            "."
+          ]
+        ]
+      },
+      "expected": [
+        [
+          ".",
+          "#",
+          "#"
+        ],
+        [
+          ".",
+          "#",
+          "#"
+        ],
+        [
+          "#",
+          "#",
+          "*"
+        ],
+        [
+          "#",
+          "*",
+          "."
+        ],
+        [
+          "#",
+          ".",
+          "*"
+        ],
+        [
+          "#",
+          ".",
+          "."
+        ]
+      ]
+    },
+    {
+      "input": {
+        "boxGrid": [
+          [
+            "."
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "."
+        ]
+      ]
+    },
+    {
+      "input": {
+        "boxGrid": [
+          [
+            "*"
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "*"
+        ]
+      ]
+    },
+    {
+      "input": {
+        "boxGrid": [
+          [
+            "#",
+            ".",
+            "."
+          ]
+        ]
+      },
+      "expected": [
+        [
+          "."
+        ],
+        [
+          "."
+        ],
+        [
+          "#"
+        ]
+      ]
+    }
+  ]
+}

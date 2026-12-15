@@ -1,0 +1,288 @@
+{
+  "problemId": 1845,
+  "titleSlug": "seat-reservation-manager",
+  "title": "Seat Reservation Manager",
+  "titleZh": "座位預約管理系統",
+  "difficulty": "Medium",
+  "rating": 1428.7,
+  "contest": "Biweekly Contest 51",
+  "leetcodeUrl": "https://leetcode.com/problems/seat-reservation-manager/",
+  "officialTags": [
+    "Design",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.next_seat": "下一個尚未被預約過的最小座位編號（延遲計數器，初始為 1）",
+    "self.returned": "儲存已取消預約座位的最小堆積（Min-Heap），內部所有元素皆小於 self.next_seat",
+    "seat": "當最小堆積為空時，依序配發的新座位編號",
+    "seatNumber": "欲取消預約並釋放回最小堆積的座位編號"
+  },
+  "complexity": {
+    "time": "O(1) for __init__, O(log n) for reserve and unreserve",
+    "space": "O(n)"
+  },
+  "summary": "採用「延遲計數器 + 最小堆積（Min-Heap）」的雙結構設計：初始化時不必預先建立長度為 n 的堆積，僅以 self.next_seat = 1 記錄下一個從未動用的最小座位編號，並以空最小堆積 self.returned 專門存放被取消預約的座位（時間複雜度 O(1)）。呼叫 reserve() 時，因 self.returned 內的所有編號皆嚴格小於 self.next_seat，只要堆積非空便直接彈出最小值；否則配發 self.next_seat 並遞增 1。呼叫 unreserve(seatNumber) 時，直接將該座位推回最小堆積即可，兩項操作皆為 O(log n) 時間、整體 O(n) 空間。",
+  "entryPoint": "SeatManager",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class SeatManager:",
+    "    def __init__(self, n: int) -> None:",
+    "        self.next_seat = 1",
+    "        self.returned: List[int] = []",
+    "",
+    "    def reserve(self) -> int:",
+    "        if self.returned:",
+    "            return heapq.heappop(self.returned)  # <- [NEW] 優先從最小堆積取出編號最小的已釋放座位",
+    "        seat = self.next_seat",
+    "        self.next_seat += 1  # <- [NEW] 延遲配發尚未動用的最小座位編號，避免初始化時建置整份堆積",
+    "        return seat",
+    "",
+    "    def unreserve(self, seatNumber: int) -> None:",
+    "        heapq.heappush(self.returned, seatNumber)  # <- [NEW] 將釋放的座位放回最小堆積，供後續預約優先取用"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass SeatManager:\n    def __init__(self, n: int) -> None:\n        self.next_seat = 1\n        self.returned: List[int] = []\n\n    def reserve(self) -> int:\n        if self.returned:\n            [[new|return heapq.heappop(self.returned)|Prioritize the smallest previously unreserved seat from the min-heap|優先從最小堆積取出編號最小的已釋放座位]]\n        seat = self.next_seat\n        [[new|self.next_seat += 1|Lazily allocate the next untouched seat without pre-populating the heap|延遲配發尚未動用的最小座位編號，避免初始化時建置整份堆積]]\n        return seat\n\n    def unreserve(self, seatNumber: int) -> None:\n        [[new|heapq.heappush(self.returned, seatNumber)|Push the unreserved seat back into the min-heap for future reuse|將釋放的座位放回最小堆積，供後續預約優先取用]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SeatManager",
+          "reserve",
+          "reserve",
+          "unreserve",
+          "reserve",
+          "reserve",
+          "reserve",
+          "reserve",
+          "unreserve"
+        ],
+        "args": [
+          [
+            5
+          ],
+          [],
+          [],
+          [
+            2
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            5
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        null,
+        2,
+        3,
+        4,
+        5,
+        null
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SeatManager",
+          "reserve",
+          "reserve",
+          "reserve",
+          "reserve",
+          "unreserve",
+          "unreserve",
+          "unreserve",
+          "reserve",
+          "reserve",
+          "reserve",
+          "reserve"
+        ],
+        "args": [
+          [
+            6
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            4
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        null,
+        null,
+        null,
+        1,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SeatManager",
+          "reserve",
+          "unreserve",
+          "reserve",
+          "unreserve",
+          "reserve"
+        ],
+        "args": [
+          [
+            1
+          ],
+          [],
+          [
+            1
+          ],
+          [],
+          [
+            1
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        null,
+        1,
+        null,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SeatManager",
+          "reserve",
+          "reserve",
+          "reserve",
+          "unreserve",
+          "unreserve",
+          "unreserve",
+          "reserve",
+          "reserve",
+          "reserve"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [],
+          [],
+          [],
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        null,
+        null,
+        null,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SeatManager",
+          "reserve",
+          "reserve",
+          "reserve",
+          "unreserve",
+          "reserve",
+          "unreserve",
+          "unreserve",
+          "reserve",
+          "reserve",
+          "reserve"
+        ],
+        "args": [
+          [
+            100000
+          ],
+          [],
+          [],
+          [],
+          [
+            1
+          ],
+          [],
+          [
+            3
+          ],
+          [
+            2
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        null,
+        1,
+        null,
+        null,
+        2,
+        3,
+        4
+      ]
+    }
+  ]
+}

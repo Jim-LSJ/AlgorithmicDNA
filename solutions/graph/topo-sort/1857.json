@@ -1,0 +1,198 @@
+{
+  "problemId": 1857,
+  "titleSlug": "largest-color-value-in-a-directed-graph",
+  "title": "Largest Color Value in a Directed Graph",
+  "titleZh": "有向圖中最大顏色值",
+  "difficulty": "Hard",
+  "rating": 2313.0,
+  "contest": "Weekly Contest 240",
+  "leetcodeUrl": "https://leetcode.com/problems/largest-color-value-in-a-directed-graph/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Dynamic Programming",
+    "Graph Theory",
+    "Topological Sort",
+    "Memoization",
+    "Counting",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "colors": "各節點對應的小寫英文字母顏色字串",
+    "edges": "有向邊串列，每組 [u, v] 代表由節點 u 指向節點 v 的邊",
+    "n": "圖中節點總數",
+    "graph": "鄰接表，記錄各節點的所有有向出邊鄰居",
+    "indegree": "入度陣列，統計各節點尚未處理的前驅邊數量",
+    "dp": "二維動態規劃表，記錄抵達各節點的所有路徑中 26 種顏色的最大出現次數",
+    "queue": "雙端佇列，存放目前入度歸零且可展開的節點",
+    "visited": "已完成拓撲排序走訪的節點總數，用於偵測圖中是否存在環",
+    "ans": "迄今所有合法路徑中的最大單一顏色出現次數",
+    "node": "當前從佇列取出進行拓撲擴展的節點",
+    "color_idx": "當前節點顏色轉換為 0 至 25 的字母索引",
+    "neighbor": "當前節點沿有向邊指向的下游相鄰節點",
+    "c": "遍歷 26 種小寫英文字母顏色的索引"
+  },
+  "complexity": {
+    "time": "O(26 * (V + E))",
+    "space": "O(26 * V + E)"
+  },
+  "summary": "套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py），並在 BFS 拓撲展開的同時進行有向無環圖（DAG）動態規劃。定義 dp[u][c] 表示所有以節點 u 結尾的有向路徑中，顏色 c 最多能出現的次數。當節點 node 的入度歸零並出列時，其所有前驅狀態皆已匯聚完畢，此時將自身顏色計數加 1 並更新全域最大值 ans；接著對每個下游鄰居 neighbor，以 dp[node][c] 逐一取最大值鬆弛 dp[neighbor][c]，再遞減入度並於歸零時入列。最後若已走訪節點總數 visited 等於 n 則回傳 ans，否則代表圖中存在環而回傳 -1。",
+  "entryPoint": "largestPathValue",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def largestPathValue(self, colors: str, edges: List[List[int]]) -> int:",
+    "        n = len(colors)",
+    "        graph = [[] for _ in range(n)]",
+    "        indegree = [0] * n",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            indegree[v] += 1",
+    "",
+    "        dp = [[0] * 26 for _ in range(n)]  # <- [NEW] 建立二維 DP 表追蹤各節點 26 種顏色的最大路徑計數",
+    "        queue = deque(i for i in range(n) if indegree[i] == 0)",
+    "        visited = 0",
+    "        ans = 0  # <- [NEW] 記錄所有合法有向路徑中的最大單一顏色出現次數",
+    "",
+    "        while queue:",
+    "            node = queue.popleft()",
+    "            visited += 1",
+    "            color_idx = ord(colors[node]) - 97  # <- [NEW] 將當前節點字元顏色轉為 0 至 25 的索引",
+    "            dp[node][color_idx] += 1  # <- [NEW] 計入當前節點自身顏色對路徑計數的貢獻",
+    "            ans = max(ans, dp[node][color_idx])  # <- [NEW] 以當前節點的顏色計數更新全域最大顏色值",
+    "",
+    "            for neighbor in graph[node]:",
+    "                for c in range(26):",
+    "                    dp[neighbor][c] = max(dp[neighbor][c], dp[node][c])  # <- [NEW] 沿有向邊將 26 種顏色的最佳計數狀態轉移至下游鄰居",
+    "                indegree[neighbor] -= 1",
+    "                if indegree[neighbor] == 0:",
+    "                    queue.append(neighbor)",
+    "",
+    "        return ans if visited == n else -1  # <- [MOD] 若所有節點皆完成拓撲走訪則回傳最大顏色值，有環則回傳 -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def largestPathValue(self, colors: str, edges: List[List[int]]) -> int:\n        n = len(colors)\n        graph = [[] for _ in range(n)]\n        indegree = [0] * n\n        for u, v in edges:\n            graph[u].append(v)\n            indegree[v] += 1\n\n        [[new|dp = [[0] * 26 for _ in range(n)]|Initialize 2D DP table tracking max count of each of 26 colors ending at every node|建立二維 DP 表追蹤各節點 26 種顏色的最大路徑計數]]\n        queue = deque(i for i in range(n) if indegree[i] == 0)\n        visited = 0\n        [[new|ans = 0|Track the global maximum single-color count across all valid paths|記錄所有合法有向路徑中的最大單一顏色出現次數]]\n\n        while queue:\n            node = queue.popleft()\n            visited += 1\n            [[new|color_idx = ord(colors[node]) - 97|Map current node's lowercase color character to index 0..25|將當前節點字元顏色轉為 0 至 25 的索引]]\n            [[new|dp[node][color_idx] += 1|Include current node's own color in paths ending at node|計入當前節點自身顏色對路徑計數的貢獻]]\n            [[new|ans = max(ans, dp[node][color_idx])|Update global maximum color value with current node's count|以當前節點的顏色計數更新全域最大顏色值]]\n\n            for neighbor in graph[node]:\n                for c in range(26):\n                    [[new|dp[neighbor][c] = max(dp[neighbor][c], dp[node][c])|Propagate best color counts along the directed edge to neighbor|沿有向邊將 26 種顏色的最佳計數狀態轉移至下游鄰居]]\n                indegree[neighbor] -= 1\n                if indegree[neighbor] == 0:\n                    queue.append(neighbor)\n\n        [[mod|return ans if visited == n else -1|Return max color value if all nodes were visited (DAG), else -1 for cycle|若所有節點皆完成拓撲走訪則回傳最大顏色值，有環則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "colors": "abaca",
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "colors": "a",
+        "edges": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "colors": "a",
+        "edges": []
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "colors": "abcde",
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "colors": "abaa",
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "colors": "aabbbb",
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": 4
+    }
+  ]
+}

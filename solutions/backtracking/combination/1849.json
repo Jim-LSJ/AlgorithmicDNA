@@ -1,0 +1,110 @@
+{
+  "problemId": 1849,
+  "titleSlug": "splitting-a-string-into-descending-consecutive-values",
+  "title": "Splitting a String Into Descending Consecutive Values",
+  "titleZh": "將字串拆分為遞減的連續值",
+  "difficulty": "Medium",
+  "rating": 1746.9,
+  "contest": "Weekly Contest 239",
+  "leetcodeUrl": "https://leetcode.com/problems/splitting-a-string-into-descending-consecutive-values/",
+  "officialTags": [
+    "String",
+    "Backtracking",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "s": "輸入的純數字字串，需拆分為至少兩個嚴格遞減且相鄰差為 1 的整數",
+    "n": "輸入字串的總長度",
+    "backtrack": "組合回溯遞迴函式，自當前起始位置驗證剩餘字串能否接續構成遞減連續序列",
+    "start": "目前尚未切分之剩餘字串的起始索引",
+    "prev": "前一段已切分出的整數值（取代模板中的路徑串列）",
+    "val": "逐位累加轉換而成的當前候選整數值",
+    "i": "枚舉當前數字結尾位置的字元索引",
+    "first_val": "作為序列開頭的第一個真前綴整數值"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "套用基礎組合回溯（Combination）模板枚舉字串的切分索引，判斷能否將數字字串拆分為至少兩個嚴格遞減且相鄰差為 1 的非空子字串。外層迴圈枚舉所有真前綴 s[:i + 1]（0 <= i < n - 1）作為第一個數字 first_val，確保最終至少切分為兩段；內層回溯函式 backtrack(start, prev) 僅需記錄前一段整數值 prev（取代模板中的 prefix 串列），從索引 start 往後逐位累加構成候選整數 val。由於數字皆非負，一旦 val >= prev 即可立即剪枝中斷（特別能正確拒絕全零序列如 \"000\"）；若 val == prev - 1 則遞迴檢查剩餘字串，當 start == n 時代表完整切分成功並提前回傳 True。前導零在逐位累加時自然忽略（如 \"0090089\" 可拆為 90 與 89，\"1000\" 可拆為 1 與 0）。選定首數後，當 prev >= 2 時最多僅有一個位置滿足 val == prev - 1，而 prev == 0 的分支會立即剪枝返回，故每次首數嘗試皆為線性時間，總時間複雜度為 O(n^2)，遞迴呼叫堆疊空間複雜度為 O(n)。",
+  "entryPoint": "splitString",
+  "devPreview": [
+    "class Solution:",
+    "    def splitString(self, s: str) -> bool:",
+    "        n = len(s)",
+    "",
+    "        def backtrack(start: int, prev: int) -> bool:",
+    "            if start == n:  # <- [MOD] 字串完整切分完畢即回傳 True，取代模板收集固定長度 k 的組合",
+    "                return True",
+    "            val = 0",
+    "            for i in range(start, n):",
+    "                val = val * 10 + int(s[i])",
+    "                if val >= prev:  # <- [NEW] 剪枝：數值已大於等於前數，繼續累加位數不可能等於 prev - 1",
+    "                    break",
+    "                if val == prev - 1 and backtrack(i + 1, val):  # <- [MOD] 驗證當前數值恰為 prev - 1 後遞迴切分剩餘字串，找到解即提前回傳",
+    "                    return True",
+    "            return False",
+    "",
+    "        first_val = 0",
+    "        for i in range(n - 1):  # <- [NEW] 枚舉所有真前綴作為第一個數字，確保至少拆分為兩個非空子字串",
+    "            first_val = first_val * 10 + int(s[i])",
+    "            if backtrack(i + 1, first_val):  # <- [MOD] 改以 prev 傳遞前一個數值啟動回溯，取代模板中的 prefix 串列",
+    "                return True",
+    "        return False"
+  ],
+  "annotatedCode": "class Solution:\n    def splitString(self, s: str) -> bool:\n        n = len(s)\n\n        def backtrack(start: int, prev: int) -> bool:\n            if [[mod|start == n|Return True when the entire string is consumed instead of collecting k-sized combinations|字串完整切分完畢即回傳 True，取代模板收集固定長度 k 的組合]]:\n                return True\n            val = 0\n            for i in range(start, n):\n                val = val * 10 + int(s[i])\n                [[new|if val >= prev:|Prune early since adding digits only increases or preserves val|剪枝：數值已大於等於前數，繼續累加位數不可能等於 prev - 1]]\n                    break\n                [[mod|if val == prev - 1 and backtrack(i + 1, val):|Match exact descending-by-1 constraint and recurse from the next index|驗證當前數值恰為 prev - 1 後遞迴切分剩餘字串，找到解即提前回傳]]\n                    return True\n            return False\n\n        first_val = 0\n        [[new|for i in range(n - 1):|Enumerate every proper prefix as the first number to ensure at least two substrings|枚舉所有真前綴作為第一個數字，確保至少拆分為兩個非空子字串]]\n            first_val = first_val * 10 + int(s[i])\n            [[mod|if backtrack(i + 1, first_val):|Start backtracking with prev value instead of maintaining a prefix list|改以 prev 傳遞前一個數值啟動回溯，取代模板中的 prefix 串列]]\n                return True\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "1234"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "050043"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "9080701"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "0090089"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "1000"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "000"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "1"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "200100"
+      },
+      "expected": true
+    }
+  ]
+}
