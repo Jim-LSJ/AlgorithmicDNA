@@ -1,0 +1,245 @@
+{
+  "problemId": 1733,
+  "titleSlug": "minimum-number-of-people-to-teach",
+  "title": "Minimum Number of People to Teach",
+  "titleZh": "需要教語言的最少人數",
+  "difficulty": "Medium",
+  "rating": 1983.7,
+  "contest": "Biweekly Contest 44",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-people-to-teach/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "語言總數（編號 1 到上限）",
+    "languages": "每位使用者已知語言清單",
+    "friendships": "好友配對陣列，每組包含兩位使用者編號",
+    "langs": "轉換為集合後的各使用者已知語言，加速交集判斷",
+    "sad_users": "至少存在一組無法溝通好友關係的使用者集合",
+    "u": "當前好友配對中的第一位使用者編號（1 起始）",
+    "v": "當前好友配對中的第二位使用者編號（1 起始）",
+    "lang_count": "統計無法溝通群體中每種語言已被多少人掌握的計數陣列",
+    "user": "無法溝通群體中的單一使用者編號",
+    "lang": "該使用者已知的單一語言編號"
+  },
+  "complexity": {
+    "time": "O((m + F) * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "由於題目規定只能挑選「同一種」語言進行教學，且好友關係不具遞移性，凡是原本就能溝通的好友對完全不需介入。因此先將每位使用者的已知語言轉為集合，遍歷所有好友對 (u, v)，若兩人語言集合沒有交集（isdisjoint），便將兩人加入無法溝通的使用者集合 sad_users。若 sad_users 為空，代表所有好友皆可溝通，直接回傳 0；否則為了讓 sad_users 內所有無法溝通的好友對都能交流，必須挑選一種語言教給該集合內所有還不會它的人。貪心選擇 sad_users 中已被最多人掌握的語言，即可使需要教學的人數最少，答案為 len(sad_users) - max(lang_count)。設使用者數為 m、好友對數為 F、語言總數為 n，時間複雜度為 O((m + F) * n)，空間複雜度為 O(m * n)。",
+  "entryPoint": "minimumTeachings",
+  "devPreview": [
+    "from typing import List, Set",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumTeachings(self, n: int, languages: List[List[int]], friendships: List[List[int]]) -> int:",
+    "        langs: List[Set[int]] = [set(lang_list) for lang_list in languages]",
+    "        sad_users: Set[int] = set()",
+    "        for u, v in friendships:",
+    "            if langs[u - 1].isdisjoint(langs[v - 1]):  # <- [NEW] 判斷好友雙方是否沒有任何共同語言，若無法溝通則納入待處理集合",
+    "                sad_users.add(u)",
+    "                sad_users.add(v)",
+    "        if not sad_users:",
+    "            return 0",
+    "        lang_count = [0] * (n + 1)",
+    "        for user in sad_users:",
+    "            for lang in langs[user - 1]:",
+    "                lang_count[lang] += 1  # <- [NEW] 統計無法溝通群體中，每種語言已有多少人會說",
+    "        return len(sad_users) - max(lang_count)  # <- [NEW] 貪心選擇最多人已會的語言，其餘無法溝通的使用者皆需學習"
+  ],
+  "annotatedCode": "from typing import List, Set\n\n\nclass Solution:\n    def minimumTeachings(self, n: int, languages: List[List[int]], friendships: List[List[int]]) -> int:\n        langs: List[Set[int]] = [set(lang_list) for lang_list in languages]\n        sad_users: Set[int] = set()\n        for u, v in friendships:\n            [[new|if langs[u - 1].isdisjoint(langs[v - 1]):|Collect users from friendships sharing no common language|判斷好友雙方是否沒有任何共同語言，若無法溝通則納入待處理集合]]\n                sad_users.add(u)\n                sad_users.add(v)\n        if not sad_users:\n            return 0\n        lang_count = [0] * (n + 1)\n        for user in sad_users:\n            for lang in langs[user - 1]:\n                [[new|lang_count[lang] += 1|Count how many uncommunicating users already know each language|統計無法溝通群體中，每種語言已有多少人會說]]\n        [[new|return len(sad_users) - max(lang_count)|Greedily pick the most-known language and teach the remaining users|貪心選擇最多人已會的語言，其餘無法溝通的使用者皆需學習]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "languages": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "friendships": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 3,
+        "languages": [
+          [
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "friendships": [
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 3,
+        "languages": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "friendships": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2,
+        "languages": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "friendships": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "languages": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "friendships": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 2,
+        "languages": [
+          [
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2
+          ]
+        ],
+        "friendships": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

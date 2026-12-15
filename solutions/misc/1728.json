@@ -1,0 +1,238 @@
+{
+  "problemId": 1728,
+  "titleSlug": "cat-and-mouse-ii",
+  "title": "Cat and Mouse II",
+  "titleZh": "貓和老鼠 II",
+  "difficulty": "Hard",
+  "rating": 2849.5,
+  "contest": "Weekly Contest 224",
+  "leetcodeUrl": "https://leetcode.com/problems/cat-and-mouse-ii/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Graph Theory",
+    "Topological Sort",
+    "Memoization",
+    "Minimax",
+    "Matrix",
+    "Game Theory",
+    "Zero-Sum Game"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的二維網格地圖",
+    "catJump": "貓單次最多可跳躍的格數",
+    "mouseJump": "老鼠單次最多可跳躍的格數",
+    "rows": "網格列數",
+    "cols": "網格欄數",
+    "total": "網格總格子數",
+    "dirs": "四個正交移動方向向量",
+    "mouse_start": "老鼠起始位置的一維索引",
+    "cat_start": "貓起始位置的一維索引",
+    "food": "食物位置的一維索引",
+    "walkable": "所有非牆壁可行走格子的一維索引清單",
+    "build_moves": "預先計算各格合法跳躍目標的輔助函式",
+    "mouse_moves": "老鼠在各格可到達的目標格清單",
+    "cat_moves": "貓在各格可到達的目標格清單",
+    "mouse_win": "代表老鼠獲勝的狀態常數（1）",
+    "cat_win": "代表貓獲勝的狀態常數（2）",
+    "winner": "三維陣列，記錄各狀態（老鼠、貓、回合）的勝負結果",
+    "degree": "三維陣列，記錄各狀態剩餘尚未判敗的合法步數（出度）",
+    "queue": "逆向拓撲排序使用的 BFS 佇列",
+    "prev_turn": "轉移至當前狀態的前一位玩家回合（0 老鼠、1 貓）",
+    "prev_win": "前一位玩家對應的獲勝狀態常數",
+    "prev_states": "可一步轉移至當前狀態的所有前驅位置配對"
+  },
+  "complexity": {
+    "time": "O((R * C)^2 * (R + C))",
+    "space": "O((R * C)^2)"
+  },
+  "summary": "本題為雙人零和網格博弈，採用狀態圖上的逆向拓撲排序（Retrograde BFS）求解。先將二維座標壓縮為一維索引，並透過輔助函式預先計算老鼠與貓在每個可行走格子可到達的所有目標格（包含停留原地且不越過牆壁），由於雙方移動皆具對稱性，這組鄰接表同時用於初始化出度與逆推前驅狀態。定義狀態 (m, c, turn) 表示老鼠位於 m、貓位於 c 且輪到 turn（0 為老鼠、1 為貓）行動，並以 winner 記錄勝負、degree 記錄當前回合玩家剩餘未判敗的合法步數。初始時將所有終止狀態（貓與老鼠同格或貓抵達食物判貓勝；老鼠獨自抵達食物判老鼠勝）標記後推入佇列，再逐一往回更新前驅狀態：若當前狀態對前一位玩家為必勝，則該前驅狀態可直接標記為必勝並入隊；否則將前驅狀態的出度減 1，當出度歸零時代表其所有合法選擇皆通往敗局，故標記為前一位玩家必敗並入隊。最後檢查起始狀態 (mouse_start, cat_start, 0) 是否為老鼠勝；所有無法從終止狀態逆推決定的循環平局狀態會維持未定（0），依 1000 回合規則判貓勝。設網格大小為 R x C，狀態數為 O((R * C)^2)，每個狀態逆推最多 O(R + C) 個前驅，總時間複雜度為 O((R * C)^2 * (R + C))，空間複雜度為 O((R * C)^2)。",
+  "entryPoint": "canMouseWin",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import Deque, List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def canMouseWin(self, grid: List[str], catJump: int, mouseJump: int) -> bool:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        total = rows * cols",
+    "        dirs = ((-1, 0), (1, 0), (0, -1), (0, 1))",
+    "",
+    "        mouse_start = cat_start = food = -1",
+    "        walkable: List[int] = []",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                ch = grid[r][c]",
+    "                if ch == \"#\":",
+    "                    continue",
+    "                pos = r * cols + c",
+    "                walkable.append(pos)",
+    "                if ch == \"M\":",
+    "                    mouse_start = pos",
+    "                elif ch == \"C\":",
+    "                    cat_start = pos",
+    "                elif ch == \"F\":",
+    "                    food = pos",
+    "",
+    "        def build_moves(max_jump: int) -> List[List[int]]:",
+    "            moves: List[List[int]] = [[] for _ in range(total)]",
+    "            for pos in walkable:",
+    "                r, c = divmod(pos, cols)",
+    "                moves[pos].append(pos)",
+    "                for dr, dc in dirs:",
+    "                    for step in range(1, max_jump + 1):",
+    "                        nr, nc = r + dr * step, c + dc * step",
+    "                        if not (0 <= nr < rows and 0 <= nc < cols) or grid[nr][nc] == \"#\":",
+    "                            break",
+    "                        moves[pos].append(nr * cols + nc)",
+    "            return moves",
+    "",
+    "        mouse_moves = build_moves(mouseJump)  # <- [NEW] 預先計算老鼠與貓在各可行走格子的所有合法目標格（含停留原地）",
+    "        cat_moves = build_moves(catJump)",
+    "",
+    "        mouse_win, cat_win = 1, 2",
+    "        winner = [[[0, 0] for _ in range(total)] for _ in range(total)]  # <- [NEW] 記錄狀態（老鼠、貓、回合）的勝負結果：0 未定、1 老鼠勝、2 貓勝",
+    "        degree = [[[0, 0] for _ in range(total)] for _ in range(total)]",
+    "        for m in walkable:",
+    "            for c in walkable:",
+    "                degree[m][c][0] = len(mouse_moves[m])  # <- [NEW] 以當前回合玩家的合法步數初始化各狀態的出度",
+    "                degree[m][c][1] = len(cat_moves[c])",
+    "",
+    "        queue: Deque[Tuple[int, int, int]] = deque()",
+    "        for pos in walkable:",
+    "            winner[pos][pos][0] = winner[pos][pos][1] = cat_win  # <- [NEW] 將貓抓到老鼠與貓先抵達食物的終止狀態標記為貓勝並加入佇列",
+    "            queue.append((pos, pos, 0))",
+    "            queue.append((pos, pos, 1))",
+    "            if pos != food:",
+    "                winner[pos][food][0] = winner[pos][food][1] = cat_win",
+    "                queue.append((pos, food, 0))",
+    "                queue.append((pos, food, 1))",
+    "                winner[food][pos][0] = winner[food][pos][1] = mouse_win  # <- [NEW] 將老鼠獨自抵達食物的終止狀態標記為老鼠勝並加入佇列",
+    "                queue.append((food, pos, 0))",
+    "                queue.append((food, pos, 1))",
+    "",
+    "        while queue:",
+    "            m, c, turn = queue.popleft()",
+    "            res = winner[m][c][turn]",
+    "            prev_turn = 1 - turn",
+    "            prev_win = mouse_win if prev_turn == 0 else cat_win",
+    "            prev_states = (",
+    "                [(pm, c) for pm in mouse_moves[m]]",
+    "                if prev_turn == 0",
+    "                else [(m, pc) for pc in cat_moves[c]]",
+    "            )",
+    "            for pm, pc in prev_states:",
+    "                if winner[pm][pc][prev_turn] != 0:",
+    "                    continue",
+    "                if res == prev_win:  # <- [NEW] 逆推規則一：若存在一步通往對前一位玩家必勝的狀態，該前驅狀態立即判勝",
+    "                    winner[pm][pc][prev_turn] = res",
+    "                    queue.append((pm, pc, prev_turn))",
+    "                else:",
+    "                    degree[pm][pc][prev_turn] -= 1  # <- [NEW] 逆推規則二：否則遞減出度，出度歸零代表所有選擇皆敗，前驅狀態判負",
+    "                    if degree[pm][pc][prev_turn] == 0:",
+    "                        winner[pm][pc][prev_turn] = res",
+    "                        queue.append((pm, pc, prev_turn))",
+    "",
+    "        return winner[mouse_start][cat_start][0] == mouse_win  # <- [NEW] 無法逆推的循環平局狀態維持 0，依 1000 回合規則判貓勝"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import Deque, List, Tuple\n\n\nclass Solution:\n    def canMouseWin(self, grid: List[str], catJump: int, mouseJump: int) -> bool:\n        rows, cols = len(grid), len(grid[0])\n        total = rows * cols\n        dirs = ((-1, 0), (1, 0), (0, -1), (0, 1))\n\n        mouse_start = cat_start = food = -1\n        walkable: List[int] = []\n        for r in range(rows):\n            for c in range(cols):\n                ch = grid[r][c]\n                if ch == \"#\":\n                    continue\n                pos = r * cols + c\n                walkable.append(pos)\n                if ch == \"M\":\n                    mouse_start = pos\n                elif ch == \"C\":\n                    cat_start = pos\n                elif ch == \"F\":\n                    food = pos\n\n        def build_moves(max_jump: int) -> List[List[int]]:\n            moves: List[List[int]] = [[] for _ in range(total)]\n            for pos in walkable:\n                r, c = divmod(pos, cols)\n                moves[pos].append(pos)\n                for dr, dc in dirs:\n                    for step in range(1, max_jump + 1):\n                        nr, nc = r + dr * step, c + dc * step\n                        if not (0 <= nr < rows and 0 <= nc < cols) or grid[nr][nc] == \"#\":\n                            break\n                        moves[pos].append(nr * cols + nc)\n            return moves\n\n        [[new|mouse_moves = build_moves(mouseJump)|Precompute all reachable cells (including staying in place) for Mouse and Cat|預先計算老鼠與貓在各可行走格子的所有合法目標格（含停留原地）]]\n        cat_moves = build_moves(catJump)\n\n        mouse_win, cat_win = 1, 2\n        [[new|winner = [[[0, 0] for _ in range(total)] for _ in range(total)]|Track outcome per state (mouse, cat, turn): 0 unknown, 1 Mouse, 2 Cat|記錄狀態（老鼠、貓、回合）的勝負結果：0 未定、1 老鼠勝、2 貓勝]]\n        degree = [[[0, 0] for _ in range(total)] for _ in range(total)]\n        for m in walkable:\n            for c in walkable:\n                [[new|degree[m][c][0] = len(mouse_moves[m])|Initialize out-degree as the number of legal moves for each player|以當前回合玩家的合法步數初始化各狀態的出度]]\n                degree[m][c][1] = len(cat_moves[c])\n\n        queue: Deque[Tuple[int, int, int]] = deque()\n        for pos in walkable:\n            [[new|winner[pos][pos][0] = winner[pos][pos][1] = cat_win|Seed terminal states where Cat catches Mouse or reaches Food as Cat wins|將貓抓到老鼠與貓先抵達食物的終止狀態標記為貓勝並加入佇列]]\n            queue.append((pos, pos, 0))\n            queue.append((pos, pos, 1))\n            if pos != food:\n                winner[pos][food][0] = winner[pos][food][1] = cat_win\n                queue.append((pos, food, 0))\n                queue.append((pos, food, 1))\n                [[new|winner[food][pos][0] = winner[food][pos][1] = mouse_win|Seed terminal states where Mouse reaches Food first as Mouse wins|將老鼠獨自抵達食物的終止狀態標記為老鼠勝並加入佇列]]\n                queue.append((food, pos, 0))\n                queue.append((food, pos, 1))\n\n        while queue:\n            m, c, turn = queue.popleft()\n            res = winner[m][c][turn]\n            prev_turn = 1 - turn\n            prev_win = mouse_win if prev_turn == 0 else cat_win\n            prev_states = (\n                [(pm, c) for pm in mouse_moves[m]]\n                if prev_turn == 0\n                else [(m, pc) for pc in cat_moves[c]]\n            )\n            for pm, pc in prev_states:\n                if winner[pm][pc][prev_turn] != 0:\n                    continue\n                [[new|if res == prev_win:|Retrograde rule 1: if any move leads to a win for previous player, that state wins immediately|逆推規則一：若存在一步通往對前一位玩家必勝的狀態，該前驅狀態立即判勝]]\n                    winner[pm][pc][prev_turn] = res\n                    queue.append((pm, pc, prev_turn))\n                else:\n                    [[new|degree[pm][pc][prev_turn] -= 1|Retrograde rule 2: otherwise decrement out-degree; reaching 0 means all moves lose|逆推規則二：否則遞減出度，出度歸零代表所有選擇皆敗，前驅狀態判負]]\n                    if degree[pm][pc][prev_turn] == 0:\n                        winner[pm][pc][prev_turn] = res\n                        queue.append((pm, pc, prev_turn))\n\n        [[new|return winner[mouse_start][cat_start][0] == mouse_win|Unresolved cyclic states stay 0 and count as Cat wins by the 1000-turn rule|無法逆推的循環平局狀態維持 0，依 1000 回合規則判貓勝]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          "####F",
+          "#C...",
+          "M...."
+        ],
+        "catJump": 1,
+        "mouseJump": 2
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          "M.C...F"
+        ],
+        "catJump": 1,
+        "mouseJump": 4
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          "M.C...F"
+        ],
+        "catJump": 1,
+        "mouseJump": 3
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          "C...#",
+          "...#F",
+          "....#",
+          "M...."
+        ],
+        "catJump": 2,
+        "mouseJump": 5
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          ".M...",
+          "..#..",
+          "#..#.",
+          "C#.#.",
+          "...#F"
+        ],
+        "catJump": 3,
+        "mouseJump": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          "M#F",
+          ".#.",
+          ".#C"
+        ],
+        "catJump": 1,
+        "mouseJump": 1
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          "M..CF"
+        ],
+        "catJump": 1,
+        "mouseJump": 2
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          "MCF"
+        ],
+        "catJump": 1,
+        "mouseJump": 2
+      },
+      "expected": true
+    }
+  ]
+}
