@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1840`
-- **Solved Problems**: `1410` (total solution entries: `1411`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `429`
+- **Next Problem ID**: `1848`
+- **Solved Problems**: `1415` (total solution entries: `1416`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `432`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 624 | **Rating Avg (Min–Max)**: 1568 (1084–3018)
+- **Count**: 629 | **Rating Avg (Min–Max)**: 1570 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -786,3 +786,8 @@
 - [#1834 Single-Threaded CPU](solutions/misc/1834.json) (Rating: 1797.7)
 - [#1837 Sum of Digits in Base K](solutions/misc/1837.json) (Rating: 1282.4)
 - [#1839 Longest Substring Of All Vowels in Order](solutions/misc/1839.json) (Rating: 1580.4)
+- [#1840 Maximum Building Height](solutions/misc/1840.json) (Rating: 2374.2)
+- [#1844 Replace All Digits with Characters](solutions/misc/1844.json) (Rating: 1300.9)
+- [#1845 Seat Reservation Manager](solutions/misc/1845.json) (Rating: 1428.7)
+- [#1846 Maximum Element After Decreasing and Rearranging](solutions/misc/1846.json) (Rating: 1454.4)
+- [#1847 Closest Room](solutions/misc/1847.json) (Rating: 2081.8)

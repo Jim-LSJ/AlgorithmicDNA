@@ -1,0 +1,148 @@
+{
+  "problemId": 1840,
+  "titleSlug": "maximum-building-height",
+  "title": "Maximum Building Height",
+  "titleZh": "最高建築高度",
+  "difficulty": "Hard",
+  "rating": 2374.2,
+  "contest": "Weekly Contest 238",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-building-height/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "建築物總數",
+    "restrictions": "各指定建築物編號與最大高度上限的限制陣列",
+    "pts": "補齊頭尾邊界並依編號排序後的限制點陣列",
+    "r": "單筆原始高度限制資料",
+    "m": "補齊邊界後的限制點總數",
+    "i": "走訪限制點陣列的目前索引",
+    "ans": "所有相鄰限制區間可達到的最高建築高度",
+    "x1": "相鄰限制區間左端點的建築物編號",
+    "h1": "相鄰限制區間左端點收斂後的最大高度",
+    "x2": "相鄰限制區間右端點的建築物編號",
+    "h2": "相鄰限制區間右端點收斂後的最大高度"
+  },
+  "complexity": {
+    "time": "O(m log m)",
+    "space": "O(m)"
+  },
+  "summary": "採用雙向限制傳遞搭配相鄰區間峰值公式（Two-Pass Constraint Propagation + Interval Peak Formula）。由於相鄰建築高度差不可超過 1，且第 1 棟建築高度必為 0，先複製並依編號遞增排序所有限制點，補上起點 [1, 0]，若未包含終點則補上 [n, n - 1]。接著進行兩次線性掃描收斂各限制點的真實可行上限：由左至右滿足 pts[i][1] <= pts[i - 1][1] + (x_i - x_{i-1})，再由右至左滿足 pts[i][1] <= pts[i + 1][1] + (x_{i+1} - x_i)。雙向收斂後，任一對相鄰限制點 (x1, h1) 與 (x2, h2) 皆能同時達到各自上限，其間可從兩端各自以斜率 1 向上爬升並在交會處取整數峰值 (h1 + h2 + x2 - x1) // 2，取所有區間最大值即為解答。設 m 為限制數量，排序佔 O(m log m) 時間，雙向掃描與區間計算佔 O(m) 時間，總時間複雜度為 O(m log m)，空間複雜度為 O(m)。",
+  "entryPoint": "maxBuilding",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxBuilding(self, n: int, restrictions: List[List[int]]) -> int:",
+    "        pts = [[1, 0]] + sorted([r[0], r[1]] for r in restrictions)",
+    "        if pts[-1][0] != n:",
+    "            pts.append([n, n - 1])  # <- [NEW] 若未包含最後一棟建築，補上編號 n 且高度上限為 n - 1 的右邊界點",
+    "",
+    "        m = len(pts)",
+    "        for i in range(1, m):",
+    "            pts[i][1] = min(pts[i][1], pts[i - 1][1] + pts[i][0] - pts[i - 1][0])  # <- [NEW] 由左至右傳遞斜率限制，確保每棟建築不超過左側限制加距離",
+    "",
+    "        for i in range(m - 2, -1, -1):",
+    "            pts[i][1] = min(pts[i][1], pts[i + 1][1] + pts[i + 1][0] - pts[i][0])  # <- [NEW] 由右至左傳遞斜率限制，確保每棟建築不超過右側限制加距離",
+    "",
+    "        ans = 0",
+    "        for i in range(m - 1):",
+    "            x1, h1 = pts[i]",
+    "            x2, h2 = pts[i + 1]",
+    "            ans = max(ans, (h1 + h2 + x2 - x1) // 2)  # <- [NEW] 計算兩相鄰限制點之間可達到的最高建築峰值並更新答案",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxBuilding(self, n: int, restrictions: List[List[int]]) -> int:\n        pts = [[1, 0]] + sorted([r[0], r[1]] for r in restrictions)\n        if pts[-1][0] != n:\n            [[new|pts.append([n, n - 1])|Append right boundary [n, n - 1] when building n has no explicit restriction|若未包含最後一棟建築，補上編號 n 且高度上限為 n - 1 的右邊界點]]\n\n        m = len(pts)\n        for i in range(1, m):\n            [[new|pts[i][1] = min(pts[i][1], pts[i - 1][1] + pts[i][0] - pts[i - 1][0])|Propagate slope-1 upper bounds from left to right|由左至右傳遞斜率限制，確保每棟建築不超過左側限制加距離]]\n\n        for i in range(m - 2, -1, -1):\n            [[new|pts[i][1] = min(pts[i][1], pts[i + 1][1] + pts[i + 1][0] - pts[i][0])|Propagate slope-1 upper bounds from right to left|由右至左傳遞斜率限制，確保每棟建築不超過右側限制加距離]]\n\n        ans = 0\n        for i in range(m - 1):\n            x1, h1 = pts[i]\n            x2, h2 = pts[i + 1]\n            [[new|ans = max(ans, (h1 + h2 + x2 - x1) // 2)|Compute achievable peak height between adjacent tightened restrictions|計算兩相鄰限制點之間可達到的最高建築峰值並更新答案]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "restrictions": [
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 6,
+        "restrictions": []
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 10,
+        "restrictions": [
+          [
+            5,
+            3
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            10,
+            3
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 2,
+        "restrictions": []
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 10,
+        "restrictions": [
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 7,
+        "restrictions": [
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            0
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}
