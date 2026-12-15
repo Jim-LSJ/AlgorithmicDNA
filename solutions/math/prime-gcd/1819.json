@@ -1,0 +1,143 @@
+{
+  "problemId": 1819,
+  "titleSlug": "number-of-different-subsequences-gcds",
+  "title": "Number of Different Subsequences GCDs",
+  "titleZh": "序列中不同最大公因數的數目",
+  "difficulty": "Hard",
+  "rating": 2539.9,
+  "contest": "Weekly Contest 235",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-different-subsequences-gcds/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Counting",
+    "Number Theory",
+    "Euclidean Algorithm",
+    "Greatest Common Divisor"
+  ],
+  "patternIds": [
+    "math/prime-gcd"
+  ],
+  "templateVariant": "patterns/math/prime-gcd_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "max_val": "陣列中的最大數值，作為候選最大公因數與倍數枚舉的上界",
+    "present": "布林查詢表，標記各正整數是否出現在輸入陣列中",
+    "x": "建表時遍歷到的輸入陣列元素",
+    "ans": "可由非空子序列達成的不同最大公因數總數",
+    "g": "目前枚舉的候選最大公因數",
+    "sub_gcd": "陣列中所有為目前候選值倍數之元素的累積最大公因數，初值為 0",
+    "mult": "目前檢查之候選最大公因數的倍數"
+  },
+  "complexity": {
+    "time": "O(n + M log M)",
+    "space": "O(M)"
+  },
+  "summary": "本題為歐幾里得最大公因數（math/prime-gcd_2）結合調和級數倍數枚舉的數論經典題。直接枚舉子序列會導致指數級時間複雜度，因此改為反推每個候選最大公因數 g（1 <= g <= M，其中 M = max(nums)）是否可被某個非空子序列達成。關鍵性質在於：存在子序列的最大公因數等於 g 的充要條件，為陣列中所有「g 的倍數」之整體最大公因數恰等於 g（因任何最大公因數為 g 的子序列必全由 g 的倍數構成，納入其餘 g 的倍數只會維持或縮小最大公因數，且下界仍為 g）。實作上先以布林陣列 present 標記 nums 中出現過的元素，接著對每個 g 由小到大以步長 g 掃描所有倍數 mult，凡 present[mult] 為真即呼叫 math.gcd 累求 sub_gcd，一旦 sub_gcd == g 即可計數並提前中斷內層迴圈。依調和級數性質，內層迴圈總迭代次數為 O(M log M)，整體時間複雜度為 O(n + M log M)，空間複雜度為 O(M)。",
+  "entryPoint": "countDifferentSubsequenceGCDs",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countDifferentSubsequenceGCDs(self, nums: List[int]) -> int:",
+    "        max_val = max(nums)",
+    "        present = [False] * (max_val + 1)  # <- [NEW] 以布林陣列記錄哪些數值出現在 nums 中，支援 O(1) 查詢",
+    "        for x in nums:",
+    "            present[x] = True",
+    "",
+    "        ans = 0",
+    "        for g in range(1, max_val + 1):",
+    "            sub_gcd = 0",
+    "            for mult in range(g, max_val + 1, g):  # <- [NEW] 以調和級數步長枚舉候選最大公因數 g 的所有倍數",
+    "                if present[mult]:",
+    "                    sub_gcd = math.gcd(sub_gcd, mult)  # <- [MOD] 改用內建 math.gcd 累求陣列中所有 g 之倍數的最大公因數，對應 prime-gcd_2 的輾轉相除法",
+    "                    if sub_gcd == g:  # <- [NEW] 當累積最大公因數降至 g 時，代表存在最大公因數恰為 g 的子序列，計數並提前結束",
+    "                        ans += 1",
+    "                        break",
+    "        return ans"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def countDifferentSubsequenceGCDs(self, nums: List[int]) -> int:\n        max_val = max(nums)\n        [[new|present = [False] * (max_val + 1)|Boolean lookup table marking values that appear in nums|以布林陣列記錄哪些數值出現在 nums 中，支援 O(1) 查詢]]\n        for x in nums:\n            present[x] = True\n\n        ans = 0\n        for g in range(1, max_val + 1):\n            sub_gcd = 0\n            [[new|for mult in range(g, max_val + 1, g):|Sweep all multiples of candidate GCD g via harmonic-series step|以調和級數步長枚舉候選最大公因數 g 的所有倍數]]\n                if present[mult]:\n                    [[mod|sub_gcd = math.gcd(sub_gcd, mult)|Use built-in Euclidean math.gcd to accumulate GCD of present multiples of g|改用內建 math.gcd 累求陣列中所有 g 之倍數的最大公因數，對應 prime-gcd_2 的輾轉相除法]]\n                    [[new|if sub_gcd == g:|Once the accumulated GCD equals g, a valid subsequence with GCD g exists; count and break early|當累積最大公因數降至 g 時，代表存在最大公因數恰為 g 的子序列，計數並提前結束]]\n                        ans += 1\n                        break\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          6,
+          10,
+          3
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          15,
+          40,
+          5,
+          6
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          7
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          5
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          8,
+          16
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          12,
+          18,
+          24
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}
