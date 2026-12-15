@@ -1,0 +1,107 @@
+{
+  "problemId": 1745,
+  "titleSlug": "palindrome-partitioning-iv",
+  "title": "Palindrome Partitioning IV",
+  "titleZh": "回文子字串分割 IV",
+  "difficulty": "Hard",
+  "rating": 1925.0,
+  "contest": "Weekly Contest 226",
+  "leetcodeUrl": "https://leetcode.com/problems/palindrome-partitioning-iv/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "palindrome/standard"
+  ],
+  "templateVariant": "patterns/palindrome/standard_2.py",
+  "variableMapping": {
+    "s": "輸入字串",
+    "n": "字串長度",
+    "is_pal": "二維布林表格，記錄閉區間子字串是否為回文",
+    "expand_from_center": "從中心向外擴展並標記所有回文區間的輔助函式",
+    "left": "中心擴展過程中的左邊界索引",
+    "right": "中心擴展過程中的右邊界索引",
+    "center": "枚舉回文中心的索引",
+    "i": "第一段非空回文子字串的結束索引",
+    "j": "第二段非空回文子字串的結束索引"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "套用中心擴展回文模板（standard_2.py）預先計算所有閉區間子字串是否為回文，再枚舉兩個分割點將字串切為三段非空回文。首先建立 n x n 的二維布林表格 is_pal，枚舉每個中心索引 center，分別對奇數長度 (center, center) 與偶數長度 (center, center + 1) 向兩側擴展；只要 s[left] == s[right]，即標記 is_pal[left][right] = True。預處理完成後，外層枚舉第一段結尾索引 i（0 <= i <= n - 3），若 is_pal[0][i] 為 False 則直接剪枝跳過；內層枚舉第二段結尾索引 j（i + 1 <= j <= n - 2），檢查 is_pal[i + 1][j] 與 is_pal[j + 1][n - 1] 是否同時為 True，若成立即可立即回傳 True。預處理與分割點枚舉皆為 O(n^2) 時間，二維表格佔用 O(n^2) 空間。",
+  "entryPoint": "checkPartitioning",
+  "devPreview": [
+    "class Solution:",
+    "    def checkPartitioning(self, s: str) -> bool:",
+    "        n = len(s)",
+    "        is_pal = [[False] * n for _ in range(n)]  # <- [MOD] 建立二維布林表格記錄各閉區間是否為回文，取代原本的 max_len",
+    "",
+    "        def expand_from_center(left: int, right: int) -> None:",
+    "            while left >= 0 and right < n:",
+    "                if s[left] != s[right]:",
+    "                    break",
+    "                is_pal[left][right] = True  # <- [NEW] 向外擴展成功時，將對應區間標記為回文",
+    "                left, right = left - 1, right + 1",
+    "",
+    "        for center in range(n):",
+    "            expand_from_center(center, center)",
+    "            if center + 1 < n:",
+    "                expand_from_center(center, center + 1)",
+    "",
+    "        for i in range(n - 2):  # <- [NEW] 枚舉第一段非空子字串的結束索引，並剪枝非回文前綴",
+    "            if not is_pal[0][i]:",
+    "                continue",
+    "            for j in range(i + 1, n - 1):",
+    "                if is_pal[i + 1][j] and is_pal[j + 1][n - 1]:  # <- [NEW] 檢查中段與後綴是否同為回文，滿足三段分割條件",
+    "                    return True",
+    "",
+    "        return False  # <- [MOD] 若所有三段分割組合皆不成立則回傳 False"
+  ],
+  "annotatedCode": "class Solution:\n    def checkPartitioning(self, s: str) -> bool:\n        n = len(s)\n        [[mod|is_pal = [[False] * n for _ in range(n)]|Build 2D boolean table tracking whether each closed interval is a palindrome instead of tracking max_len|建立二維布林表格記錄各閉區間是否為回文，取代原本的 max_len]]\n\n        def expand_from_center(left: int, right: int) -> None:\n            while left >= 0 and right < n:\n                if s[left] != s[right]:\n                    break\n                [[new|is_pal[left][right] = True|Mark the matched closed interval [left, right] as a palindrome during expansion|向外擴展成功時，將對應區間標記為回文]]\n                left, right = left - 1, right + 1\n\n        for center in range(n):\n            expand_from_center(center, center)\n            if center + 1 < n:\n                expand_from_center(center, center + 1)\n\n        [[new|for i in range(n - 2):|Enumerate end index of the first non-empty substring and prune non-palindromic prefixes|枚舉第一段非空子字串的結束索引，並剪枝非回文前綴]]\n            if not is_pal[0][i]:\n                continue\n            for j in range(i + 1, n - 1):\n                [[new|if is_pal[i + 1][j] and is_pal[j + 1][n - 1]:|Verify both middle and suffix substrings are palindromes to form three valid parts|檢查中段與後綴是否同為回文，滿足三段分割條件]]\n                    return True\n\n        [[mod|return False|Return False when no valid three-palindrome partition exists|若所有三段分割組合皆不成立則回傳 False]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcbdd"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "bcbddxy"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "aaa"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "abc"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "abab"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "bbab"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "juchzcedhfesefhdeczhcujzzvbmypynhvnp"
+      },
+      "expected": false
+    }
+  ]
+}
