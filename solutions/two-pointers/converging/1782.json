@@ -1,0 +1,270 @@
+{
+  "problemId": 1782,
+  "titleSlug": "count-pairs-of-nodes",
+  "title": "Count Pairs Of Nodes",
+  "titleZh": "統計點對的數目",
+  "difficulty": "Hard",
+  "rating": 2457.1,
+  "contest": "Biweekly Contest 47",
+  "leetcodeUrl": "https://leetcode.com/problems/count-pairs-of-nodes/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Two Pointers",
+    "Binary Search",
+    "Graph Theory",
+    "Sorting",
+    "Counting"
+  ],
+  "patternIds": [
+    "two-pointers/converging"
+  ],
+  "templateVariant": "patterns/two-pointers/converging_1.py",
+  "variableMapping": {
+    "n": "無向圖的節點總數（編號 1 起算）",
+    "edges": "無向邊清單，可能包含重邊",
+    "queries": "每次查詢的相鄰邊數門檻清單",
+    "deg": "各節點的度數陣列",
+    "shared": "記錄每組無序節點對之間共用邊數的雜湊表",
+    "sorted_deg": "由小到大排序後的節點度數陣列",
+    "ans": "對應每個查詢的合法節點對數量清單",
+    "q": "當前查詢的門檻值",
+    "left": "排序度數陣列的左指標",
+    "right": "排序度數陣列的右指標",
+    "total": "當前查詢下滿足條件的節點對計數",
+    "cnt": "指定無序節點對之間的重邊數量"
+  },
+  "complexity": {
+    "time": "O(N log N + Q * (N + E))",
+    "space": "O(N + E)"
+  },
+  "summary": "任一節點對 (a, b) 所連接的相鄰邊數為 incident(a, b) = deg[a] + deg[b] - shared[(a, b)]，其中 shared[(a, b)] 為兩點之間的共用邊（含重邊）數量。先統計所有節點的度數陣列 deg 與每組相鄰點對的重邊數 shared，並將度數排序為 sorted_deg。針對每個查詢門檻 q，先忽略共用邊重複計算，在 sorted_deg 上執行對向收斂雙指標（Converging Two Pointers）：當 sorted_deg[left] + sorted_deg[right] > q 時，代表區間 [left, right - 1] 內所有元素與 right 配對皆大於 q，直接累加 right - left 並左移 right；否則右移 left。接著遍歷雜湊表 shared 中實際相連的無序點對，若原本 deg[u] + deg[v] > q 但扣除共用邊後 deg[u] + deg[v] - cnt <= q，則將計數 total 減 1 進行修正，最終即得正確答案。",
+  "entryPoint": "countPairs",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def countPairs(self, n: int, edges: List[List[int]], queries: List[int]) -> List[int]:",
+    "        deg: List[int] = [0] * (n + 1)",
+    "        shared: Dict[Tuple[int, int], int] = defaultdict(int)  # <- [NEW] 以雜湊表統計每組無序節點對之間的重邊數量，供後續扣重修正",
+    "        for u, v in edges:",
+    "            deg[u] += 1",
+    "            deg[v] += 1",
+    "            if u > v:",
+    "                u, v = v, u",
+    "            shared[(u, v)] += 1  # <- [NEW] 正規化端點順序後累加共用邊計數",
+    "",
+    "        sorted_deg = sorted(deg[1:])  # <- [NEW] 排序節點度數陣列，建立雙指標搜尋所需的單調性",
+    "        ans: List[int] = []",
+    "",
+    "        for q in queries:",
+    "            left, right = 0, n - 1",
+    "            total = 0",
+    "            while left < right:",
+    "                if sorted_deg[left] + sorted_deg[right] > q:  # <- [MOD] 檢查兩端度數之和是否嚴格大於查詢門檻",
+    "                    total += right - left  # <- [MOD] 一次累加區間 [left, right - 1] 與 right 構成的所有合法配對數",
+    "                    right -= 1",
+    "                else:",
+    "                    left += 1",
+    "",
+    "            for (u, v), cnt in shared.items():  # <- [NEW] 遍歷實際相鄰的節點對，修正共用邊被重複計入的情況",
+    "                if deg[u] + deg[v] > q and deg[u] + deg[v] - cnt <= q:  # <- [NEW] 若扣除共用邊後不再大於門檻，代表先前多計一次，需減一修正",
+    "                    total -= 1",
+    "",
+    "            ans.append(total)",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List, Tuple\n\n\nclass Solution:\n    def countPairs(self, n: int, edges: List[List[int]], queries: List[int]) -> List[int]:\n        deg: List[int] = [0] * (n + 1)\n        [[new|shared: Dict[Tuple[int, int], int] = defaultdict(int)|Track parallel edge counts per unordered node pair for inclusion-exclusion adjustment|以雜湊表統計每組無序節點對之間的重邊數量，供後續扣重修正]]\n        for u, v in edges:\n            deg[u] += 1\n            deg[v] += 1\n            if u > v:\n                u, v = v, u\n            [[new|shared[(u, v)] += 1|Normalize endpoints and increment shared edge multiplicity|正規化端點順序後累加共用邊計數]]\n\n        [[new|sorted_deg = sorted(deg[1:])|Sort node degrees to enable monotonic converging two-pointer counting|排序節點度數陣列，建立雙指標搜尋所需的單調性]]\n        ans: List[int] = []\n\n        for q in queries:\n            left, right = 0, n - 1\n            total = 0\n            while left < right:\n                [[mod|if sorted_deg[left] + sorted_deg[right] > q:|Check whether the sum of degrees strictly exceeds query threshold q|檢查兩端度數之和是否嚴格大於查詢門檻]]\n                    [[mod|total += right - left|Batch-count all valid pairs formed by right with indices in [left, right - 1]|一次累加區間 [left, right - 1] 與 right 構成的所有合法配對數]]\n                    right -= 1\n                else:\n                    left += 1\n\n            [[new|for (u, v), cnt in shared.items():|Iterate over connected pairs to adjust for overcounted shared edges|遍歷實際相鄰的節點對，修正共用邊被重複計入的情況]]\n                [[new|if deg[u] + deg[v] > q and deg[u] + deg[v] - cnt <= q:|Decrement count if subtracting shared edges drops incident(u, v) to or below q|若扣除共用邊後不再大於門檻，代表先前多計一次，需減一修正]]\n                    total -= 1\n\n            ans.append(total)\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "queries": [
+          2,
+          3
+        ]
+      },
+      "expected": [
+        6,
+        5
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "queries": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": [
+        10,
+        10,
+        9,
+        8,
+        6
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "queries": [
+          0,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ]
+        ],
+        "queries": [
+          0,
+          1,
+          2
+        ]
+      },
+      "expected": [
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [],
+        "queries": [
+          0,
+          1
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "queries": [
+          3,
+          4,
+          10
+        ]
+      },
+      "expected": [
+        2,
+        0,
+        0
+      ]
+    }
+  ]
+}
