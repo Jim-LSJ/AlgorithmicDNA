@@ -1,0 +1,137 @@
+{
+  "problemId": 1895,
+  "titleSlug": "largest-magic-square",
+  "title": "Largest Magic Square",
+  "titleZh": "最大的魔方陣",
+  "difficulty": "Medium",
+  "rating": 1781.4,
+  "contest": "Biweekly Contest 54",
+  "leetcodeUrl": "https://leetcode.com/problems/largest-magic-square/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的二維整數矩陣",
+    "m": "矩陣的列數",
+    "n": "矩陣的行數",
+    "row_sum": "各列的前綴和二維陣列",
+    "col_sum": "各行的前綴和二維陣列",
+    "k": "目前枚舉的正方形邊長",
+    "r": "子矩陣左上角的列索引",
+    "c": "子矩陣左上角的行索引",
+    "target": "目前子矩陣第一列的目標總和",
+    "i": "檢查列總和時的列索引",
+    "j": "檢查行總和時的行索引",
+    "d": "計算對角線總和時的偏移量",
+    "diag1": "子矩陣主對角線的元素總和",
+    "diag2": "子矩陣副對角線的元素總和"
+  },
+  "complexity": {
+    "time": "O(m * n * min(m, n)^2)",
+    "space": "O(m * n)"
+  },
+  "summary": "本題要求在 m x n 矩陣中找出邊長最大的魔方陣（所有列、所有行及兩條對角線總和皆相等）。由於任何 1 x 1 子矩陣必然是魔方陣，我們可先預先計算每一列的前綴和 row_sum 與每一行的前綴和 col_sum，使任意列或行區間總和皆能在 O(1) 時間內查詢。接著由大到小枚舉邊長 k（從 min(m, n) 遞減至 2）以及每個左上角索引 (r, c)，以該子矩陣第一列總和作為 target，依序驗證其餘各列、各行及主副對角線總和是否皆等於 target；一旦找到即直接回傳 k，若無大於 1 的解則回傳 1。整體時間複雜度為 O(m * n * min(m, n)^2)，空間複雜度為 O(m * n)。",
+  "entryPoint": "largestMagicSquare",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def largestMagicSquare(self, grid: List[List[int]]) -> int:",
+    "        m, n = len(grid), len(grid[0])",
+    "        row_sum = [[0] * (n + 1) for _ in range(m)]",
+    "        col_sum = [[0] * n for _ in range(m + 1)]",
+    "",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                row_sum[r][c + 1] = row_sum[r][c] + grid[r][c]  # <- [NEW] 預先計算每一列的前綴和，以 O(1) 查詢任意列區間總和",
+    "                col_sum[r + 1][c] = col_sum[r][c] + grid[r][c]  # <- [NEW] 預先計算每一行的前綴和，以 O(1) 查詢任意行區間總和",
+    "",
+    "        for k in range(min(m, n), 1, -1):  # <- [NEW] 由大到小枚舉正方形邊長 k，找到第一個合法魔方陣即可提早回傳",
+    "            for r in range(m - k + 1):",
+    "                for c in range(n - k + 1):",
+    "                    target = row_sum[r][c + k] - row_sum[r][c]  # <- [NEW] 以 k x k 子矩陣第一列的總和作為目標魔方陣總和",
+    "                    if not all(",
+    "                        row_sum[i][c + k] - row_sum[i][c] == target",
+    "                        for i in range(r + 1, r + k)",
+    "                    ):",
+    "                        continue",
+    "                    if not all(",
+    "                        col_sum[r + k][j] - col_sum[r][j] == target",
+    "                        for j in range(c, c + k)",
+    "                    ):",
+    "                        continue",
+    "                    diag1 = sum(grid[r + d][c + d] for d in range(k))",
+    "                    diag2 = sum(grid[r + d][c + k - 1 - d] for d in range(k))",
+    "                    if diag1 == target and diag2 == target:  # <- [NEW] 驗證主對角線與副對角線的總和皆等於目標總和",
+    "                        return k",
+    "        return 1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def largestMagicSquare(self, grid: List[List[int]]) -> int:\n        m, n = len(grid), len(grid[0])\n        row_sum = [[0] * (n + 1) for _ in range(m)]\n        col_sum = [[0] * n for _ in range(m + 1)]\n\n        for r in range(m):\n            for c in range(n):\n                [[new|row_sum[r][c + 1] = row_sum[r][c] + grid[r][c]|Precompute row prefix sums for O(1) horizontal segment sum queries|預先計算每一列的前綴和，以 O(1) 查詢任意列區間總和]]\n                [[new|col_sum[r + 1][c] = col_sum[r][c] + grid[r][c]|Precompute column prefix sums for O(1) vertical segment sum queries|預先計算每一行的前綴和，以 O(1) 查詢任意行區間總和]]\n\n        [[new|for k in range(min(m, n), 1, -1):|Enumerate candidate square side lengths from largest to smallest for early return|由大到小枚舉正方形邊長 k，找到第一個合法魔方陣即可提早回傳]]\n            for r in range(m - k + 1):\n                for c in range(n - k + 1):\n                    [[new|target = row_sum[r][c + k] - row_sum[r][c]|Use the top row sum of the k x k subgrid as the target magic sum|以 k x k 子矩陣第一列的總和作為目標魔方陣總和]]\n                    if not all(\n                        row_sum[i][c + k] - row_sum[i][c] == target\n                        for i in range(r + 1, r + k)\n                    ):\n                        continue\n                    if not all(\n                        col_sum[r + k][j] - col_sum[r][j] == target\n                        for j in range(c, c + k)\n                    ):\n                        continue\n                    diag1 = sum(grid[r + d][c + d] for d in range(k))\n                    diag2 = sum(grid[r + d][c + k - 1 - d] for d in range(k))\n                    [[new|if diag1 == target and diag2 == target:|Verify both main and anti-diagonal sums match the target sum|驗證主對角線與副對角線的總和皆等於目標總和]]\n                        return k\n        return 1\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [7, 1, 4, 5, 6],
+          [2, 5, 1, 6, 4],
+          [1, 5, 4, 3, 2],
+          [1, 2, 7, 3, 4]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [5, 1, 3, 1],
+          [9, 3, 3, 1],
+          [1, 3, 3, 8]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [42]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [8, 1, 6],
+          [3, 5, 7],
+          [4, 9, 2]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3],
+          [4, 5, 6]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [5, 5, 5],
+          [5, 5, 5],
+          [5, 5, 5]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

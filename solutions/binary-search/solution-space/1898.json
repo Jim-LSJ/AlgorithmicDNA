@@ -1,0 +1,110 @@
+{
+  "problemId": 1898,
+  "titleSlug": "maximum-number-of-removable-characters",
+  "title": "Maximum Number of Removable Characters",
+  "titleZh": "可移除字元的最大數目",
+  "difficulty": "Medium",
+  "rating": 1912.8,
+  "contest": "Weekly Contest 245",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-removable-characters/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "String",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "variableMapping": {
+    "s": "原始字串",
+    "p": "欲維持為子序列的目標字串",
+    "removable": "依序可移除的索引陣列",
+    "is_feasible": "單調可行性檢查函式，驗證移除指定數目索引後是否仍包含子序列",
+    "k": "當前測試移除的索引數目",
+    "removed": "待移除索引組成的雜湊集合",
+    "p_idx": "目標字串當前的比對指標",
+    "s_idx": "原始字串當前的走訪索引",
+    "ch": "原始字串當前位置的字元",
+    "left": "半開搜尋區間的左邊界，收斂後減 1 即為最大可行移除數",
+    "right": "半開搜尋區間的右邊界（不含），初始為可移除陣列長度加 1",
+    "mid": "當前二分搜尋測試的候選移除數目"
+  },
+  "complexity": {
+    "time": "O(|s| log |removable|)",
+    "space": "O(|removable|)"
+  },
+  "summary": "若移除前 k 個索引後目標字串仍為原始字串的子序列，則移除任意少於 k 個索引時也必然成立；反之若已不成立，移除更多索引也無法成立。由於可行性具備單調性，可在答案值域 [0, len(removable)] 上套用最大化可行解二分搜尋（solution-space_2），並在每次可行性檢查函式中將前 k 個待移除索引存入集合，以雙指標線性掃描驗證子序列關係。整體時間複雜度為 O(|s| log |removable|)，額外空間複雜度為 O(|removable|)。",
+  "entryPoint": "maximumRemovals",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumRemovals(self, s: str, p: str, removable: List[int]) -> int:",
+    "        def is_feasible(k: int) -> bool:  # <- [NEW] 可行性檢查：驗證移除前 k 個索引後，p 是否仍為 s 的子序列",
+    "            removed = set(removable[:k])  # <- [NEW] 將前 k 個可移除索引放入集合以便 O(1) 查詢",
+    "            p_idx = 0",
+    "            for s_idx, ch in enumerate(s):",
+    "                if s_idx in removed:",
+    "                    continue",
+    "                if ch == p[p_idx]:  # <- [NEW] 以雙指標貪心比對 p 的下一個字元",
+    "                    p_idx += 1",
+    "                    if p_idx == len(p):",
+    "                        return True",
+    "            return False",
+    "",
+    "        left, right = 0, len(removable) + 1  # <- [MOD] 設定半開搜尋區間 [0, len(removable) + 1)，搜尋最大可行的移除數目 k",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left - 1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumRemovals(self, s: str, p: str, removable: List[int]) -> int:\n        [[new|def is_feasible(k: int) -> bool:|Feasibility check: verify if p remains a subsequence of s after k removals|可行性檢查：驗證移除前 k 個索引後，p 是否仍為 s 的子序列]]\n            [[new|removed = set(removable[:k])|Collect the first k removable indices into a set for O(1) lookup|將前 k 個可移除索引放入集合以便 O(1) 查詢]]\n            p_idx = 0\n            for s_idx, ch in enumerate(s):\n                if s_idx in removed:\n                    continue\n                [[new|if ch == p[p_idx]:|Greedily match the next character of p using a two-pointer scan|以雙指標貪心比對 p 的下一個字元]]\n                    p_idx += 1\n                    if p_idx == len(p):\n                        return True\n            return False\n\n        left, right = [[mod|0, len(removable) + 1|Set half-open search range [0, len(removable) + 1) for maximum feasible k|設定半開搜尋區間 [0, len(removable) + 1)，搜尋最大可行的移除數目 k]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        return left - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcacb",
+        "p": "ab",
+        "removable": [3, 1, 0]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abcbddddd",
+        "p": "abcd",
+        "removable": [3, 2, 1, 4, 5, 6]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcab",
+        "p": "abc",
+        "removable": [0, 1, 2, 3, 4]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aaaa",
+        "p": "a",
+        "removable": [0, 1, 2]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abc",
+        "p": "ac",
+        "removable": []
+      },
+      "expected": 0
+    }
+  ]
+}
