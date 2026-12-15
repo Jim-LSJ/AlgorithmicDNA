@@ -1,0 +1,194 @@
+{
+  "problemId": 1834,
+  "titleSlug": "single-threaded-cpu",
+  "title": "Single-Threaded CPU",
+  "titleZh": "單執行緒 CPU",
+  "difficulty": "Medium",
+  "rating": 1797.7,
+  "contest": "Weekly Contest 237",
+  "leetcodeUrl": "https://leetcode.com/problems/single-threaded-cpu/",
+  "officialTags": [
+    "Array",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "tasks": "所有任務的進入佇列時間與處理耗時二維陣列",
+    "indexed_tasks": "保留原始索引並依進入佇列時間遞增排序的任務元組陣列",
+    "enq": "單一任務可開始執行的進入佇列時間",
+    "proc": "單一任務完成所需的處理耗時",
+    "idx": "單一任務在原始陣列中的索引編號",
+    "n": "任務總數",
+    "min_heap": "以處理耗時與原始索引為鍵值的待執行任務最小堆積",
+    "order": "記錄 CPU 實際執行任務索引順序的結果陣列",
+    "curr_time": "模擬 CPU 目前推進到的時間點",
+    "ptr": "指向尚未加入最小堆積的下一個已排序任務指標"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序結合最小堆積模擬單執行緒 CPU 排程（Sorting + Min-Heap Simulation）。先將每個任務附帶原始索引轉為 (enqueueTime, processingTime, index) 元組並依進入佇列時間遞增排序，再以指標依序掃描。每輪迴圈中，若待執行堆積為空且當前時間早於下一個任務的進入時間，代表 CPU 處於閒置狀態，直接將當前時間快轉至下一個任務的進入時間；接著將所有進入時間小於等於當前時間的任務以 (processingTime, index) 推入最小堆積，自然滿足「處理耗時最短優先，相同時原始索引較小優先」的排程規則；最後從堆積彈出優先權最高的任務執行、推進當前時間並記錄其原始索引。每個任務僅進出堆積一次，排序與堆積操作皆為 O(n log n)，時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "getOrder",
+  "devPreview": [
+    "import heapq",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def getOrder(self, tasks: List[List[int]]) -> List[int]:",
+    "        indexed_tasks: List[Tuple[int, int, int]] = sorted((enq, proc, idx) for idx, (enq, proc) in enumerate(tasks))  # <- [NEW] 附帶原始索引並依進入佇列時間遞增排序，方便依時間軸批次解鎖任務",
+    "        n = len(indexed_tasks)",
+    "        min_heap: List[Tuple[int, int]] = []",
+    "        order: List[int] = []",
+    "        curr_time = 0",
+    "        ptr = 0",
+    "",
+    "        while ptr < n or min_heap:",
+    "            if not min_heap and curr_time < indexed_tasks[ptr][0]:  # <- [NEW] 若堆積為空且當前時間早於下個任務到達時間，直接快轉跳過 CPU 閒置區間",
+    "                curr_time = indexed_tasks[ptr][0]",
+    "",
+    "            while ptr < n and indexed_tasks[ptr][0] <= curr_time:  # <- [NEW] 將所有在當前時間前已到達的可執行任務一次加入最小堆積",
+    "                _, proc, idx = indexed_tasks[ptr]",
+    "                heapq.heappush(min_heap, (proc, idx))  # <- [NEW] 以處理耗時為主鍵、原始索引為次鍵推入最小堆積，自動維持排程優先順序",
+    "                ptr += 1",
+    "",
+    "            proc, idx = heapq.heappop(min_heap)  # <- [NEW] 取出處理耗時最短且索引最小的任務交由 CPU 執行",
+    "            curr_time += proc",
+    "            order.append(idx)",
+    "",
+    "        return order"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def getOrder(self, tasks: List[List[int]]) -> List[int]:\n        [[new|indexed_tasks: List[Tuple[int, int, int]] = sorted((enq, proc, idx) for idx, (enq, proc) in enumerate(tasks))|Sort tasks by enqueue time while preserving original indices|附帶原始索引並依進入佇列時間遞增排序，方便依時間軸批次解鎖任務]]\n        n = len(indexed_tasks)\n        min_heap: List[Tuple[int, int]] = []\n        order: List[int] = []\n        curr_time = 0\n        ptr = 0\n\n        while ptr < n or min_heap:\n            [[new|if not min_heap and curr_time < indexed_tasks[ptr][0]:|Jump current time forward across idle gap when heap is empty|若堆積為空且當前時間早於下個任務到達時間，直接快轉跳過 CPU 閒置區間]]\n                curr_time = indexed_tasks[ptr][0]\n\n            [[new|while ptr < n and indexed_tasks[ptr][0] <= curr_time:|Enqueue all tasks available at or before current time|將所有在當前時間前已到達的可執行任務一次加入最小堆積]]\n                _, proc, idx = indexed_tasks[ptr]\n                [[new|heapq.heappush(min_heap, (proc, idx))|Push (processingTime, index) into min-heap for priority ordering|以處理耗時為主鍵、原始索引為次鍵推入最小堆積，自動維持排程優先順序]]\n                ptr += 1\n\n            [[new|proc, idx = heapq.heappop(min_heap)|Pop shortest available task with smallest index tie-break|取出處理耗時最短且索引最小的任務交由 CPU 執行]]\n            curr_time += proc\n            order.append(idx)\n\n        return order\n",
+  "testCases": [
+    {
+      "input": {
+        "tasks": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "input": {
+        "tasks": [
+          [
+            7,
+            10
+          ],
+          [
+            7,
+            12
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            7,
+            4
+          ],
+          [
+            7,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        4,
+        3,
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "input": {
+        "tasks": [
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "tasks": [
+          [
+            10,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            10,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "tasks": [
+          [
+            5,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        0,
+        1,
+        2
+      ]
+    }
+  ]
+}
