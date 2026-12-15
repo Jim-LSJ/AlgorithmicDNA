@@ -1,0 +1,119 @@
+{
+  "problemId": 1850,
+  "titleSlug": "minimum-adjacent-swaps-to-reach-the-kth-smallest-number",
+  "title": "Minimum Adjacent Swaps to Reach the Kth Smallest Number",
+  "titleZh": "鄰位交換的最小次數",
+  "difficulty": "Medium",
+  "rating": 2073.0,
+  "contest": "Weekly Contest 239",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Greedy"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "num": "輸入的數字字串",
+    "k": "目標為第 k 小的更大排列",
+    "arr": "執行下一個字典序排列的字元陣列",
+    "i": "尋找樞軸或當前比對的位置索引",
+    "j": "尋找交換目標或最近相同字元的索引",
+    "left": "反轉右半段區間的左指標",
+    "right": "反轉右半段區間的右指標",
+    "target": "經過 k 次下一個排列後的目標字元陣列",
+    "orig": "模擬鄰位交換過程中的原始字元陣列",
+    "n": "輸入字串長度",
+    "swaps": "累計的最小鄰位交換次數"
+  },
+  "complexity": {
+    "time": "O(n * k + n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題分為兩階段：第一階段對字元陣列 target 重複執行 k 次下一個字典序排列（Next Permutation），每次從右往左找到第一個遞增位置 i、與右側大於 arr[i] 的最小數字交換，再反轉右側區間，即可取得第 k 小的更大數字；第二階段從左到右比對原始陣列 orig 與目標陣列 target，當 orig[i] != target[i] 時，貪婪尋找右側距離最近的相同字元 orig[j] == target[i]，將其透過 j - i 次相鄰交換移回位置 i 並累加交換次數。由於相同字元的相對順序無須互換，每次選取最近匹配必然最優。時間複雜度為 O(n * k + n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "getMinSwaps",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def getMinSwaps(self, num: str, k: int) -> int:",
+    "        def next_permutation(arr: List[str]) -> None:",
+    "            i = len(arr) - 2",
+    "            while i >= 0 and arr[i] >= arr[i + 1]:  # <- [NEW] 從右往左尋找第一個滿足 arr[i] < arr[i + 1] 的樞軸索引",
+    "                i -= 1",
+    "            j = len(arr) - 1",
+    "            while arr[j] <= arr[i]:",
+    "                j -= 1",
+    "            arr[i], arr[j] = arr[j], arr[i]  # <- [NEW] 將樞軸與右側大於 arr[i] 的最小數字交換",
+    "            left, right = i + 1, len(arr) - 1",
+    "            while left < right:  # <- [NEW] 反轉樞軸右側區間以得到字典序最小的下一排列",
+    "                arr[left], arr[right] = arr[right], arr[left]",
+    "                left += 1",
+    "                right -= 1",
+    "",
+    "        target = list(num)",
+    "        for _ in range(k):",
+    "            next_permutation(target)  # <- [NEW] 重複執行 k 次下一個排列以取得第 k 小的更大數字",
+    "",
+    "        orig = list(num)",
+    "        n = len(num)",
+    "        swaps = 0",
+    "        for i in range(n):",
+    "            if orig[i] != target[i]:",
+    "                j = i + 1",
+    "                while orig[j] != target[i]:  # <- [NEW] 貪婪尋找 orig 中距離位置 i 最近的目標字元",
+    "                    j += 1",
+    "                swaps += j - i  # <- [NEW] 累計將 orig[j] 透過相鄰交換左移至索引 i 所需的 j - i 次交換",
+    "                orig.insert(i, orig.pop(j))",
+    "        return swaps"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def getMinSwaps(self, num: str, k: int) -> int:\n        def next_permutation(arr: List[str]) -> None:\n            i = len(arr) - 2\n            [[new|while i >= 0 and arr[i] >= arr[i + 1]:|Find rightmost pivot index i where arr[i] < arr[i + 1]|從右往左尋找第一個滿足 arr[i] < arr[i + 1] 的樞軸索引]]\n                i -= 1\n            j = len(arr) - 1\n            while arr[j] <= arr[i]:\n                j -= 1\n            [[new|arr[i], arr[j] = arr[j], arr[i]|Swap pivot with the smallest suffix digit greater than arr[i]|將樞軸與右側大於 arr[i] 的最小數字交換]]\n            left, right = i + 1, len(arr) - 1\n            [[new|while left < right:|Reverse the suffix after pivot to obtain the smallest next permutation|反轉樞軸右側區間以得到字典序最小的下一排列]]\n                arr[left], arr[right] = arr[right], arr[left]\n                left += 1\n                right -= 1\n\n        target = list(num)\n        for _ in range(k):\n            [[new|next_permutation(target)|Advance target lexicographically k times to reach the kth wonderful number|重複執行 k 次下一個排列以取得第 k 小的更大數字]]\n\n        orig = list(num)\n        n = len(num)\n        swaps = 0\n        for i in range(n):\n            if orig[i] != target[i]:\n                j = i + 1\n                [[new|while orig[j] != target[i]:|Greedily find the nearest matching digit in orig for position i|貪婪尋找 orig 中距離位置 i 最近的目標字元]]\n                    j += 1\n                [[new|swaps += j - i|Count j - i adjacent swaps needed to bubble orig[j] left to index i|累計將 orig[j] 透過相鄰交換左移至索引 i 所需的 j - i 次交換]]\n                orig.insert(i, orig.pop(j))\n        return swaps\n",
+  "testCases": [
+    {
+      "input": {
+        "num": "5489355142",
+        "k": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "num": "11112",
+        "k": 4
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "num": "00123",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "num": "1234",
+        "k": 5
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "num": "987123",
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "num": "1001",
+        "k": 1
+      },
+      "expected": 1
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "problemId": 1854,
+  "titleSlug": "maximum-population-year",
+  "title": "Maximum Population Year",
+  "titleZh": "人口最多的年份",
+  "difficulty": "Easy",
+  "rating": 1370.4,
+  "contest": "Weekly Contest 240",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-population-year/",
+  "officialTags": [
+    "Array",
+    "Counting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "logs": "人口出生與死亡年份紀錄陣列，每筆為 [birth, death]",
+    "base_year": "年份偏移基準常數 1950，用以將年份映射至 0 起算的陣列索引",
+    "diff": "記錄 1950 至 2050 年每年人口淨變化量的差分陣列",
+    "birth": "單筆紀錄中的出生年份（計入存活人口）",
+    "death": "單筆紀錄中的死亡年份（不計入存活人口）",
+    "curr_pop": "前綴和掃描過程中的當年存活人口數",
+    "max_pop": "目前掃描到的最大存活人口數",
+    "best_year": "達到最大存活人口數的最早年份",
+    "offset": "相對於基準年份 1950 的年份偏移索引",
+    "delta": "當前年份的人口淨變化量"
+  },
+  "complexity": {
+    "time": "O(n + Y)",
+    "space": "O(Y)"
+  },
+  "summary": "由於題目限定所有年份皆落在 1950 至 2050 年之間（共 Y = 101 年），可採用差分陣列搭配前綴和在線性時間內求解。建立長度為 101 的差分陣列，對每筆紀錄 [birth, death]，因存活區間為左閉右開 [birth, death - 1]，在出生年份偏移量加一、死亡年份偏移量減一。接著由 1950 年往 2050 年依序對差分陣列做前綴和還原各年存活人口數，並以嚴格大於條件更新最大人口數與對應年份，即可在人口數相同時自動保留最早年份。演算法時間複雜度為 O(n + Y)，空間複雜度為 O(Y)（其中 n 為紀錄筆數，Y = 101）。",
+  "entryPoint": "maximumPopulation",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumPopulation(self, logs: List[List[int]]) -> int:",
+    "        base_year = 1950",
+    "        diff = [0] * 101  # <- [MOD] 建立長度為 101 的差分陣列，對應 1950 至 2050 年的人口淨變化",
+    "        for birth, death in logs:",
+    "            diff[birth - base_year] += 1  # <- [NEW] 在出生年份偏移量處將人口變化量加一",
+    "            diff[death - base_year] -= 1  # <- [NEW] 死亡當年不計入存活人口，在死亡年份偏移量處將變化量減一",
+    "",
+    "        curr_pop = 0",
+    "        max_pop = 0",
+    "        best_year = base_year",
+    "        for offset, delta in enumerate(diff):",
+    "            curr_pop += delta  # <- [MOD] 透過前綴和累加差分值，還原該年份的實際存活人口數",
+    "            if curr_pop > max_pop:  # <- [NEW] 使用嚴格大於條件，確保人口數相同時自動保留最早的年份",
+    "                max_pop = curr_pop",
+    "                best_year = base_year + offset",
+    "        return best_year"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumPopulation(self, logs: List[List[int]]) -> int:\n        base_year = 1950\n        [[mod|diff = [0] * 101|Allocate difference array of size 101 covering years 1950 to 2050|建立長度為 101 的差分陣列，對應 1950 至 2050 年的人口淨變化]]\n        for birth, death in logs:\n            [[new|diff[birth - base_year] += 1|Increment population delta at birth year offset|在出生年份偏移量處將人口變化量加一]]\n            [[new|diff[death - base_year] -= 1|Decrement population delta at death year since death year is excluded|死亡當年不計入存活人口，在死亡年份偏移量處將變化量減一]]\n\n        curr_pop = 0\n        max_pop = 0\n        best_year = base_year\n        for offset, delta in enumerate(diff):\n            [[mod|curr_pop += delta|Prefix sum the difference array to recover alive population for this year|透過前綴和累加差分值，還原該年份的實際存活人口數]]\n            [[new|if curr_pop > max_pop:|Use strict greater-than so ties automatically preserve the earliest year|使用嚴格大於條件，確保人口數相同時自動保留最早的年份]]\n                max_pop = curr_pop\n                best_year = base_year + offset\n        return best_year\n",
+  "testCases": [
+    {
+      "input": {
+        "logs": [
+          [
+            1993,
+            1999
+          ],
+          [
+            2000,
+            2010
+          ]
+        ]
+      },
+      "expected": 1993
+    },
+    {
+      "input": {
+        "logs": [
+          [
+            1950,
+            1961
+          ],
+          [
+            1960,
+            1971
+          ],
+          [
+            1970,
+            1981
+          ]
+        ]
+      },
+      "expected": 1960
+    },
+    {
+      "input": {
+        "logs": [
+          [
+            1950,
+            2050
+          ]
+        ]
+      },
+      "expected": 1950
+    },
+    {
+      "input": {
+        "logs": [
+          [
+            1950,
+            1960
+          ],
+          [
+            1960,
+            1970
+          ]
+        ]
+      },
+      "expected": 1950
+    },
+    {
+      "input": {
+        "logs": [
+          [
+            1980,
+            1985
+          ],
+          [
+            1982,
+            1990
+          ],
+          [
+            2000,
+            2005
+          ],
+          [
+            2002,
+            2010
+          ]
+        ]
+      },
+      "expected": 1982
+    },
+    {
+      "input": {
+        "logs": [
+          [
+            2048,
+            2050
+          ],
+          [
+            2049,
+            2050
+          ],
+          [
+            2049,
+            2050
+          ]
+        ]
+      },
+      "expected": 2049
+    }
+  ]
+}
