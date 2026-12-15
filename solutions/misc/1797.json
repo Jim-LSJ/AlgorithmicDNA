@@ -1,0 +1,206 @@
+{
+  "problemId": 1797,
+  "titleSlug": "design-authentication-manager",
+  "title": "Design Authentication Manager",
+  "titleZh": "設計一個驗證系統",
+  "difficulty": "Medium",
+  "rating": 1534.1,
+  "contest": "Biweekly Contest 48",
+  "leetcodeUrl": "https://leetcode.com/problems/design-authentication-manager/",
+  "officialTags": [
+    "Hash Table",
+    "Linked List",
+    "Design",
+    "Doubly-Linked List"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "timeToLive": "每個權杖（token）的有效存活秒數",
+    "self.ttl": "儲存驗證系統的權杖存活時間（timeToLive）",
+    "self.tokens": "以到期時間遞增排列的 OrderedDict，鍵為 tokenId、值為過期時間戳",
+    "tokenId": "欲產生或續期的權杖唯一識別字串",
+    "currentTime": "呼叫當下的時間戳（依題意嚴格遞增）"
+  },
+  "complexity": {
+    "time": "O(1) amortized per operation (each token is inserted and evicted at most once)",
+    "space": "O(n) where n is the number of active unexpired tokens"
+  },
+  "summary": "利用所有呼叫的 currentTime 嚴格遞增的特性，以 OrderedDict（self.tokens）按到期時間遞增維護未過期權杖。每次操作前呼叫 _evict(currentTime)，從前端移除所有到期時間小於等於 currentTime 的過期權杖；generate 直接將新權杖寫入尾端，renew 僅在權杖尚未過期時更新其到期時間並以 move_to_end 移至尾端，countUnexpiredTokens 則在清除過期項目後直接回傳 len(self.tokens)。由於每個權杖最多被插入與淘汰一次，所有操作的均攤時間複雜度皆為 O(1)。",
+  "entryPoint": "AuthenticationManager",
+  "devPreview": [
+    "from collections import OrderedDict",
+    "",
+    "",
+    "class AuthenticationManager:",
+    "    def __init__(self, timeToLive: int) -> None:",
+    "        self.ttl = timeToLive",
+    "        self.tokens: OrderedDict[str, int] = OrderedDict()  # <- [NEW] 以 OrderedDict 依到期時間遞增維護有效權杖與其過期時間戳",
+    "",
+    "    def _evict(self, currentTime: int) -> None:",
+    "        while self.tokens and self.tokens[next(iter(self.tokens))] <= currentTime:  # <- [NEW] 從前端批次檢查到期時間小於等於 currentTime 的過期權杖",
+    "            self.tokens.popitem(last=False)  # <- [NEW] 以 O(1) 移除最早到期的過期權杖，每個權杖至多被淘汰一次",
+    "",
+    "    def generate(self, tokenId: str, currentTime: int) -> None:",
+    "        self._evict(currentTime)",
+    "        self.tokens[tokenId] = currentTime + self.ttl",
+    "",
+    "    def renew(self, tokenId: str, currentTime: int) -> None:",
+    "        self._evict(currentTime)",
+    "        if tokenId in self.tokens:",
+    "            self.tokens[tokenId] = currentTime + self.ttl",
+    "            self.tokens.move_to_end(tokenId)  # <- [NEW] 續期後將權杖移至尾端，維持 OrderedDict 按到期時間遞增排序",
+    "",
+    "    def countUnexpiredTokens(self, currentTime: int) -> int:",
+    "        self._evict(currentTime)",
+    "        return len(self.tokens)  # <- [NEW] 清除過期權杖後，雜湊表剩餘長度即為未過期權杖總數"
+  ],
+  "annotatedCode": "from collections import OrderedDict\n\n\nclass AuthenticationManager:\n    def __init__(self, timeToLive: int) -> None:\n        self.ttl = timeToLive\n        [[new|self.tokens: OrderedDict[str, int] = OrderedDict()|Maintain active tokens ordered by expiry time in an OrderedDict|以 OrderedDict 依到期時間遞增維護有效權杖與其過期時間戳]]\n\n    def _evict(self, currentTime: int) -> None:\n        [[new|while self.tokens and self.tokens[next(iter(self.tokens))] <= currentTime:|Evict expired tokens from the front while earliest expiry <= currentTime|從前端批次檢查到期時間小於等於 currentTime 的過期權杖]]\n            [[new|self.tokens.popitem(last=False)|Pop the oldest expired token in O(1); each token is evicted at most once|以 O(1) 移除最早到期的過期權杖，每個權杖至多被淘汰一次]]\n\n    def generate(self, tokenId: str, currentTime: int) -> None:\n        self._evict(currentTime)\n        self.tokens[tokenId] = currentTime + self.ttl\n\n    def renew(self, tokenId: str, currentTime: int) -> None:\n        self._evict(currentTime)\n        if tokenId in self.tokens:\n            self.tokens[tokenId] = currentTime + self.ttl\n            [[new|self.tokens.move_to_end(tokenId)|Move renewed token to the back to keep expiry timestamps monotonically increasing|續期後將權杖移至尾端，維持 OrderedDict 按到期時間遞增排序]]\n\n    def countUnexpiredTokens(self, currentTime: int) -> int:\n        self._evict(currentTime)\n        [[new|return len(self.tokens)|Return remaining count after evicting all expired tokens|清除過期權杖後，雜湊表剩餘長度即為未過期權杖總數]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "AuthenticationManager",
+          "renew",
+          "generate",
+          "countUnexpiredTokens",
+          "generate",
+          "renew",
+          "renew",
+          "countUnexpiredTokens"
+        ],
+        "args": [
+          [
+            5
+          ],
+          [
+            "aaa",
+            1
+          ],
+          [
+            "aaa",
+            2
+          ],
+          [
+            6
+          ],
+          [
+            "bbb",
+            7
+          ],
+          [
+            "aaa",
+            8
+          ],
+          [
+            "bbb",
+            10
+          ],
+          [
+            15
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "AuthenticationManager",
+          "countUnexpiredTokens",
+          "generate",
+          "renew",
+          "countUnexpiredTokens"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            "t1",
+            2
+          ],
+          [
+            "t1",
+            5
+          ],
+          [
+            5
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        null,
+        null,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "AuthenticationManager",
+          "generate",
+          "generate",
+          "renew",
+          "countUnexpiredTokens",
+          "countUnexpiredTokens",
+          "countUnexpiredTokens"
+        ],
+        "args": [
+          [
+            5
+          ],
+          [
+            "a",
+            1
+          ],
+          [
+            "b",
+            2
+          ],
+          [
+            "a",
+            4
+          ],
+          [
+            7
+          ],
+          [
+            8
+          ],
+          [
+            9
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1,
+        1,
+        0
+      ]
+    }
+  ]
+}
