@@ -1,0 +1,117 @@
+{
+  "problemId": 1711,
+  "titleSlug": "count-good-meals",
+  "title": "Count Good Meals",
+  "titleZh": "大餐計數",
+  "difficulty": "Medium",
+  "rating": 1797.9,
+  "contest": "Weekly Contest 222",
+  "leetcodeUrl": "https://leetcode.com/problems/count-good-meals/",
+  "officialTags": [
+    "Array",
+    "Hash Table"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_1.py",
+  "variableMapping": {
+    "deliciousness": "輸入的餐點美味程度整數陣列",
+    "MOD": "題目要求的取模常數 10^9 + 7",
+    "powers": "預先計算的所有可能 2 的冪次目標和列表（2^0 至 2^21）",
+    "seen": "頻率雜湊表，記錄先前已遍歷各美味程度的出現次數",
+    "ans": "累計合法大餐配對數並取模後的結果",
+    "num": "當前遍歷到的餐點美味程度值",
+    "power": "當前枚舉的 2 的冪次目標和",
+    "complement": "與當前美味程度相加等於該 2 的冪次所需的補數"
+  },
+  "complexity": {
+    "time": "O(n log M)",
+    "space": "O(n)"
+  },
+  "summary": "由於單項餐點美味程度上限為 2^20，任意兩道餐點之和最大為 2^21，因此僅有 22 種可能的 2 的冪次目標和（2^0 至 2^21）。本演算法套用雜湊表補數查詢模板，先預計算所有候選目標和 powers，並於單次遍歷中維護頻率雜湊表 seen。對每個當前元素 num，依序枚舉每個 2 的冪次 power 並計算補數 complement = power - num；若補數存在於 seen 中，則將其出現次數累加至答案變數 ans 並對 10^9 + 7 取模，最後再將 num 的出現次數加 1。先查詢再更新可自然避免自身配對與重複計數，時間複雜度為 O(n log M)（其中 M 為美味程度上限，log M <= 22，實質為 O(n)），空間複雜度為 O(n)。",
+  "entryPoint": "countPairs",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "class Solution:",
+    "    def countPairs(self, deliciousness: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        powers = [1 << p for p in range(22)]  # <- [NEW] 預先計算所有可達的 2 的冪次（上限 2^21）",
+    "        seen: Dict[int, int] = {}",
+    "        ans = 0",
+    "        for num in deliciousness:",
+    "            for power in powers:  # <- [NEW] 枚舉每個候選的 2 的冪次目標和",
+    "                complement = power - num",
+    "                if complement in seen:",
+    "                    ans = (ans + seen[complement]) % MOD  # <- [MOD] 累加配對數並對 10^9 + 7 取模，而非提前回傳",
+    "            seen[num] = seen.get(num, 0) + 1  # <- [MOD] 改以雜湊表記錄各美味程度的出現次數，而非僅存單一索引",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\nclass Solution:\n    def countPairs(self, deliciousness: List[int]) -> int:\n        MOD = 10**9 + 7\n        [[new|powers = [1 << p for p in range(22)]|Precompute all reachable powers of two up to 2^21|預先計算所有可達的 2 的冪次（上限 2^21）]]\n        seen: Dict[int, int] = {}\n        ans = 0\n        for num in deliciousness:\n            [[new|for power in powers:|Enumerate each candidate power-of-two target sum|枚舉每個候選的 2 的冪次目標和]]\n                complement = power - num\n                if complement in seen:\n                    [[mod|ans = (ans + seen[complement]) % MOD|Accumulate matching pair counts modulo 10^9 + 7 instead of returning early|累加配對數並對 10^9 + 7 取模，而非提前回傳]]\n            [[mod|seen[num] = seen.get(num, 0) + 1|Track frequency of each deliciousness value instead of storing a single index|改以雜湊表記錄各美味程度的出現次數，而非僅存單一索引]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "deliciousness": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "deliciousness": [
+          1,
+          1,
+          1,
+          3,
+          3,
+          3,
+          7
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "deliciousness": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "deliciousness": [
+          0,
+          1,
+          0
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "deliciousness": [
+          1048576,
+          1048576
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "deliciousness": [
+          1
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

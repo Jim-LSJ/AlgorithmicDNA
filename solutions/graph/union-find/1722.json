@@ -1,0 +1,184 @@
+{
+  "problemId": 1722,
+  "titleSlug": "minimize-hamming-distance-after-swap-operations",
+  "title": "Minimize Hamming Distance After Swap Operations",
+  "titleZh": "執行交換操作後的最小漢明距離",
+  "difficulty": "Medium",
+  "rating": 1892.2,
+  "contest": "Weekly Contest 223",
+  "leetcodeUrl": "https://leetcode.com/problems/minimize-hamming-distance-after-swap-operations/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Union-Find"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "source": "輸入的來源整數陣列",
+    "target": "目標整數陣列",
+    "allowedSwaps": "允許兩兩交換的索引配對清單",
+    "n": "陣列長度（並查集的節點總數）",
+    "parent": "並查集的父節點陣列",
+    "i": "並查集查詢、合併或遍歷時的索引編號",
+    "j": "並查集合併時的第二個索引編號",
+    "a": "允許交換配對中的第一個索引",
+    "b": "允許交換配對中的第二個索引",
+    "comp_counts": "以連通分量根節點為鍵，記錄該分量中 source 數值頻率的雜湊表",
+    "dist": "無法透過交換配對的最小漢明距離累計值",
+    "root": "目前索引所屬連通分量的根節點編號"
+  },
+  "complexity": {
+    "time": "O((n + E) * alpha(n))",
+    "space": "O(n)"
+  },
+  "summary": "由於允許交換的操作可重複執行任意次，透過 allowedSwaps 連結起來的索引屬於同一個連通分量，分量內部的所有元素皆可自由排列成任意順序。本題使用並查集（Union-Find）演算法將所有可交換的索引配對合併為連通分量；接著遍歷每個索引，依 find 函式取得的根節點將 source 的數值頻率記錄於 comp_counts；最後遍歷 target，若同一連通分量內仍有對應數值可供配對則扣減計數，否則無法透過交換消除差異，將漢明距離 dist 加一。",
+  "entryPoint": "minimumHammingDistance",
+  "devPreview": [
+    "from collections import Counter, defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumHammingDistance(self, source: List[int], target: List[int], allowedSwaps: List[List[int]]) -> int:",
+    "        n = len(source)",
+    "        parent = [i for i in range(n)]",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for a, b in allowedSwaps:",
+    "            union(a, b)",
+    "",
+    "        comp_counts = defaultdict(Counter)  # <- [MOD] 改以各連通分量的數值頻率雜湊表取代統計唯一根節點數",
+    "        for i in range(n):",
+    "            comp_counts[find(i)][source[i]] += 1  # <- [NEW] 依連通分量根節點統計 source 各元素的出現次數",
+    "",
+    "        dist = 0",
+    "        for i in range(n):",
+    "            root = find(i)",
+    "            if comp_counts[root][target[i]] > 0:  # <- [NEW] 若同連通分量內尚有相符的 target 數值則消耗一個計數",
+    "                comp_counts[root][target[i]] -= 1",
+    "            else:",
+    "                dist += 1  # <- [NEW] 若分量內無對應數值則無法靠交換配對，累計漢明距離",
+    "",
+    "        return dist"
+  ],
+  "annotatedCode": "from collections import Counter, defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def minimumHammingDistance(self, source: List[int], target: List[int], allowedSwaps: List[List[int]]) -> int:\n        n = len(source)\n        parent = [i for i in range(n)]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for a, b in allowedSwaps:\n            union(a, b)\n\n        [[mod|comp_counts = defaultdict(Counter)|Track value frequencies per connected component instead of counting unique roots|改以各連通分量的數值頻率雜湊表取代統計唯一根節點數]]\n        for i in range(n):\n            [[new|comp_counts[find(i)][source[i]] += 1|Count frequencies of source values grouped by component root|依連通分量根節點統計 source 各元素的出現次數]]\n\n        dist = 0\n        for i in range(n):\n            root = find(i)\n            [[new|if comp_counts[root][target[i]] > 0:|Consume a matching value from the same component when available|若同連通分量內尚有相符的 target 數值則消耗一個計數]]\n                comp_counts[root][target[i]] -= 1\n            else:\n                [[new|dist += 1|Count an unmatched position toward the minimum Hamming distance|若分量內無對應數值則無法靠交換配對，累計漢明距離]]\n\n        return dist\n",
+  "testCases": [
+    {
+      "input": {
+        "source": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "target": [
+          2,
+          1,
+          4,
+          5
+        ],
+        "allowedSwaps": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "source": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "target": [
+          1,
+          3,
+          2,
+          4
+        ],
+        "allowedSwaps": []
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "source": [
+          5,
+          1,
+          2,
+          4,
+          3
+        ],
+        "target": [
+          1,
+          5,
+          4,
+          2,
+          3
+        ],
+        "allowedSwaps": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "source": [
+          1,
+          1,
+          2
+        ],
+        "target": [
+          1,
+          2,
+          2
+        ],
+        "allowedSwaps": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

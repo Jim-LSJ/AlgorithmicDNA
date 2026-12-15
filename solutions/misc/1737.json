@@ -1,0 +1,109 @@
+{
+  "problemId": 1737,
+  "titleSlug": "change-minimum-characters-to-satisfy-one-of-three-conditions",
+  "title": "Change Minimum Characters to Satisfy One of Three Conditions",
+  "titleZh": "滿足三條件之一需改變的最少字元數",
+  "difficulty": "Medium",
+  "rating": 1952.7,
+  "contest": "Weekly Contest 225",
+  "leetcodeUrl": "https://leetcode.com/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Counting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "a": "第一個僅包含小寫英文字母的輸入字串",
+    "b": "第二個僅包含小寫英文字母的輸入字串",
+    "cnt_a": "長度為 26 的陣列，統計字串 a 中各小寫字母的出現次數",
+    "cnt_b": "長度為 26 的陣列，統計字串 b 中各小寫字母的出現次數",
+    "ch": "遍歷字串時當前處理的小寫字母字元",
+    "len_a": "字串 a 的總長度",
+    "len_b": "字串 b 的總長度",
+    "ans": "滿足三條件之一所需的最小字元修改次數",
+    "pre_a": "字串 a 中字母索引不大於當前分界點的前綴字元總數",
+    "pre_b": "字串 b 中字母索引不大於當前分界點的前綴字元總數",
+    "i": "枚舉的字母索引（0 到 24 代表分界字母 'a' 到 'y'）"
+  },
+  "complexity": {
+    "time": "O(|a| + |b| + 26)",
+    "space": "O(1)"
+  },
+  "summary": "由於三個條件只與字元出現頻率有關而與順序無關，先以長度 26 的陣列 cnt_a 與 cnt_b 統計兩字串各小寫字母的出現次數。對於條件三（兩字串皆僅由同一個字母組成），選擇合併出現次數最多的字母保留，其餘字元全部改寫，所需最少操作數為 len_a + len_b - max(cnt_a[i] + cnt_b[i])。對於條件一（a 中每個字母嚴格小於 b 中每個字母）與條件二（b 中每個字母嚴格小於 a 中每個字母），枚舉分界字母索引 i（範圍 0 到 24，對應 'a' 到 'y'，因不可能有字母嚴格大於 'z'），並以滾動前綴和 pre_a、pre_b 累計小於等於 i 的字元數：使 a <= i < b 需修改 (len_a - pre_a) + pre_b 個字元；使 b <= i < a 需修改 (len_b - pre_b) + pre_a 個字元。取三種情況的最小值即為答案。時間複雜度為 O(|a| + |b| + 26)，僅使用固定大小的計數陣列與常數個變數，空間複雜度為 O(1)。",
+  "entryPoint": "minCharacters",
+  "devPreview": [
+    "class Solution:",
+    "    def minCharacters(self, a: str, b: str) -> int:",
+    "        cnt_a = [0] * 26",
+    "        cnt_b = [0] * 26",
+    "        for ch in a:",
+    "            cnt_a[ord(ch) - ord(\"a\")] += 1",
+    "        for ch in b:",
+    "            cnt_b[ord(ch) - ord(\"a\")] += 1",
+    "        len_a, len_b = len(a), len(b)",
+    "        ans = len_a + len_b - max(cnt_a[i] + cnt_b[i] for i in range(26))  # <- [NEW] 條件三：保留兩字串合計出現最多次的單一字母，其餘全改",
+    "        pre_a = pre_b = 0",
+    "        for i in range(25):  # <- [NEW] 枚舉分界字母索引 0..24（'a'..'y'），確保嚴格大於分界點的一側有字母可選",
+    "            pre_a += cnt_a[i]",
+    "            pre_b += cnt_b[i]",
+    "            ans = min(ans, len_a - pre_a + pre_b, len_b - pre_b + pre_a)  # <- [NEW] 條件一與二：計算將兩字串分隔於分界點兩側所需的最少修改數",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def minCharacters(self, a: str, b: str) -> int:\n        cnt_a = [0] * 26\n        cnt_b = [0] * 26\n        for ch in a:\n            cnt_a[ord(ch) - ord(\"a\")] += 1\n        for ch in b:\n            cnt_b[ord(ch) - ord(\"a\")] += 1\n        len_a, len_b = len(a), len(b)\n        [[new|ans = len_a + len_b - max(cnt_a[i] + cnt_b[i] for i in range(26))|Condition 3: keep the most frequent letter across both strings and change the rest|條件三：保留兩字串合計出現最多次的單一字母，其餘全改]]\n        pre_a = pre_b = 0\n        [[new|for i in range(25):|Enumerate split boundary 0..24 ('a'..'y') so the upper side remains non-empty|枚舉分界字母索引 0..24（'a'..'y'），確保嚴格大於分界點的一側有字母可選]]\n            pre_a += cnt_a[i]\n            pre_b += cnt_b[i]\n            [[new|ans = min(ans, len_a - pre_a + pre_b, len_b - pre_b + pre_a)|Conditions 1 & 2: cost to separate a and b across boundary i|條件一與二：計算將兩字串分隔於分界點兩側所需的最少修改數]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "a": "aba",
+        "b": "caa"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "a": "dabadd",
+        "b": "cda"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "a": "a",
+        "b": "a"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "a": "a",
+        "b": "z"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "a": "zzzz",
+        "b": "aaaa"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "a": "z",
+        "b": "z"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "a": "az",
+        "b": "za"
+      },
+      "expected": 2
+    }
+  ]
+}

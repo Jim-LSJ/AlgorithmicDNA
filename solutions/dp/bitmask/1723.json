@@ -1,0 +1,119 @@
+{
+  "problemId": 1723,
+  "titleSlug": "find-minimum-time-to-finish-all-jobs",
+  "title": "Find Minimum Time to Finish All Jobs",
+  "titleZh": "完成所有工作的最短時間",
+  "difficulty": "Hard",
+  "rating": 2284.4,
+  "contest": "Weekly Contest 223",
+  "leetcodeUrl": "https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "jobs": "每項工作所需執行時間的整數陣列",
+    "k": "可分配工作的工人總數",
+    "n": "工作總數，同時為位元遮罩的位元數",
+    "full_mask": "代表所有工作皆尚未分配的初始全 1 位元遮罩",
+    "sub_sum": "預先計算的陣列，記錄每個工作子集遮罩的總耗時",
+    "mask": "預處理子集總耗時所迭代的非空工作子集位元遮罩",
+    "lowbit": "當前遮罩的最低位 1，用於遞推計算子集總耗時",
+    "dp": "帶 @lru_cache(None) 記憶化的狀態壓縮遞迴函式，回傳剩餘工作分配給剩餘工人的最小最大耗時",
+    "rem_mask": "尚未分配的工作集合位元遮罩，第 i 個位元為 1 表示第 i 項工作待分配",
+    "workers": "目前尚可使用的剩餘工人數量",
+    "low": "剩餘工作遮罩中的最低位 1，強制指派給當前工人以消除對稱狀態",
+    "rest": "扣除最低位工作後的其餘待分配工作遮罩",
+    "min_cost": "當前狀態下已找到的最小化最大工人耗時",
+    "sub": "枚舉 rest 的子集遮罩，與 low 組成當前工人承接的工作集合",
+    "chosen": "當前工人最終承接的工作集合位元遮罩（必含 low）"
+  },
+  "complexity": {
+    "time": "O(k * 3^n)",
+    "space": "O(k * 2^n)"
+  },
+  "summary": "本題採用由上而下記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）搭配子集枚舉與對稱性剪枝，求將 n 項工作分配給 k 位工人後的最小最大工作時間。首先針對所有 2^n 種工作子集，利用 lowbit 技巧預先以 O(2^n) 時間遞推計算每個工作集合的總耗時 sub_sum。接著定義遞迴函式 dp(rem_mask, workers)，表示將尚未分配的工作集合 rem_mask 交由剩餘 workers 位工人完成時，能達成的最小最大耗時：當 rem_mask 為 0 時回傳 0；當 workers 為 1 時，最後一位工人必須承接所有剩餘工作，直接回傳 sub_sum[rem_mask]。由於剩餘工人彼此等價，為消除重複的對稱分配並避免空集合死循環，強制將 rem_mask 的最低位工作 low 分配給當前工人，僅枚舉 rest = rem_mask ^ low 的所有子集 sub（含空集合），組成當前工人的工作集合 chosen = sub ^ low。若 sub_sum[chosen] 已不小於目前最佳值 min_cost 則直接剪枝跳過，否則以 max(sub_sum[chosen], dp(rem_mask ^ chosen, workers - 1)) 更新 min_cost。每位工人對應所有狀態的子集枚舉總量為 O(3^n)，故總時間複雜度為 O(k * 3^n)，記憶化狀態空間複雜度為 O(k * 2^n)。",
+  "entryPoint": "minimumTimeRequired",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumTimeRequired(self, jobs: List[int], k: int) -> int:",
+    "        n = len(jobs)",
+    "        full_mask = (1 << n) - 1",
+    "",
+    "        sub_sum = [0] * (1 << n)  # <- [NEW] 預先以 lowbit 遞推計算所有工作子集遮罩的總耗時",
+    "        for mask in range(1, 1 << n):",
+    "            lowbit = mask & -mask",
+    "            sub_sum[mask] = sub_sum[mask ^ lowbit] + jobs[lowbit.bit_length() - 1]",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(rem_mask: int, workers: int) -> int:  # <- [MOD] 以位元遮罩記錄尚未分配的工作集合，並追蹤剩餘可用的工人數",
+    "            if rem_mask == 0:",
+    "                return 0",
+    "            if workers == 1:  # <- [NEW] 僅剩最後一位工人時必須獨自完成所有剩餘工作，直接回傳子集總耗時",
+    "                return sub_sum[rem_mask]",
+    "",
+    "            low = rem_mask & -rem_mask  # <- [NEW] 強制將最低位待分配工作指派給當前工人，消除等價工人間的對稱狀態",
+    "            rest = rem_mask ^ low",
+    "            min_cost = sub_sum[rem_mask]",
+    "            sub = rest",
+    "            while True:  # <- [MOD] 枚舉其餘待分配工作的所有子集（含空集合）以組成當前工人的工作組合",
+    "                chosen = sub ^ low",
+    "                if sub_sum[chosen] < min_cost:  # <- [NEW] 若當前工人耗時已不小於現有最佳解則直接剪枝跳過",
+    "                    min_cost = min(min_cost, max(sub_sum[chosen], dp(rem_mask ^ chosen, workers - 1)))  # <- [MOD] 以當前工人與剩餘工人的最大耗時作為轉移代價，最小化整體最大負荷",
+    "                if sub == 0:",
+    "                    break",
+    "                sub = (sub - 1) & rest  # <- [NEW] 利用位元運算技巧前進至 rest 的下一個子集遮罩",
+    "            return min_cost",
+    "",
+    "        return dp(full_mask, k)"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def minimumTimeRequired(self, jobs: List[int], k: int) -> int:\n        n = len(jobs)\n        full_mask = (1 << n) - 1\n\n        [[new|sub_sum = [0] * (1 << n)|Precompute total execution time for every job subset bitmask using lowbit DP|預先以 lowbit 遞推計算所有工作子集遮罩的總耗時]]\n        for mask in range(1, 1 << n):\n            lowbit = mask & -mask\n            sub_sum[mask] = sub_sum[mask ^ lowbit] + jobs[lowbit.bit_length() - 1]\n\n        @lru_cache(None)\n        [[mod|def dp(rem_mask: int, workers: int) -> int:|Track remaining unassigned jobs bitmask and remaining available workers|以位元遮罩記錄尚未分配的工作集合，並追蹤剩餘可用的工人數]]\n            if rem_mask == 0:\n                return 0\n            [[new|if workers == 1:|Assign all remaining jobs to the last worker directly when only one worker remains|僅剩最後一位工人時必須獨自完成所有剩餘工作，直接回傳子集總耗時]]\n                return sub_sum[rem_mask]\n\n            [[new|low = rem_mask & -rem_mask|Force the lowest unassigned job onto the current worker to break symmetry across identical workers|強制將最低位待分配工作指派給當前工人，消除等價工人間的對稱狀態]]\n            rest = rem_mask ^ low\n            min_cost = sub_sum[rem_mask]\n            sub = rest\n            [[mod|while True:|Enumerate all submasks of remaining jobs including empty set to form the current worker assignment|枚舉其餘待分配工作的所有子集（含空集合）以組成當前工人的工作組合]]\n                chosen = sub ^ low\n                [[new|if sub_sum[chosen] < min_cost:|Prune branches whose current worker load already meets or exceeds the best known answer|若當前工人耗時已不小於現有最佳解則直接剪枝跳過]]\n                    [[mod|min_cost = min(min_cost, max(sub_sum[chosen], dp(rem_mask ^ chosen, workers - 1)))|Minimize the maximum load between the current worker and the optimal schedule for remaining workers|以當前工人與剩餘工人的最大耗時作為轉移代價，最小化整體最大負荷]]\n                if sub == 0:\n                    break\n                [[new|sub = (sub - 1) & rest|Advance to the next submask of rest via standard bitmask iteration|利用位元運算技巧前進至 rest 的下一個子集遮罩]]\n            return min_cost\n\n        return dp(full_mask, k)\n",
+  "testCases": [
+    {
+      "input": {
+        "jobs": [3, 2, 3],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "jobs": [1, 2, 4, 7, 8],
+        "k": 2
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "jobs": [5, 5, 4, 4, 4],
+        "k": 2
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "jobs": [10],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "jobs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "k": 3
+      },
+      "expected": 26
+    }
+  ]
+}

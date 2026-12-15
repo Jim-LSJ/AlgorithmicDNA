@@ -1,0 +1,117 @@
+{
+  "problemId": 1739,
+  "titleSlug": "building-boxes",
+  "title": "Building Boxes",
+  "titleZh": "放置盒子",
+  "difficulty": "Hard",
+  "rating": 2198.5,
+  "contest": "Weekly Contest 225",
+  "leetcodeUrl": "https://leetcode.com/problems/building-boxes/",
+  "officialTags": [
+    "Math",
+    "Binary Search",
+    "Greedy"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "n": "目標需放置的盒子總數",
+    "is_feasible": "單調可行性驗算函式，判斷指定底層盒數能否支撐足夠盒子",
+    "floor_boxes": "候選的底層接觸地面盒數",
+    "layers": "所能構成的最大完整對角層數",
+    "extra": "扣除完整金字塔底層後剩餘的底層盒數",
+    "max_boxes": "當前底層配置最多可支撐的總盒數",
+    "low": "二分搜尋下界 1",
+    "high": "二分搜尋上界（全部平放時最多不超過總盒數）",
+    "left": "半開搜尋區間左邊界，最終收斂於最小可行底層盒數",
+    "right": "半開搜尋區間右邊界（不含）",
+    "mid": "當前二分測試的底層盒數"
+  },
+  "complexity": {
+    "time": "O(log n)",
+    "space": "O(1)"
+  },
+  "summary": "在底層盒數值域 [1, n] 上套用最小可行解二分搜尋（solution-space_1）。將盒子緊貼牆角堆疊時，完整 k 層金字塔佔用 k * (k + 1) // 2 個底層盒子，最多可支撐四面體數 k * (k + 1) * (k + 2) // 6 個盒子；沿下一條對角線再補放 extra 個底層盒子（0 <= extra <= k），可額外支撐 extra * (extra + 1) // 2 個盒子。對任意候選底層盒數 floor_boxes，利用精確整數平方根 math.isqrt 反推最大完整層數 layers 與剩餘盒數 extra，即可在 O(1) 時間算出最大可支撐總盒數並判斷是否至少為 n。因最大可支撐總盒數隨底層盒數嚴格遞增，透過二分搜尋即可在 O(log n) 時間與 O(1) 空間求得答案。",
+  "entryPoint": "minimumBoxes",
+  "devPreview": [
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumBoxes(self, n: int) -> int:",
+    "        def is_feasible(floor_boxes: int) -> bool:",
+    "            layers = (math.isqrt(8 * floor_boxes + 1) - 1) // 2  # <- [NEW] 由底層盒數反推最多可堆滿的完整對角層數",
+    "            extra = floor_boxes - layers * (layers + 1) // 2  # <- [NEW] 計算扣除完整金字塔後剩餘的底層盒數",
+    "            max_boxes = layers * (layers + 1) * (layers + 2) // 6 + extra * (extra + 1) // 2  # <- [NEW] 以四面體數加額外三角數計算最多可支撐的總盒數",
+    "            return max_boxes >= n  # <- [NEW] 可行性檢查：最大可支撐盒數是否至少為目標總數",
+    "",
+    "        low, high = 1, n  # <- [MOD] 設定底層接觸盒數的搜尋上下界為 1 到 n",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "import math\n\n\nclass Solution:\n    def minimumBoxes(self, n: int) -> int:\n        def is_feasible(floor_boxes: int) -> bool:\n            [[new|layers = (math.isqrt(8 * floor_boxes + 1) - 1) // 2|Compute max complete diagonal layers k with k*(k+1)//2 <= floor_boxes|由底層盒數反推最多可堆滿的完整對角層數]]\n            [[new|extra = floor_boxes - layers * (layers + 1) // 2|Count remaining floor boxes placed along the next diagonal|計算扣除完整金字塔後剩餘的底層盒數]]\n            [[new|max_boxes = layers * (layers + 1) * (layers + 2) // 6 + extra * (extra + 1) // 2|Sum tetrahedral layers and extra triangular stack for max supported boxes|以四面體數加額外三角數計算最多可支撐的總盒數]]\n            return [[new|max_boxes >= n|Feasibility check: max supported boxes reaches or exceeds n|可行性檢查：最大可支撐盒數是否至少為目標總數]]\n\n        [[mod|low, high = 1, n|Set search bounds from 1 to n for minimum floor boxes|設定底層接觸盒數的搜尋上下界為 1 到 n]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 11
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 15
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 20
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 1000000000
+      },
+      "expected": 1650467
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "problemId": 1707,
+  "titleSlug": "maximum-xor-with-an-element-from-array",
+  "title": "Maximum XOR With an Element From Array",
+  "titleZh": "與陣列中元素的最大互斥或值",
+  "difficulty": "Hard",
+  "rating": 2359.0,
+  "contest": "Weekly Contest 221",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-xor-with-an-element-from-array/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "二進位字典樹節點，儲存位元 0 與 1 的子節點映射",
+    "self.children": "將位元值 0 或 1 對應至下一層節點的雜湊表",
+    "Trie": "支援 30 位元整數插入與貪心最大互斥或查詢的二進位字典樹",
+    "self.root": "二進位字典樹的空根節點",
+    "nums": "輸入的非負整數陣列",
+    "queries": "輸入的查詢清單，每筆包含目標值與元素上限",
+    "indexed_queries": "保留原始查詢索引並依上限由小到大排序後的離線查詢清單",
+    "trie": "動態維護所有小於等於目前上限之元素的二進位字典樹實例",
+    "ans": "對應各筆原始查詢順序的結果陣列，無合法元素時預設為 -1",
+    "idx": "指向排序後陣列中下一個待插入字典樹之元素的單調指標",
+    "q_idx": "目前處理之查詢在原始清單中的索引位置",
+    "x": "目前查詢用來計算最大互斥或值的目標整數",
+    "m": "目前查詢允許選取之陣列元素的上限值",
+    "b": "目前走訪的二進位位元索引，由第 29 位遞減至第 0 位",
+    "bit": "整數在目前位元索引的值（0 或 1）",
+    "want": "能讓互斥或結果為 1 的相反位元（1 - bit）",
+    "res": "單次貪心查詢過程中累加的最大互斥或結果"
+  },
+  "complexity": {
+    "time": "O((N + Q) log N + Q log Q + (N + Q) * 30)",
+    "space": "O(N * 30 + Q)"
+  },
+  "summary": "結合離線查詢排序與 30 位元二進位字典樹（trie/standard）解決帶上限條件的最大互斥或查詢問題。先將陣列 nums 由小到大排序，並保留各查詢的原始索引後依上限值 m 由小到大進行離線排序。走訪排序後的查詢時，透過單調遞增的指標 idx 將所有小於等於 m 的元素逐一插入二進位字典樹（因數值上限為 10^9 < 2^30，故由第 29 位至第 0 位逐位插入）。若此時樹中尚無任何元素（idx == 0），該查詢結果維持預設值 -1；否則呼叫 max_xor 函式從最高位至最低位貪心走訪字典樹，優先選擇與目標值 x 當前位元相反的分支以最大化互斥或結果，最後依原始索引寫回答案陣列。",
+  "entryPoint": "maximizeXor",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: Dict[int, \"TrieNode\"] = {}  # <- [MOD] 將子節點鍵型別改為位元值 0 或 1，建構 30 位元二進位字典樹",
+    "",
+    "",
+    "class Trie:",
+    "    def __init__(self):",
+    "        self.root = TrieNode()",
+    "",
+    "    def insert(self, num: int) -> None:",
+    "        node = self.root",
+    "        for b in range(29, -1, -1):  # <- [MOD] 改為由最高位（第 29 位）至最低位（第 0 位）逐位元插入整數",
+    "            bit = (num >> b) & 1",
+    "            if bit not in node.children:",
+    "                node.children[bit] = TrieNode()",
+    "            node = node.children[bit]",
+    "",
+    "    def max_xor(self, x: int) -> int:  # <- [NEW] 新增貪心查詢函式，從高位到低位尋找與 x 互斥或值最大的已插入元素",
+    "        node = self.root",
+    "        res = 0",
+    "        for b in range(29, -1, -1):",
+    "            bit = (x >> b) & 1",
+    "            want = 1 - bit",
+    "            if want in node.children:  # <- [MOD] 若相反位元分支存在則優先走訪，使該位元的互斥或結果為 1",
+    "                res += 1 << b  # <- [NEW] 成功配對相反位元時，將該位元權重 1 << b 累加至互斥或結果",
+    "                node = node.children[want]",
+    "            else:",
+    "                node = node.children[bit]",
+    "        return res",
+    "",
+    "",
+    "class Solution:",
+    "    def maximizeXor(self, nums: List[int], queries: List[List[int]]) -> List[int]:",
+    "        nums.sort()  # <- [NEW] 將 nums 由小到大排序，以支援離線查詢時的單調遞增插入",
+    "        indexed_queries = sorted(enumerate(queries), key=lambda item: item[1][1])  # <- [NEW] 保留原始查詢索引並依上限值 m 由小到大離線排序所有查詢",
+    "        trie = Trie()",
+    "        ans = [-1] * len(queries)",
+    "        idx = 0",
+    "",
+    "        for q_idx, (x, m) in indexed_queries:",
+    "            while idx < len(nums) and nums[idx] <= m:  # <- [NEW] 在回答目前查詢前，將所有小於等於 m 的元素依序插入字典樹",
+    "                trie.insert(nums[idx])",
+    "                idx += 1",
+    "            if idx > 0:  # <- [NEW] 僅當字典樹中至少有一個小於等於 m 的元素時才查詢，否則保留 -1",
+    "                ans[q_idx] = trie.max_xor(x)",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass TrieNode:\n    def __init__(self):\n        [[mod|self.children: Dict[int, \"TrieNode\"] = {}|Use binary bit keys (0 or 1) instead of characters for a 30-bit Trie|將子節點鍵型別改為位元值 0 或 1，建構 30 位元二進位字典樹]]\n\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, num: int) -> None:\n        node = self.root\n        [[mod|for b in range(29, -1, -1):|Iterate bits from MSB (29) to LSB (0) instead of string characters|改為由最高位（第 29 位）至最低位（第 0 位）逐位元插入整數]]\n            bit = (num >> b) & 1\n            if bit not in node.children:\n                node.children[bit] = TrieNode()\n            node = node.children[bit]\n\n    [[new|def max_xor(self, x: int) -> int:|Add greedy bitwise query method to find maximum XOR against inserted numbers|新增貪心查詢函式，從高位到低位尋找與 x 互斥或值最大的已插入元素]]\n        node = self.root\n        res = 0\n        for b in range(29, -1, -1):\n            bit = (x >> b) & 1\n            want = 1 - bit\n            [[mod|if want in node.children:|Greedily take the opposite-bit branch when present to set this XOR bit to 1|若相反位元分支存在則優先走訪，使該位元的互斥或結果為 1]]\n                [[new|res += 1 << b|Accumulate 2^b into the XOR result when the opposite bit is matched|成功配對相反位元時，將該位元權重 1 << b 累加至互斥或結果]]\n                node = node.children[want]\n            else:\n                node = node.children[bit]\n        return res\n\n\nclass Solution:\n    def maximizeXor(self, nums: List[int], queries: List[List[int]]) -> List[int]:\n        [[new|nums.sort()|Sort nums ascending to support incremental insertion for offline queries|將 nums 由小到大排序，以支援離線查詢時的單調遞增插入]]\n        [[new|indexed_queries = sorted(enumerate(queries), key=lambda item: item[1][1])|Sort queries offline by upper bound m while preserving original indices|保留原始查詢索引並依上限值 m 由小到大離線排序所有查詢]]\n        trie = Trie()\n        ans = [-1] * len(queries)\n        idx = 0\n\n        for q_idx, (x, m) in indexed_queries:\n            [[new|while idx < len(nums) and nums[idx] <= m:|Insert all remaining elements <= m into the Trie before answering the query|在回答目前查詢前，將所有小於等於 m 的元素依序插入字典樹]]\n                trie.insert(nums[idx])\n                idx += 1\n            [[new|if idx > 0:|Only query the Trie when at least one element <= m exists; otherwise keep -1|僅當字典樹中至少有一個小於等於 m 的元素時才查詢，否則保留 -1]]\n                ans[q_idx] = trie.max_xor(x)\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [0, 1, 2, 3, 4],
+        "queries": [[3, 1], [1, 3], [5, 6]]
+      },
+      "expected": [3, 3, 7]
+    },
+    {
+      "input": {
+        "nums": [5, 2, 4, 6, 6, 3],
+        "queries": [[12, 4], [8, 1], [6, 3]]
+      },
+      "expected": [15, -1, 5]
+    },
+    {
+      "input": {
+        "nums": [0],
+        "queries": [[0, 0], [5, 0]]
+      },
+      "expected": [0, 5]
+    },
+    {
+      "input": {
+        "nums": [10, 20],
+        "queries": [[5, 9]]
+      },
+      "expected": [-1]
+    },
+    {
+      "input": {
+        "nums": [1000000000, 0, 536870912],
+        "queries": [[1000000000, 1000000000], [536870911, 536870912]]
+      },
+      "expected": [1000000000, 1073741823]
+    }
+  ]
+}

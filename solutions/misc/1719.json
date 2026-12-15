@@ -1,0 +1,176 @@
+{
+  "problemId": 1719,
+  "titleSlug": "number-of-ways-to-reconstruct-a-tree",
+  "title": "Number Of Ways To Reconstruct A Tree",
+  "titleZh": "重構一棵樹的方案數",
+  "difficulty": "Hard",
+  "rating": 3018.5,
+  "contest": "Biweekly Contest 43",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-to-reconstruct-a-tree/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Tree",
+    "Graph Theory",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "pairs": "輸入的祖先與後代配對清單",
+    "adj": "各節點對應其相鄰節點集合的鄰接表",
+    "total": "所有出現節點的總數",
+    "root": "度數等於節點總數減 1 的候選根節點編號",
+    "ans": "合法有根樹的重構方案數結果（0、1 或 2）",
+    "node": "當前正在驗證並尋找父節點的節點編號",
+    "neighbors": "當前節點的所有相鄰節點集合",
+    "curr_deg": "當前節點的度數（相鄰節點數）",
+    "parent": "為當前節點挑選出的直接父節點編號",
+    "parent_deg": "所選直接父節點的度數",
+    "nbr": "當前節點鄰接集合中的單一鄰居編號",
+    "nbr_deg": "單一鄰居節點的度數"
+  },
+  "complexity": {
+    "time": "O(V^2)",
+    "space": "O(V + E)"
+  },
+  "summary": "利用有根樹中祖先與後代關係的度數性質與嚴格全序求解。先將 pairs 轉為無向鄰接集合 adj，設總節點數為 V。任何合法有根樹的根節點必與其餘所有節點相鄰（度數為 V - 1），我們在所有候選根節點中挑選編號最大者作為 root；若不存在則直接回傳 0。對於非根節點 node，其直接父節點 parent 的鄰接集合必包含 node 的所有其他鄰居（度數滿足 deg(parent) >= deg(node)）。為避免同度數的雙生節點互選為父節點而形成環、繞過祖先子集檢查，我們以 (度數, 節點編號) 建立嚴格全序：在鄰居中挑選嚴格大於 (curr_deg, node) 且最小者作為 parent，再檢查 node 的其餘鄰居是否皆屬於 adj[parent]；若找不到合法 parent 或違反包含關係則回傳 0。若存在某組父子節點滿足 parent_deg == curr_deg，代表兩者位置可互換，將結果設為 2。設 V 為節點數、E 為配對數，總時間複雜度為 O(V^2)，空間複雜度為 O(V + E)。",
+  "entryPoint": "checkWays",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List, Set",
+    "",
+    "",
+    "class Solution:",
+    "    def checkWays(self, pairs: List[List[int]]) -> int:",
+    "        adj: Dict[int, Set[int]] = defaultdict(set)  # <- [NEW] 建立鄰接集合記錄每個節點的所有祖先與後代關係",
+    "        for u, v in pairs:",
+    "            adj[u].add(v)",
+    "            adj[v].add(u)",
+    "",
+    "        total = len(adj)",
+    "        root = max((node for node, neighbors in adj.items() if len(neighbors) == total - 1), default=-1)  # <- [NEW] 在度數為 V - 1 的候選根中選編號最大者，確保嚴格全序",
+    "        if root == -1:",
+    "            return 0",
+    "",
+    "        ans = 1",
+    "        for node, neighbors in adj.items():",
+    "            if node == root:",
+    "                continue",
+    "            curr_deg = len(neighbors)",
+    "            parent = -1",
+    "            parent_deg = total + 1",
+    "            for nbr in neighbors:",
+    "                nbr_deg = len(adj[nbr])",
+    "                if (curr_deg, node) < (nbr_deg, nbr) < (parent_deg, parent):  # <- [NEW] 依 (度數, 編號) 嚴格全序挑選最小合法父節點，避免同度數雙生節點互指成環",
+    "                    parent = nbr",
+    "                    parent_deg = nbr_deg",
+    "            if parent == -1:",
+    "                return 0",
+    "            for nbr in neighbors:",
+    "                if nbr != parent and nbr not in adj[parent]:  # <- [NEW] 當前節點的所有鄰居（父節點除外）皆須屬於父節點的鄰接集合",
+    "                    return 0",
+    "            if parent_deg == curr_deg:  # <- [NEW] 父子度數相等表示兩者位置可互換，合法樹方案數大於 1",
+    "                ans = 2",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List, Set\n\n\nclass Solution:\n    def checkWays(self, pairs: List[List[int]]) -> int:\n        [[new|adj: Dict[int, Set[int]] = defaultdict(set)|Build adjacency sets for all ancestor-descendant pairs|建立鄰接集合記錄每個節點的所有祖先與後代關係]]\n        for u, v in pairs:\n            adj[u].add(v)\n            adj[v].add(u)\n\n        total = len(adj)\n        [[new|root = max((node for node, neighbors in adj.items() if len(neighbors) == total - 1), default=-1)|Pick the max-ID node with degree V - 1 as root to anchor strict total order|在度數為 V - 1 的候選根中選編號最大者，確保嚴格全序]]\n        if root == -1:\n            return 0\n\n        ans = 1\n        for node, neighbors in adj.items():\n            if node == root:\n                continue\n            curr_deg = len(neighbors)\n            parent = -1\n            parent_deg = total + 1\n            for nbr in neighbors:\n                nbr_deg = len(adj[nbr])\n                [[new|if (curr_deg, node) < (nbr_deg, nbr) < (parent_deg, parent):|Use strict total order (degree, id) to pick immediate parent and prevent twin cycles|依 (度數, 編號) 嚴格全序挑選最小合法父節點，避免同度數雙生節點互指成環]]\n                    parent = nbr\n                    parent_deg = nbr_deg\n            if parent == -1:\n                return 0\n            for nbr in neighbors:\n                [[new|if nbr != parent and nbr not in adj[parent]:|Every neighbor of node must also be a neighbor of its parent|當前節點的所有鄰居（父節點除外）皆須屬於父節點的鄰接集合]]\n                    return 0\n            [[new|if parent_deg == curr_deg:|Equal degree means node and parent are interchangeable, yielding multiple trees|父子度數相等表示兩者位置可互換，合法樹方案數大於 1]]\n                ans = 2\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "pairs": [
+          [1, 2],
+          [2, 3]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "pairs": [
+          [1, 2],
+          [2, 3],
+          [1, 3]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "pairs": [
+          [1, 2],
+          [2, 3],
+          [2, 4],
+          [1, 5]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "pairs": [
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "pairs": [
+          [1, 2]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "pairs": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [2, 3],
+          [2, 4]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "pairs": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [1, 5],
+          [2, 4],
+          [3, 4],
+          [2, 5]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "pairs": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [1, 5],
+          [1, 6],
+          [1, 7],
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [2, 6],
+          [3, 5],
+          [3, 7],
+          [5, 7]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

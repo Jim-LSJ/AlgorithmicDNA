@@ -1,0 +1,238 @@
+{
+  "problemId": 1735,
+  "titleSlug": "count-ways-to-make-array-with-product",
+  "title": "Count Ways to Make Array With Product",
+  "titleZh": "生成乘積陣列的方案數",
+  "difficulty": "Hard",
+  "rating": 2499.6,
+  "contest": "Biweekly Contest 44",
+  "leetcodeUrl": "https://leetcode.com/problems/count-ways-to-make-array-with-product/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Combinatorics",
+    "Number Theory",
+    "Prime Factorization",
+    "Fermat's Little Theorem"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "queries": "查詢陣列，每組包含目標陣列長度與乘積",
+    "MOD": "取餘數常數 10^9 + 7",
+    "max_n": "所有查詢中最大的目標陣列長度",
+    "max_k": "所有查詢中最大的目標乘積",
+    "spf": "最小質因數篩表，記錄各數的最小質因數",
+    "limit": "階乘與反元素表需預處理的上限",
+    "fact": "模數下的階乘預處理表",
+    "inv_fact": "模數下的階乘反元素預處理表",
+    "ans": "依序儲存各查詢結果的答案陣列",
+    "n": "當前查詢的目標陣列長度",
+    "k": "當前查詢的目標乘積",
+    "ways": "當前查詢累計的合法方案數",
+    "cur": "質因數分解過程中尚未除盡的剩餘商",
+    "p": "當前取出的最小質因數",
+    "exp": "當前質因數在目標乘積中的指數次方"
+  },
+  "complexity": {
+    "time": "O(K log log K + N + Q log K)",
+    "space": "O(N + K)"
+  },
+  "summary": "將正整數乘積為 k 的長度 n 陣列方案數轉化為質因數分配問題：若 k 的質因數分解為 ∏ p_i^{e_i}，則每個質因數 p_i 的 e_i 個副本彼此獨立地分配到 n 個位置（允許某位置分得 0 個，即乘以 1），由隔板法可知單一質因數的分配方案數為 C(n + e_i - 1, e_i)，將所有質因數的方案數相乘並對 10^9 + 7 取餘數即為答案。為高效處理多筆查詢，先以埃氏篩建立至最大目標乘積 K 的最小質因數表 spf，使每筆查詢能於 O(log k) 時間內完成質因數分解；同時因 2^{14} > 10^4，指數上限不超過 K 的位元長度，故只需預處理至 N + log2(K) 的階乘表 fact，再透過費馬小定理求出最大階乘的模反元素並倒推建立 inv_fact，即可於 O(1) 時間查表計算每次組合數。設查詢數為 Q、最大陣列長度為 N、最大乘積為 K，時間複雜度為 O(K log log K + N + Q log K)，空間複雜度為 O(N + K)。",
+  "entryPoint": "waysToFillArray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def waysToFillArray(self, queries: List[List[int]]) -> List[int]:",
+    "        MOD = 10**9 + 7",
+    "        max_n = max(q[0] for q in queries)",
+    "        max_k = max(q[1] for q in queries)",
+    "",
+    "        spf = list(range(max_k + 1))",
+    "        for i in range(2, int(max_k**0.5) + 1):",
+    "            if spf[i] == i:",
+    "                for j in range(i * i, max_k + 1, i):",
+    "                    if spf[j] == j:",
+    "                        spf[j] = i  # <- [NEW] 記錄每個合數的最小質因數，加速後續質因數分解",
+    "",
+    "        limit = max_n + max_k.bit_length()",
+    "        fact = [1] * (limit + 1)",
+    "        for i in range(1, limit + 1):",
+    "            fact[i] = fact[i - 1] * i % MOD",
+    "",
+    "        inv_fact = [1] * (limit + 1)",
+    "        inv_fact[limit] = pow(fact[limit], MOD - 2, MOD)  # <- [NEW] 利用費馬小定理求最大階乘的模反元素，以線性遞推其餘階乘反元素",
+    "        for i in range(limit - 1, 0, -1):",
+    "            inv_fact[i] = inv_fact[i + 1] * (i + 1) % MOD",
+    "",
+    "        ans: List[int] = []",
+    "        for n, k in queries:",
+    "            ways = 1",
+    "            cur = k",
+    "            while cur > 1:",
+    "                p = spf[cur]  # <- [NEW] 以最小質因數表 O(1) 取得當前質因數並統計其指數",
+    "                exp = 0",
+    "                while cur % p == 0:",
+    "                    cur //= p",
+    "                    exp += 1",
+    "                ways = ways * fact[n + exp - 1] % MOD * inv_fact[exp] % MOD * inv_fact[n - 1] % MOD  # <- [NEW] 以隔板法計算將 exp 個相同質因數分配至 n 個位置的組合數 C(n + exp - 1, exp)",
+    "            ans.append(ways)",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def waysToFillArray(self, queries: List[List[int]]) -> List[int]:\n        MOD = 10**9 + 7\n        max_n = max(q[0] for q in queries)\n        max_k = max(q[1] for q in queries)\n\n        spf = list(range(max_k + 1))\n        for i in range(2, int(max_k**0.5) + 1):\n            if spf[i] == i:\n                for j in range(i * i, max_k + 1, i):\n                    if spf[j] == j:\n                        [[new|spf[j] = i|Record smallest prime factor for each composite number|記錄每個合數的最小質因數，加速後續質因數分解]]\n\n        limit = max_n + max_k.bit_length()\n        fact = [1] * (limit + 1)\n        for i in range(1, limit + 1):\n            fact[i] = fact[i - 1] * i % MOD\n\n        inv_fact = [1] * (limit + 1)\n        [[new|inv_fact[limit] = pow(fact[limit], MOD - 2, MOD)|Compute top inverse factorial via Fermat's Little Theorem|利用費馬小定理求最大階乘的模反元素，以線性遞推其餘階乘反元素]]\n        for i in range(limit - 1, 0, -1):\n            inv_fact[i] = inv_fact[i + 1] * (i + 1) % MOD\n\n        ans: List[int] = []\n        for n, k in queries:\n            ways = 1\n            cur = k\n            while cur > 1:\n                [[new|p = spf[cur]|Extract smallest prime factor of current remainder in O(1)|以最小質因數表 O(1) 取得當前質因數並統計其指數]]\n                exp = 0\n                while cur % p == 0:\n                    cur //= p\n                    exp += 1\n                [[new|ways = ways * fact[n + exp - 1] % MOD * inv_fact[exp] % MOD * inv_fact[n - 1] % MOD|Multiply stars-and-bars combinations C(n + exp - 1, exp) mod MOD|以隔板法計算將 exp 個相同質因數分配至 n 個位置的組合數 C(n + exp - 1, exp)]]\n            ans.append(ways)\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "queries": [
+          [
+            2,
+            6
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            73,
+            660
+          ]
+        ]
+      },
+      "expected": [
+        4,
+        1,
+        50734910
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        10,
+        5
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          [
+            1,
+            10000
+          ],
+          [
+            10000,
+            1
+          ],
+          [
+            10000,
+            8192
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        83600675
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          [
+            10,
+            9973
+          ],
+          [
+            100,
+            9973
+          ],
+          [
+            10000,
+            9973
+          ]
+        ]
+      },
+      "expected": [
+        10,
+        100,
+        10000
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          [
+            4,
+            210
+          ],
+          [
+            7,
+            2310
+          ],
+          [
+            1000,
+            2310
+          ]
+        ]
+      },
+      "expected": [
+        256,
+        16807,
+        993000007
+      ]
+    },
+    {
+      "input": {
+        "queries": [
+          [
+            5,
+            10000
+          ],
+          [
+            100,
+            7200
+          ],
+          [
+            10000,
+            9240
+          ]
+        ]
+      },
+      "expected": [
+        4900,
+        149883082,
+        691167733
+      ]
+    }
+  ]
+}

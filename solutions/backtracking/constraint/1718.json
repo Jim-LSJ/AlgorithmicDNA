@@ -1,0 +1,102 @@
+{
+  "problemId": 1718,
+  "titleSlug": "construct-the-lexicographically-largest-valid-sequence",
+  "title": "Construct the Lexicographically Largest Valid Sequence",
+  "titleZh": "建構字典序最大的可行序列",
+  "difficulty": "Medium",
+  "rating": 2080.0,
+  "contest": "Biweekly Contest 43",
+  "leetcodeUrl": "https://leetcode.com/problems/construct-the-lexicographically-largest-valid-sequence/",
+  "officialTags": [
+    "Array",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/constraint"
+  ],
+  "templateVariant": "patterns/backtracking/constraint_1.py",
+  "variableMapping": {
+    "n": "輸入上限整數，數字 1 出現一次、2 至 n 各出現兩次",
+    "length": "目標序列的總長度，等於 2n - 1",
+    "res": "建構中的序列陣列，0 代表尚未填入的空槽位",
+    "used": "布林陣列，標記各數字 1..n 是否已放置於序列中",
+    "idx": "目前回溯遞迴正在決定的序列索引位置",
+    "num": "由大到小嘗試填入目前槽位的候選數字"
+  },
+  "complexity": {
+    "time": "O(n!) — 最壞情況需嘗試所有數字排列，但距離約束與首解短路帶來大量剪枝（n <= 20 實際極快）",
+    "space": "O(n) — 序列陣列 res、標記陣列 used 與遞迴呼叫堆疊深度皆為 O(n)"
+  },
+  "summary": "採用約束滿足回溯演算法（Constraint Backtracking: Place & Undo）建構長度為 2n - 1 的序列。由於數字 1 僅出現一次，而 2 到 n 各出現兩次且相距為該數值本身，我們以變數 res 維護目前的填值狀態、以布林陣列 used 記錄已使用的數字。在回溯函式 backtrack(idx) 中，若當前索引 idx 已被先前數字的第二次出現佔用，便直接遞迴跳至下一個索引；否則由 n 到 1 降冪枚舉尚未使用的候選數字。若候選為 1 則僅填入單一位置，若大於 1 則檢查 idx + num 是否在邊界內且為空位，同時填入兩個位置並遞迴。因為每一步皆優先嘗試最大數字，第一個成功填滿整個序列的合法解必然是字典序最大的答案，故可直接回傳 True 短路終止搜尋。",
+  "entryPoint": "constructDistancedSequence",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def constructDistancedSequence(self, n: int) -> List[int]:",
+    "        length = 2 * n - 1  # <- [NEW] 1 出現一次、2..n 各出現兩次，總序列長度為 2n - 1",
+    "        res = [0] * length",
+    "        used = [False] * (n + 1)",
+    "",
+    "        def backtrack(idx: int) -> bool:",
+    "            if idx == length:",
+    "                return True  # <- [MOD] 找到第一組可行解即短路回傳 True，而非計數所有解",
+    "            if res[idx] != 0:  # <- [NEW] 跳過已被先前數字的配對位置預先填滿的索引",
+    "                return backtrack(idx + 1)",
+    "            for num in range(n, 0, -1):  # <- [MOD] 降冪嘗試候選數字，確保首個合法解即為字典序最大",
+    "                if used[num]:",
+    "                    continue",
+    "                if num == 1:  # <- [NEW] 數字 1 僅出現一次，只需填入單一索引位置",
+    "                    res[idx] = 1",
+    "                    used[1] = True",
+    "                    if backtrack(idx + 1):",
+    "                        return True",
+    "                    res[idx] = 0",
+    "                    used[1] = False",
+    "                elif idx + num < length and res[idx + num] == 0:  # <- [MOD] 檢查距離 num 處的配對槽位未越界且為空",
+    "                    res[idx] = res[idx + num] = num  # <- [MOD] 同時將 num 填入目前索引與相距 num 的配對位置",
+    "                    used[num] = True",
+    "                    if backtrack(idx + 1):",
+    "                        return True",
+    "                    res[idx] = res[idx + num] = 0  # <- [MOD] 回溯時同時撤銷兩個位置的填值",
+    "                    used[num] = False",
+    "            return False",
+    "",
+    "        backtrack(0)",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def constructDistancedSequence(self, n: int) -> List[int]:\n        [[new|length = 2 * n - 1|Sequence length is 2n - 1 since 1 appears once and 2..n appear twice|1 出現一次、2..n 各出現兩次，總序列長度為 2n - 1]]\n        res = [0] * length\n        used = [False] * (n + 1)\n\n        def backtrack(idx: int) -> bool:\n            if idx == length:\n                [[mod|return True|Short-circuit upon finding the first valid sequence instead of counting all solutions|找到第一組可行解即短路回傳 True，而非計數所有解]]\n            [[new|if res[idx] != 0:|Skip indices already filled by the second occurrence of an earlier number|跳過已被先前數字的配對位置預先填滿的索引]]\n                return backtrack(idx + 1)\n            [[mod|for num in range(n, 0, -1):|Try candidates in descending order so the first valid sequence is lexicographically largest|降冪嘗試候選數字，確保首個合法解即為字典序最大]]\n                if used[num]:\n                    continue\n                [[new|if num == 1:|Number 1 appears only once and occupies a single slot|數字 1 僅出現一次，只需填入單一索引位置]]\n                    res[idx] = 1\n                    used[1] = True\n                    if backtrack(idx + 1):\n                        return True\n                    res[idx] = 0\n                    used[1] = False\n                [[mod|elif idx + num < length and res[idx + num] == 0:|Ensure the partner slot at distance num is within bounds and unoccupied|檢查距離 num 處的配對槽位未越界且為空]]\n                    [[mod|res[idx] = res[idx + num] = num|Place num at both idx and its partner position idx + num|同時將 num 填入目前索引與相距 num 的配對位置]]\n                    used[num] = True\n                    if backtrack(idx + 1):\n                        return True\n                    [[mod|res[idx] = res[idx + num] = 0|Undo both placed positions of num when backtracking|回溯時同時撤銷兩個位置的填值]]\n                    used[num] = False\n            return False\n\n        backtrack(0)\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": [3, 1, 2, 3, 2]
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": [5, 3, 1, 4, 3, 5, 2, 4, 2]
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": [1]
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": [2, 1, 2]
+    },
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": [4, 2, 3, 2, 4, 3, 1]
+    }
+  ]
+}

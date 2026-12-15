@@ -1,0 +1,117 @@
+{
+  "problemId": 1717,
+  "titleSlug": "maximum-score-from-removing-substrings",
+  "title": "Maximum Score From Removing Substrings",
+  "titleZh": "刪除子字串的最大得分",
+  "difficulty": "Medium",
+  "rating": 1868.0,
+  "contest": "Biweekly Contest 43",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-score-from-removing-substrings/",
+  "officialTags": [
+    "String",
+    "Stack",
+    "Greedy"
+  ],
+  "patternIds": [
+    "stack/matching"
+  ],
+  "templateVariant": "patterns/stack/matching_1.py",
+  "variableMapping": {
+    "s": "輸入的小寫英文字串，對應模板的 s",
+    "x": "刪除子字串 \"ab\" 可獲得的分數",
+    "y": "刪除子字串 \"ba\" 可獲得的分數",
+    "remove_pair": "執行單輪目標配對消除並回傳剩餘字串與得分的輔助函式",
+    "text": "傳入單輪堆疊消除的待處理字串",
+    "first": "目標配對的第一個字元",
+    "second": "目標配對的第二個字元",
+    "points": "消除一次目標配對可獲得的分數",
+    "stack": "儲存尚未配對消除字元的 LIFO 堆疊，對應模板的 stack",
+    "gain": "單輪堆疊消除累計獲得的分數",
+    "ch": "當前遍歷的字元，對應模板的 ch",
+    "rem": "第一輪高分消除完成後剩餘的字串",
+    "score1": "第一輪優先消除高分目標配對所獲得的分數",
+    "score2": "第二輪對剩餘字串消除低分目標配對所獲得的分數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "結合貪心策略與堆疊配對（Stack Pair Matching）模板，透過兩輪線性掃描求得最大得分。對於字串中任何僅含 'a' 與 'b' 的連續區段，無論以何種順序消除 \"ab\" 或 \"ba\"，最終可消除的總配對數上限固定為該區段中 'a' 與 'b' 數量的較小值，因此優先消除分數較高的配對必然能達到最大總分。實作上將單輪消除封裝為輔助函式 remove_pair：以 stack 逐字掃描待處理字串 text，當堆疊非空且頂端為目標首字元 first、當前字元 ch 為目標尾字元 second 時，立即執行 stack.pop() 並將得分累加至 gain，否則將 ch 推入堆疊。主函式依 x 與 y 的大小決定優先順序，第一輪先消除高分目標並取得剩餘字串 rem 與得分 score1，第二輪再對 rem 消除另一種配對取得 score2，兩者相加即為答案。兩輪掃描中每個字元最多入棧與出棧各一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "maximumGain",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumGain(self, s: str, x: int, y: int) -> int:",
+    "        def remove_pair(text: str, first: str, second: str, points: int) -> Tuple[str, int]:",
+    "            stack: List[str] = []",
+    "            gain = 0",
+    "            for ch in text:",
+    "                if stack and stack[-1] == first and ch == second:  # <- [MOD] 直接比對堆疊頂端與當前字元是否構成目標雙字元配對，取代模板的括號對照表查表",
+    "                    stack.pop()",
+    "                    gain += points  # <- [NEW] 每次成功彈出目標子字串配對時累加對應分數",
+    "                else:",
+    "                    stack.append(ch)",
+    "            return \"\".join(stack), gain  # <- [MOD] 回傳剩餘字串與本輪得分供第二輪消除使用，取代模板的空堆疊布林判斷",
+    "",
+    "        if x >= y:  # <- [NEW] 貪心優先消除分數較高的配對，再對剩餘字串消除分數較低的配對",
+    "            rem, score1 = remove_pair(s, \"a\", \"b\", x)",
+    "            _, score2 = remove_pair(rem, \"b\", \"a\", y)",
+    "        else:",
+    "            rem, score1 = remove_pair(s, \"b\", \"a\", y)",
+    "            _, score2 = remove_pair(rem, \"a\", \"b\", x)",
+    "        return score1 + score2"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def maximumGain(self, s: str, x: int, y: int) -> int:\n        def remove_pair(text: str, first: str, second: str, points: int) -> Tuple[str, int]:\n            stack: List[str] = []\n            gain = 0\n            for ch in text:\n                [[mod|if stack and stack[-1] == first and ch == second:|Match the target two-character pair against the stack top instead of looking up closing brackets in pairs|直接比對堆疊頂端與當前字元是否構成目標雙字元配對，取代模板的括號對照表查表]]\n                    stack.pop()\n                    [[new|gain += points|Accumulate score each time a target substring pair is popped|每次成功彈出目標子字串配對時累加對應分數]]\n                else:\n                    stack.append(ch)\n            [[mod|return \"\".join(stack), gain|Return the remaining string and accumulated score for the second pass instead of an empty-stack boolean|回傳剩餘字串與本輪得分供第二輪消除使用，取代模板的空堆疊布林判斷]]\n\n        [[new|if x >= y:|Greedily remove the higher-scoring pair in the first pass before removing the lower-scoring pair|貪心優先消除分數較高的配對，再對剩餘字串消除分數較低的配對]]\n            rem, score1 = remove_pair(s, \"a\", \"b\", x)\n            _, score2 = remove_pair(rem, \"b\", \"a\", y)\n        else:\n            rem, score1 = remove_pair(s, \"b\", \"a\", y)\n            _, score2 = remove_pair(rem, \"a\", \"b\", x)\n        return score1 + score2\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "cdbcbbaaabab",
+        "x": 4,
+        "y": 5
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "s": "aabbaaxybbaabb",
+        "x": 5,
+        "y": 4
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "s": "a",
+        "x": 5,
+        "y": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abba",
+        "x": 10,
+        "y": 1
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "s": "abab",
+        "x": 3,
+        "y": 3
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "baab",
+        "x": 2,
+        "y": 7
+      },
+      "expected": 9
+    }
+  ]
+}
