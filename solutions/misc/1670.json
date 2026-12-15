@@ -1,0 +1,317 @@
+{
+  "problemId": 1670,
+  "titleSlug": "design-front-middle-back-queue",
+  "title": "Design Front Middle Back Queue",
+  "titleZh": "設計前中後佇列",
+  "difficulty": "Medium",
+  "rating": 1610.2,
+  "contest": "Biweekly Contest 40",
+  "leetcodeUrl": "https://leetcode.com/problems/design-front-middle-back-queue/",
+  "officialTags": [
+    "Array",
+    "Linked List",
+    "Design",
+    "Queue",
+    "Doubly-Linked List",
+    "Data Stream"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.left": "儲存佇列前半部元素的雙端佇列，長度恆等於右半部或比右半部多 1",
+    "self.right": "儲存佇列後半部元素的雙端佇列",
+    "val": "欲插入佇列的整數值，或自佇列彈出並回傳的整數值"
+  },
+  "complexity": {
+    "time": "O(1) per operation (pushFront, pushMiddle, pushBack, popFront, popMiddle, popBack)",
+    "space": "O(n) total space to store up to n elements across the two deques"
+  },
+  "summary": "使用兩個雙端佇列 self.left 與 self.right 分別維護佇列的前半部與後半部，並透過輔助方法 _balance 嚴格維持不變性：len(self.left) == len(self.right) 或 len(self.left) == len(self.right) + 1。在此不變性下，偏前的中間元素恆位於 self.left 的尾端，因此所有六項前、中、後端的插入與彈出操作皆可在 O(1) 時間內完成。執行 pushMiddle 時，若左半部較長（總元素數為奇數）則先將 self.left 尾端移至 self.right 前端，再將新元素推入 self.left 尾端，確保落於偏前的中間索引；執行 popMiddle 時直接彈出 self.left 尾端再重新平衡；執行 popBack 時若 self.right 非空則彈出其尾端，否則表示佇列僅剩單一元素而改由 self.left 彈出。",
+  "entryPoint": "FrontMiddleBackQueue",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class FrontMiddleBackQueue:",
+    "    def __init__(self) -> None:",
+    "        self.left: deque = deque()  # <- [NEW] 以兩個雙端佇列拆分前後半部，維持 left 長度等於 right 或多 1",
+    "        self.right: deque = deque()",
+    "",
+    "    def _balance(self) -> None:",
+    "        if len(self.left) > len(self.right) + 1:  # <- [NEW] 若左半部多出超過一個元素，將尾端移至右半部前端以恢復平衡",
+    "            self.right.appendleft(self.left.pop())",
+    "        elif len(self.left) < len(self.right):  # <- [NEW] 若左半部短於右半部，將右半部前端移至左半部尾端以恢復平衡",
+    "            self.left.append(self.right.popleft())",
+    "",
+    "    def pushFront(self, val: int) -> None:",
+    "        self.left.appendleft(val)",
+    "        self._balance()",
+    "",
+    "    def pushMiddle(self, val: int) -> None:",
+    "        if len(self.left) > len(self.right):  # <- [NEW] 總長度為奇數時先將原中位數右移，確保新元素插入偏前的中間位置",
+    "            self.right.appendleft(self.left.pop())",
+    "        self.left.append(val)",
+    "",
+    "    def pushBack(self, val: int) -> None:",
+    "        self.right.append(val)",
+    "        self._balance()",
+    "",
+    "    def popFront(self) -> int:",
+    "        if not self.left:",
+    "            return -1",
+    "        val = self.left.popleft()",
+    "        self._balance()",
+    "        return val",
+    "",
+    "    def popMiddle(self) -> int:",
+    "        if not self.left:",
+    "            return -1",
+    "        val = self.left.pop()  # <- [NEW] 直接彈出左半部尾端，依不變性此處恆為偏前的中間元素",
+    "        self._balance()",
+    "        return val",
+    "",
+    "    def popBack(self) -> int:",
+    "        if not self.left:",
+    "            return -1",
+    "        val = self.right.pop() if self.right else self.left.pop()  # <- [NEW] 右半部非空時彈出其尾端，否則代表僅剩單一元素並由左半部彈出",
+    "        self._balance()",
+    "        return val"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass FrontMiddleBackQueue:\n    def __init__(self) -> None:\n        [[new|self.left: deque = deque()|Maintain two deques where len(left) equals len(right) or len(right) + 1|以兩個雙端佇列拆分前後半部，維持 left 長度等於 right 或多 1]]\n        self.right: deque = deque()\n\n    def _balance(self) -> None:\n        [[new|if len(self.left) > len(self.right) + 1:|Rebalance by moving the extra middle element from left to right|若左半部多出超過一個元素，將尾端移至右半部前端以恢復平衡]]\n            self.right.appendleft(self.left.pop())\n        [[new|elif len(self.left) < len(self.right):|Rebalance by promoting the front of right into left|若左半部短於右半部，將右半部前端移至左半部尾端以恢復平衡]]\n            self.left.append(self.right.popleft())\n\n    def pushFront(self, val: int) -> None:\n        self.left.appendleft(val)\n        self._balance()\n\n    def pushMiddle(self, val: int) -> None:\n        [[new|if len(self.left) > len(self.right):|Shift the current middle right when total length is odd so val lands at the frontmost middle|總長度為奇數時先將原中位數右移，確保新元素插入偏前的中間位置]]\n            self.right.appendleft(self.left.pop())\n        self.left.append(val)\n\n    def pushBack(self, val: int) -> None:\n        self.right.append(val)\n        self._balance()\n\n    def popFront(self) -> int:\n        if not self.left:\n            return -1\n        val = self.left.popleft()\n        self._balance()\n        return val\n\n    def popMiddle(self) -> int:\n        if not self.left:\n            return -1\n        [[new|val = self.left.pop()|Pop the tail of left, which always holds the frontmost middle element|直接彈出左半部尾端，依不變性此處恆為偏前的中間元素]]\n        self._balance()\n        return val\n\n    def popBack(self) -> int:\n        if not self.left:\n            return -1\n        [[new|val = self.right.pop() if self.right else self.left.pop()|Pop from right when non-empty, otherwise pop the sole element from left|右半部非空時彈出其尾端，否則代表僅剩單一元素並由左半部彈出]]\n        self._balance()\n        return val\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrontMiddleBackQueue",
+          "pushFront",
+          "pushBack",
+          "pushMiddle",
+          "pushMiddle",
+          "popFront",
+          "popMiddle",
+          "popMiddle",
+          "popBack",
+          "popFront"
+        ],
+        "args": [
+          [],
+          [1],
+          [2],
+          [3],
+          [4],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        3,
+        4,
+        2,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrontMiddleBackQueue",
+          "popFront",
+          "popMiddle",
+          "popBack",
+          "pushBack",
+          "popBack",
+          "popBack",
+          "pushMiddle",
+          "popFront",
+          "pushFront",
+          "popMiddle"
+        ],
+        "args": [
+          [],
+          [],
+          [],
+          [],
+          [7],
+          [],
+          [],
+          [8],
+          [],
+          [9],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        -1,
+        -1,
+        null,
+        7,
+        -1,
+        null,
+        8,
+        null,
+        9
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrontMiddleBackQueue",
+          "pushBack",
+          "pushBack",
+          "pushBack",
+          "pushBack",
+          "pushBack",
+          "pushMiddle",
+          "popMiddle",
+          "pushBack",
+          "popMiddle",
+          "popMiddle",
+          "popMiddle",
+          "popFront",
+          "popBack",
+          "popBack",
+          "popMiddle"
+        ],
+        "args": [
+          [],
+          [1],
+          [2],
+          [3],
+          [4],
+          [5],
+          [6],
+          [],
+          [6],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        6,
+        null,
+        3,
+        4,
+        2,
+        1,
+        6,
+        5,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrontMiddleBackQueue",
+          "pushMiddle",
+          "pushMiddle",
+          "pushMiddle",
+          "pushMiddle",
+          "pushMiddle",
+          "popFront",
+          "popFront",
+          "popFront",
+          "popFront",
+          "popFront",
+          "popFront"
+        ],
+        "args": [
+          [],
+          [1],
+          [2],
+          [3],
+          [4],
+          [5],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        2,
+        4,
+        5,
+        3,
+        1,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrontMiddleBackQueue",
+          "pushFront",
+          "pushFront",
+          "pushFront",
+          "popBack",
+          "pushBack",
+          "popBack",
+          "popBack",
+          "popBack",
+          "popBack"
+        ],
+        "args": [
+          [],
+          [10],
+          [20],
+          [30],
+          [],
+          [40],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        10,
+        null,
+        40,
+        20,
+        30,
+        -1
+      ]
+    }
+  ]
+}

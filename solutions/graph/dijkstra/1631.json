@@ -1,0 +1,111 @@
+{
+  "problemId": 1631,
+  "titleSlug": "path-with-minimum-effort",
+  "title": "Path With Minimum Effort",
+  "titleZh": "最小體力消耗路徑",
+  "difficulty": "Medium",
+  "rating": 1947.5,
+  "contest": "Weekly Contest 212",
+  "leetcodeUrl": "https://leetcode.com/problems/path-with-minimum-effort/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Heap (Priority Queue)",
+    "Matrix",
+    "Dijkstra's Algorithm"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "heights": "輸入的二維網格高度矩陣",
+    "rows": "網格的列數",
+    "cols": "網格的行數",
+    "min_dist": "記錄從起點抵達各座標所需的最小體力消耗之二維陣列",
+    "heap": "依目前路徑體力消耗排序的最小堆，元素為 (體力消耗, 列索引, 行索引)",
+    "prev_dist": "從最小堆彈出的目前路徑最小體力消耗",
+    "next_dist": "經由目前格點移動至相鄰格點後的新路徑體力消耗"
+  },
+  "complexity": {
+    "time": "O(m * n * log(m * n))",
+    "space": "O(m * n)"
+  },
+  "summary": "套用 Dijkstra 最短路徑演算法模板（dijkstra_1.py）於二維網格上求解極小化最大值（Minimax）路徑：將每個網格座標視為圖節點、四方向相鄰移動視為權重為高度差絕對值的邊，並將標準累加距離鬆弛改為取路徑上的最大高度差 max(prev_dist, abs(heights[r][c] - heights[nr][nc]))。由於路徑體力消耗單調不減，當右下角終點首次自最小堆彈出時即可提早回傳全域最優解。",
+  "entryPoint": "minimumEffortPath",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumEffortPath(self, heights: List[List[int]]) -> int:",
+    "        rows, cols = len(heights), len(heights[0])",
+    "        min_dist = [[math.inf] * cols for _ in range(rows)]  # <- [MOD] 改用二維陣列記錄抵達各網格座標的最小體力消耗",
+    "        min_dist[0][0] = 0",
+    "        heap = [(0, 0, 0)]",
+    "",
+    "        while heap:",
+    "            prev_dist, r, c = heapq.heappop(heap)",
+    "            if r == rows - 1 and c == cols - 1:  # <- [NEW] 當右下角終點首次自最小堆彈出時，其體力消耗即為全域最優解並提早回傳",
+    "                return prev_dist",
+    "            if min_dist[r][c] < prev_dist:",
+    "                continue",
+    "            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):  # <- [MOD] 以四方向網格移動取代模板的顯式鄰接表遍歷",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols:",
+    "                    next_dist = max(prev_dist, abs(heights[r][c] - heights[nr][nc]))  # <- [MOD] 改採極小化最大值鬆弛：路徑體力消耗為相鄰高度差的最大值而非總和",
+    "                    if min_dist[nr][nc] > next_dist:",
+    "                        min_dist[nr][nc] = next_dist",
+    "                        heapq.heappush(heap, (next_dist, nr, nc))",
+    "",
+    "        return 0"
+  ],
+  "annotatedCode": "import heapq\nimport math\nfrom typing import List\n\n\nclass Solution:\n    def minimumEffortPath(self, heights: List[List[int]]) -> int:\n        rows, cols = len(heights), len(heights[0])\n        [[mod|min_dist = [[math.inf] * cols for _ in range(rows)]|Use 2D effort matrix instead of 1D distance array for grid coordinates|改用二維陣列記錄抵達各網格座標的最小體力消耗]]\n        min_dist[0][0] = 0\n        heap = [(0, 0, 0)]\n\n        while heap:\n            prev_dist, r, c = heapq.heappop(heap)\n            [[new|if r == rows - 1 and c == cols - 1:|Early exit when bottom-right target cell is popped with optimal effort|當右下角終點首次自最小堆彈出時，其體力消耗即為全域最優解並提早回傳]]\n                return prev_dist\n            if min_dist[r][c] < prev_dist:\n                continue\n            [[mod|for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):|Traverse implicit 4-directional grid neighbors instead of adjacency list|以四方向網格移動取代模板的顯式鄰接表遍歷]]\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols:\n                    [[mod|next_dist = max(prev_dist, abs(heights[r][c] - heights[nr][nc]))|Minimax relaxation: path cost is max adjacent height difference rather than sum|改採極小化最大值鬆弛：路徑體力消耗為相鄰高度差的最大值而非總和]]\n                    if min_dist[nr][nc] > next_dist:\n                        min_dist[nr][nc] = next_dist\n                        heapq.heappush(heap, (next_dist, nr, nc))\n\n        return 0\n",
+  "testCases": [
+    {
+      "input": {
+        "heights": [
+          [1, 2, 2],
+          [3, 8, 2],
+          [5, 3, 5]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "heights": [
+          [1, 2, 3],
+          [3, 8, 4],
+          [5, 3, 5]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "heights": [
+          [1, 2, 1, 1, 1],
+          [1, 2, 1, 2, 1],
+          [1, 2, 1, 2, 1],
+          [1, 2, 1, 2, 1],
+          [1, 1, 1, 2, 1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "heights": [
+          [5]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

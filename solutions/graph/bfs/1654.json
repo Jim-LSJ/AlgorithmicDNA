@@ -1,0 +1,126 @@
+{
+  "problemId": 1654,
+  "titleSlug": "minimum-jumps-to-reach-home",
+  "title": "Minimum Jumps to Reach Home",
+  "titleZh": "到家的最少跳躍次數",
+  "difficulty": "Medium",
+  "rating": 2124.0,
+  "contest": "Biweekly Contest 39",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-jumps-to-reach-home/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Breadth-First Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "forbidden": "禁止停留的位置陣列",
+    "a": "每次向前跳躍的步數",
+    "b": "每次向後跳躍的步數",
+    "x": "目標家的位置座標",
+    "forbidden_set": "將禁止位置轉為集合以支援 O(1) 查詢",
+    "limit": "搜尋位置的上界 max(max(forbidden), x) + a + b",
+    "visited": "已造訪的 (pos, back_used) 狀態集合",
+    "queue": "待展開的 BFS 狀態雙端佇列，元素為 (pos, back_used, steps)",
+    "pos": "目前所在的位置座標",
+    "back_used": "標記抵達目前位置的最後一步是否為向後跳",
+    "steps": "從起點 0 到達目前位置所需的跳躍次數",
+    "nxt": "向前或向後跳躍後的下一個候選位置"
+  },
+  "complexity": {
+    "time": "O(max(F, x) + a + b) where F = max(forbidden) (each position in [0, limit] is visited at most twice, once per back_used state)",
+    "space": "O(max(F, x) + a + b) (visited set and BFS queue store at most 2 * (limit + 1) states)"
+  },
+  "summary": "套用佇列式廣度優先搜尋演算法模板（graph/bfs_1 的 bfs_queue），在狀態空間 (pos, back_used) 上尋找從 0 抵達 x 的最少跳躍次數。由於不能連續兩次向後跳躍，同一位置從前跳抵達與從後跳抵達的後續轉移權限不同，因此必須將狀態擴展為二元組 (pos, back_used)，其中 back_used 記錄上一步是否為後跳。將 forbidden 轉為集合 forbidden_set 以提供 O(1) 查詢，並設定搜尋上界變數 limit = max(max(forbidden), x) + a + b（可證明任何合法最短路徑皆不需超過此上界）。從初始狀態 (0, False, 0) 開始執行 BFS，每次取出隊首元素 (pos, back_used, steps)：若 pos 等於 x 即回傳 steps；否則嘗試前跳 pos + a（需不超過 limit、不在禁止集合且狀態 (nxt, False) 未造訪），以及在 not back_used 時嘗試後跳 pos - b（需非負、不在禁止集合且狀態 (nxt, True) 未造訪）。若佇列清空仍未抵達 x，則回傳 -1。時間與空間複雜度皆為 O(max(F, x) + a + b)。",
+  "entryPoint": "minimumJumps",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumJumps(self, forbidden: List[int], a: int, b: int, x: int) -> int:",
+    "        forbidden_set = set(forbidden)",
+    "        limit = max(max(forbidden), x) + a + b  # <- [NEW] 設定可達位置的上界以確保 BFS 在有限狀態內終止",
+    "        visited = {(0, False)}  # <- [MOD] 以集合記錄 (位置, 上一步是否後跳) 狀態，取代一維布林陣列",
+    "        queue = deque([(0, False, 0)])  # <- [MOD] 佇列改存 (位置, 上一步是否後跳, 跳躍次數) 狀態元組",
+    "",
+    "        while queue:",
+    "            pos, back_used, steps = queue.popleft()",
+    "            if pos == x:  # <- [NEW] 首次抵達目標位置 x 時立即回傳最少跳躍次數",
+    "                return steps",
+    "",
+    "            nxt = pos + a",
+    "            if nxt <= limit and nxt not in forbidden_set and (nxt, False) not in visited:  # <- [MOD] 檢查前跳未超過上界、非禁止位置且狀態 (nxt, False) 未曾造訪",
+    "                visited.add((nxt, False))",
+    "                queue.append((nxt, False, steps + 1))",
+    "",
+    "            if not back_used:  # <- [NEW] 僅在上一步非後跳時才允許執行向後跳躍",
+    "                nxt = pos - b",
+    "                if nxt >= 0 and nxt not in forbidden_set and (nxt, True) not in visited:  # <- [MOD] 檢查後跳位置非負、非禁止位置且狀態 (nxt, True) 未曾造訪",
+    "                    visited.add((nxt, True))",
+    "                    queue.append((nxt, True, steps + 1))",
+    "",
+    "        return -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def minimumJumps(self, forbidden: List[int], a: int, b: int, x: int) -> int:\n        forbidden_set = set(forbidden)\n        [[new|limit = max(max(forbidden), x) + a + b|Upper bound on reachable positions to guarantee BFS termination|設定可達位置的上界以確保 BFS 在有限狀態內終止]]\n        [[mod|visited = {(0, False)}|Track visited (pos, back_used) states in a set instead of a 1D boolean array|以集合記錄 (位置, 上一步是否後跳) 狀態，取代一維布林陣列]]\n        [[mod|queue = deque([(0, False, 0)])|Store (pos, back_used, steps) tuples in the BFS queue|佇列改存 (位置, 上一步是否後跳, 跳躍次數) 狀態元組]]\n\n        while queue:\n            pos, back_used, steps = queue.popleft()\n            [[new|if pos == x:|Return minimum jumps immediately upon reaching target home position x|首次抵達目標位置 x 時立即回傳最少跳躍次數]]\n                return steps\n\n            nxt = pos + a\n            [[mod|if nxt <= limit and nxt not in forbidden_set and (nxt, False) not in visited:|Validate forward jump within upper bound, avoiding forbidden positions and revisiting|檢查前跳未超過上界、非禁止位置且狀態 (nxt, False) 未曾造訪]]\n                visited.add((nxt, False))\n                queue.append((nxt, False, steps + 1))\n\n            [[new|if not back_used:|Allow backward jump only when the previous jump was not backward|僅在上一步非後跳時才允許執行向後跳躍]]\n                nxt = pos - b\n                [[mod|if nxt >= 0 and nxt not in forbidden_set and (nxt, True) not in visited:|Validate backward jump stays non-negative, avoids forbidden positions and revisiting|檢查後跳位置非負、非禁止位置且狀態 (nxt, True) 未曾造訪]]\n                    visited.add((nxt, True))\n                    queue.append((nxt, True, steps + 1))\n\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "forbidden": [14, 4, 18, 1, 15],
+        "a": 3,
+        "b": 15,
+        "x": 9
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "forbidden": [8, 3, 16, 6, 12, 20],
+        "a": 15,
+        "b": 13,
+        "x": 11
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "forbidden": [1, 6, 2, 14, 5, 17, 4],
+        "a": 16,
+        "b": 9,
+        "x": 7
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "forbidden": [1],
+        "a": 1,
+        "b": 1,
+        "x": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "forbidden": [2],
+        "a": 3,
+        "b": 2,
+        "x": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "forbidden": [2],
+        "a": 5,
+        "b": 2,
+        "x": 1
+      },
+      "expected": -1
+    }
+  ]
+}

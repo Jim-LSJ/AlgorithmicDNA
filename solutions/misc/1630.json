@@ -1,0 +1,98 @@
+{
+  "problemId": 1630,
+  "titleSlug": "arithmetic-subarrays",
+  "title": "Arithmetic Subarrays",
+  "titleZh": "等差子陣列",
+  "difficulty": "Medium",
+  "rating": 1422.0,
+  "contest": "Weekly Contest 212",
+  "leetcodeUrl": "https://leetcode.com/problems/arithmetic-subarrays/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入整數陣列",
+    "l": "各查詢區間的左端點索引陣列",
+    "r": "各查詢區間的右端點索引陣列",
+    "res": "儲存每個查詢是否可重排為等差數列的布林結果陣列",
+    "left": "當前查詢的左端點索引",
+    "right": "當前查詢的右端點索引",
+    "sub": "當前查詢切片出的子陣列",
+    "lo": "當前子陣列的最小值",
+    "hi": "當前子陣列的最大值",
+    "length": "當前子陣列的元素個數",
+    "step": "由首尾差值與間隔數推算出的預期公差",
+    "seen": "記錄當前子陣列不重複元素的雜湊集合",
+    "is_arith": "標記當前子陣列是否滿足等差數列條件的布林值"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(n)"
+  },
+  "summary": "針對每組查詢區間，無須對子陣列排序即可在線性時間內判斷是否能重排為等差數列。演算法先取出子陣列的最小值、最大值與長度：若最小值等於最大值，代表所有元素相同（公差為 0），必為等差數列；若首尾差值無法被間隔數整除，則不可能構成等差數列。其餘情況直接算出預期公差，將子陣列放入雜湊集合並確認元素個數無重複，且從最小值起依公差遞增的每一項皆存在於集合中。每次查詢耗時 O(n)，共 m 次查詢，總時間複雜度為 O(m * n)，額外雜湊集合與切片空間複雜度為 O(n)。",
+  "entryPoint": "checkArithmeticSubarrays",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def checkArithmeticSubarrays(self, nums: List[int], l: List[int], r: List[int]) -> List[bool]:",
+    "        res: List[bool] = []",
+    "        for left, right in zip(l, r):",
+    "            sub = nums[left : right + 1]",
+    "            lo = min(sub)",
+    "            hi = max(sub)",
+    "            length = right - left + 1",
+    "            if lo == hi:  # <- [NEW] 最大值等於最小值代表元素全相同（公差為 0），必為等差數列",
+    "                res.append(True)",
+    "            elif (hi - lo) % (length - 1) != 0:  # <- [NEW] 檢查首尾差值能否被間隔數整除，不能則無法構成等差數列",
+    "                res.append(False)",
+    "            else:",
+    "                step = (hi - lo) // (length - 1)  # <- [NEW] 無須排序即可直接推算理論公差",
+    "                seen = set(sub)  # <- [NEW] 以雜湊集合儲存子陣列元素以便 O(1) 查詢",
+    "                is_arith = len(seen) == length and all(lo + k * step in seen for k in range(length))  # <- [NEW] 驗證無重複元素且每個預期等差項皆存在於集合中",
+    "                res.append(is_arith)",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def checkArithmeticSubarrays(self, nums: List[int], l: List[int], r: List[int]) -> List[bool]:\n        res: List[bool] = []\n        for left, right in zip(l, r):\n            sub = nums[left : right + 1]\n            lo = min(sub)\n            hi = max(sub)\n            length = right - left + 1\n            [[new|if lo == hi:|All equal elements (step 0) trivially form an arithmetic sequence|最大值等於最小值代表元素全相同（公差為 0），必為等差數列]]\n                res.append(True)\n            [[new|elif (hi - lo) % (length - 1) != 0:|Check whether total span is divisible by the number of gaps|檢查首尾差值能否被間隔數整除，不能則無法構成等差數列]]\n                res.append(False)\n            else:\n                [[new|step = (hi - lo) // (length - 1)|Compute expected common difference without sorting|無須排序即可直接推算理論公差]]\n                [[new|seen = set(sub)|Store subarray values in a hash set for O(1) lookup|以雜湊集合儲存子陣列元素以便 O(1) 查詢]]\n                [[new|is_arith = len(seen) == length and all(lo + k * step in seen for k in range(length))|Verify no duplicates and every expected arithmetic term exists in the set|驗證無重複元素且每個預期等差項皆存在於集合中]]\n                res.append(is_arith)\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [4, 6, 5, 9, 3, 7],
+        "l": [0, 0, 2],
+        "r": [2, 3, 5]
+      },
+      "expected": [true, false, true]
+    },
+    {
+      "input": {
+        "nums": [-12, -9, -3, -12, -6, 15, 20, -25, -20, -15, -10],
+        "l": [0, 1, 6, 4, 8, 7],
+        "r": [4, 4, 9, 7, 9, 10]
+      },
+      "expected": [false, true, false, false, true, true]
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7],
+        "l": [0],
+        "r": [3]
+      },
+      "expected": [true]
+    },
+    {
+      "input": {
+        "nums": [1, 2, 2, 4],
+        "l": [0],
+        "r": [3]
+      },
+      "expected": [false]
+    }
+  ]
+}

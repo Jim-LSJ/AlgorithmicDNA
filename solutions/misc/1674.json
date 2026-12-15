@@ -1,0 +1,126 @@
+{
+  "problemId": 1674,
+  "titleSlug": "minimum-moves-to-make-array-complementary",
+  "title": "Minimum Moves to Make Array Complementary",
+  "titleZh": "使陣列互補的最少操作次數",
+  "difficulty": "Medium",
+  "rating": 2333.2,
+  "contest": "Weekly Contest 217",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-moves-to-make-array-complementary/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的偶數長度整數陣列",
+    "limit": "每次替換後元素允許的最大上限值",
+    "n": "陣列長度",
+    "diff": "記錄各目標互補和操作次數變化的差分陣列",
+    "i": "對稱配對的前半部索引",
+    "a": "當前對稱配對的左端元素",
+    "b": "當前對稱配對的右端元素",
+    "lo": "當前配對中的較小值",
+    "hi": "當前配對中的較大值",
+    "ans": "使陣列互補所需的最少總操作次數",
+    "curr": "前綴和掃描至當前目標和所需的總操作次數",
+    "t": "掃描中的目標互補和"
+  },
+  "complexity": {
+    "time": "O(n + limit)",
+    "space": "O(limit)"
+  },
+  "summary": "採用差分陣列（Difference Array）搭配前綴和掃描演算法。對於任意對稱索引配對 (nums[i], nums[n - 1 - i])，令變數 lo = min(a, b) 與 hi = max(a, b)，所有可能的目標互補和 t 皆落在區間 [2, 2 * limit] 內。該配對達成目標和 t 所需的操作次數可分為三段：預設所有 t 需 2 次操作；當 t 位於 [lo + 1, hi + limit] 時，只需修改單一元素即可達成（操作次數減 1）；當 t 恰好等於 lo + hi 時，無需任何修改（操作次數再減 1）。將每組配對的區間增減記錄在差分陣列 diff 後，對 t 由 2 至 2 * limit 進行前綴和掃描並以變數 curr 累加還原總操作次數，取最小值即為答案。時間複雜度為 O(n + limit)，空間複雜度為 O(limit)。",
+  "entryPoint": "minMoves",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minMoves(self, nums: List[int], limit: int) -> int:",
+    "        n = len(nums)",
+    "        diff = [0] * (2 * limit + 2)  # <- [NEW] 建立差分陣列，涵蓋從 2 到 2 * limit 的所有可能互補目標和",
+    "        for i in range(n // 2):",
+    "            a, b = nums[i], nums[n - 1 - i]",
+    "            lo, hi = (a, b) if a <= b else (b, a)",
+    "            diff[2] += 2  # <- [NEW] 預設所有目標和皆需 2 次操作",
+    "            diff[lo + 1] -= 1  # <- [NEW] 從 lo + 1 起只需修改單一元素，操作次數減 1",
+    "            diff[lo + hi] -= 1  # <- [NEW] 目標和等於原始配對和時無需操作，再減 1",
+    "            diff[lo + hi + 1] += 1",
+    "            diff[hi + limit + 1] += 1",
+    "        ans = n",
+    "        curr = 0",
+    "        for t in range(2, 2 * limit + 1):",
+    "            curr += diff[t]  # <- [NEW] 前綴和掃描還原目標和 t 所需的總操作次數",
+    "            if curr < ans:",
+    "                ans = curr",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minMoves(self, nums: List[int], limit: int) -> int:\n        n = len(nums)\n        [[new|diff = [0] * (2 * limit + 2)|Difference array covering target sums from 2 to 2 * limit|建立差分陣列，涵蓋從 2 到 2 * limit 的所有可能互補目標和]]\n        for i in range(n // 2):\n            a, b = nums[i], nums[n - 1 - i]\n            lo, hi = (a, b) if a <= b else (b, a)\n            [[new|diff[2] += 2|Default cost of 2 moves for every target sum|預設所有目標和皆需 2 次操作]]\n            [[new|diff[lo + 1] -= 1|1 move suffices starting at lo + 1 by changing one element|從 lo + 1 起只需修改單一元素，操作次數減 1]]\n            [[new|diff[lo + hi] -= 1|0 moves needed when target sum equals the existing pair sum|目標和等於原始配對和時無需操作，再減 1]]\n            diff[lo + hi + 1] += 1\n            diff[hi + limit + 1] += 1\n        ans = n\n        curr = 0\n        for t in range(2, 2 * limit + 1):\n            [[new|curr += diff[t]|Prefix sum sweep recovers total moves required for target sum t|前綴和掃描還原目標和 t 所需的總操作次數]]\n            if curr < ans:\n                ans = curr\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "limit": 4
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "limit": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          2
+        ],
+        "limit": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "limit": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          4,
+          2
+        ],
+        "limit": 4
+      },
+      "expected": 2
+    }
+  ]
+}

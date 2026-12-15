@@ -1,0 +1,103 @@
+{
+  "problemId": 1642,
+  "titleSlug": "furthest-building-you-can-reach",
+  "title": "Furthest Building You Can Reach",
+  "titleZh": "可以到達的最遠建築",
+  "difficulty": "Medium",
+  "rating": 1962.2,
+  "contest": "Weekly Contest 213",
+  "leetcodeUrl": "https://leetcode.com/problems/furthest-building-you-can-reach/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "heights": "各棟建築物的高度陣列",
+    "bricks": "剩餘可用的磚塊數量",
+    "ladders": "可使用的梯子總數",
+    "heap": "儲存目前分配給梯子的正向高度差的最小堆積",
+    "i": "當前所在建築物的索引",
+    "diff": "從當前建築物前往下一棟所需的高度差"
+  },
+  "complexity": {
+    "time": "O(n log k)",
+    "space": "O(k)"
+  },
+  "summary": "本題採用反悔貪婪演算法搭配最小堆積求解：梯子可跨越任意高度差，因此應優先保留給目前為止高度差最大的 k 次爬升（k 為梯子數），其餘較小的高度差則以磚塊支付。由左至右遍歷相鄰建築物，若下一棟不高於當前建築則直接免費移動；否則將正向高度差加入最小堆積，先假設以梯子通過。當最小堆積內的元素數超過梯子總數時，彈出其中最小的高度差並改由磚塊變數扣除。一旦剩餘磚塊小於 0，代表無法跨至下一棟，當前索引即為最遠可達建築；若成功走完所有建築，則回傳最後一棟的索引。每次堆積操作耗時 O(log k)，總時間複雜度為 O(n log k)，空間複雜度為 O(k)。",
+  "entryPoint": "furthestBuilding",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def furthestBuilding(self, heights: List[int], bricks: int, ladders: int) -> int:",
+    "        heap: List[int] = []  # <- [NEW] 最小堆積記錄目前分配給梯子的最大爬升高度差",
+    "        for i in range(len(heights) - 1):",
+    "            diff = heights[i + 1] - heights[i]",
+    "            if diff <= 0:",
+    "                continue",
+    "            heapq.heappush(heap, diff)  # <- [NEW] 先假設使用梯子攀爬此次正向高度差",
+    "            if len(heap) > ladders:",
+    "                bricks -= heapq.heappop(heap)  # <- [NEW] 梯子用盡時改以磚塊支付最小堆積中的最小爬升高度差",
+    "            if bricks < 0:  # <- [NEW] 磚塊耗盡時無法到達下一棟，當前索引即為最遠可達建築",
+    "                return i",
+    "        return len(heights) - 1"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def furthestBuilding(self, heights: List[int], bricks: int, ladders: int) -> int:\n        [[new|heap: List[int] = []|Min-heap tracking largest climbs currently covered by ladders|最小堆積記錄目前分配給梯子的最大爬升高度差]]\n        for i in range(len(heights) - 1):\n            diff = heights[i + 1] - heights[i]\n            if diff <= 0:\n                continue\n            [[new|heapq.heappush(heap, diff)|Tentatively allocate a ladder to this upward climb|先假設使用梯子攀爬此次正向高度差]]\n            if len(heap) > ladders:\n                [[new|bricks -= heapq.heappop(heap)|Swap the smallest ladder climb to bricks when ladders are exceeded|梯子用盡時改以磚塊支付最小堆積中的最小爬升高度差]]\n            [[new|if bricks < 0:|Bricks exhausted so index i is the furthest reachable building|磚塊耗盡時無法到達下一棟，當前索引即為最遠可達建築]]\n                return i\n        return len(heights) - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "heights": [4, 2, 7, 6, 9, 14, 12],
+        "bricks": 5,
+        "ladders": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "heights": [4, 12, 2, 7, 3, 18, 20, 3, 19],
+        "bricks": 10,
+        "ladders": 2
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "heights": [14, 3, 19, 3],
+        "bricks": 17,
+        "ladders": 0
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "heights": [10],
+        "bricks": 0,
+        "ladders": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "heights": [5, 4, 3, 2],
+        "bricks": 0,
+        "ladders": 0
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "heights": [1, 5, 1, 2, 3, 4, 10000],
+        "bricks": 4,
+        "ladders": 1
+      },
+      "expected": 5
+    }
+  ]
+}

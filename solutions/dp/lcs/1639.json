@@ -1,0 +1,134 @@
+{
+  "problemId": 1639,
+  "titleSlug": "number-of-ways-to-form-a-target-string-given-a-dictionary",
+  "title": "Number of Ways to Form a Target String Given a Dictionary",
+  "titleZh": "透過給定詞典構造目標字串的方案數",
+  "difficulty": "Hard",
+  "rating": 2081.7,
+  "contest": "Biweekly Contest 38",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/lcs"
+  ],
+  "templateVariant": "patterns/dp/lcs_1.py",
+  "variableMapping": {
+    "words": "詞典中的等長字串陣列",
+    "target": "欲構造的目標字串",
+    "MOD": "取模常數 10^9 + 7",
+    "m": "目標字串的長度",
+    "n": "詞典中每個字串的長度（可用欄位數）",
+    "cnt": "各欄位 26 個小寫字母的出現次數表",
+    "dp": "二維動態規劃表，dp[i][j] 表示用前 j 欄構造前 i 個目標字元的方案數",
+    "i": "目標字串的前綴長度索引",
+    "j": "詞典字元欄位的索引",
+    "c": "當前目標字元對應的 0-25 字母索引"
+  },
+  "complexity": {
+    "time": "O(W * n + m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "本題套用二維 LCS 雙序列前綴動態規劃（lcs_1.py）模板，計算從詞典 words 的嚴格遞增欄位中構造目標字串 target 的方案總數。由於所有字串等長且每個欄位只需關心各字母出現次數，先預處理出二維頻率表 cnt，統計各欄位 26 個小寫字母的出現次數。接著定義狀態變數 dp[i][j] 為使用前 j 欄構造出 target[:i] 的方案數，初始化第 0 列 dp[0][j] = 1（空目標字串恆有 1 種選法）。外層迴圈依序枚舉目標前綴索引 i，內層迴圈枚舉欄位索引 j，每次轉移累加「跳過第 j 欄」的 dp[i][j - 1] 與「選用第 j 欄匹配字元」的 dp[i - 1][j - 1] * cnt[j - 1][c] 並對 10^9 + 7 取模。最終回傳 dp[m][n]，演算法時間複雜度為 O(W * n + m * n)，空間複雜度為 O(m * n)。",
+  "entryPoint": "numWays",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numWays(self, words: List[str], target: str) -> int:",
+    "        MOD = 10**9 + 7",
+    "        m, n = len(target), len(words[0])",
+    "        cnt = [[0] * 26 for _ in range(n)]  # <- [NEW] 建立各欄位 26 個字母的出現頻率表",
+    "        for w in words:",
+    "            for j, ch in enumerate(w):",
+    "                cnt[j][ord(ch) - 97] += 1  # <- [NEW] 累計所有單字在第 j 欄出現字元 ch 的次數",
+    "",
+    "        dp = [[0 for j in range(n + 1)] for i in range(m + 1)]",
+    "        for j in range(n + 1):",
+    "            dp[0][j] = 1  # <- [NEW] 初始化空目標字串的方案數為 1（任意前 j 欄皆不選）",
+    "",
+    "        for i in range(1, m + 1):",
+    "            c = ord(target[i - 1]) - 97  # <- [NEW] 取得目標字串第 i 個字元對應的字母索引",
+    "            for j in range(1, n + 1):",
+    "                dp[i][j] = (dp[i][j - 1] + dp[i - 1][j - 1] * cnt[j - 1][c]) % MOD  # <- [MOD] 累加跳過第 j 欄與使用第 j 欄匹配字元的方案數並取模，取代 LCS 條件分支",
+    "",
+    "        return dp[m][n]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def numWays(self, words: List[str], target: str) -> int:\n        MOD = 10**9 + 7\n        m, n = len(target), len(words[0])\n        [[new|cnt = [[0] * 26 for _ in range(n)]|Allocate per-column 26-letter frequency table|建立各欄位 26 個字母的出現頻率表]]\n        for w in words:\n            for j, ch in enumerate(w):\n                [[new|cnt[j][ord(ch) - 97] += 1|Tally occurrences of character ch at column j across all words|累計所有單字在第 j 欄出現字元 ch 的次數]]\n\n        dp = [[0 for j in range(n + 1)] for i in range(m + 1)]\n        for j in range(n + 1):\n            [[new|dp[0][j] = 1|Initialize empty target prefix ways to 1 for any column prefix|初始化空目標字串的方案數為 1（任意前 j 欄皆不選）]]\n\n        for i in range(1, m + 1):\n            [[new|c = ord(target[i - 1]) - 97|Map the i-th target character to its 0-25 alphabet index|取得目標字串第 i 個字元對應的字母索引]]\n            for j in range(1, n + 1):\n                [[mod|dp[i][j] = (dp[i][j - 1] + dp[i - 1][j - 1] * cnt[j - 1][c]) % MOD|Sum ways skipping column j and matching via column j frequencies modulo MOD instead of LCS branching|累加跳過第 j 欄與使用第 j 欄匹配字元的方案數並取模，取代 LCS 條件分支]]\n\n        return dp[m][n]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "acca",
+          "bbbb",
+          "caca"
+        ],
+        "target": "aba"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "words": [
+          "abba",
+          "baab"
+        ],
+        "target": "bab"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "words": [
+          "a"
+        ],
+        "target": "ab"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "words": [
+          "abcd"
+        ],
+        "target": "abcd"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "a",
+          "b"
+        ],
+        "target": "a"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "def"
+        ],
+        "target": "z"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "words": [
+          "aaa",
+          "aaa"
+        ],
+        "target": "aa"
+      },
+      "expected": 12
+    }
+  ]
+}

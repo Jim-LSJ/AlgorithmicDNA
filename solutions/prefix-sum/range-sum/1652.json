@@ -1,0 +1,120 @@
+{
+  "problemId": 1652,
+  "titleSlug": "defuse-the-bomb",
+  "title": "Defuse the Bomb",
+  "titleZh": "拆炸彈",
+  "difficulty": "Easy",
+  "rating": 1416.9,
+  "contest": "Biweekly Contest 39",
+  "leetcodeUrl": "https://leetcode.com/problems/defuse-the-bomb/",
+  "officialTags": [
+    "Array",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "code": "輸入的環狀整數陣列",
+    "k": "決定取後續或前續相鄰元素個數的偏移量",
+    "n": "輸入陣列的長度",
+    "doubled": "將環狀陣列首尾相接展平後的兩倍長陣列",
+    "prefix": "兩倍長陣列的一維前綴和陣列",
+    "i": "遍歷陣列與計算結果時使用的當前索引",
+    "num": "建構前綴和時當前遍歷到的元素值",
+    "ans": "存放解密後各位置總和的結果陣列"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "利用倍長陣列搭配一維前綴和（Range Sum）演算法處理環狀陣列的區間加總查詢。當偏移量 k == 0 時，所有位置直接替換為 0，回傳長度為 n 的全零陣列。當 k != 0 時，將原陣列 code 複製並首尾相接成兩倍長陣列 doubled，使任何跨越邊界的環狀區間都轉為連續子陣列，接著依模板建構長度為 2 * n + 1 的前綴和陣列 prefix。最後遍歷每個索引 i：若 k > 0，取後續 k 個元素的區間和 prefix[i + k + 1] - prefix[i + 1]；若 k < 0，將位置平移至 i + n 後取前續 |k| 個元素的區間和 prefix[i + n] - prefix[i + n + k]。整體時間複雜度為 O(n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "decrypt",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def decrypt(self, code: List[int], k: int) -> List[int]:",
+    "        n = len(code)",
+    "        if k == 0:  # <- [NEW] 特判 k 為 0 的情況，所有位置直接替換為 0",
+    "            return [0] * n",
+    "        doubled = code + code  # <- [NEW] 將環狀陣列首尾相接展平為兩倍長度，避免取餘數處理跨邊界查詢",
+    "        prefix = [0] * (2 * n + 1)",
+    "        for i, num in enumerate(doubled):",
+    "            prefix[i + 1] = prefix[i] + num",
+    "        ans = [0] * n",
+    "        for i in range(n):",
+    "            if k > 0:",
+    "                ans[i] = prefix[i + k + 1] - prefix[i + 1]  # <- [MOD] 透過前綴和差值以 O(1) 取得索引 i 後續 k 個元素的區間總和",
+    "            else:",
+    "                ans[i] = prefix[i + n] - prefix[i + n + k]  # <- [MOD] 將索引平移至 i + n 後，以前綴和差值取得前續 -k 個元素的區間總和",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def decrypt(self, code: List[int], k: int) -> List[int]:\n        n = len(code)\n        [[new|if k == 0:|Handle k == 0 edge case where every element is replaced by 0|特判 k 為 0 的情況，所有位置直接替換為 0]]\n            return [0] * n\n        [[new|doubled = code + code|Concatenate code with itself to flatten circular wrap-around queries|將環狀陣列首尾相接展平為兩倍長度，避免取餘數處理跨邊界查詢]]\n        prefix = [0] * (2 * n + 1)\n        for i, num in enumerate(doubled):\n            prefix[i + 1] = prefix[i] + num\n        ans = [0] * n\n        for i in range(n):\n            if k > 0:\n                [[mod|ans[i] = prefix[i + k + 1] - prefix[i + 1]|Query sum of the next k elements after index i in O(1) via prefix difference|透過前綴和差值以 O(1) 取得索引 i 後續 k 個元素的區間總和]]\n            else:\n                [[mod|ans[i] = prefix[i + n] - prefix[i + n + k]|Shift index to i + n and query sum of the previous abs(k) elements via prefix difference|將索引平移至 i + n 後，以前綴和差值取得前續 -k 個元素的區間總和]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "code": [
+          5,
+          7,
+          1,
+          4
+        ],
+        "k": 3
+      },
+      "expected": [
+        12,
+        10,
+        16,
+        13
+      ]
+    },
+    {
+      "input": {
+        "code": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 0
+      },
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "code": [
+          2,
+          4,
+          9,
+          3
+        ],
+        "k": -2
+      },
+      "expected": [
+        12,
+        5,
+        6,
+        13
+      ]
+    },
+    {
+      "input": {
+        "code": [
+          10
+        ],
+        "k": 0
+      },
+      "expected": [
+        0
+      ]
+    }
+  ]
+}

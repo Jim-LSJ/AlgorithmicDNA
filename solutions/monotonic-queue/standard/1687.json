@@ -1,0 +1,150 @@
+{
+  "problemId": 1687,
+  "titleSlug": "delivering-boxes-from-storage-to-ports",
+  "title": "Delivering Boxes from Storage to Ports",
+  "titleZh": "從倉庫到碼頭運輸箱子",
+  "difficulty": "Hard",
+  "rating": 2610.1,
+  "contest": "Biweekly Contest 41",
+  "leetcodeUrl": "https://leetcode.com/problems/delivering-boxes-from-storage-to-ports/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Segment Tree",
+    "Queue",
+    "Heap (Priority Queue)",
+    "Prefix Sum",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "monotonic-queue/standard"
+  ],
+  "templateVariant": "patterns/monotonic-queue/standard_1.py",
+  "variableMapping": {
+    "boxes": "箱子清單，每項為 [目標碼頭, 重量]",
+    "portsCount": "碼頭總數（演算法僅需比較相鄰箱子碼頭是否相同）",
+    "maxBoxes": "單趟貨船最多可載運的箱子數量",
+    "maxWeight": "單趟貨船最多可承載的總重量",
+    "n": "箱子總數",
+    "w": "1-indexed 箱子重量前綴和陣列，用於 O(1) 查詢區間總重",
+    "neg": "1-indexed 相鄰碼頭切換次數前綴和陣列，記錄前 i 個箱子間碼頭不同的次數",
+    "dp": "動態規劃陣列，代表運送前 i 個箱子並返回倉庫的最少行程數",
+    "g": "分離出的分割點代價陣列（dp[j] - neg[j + 1]），供單調佇列排序比較",
+    "dq": "單調遞增雙端佇列（collections.deque），儲存合法分割索引並依對應 g 值嚴格遞增",
+    "i": "目前遍歷到的 1-indexed 箱子位置"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用動態規劃結合單調遞增雙端佇列（Monotonic Queue）在 O(n) 時間內求解最少行程數。先建立 1-indexed 的重量前綴和陣列 w 與相鄰碼頭切換次數前綴和陣列 neg：若單趟運送區間為第 j + 1 至第 i 個箱子，該趟所需行程數為「出發到首個碼頭與返回倉庫的 2 趟」加上區間內碼頭切換次數 neg[i] - neg[j + 1]。因此狀態轉移方程為 dp[i] = min(dp[j] - neg[j + 1]) + neg[i] + 2，其中分割索引 j 須滿足箱數限制 i - j <= maxBoxes 與載重限制 w[i] - w[j] <= maxWeight。令變數 g[j] = dp[j] - neg[j + 1]，利用單調佇列 dq 維護合法分割索引並保持對應 g 值嚴格遞增：每次先從隊首彈出超載或超量的索引，以隊首最佳值計算 dp[i]，再於推入新索引前彈出隊尾所有 g 值大於等於 g[i] 的索引。每個索引至多進出佇列一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "boxDelivering",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def boxDelivering(self, boxes: List[List[int]], portsCount: int, maxBoxes: int, maxWeight: int) -> int:",
+    "        n = len(boxes)",
+    "        w = [0] * (n + 1)",
+    "        neg = [0] * (n + 1)",
+    "        for i in range(1, n + 1):",
+    "            w[i] = w[i - 1] + boxes[i - 1][1]  # <- [NEW] 建立箱子重量的前綴和以在 O(1) 時間查詢區間總重",
+    "            if i > 1:",
+    "                neg[i] = neg[i - 1] + (1 if boxes[i - 1][0] != boxes[i - 2][0] else 0)  # <- [NEW] 累積相鄰箱子切換碼頭次數的前綴和",
+    "",
+    "        dp = [0] * (n + 1)",
+    "        g = [0] * (n + 1)",
+    "        dq = deque([0])  # <- [MOD] 預先放入分割索引 0 作為空前綴的初始狀態",
+    "",
+    "        for i in range(1, n + 1):",
+    "            while dq and (i - dq[0] > maxBoxes or w[i] - w[dq[0]] > maxWeight):  # <- [MOD] 當箱數超過單趟上限時彈出隊首索引",
+    "                dq.popleft()",
+    "            dp[i] = g[dq[0]] + neg[i] + 2  # <- [NEW] 加上單趟內碼頭切換次數與往返倉庫的 2 趟行程",
+    "            if i < n:",
+    "                g[i] = dp[i] - neg[i + 1]  # <- [NEW] 分離與分割點相關的代價 g[i] 以供單調佇列排序比較",
+    "                while dq and g[dq[-1]] >= g[i]:",
+    "                    dq.pop()",
+    "                dq.append(i)",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def boxDelivering(self, boxes: List[List[int]], portsCount: int, maxBoxes: int, maxWeight: int) -> int:\n        n = len(boxes)\n        w = [0] * (n + 1)\n        neg = [0] * (n + 1)\n        for i in range(1, n + 1):\n            [[new|w[i] = w[i - 1] + boxes[i - 1][1]|Build prefix sum of box weights for O(1) range weight queries|建立箱子重量的前綴和以在 O(1) 時間查詢區間總重]]\n            if i > 1:\n                [[new|neg[i] = neg[i - 1] + (1 if boxes[i - 1][0] != boxes[i - 2][0] else 0)|Accumulate prefix sum of adjacent port switches|累積相鄰箱子切換碼頭次數的前綴和]]\n\n        dp = [0] * (n + 1)\n        g = [0] * (n + 1)\n        [[mod|dq = deque([0])|Seed deque with split index 0 for empty prefix base state|預先放入分割索引 0 作為空前綴的初始狀態]]\n\n        for i in range(1, n + 1):\n            while dq and ([[mod|i - dq[0] > maxBoxes|Evict front index when box count exceeds maxBoxes|當箱數超過單趟上限時彈出隊首索引]] or w[i] - w[dq[0]] > maxWeight):\n                dq.popleft()\n            dp[i] = g[dq[0]] + [[new|neg[i] + 2|Add in-trip port switches and 2 trips to and from storage|加上單趟內碼頭切換次數與往返倉庫的 2 趟行程]]\n            if i < n:\n                [[new|g[i] = dp[i] - neg[i + 1]|Decouple split-dependent cost g[i] for monotonic queue ordering|分離與分割點相關的代價 g[i] 以供單調佇列排序比較]]\n                while dq and g[dq[-1]] >= g[i]:\n                    dq.pop()\n                dq.append(i)\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "boxes": [
+          [1, 1],
+          [2, 1],
+          [1, 1]
+        ],
+        "portsCount": 2,
+        "maxBoxes": 3,
+        "maxWeight": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "boxes": [
+          [1, 2],
+          [3, 3],
+          [3, 1],
+          [3, 1],
+          [2, 4]
+        ],
+        "portsCount": 3,
+        "maxBoxes": 3,
+        "maxWeight": 6
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "boxes": [
+          [1, 4],
+          [1, 2],
+          [2, 1],
+          [2, 1],
+          [3, 2],
+          [3, 4]
+        ],
+        "portsCount": 3,
+        "maxBoxes": 6,
+        "maxWeight": 7
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "boxes": [
+          [1, 1]
+        ],
+        "portsCount": 1,
+        "maxBoxes": 1,
+        "maxWeight": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "boxes": [
+          [2, 4],
+          [2, 5],
+          [3, 1],
+          [3, 2],
+          [3, 7],
+          [3, 1],
+          [4, 4],
+          [1, 3],
+          [5, 2]
+        ],
+        "portsCount": 5,
+        "maxBoxes": 5,
+        "maxWeight": 7
+      },
+      "expected": 14
+    }
+  ]
+}
