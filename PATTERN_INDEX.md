@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1927`
-- **Solved Problems**: `1475` (total solution entries: `1476`)
+- **Next Problem ID**: `1932`
+- **Solved Problems**: `1480` (total solution entries: `1481`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `451`
 - **Registered Patterns**: `61`
 
@@ -89,7 +89,7 @@
 | Graph | `graph/bfs` | [bfs_1](patterns/graph/bfs_1.py), [bfs_2](patterns/graph/bfs_2.py) | 45 | 1848 (1396–2567) | [#127](solutions/graph/bfs/127.json), [#130](solutions/graph/bfs/130.json), [#133](solutions/graph/bfs/133.json), [#200](solutions/graph/bfs/200.json), [#301](solutions/graph/bfs/301.json), [#433](solutions/graph/bfs/433.json), [#488](solutions/graph/bfs/488.json), [#542](solutions/graph/bfs/542.json), [#675](solutions/graph/bfs/675.json), [#752](solutions/graph/bfs/752.json), [#773](solutions/graph/bfs/773.json), [#785](solutions/graph/bfs/785.json), [#815](solutions/graph/bfs/815.json), [#847](solutions/graph/bfs/847.json), [#854](solutions/graph/bfs/854.json), [#863](solutions/graph/bfs/863.json), [#864](solutions/graph/bfs/864.json), [#886](solutions/graph/bfs/886.json), [#909](solutions/graph/bfs/909.json), [#913](solutions/graph/bfs/913.json), [#967](solutions/graph/bfs/967.json), [#994](solutions/graph/bfs/994.json), [#1030](solutions/graph/bfs/1030.json), [#1036](solutions/graph/bfs/1036.json), [#1091](solutions/graph/bfs/1091.json), [#1129](solutions/graph/bfs/1129.json), [#1162](solutions/graph/bfs/1162.json), [#1210](solutions/graph/bfs/1210.json), [#1263](solutions/graph/bfs/1263.json), [#1284](solutions/graph/bfs/1284.json), [#1293](solutions/graph/bfs/1293.json), [#1298](solutions/graph/bfs/1298.json), [#1306](solutions/graph/bfs/1306.json), [#1311](solutions/graph/bfs/1311.json), [#1345](solutions/graph/bfs/1345.json), [#1361](solutions/graph/bfs/1361.json), [#1368](solutions/graph/bfs/1368.json), [#1376](solutions/graph/bfs/1376.json), [#1377](solutions/graph/bfs/1377.json), [#1391](solutions/graph/bfs/1391.json), [#1625](solutions/graph/bfs/1625.json), [#1654](solutions/graph/bfs/1654.json), [#1765](solutions/graph/bfs/1765.json), [#1905](solutions/graph/bfs/1905.json), [#1926](solutions/graph/bfs/1926.json) |
 | Graph | `graph/union-find` | [union-find_1](patterns/graph/union-find_1.py), [union-find_2](patterns/graph/union-find_2.py) | 22 | 2068 (1633–2765) | [#547](solutions/graph/union-find/547.json), [#684](solutions/graph/union-find/684.json), [#685](solutions/graph/union-find/685.json), [#721](solutions/graph/union-find/721.json), [#765](solutions/graph/union-find/765.json), [#803](solutions/graph/union-find/803.json), [#839](solutions/graph/union-find/839.json), [#924](solutions/graph/union-find/924.json), [#928](solutions/graph/union-find/928.json), [#947](solutions/graph/union-find/947.json), [#952](solutions/graph/union-find/952.json), [#959](solutions/graph/union-find/959.json), [#990](solutions/graph/union-find/990.json), [#1061](solutions/graph/union-find/1061.json), [#1202](solutions/graph/union-find/1202.json), [#1319](solutions/graph/union-find/1319.json), [#1559](solutions/graph/union-find/1559.json), [#1579](solutions/graph/union-find/1579.json), [#1627](solutions/graph/union-find/1627.json), [#1632](solutions/graph/union-find/1632.json), [#1697](solutions/graph/union-find/1697.json), [#1722](solutions/graph/union-find/1722.json) |
 | Graph | `graph/topo-sort` | [topo-sort_1](patterns/graph/topo-sort_1.py), [topo-sort_2](patterns/graph/topo-sort_2.py) | 9 | 2210 (1693–2583) | [#207](solutions/graph/topo-sort/207.json), [#210](solutions/graph/topo-sort/210.json), [#310](solutions/graph/topo-sort/310.json), [#802](solutions/graph/topo-sort/802.json), [#936](solutions/graph/topo-sort/936.json), [#1203](solutions/graph/topo-sort/1203.json), [#1462](solutions/graph/topo-sort/1462.json), [#1591](solutions/graph/topo-sort/1591.json), [#1857](solutions/graph/topo-sort/1857.json) |
-| Graph | `graph/dijkstra` | [dijkstra_1](patterns/graph/dijkstra_1.py), [dijkstra_2](patterns/graph/dijkstra_2.py) | 8 | 2025 (1846–2328) | [#407](solutions/graph/dijkstra/407.json), [#743](solutions/graph/dijkstra/743.json), [#778](solutions/graph/dijkstra/778.json), [#882](solutions/graph/dijkstra/882.json), [#1334](solutions/graph/dijkstra/1334.json), [#1514](solutions/graph/dijkstra/1514.json), [#1631](solutions/graph/dijkstra/1631.json), [#1786](solutions/graph/dijkstra/1786.json) |
+| Graph | `graph/dijkstra` | [dijkstra_1](patterns/graph/dijkstra_1.py), [dijkstra_2](patterns/graph/dijkstra_2.py) | 9 | 2081 (1846–2413) | [#407](solutions/graph/dijkstra/407.json), [#743](solutions/graph/dijkstra/743.json), [#778](solutions/graph/dijkstra/778.json), [#882](solutions/graph/dijkstra/882.json), [#1334](solutions/graph/dijkstra/1334.json), [#1514](solutions/graph/dijkstra/1514.json), [#1631](solutions/graph/dijkstra/1631.json), [#1786](solutions/graph/dijkstra/1786.json), [#1928](solutions/graph/dijkstra/1928.json) |
 | Graph | `graph/mst` | [mst_1](patterns/graph/mst_1.py), [mst_2](patterns/graph/mst_2.py) | 2 | 2215 (1858–2572) | [#1489](solutions/graph/mst/1489.json), [#1584](solutions/graph/mst/1584.json) |
 | Graph | `graph/bellman-ford` | [bellman-ford_1](patterns/graph/bellman-ford_1.py) | 1 | 1786 (1786–1786) | [#787](solutions/graph/bellman-ford/787.json) |
 | Graph | `graph/hierholzer` | [hierholzer_1](patterns/graph/hierholzer_1.py) | 2 | 2274 (2274–2274) | [#332](solutions/graph/hierholzer/332.json), [#753](solutions/graph/hierholzer/753.json) |
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 672 | **Rating Avg (Min–Max)**: 1583 (1084–3018)
+- **Count**: 676 | **Rating Avg (Min–Max)**: 1584 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -834,3 +834,7 @@
 - [#1920 Build Array from Permutation](solutions/misc/1920.json) (Rating: 1160.4)
 - [#1921 Eliminate Maximum Number of Monsters](solutions/misc/1921.json) (Rating: 1527.7)
 - [#1925 Count Square Sum Triples](solutions/misc/1925.json) (Rating: 1323.8)
+- [#1927 Sum Game](solutions/misc/1927.json) (Rating: 2004.5)
+- [#1929 Concatenation of Array](solutions/misc/1929.json) (Rating: 1132.7)
+- [#1930 Unique Length-3 Palindromic Subsequences](solutions/misc/1930.json) (Rating: 1533.3)
+- [#1931 Painting a Grid With Three Different Colors](solutions/misc/1931.json) (Rating: 2170.0)
