@@ -1,0 +1,89 @@
+{
+  "problemId": 1713,
+  "titleSlug": "minimum-operations-to-make-a-subsequence",
+  "title": "Minimum Operations to Make a Subsequence",
+  "titleZh": "得到子序列的最少操作次數",
+  "difficulty": "Hard",
+  "rating": 2351.0,
+  "contest": "Weekly Contest 222",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-operations-to-make-a-subsequence/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Greedy",
+    "Longest Increasing Subsequence"
+  ],
+  "patternIds": [
+    "dp/lis"
+  ],
+  "templateVariant": "patterns/dp/lis_2.py",
+  "variableMapping": {
+    "target": "元素皆相異的目標整數陣列",
+    "arr": "可執行插入操作的原始整數陣列",
+    "pos": "記錄 target 各數值對應索引的雜湊表",
+    "end_deck": "耐心排序牌堆頂端陣列，維護各長度嚴格遞增索引子序列的最小結尾值",
+    "val": "目前走訪到的 arr 元素值",
+    "num": "目前元素對應於 target 中的索引值",
+    "idx": "透過二分搜尋找到第一個大於等於目前索引的牌堆位置"
+  },
+  "complexity": {
+    "time": "O(m + n log m)",
+    "space": "O(m)"
+  },
+  "summary": "由於 target 中的元素皆相異，欲使 target 成為 arr 的子序列，最少插入次數即為 target 長度減去兩陣列的最長共同子序列（LCS）長度。先建立雜湊表變數 pos 將 target 的每個數值對應至其索引，再走訪 arr，忽略不存在於 target 的元素，並將剩餘元素轉換為對應的索引值 num。問題隨即化約為在轉換後的索引序列中尋找最長嚴格遞增子序列（LIS），套用耐心排序搭配二分搜尋模板（lis_2.py）的演算法維護牌堆陣列 end_deck，最後回傳 len(target) - len(end_deck)。設 m = len(target)、n = len(arr)，時間複雜度為 O(m + n log m)，空間複雜度為 O(m)。",
+  "entryPoint": "minOperations",
+  "devPreview": [
+    "import bisect",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperations(self, target: List[int], arr: List[int]) -> int:",
+    "        pos = {val: i for i, val in enumerate(target)}  # <- [NEW] 將 target 中各相異數值映射至其對應索引",
+    "        end_deck: List[int] = []",
+    "",
+    "        for val in arr:",
+    "            if val not in pos:  # <- [NEW] 跳過未出現在 target 中的元素",
+    "                continue",
+    "            num = pos[val]  # <- [NEW] 將數值轉換為其在 target 中的索引以化約為 LIS 問題",
+    "            idx = bisect.bisect_left(end_deck, num)",
+    "            if idx == len(end_deck):",
+    "                end_deck.append(num)",
+    "            else:",
+    "                end_deck[idx] = num",
+    "",
+    "        return len(target) - len(end_deck)  # <- [MOD] 最少插入次數為 target 長度減去最長嚴格遞增索引子序列長度"
+  ],
+  "annotatedCode": "import bisect\nfrom typing import List\n\n\nclass Solution:\n    def minOperations(self, target: List[int], arr: List[int]) -> int:\n        [[new|pos = {val: i for i, val in enumerate(target)}|Map each distinct target value to its index|將 target 中各相異數值映射至其對應索引]]\n        end_deck: List[int] = []\n\n        for val in arr:\n            [[new|if val not in pos:|Skip elements absent from target|跳過未出現在 target 中的元素]]\n                continue\n            [[new|num = pos[val]|Convert value to its index in target for LIS reduction|將數值轉換為其在 target 中的索引以化約為 LIS 問題]]\n            idx = bisect.bisect_left(end_deck, num)\n            if idx == len(end_deck):\n                end_deck.append(num)\n            else:\n                end_deck[idx] = num\n\n        [[mod|return len(target) - len(end_deck)|Minimum insertions equal target length minus LIS length|最少插入次數為 target 長度減去最長嚴格遞增索引子序列長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "target": [5, 1, 3],
+        "arr": [9, 4, 2, 3, 4]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "target": [6, 4, 8, 1, 3, 2],
+        "arr": [4, 7, 6, 2, 3, 8, 6, 1]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "target": [1, 2, 3],
+        "arr": [4, 5, 6]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "target": [1, 2, 3],
+        "arr": [0, 1, 5, 2, 9, 3]
+      },
+      "expected": 0
+    }
+  ]
+}

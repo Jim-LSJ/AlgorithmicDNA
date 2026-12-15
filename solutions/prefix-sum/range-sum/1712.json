@@ -1,0 +1,109 @@
+{
+  "problemId": 1712,
+  "titleSlug": "ways-to-split-array-into-three-subarrays",
+  "title": "Ways to Split Array Into Three Subarrays",
+  "titleZh": "將陣列分成三個子陣列的方案數",
+  "difficulty": "Medium",
+  "rating": 2078.7,
+  "contest": "Weekly Contest 222",
+  "leetcodeUrl": "https://leetcode.com/problems/ways-to-split-array-into-three-subarrays/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列",
+    "MOD": "結果取餘數的模數常數 10^9 + 7",
+    "n": "輸入陣列的長度",
+    "prefix": "長度為 n + 1 的一維前綴和陣列，記錄前 k 個元素的累計總和",
+    "i": "建表時的陣列索引，以及枚舉第一切點的位置（左段元素個數）",
+    "num": "建構前綴和時當前遍歷到的陣列元素",
+    "total": "整個陣列所有元素的總和",
+    "ans": "合法三分法方案總數（對 10^9 + 7 取餘）",
+    "lo": "滿足中段總和大於等於左段的最小第二切點索引",
+    "hi": "滿足中段總和小於等於右段的最大第二切點索引加一（開區間上界）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求將非負整數陣列分割為三個非空連續子陣列 left、mid、right，並滿足 sum(left) <= sum(mid) <= sum(right)。我們先套用一維前綴和模板建立陣列 prefix，使任意區間和可在 O(1) 時間內查詢；設第一切點為索引 i（1 <= i <= n - 2）、第二切點為索引 j（i + 1 <= j <= n - 1），則三段總和分別為 prefix[i]、prefix[j] - prefix[i] 與 total - prefix[j]。將兩個不等式化簡後可得 2 * prefix[i] <= prefix[j] <= (total + prefix[i]) // 2。由於輸入元素皆非負，前綴和陣列具備單調非遞減性質，固定第一切點 i 後，若 prefix[i] * 3 > total 可直接剪枝跳出迴圈，否則透過 bisect_left 與 bisect_right 函式在區間 [i + 1, n) 上以二分搜尋找出合法第二切點 j 的上下界 lo 與 hi，並將 max(0, hi - lo) 累加至結果變數 ans（對 10^9 + 7 取餘）。整體演算法時間複雜度為 O(n log n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "waysToSplit",
+  "devPreview": [
+    "import bisect",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def waysToSplit(self, nums: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(nums)",
+    "        prefix = [0] * (n + 1)",
+    "        for i, num in enumerate(nums):",
+    "            prefix[i + 1] = prefix[i] + num",
+    "",
+    "        total = prefix[n]",
+    "        ans = 0",
+    "        for i in range(1, n - 1):",
+    "            if prefix[i] * 3 > total:  # <- [NEW] 當左段總和超過全體三分之一時提前剪枝",
+    "                break",
+    "            lo = bisect.bisect_left(prefix, 2 * prefix[i], i + 1, n)  # <- [MOD] 二分搜尋第二切點下界，確保中段總和大於等於左段",
+    "            hi = bisect.bisect_right(prefix, (total + prefix[i]) // 2, i + 1, n)  # <- [MOD] 二分搜尋第二切點上界（開區間），確保中段總和小於等於右段",
+    "            if hi > lo:",
+    "                ans = (ans + hi - lo) % MOD  # <- [NEW] 累加當前第一切點對應的合法第二切點數量並對 10^9 + 7 取餘",
+    "        return ans"
+  ],
+  "annotatedCode": "import bisect\nfrom typing import List\n\n\nclass Solution:\n    def waysToSplit(self, nums: List[int]) -> int:\n        MOD = 10**9 + 7\n        n = len(nums)\n        prefix = [0] * (n + 1)\n        for i, num in enumerate(nums):\n            prefix[i + 1] = prefix[i] + num\n\n        total = prefix[n]\n        ans = 0\n        for i in range(1, n - 1):\n            [[new|if prefix[i] * 3 > total:|Prune early when left sum exceeds one-third of total|當左段總和超過全體三分之一時提前剪枝]]\n                break\n            [[mod|lo = bisect.bisect_left(prefix, 2 * prefix[i], i + 1, n)|Binary search lower bound for second cut where mid sum >= left sum|二分搜尋第二切點下界，確保中段總和大於等於左段]]\n            [[mod|hi = bisect.bisect_right(prefix, (total + prefix[i]) // 2, i + 1, n)|Binary search exclusive upper bound where mid sum <= right sum|二分搜尋第二切點上界（開區間），確保中段總和小於等於右段]]\n            if hi > lo:\n                [[new|ans = (ans + hi - lo) % MOD|Accumulate valid second-cut count for current first cut modulo 10^9 + 7|累加當前第一切點對應的合法第二切點數量並對 10^9 + 7 取餘]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          2,
+          2,
+          5,
+          0
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}
