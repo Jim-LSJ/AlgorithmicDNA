@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1954`
-- **Solved Problems**: `1495` (total solution entries: `1496`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `458`
+- **Next Problem ID**: `1960`
+- **Solved Problems**: `1500` (total solution entries: `1501`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `459`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -96,7 +96,7 @@
 | Binary Search | `binary-search/standard` | [standard_1](patterns/binary-search/standard_1.py) | 4 | - | [#4](solutions/binary-search/standard/4.json), [#74](solutions/binary-search/standard/74.json), [#374](solutions/binary-search/standard/374.json), [#704](solutions/binary-search/standard/704.json) |
 | Binary Search | `binary-search/bound` | [bound_1](patterns/binary-search/bound_1.py), [bound_2](patterns/binary-search/bound_2.py) | 24 | 1572 (1179–2214) | [#34](solutions/binary-search/bound/34.json), [#35](solutions/binary-search/bound/35.json), [#162](solutions/binary-search/bound/162.json), [#275](solutions/binary-search/bound/275.json), [#436](solutions/binary-search/bound/436.json), [#475](solutions/binary-search/bound/475.json), [#497](solutions/binary-search/bound/497.json), [#528](solutions/binary-search/bound/528.json), [#540](solutions/binary-search/bound/540.json), [#658](solutions/binary-search/bound/658.json), [#744](solutions/binary-search/bound/744.json), [#852](solutions/binary-search/bound/852.json), [#911](solutions/binary-search/bound/911.json), [#981](solutions/binary-search/bound/981.json), [#1095](solutions/binary-search/bound/1095.json), [#1146](solutions/binary-search/bound/1146.json), [#1170](solutions/binary-search/bound/1170.json), [#1287](solutions/binary-search/bound/1287.json), [#1337](solutions/binary-search/bound/1337.json), [#1385](solutions/binary-search/bound/1385.json), [#1539](solutions/binary-search/bound/1539.json), [#1818](solutions/binary-search/bound/1818.json), [#1889](solutions/binary-search/bound/1889.json), [#1901](solutions/binary-search/bound/1901.json) |
 | Binary Search | `binary-search/rotated-array` | [rotated-array_1](patterns/binary-search/rotated-array_1.py), [rotated-array_2](patterns/binary-search/rotated-array_2.py) | 4 | - | [#33](solutions/binary-search/rotated-array/33.json), [#81](solutions/binary-search/rotated-array/81.json), [#153](solutions/binary-search/rotated-array/153.json), [#154](solutions/binary-search/rotated-array/154.json) |
-| Binary Search | `binary-search/solution-space` | [solution-space_1](patterns/binary-search/solution-space_1.py), [solution-space_2](patterns/binary-search/solution-space_2.py) | 25 | 1961 (1542–2661) | [#69](solutions/binary-search/solution-space/69.json), [#278](solutions/binary-search/solution-space/278.json), [#367](solutions/binary-search/solution-space/367.json), [#378](solutions/binary-search/solution-space/378.json), [#410](solutions/binary-search/solution-space/410.json), [#441](solutions/binary-search/solution-space/441.json), [#668](solutions/binary-search/solution-space/668.json), [#719](solutions/binary-search/solution-space/719.json), [#793](solutions/binary-search/solution-space/793.json), [#875](solutions/binary-search/solution-space/875.json), [#878](solutions/binary-search/solution-space/878.json), [#1011](solutions/binary-search/solution-space/1011.json), [#1044](solutions/binary-search/solution-space/1044.json), [#1201](solutions/binary-search/solution-space/1201.json), [#1283](solutions/binary-search/solution-space/1283.json), [#1300](solutions/binary-search/solution-space/1300.json), [#1482](solutions/binary-search/solution-space/1482.json), [#1552](solutions/binary-search/solution-space/1552.json), [#1648](solutions/binary-search/solution-space/1648.json), [#1739](solutions/binary-search/solution-space/1739.json), [#1760](solutions/binary-search/solution-space/1760.json), [#1802](solutions/binary-search/solution-space/1802.json), [#1870](solutions/binary-search/solution-space/1870.json), [#1898](solutions/binary-search/solution-space/1898.json), [#1923](solutions/binary-search/solution-space/1923.json) |
+| Binary Search | `binary-search/solution-space` | [solution-space_1](patterns/binary-search/solution-space_1.py), [solution-space_2](patterns/binary-search/solution-space_2.py) | 26 | 1950 (1542–2661) | [#69](solutions/binary-search/solution-space/69.json), [#278](solutions/binary-search/solution-space/278.json), [#367](solutions/binary-search/solution-space/367.json), [#378](solutions/binary-search/solution-space/378.json), [#410](solutions/binary-search/solution-space/410.json), [#441](solutions/binary-search/solution-space/441.json), [#668](solutions/binary-search/solution-space/668.json), [#719](solutions/binary-search/solution-space/719.json), [#793](solutions/binary-search/solution-space/793.json), [#875](solutions/binary-search/solution-space/875.json), [#878](solutions/binary-search/solution-space/878.json), [#1011](solutions/binary-search/solution-space/1011.json), [#1044](solutions/binary-search/solution-space/1044.json), [#1201](solutions/binary-search/solution-space/1201.json), [#1283](solutions/binary-search/solution-space/1283.json), [#1300](solutions/binary-search/solution-space/1300.json), [#1482](solutions/binary-search/solution-space/1482.json), [#1552](solutions/binary-search/solution-space/1552.json), [#1648](solutions/binary-search/solution-space/1648.json), [#1739](solutions/binary-search/solution-space/1739.json), [#1760](solutions/binary-search/solution-space/1760.json), [#1802](solutions/binary-search/solution-space/1802.json), [#1870](solutions/binary-search/solution-space/1870.json), [#1898](solutions/binary-search/solution-space/1898.json), [#1923](solutions/binary-search/solution-space/1923.json), [#1954](solutions/binary-search/solution-space/1954.json) |
 | Interval | `interval/merge` | [merge_1](patterns/interval/merge_1.py) | 4 | 1806 (1375–2236) | [#56](solutions/interval/merge/56.json), [#57](solutions/interval/merge/57.json), [#850](solutions/interval/merge/850.json), [#1288](solutions/interval/merge/1288.json) |
 | Interval | `interval/max-non-overlapping` | [max-non-overlapping_1](patterns/interval/max-non-overlapping_1.py) | 4 | 2379 (2379–2379) | [#435](solutions/interval/max-non-overlapping/435.json), [#452](solutions/interval/max-non-overlapping/452.json), [#646](solutions/interval/max-non-overlapping/646.json), [#757](solutions/interval/max-non-overlapping/757.json) |
 | Interval | `interval/max-overlap` | [max-overlap_1](patterns/interval/max-overlap_1.py), [max-overlap_2](patterns/interval/max-overlap_2.py) | 4 | 1441 (1441–1441) | [#218](solutions/interval/max-overlap/218.json), [#731](solutions/interval/max-overlap/731.json), [#732](solutions/interval/max-overlap/732.json), [#1094](solutions/interval/max-overlap/1094.json) |
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 689 | **Rating Avg (Min–Max)**: 1589 (1084–3018)
+- **Count**: 693 | **Rating Avg (Min–Max)**: 1591 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -851,3 +851,7 @@
 - [#1948 Delete Duplicate Folders in System](solutions/misc/1948.json) (Rating: 2533.8)
 - [#1952 Three Divisors](solutions/misc/1952.json) (Rating: 1203.8)
 - [#1953 Maximum Number of Weeks for Which You Can Work](solutions/misc/1953.json) (Rating: 1803.8)
+- [#1955 Count Number of Special Subsequences](solutions/misc/1955.json) (Rating: 2125.3)
+- [#1957 Delete Characters to Make Fancy String](solutions/misc/1957.json) (Rating: 1357.7)
+- [#1958 Check if Move is Legal](solutions/misc/1958.json) (Rating: 1658.6)
+- [#1959 Minimum Total Space Wasted With K Resizing Operations](solutions/misc/1959.json) (Rating: 2310.4)
