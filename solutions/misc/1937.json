@@ -1,0 +1,122 @@
+{
+  "problemId": 1937,
+  "titleSlug": "maximum-number-of-points-with-cost",
+  "title": "Maximum Number of Points with Cost",
+  "titleZh": "扣分後的最大得分",
+  "difficulty": "Medium",
+  "rating": 2105.8,
+  "contest": "Weekly Contest 250",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-points-with-cost/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "points": "輸入的 m x n 整數分數矩陣",
+    "n": "矩陣的欄數",
+    "dp": "紀錄上一列各欄所能達成的最大得分陣列",
+    "row": "目前正在轉移計算的列分數清單",
+    "best": "暫存目前列各欄最佳轉移得分的陣列",
+    "left_best": "由左至右掃描時考量移動扣分後的最佳累積得分",
+    "c": "目前處理的欄位索引",
+    "right_best": "由右至左掃描時考量移動扣分後的最佳累積得分"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在 m x n 的分數矩陣中逐列挑選一格，最大化總得分減去相鄰列欄位索引距離的總扣分。若直接對每個欄位枚舉上一列所有來源欄位進行轉移，時間複雜度為 O(m * n^2)，在 m * n <= 10^5 時會超時。透過拆分絕對值 |c - k| 為左側來源（k <= c）與右側來源（k >= c），我們可以採用逐列動態規劃搭配左右雙向滑動最大值掃描演算法將每列轉移壓縮至 O(n)。實作上以第一列初始化一維陣列 dp，處理每一列時先由左至右維護變數 left_best = max(left_best - 1, dp[c]) 以記錄所有來自左方或正上方的最佳轉移值，再由右至左維護變數 right_best = max(right_best - 1, dp[c]) 並與左掃描結果取最大值，加上目前格子的分數即完成該列轉移。最後回傳最後一列 dp 中的最大值，總時間複雜度為 O(m * n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "maxPoints",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxPoints(self, points: List[List[int]]) -> int:",
+    "        n = len(points[0])",
+    "        dp = list(points[0])  # <- [NEW] 以第一列分數初始化各欄的起始最大得分",
+    "",
+    "        for row in points[1:]:",
+    "            best = [0] * n",
+    "            left_best = 0",
+    "            for c in range(n):",
+    "                left_best = max(left_best - 1, dp[c])  # <- [NEW] 由左至右掃描並維護考量扣分後的左側最佳轉移得分",
+    "                best[c] = left_best",
+    "",
+    "            right_best = 0",
+    "            for c in range(n - 1, -1, -1):",
+    "                right_best = max(right_best - 1, dp[c])  # <- [NEW] 由右至左掃描並維護考量扣分後的右側最佳轉移得分",
+    "                best[c] = row[c] + max(best[c], right_best)  # <- [NEW] 結合左右雙向最佳轉移值與目前格子分數更新得分",
+    "",
+    "            dp = best",
+    "",
+    "        return max(dp)  # <- [NEW] 回傳最後一列所有欄位中可達成的最大總得分"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxPoints(self, points: List[List[int]]) -> int:\n        n = len(points[0])\n        [[new|dp = list(points[0])|Initialize DP array with the first row points|以第一列分數初始化各欄的起始最大得分]]\n\n        for row in points[1:]:\n            best = [0] * n\n            left_best = 0\n            for c in range(n):\n                [[new|left_best = max(left_best - 1, dp[c])|Sweep left-to-right tracking best previous score minus column distance|由左至右掃描並維護考量扣分後的左側最佳轉移得分]]\n                best[c] = left_best\n\n            right_best = 0\n            for c in range(n - 1, -1, -1):\n                [[new|right_best = max(right_best - 1, dp[c])|Sweep right-to-left tracking best previous score minus column distance|由右至左掃描並維護考量扣分後的右側最佳轉移得分]]\n                [[new|best[c] = row[c] + max(best[c], right_best)|Add current cell points to the maximum of left and right transitions|結合左右雙向最佳轉移值與目前格子分數更新得分]]\n\n            dp = best\n\n        [[new|return max(dp)|Return the maximum achievable score from the final row|回傳最後一列所有欄位中可達成的最大總得分]]\n",
+  "testCases": [
+    {
+      "input": {
+        "points": [
+          [1, 2, 3],
+          [1, 5, 1],
+          [3, 1, 1]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "points": [
+          [1, 5],
+          [2, 3],
+          [4, 2]
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "points": [
+          [4, 1, 7, 2]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "points": [
+          [5],
+          [3],
+          [8],
+          [2]
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "points": [
+          [0, 3, 0, 4, 2],
+          [5, 4, 2, 4, 1],
+          [5, 0, 0, 5, 1],
+          [2, 0, 1, 0, 3]
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "points": [
+          [10, 0, 0, 0],
+          [0, 0, 0, 10]
+        ]
+      },
+      "expected": 17
+    }
+  ]
+}

@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1932`
-- **Solved Problems**: `1480` (total solution entries: `1481`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `451`
+- **Next Problem ID**: `1939`
+- **Solved Problems**: `1485` (total solution entries: `1486`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `453`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 676 | **Rating Avg (Min–Max)**: 1584 (1084–3018)
+- **Count**: 681 | **Rating Avg (Min–Max)**: 1588 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -838,3 +838,8 @@
 - [#1929 Concatenation of Array](solutions/misc/1929.json) (Rating: 1132.7)
 - [#1930 Unique Length-3 Palindromic Subsequences](solutions/misc/1930.json) (Rating: 1533.3)
 - [#1931 Painting a Grid With Three Different Colors](solutions/misc/1931.json) (Rating: 2170.0)
+- [#1932 Merge BSTs to Create Single BST](solutions/misc/1932.json) (Rating: 2483.9)
+- [#1935 Maximum Number of Words You Can Type](solutions/misc/1935.json) (Rating: 1226.8)
+- [#1936 Add Minimum Number of Rungs](solutions/misc/1936.json) (Rating: 1322.6)
+- [#1937 Maximum Number of Points with Cost](solutions/misc/1937.json) (Rating: 2105.8)
+- [#1938 Maximum Genetic Difference Query](solutions/misc/1938.json) (Rating: 2502.5)
