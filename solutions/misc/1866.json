@@ -1,0 +1,96 @@
+{
+  "problemId": 1866,
+  "titleSlug": "number-of-ways-to-rearrange-sticks-with-k-sticks-visible",
+  "title": "Number of Ways to Rearrange Sticks With K Sticks Visible",
+  "titleZh": "恰有 K 根木棍可以看到的排列數目",
+  "difficulty": "Hard",
+  "rating": 2333.1,
+  "contest": "Weekly Contest 241",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-to-rearrange-sticks-with-k-sticks-visible/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Combinatorics"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "木棍總數",
+    "k": "從左側恰可看到的木棍目標數量",
+    "MOD": "結果取餘數用的模數 10^9 + 7",
+    "dp": "一維滾動動態規劃陣列，記錄可見特定根數的排列數",
+    "i": "目前納入排列的木棍數量",
+    "j": "從左側可見的木棍數量"
+  },
+  "complexity": {
+    "time": "O(n * k)",
+    "space": "O(k)"
+  },
+  "summary": "本題等價於求第一類無號史特靈數（Unsigned Stirling Numbers of the First Kind）。考慮將長度為 1 至 i 的 i 根木棍進行排列，先固定前 i - 1 根較長木棍的相對順序，再決定最短木棍的插入位置：若將最短木棍放在最左側，它必然從左側可見，對應前 i - 1 根木棍恰見 j - 1 根的情況，貢獻 dp[i - 1][j - 1]；若將最短木棍插在任意較長木棍的右側（共有 i - 1 個位置），它必然被左側較長木棍遮擋而不可見，對應前 i - 1 根木棍已見 j 根的情況，貢獻 (i - 1) * dp[i - 1][j]。由此得到轉移式 dp[i][j] = (dp[i - 1][j - 1] + (i - 1) * dp[i - 1][j]) % MOD。由於每層僅依賴上一層的 j 與 j - 1，可壓縮為長度 k + 1 的一維滾動陣列，初始化 dp[1] = 1（1 根木棍恰見 1 根），接著從 i = 2 遞推至 n，內層由 min(i, k) 倒序更新至 1，最終回傳 dp[k]。時間複雜度為 O(n * k)，空間複雜度為 O(k)。",
+  "entryPoint": "rearrangeSticks",
+  "devPreview": [
+    "class Solution:",
+    "    def rearrangeSticks(self, n: int, k: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        dp = [0] * (k + 1)",
+    "        dp[1] = 1  # <- [NEW] 基底條件：1 根木棍恰有 1 種排列能看到 1 根",
+    "        for i in range(2, n + 1):",
+    "            for j in range(min(i, k), 0, -1):  # <- [NEW] 由大到小倒序遍歷 j，以一維滾動陣列原地更新狀態",
+    "                dp[j] = (dp[j - 1] + (i - 1) * dp[j]) % MOD  # <- [NEW] 最短木棍放最左側可見，放其餘 i - 1 個位置則被遮擋",
+    "        return dp[k]"
+  ],
+  "annotatedCode": "class Solution:\n    def rearrangeSticks(self, n: int, k: int) -> int:\n        MOD = 10**9 + 7\n        dp = [0] * (k + 1)\n        [[new|dp[1] = 1|Base case: 1 stick has exactly 1 arrangement with 1 visible|基底條件：1 根木棍恰有 1 種排列能看到 1 根]]\n        for i in range(2, n + 1):\n            [[new|for j in range(min(i, k), 0, -1):|Iterate j backward to reuse 1D rolling DP array in-place|由大到小倒序遍歷 j，以一維滾動陣列原地更新狀態]]\n                [[new|dp[j] = (dp[j - 1] + (i - 1) * dp[j]) % MOD|Shortest stick at leftmost is visible; in other i - 1 slots it is hidden|最短木棍放最左側可見，放其餘 i - 1 個位置則被遮擋]]\n        return dp[k]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 5,
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 20,
+        "k": 11
+      },
+      "expected": 647427950
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "k": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 4,
+        "k": 2
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "n": 100,
+        "k": 50
+      },
+      "expected": 768969154
+    }
+  ]
+}

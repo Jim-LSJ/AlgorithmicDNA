@@ -1,0 +1,147 @@
+{
+  "problemId": 1870,
+  "titleSlug": "minimum-speed-to-arrive-on-time",
+  "title": "Minimum Speed to Arrive on Time",
+  "titleZh": "準時到達的列車最小時速",
+  "difficulty": "Medium",
+  "rating": 1675.8,
+  "contest": "Weekly Contest 242",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-speed-to-arrive-on-time/",
+  "officialTags": [
+    "Array",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "n": "列車總班數",
+    "hour_cents": "時限轉為百分之一小時的精確整數",
+    "is_feasible": "單調可行性驗算函式，判斷給定時速能否於時限內抵達",
+    "speed": "可行性檢查中的候選正整數時速",
+    "total_hours": "前 n - 1 班列車無條件進位後的累計整點時數",
+    "low": "二分搜尋下界 1（最小正整數時速）",
+    "high": "二分搜尋上界 10^7（題目保證的最大可能時速）",
+    "left": "半開搜尋區間的左邊界，最終收斂於最小可行時速",
+    "right": "半開搜尋區間的右邊界（不含），初始為上界加 1",
+    "mid": "當前二分測試的候選時速"
+  },
+  "complexity": {
+    "time": "O(n log(10^7))",
+    "space": "O(1)"
+  },
+  "summary": "在時速值域 [1, 10^7] 上套用最小可行解二分搜尋（solution-space_1）。由於時限 hour 最多僅有兩位小數，先將其轉為精確整數 hour_cents = round(hour * 100) 以徹底杜絕浮點誤差；前 n - 1 班列車每班至少耗時 1 小時且最後一班耗時大於 0，因此若 hour_cents <= (n - 1) * 100 必無解，直接回傳 -1。可行性函式以整數無條件進位累加前 n - 1 班列車的整點時數，再透過交叉相乘 (total_hours * speed + dist[-1]) * 100 <= hour_cents * speed 純整數驗算是否準時。總耗時隨時速單調遞減，經半開區間二分收斂即可在 O(n log(10^7)) 時間與 O(1) 額外空間內求得最小可行時速。",
+  "entryPoint": "minSpeedOnTime",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minSpeedOnTime(self, dist: List[int], hour: float) -> int:",
+    "        n = len(dist)",
+    "        hour_cents = round(hour * 100)  # <- [NEW] 將時限轉為百分之一小時的精確整數，避免浮點誤差",
+    "        if hour_cents <= (n - 1) * 100:  # <- [NEW] 前 n - 1 班列車至少各耗 1 小時，若時限不足則直接無解",
+    "            return -1",
+    "",
+    "        def is_feasible(speed: int) -> bool:",
+    "            total_hours = sum((dist[i] + speed - 1) // speed for i in range(n - 1))  # <- [NEW] 以整數無條件進位累加前 n - 1 班列車所需整點時數",
+    "            return (total_hours * speed + dist[-1]) * 100 <= hour_cents * speed  # <- [NEW] 交叉相乘以純整數驗算總耗時是否不超過時限",
+    "",
+    "        low, high = 1, 10**7  # <- [MOD] 設定時速搜尋上下界 [1, 10^7] 涵蓋題目保證的答案範圍",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minSpeedOnTime(self, dist: List[int], hour: float) -> int:\n        n = len(dist)\n        [[new|hour_cents = round(hour * 100)|Convert hour to exact integer hundredths to avoid floating-point error|將時限轉為百分之一小時的精確整數，避免浮點誤差]]\n        [[new|if hour_cents <= (n - 1) * 100:|Early exit when even infinite speed cannot finish within hour|前 n - 1 班列車至少各耗 1 小時，若時限不足則直接無解]]\n            return -1\n\n        def is_feasible(speed: int) -> bool:\n            [[new|total_hours = sum((dist[i] + speed - 1) // speed for i in range(n - 1))|Sum ceiling hours for the first n - 1 trains using integer arithmetic|以整數無條件進位累加前 n - 1 班列車所需整點時數]]\n            [[new|return (total_hours * speed + dist[-1]) * 100 <= hour_cents * speed|Cross-multiply to check total arrival time exactly without float division|交叉相乘以純整數驗算總耗時是否不超過時限]]\n\n        [[mod|low, high = 1, 10**7|Set speed search bounds [1, 10^7] matching problem constraints|設定時速搜尋上下界 [1, 10^7] 涵蓋題目保證的答案範圍]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "dist": [
+          1,
+          3,
+          2
+        ],
+        "hour": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "dist": [
+          1,
+          3,
+          2
+        ],
+        "hour": 2.7
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "dist": [
+          1,
+          3,
+          2
+        ],
+        "hour": 1.9
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "dist": [
+          1,
+          1,
+          100000
+        ],
+        "hour": 2.01
+      },
+      "expected": 10000000
+    },
+    {
+      "input": {
+        "dist": [
+          5
+        ],
+        "hour": 1.5
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "dist": [
+          1,
+          3,
+          2
+        ],
+        "hour": 2.0
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "dist": [
+          1,
+          1
+        ],
+        "hour": 1.0
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "dist": [
+          100000
+        ],
+        "hour": 100000.0
+      },
+      "expected": 1
+    }
+  ]
+}
