@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1820`
-- **Solved Problems**: `1395` (total solution entries: `1396`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `424`
+- **Next Problem ID**: `1828`
+- **Solved Problems**: `1400` (total solution entries: `1401`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `427`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 612 | **Rating Avg (Min–Max)**: 1567 (1084–3018)
+- **Count**: 617 | **Rating Avg (Min–Max)**: 1568 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -774,3 +774,8 @@
 - [#1815 Maximum Number of Groups Getting Fresh Donuts](solutions/misc/1815.json) (Rating: 2559.4)
 - [#1816 Truncate Sentence](solutions/misc/1816.json) (Rating: 1235.6)
 - [#1817 Finding the Users Active Minutes](solutions/misc/1817.json) (Rating: 1360.3)
+- [#1822 Sign of the Product of an Array](solutions/misc/1822.json) (Rating: 1209.7)
+- [#1823 Find the Winner of the Circular Game](solutions/misc/1823.json) (Rating: 1412.3)
+- [#1824 Minimum Sideway Jumps](solutions/misc/1824.json) (Rating: 1778.5)
+- [#1825 Finding MK Average](solutions/misc/1825.json) (Rating: 2395.9)
+- [#1827 Minimum Operations to Make the Array Increasing](solutions/misc/1827.json) (Rating: 1314.9)
