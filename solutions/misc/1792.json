@@ -1,0 +1,150 @@
+{
+  "problemId": 1792,
+  "titleSlug": "maximum-average-pass-ratio",
+  "title": "Maximum Average Pass Ratio",
+  "titleZh": "最大平均通過率",
+  "difficulty": "Medium",
+  "rating": 1818.0,
+  "contest": "Weekly Contest 232",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-average-pass-ratio/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "classes": "各班級的初始通過人數與總人數清單",
+    "extraStudents": "可自由分配的必通過額外學生人數",
+    "gain": "計算單一班級加入一名必通過學生後的通過率邊際增益函式",
+    "passed": "該班級目前通過考試的學生人數",
+    "total": "該班級目前的總學生人數",
+    "heap": "以負邊際增益為鍵值維護的最大堆積優先佇列"
+  },
+  "complexity": {
+    "time": "O((n + k) log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用貪心法（Greedy）搭配最大堆積（Max-Heap）。對任一班級 (passed, total) 而言，加入一名必通過學生所帶來的通過率邊際增益為 gain(passed, total) = (passed + 1) / (total + 1) - passed / total = (total - passed) / (total * (total + 1))。隨著同一班級持續加入必通過學生，其邊際增益呈現嚴格遞減（報酬遞減性質），因此每一步貪心地將下一名額外學生分配給當前邊際增益最大的班級，必能最大化所有班級的通過率總和與平均通過率。實作上將負邊際增益與班級人數存入 Python 的最小堆積以模擬最大堆積，先以 O(n) 建堆，再執行 k = extraStudents 次 heapreplace 更新堆頂班級的通過人數、總人數與新邊際增益，每次耗時 O(log n)。最終加總堆積中各班級通過率並除以班級數 n，總時間複雜度為 O((n + k) log n)，空間複雜度為 O(n)。",
+  "entryPoint": "maxAverageRatio",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxAverageRatio(self, classes: List[List[int]], extraStudents: int) -> float:",
+    "        def gain(passed: int, total: int) -> float:",
+    "            return (passed + 1) / (total + 1) - passed / total  # <- [NEW] 計算加入一名必通過學生後的通過率邊際增益",
+    "",
+    "        heap = [(-gain(passed, total), passed, total) for passed, total in classes]  # <- [NEW] 以負邊際增益建構最大堆積元素清單",
+    "        heapq.heapify(heap)",
+    "",
+    "        for _ in range(extraStudents):",
+    "            _, passed, total = heap[0]",
+    "            passed += 1",
+    "            total += 1",
+    "            heapq.heapreplace(heap, (-gain(passed, total), passed, total))  # <- [NEW] 貪心分配給堆頂班級並以新邊際增益原地替換堆頂",
+    "",
+    "        return sum(passed / total for _, passed, total in heap) / len(classes)  # <- [NEW] 加總最終各班通過率並除以班級數求最大平均通過率"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def maxAverageRatio(self, classes: List[List[int]], extraStudents: int) -> float:\n        def gain(passed: int, total: int) -> float:\n            [[new|return (passed + 1) / (total + 1) - passed / total|Compute marginal pass-ratio gain from adding one passing student|計算加入一名必通過學生後的通過率邊際增益]]\n\n        [[new|heap = [(-gain(passed, total), passed, total) for passed, total in classes]|Build max-heap entries keyed by negated marginal gain|以負邊際增益建構最大堆積元素清單]]\n        heapq.heapify(heap)\n\n        for _ in range(extraStudents):\n            _, passed, total = heap[0]\n            passed += 1\n            total += 1\n            [[new|heapq.heapreplace(heap, (-gain(passed, total), passed, total))|Greedily assign student to top class and replace heap root with updated gain|貪心分配給堆頂班級並以新邊際增益原地替換堆頂]]\n\n        [[new|return sum(passed / total for _, passed, total in heap) / len(classes)|Sum final class pass ratios and divide by class count|加總最終各班通過率並除以班級數求最大平均通過率]]\n",
+  "testCases": [
+    {
+      "input": {
+        "classes": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "extraStudents": 2
+      },
+      "expected": 0.7833333,
+      "floatTolerance": 1e-05
+    },
+    {
+      "input": {
+        "classes": [
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            2,
+            10
+          ]
+        ],
+        "extraStudents": 4
+      },
+      "expected": 0.5348485,
+      "floatTolerance": 1e-05
+    },
+    {
+      "input": {
+        "classes": [
+          [
+            1,
+            2
+          ]
+        ],
+        "extraStudents": 1
+      },
+      "expected": 0.6666667,
+      "floatTolerance": 1e-05
+    },
+    {
+      "input": {
+        "classes": [
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "extraStudents": 5
+      },
+      "expected": 1.0,
+      "floatTolerance": 1e-05
+    },
+    {
+      "input": {
+        "classes": [
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "extraStudents": 1
+      },
+      "expected": 0.3833333,
+      "floatTolerance": 1e-05
+    }
+  ]
+}

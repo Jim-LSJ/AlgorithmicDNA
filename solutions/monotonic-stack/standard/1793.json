@@ -1,0 +1,133 @@
+{
+  "problemId": 1793,
+  "titleSlug": "maximum-score-of-a-good-subarray",
+  "title": "Maximum Score of a Good Subarray",
+  "titleZh": "好子陣列的最大分數",
+  "difficulty": "Hard",
+  "rating": 1945.8,
+  "contest": "Weekly Contest 232",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-score-of-a-good-subarray/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Stack",
+    "Monotonic Stack",
+    "Cartesian Tree"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列，對應柱狀圖高度陣列",
+    "k": "好子陣列必須包含的指定索引位置",
+    "stack": "儲存索引的單調遞增堆疊",
+    "max_score": "目前找到的好子陣列最大分數",
+    "height": "彈出索引所對應的子陣列最小值高度",
+    "left": "彈出元素左側第一個嚴格較小元素的索引，無則為 -1"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "將本題視為「柱狀圖中最大的矩形」加上必須涵蓋索引 k 的約束條件，採用單調遞增堆疊演算法求解。在陣列尾端補上哨兵 0 後依序掃描每個索引與數值，當當前元素小於堆疊頂端對應數值時，彈出頂端元素作為子陣列最小值 height，此時新的堆疊頂端 left（若堆疊為空則為 -1）與當前索引 i 分別為左右第一個較小邊界，對應的極大開區間為 (left, i)。僅當 left < k < i 時該區間涵蓋索引 k，屬於合法的好子陣列，以 height * (i - left - 1) 更新最大分數。每個元素至多進出堆疊各一次，時間複雜度 O(n)，空間複雜度 O(n)。",
+  "entryPoint": "maximumScore",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumScore(self, nums: List[int], k: int) -> int:",
+    "        stack = []",
+    "        max_score = 0",
+    "        for i, h in enumerate(nums + [0]):",
+    "            while stack and nums[stack[-1]] > h:",
+    "                height = nums[stack.pop()]",
+    "                left = stack[-1] if stack else -1  # <- [MOD] 顯式記錄左側較小邊界索引，以驗證區間是否涵蓋 k",
+    "                if left < k < i:  # <- [NEW] 僅在開區間 (left, i) 涵蓋索引 k 時才計入好子陣列分數",
+    "                    max_score = max(max_score, height * (i - left - 1))  # <- [MOD] 以寬度 (i - left - 1) 計算分數並更新最大好子陣列分數",
+    "            stack.append(i)",
+    "        return max_score"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumScore(self, nums: List[int], k: int) -> int:\n        stack = []\n        max_score = 0\n        for i, h in enumerate(nums + [0]):\n            while stack and nums[stack[-1]] > h:\n                height = nums[stack.pop()]\n                [[mod|left = stack[-1] if stack else -1|Record the left smaller boundary index explicitly to check whether k falls inside the span|顯式記錄左側較小邊界索引，以驗證區間是否涵蓋 k]]\n                [[new|if left < k < i:|Only score rectangles whose open interval (left, i) strictly covers index k|僅在開區間 (left, i) 涵蓋索引 k 時才計入好子陣列分數]]\n                    [[mod|max_score = max(max_score, height * (i - left - 1))|Update the maximum good-subarray score using width (i - left - 1)|以寬度 (i - left - 1) 計算分數並更新最大好子陣列分數]]\n            stack.append(i)\n        return max_score\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          3,
+          7,
+          4,
+          5
+        ],
+        "k": 3
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          4,
+          5,
+          4,
+          1,
+          1,
+          1
+        ],
+        "k": 0
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums": [
+          7
+        ],
+        "k": 0
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 4
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "k": 2
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          1,
+          4,
+          5
+        ],
+        "k": 2
+      },
+      "expected": 5
+    }
+  ]
+}
