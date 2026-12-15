@@ -1,0 +1,154 @@
+{
+  "problemId": 1893,
+  "titleSlug": "check-if-all-the-integers-in-a-range-are-covered",
+  "title": "Check if All the Integers in a Range Are Covered",
+  "titleZh": "檢查是否區域內所有整數都被覆蓋",
+  "difficulty": "Easy",
+  "rating": 1307.4,
+  "contest": "Biweekly Contest 54",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-all-the-integers-in-a-range-are-covered/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "ranges": "給定的閉區間二維陣列，每個元素為 [start, end]",
+    "left": "目標檢查範圍的左邊界整數（含）",
+    "right": "目標檢查範圍的右邊界整數（含）",
+    "diff": "長度為 52 的差分陣列，記錄各整數點的區間覆蓋淨變化量",
+    "start": "單一區間的起始端點（含）",
+    "end": "單一區間的結束端點（含）",
+    "curr": "前綴和掃描過程中，當前整數被區間覆蓋的總次數",
+    "x": "從 1 掃描至 right 的當前整數值"
+  },
+  "complexity": {
+    "time": "O(n + M)",
+    "space": "O(M)"
+  },
+  "summary": "由於題目限定所有區間端點與目標範圍皆落在 1 至 50 之間（M = 50），可採用差分陣列搭配前綴和在線性時間內求解。建立長度為 52 的差分陣列，對每個閉區間 [start, end]，在 start 處加一、在 end + 1 處減一，以標記覆蓋範圍的起訖變化。接著從 1 掃描至 right，對差分陣列做前綴和還原每個整數的實際覆蓋次數；若在目標區間 [left, right] 內遇到覆蓋次數不大於 0 的整數，立即回傳 False，掃描完畢則回傳 True。演算法時間複雜度為 O(n + M)，空間複雜度為 O(M)（其中 n 為區間數量，M = 50）。",
+  "entryPoint": "isCovered",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def isCovered(self, ranges: List[List[int]], left: int, right: int) -> bool:",
+    "        diff = [0] * 52  # <- [MOD] 建立長度為 52 的差分陣列，以容納 1 至 50 的數值與 end + 1 的右端點更新",
+    "        for start, end in ranges:",
+    "            diff[start] += 1",
+    "            diff[end + 1] -= 1  # <- [NEW] 由於區間 [start, end] 為閉區間，在 end + 1 處將覆蓋變化量減一",
+    "",
+    "        curr = 0",
+    "        for x in range(1, right + 1):",
+    "            curr += diff[x]  # <- [MOD] 透過前綴和累加差分值，還原整數 x 目前被區間覆蓋的次數",
+    "            if x >= left and curr <= 0:  # <- [NEW] 檢查目標區間 [left, right] 內的整數是否出現覆蓋次數為 0 的缺口",
+    "                return False",
+    "        return True"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def isCovered(self, ranges: List[List[int]], left: int, right: int) -> bool:\n        [[mod|diff = [0] * 52|Allocate a difference array of size 52 to index endpoints up to 50 and end + 1 up to 51|建立長度為 52 的差分陣列，以容納 1 至 50 的數值與 end + 1 的右端點更新]]\n        for start, end in ranges:\n            diff[start] += 1\n            [[new|diff[end + 1] -= 1|Decrement at end + 1 because each interval [start, end] is inclusive|由於區間 [start, end] 為閉區間，在 end + 1 處將覆蓋變化量減一]]\n\n        curr = 0\n        for x in range(1, right + 1):\n            [[mod|curr += diff[x]|Prefix sum the difference array to recover coverage count at integer x|透過前綴和累加差分值，還原整數 x 目前被區間覆蓋的次數]]\n            [[new|if x >= left and curr <= 0:|Check whether any integer inside [left, right] has zero coverage|檢查目標區間 [left, right] 內的整數是否出現覆蓋次數為 0 的缺口]]\n                return False\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "ranges": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "left": 2,
+        "right": 5
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "ranges": [
+          [
+            1,
+            10
+          ],
+          [
+            10,
+            20
+          ]
+        ],
+        "left": 21,
+        "right": 21
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "ranges": [
+          [
+            1,
+            1
+          ]
+        ],
+        "left": 1,
+        "right": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "ranges": [
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "left": 1,
+        "right": 5
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "ranges": [
+          [
+            1,
+            50
+          ]
+        ],
+        "left": 1,
+        "right": 50
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "ranges": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "left": 2,
+        "right": 4
+      },
+      "expected": true
+    }
+  ]
+}

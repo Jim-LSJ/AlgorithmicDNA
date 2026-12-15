@@ -1,0 +1,251 @@
+{
+  "problemId": 1889,
+  "titleSlug": "minimum-space-wasted-from-packaging",
+  "title": "Minimum Space Wasted From Packaging",
+  "titleZh": "裝包裹的最小浪費空間",
+  "difficulty": "Hard",
+  "rating": 2214.5,
+  "contest": "Weekly Contest 244",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-space-wasted-from-packaging/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sorting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_2.py",
+  "variableMapping": {
+    "packages": "所有待裝箱包裹的尺寸陣列",
+    "boxes": "各家供應商提供的箱子尺寸二維陣列",
+    "MOD": "結果取餘數用的模數 10^9 + 7",
+    "sorted_pkgs": "排序後的包裹尺寸陣列，對應上界二分模板中的 nums",
+    "n": "包裹總數",
+    "pkg_sum": "所有包裹尺寸總和，用於最終扣除以計算浪費空間",
+    "max_pkg": "最大包裹尺寸，用來快速淘汰無法容納全部包裹的供應商",
+    "nums": "已排序的目標陣列參數",
+    "target": "目前欲查詢上界的箱子尺寸",
+    "start": "本次二分搜尋的起始下界索引",
+    "left": "二分搜尋半開區間的含端點下界，收斂後指向首個嚴格大於目標值的索引",
+    "right": "二分搜尋半開區間的不含端點上界",
+    "mid": "二分搜尋的中點索引",
+    "best": "所有可行供應商中的最小箱子總容量",
+    "sup": "單一供應商提供的箱子尺寸清單",
+    "sorted_boxes": "排序後的單一供應商箱子尺寸陣列",
+    "prev": "尚未裝箱的最小包裹索引",
+    "box_total": "目前供應商裝完所有包裹所需的箱子總容量",
+    "box": "目前枚舉的箱子尺寸",
+    "idx": "目前箱子可覆蓋的包裹右界索引（不含）"
+  },
+  "complexity": {
+    "time": "O(n log n + B log B + B log n)",
+    "space": "O(n + max(len(sup)))"
+  },
+  "summary": "先將包裹尺寸排序並預先計算總和 pkg_sum 與最大值 max_pkg，將「最小化總浪費空間」等價轉化為「最小化箱子總容量再統一扣除 pkg_sum」。針對每位供應商，先排序其箱子尺寸；若最大箱子仍小於 max_pkg 則直接跳過。接著由小到大枚舉箱子尺寸 box，利用上界二分搜尋（Upper Bound）從上一次分界索引 prev 開始找出首個嚴格大於 box 的包裹索引 idx，即可一次算出區間 [prev, idx) 中所有包裹放入此箱子的總容量 box * (idx - prev)，並推進 prev = idx 直至所有包裹裝完。令 B 為所有供應商箱子總數，時間複雜度為 O(n log n + B log B + B log n)，空間複雜度為 O(n + max(len(sup)))。",
+  "entryPoint": "minWastedSpace",
+  "devPreview": [
+    "from math import inf",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minWastedSpace(self, packages: List[int], boxes: List[List[int]]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        sorted_pkgs = sorted(packages)",
+    "        n = len(sorted_pkgs)",
+    "        pkg_sum = sum(sorted_pkgs)",
+    "        max_pkg = sorted_pkgs[-1]",
+    "",
+    "        def upper_bound(nums: List[int], target: int, start: int = 0) -> int:",
+    "            left, right = start, len(nums)  # <- [MOD] 從上一次分界索引 start 開始搜尋以縮小二分範圍",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if nums[mid] <= target:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        best = inf",
+    "        for sup in boxes:",
+    "            sorted_boxes = sorted(sup)",
+    "            if sorted_boxes[-1] < max_pkg:  # <- [NEW] 若該供應商最大箱子仍裝不下最大包裹，直接跳過",
+    "                continue",
+    "",
+    "            prev = 0",
+    "            box_total = 0",
+    "            for box in sorted_boxes:",
+    "                if box < sorted_pkgs[prev]:  # <- [NEW] 略過比目前最小未裝包裹還小的箱子",
+    "                    continue",
+    "                idx = upper_bound(sorted_pkgs, box, prev)  # <- [NEW] 找出首個嚴格大於目前箱子尺寸的包裹索引",
+    "                box_total += box * (idx - prev)  # <- [NEW] 一次累加此尺寸箱子覆蓋區間的總容量",
+    "                prev = idx",
+    "                if prev == n:  # <- [NEW] 所有包裹皆已裝完即提前結束此供應商",
+    "                    break",
+    "",
+    "            best = min(best, box_total)",
+    "",
+    "        return -1 if best == inf else (best - pkg_sum) % MOD  # <- [NEW] 最終統一扣除包裹總和並對 10^9 + 7 取餘數"
+  ],
+  "annotatedCode": "from math import inf\nfrom typing import List\n\n\nclass Solution:\n    def minWastedSpace(self, packages: List[int], boxes: List[List[int]]) -> int:\n        MOD = 10**9 + 7\n        sorted_pkgs = sorted(packages)\n        n = len(sorted_pkgs)\n        pkg_sum = sum(sorted_pkgs)\n        max_pkg = sorted_pkgs[-1]\n\n        def upper_bound(nums: List[int], target: int, start: int = 0) -> int:\n            left, right = [[mod|start|Start search from previous partition index start to narrow range|從上一次分界索引 start 開始搜尋以縮小二分範圍]], len(nums)\n            while left < right:\n                mid = left + (right - left) // 2\n                if nums[mid] <= target:\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        best = inf\n        for sup in boxes:\n            sorted_boxes = sorted(sup)\n            [[new|if sorted_boxes[-1] < max_pkg:|Skip supplier whose largest box cannot fit the largest package|若該供應商最大箱子仍裝不下最大包裹，直接跳過]]\n                continue\n\n            prev = 0\n            box_total = 0\n            for box in sorted_boxes:\n                [[new|if box < sorted_pkgs[prev]:|Skip boxes smaller than the smallest unpacked package|略過比目前最小未裝包裹還小的箱子]]\n                    continue\n                [[new|idx = upper_bound(sorted_pkgs, box, prev)|Find first package strictly larger than box size|找出首個嚴格大於目前箱子尺寸的包裹索引]]\n                [[new|box_total += box * (idx - prev)|Batch-add box space for all newly covered packages|一次累加此尺寸箱子覆蓋區間的總容量]]\n                prev = idx\n                [[new|if prev == n:|Stop early once all packages are packed|所有包裹皆已裝完即提前結束此供應商]]\n                    break\n\n            best = min(best, box_total)\n\n        return [[new|-1 if best == inf else (best - pkg_sum) % MOD|Subtract total package size once and apply modulo 10^9 + 7|最終統一扣除包裹總和並對 10^9 + 7 取餘數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "packages": [
+          2,
+          3,
+          5
+        ],
+        "boxes": [
+          [
+            4,
+            8
+          ],
+          [
+            2,
+            8
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "packages": [
+          2,
+          3,
+          5
+        ],
+        "boxes": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "packages": [
+          3,
+          5,
+          8,
+          10,
+          11,
+          12
+        ],
+        "boxes": [
+          [
+            12
+          ],
+          [
+            11,
+            9
+          ],
+          [
+            10,
+            5,
+            14
+          ]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "packages": [
+          5,
+          2,
+          8,
+          2
+        ],
+        "boxes": [
+          [
+            10
+          ],
+          [
+            8,
+            2,
+            5
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "packages": [
+          7
+        ],
+        "boxes": [
+          [
+            3,
+            6
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            9
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "packages": [
+          4,
+          4,
+          4,
+          9,
+          9
+        ],
+        "boxes": [
+          [
+            4,
+            4,
+            10,
+            10
+          ],
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "packages": [
+          100
+        ],
+        "boxes": [
+          [
+            1,
+            2,
+            99
+          ],
+          [
+            50,
+            99
+          ]
+        ]
+      },
+      "expected": -1
+    }
+  ]
+}
