@@ -1,0 +1,110 @@
+{
+  "problemId": 1703,
+  "titleSlug": "minimum-adjacent-swaps-for-k-consecutive-ones",
+  "title": "Minimum Adjacent Swaps for K Consecutive Ones",
+  "titleZh": "得到連續 K 個 1 的最少相鄰交換次數",
+  "difficulty": "Hard",
+  "rating": 2466.9,
+  "contest": "Biweekly Contest 42",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-adjacent-swaps-for-k-consecutive-ones/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sliding Window",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的二元整數陣列（僅含 0 與 1）",
+    "k": "目標需要聚集的連續 1 的個數",
+    "g": "將每個 1 的位置減去其出現序號後的座標偏移陣列",
+    "prefix": "座標偏移陣列的前綴和陣列，用於以 O(1) 查詢任意區間總和",
+    "i": "建構前綴和與滑動視窗起始位置的索引",
+    "num": "建構前綴和時遍歷到的當前偏移值",
+    "ans": "所有長度為 k 的視窗中所需的最少相鄰交換次數",
+    "mid": "當前長度為 k 的視窗中位數索引",
+    "left_cost": "視窗內中位數左側所有元素移動至中位數位置的交換次數總和",
+    "right_cost": "視窗內中位數右側所有元素移動至中位數位置的交換次數總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "結合座標平移中位數性質與一維前綴和（Prefix Sum）演算法，在 O(n) 時間內求出使陣列出現連續 k 個 1 所需的最少相鄰交換次數。首先提取所有數值為 1 的索引並進行座標平移：令第 idx 個 1 的原始索引為 pos，定義偏移陣列 g[idx] = pos - idx。若要將連續 k 個 1 聚集到連續區間 [x, x + k - 1]，其相鄰交換次數總和等價於將視窗內的偏移值 g[i..i+k-1] 全部移動到單一目標值 y 的 L1 距離總和。由於 g 呈單調遞增，由中位數貪心性質可知，選擇視窗中位數 g[mid]（其中 mid = i + k // 2）能使總移動代價最小。為避免對每個視窗重複加總，預先對 g 建立一維前綴和陣列 prefix，使中位數左側代價 left_cost 與右側代價 right_cost 皆能透過前綴和差分在 O(1) 時間內計算完成。滑動所有長度為 k 的視窗並取最小總代價即為答案，整體時間複雜度為 O(n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "minMoves",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minMoves(self, nums: List[int], k: int) -> int:",
+    "        g = [pos - idx for idx, pos in enumerate(p for p, v in enumerate(nums) if v == 1)]  # <- [NEW] 將 1 的索引扣除其出現序號，使聚集 k 個 1 轉化為全部移動至同一目標點",
+    "        prefix = [0] * (len(g) + 1)",
+    "        for i, num in enumerate(g):",
+    "            prefix[i + 1] = prefix[i] + num",
+    "",
+    "        ans = math.inf",
+    "        for i in range(len(g) - k + 1):",
+    "            mid = i + k // 2  # <- [NEW] 取視窗中位數索引，使所有點移動至該處的總距離最小",
+    "            left_cost = g[mid] * (mid - i) - (prefix[mid] - prefix[i])  # <- [MOD] 以前綴和區間和計算中位數左側元素的總移動代價",
+    "            right_cost = (prefix[i + k] - prefix[mid + 1]) - g[mid] * (i + k - 1 - mid)  # <- [MOD] 以前綴和區間和計算中位數右側元素的總移動代價",
+    "            ans = min(ans, left_cost + right_cost)",
+    "        return int(ans)"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def minMoves(self, nums: List[int], k: int) -> int:\n        [[new|g = [pos - idx for idx, pos in enumerate(p for p, v in enumerate(nums) if v == 1)]|Shift 1-positions by their rank so gathering k ones becomes moving to a single point|將 1 的索引扣除其出現序號，使聚集 k 個 1 轉化為全部移動至同一目標點]]\n        prefix = [0] * (len(g) + 1)\n        for i, num in enumerate(g):\n            prefix[i + 1] = prefix[i] + num\n\n        ans = math.inf\n        for i in range(len(g) - k + 1):\n            [[new|mid = i + k // 2|Pick window median index to minimize total L1 distance|取視窗中位數索引，使所有點移動至該處的總距離最小]]\n            [[mod|left_cost = g[mid] * (mid - i) - (prefix[mid] - prefix[i])|Use range sum to compute swap cost for elements left of median|以前綴和區間和計算中位數左側元素的總移動代價]]\n            [[mod|right_cost = (prefix[i + k] - prefix[mid + 1]) - g[mid] * (i + k - 1 - mid)|Use range sum to compute swap cost for elements right of median|以前綴和區間和計算中位數右側元素的總移動代價]]\n            ans = min(ans, left_cost + right_cost)\n        return int(ans)\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 0, 0, 1, 0, 1],
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 0, 0, 0, 0, 0, 1, 1],
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [1, 1, 0, 1],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1],
+        "k": 7
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [0, 1, 0, 1, 0, 1, 0],
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [0, 0, 1, 0, 1],
+        "k": 1
+      },
+      "expected": 0
+    }
+  ]
+}

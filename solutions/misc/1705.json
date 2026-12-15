@@ -1,0 +1,147 @@
+{
+  "problemId": 1705,
+  "titleSlug": "maximum-number-of-eaten-apples",
+  "title": "Maximum Number of Eaten Apples",
+  "titleZh": "吃蘋果的最大數目",
+  "difficulty": "Medium",
+  "rating": 1929.9,
+  "contest": "Weekly Contest 221",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-eaten-apples/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "apples": "每日長出的蘋果數量陣列",
+    "days": "對應批次蘋果可保存的天數陣列",
+    "heap": "依腐爛日由小到大排序的最小堆積，元素為 [rot_day, count]",
+    "eaten": "累計吃掉的蘋果總數",
+    "day": "目前推進到的天數索引",
+    "n": "蘋果樹會長出蘋果的總天數",
+    "rot_day": "當前處理批次的腐爛日（該日起不可食用）",
+    "count": "當前處理批次剩餘未吃的蘋果數量",
+    "take": "第二階段中從當前批次連續吃掉的蘋果數量"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用最早截止日優先（Earliest Deadline First）的貪婪演算法，搭配最小堆積 heap 維護尚未過期的蘋果批次 [rot_day, count]。第一階段逐日模擬第 0 至 n - 1 天：若當日長出蘋果，將其腐爛日 day + days[day] 與數量推入堆積；接著彈出所有腐爛日小於等於當日的過期批次；若堆積非空，便優先吃掉最快過期批次中的一顆蘋果並更新剩餘數量。第二階段在第 n 天之後不再有新蘋果長出，因此不需逐日模擬，直接從堆積依序彈出剩餘批次並計算 take = min(count, rot_day - day) 批次快轉，將累計吃掉的數量與天數索引同步推進。每批次最多進出堆積一次，時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "eatenApples",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def eatenApples(self, apples: List[int], days: List[int]) -> int:",
+    "        heap: List[List[int]] = []",
+    "        eaten = 0",
+    "        day = 0",
+    "        n = len(apples)",
+    "        while day < n:  # <- [NEW] 第一階段：逐日模擬第 0 至 n - 1 天新蘋果長出的過程",
+    "            if apples[day] > 0:",
+    "                heapq.heappush(heap, [day + days[day], apples[day]])  # <- [NEW] 將當日長出的蘋果與其腐爛日推入最小堆積",
+    "            while heap and heap[0][0] <= day:  # <- [NEW] 彈出所有在當日或之前已腐爛的過期蘋果批次",
+    "                heapq.heappop(heap)",
+    "            if heap:",
+    "                heap[0][1] -= 1  # <- [NEW] 貪婪吃掉最早過期批次中的一顆蘋果",
+    "                eaten += 1",
+    "                if heap[0][1] == 0:",
+    "                    heapq.heappop(heap)",
+    "            day += 1",
+    "        while heap:  # <- [NEW] 第二階段：第 n 天後不再逐日模擬，改以批次快轉剩餘蘋果",
+    "            rot_day, count = heapq.heappop(heap)",
+    "            if rot_day <= day:",
+    "                continue",
+    "            take = min(count, rot_day - day)  # <- [NEW] 計算此批次在腐爛前最多可連續吃掉的蘋果數量",
+    "            eaten += take",
+    "            day += take",
+    "        return eaten"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def eatenApples(self, apples: List[int], days: List[int]) -> int:\n        heap: List[List[int]] = []\n        eaten = 0\n        day = 0\n        n = len(apples)\n        [[new|while day < n:|Phase 1: simulate days 0 to n - 1 while new apples grow|第一階段：逐日模擬第 0 至 n - 1 天新蘋果長出的過程]]\n            if apples[day] > 0:\n                [[new|heapq.heappush(heap, [day + days[day], apples[day]])|Push today's harvest with its expiration day into the min-heap|將當日長出的蘋果與其腐爛日推入最小堆積]]\n            [[new|while heap and heap[0][0] <= day:|Discard all apple batches that have already rotted by today|彈出所有在當日或之前已腐爛的過期蘋果批次]]\n                heapq.heappop(heap)\n            if heap:\n                [[new|heap[0][1] -= 1|Greedily eat one apple from the earliest-expiring batch|貪婪吃掉最早過期批次中的一顆蘋果]]\n                eaten += 1\n                if heap[0][1] == 0:\n                    heapq.heappop(heap)\n            day += 1\n        [[new|while heap:|Phase 2: fast-forward remaining batches after day n|第二階段：第 n 天後不再逐日模擬，改以批次快轉剩餘蘋果]]\n            rot_day, count = heapq.heappop(heap)\n            if rot_day <= day:\n                continue\n            [[new|take = min(count, rot_day - day)|Eat as many apples as possible from this batch before it rots|計算此批次在腐爛前最多可連續吃掉的蘋果數量]]\n            eaten += take\n            day += take\n        return eaten\n",
+  "testCases": [
+    {
+      "input": {
+        "apples": [
+          1,
+          2,
+          3,
+          5,
+          2
+        ],
+        "days": [
+          3,
+          2,
+          1,
+          4,
+          2
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "apples": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "days": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          2
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "apples": [
+          0
+        ],
+        "days": [
+          0
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "apples": [
+          2,
+          1,
+          10
+        ],
+        "days": [
+          2,
+          10,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "apples": [
+          10000
+        ],
+        "days": [
+          10000
+        ]
+      },
+      "expected": 10000
+    }
+  ]
+}

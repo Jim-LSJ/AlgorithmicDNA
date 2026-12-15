@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1702`
-- **Solved Problems**: `1305` (total solution entries: `1306`)
+- **Next Problem ID**: `1707`
+- **Solved Problems**: `1310` (total solution entries: `1311`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `396`
 - **Registered Patterns**: `61`
 
@@ -140,7 +140,7 @@
 | Monotonic Queue | `monotonic-queue/standard` `[auto_added]` | [standard_1](patterns/monotonic-queue/standard_1.py)* | 6 | 2272 (1954–2610) | [#239](solutions/monotonic-queue/standard/239.json), [#862](solutions/monotonic-queue/standard/862.json), [#1425](solutions/monotonic-queue/standard/1425.json), [#1499](solutions/monotonic-queue/standard/1499.json), [#1687](solutions/monotonic-queue/standard/1687.json), [#1696](solutions/monotonic-queue/standard/1696.json) |
 | Dynamic Programming | `dp/knapsack` `[auto_added]` | [knapsack_1](patterns/dp/knapsack_1.py)*, [knapsack_2](patterns/dp/knapsack_2.py)*, [knapsack_3](patterns/dp/knapsack_3.py)* | 12 | 2052 (1654–2382) | [#279](solutions/dp/knapsack/279.json), [#322](solutions/dp/knapsack/322.json), [#377](solutions/dp/knapsack/377.json), [#416](solutions/dp/knapsack/416.json), [#474](solutions/dp/knapsack/474.json), [#494](solutions/dp/knapsack/494.json), [#518](solutions/dp/knapsack/518.json), [#879](solutions/dp/knapsack/879.json), [#956](solutions/dp/knapsack/956.json), [#1049](solutions/dp/knapsack/1049.json), [#1155](solutions/dp/knapsack/1155.json), [#1449](solutions/dp/knapsack/1449.json) |
 | Priority Queue (Heap) | `heap/two-heaps` `[auto_added]` | [two-heaps_1](patterns/heap/two-heaps_1.py)* | 2 | - | [#295](solutions/heap/two-heaps/295.json), [#480](solutions/heap/two-heaps/480.json) |
-| Prefix Sum | `prefix-sum/range-sum` `[auto_added]` | [range-sum_1](patterns/prefix-sum/range-sum_1.py)*, [range-sum_2](patterns/prefix-sum/range-sum_2.py)* | 16 | 1662 (1417–2130) | [#303](solutions/prefix-sum/range-sum/303.json), [#304](solutions/prefix-sum/range-sum/304.json), [#689](solutions/prefix-sum/range-sum/689.json), [#724](solutions/prefix-sum/range-sum/724.json), [#798](solutions/prefix-sum/range-sum/798.json), [#825](solutions/prefix-sum/range-sum/825.json), [#995](solutions/prefix-sum/range-sum/995.json), [#1031](solutions/prefix-sum/range-sum/1031.json), [#1109](solutions/prefix-sum/range-sum/1109.json), [#1177](solutions/prefix-sum/range-sum/1177.json), [#1292](solutions/prefix-sum/range-sum/1292.json), [#1310](solutions/prefix-sum/range-sum/1310.json), [#1314](solutions/prefix-sum/range-sum/1314.json), [#1652](solutions/prefix-sum/range-sum/1652.json), [#1664](solutions/prefix-sum/range-sum/1664.json), [#1685](solutions/prefix-sum/range-sum/1685.json) |
+| Prefix Sum | `prefix-sum/range-sum` `[auto_added]` | [range-sum_1](patterns/prefix-sum/range-sum_1.py)*, [range-sum_2](patterns/prefix-sum/range-sum_2.py)* | 17 | 1724 (1417–2467) | [#303](solutions/prefix-sum/range-sum/303.json), [#304](solutions/prefix-sum/range-sum/304.json), [#689](solutions/prefix-sum/range-sum/689.json), [#724](solutions/prefix-sum/range-sum/724.json), [#798](solutions/prefix-sum/range-sum/798.json), [#825](solutions/prefix-sum/range-sum/825.json), [#995](solutions/prefix-sum/range-sum/995.json), [#1031](solutions/prefix-sum/range-sum/1031.json), [#1109](solutions/prefix-sum/range-sum/1109.json), [#1177](solutions/prefix-sum/range-sum/1177.json), [#1292](solutions/prefix-sum/range-sum/1292.json), [#1310](solutions/prefix-sum/range-sum/1310.json), [#1314](solutions/prefix-sum/range-sum/1314.json), [#1652](solutions/prefix-sum/range-sum/1652.json), [#1664](solutions/prefix-sum/range-sum/1664.json), [#1685](solutions/prefix-sum/range-sum/1685.json), [#1703](solutions/prefix-sum/range-sum/1703.json) |
 | Graph | `graph/dfs` `[auto_added]` | [dfs_1](patterns/graph/dfs_1.py)*, [dfs_2](patterns/graph/dfs_2.py)*, [dfs_3](patterns/graph/dfs_3.py)* | 20 | 1773 (1382–2277) | [#329](solutions/graph/dfs/329.json), [#399](solutions/graph/dfs/399.json), [#417](solutions/graph/dfs/417.json), [#529](solutions/graph/dfs/529.json), [#690](solutions/graph/dfs/690.json), [#695](solutions/graph/dfs/695.json), [#733](solutions/graph/dfs/733.json), [#749](solutions/graph/dfs/749.json), [#797](solutions/graph/dfs/797.json), [#827](solutions/graph/dfs/827.json), [#834](solutions/graph/dfs/834.json), [#841](solutions/graph/dfs/841.json), [#851](solutions/graph/dfs/851.json), [#1020](solutions/graph/dfs/1020.json), [#1034](solutions/graph/dfs/1034.json), [#1192](solutions/graph/dfs/1192.json), [#1254](solutions/graph/dfs/1254.json), [#1443](solutions/graph/dfs/1443.json), [#1466](solutions/graph/dfs/1466.json), [#1519](solutions/graph/dfs/1519.json) |
 | Bit Manipulation | `bit/tricks` `[auto_added]` | [tricks_1](patterns/bit/tricks_1.py)*, [tricks_2](patterns/bit/tricks_2.py)* | 18 | 1578 (1235–2342) | [#136](solutions/bit/tricks/136.json), [#191](solutions/bit/tricks/191.json), [#201](solutions/bit/tricks/201.json), [#231](solutions/bit/tricks/231.json), [#260](solutions/bit/tricks/260.json), [#268](solutions/bit/tricks/268.json), [#342](solutions/bit/tricks/342.json), [#389](solutions/bit/tricks/389.json), [#401](solutions/bit/tricks/401.json), [#461](solutions/bit/tricks/461.json), [#476](solutions/bit/tricks/476.json), [#693](solutions/bit/tricks/693.json), [#762](solutions/bit/tricks/762.json), [#779](solutions/bit/tricks/779.json), [#810](solutions/bit/tricks/810.json), [#868](solutions/bit/tricks/868.json), [#1009](solutions/bit/tricks/1009.json), [#1680](solutions/bit/tricks/1680.json) |
 
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 559 | **Rating Avg (Min–Max)**: 1553 (1084–2863)
+- **Count**: 563 | **Rating Avg (Min–Max)**: 1555 (1084–2863)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -721,3 +721,7 @@
 - [#1694 Reformat Phone Number](solutions/misc/1694.json) (Rating: 1321.9)
 - [#1700 Number of Students Unable to Eat Lunch](solutions/misc/1700.json) (Rating: 1404.2)
 - [#1701 Average Waiting Time](solutions/misc/1701.json) (Rating: 1436.4)
+- [#1702 Maximum Binary String After Change](solutions/misc/1702.json) (Rating: 1825.4)
+- [#1704 Determine if String Halves Are Alike](solutions/misc/1704.json) (Rating: 1207.7)
+- [#1705 Maximum Number of Eaten Apples](solutions/misc/1705.json) (Rating: 1929.9)
+- [#1706 Where Will the Ball Fall](solutions/misc/1706.json) (Rating: 1764.9)
