@@ -1,0 +1,138 @@
+{
+  "problemId": 1862,
+  "titleSlug": "sum-of-floored-pairs",
+  "title": "Sum of Floored Pairs",
+  "titleZh": "向下取整數對和",
+  "difficulty": "Hard",
+  "rating": 2170.1,
+  "contest": "Biweekly Contest 52",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-floored-pairs/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Binary Search",
+    "Counting",
+    "Enumeration",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "MOD": "結果取餘數的模數常數 10^9 + 7",
+    "max_val": "輸入陣列中的最大元素數值，決定值域陣列大小",
+    "freq": "值域頻率陣列，記錄每個數值在輸入中出現的次數",
+    "num": "統計頻率時當前遍歷到的輸入元素",
+    "prefix": "值域頻率前綴和陣列，記錄小於等於各數值的元素總個數",
+    "v": "建構值域前綴和時的當前數值索引",
+    "ans": "所有數對向下取整商數的累計總和（對 10^9 + 7 取餘）",
+    "y": "外層迴圈枚舉的分母數值",
+    "q": "內層迴圈枚舉的向下取整商數",
+    "lo": "商數為當前值時對應分子數值區間的左端點",
+    "hi": "商數為當前值時對應分子數值區間的右端點",
+    "count": "分子數值落在當前區間內的元素總個數"
+  },
+  "complexity": {
+    "time": "O(n + M log M)",
+    "space": "O(M)"
+  },
+  "summary": "本題要求計算陣列中所有數對 (i, j) 的 floor(nums[i] / nums[j]) 總和並對 10^9 + 7 取餘。由於所有元素皆為正整數且上限 M = max(nums) <= 10^5，我們可先建立值域頻率陣列統計各數值出現次數，再套用一維區間前綴和模板建立值域前綴和陣列，使任意數值區間 [lo, hi] 內的元素個數都能在 O(1) 時間內透過 prefix[hi] - prefix[lo - 1] 查詢。接著枚舉每個有出現的分母數值 y 與所有可能的商數 q（滿足 q * y <= M），對應的分子數值必然落在閉區間 [q * y, min(M, (q + 1) * y - 1)] 內，將分母出現次數、商數與該區間分子個數相乘後累加取餘即可。依據調和級數性質，內層迴圈總迭代次數為 O(M log M)，整體演算法時間複雜度為 O(n + M log M)，空間複雜度為 O(M)。",
+  "entryPoint": "sumOfFlooredPairs",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def sumOfFlooredPairs(self, nums: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        max_val = max(nums)",
+    "        freq = [0] * (max_val + 1)  # <- [NEW] 建立值域頻率陣列，統計各正整數出現次數",
+    "        for num in nums:",
+    "            freq[num] += 1",
+    "",
+    "        prefix = [0] * (max_val + 1)",
+    "        for v in range(1, max_val + 1):",
+    "            prefix[v] = prefix[v - 1] + freq[v]  # <- [MOD] 在值域頻率陣列上建構前綴和，供後續 O(1) 查詢數值區間個數",
+    "",
+    "        ans = 0",
+    "        for y in range(1, max_val + 1):",
+    "            if freq[y] == 0:  # <- [NEW] 跳過未出現在輸入中的分母數值，避免無效枚舉",
+    "                continue",
+    "            q = 1",
+    "            while q * y <= max_val:",
+    "                lo = q * y",
+    "                hi = min(max_val, (q + 1) * y - 1)  # <- [NEW] 計算商數為 q 時的分子區間右端點並限制不超過最大值",
+    "                count = prefix[hi] - prefix[lo - 1]  # <- [MOD] 利用前綴和差分在 O(1) 時間內查詢數值落在 [lo, hi] 的元素個數",
+    "                ans = (ans + freq[y] * q * count) % MOD  # <- [NEW] 累加分母次數、商數與區間分子個數的乘積並對模數取餘",
+    "                q += 1",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def sumOfFlooredPairs(self, nums: List[int]) -> int:\n        MOD = 10**9 + 7\n        max_val = max(nums)\n        [[new|freq = [0] * (max_val + 1)|Allocate value-domain frequency array to count occurrences of each integer|建立值域頻率陣列，統計各正整數出現次數]]\n        for num in nums:\n            freq[num] += 1\n\n        prefix = [0] * (max_val + 1)\n        for v in range(1, max_val + 1):\n            [[mod|prefix[v] = prefix[v - 1] + freq[v]|Build prefix sums over frequency array for O(1) value-range count queries|在值域頻率陣列上建構前綴和，供後續 O(1) 查詢數值區間個數]]\n\n        ans = 0\n        for y in range(1, max_val + 1):\n            [[new|if freq[y] == 0:|Skip denominator values not present in input to avoid redundant enumeration|跳過未出現在輸入中的分母數值，避免無效枚舉]]\n                continue\n            q = 1\n            while q * y <= max_val:\n                lo = q * y\n                [[new|hi = min(max_val, (q + 1) * y - 1)|Compute right endpoint of numerator interval for quotient q clamped to max_val|計算商數為 q 時的分子區間右端點並限制不超過最大值]]\n                [[mod|count = prefix[hi] - prefix[lo - 1]|Query count of elements in [lo, hi] in O(1) via prefix sum difference|利用前綴和差分在 O(1) 時間內查詢數值落在 [lo, hi] 的元素個數]]\n                [[new|ans = (ans + freq[y] * q * count) % MOD|Accumulate product of denominator frequency, quotient, and interval count modulo MOD|累加分母次數、商數與區間分子個數的乘積並對模數取餘]]\n                q += 1\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          5,
+          9
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "expected": 49
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "nums": [
+          100000,
+          1
+        ]
+      },
+      "expected": 100002
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          4,
+          4
+        ]
+      },
+      "expected": 16
+    }
+  ]
+}
