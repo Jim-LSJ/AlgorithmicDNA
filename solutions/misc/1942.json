@@ -1,0 +1,140 @@
+{
+  "problemId": 1942,
+  "titleSlug": "the-number-of-the-smallest-unoccupied-chair",
+  "title": "The Number of the Smallest Unoccupied Chair",
+  "titleZh": "最小未被佔據椅子的編號",
+  "difficulty": "Medium",
+  "rating": 1695.3,
+  "contest": "Biweekly Contest 57",
+  "leetcodeUrl": "https://leetcode.com/problems/the-number-of-the-smallest-unoccupied-chair/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "times": "每位朋友的抵達與離開時間區間清單",
+    "targetFriend": "欲查詢座位編號的目標朋友索引",
+    "events": "依抵達時間排序後的朋友事件清單",
+    "occupied": "以離開時間排序的已佔用椅子最小堆積",
+    "free": "已釋放且可重複使用的空椅編號最小堆積",
+    "next_chair": "尚未被分配過的下一個新椅子編號",
+    "arr": "目前抵達朋友的到達時間",
+    "dep": "目前抵達朋友的離開時間",
+    "idx": "目前抵達朋友的原始編號索引",
+    "released": "因前一位客人離開而釋出的椅子編號",
+    "chair": "分配給目前抵達朋友的最小空椅編號"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題模擬派對中朋友依抵達時間入座最小編號空椅的過程，並支援同一時間點先離開再入座的椅子重複使用。我們採用排序搭配雙最小堆積的貪婪演算法：先將每位朋友整理為 (抵達時間, 離開時間, 原始索引) 並依抵達時間由小到大排序；同時維護兩個最小堆積，occupied 儲存 (離開時間, 椅子編號) 以快速找出最早空出的座位，free 儲存已釋放的空椅編號，另以變數 next_chair 記錄尚未分配過的最小新椅子編號。依序處理每位抵達的朋友時，先將 occupied 中所有離開時間小於或等於目前抵達時間的椅子全數彈出並推入 free，接著優先從 free 取出編號最小的空椅（若 free 為空則分配 next_chair 並遞增）。一旦目前處理的朋友索引等於 targetFriend 即立刻回傳所分配的椅子編號，否則將 (離開時間, 椅子編號) 推入 occupied。整體排序與堆積操作時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "smallestChair",
+  "devPreview": [
+    "import heapq",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def smallestChair(self, times: List[List[int]], targetFriend: int) -> int:",
+    "        events = sorted((arr, dep, idx) for idx, (arr, dep) in enumerate(times))  # <- [NEW] 依抵達時間由早到晚排序所有朋友並保留原始編號",
+    "        occupied: List[Tuple[int, int]] = []",
+    "        free: List[int] = []",
+    "        next_chair = 0",
+    "",
+    "        for arr, dep, idx in events:",
+    "            while occupied and occupied[0][0] <= arr:  # <- [NEW] 釋放所有離開時間早於或等於目前抵達時間的已佔用椅子",
+    "                _, released = heapq.heappop(occupied)",
+    "                heapq.heappush(free, released)",
+    "",
+    "            if free:",
+    "                chair = heapq.heappop(free)  # <- [NEW] 從已釋放椅子的最小堆積中取出編號最小的空椅",
+    "            else:",
+    "                chair = next_chair  # <- [NEW] 若無已釋放空椅則分配一張全新的最小編號椅子",
+    "                next_chair += 1",
+    "",
+    "            if idx == targetFriend:  # <- [NEW] 當目標朋友入座時立即停止並回傳其椅子編號",
+    "                return chair",
+    "",
+    "            heapq.heappush(occupied, (dep, chair))  # <- [NEW] 將離開時間與椅子編號加入已佔用椅子的最小堆積",
+    "",
+    "        return -1"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def smallestChair(self, times: List[List[int]], targetFriend: int) -> int:\n        [[new|events = sorted((arr, dep, idx) for idx, (arr, dep) in enumerate(times))|Sort all friends chronologically by arrival time while keeping original indices|依抵達時間由早到晚排序所有朋友並保留原始編號]]\n        occupied: List[Tuple[int, int]] = []\n        free: List[int] = []\n        next_chair = 0\n\n        for arr, dep, idx in events:\n            [[new|while occupied and occupied[0][0] <= arr:|Release every occupied chair whose guest leaves at or before current arrival|釋放所有離開時間早於或等於目前抵達時間的已佔用椅子]]\n                _, released = heapq.heappop(occupied)\n                heapq.heappush(free, released)\n\n            if free:\n                [[new|chair = heapq.heappop(free)|Reuse the smallest available chair from the released min-heap|從已釋放椅子的最小堆積中取出編號最小的空椅]]\n            else:\n                [[new|chair = next_chair|Allocate a brand-new chair when no released chair is available|若無已釋放空椅則分配一張全新的最小編號椅子]]\n                next_chair += 1\n\n            [[new|if idx == targetFriend:|Stop immediately once the target friend is seated|當目標朋友入座時立即停止並回傳其椅子編號]]\n                return chair\n\n            [[new|heapq.heappush(occupied, (dep, chair))|Record leaving time and chair number in the occupied min-heap|將離開時間與椅子編號加入已佔用椅子的最小堆積]]\n\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "times": [
+          [1, 4],
+          [2, 3],
+          [4, 6]
+        ],
+        "targetFriend": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "times": [
+          [3, 10],
+          [1, 5],
+          [2, 6]
+        ],
+        "targetFriend": 0
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "times": [
+          [1, 4],
+          [2, 3],
+          [4, 6]
+        ],
+        "targetFriend": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "times": [
+          [1, 5],
+          [2, 5],
+          [3, 4],
+          [5, 8]
+        ],
+        "targetFriend": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "times": [
+          [10, 20],
+          [5, 15],
+          [1, 2]
+        ],
+        "targetFriend": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "times": [
+          [1, 10],
+          [2, 4],
+          [3, 10],
+          [4, 6],
+          [5, 7]
+        ],
+        "targetFriend": 3
+      },
+      "expected": 1
+    }
+  ]
+}
