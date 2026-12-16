@@ -1,0 +1,123 @@
+{
+  "problemId": 2196,
+  "titleSlug": "create-binary-tree-from-descriptions",
+  "title": "Create Binary Tree From Descriptions",
+  "titleZh": "根據描述建立二元樹",
+  "difficulty": "Medium",
+  "rating": 1643.5,
+  "contest": "Weekly Contest 283",
+  "leetcodeUrl": "https://leetcode.com/problems/create-binary-tree-from-descriptions/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "descriptions": "二維陣列，每筆元素為 [父節點值, 子節點值, 是否為左子節點]",
+    "nodes": "節點值對應至樹節點實例的雜湊表",
+    "children": "所有曾作為子節點出現過的數值集合",
+    "parent_val": "當前描述中的父節點數值",
+    "child_val": "當前描述中的子節點數值",
+    "is_left": "指示子節點為左子節點（1）或右子節點（0）的旗標",
+    "val": "遍歷雜湊表時的當前節點數值",
+    "node": "遍歷雜湊表時的當前樹節點實例"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "由於題目保證二元樹中的所有節點值皆互不相同且描述可組成一棵合法二元樹，我們可使用雜湊表以節點值為鍵快取並共用所有 TreeNode 實例，同時以集合記錄所有曾作為子節點出現的數值。單次遍歷 descriptions 陣列時，若父節點或子節點尚未存在於雜湊表中便即時建立對應節點，接著依據 is_left 旗標將子節點接至父節點的 left 或 right 指標，並將子節點值加入集合。所有邊建立完成後，整棵二元樹中唯一沒有父節點、亦即未出現在子節點集合中的節點即為根節點，遍歷雜湊表找到該節點並回傳即可。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "createBinaryTree",
+  "devPreview": [
+    "from typing import Dict, List, Optional, Set",
+    "",
+    "",
+    "class Solution:",
+    "    def createBinaryTree(self, descriptions: List[List[int]]) -> Optional[TreeNode]:",
+    "        nodes: Dict[int, TreeNode] = {}  # <- [NEW] 以雜湊表將各個唯一節點值對應至其 TreeNode 實例",
+    "        children: Set[int] = set()  # <- [NEW] 記錄所有曾作為子節點出現的數值，以便後續找出唯一根節點",
+    "",
+    "        for parent_val, child_val, is_left in descriptions:",
+    "            if parent_val not in nodes:",
+    "                nodes[parent_val] = TreeNode(parent_val)",
+    "            if child_val not in nodes:",
+    "                nodes[child_val] = TreeNode(child_val)",
+    "",
+    "            if is_left == 1:  # <- [NEW] 依據 is_left 旗標將子節點連接至父節點的左或右子指標",
+    "                nodes[parent_val].left = nodes[child_val]",
+    "            else:",
+    "                nodes[parent_val].right = nodes[child_val]",
+    "            children.add(child_val)  # <- [NEW] 將 child_val 標記為已有父節點，排除其成為根節點的可能",
+    "",
+    "        for val, node in nodes.items():",
+    "            if val not in children:  # <- [NEW] 唯一從未作為子節點出現的節點即為此二元樹的根節點",
+    "                return node",
+    "        return None"
+  ],
+  "annotatedCode": "from typing import Dict, List, Optional, Set\n\n\nclass Solution:\n    def createBinaryTree(self, descriptions: List[List[int]]) -> Optional[TreeNode]:\n        [[new|nodes: Dict[int, TreeNode] = {}|Map each unique node value to its TreeNode instance|以雜湊表將各個唯一節點值對應至其 TreeNode 實例]]\n        [[new|children: Set[int] = set()|Track all values that appear as a child to identify the root later|記錄所有曾作為子節點出現的數值，以便後續找出唯一根節點]]\n\n        for parent_val, child_val, is_left in descriptions:\n            if parent_val not in nodes:\n                nodes[parent_val] = TreeNode(parent_val)\n            if child_val not in nodes:\n                nodes[child_val] = TreeNode(child_val)\n\n            [[new|if is_left == 1:|Attach child to parent left or right pointer based on is_left flag|依據 is_left 旗標將子節點連接至父節點的左或右子指標]]\n                nodes[parent_val].left = nodes[child_val]\n            else:\n                nodes[parent_val].right = nodes[child_val]\n            [[new|children.add(child_val)|Mark child_val as having a parent so it cannot be the root|將 child_val 標記為已有父節點，排除其成為根節點的可能]]\n\n        for val, node in nodes.items():\n            [[new|if val not in children:|The unique node never seen as a child is the binary tree root|唯一從未作為子節點出現的節點即為此二元樹的根節點]]\n                return node\n        return None\n",
+  "testCases": [
+    {
+      "input": {
+        "descriptions": [
+          [20, 15, 1],
+          [20, 17, 0],
+          [50, 20, 1],
+          [50, 80, 0],
+          [80, 19, 1]
+        ]
+      },
+      "treeOutput": true,
+      "expected": [50, 20, 80, 15, 17, 19]
+    },
+    {
+      "input": {
+        "descriptions": [
+          [1, 2, 1],
+          [2, 3, 0],
+          [3, 4, 1]
+        ]
+      },
+      "treeOutput": true,
+      "expected": [1, 2, null, null, 3, 4]
+    },
+    {
+      "input": {
+        "descriptions": [
+          [10, 20, 0]
+        ]
+      },
+      "treeOutput": true,
+      "expected": [10, null, 20]
+    },
+    {
+      "input": {
+        "descriptions": [
+          [3, 4, 0],
+          [2, 3, 0],
+          [1, 2, 0]
+        ]
+      },
+      "treeOutput": true,
+      "expected": [1, null, 2, null, 3, null, 4]
+    },
+    {
+      "input": {
+        "descriptions": [
+          [2, 4, 1],
+          [3, 7, 0],
+          [1, 3, 0],
+          [2, 5, 0],
+          [3, 6, 1],
+          [1, 2, 1]
+        ]
+      },
+      "treeOutput": true,
+      "expected": [1, 2, 3, 4, 5, 6, 7]
+    }
+  ]
+}
