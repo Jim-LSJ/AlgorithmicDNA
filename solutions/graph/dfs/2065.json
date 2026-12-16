@@ -1,0 +1,228 @@
+{
+  "problemId": 2065,
+  "titleSlug": "maximum-path-quality-of-a-graph",
+  "title": "Maximum Path Quality of a Graph",
+  "titleZh": "最大化一張圖中的路徑價值",
+  "difficulty": "Hard",
+  "rating": 2178.4,
+  "contest": "Weekly Contest 266",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-path-quality-of-a-graph/",
+  "officialTags": [
+    "Array",
+    "Backtracking",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "values": "各節點的價值陣列",
+    "edges": "無向帶權邊列表，每筆包含兩端點與通行時間",
+    "maxTime": "合法路徑允許的最大總耗時上限",
+    "n": "圖中的節點總數",
+    "graph": "帶權無向鄰接表，記錄各節點的鄰居與通行時間",
+    "u": "建圖時無向邊的一端節點編號",
+    "v": "建圖時無向邊的另一端節點編號",
+    "t": "移動經過該條無向邊所需的時間",
+    "visited_cnt": "各節點在當前路徑中的拜訪次數，取代模板的布林拜訪陣列",
+    "max_quality": "目前找到起訖皆為節點 0 的最大路徑價值",
+    "node": "目前深度優先搜尋所在的節點編號",
+    "elapsed": "從節點 0 出發至目前節點的累計耗時",
+    "quality": "目前路徑中所有不重複拜訪節點的價值總和",
+    "neighbor": "目前節點的相鄰節點編號",
+    "next_time": "移動至相鄰節點後的累計耗時",
+    "next_quality": "移動至相鄰節點後的累計路徑價值（僅首次拜訪才累加）"
+  },
+  "complexity": {
+    "time": "O(V + E + 4^(maxTime / 10))",
+    "space": "O(V + E)"
+  },
+  "summary": "本題要求在無向帶權圖中找出一條從節點 0 出發並回到節點 0、總耗時不超過 maxTime 的路徑，使路徑上所有不重複節點的價值總和最大。觀察題目限制：maxTime 最多為 100、每條邊耗時至少為 10（因此路徑最多經過 10 條邊），且每個節點的度數不超過 4，整體搜尋樹規模最多僅為 4^10。因此可套用圖論深度優先搜尋（DFS）搭配回溯法求解：先建構帶權無向鄰接表 graph，並以計數陣列 visited_cnt 取代傳統布林拜訪陣列，允許重複經過同一節點但僅在 visited_cnt[neighbor] == 0 時將節點價值累加至路徑價值。搜尋過程中以 elapsed + t <= maxTime 進行時間剪枝，每當回到節點 0 即更新全域最大價值 max_quality，遞迴結束後將 visited_cnt[neighbor] 減 1 還原狀態，最終回傳 max_quality。",
+  "entryPoint": "maximalPathQuality",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximalPathQuality(self, values: List[int], edges: List[List[int]], maxTime: int) -> int:",
+    "        n = len(values)",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 建立帶權無向鄰接表",
+    "        for u, v, t in edges:",
+    "            graph[u].append((v, t))",
+    "            graph[v].append((u, t))",
+    "",
+    "        visited_cnt = [0] * n  # <- [MOD] 以拜訪次數陣列取代布林值，允許重複經過同一節點",
+    "        visited_cnt[0] = 1",
+    "        max_quality = values[0]",
+    "",
+    "        def dfs(node: int, elapsed: int, quality: int) -> None:  # <- [MOD] 擴充 DFS 狀態，同步傳遞已耗費時間與累計路徑價值",
+    "            nonlocal max_quality",
+    "            if node == 0 and quality > max_quality:  # <- [NEW] 每當路徑回到起點節點 0 時更新最大路徑價值",
+    "                max_quality = quality",
+    "",
+    "            for neighbor, t in graph[node]:",
+    "                next_time = elapsed + t",
+    "                if next_time <= maxTime:  # <- [MOD] 改以總時間不超過 maxTime 進行剪枝，而非阻擋已拜訪節點",
+    "                    next_quality = quality + (values[neighbor] if visited_cnt[neighbor] == 0 else 0)  # <- [NEW] 僅在當前路徑首次拜訪該節點時累加其價值",
+    "                    visited_cnt[neighbor] += 1",
+    "                    dfs(neighbor, next_time, next_quality)",
+    "                    visited_cnt[neighbor] -= 1  # <- [NEW] 遞迴結束後還原節點拜訪次數以進行回溯",
+    "",
+    "        dfs(0, 0, values[0])",
+    "        return max_quality"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximalPathQuality(self, values: List[int], edges: List[List[int]], maxTime: int) -> int:\n        n = len(values)\n        [[new|graph = [[] for _ in range(n)]|Build weighted undirected adjacency list|建立帶權無向鄰接表]]\n        for u, v, t in edges:\n            graph[u].append((v, t))\n            graph[v].append((u, t))\n\n        [[mod|visited_cnt = [0] * n|Track visit counts instead of boolean visited to allow revisiting nodes|以拜訪次數陣列取代布林值，允許重複經過同一節點]]\n        visited_cnt[0] = 1\n        max_quality = values[0]\n\n        [[mod|def dfs(node: int, elapsed: int, quality: int) -> None:|Extend DFS state with elapsed time and accumulated path quality|擴充 DFS 狀態，同步傳遞已耗費時間與累計路徑價值]]\n            nonlocal max_quality\n            [[new|if node == 0 and quality > max_quality:|Update answer whenever the path returns to start node 0|每當路徑回到起點節點 0 時更新最大路徑價值]]\n                max_quality = quality\n\n            for neighbor, t in graph[node]:\n                next_time = elapsed + t\n                [[mod|if next_time <= maxTime:|Prune branches exceeding maxTime instead of skipping visited nodes|改以總時間不超過 maxTime 進行剪枝，而非阻擋已拜訪節點]]\n                    [[new|next_quality = quality + (values[neighbor] if visited_cnt[neighbor] == 0 else 0)|Add node value only on its first visit in the current path|僅在當前路徑首次拜訪該節點時累加其價值]]\n                    visited_cnt[neighbor] += 1\n                    dfs(neighbor, next_time, next_quality)\n                    [[new|visited_cnt[neighbor] -= 1|Backtrack visit count after exploring neighbor branch|遞迴結束後還原節點拜訪次數以進行回溯]]\n\n        dfs(0, 0, values[0])\n        return max_quality\n",
+  "testCases": [
+    {
+      "input": {
+        "values": [
+          0,
+          32,
+          10,
+          43
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            10
+          ],
+          [
+            1,
+            2,
+            15
+          ],
+          [
+            0,
+            3,
+            10
+          ]
+        ],
+        "maxTime": 49
+      },
+      "expected": 75
+    },
+    {
+      "input": {
+        "values": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            10
+          ],
+          [
+            1,
+            2,
+            10
+          ],
+          [
+            0,
+            3,
+            10
+          ]
+        ],
+        "maxTime": 30
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "values": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            10
+          ],
+          [
+            1,
+            2,
+            11
+          ],
+          [
+            2,
+            3,
+            12
+          ],
+          [
+            1,
+            3,
+            13
+          ]
+        ],
+        "maxTime": 50
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "values": [
+          100,
+          50,
+          60
+        ],
+        "edges": [
+          [
+            1,
+            2,
+            10
+          ]
+        ],
+        "maxTime": 50
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "values": [
+          10,
+          20,
+          30
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            10
+          ],
+          [
+            1,
+            2,
+            10
+          ]
+        ],
+        "maxTime": 40
+      },
+      "expected": 60
+    },
+    {
+      "input": {
+        "values": [
+          7,
+          100
+        ],
+        "edges": [
+          [
+            0,
+            1,
+            10
+          ]
+        ],
+        "maxTime": 19
+      },
+      "expected": 7
+    }
+  ]
+}
