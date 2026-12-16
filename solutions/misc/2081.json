@@ -1,0 +1,116 @@
+{
+  "problemId": 2081,
+  "titleSlug": "sum-of-k-mirror-numbers",
+  "title": "Sum of k-Mirror Numbers",
+  "titleZh": "k 鏡像數字的和",
+  "difficulty": "Hard",
+  "rating": 2209.9,
+  "contest": "Weekly Contest 268",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-k-mirror-numbers/",
+  "officialTags": [
+    "Math",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "k": "目標進位基底",
+    "n": "需累加的 k 鏡像數字個數",
+    "x": "待檢查的十進位正整數",
+    "digits": "轉換為 k 進位後的各位數字串列",
+    "total": "符合條件的 k 鏡像數字總和",
+    "count": "目前已找到的 k 鏡像數字數量",
+    "start": "目前半段前綴的起始值",
+    "end": "目前半段前綴的結束上界（不含）",
+    "is_odd": "目前產生奇數長度或偶數長度迴文的旗標",
+    "left": "十進位迴文的左半部前綴",
+    "num": "構造完成的十進位迴文數",
+    "tail": "待反轉附加於尾端的右半部殘值"
+  },
+  "complexity": {
+    "time": "O(10^(L/2) * L)",
+    "space": "O(L)"
+  },
+  "summary": "本題要求找出前 n 小、同時在十進位與 k 進位下皆為迴文的正整數總和。若從 1 開始逐一檢查所有整數會過慢，因此改依十進位迴文的位數由短到長嚴格遞增地構造候選數字。對每一組半段前綴區間 [start, end)，先產生奇數長度迴文（將 left // 10 逐位反轉接於尾端），再產生偶數長度迴文（將 left 完整反轉接於尾端）。接著透過整數取餘與整除提取 k 進位各位數字並比對正反序列是否相同，每找到一個合法的 k 鏡像數字便累加至總和，湊滿 n 個即立即回傳。",
+  "entryPoint": "kMirror",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def kMirror(self, k: int, n: int) -> int:",
+    "        def is_base_k_palindrome(x: int) -> bool:",
+    "            digits: List[int] = []",
+    "            while x > 0:",
+    "                digits.append(x % k)  # <- [NEW] 透過取餘數提取 k 進位各位數字",
+    "                x //= k",
+    "            return digits == digits[::-1]  # <- [NEW] 比對 k 進位數字串列與反轉後是否一致",
+    "",
+    "        total = 0",
+    "        count = 0",
+    "        start = 1",
+    "        while count < n:",
+    "            end = start * 10",
+    "            for is_odd in (True, False):  # <- [NEW] 先枚舉奇數長度再枚舉偶數長度以維持嚴格遞增",
+    "                for left in range(start, end):",
+    "                    num = left",
+    "                    tail = left // 10 if is_odd else left  # <- [NEW] 依奇偶長度決定反轉尾端是否略過中間位",
+    "                    while tail > 0:",
+    "                        num = num * 10 + tail % 10  # <- [NEW] 逐位反轉尾端數字以構造十進位迴文",
+    "                        tail //= 10",
+    "                    if is_base_k_palindrome(num):",
+    "                        total += num",
+    "                        count += 1",
+    "                        if count == n:",
+    "                            return total",
+    "            start = end",
+    "        return total"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def kMirror(self, k: int, n: int) -> int:\n        def is_base_k_palindrome(x: int) -> bool:\n            digits: List[int] = []\n            while x > 0:\n                [[new|digits.append(x % k)|Extract base-k digits|透過取餘數提取 k 進位各位數字]]\n                x //= k\n            [[new|return digits == digits[::-1]|Check base-k palindrome|比對 k 進位數字串列與反轉後是否一致]]\n\n        total = 0\n        count = 0\n        start = 1\n        while count < n:\n            end = start * 10\n            [[new|for is_odd in (True, False):|Odd-length then even-length order|先枚舉奇數長度再枚舉偶數長度以維持嚴格遞增]]\n                for left in range(start, end):\n                    num = left\n                    [[new|tail = left // 10 if is_odd else left|Select mirrored suffix|依奇偶長度決定反轉尾端是否略過中間位]]\n                    while tail > 0:\n                        [[new|num = num * 10 + tail % 10|Build base-10 palindrome|逐位反轉尾端數字以構造十進位迴文]]\n                        tail //= 10\n                    if is_base_k_palindrome(num):\n                        total += num\n                        count += 1\n                        if count == n:\n                            return total\n            start = end\n        return total",
+  "testCases": [
+    {
+      "input": {
+        "k": 2,
+        "n": 5
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "k": 3,
+        "n": 7
+      },
+      "expected": 499
+    },
+    {
+      "input": {
+        "k": 7,
+        "n": 17
+      },
+      "expected": 20379000
+    },
+    {
+      "input": {
+        "k": 2,
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "k": 9,
+        "n": 5
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "k": 5,
+        "n": 10
+      },
+      "expected": 1940
+    }
+  ]
+}
