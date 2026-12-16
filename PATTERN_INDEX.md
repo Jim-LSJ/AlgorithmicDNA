@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2161`
-- **Solved Problems**: `1655` (total solution entries: `1656`)
+- **Next Problem ID**: `2166`
+- **Solved Problems**: `1660` (total solution entries: `1661`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `505`
 - **Registered Patterns**: `61`
 
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 777 | **Rating Avg (Min–Max)**: 1587 (1084–3018)
+- **Count**: 782 | **Rating Avg (Min–Max)**: 1587 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -939,3 +939,8 @@
 - [#2154 Keep Multiplying Found Values by Two](solutions/misc/2154.json) (Rating: 1235.8)
 - [#2155 All Divisions With the Highest Score of a Binary Array](solutions/misc/2155.json) (Rating: 1390.5)
 - [#2160 Minimum Sum of Four Digit Number After Splitting Digits](solutions/misc/2160.json) (Rating: 1314.3)
+- [#2161 Partition Array According to Given Pivot](solutions/misc/2161.json) (Rating: 1337.6)
+- [#2162 Minimum Cost to Set Cooking Time](solutions/misc/2162.json) (Rating: 1851.7)
+- [#2163 Minimum Difference in Sums After Removal of Elements](solutions/misc/2163.json) (Rating: 2225.4)
+- [#2164 Sort Even and Odd Indices Independently](solutions/misc/2164.json) (Rating: 1252.8)
+- [#2165 Smallest Value of the Rearranged Number](solutions/misc/2165.json) (Rating: 1361.6)
