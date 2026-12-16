@@ -1,0 +1,160 @@
+{
+  "problemId": 2135,
+  "titleSlug": "count-words-obtained-after-adding-a-letter",
+  "title": "Count Words Obtained After Adding a Letter",
+  "titleZh": "統計追加字母後可獲得的單字數",
+  "difficulty": "Medium",
+  "rating": 1828.3,
+  "contest": "Weekly Contest 275",
+  "leetcodeUrl": "https://leetcode.com/problems/count-words-obtained-after-adding-a-letter/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Bit Manipulation",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "startWords": "輸入的起始單字陣列",
+    "targetWords": "輸入的目標單字陣列",
+    "start_masks": "儲存所有起始單字 26 位元遮罩的雜湊集合",
+    "word": "目前處理的單字字串",
+    "mask": "表示單字中出現字元的 26 位元整數遮罩",
+    "ch": "單字中的個別小寫英文字元",
+    "count": "可透過追加單一字元並重排所形成的目標單字總數"
+  },
+  "complexity": {
+    "time": "O(S + T)",
+    "space": "O(M)"
+  },
+  "summary": "由於題目保證每個單字不含重複字母且允許任意重排，單字的組成可視為字母集合，適合壓縮成 26 位元整數遮罩來表示。演算法先走訪所有起始單字，透過位元運算計算各自的 26 位元遮罩並存入雜湊集合；接著走訪每個目標單字，先計算其完整位元遮罩，再依序嘗試以互斥或（XOR）移除其中一個字母，檢查剩餘的遮罩是否存在於起始集合中。只要找到任一相符的起始遮罩，即代表該目標單字可由該起始單字追加一個新字母並重排而得，將計數加一並立即中斷內層迴圈以免重複計算，最後回傳總數。設 S 與 T 分別為起始與目標單字陣列的總字元數，時間複雜度為 O(S + T)，空間複雜度為 O(M)，其中 M 為起始單字的數量。",
+  "entryPoint": "wordCount",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def wordCount(self, startWords: List[str], targetWords: List[str]) -> int:",
+    "        start_masks = set()  # <- [NEW] 建立雜湊集合儲存所有起始單字的 26 位元字元遮罩以供常數時間查詢",
+    "        for word in startWords:",
+    "            mask = 0",
+    "            for ch in word:",
+    "                mask |= 1 << (ord(ch) - ord(\"a\"))",
+    "            start_masks.add(mask)  # <- [NEW] 將目前起始單字對應的完整位元遮罩加入雜湊集合",
+    "",
+    "        count = 0",
+    "        for word in targetWords:",
+    "            mask = 0",
+    "            for ch in word:",
+    "                mask |= 1 << (ord(ch) - ord(\"a\"))",
+    "            for ch in word:",
+    "                if (mask ^ (1 << (ord(ch) - ord(\"a\")))) in start_masks:  # <- [NEW] 透過互斥或移除單一字元並檢查縮減後的遮罩是否存在於起始集合中",
+    "                    count += 1",
+    "                    break  # <- [NEW] 找到合法來源單字後立即跳出迴圈，避免同一個目標單字被重複計數",
+    "        return count"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def wordCount(self, startWords: List[str], targetWords: List[str]) -> int:\n        [[new|start_masks = set()|Store 26-bit character bitmasks of all start words for O(1) lookup|建立雜湊集合儲存所有起始單字的 26 位元字元遮罩以供常數時間查詢]]\n        for word in startWords:\n            mask = 0\n            for ch in word:\n                mask |= 1 << (ord(ch) - ord(\"a\"))\n            [[new|start_masks.add(mask)|Record the complete bitmask of the current start word|將目前起始單字對應的完整位元遮罩加入雜湊集合]]\n\n        count = 0\n        for word in targetWords:\n            mask = 0\n            for ch in word:\n                mask |= 1 << (ord(ch) - ord(\"a\"))\n            for ch in word:\n                [[new|if (mask ^ (1 << (ord(ch) - ord(\"a\")))) in start_masks:|Remove one letter via XOR and check if the reduced mask is in start_masks|透過互斥或移除單一字元並檢查縮減後的遮罩是否存在於起始集合中]]\n                    count += 1\n                    [[new|break|Stop once a valid source word is found to avoid double-counting|找到合法來源單字後立即跳出迴圈，避免同一個目標單字被重複計數]]\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "startWords": [
+          "ant",
+          "act",
+          "tack"
+        ],
+        "targetWords": [
+          "tack",
+          "act",
+          "acti"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "startWords": [
+          "ab",
+          "a"
+        ],
+        "targetWords": [
+          "abc",
+          "abcd"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "startWords": [
+          "a",
+          "bc"
+        ],
+        "targetWords": [
+          "ab",
+          "ba",
+          "ab",
+          "cbd",
+          "dbc"
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "startWords": [
+          "a",
+          "b",
+          "c"
+        ],
+        "targetWords": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "startWords": [
+          "g",
+          "vf",
+          "ylpuk",
+          "nyf",
+          "gdj",
+          "j",
+          "fyqzg",
+          "sizec"
+        ],
+        "targetWords": [
+          "r",
+          "am",
+          "jg",
+          "umhjo",
+          "fov",
+          "lujy",
+          "b",
+          "uz",
+          "y"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "startWords": [
+          "abcdefghijklmnopqrstuvwxy"
+        ],
+        "targetWords": [
+          "abcdefghijklmnopqrstuvwxyz",
+          "zyxwvutsrqponmlkjihgfedcba"
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}
