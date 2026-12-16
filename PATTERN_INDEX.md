@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2180`
-- **Solved Problems**: `1670` (total solution entries: `1671`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `509`
+- **Next Problem ID**: `2186`
+- **Solved Problems**: `1675` (total solution entries: `1676`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `510`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -110,7 +110,7 @@
 | Binary Tree | `binary-tree/path-sum` | [path-sum_1](patterns/binary-tree/path-sum_1.py), [path-sum_2](patterns/binary-tree/path-sum_2.py), [path-sum_3](patterns/binary-tree/path-sum_3.py), [path-sum_4](patterns/binary-tree/path-sum_4.py) | 5 | - | [#112](solutions/binary-tree/path-sum/112.json), [#113](solutions/binary-tree/path-sum/113.json), [#124](solutions/binary-tree/path-sum/124.json), [#129](solutions/binary-tree/path-sum/129.json), [#437](solutions/binary-tree/path-sum/437.json) |
 | Prefix Sum | `prefix-sum/subarray-sum` | [subarray-sum_1](patterns/prefix-sum/subarray-sum_1.py) | 14 | 1861 (1525–2218) | [#523](solutions/prefix-sum/subarray-sum/523.json), [#525](solutions/prefix-sum/subarray-sum/525.json), [#560](solutions/prefix-sum/subarray-sum/560.json), [#974](solutions/prefix-sum/subarray-sum/974.json), [#1074](solutions/prefix-sum/subarray-sum/1074.json), [#1124](solutions/prefix-sum/subarray-sum/1124.json), [#1171](solutions/prefix-sum/subarray-sum/1171.json), [#1248](solutions/prefix-sum/subarray-sum/1248.json), [#1371](solutions/prefix-sum/subarray-sum/1371.json), [#1442](solutions/prefix-sum/subarray-sum/1442.json), [#1524](solutions/prefix-sum/subarray-sum/1524.json), [#1546](solutions/prefix-sum/subarray-sum/1546.json), [#1590](solutions/prefix-sum/subarray-sum/1590.json), [#2025](solutions/prefix-sum/subarray-sum/2025.json) |
 | Quick Select | `quick-select/partition` | [partition_1](patterns/quick-select/partition_1.py), [partition_2](patterns/quick-select/partition_2.py) | 3 | 1214 (1214–1214) | [#75](solutions/quick-select/partition/75.json), [#215](solutions/quick-select/partition/215.json), [#973](solutions/quick-select/partition/973.json) |
-| Linked List | `linked-list/basic` | [basic_1](patterns/linked-list/basic_1.py), [basic_2](patterns/linked-list/basic_2.py) | 10 | 1370 (1311–1428) | [#2](solutions/linked-list/basic/2.json), [#21](solutions/linked-list/basic/21.json), [#82](solutions/linked-list/basic/82.json), [#83](solutions/linked-list/basic/83.json), [#86](solutions/linked-list/basic/86.json), [#138](solutions/linked-list/basic/138.json), [#147](solutions/linked-list/basic/147.json), [#203](solutions/linked-list/basic/203.json), [#1669](solutions/linked-list/basic/1669.json), [#2058](solutions/linked-list/basic/2058.json) |
+| Linked List | `linked-list/basic` | [basic_1](patterns/linked-list/basic_1.py), [basic_2](patterns/linked-list/basic_2.py) | 11 | 1357 (1311–1428) | [#2](solutions/linked-list/basic/2.json), [#21](solutions/linked-list/basic/21.json), [#82](solutions/linked-list/basic/82.json), [#83](solutions/linked-list/basic/83.json), [#86](solutions/linked-list/basic/86.json), [#138](solutions/linked-list/basic/138.json), [#147](solutions/linked-list/basic/147.json), [#203](solutions/linked-list/basic/203.json), [#1669](solutions/linked-list/basic/1669.json), [#2058](solutions/linked-list/basic/2058.json), [#2181](solutions/linked-list/basic/2181.json) |
 | Linked List | `linked-list/reverse` | [reverse_1](patterns/linked-list/reverse_1.py), [reverse_2](patterns/linked-list/reverse_2.py) | 5 | 1685 (1685–1685) | [#24](solutions/linked-list/reverse/24.json), [#25](solutions/linked-list/reverse/25.json), [#92](solutions/linked-list/reverse/92.json), [#206](solutions/linked-list/reverse/206.json), [#2074](solutions/linked-list/reverse/2074.json) |
 | Linked List | `linked-list/slow-fast` | [slow-fast_1](patterns/linked-list/slow-fast_1.py), [slow-fast_2](patterns/linked-list/slow-fast_2.py) | 12 | 1315 (1232–1387) | [#19](solutions/linked-list/slow-fast/19.json), [#61](solutions/linked-list/slow-fast/61.json), [#141](solutions/linked-list/slow-fast/141.json), [#142](solutions/linked-list/slow-fast/142.json), [#160](solutions/linked-list/slow-fast/160.json), [#202](solutions/linked-list/slow-fast/202.json), [#287](solutions/linked-list/slow-fast/287.json), [#457](solutions/linked-list/slow-fast/457.json), [#876](solutions/linked-list/slow-fast/876.json), [#1721](solutions/linked-list/slow-fast/1721.json), [#2095](solutions/linked-list/slow-fast/2095.json), [#2130](solutions/linked-list/slow-fast/2130.json) |
 | Palindrome | `palindrome/standard` | [standard_1](patterns/palindrome/standard_1.py), [standard_2](patterns/palindrome/standard_2.py), [standard_3](patterns/palindrome/standard_3.py) | 11 | 1590 (1216–1925) | [#5](solutions/palindrome/standard/5.json), [#9](solutions/palindrome/standard/9.json), [#125](solutions/palindrome/standard/125.json), [#132](solutions/palindrome/standard/132.json), [#516](solutions/palindrome/standard/516.json), [#647](solutions/palindrome/standard/647.json), [#680](solutions/palindrome/standard/680.json), [#730](solutions/palindrome/standard/730.json), [#1332](solutions/palindrome/standard/1332.json), [#1745](solutions/palindrome/standard/1745.json), [#2108](solutions/palindrome/standard/2108.json) |
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 790 | **Rating Avg (Min–Max)**: 1587 (1084–3018)
+- **Count**: 794 | **Rating Avg (Min–Max)**: 1587 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -952,3 +952,7 @@
 - [#2177 Find Three Consecutive Integers That Sum to a Given Number](solutions/misc/2177.json) (Rating: 1257.2)
 - [#2178 Maximum Split of Positive Even Integers](solutions/misc/2178.json) (Rating: 1538.2)
 - [#2179 Count Good Triplets in an Array](solutions/misc/2179.json) (Rating: 2272.4)
+- [#2180 Count Integers With Even Digit Sum](solutions/misc/2180.json) (Rating: 1257.1)
+- [#2182 Construct String With Repeat Limit](solutions/misc/2182.json) (Rating: 1680.1)
+- [#2183 Count Array Pairs Divisible by K](solutions/misc/2183.json) (Rating: 2246.0)
+- [#2185 Counting Words With a Given Prefix](solutions/misc/2185.json) (Rating: 1167.1)

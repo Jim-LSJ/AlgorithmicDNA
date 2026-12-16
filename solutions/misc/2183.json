@@ -1,0 +1,117 @@
+{
+  "problemId": 2183,
+  "titleSlug": "count-array-pairs-divisible-by-k",
+  "title": "Count Array Pairs Divisible by K",
+  "titleZh": "統計可以被 K 整除的索引對數目",
+  "difficulty": "Hard",
+  "rating": 2246.0,
+  "contest": "Weekly Contest 281",
+  "leetcodeUrl": "https://leetcode.com/problems/count-array-pairs-divisible-by-k/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Counting",
+    "Number Theory",
+    "Euclidean Algorithm",
+    "Greatest Common Divisor"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入正整數陣列",
+    "k": "乘積須整除的正整數除數",
+    "gcd_counts": "記錄各元素與除數最大公因數出現次數的雜湊表",
+    "ans": "符合整除條件的索引對總數",
+    "g1": "外層迴圈枚舉的第一個最大公因數",
+    "c1": "第一個最大公因數對應的元素個數",
+    "g2": "內層迴圈枚舉的第二個最大公因數",
+    "c2": "第二個最大公因數對應的元素個數"
+  },
+  "complexity": {
+    "time": "O(n log k + d(k)^2)",
+    "space": "O(d(k))"
+  },
+  "summary": "本題採用數論與最大公因數分組計數策略。兩數乘積 nums[i] * nums[j] 能被 k 整除，若且唯若它們各自與 k 的最大公因數之乘積 gcd(nums[i], k) * gcd(nums[j], k) 也能被 k 整除，因為每個質因數在乘積中是否達到 k 所需的冪次，僅取決於兩數各自攜帶的共享因數。因此先以 Counter 統計陣列中每個元素與 k 的最大公因數出現次數，存入變數 gcd_counts。由於 k 上限為 10^5，其正因數個數 d(k) 最多僅為 128，不同鍵值的配對總數極少。接著以雙層迴圈枚舉所有滿足 g1 <= g2 且 (g1 * g2) % k == 0 的無序因數對：若 g1 == g2，同一組內任選兩個不同元素皆合法，累加組合數 c1 * (c1 - 1) // 2；若 g1 < g2，兩組之間任意配對皆合法，累加 c1 * c2。最終回傳符合條件的索引對總數 ans。時間複雜度為 O(n log k + d(k)^2)，空間複雜度為 O(d(k))。",
+  "entryPoint": "countPairs",
+  "devPreview": [
+    "from collections import Counter",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countPairs(self, nums: List[int], k: int) -> int:",
+    "        gcd_counts = Counter(math.gcd(num, k) for num in nums)  # <- [NEW] 統計各元素與 k 的最大公因數出現次數，將問題壓縮至 k 的因數集合",
+    "        ans = 0",
+    "        for g1, c1 in gcd_counts.items():",
+    "            for g2, c2 in gcd_counts.items():",
+    "                if g1 <= g2 and (g1 * g2) % k == 0:  # <- [NEW] 僅枚舉無序因數對並檢查其乘積是否能被 k 整除",
+    "                    if g1 == g2:",
+    "                        ans += c1 * (c1 - 1) // 2  # <- [NEW] 相同最大公因數群組內任選兩元素，累加組合數 C(c1, 2)",
+    "                    else:",
+    "                        ans += c1 * c2  # <- [NEW] 不同最大公因數群組間兩兩配對，累加乘積 c1 * c2",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import Counter\nimport math\nfrom typing import List\n\n\nclass Solution:\n    def countPairs(self, nums: List[int], k: int) -> int:\n        [[new|gcd_counts = Counter(math.gcd(num, k) for num in nums)|Count frequencies of gcd(num, k) to reduce the array to divisors of k|統計各元素與 k 的最大公因數出現次數，將問題壓縮至 k 的因數集合]]\n        ans = 0\n        for g1, c1 in gcd_counts.items():\n            for g2, c2 in gcd_counts.items():\n                [[new|if g1 <= g2 and (g1 * g2) % k == 0:|Check unordered divisor pairs whose product is divisible by k|僅枚舉無序因數對並檢查其乘積是否能被 k 整除]]\n                    if g1 == g2:\n                        [[new|ans += c1 * (c1 - 1) // 2|Add C(c1, 2) pairs chosen from the same GCD group|相同最大公因數群組內任選兩元素，累加組合數 C(c1, 2)]]\n                    else:\n                        [[new|ans += c1 * c2|Add c1 * c2 cross-group pairs from two distinct GCD groups|不同最大公因數群組間兩兩配對，累加乘積 c1 * c2]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5],
+        "k": 2
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4],
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [6],
+        "k": 6
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [7, 14, 1, 2, 21, 3],
+        "k": 7
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "nums": [12, 24, 36, 48],
+        "k": 12
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 30, 36, 40, 45, 48, 60, 72, 80, 90, 120, 144, 180, 240, 360, 720],
+        "k": 720
+      },
+      "expected": 132
+    },
+    {
+      "input": {
+        "nums": [2, 2, 6, 6, 3, 3],
+        "k": 4
+      },
+      "expected": 6
+    }
+  ]
+}
