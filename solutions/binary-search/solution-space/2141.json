@@ -1,0 +1,99 @@
+{
+  "problemId": 2141,
+  "titleSlug": "maximum-running-time-of-n-computers",
+  "title": "Maximum Running Time of N Computers",
+  "titleZh": "同時運行 N 台電腦的最長時間",
+  "difficulty": "Hard",
+  "rating": 2265.2,
+  "contest": "Weekly Contest 276",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-running-time-of-n-computers/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "variableMapping": {
+    "n": "需同時運作的電腦數量",
+    "batteries": "各顆電池可單獨供電的分鐘數陣列",
+    "is_feasible": "單調可行性檢查函式，驗證能否讓所有電腦同時運作指定分鐘數",
+    "target": "當前測試的目標同時運作分鐘數",
+    "b": "當前走訪的單顆電池電量",
+    "left": "半開搜尋區間的左邊界，收斂後減 1 即為最大可行時間",
+    "right": "半開搜尋區間的右邊界（不含），初始為總電量平均分配上限加 1",
+    "mid": "當前二分搜尋測試的候選同時運作分鐘數"
+  },
+  "complexity": {
+    "time": "O(m log(S / n))",
+    "space": "O(1)"
+  },
+  "summary": "若要讓 n 台電腦同時運作 target 分鐘，每顆電池在同一時刻最多只能供電給一台電腦，因此單顆電池 b 至多能貢獻 min(b, target) 分鐘的有效電量。當所有電池的有效貢獻總和至少達到 n * target 時，電量大於等於 target 的電池可直接獨佔一台電腦，剩餘電量皆小於 target 的電池則能透過時間軸排程無重疊地補滿其餘電腦，故該條件為充要條件。由於目標時間越長可行性越嚴格，具備單調性，可在答案值域 [0, sum(batteries) // n] 上套用最大化可行解二分搜尋（solution-space_2），每次以線性掃描檢查可行性。整體時間複雜度為 O(m log(S / n))，其中 m 為電池數量、S 為電池總電量，額外空間複雜度為 O(1)。",
+  "entryPoint": "maxRunTime",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxRunTime(self, n: int, batteries: List[int]) -> int:",
+    "        def is_feasible(target: int) -> bool:  # <- [NEW] 可行性檢查：驗證所有電池能否支援 n 台電腦同時運作 target 分鐘",
+    "            return sum(min(b, target) for b in batteries) >= n * target  # <- [NEW] 每顆電池最多貢獻 target 分鐘，檢查有效總電量是否達到 n * target",
+    "",
+    "        left, right = 0, sum(batteries) // n + 1  # <- [MOD] 設定半開搜尋區間 [0, sum(batteries) // n + 1)，搜尋最大可行的同時運作時間",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left - 1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxRunTime(self, n: int, batteries: List[int]) -> int:\n        [[new|def is_feasible(target: int) -> bool:|Feasibility check: verify whether all n computers can run simultaneously for target minutes|可行性檢查：驗證所有電池能否支援 n 台電腦同時運作 target 分鐘]]\n            [[new|return sum(min(b, target) for b in batteries) >= n * target|Cap each battery contribution at target and check if total usable power reaches n * target|每顆電池最多貢獻 target 分鐘，檢查有效總電量是否達到 n * target]]\n\n        left, right = [[mod|0, sum(batteries) // n + 1|Set half-open search range [0, sum(batteries) // n + 1) for maximum feasible run time|設定半開搜尋區間 [0, sum(batteries) // n + 1)，搜尋最大可行的同時運作時間]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        return left - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "batteries": [3, 3, 3]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 2,
+        "batteries": [1, 1, 1, 1]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 1,
+        "batteries": [1, 2, 3, 4]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 3,
+        "batteries": [10, 10, 3, 5]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 3,
+        "batteries": [1, 1, 100]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2,
+        "batteries": [1000000000, 1000000000, 1000000000]
+      },
+      "expected": 1500000000
+    }
+  ]
+}
