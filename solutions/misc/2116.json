@@ -1,0 +1,130 @@
+{
+  "problemId": 2116,
+  "titleSlug": "check-if-a-parentheses-string-can-be-valid",
+  "title": "Check if a Parentheses String Can Be Valid",
+  "titleZh": "判斷一個括號字串是否有效",
+  "difficulty": "Medium",
+  "rating": 2037.7,
+  "contest": "Biweekly Contest 68",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-a-parentheses-string-can-be-valid/",
+  "officialTags": [
+    "String",
+    "Stack",
+    "Greedy",
+    "Bracket Sequences"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "由左括號與右括號組成的輸入字串",
+    "locked": "標記各索引位置是否鎖定不可修改的二元字串",
+    "min_open": "目前前綴可達到的最小合法未配對左括號數",
+    "max_open": "目前前綴可達到的最大合法未配對左括號數",
+    "ch": "目前走訪到的括號字元",
+    "lock": "目前索引位置的鎖定狀態字元",
+    "delta": "鎖定字元對未配對左括號數的增減量"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用貪婪區間維護演算法，在單次線性掃描中同時追蹤目前前綴所有合法選擇下，未配對左括號數量的可行閉區間 [min_open, max_open]。首先若字串長度為奇數必無法配對，直接回傳 False。接著依序走訪每個索引位置：若該位置已鎖定，區間上下界同步依字元增減 1；若未鎖定，該位置可自由設為左括號或右括號，因此將下界減 1、上界加 1。每步更新後，若上界小於 0 代表即使將所有未鎖定位置皆填為左括號仍無法抵消右括號，立即回傳 False；若下界小於 0，因區間上下界差值恆為偶數且上界至少為 1，將下界校正為 1 以維持步數奇偶同餘性。走訪結束後，只要最小未配對左括號數為 0 即可構成有效括號字串。時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "canBeValid",
+  "devPreview": [
+    "class Solution:",
+    "    def canBeValid(self, s: str, locked: str) -> bool:",
+    "        if len(s) % 2 == 1:  # <- [NEW] 奇數長度的字串無法配對成有效括號，直接提早回傳",
+    "            return False",
+    "",
+    "        min_open = 0",
+    "        max_open = 0",
+    "        for ch, lock in zip(s, locked):",
+    "            if lock == \"1\":",
+    "                delta = 1 if ch == \"(\" else -1",
+    "                min_open += delta",
+    "                max_open += delta",
+    "            else:",
+    "                min_open, max_open = min_open - 1, max_open + 1  # <- [NEW] 未鎖定位置可為左括號或右括號，將可行平衡區間向兩側擴展",
+    "            if max_open < 0:  # <- [NEW] 即使所有未鎖定位置皆設為左括號仍入不敷出，無法合法",
+    "                return False",
+    "            if min_open < 0:",
+    "                min_open = 1  # <- [NEW] 下界小於 0 時校正為 1，維持目前步數的奇偶同餘性",
+    "",
+    "        return min_open == 0  # <- [NEW] 最終最小未配對左括號數為 0 代表可形成有效括號字串"
+  ],
+  "annotatedCode": "class Solution:\n    def canBeValid(self, s: str, locked: str) -> bool:\n        [[new|if len(s) % 2 == 1:|Odd-length strings can never form a valid parentheses sequence|奇數長度的字串無法配對成有效括號，直接提早回傳]]\n            return False\n\n        min_open = 0\n        max_open = 0\n        for ch, lock in zip(s, locked):\n            if lock == \"1\":\n                delta = 1 if ch == \"(\" else -1\n                min_open += delta\n                max_open += delta\n            else:\n                [[new|min_open, max_open = min_open - 1, max_open + 1|Unlocked position can be '(' or ')', expanding the feasible balance range|未鎖定位置可為左括號或右括號，將可行平衡區間向兩側擴展]]\n            [[new|if max_open < 0:|Even treating all unlocked positions as '(' cannot balance the prefix|即使所有未鎖定位置皆設為左括號仍入不敷出，無法合法]]\n                return False\n            if min_open < 0:\n                [[new|min_open = 1|Clamp negative lower bound to 1 to preserve balance parity|下界小於 0 時校正為 1，維持目前步數的奇偶同餘性]]\n\n        [[new|return min_open == 0|Valid if and only if zero unmatched open parentheses is reachable|最終最小未配對左括號數為 0 代表可形成有效括號字串]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "))()))",
+        "locked": "010100"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "()()",
+        "locked": "0000"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": ")",
+        "locked": "0"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "(((())(((())",
+        "locked": "111111010111"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": ")(",
+        "locked": "10"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": ")(",
+        "locked": "01"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "(())()",
+        "locked": "111111"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "())(()",
+        "locked": "111111"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "))((",
+        "locked": "0011"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "))((",
+        "locked": "0000"
+      },
+      "expected": true
+    }
+  ]
+}

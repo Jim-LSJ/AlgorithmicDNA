@@ -1,0 +1,102 @@
+{
+  "problemId": 2121,
+  "titleSlug": "intervals-between-identical-elements",
+  "title": "Intervals Between Identical Elements",
+  "titleZh": "相同元素的間隔之和",
+  "difficulty": "Medium",
+  "rating": 1760.9,
+  "contest": "Weekly Contest 273",
+  "leetcodeUrl": "https://leetcode.com/problems/intervals-between-identical-elements/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "arr": "輸入的整數陣列",
+    "groups": "依元素值分組儲存遞增索引清單的雜湊表",
+    "idx": "掃描輸入陣列時的當前位置索引",
+    "val": "掃描輸入陣列時的當前元素數值",
+    "res": "存放各位置相同元素間隔總和的結果陣列",
+    "indices": "單一數值在原陣列中所有出現位置的遞增索引清單",
+    "m": "當前相同數值群組的出現次數",
+    "prefix": "當前群組索引清單的前綴和陣列",
+    "i": "索引在群組清單中的順序編號",
+    "pos": "元素在原陣列中的實際索引位置",
+    "left_diff": "當前位置與左側所有相同元素的間隔總和",
+    "right_diff": "當前位置與右側所有相同元素的間隔總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求對陣列中每個元素，計算其索引與所有相同數值元素索引之間的絕對差值總和。先以雜湊表 groups 由左至右掃描 arr，將相同數值的所有出現索引收集成各自的清單 indices；由於掃描順序由小到大，每個 indices 清單天然呈現嚴格遞增排序。接著針對每個群組建立長度為 m + 1 的一維前綴和陣列 prefix，對於群組內第 i 個位置 pos，其左側共有 i 個較小索引，間隔總和為 pos * i - prefix[i]；其右側共有 m - 1 - i 個較大索引，區間總和為 prefix[m] - prefix[i + 1]，間隔總和為 (prefix[m] - prefix[i + 1]) - pos * (m - 1 - i)。將左右兩側結果相加並寫回 res[pos]，即可在 O(1) 時間內求得每個位置的答案。整體演算法的時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "getDistances",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def getDistances(self, arr: List[int]) -> List[int]:",
+    "        groups: Dict[int, List[int]] = defaultdict(list)",
+    "        for idx, val in enumerate(arr):",
+    "            groups[val].append(idx)  # <- [NEW] 依元素數值將出現索引由小到大分組",
+    "",
+    "        res = [0] * len(arr)",
+    "        for indices in groups.values():",
+    "            m = len(indices)",
+    "            prefix = [0] * (m + 1)",
+    "            for i, pos in enumerate(indices):",
+    "                prefix[i + 1] = prefix[i] + pos",
+    "",
+    "            for i, pos in enumerate(indices):",
+    "                left_diff = pos * i - prefix[i]  # <- [MOD] 利用排序索引與前綴和，以 O(1) 計算與左側所有相同元素的間隔總和",
+    "                right_diff = (prefix[m] - prefix[i + 1]) - pos * (m - 1 - i)  # <- [MOD] 利用區間前綴差取得右側索引總和，以 O(1) 計算與右側所有相同元素的間隔總和",
+    "                res[pos] = left_diff + right_diff  # <- [NEW] 將左右兩側間隔總和相加並寫回原始索引位置",
+    "        return res"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def getDistances(self, arr: List[int]) -> List[int]:\n        groups: Dict[int, List[int]] = defaultdict(list)\n        for idx, val in enumerate(arr):\n            [[new|groups[val].append(idx)|Group occurrence indices by element value in ascending order|依元素數值將出現索引由小到大分組]]\n\n        res = [0] * len(arr)\n        for indices in groups.values():\n            m = len(indices)\n            prefix = [0] * (m + 1)\n            for i, pos in enumerate(indices):\n                prefix[i + 1] = prefix[i] + pos\n\n            for i, pos in enumerate(indices):\n                [[mod|left_diff = pos * i - prefix[i]|Compute sum of distances to earlier occurrences using prefix sum|利用排序索引與前綴和，以 O(1) 計算與左側所有相同元素的間隔總和]]\n                [[mod|right_diff = (prefix[m] - prefix[i + 1]) - pos * (m - 1 - i)|Compute sum of distances to later occurrences using suffix range sum|利用區間前綴差取得右側索引總和，以 O(1) 計算與右側所有相同元素的間隔總和]]\n                [[new|res[pos] = left_diff + right_diff|Write combined distance sum back to original index position|將左右兩側間隔總和相加並寫回原始索引位置]]\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [2, 1, 3, 1, 2, 3, 3]
+      },
+      "expected": [4, 2, 7, 2, 4, 4, 5]
+    },
+    {
+      "input": {
+        "arr": [10, 5, 10, 10]
+      },
+      "expected": [5, 0, 3, 4]
+    },
+    {
+      "input": {
+        "arr": [7]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "arr": [4, 4, 4, 4, 4]
+      },
+      "expected": [10, 7, 6, 7, 10]
+    },
+    {
+      "input": {
+        "arr": [1, 2, 3, 4]
+      },
+      "expected": [0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "arr": [100000, 1, 100000, 1, 1, 100000]
+      },
+      "expected": [7, 5, 5, 3, 4, 8]
+    }
+  ]
+}

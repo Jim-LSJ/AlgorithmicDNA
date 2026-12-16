@@ -1,0 +1,157 @@
+{
+  "problemId": 2117,
+  "titleSlug": "abbreviating-the-product-of-a-range",
+  "title": "Abbreviating the Product of a Range",
+  "titleZh": "一個區間內所有數乘積的縮寫",
+  "difficulty": "Hard",
+  "rating": 2476.8,
+  "contest": "Biweekly Contest 68",
+  "leetcodeUrl": "https://leetcode.com/problems/abbreviating-the-product-of-a-range/",
+  "officialTags": [
+    "Math",
+    "Number Theory"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "left": "乘積區間的左端點（含）",
+    "right": "乘積區間的右端點（含）",
+    "pref": "保留至多 24 位的高精度整數前綴",
+    "suf": "去除尾隨零後的末五位數值",
+    "exact": "未超過 10 位數時的精確去零乘積",
+    "overflow": "去除尾隨零後的乘積是否超過 10 位數",
+    "c2": "區間內所有整數含有的質因數 2 總次數",
+    "c5": "區間內所有整數含有的質因數 5 總次數",
+    "pref_limit": "整數前綴的截斷門檻（10 的 24 次方）",
+    "exact_limit": "精確乘積的 10 位數上限（10 的 10 次方）",
+    "suf_mod": "維護末五位所用的模數（100000）",
+    "x": "當前遍歷的區間整數",
+    "v": "剝離質因數 2 與 5 後的當前整數",
+    "zeros": "乘積尾隨零的總個數",
+    "rem2": "配對尾隨零後剩餘的質因數 2 次數",
+    "rem5": "配對尾隨零後剩餘的質因數 5 次數"
+  },
+  "complexity": {
+    "time": "O(n log M)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求計算閉區間 [left, right] 內所有整數的乘積，去除尾隨零後若不超過 10 位數則輸出完整數值，否則縮寫為前五位與末五位。由於區間乘積極大且浮點數在大量連乘下容易產生精度誤差，本演算法將前綴、末五位、尾隨零與位數判定分開維護：前綴部分以高精度整數變數 pref 累乘並在超過 10^24 時持續除以 10 截斷，確保前五位不受浮點捨入影響；末五位與尾隨零部分則先將每個整數的質因數 2 與 5 完整剝離並計數，使剩餘數值與 10 互質而能在模 100000 下精確累乘，最後再將未配對的剩餘因數 2 或 5 以快速冪乘回末五位。同時維護 exact 與 overflow 變數追蹤去零後的精確乘積是否達 10^10，最終依是否溢位回傳完整數值或串接前五位、補零末五位與尾隨零個數。設 n = right - left + 1、M = right，時間複雜度為 O(n log M)，空間複雜度為 O(1)。",
+  "entryPoint": "abbreviateProduct",
+  "devPreview": [
+    "class Solution:",
+    "    def abbreviateProduct(self, left: int, right: int) -> str:",
+    "        pref = 1",
+    "        suf = 1",
+    "        exact = 1",
+    "        overflow = False",
+    "        c2 = 0",
+    "        c5 = 0",
+    "        pref_limit = 10 ** 24  # <- [NEW] 保留約 24 位高精度整數前綴，避免浮點數累積誤差",
+    "        exact_limit = 10 ** 10",
+    "        suf_mod = 100000",
+    "",
+    "        for x in range(left, right + 1):",
+    "            pref *= x",
+    "            while pref >= pref_limit:  # <- [NEW] 當整數前綴超過精度上限時，持續除以 10 截斷低位",
+    "                pref //= 10",
+    "",
+    "            v = x",
+    "            while v % 2 == 0:  # <- [NEW] 剝離所有質因數 2 並累加次數，避免模運算下無法安全除以 10",
+    "                v //= 2",
+    "                c2 += 1",
+    "            while v % 5 == 0:  # <- [NEW] 剝離所有質因數 5 並累加次數，與因數 2 配對計算尾隨零",
+    "                v //= 5",
+    "                c5 += 1",
+    "",
+    "            suf = (suf * v) % suf_mod  # <- [NEW] 對剝離 2 與 5 後的乘積取 100000 餘數，精確維護末五位",
+    "            if not overflow:",
+    "                exact *= v",
+    "                if exact >= exact_limit:",
+    "                    overflow = True",
+    "",
+    "        zeros = min(c2, c5)  # <- [NEW] 尾隨零個數等於質因數 2 與 5 總次數的較小值",
+    "        rem2 = c2 - zeros",
+    "        rem5 = c5 - zeros",
+    "",
+    "        suf = (suf * pow(2, rem2, suf_mod) * pow(5, rem5, suf_mod)) % suf_mod  # <- [NEW] 將未配對的剩餘因數 2 或 5 以快速冪乘回末五位",
+    "        if not overflow:",
+    "            if rem2 >= 34 or rem5 >= 15:  # <- [NEW] 因 2 的 34 次方與 5 的 15 次方皆已超過 10 位數，提前判定溢位",
+    "                overflow = True",
+    "            else:",
+    "                exact *= (2 ** rem2) * (5 ** rem5)",
+    "                if exact >= exact_limit:",
+    "                    overflow = True",
+    "",
+    "        if not overflow:",
+    "            return f\"{exact}e{zeros}\"",
+    "        return f\"{str(pref)[:5]}...{suf:05d}e{zeros}\"  # <- [NEW] 超過 10 位時串接前五位、補零至五位的末五位與尾隨零個數"
+  ],
+  "annotatedCode": "class Solution:\n    def abbreviateProduct(self, left: int, right: int) -> str:\n        pref = 1\n        suf = 1\n        exact = 1\n        overflow = False\n        c2 = 0\n        c5 = 0\n        [[new|pref_limit = 10 ** 24|Keep high-precision integer prefix (~24 digits) to avoid float rounding errors|保留約 24 位高精度整數前綴，避免浮點數累積誤差]]\n        exact_limit = 10 ** 10\n        suf_mod = 100000\n\n        for x in range(left, right + 1):\n            pref *= x\n            [[new|while pref >= pref_limit:|Truncate prefix by powers of 10 once it exceeds the precision threshold|當整數前綴超過精度上限時，持續除以 10 截斷低位]]\n                pref //= 10\n\n            v = x\n            [[new|while v % 2 == 0:|Strip all factors of 2 from v to count trailing zeros accurately|剝離所有質因數 2 並累加次數，避免模運算下無法安全除以 10]]\n                v //= 2\n                c2 += 1\n            [[new|while v % 5 == 0:|Strip all factors of 5 from v to pair with factors of 2|剝離所有質因數 5 並累加次數，與因數 2 配對計算尾隨零]]\n                v //= 5\n                c5 += 1\n\n            [[new|suf = (suf * v) % suf_mod|Accumulate last 5 digits of the stripped product modulo 100000|對剝離 2 與 5 後的乘積取 100000 餘數，精確維護末五位]]\n            if not overflow:\n                exact *= v\n                if exact >= exact_limit:\n                    overflow = True\n\n        [[new|zeros = min(c2, c5)|Trailing zero count equals the smaller of total factors of 2 and 5|尾隨零個數等於質因數 2 與 5 總次數的較小值]]\n        rem2 = c2 - zeros\n        rem5 = c5 - zeros\n\n        [[new|suf = (suf * pow(2, rem2, suf_mod) * pow(5, rem5, suf_mod)) % suf_mod|Multiply back unmatched factors of 2 or 5 into the last 5 digits|將未配對的剩餘因數 2 或 5 以快速冪乘回末五位]]\n        if not overflow:\n            [[new|if rem2 >= 34 or rem5 >= 15:|Detect overflow early since 2^34 and 5^15 already exceed 10 digits|因 2 的 34 次方與 5 的 15 次方皆已超過 10 位數，提前判定溢位]]\n                overflow = True\n            else:\n                exact *= (2 ** rem2) * (5 ** rem5)\n                if exact >= exact_limit:\n                    overflow = True\n\n        if not overflow:\n            return f\"{exact}e{zeros}\"\n        [[new|return f\"{str(pref)[:5]}...{suf:05d}e{zeros}\"|Format >10-digit product with first 5 digits, zero-padded last 5 digits, and zeros|超過 10 位時串接前五位、補零至五位的末五位與尾隨零個數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "left": 1,
+        "right": 4
+      },
+      "expected": "24e0"
+    },
+    {
+      "input": {
+        "left": 2,
+        "right": 11
+      },
+      "expected": "399168e2"
+    },
+    {
+      "input": {
+        "left": 371,
+        "right": 375
+      },
+      "expected": "7219856259e3"
+    },
+    {
+      "input": {
+        "left": 1,
+        "right": 15
+      },
+      "expected": "1307674368e3"
+    },
+    {
+      "input": {
+        "left": 1,
+        "right": 16
+      },
+      "expected": "20922...89888e3"
+    },
+    {
+      "input": {
+        "left": 4838,
+        "right": 6186
+      },
+      "expected": "36088...36896e337"
+    },
+    {
+      "input": {
+        "left": 999998,
+        "right": 1000000
+      },
+      "expected": "99999...00002e6"
+    },
+    {
+      "input": {
+        "left": 1,
+        "right": 1000
+      },
+      "expected": "40238...53472e249"
+    },
+    {
+      "input": {
+        "left": 10,
+        "right": 10
+      },
+      "expected": "1e1"
+    }
+  ]
+}
