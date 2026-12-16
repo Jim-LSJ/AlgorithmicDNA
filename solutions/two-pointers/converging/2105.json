@@ -1,0 +1,110 @@
+{
+  "problemId": 2105,
+  "titleSlug": "watering-plants-ii",
+  "title": "Watering Plants II",
+  "titleZh": "給植物澆水 II",
+  "difficulty": "Medium",
+  "rating": 1507.2,
+  "contest": "Weekly Contest 271",
+  "leetcodeUrl": "https://leetcode.com/problems/watering-plants-ii/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Simulation"
+  ],
+  "patternIds": [
+    "two-pointers/converging"
+  ],
+  "templateVariant": "patterns/two-pointers/converging_1.py",
+  "variableMapping": {
+    "plants": "每株植物所需水量的整數串列",
+    "capacityA": "Alice 水壺的最大容量",
+    "capacityB": "Bob 水壺的最大容量",
+    "left": "左指標，表示 Alice 目前準備澆灌的植物索引",
+    "right": "右指標，表示 Bob 目前準備澆灌的植物索引",
+    "water_a": "Alice 水壺當前的剩餘水量",
+    "water_b": "Bob 水壺當前的剩餘水量",
+    "refills": "兩人累計的補水總次數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用對向收斂雙指標（Converging Two Pointers）演算法模擬兩人同時澆水的過程。初始化左指標 left = 0 與右指標 right = len(plants) - 1 分別代表 Alice 與 Bob 的起始位置，並以變數 water_a 與 water_b 記錄兩人水壺目前的剩餘水量（初始皆為各自容量上限），refills 累計總補水次數。當 left < right 時，兩人於每一輪同時處理各自索引指向的植物：若當前水量小於該植物所需水量，則先將補水次數加 1 並把水量補滿至容量上限，再扣除該植物所需水量，隨後同步向中間收斂（left += 1、right -= 1）。迴圈結束後，若陣列長度為奇數會使 left == right，此時兩人同時抵達正中央植物，依規則由剩餘水量較多者負責澆灌（相同時由 Alice 負責），因此僅需檢查 max(water_a, water_b) < plants[left] 是否成立，若成立則再補水 1 次。最後回傳 refills。每株植物僅被存取一次，時間複雜度為 O(n)，僅使用常數個額外變數，空間複雜度為 O(1)。",
+  "entryPoint": "minimumRefill",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumRefill(self, plants: List[int], capacityA: int, capacityB: int) -> int:",
+    "        left, right = 0, len(plants) - 1",
+    "        water_a, water_b = capacityA, capacityB  # <- [NEW] 新增兩個變數分別追蹤 Alice 與 Bob 水壺目前的剩餘水量",
+    "        refills = 0",
+    "        while left < right:",
+    "            if water_a < plants[left]:  # <- [MOD] 改為檢查 Alice 水量是否不足以澆灌左側植物，不足時先補水再澆灌",
+    "                refills += 1",
+    "                water_a = capacityA",
+    "            water_a -= plants[left]",
+    "            if water_b < plants[right]:  # <- [NEW] 對稱檢查 Bob 水量是否不足以澆灌右側植物，兩人同步向中間推進",
+    "                refills += 1",
+    "                water_b = capacityB",
+    "            water_b -= plants[right]",
+    "            left += 1",
+    "            right -= 1",
+    "        if left == right and max(water_a, water_b) < plants[left]:  # <- [NEW] 處理奇數長度時兩人在中間植物相遇的情況：由剩餘水量較多者澆灌，若仍不足則補水一次",
+    "            refills += 1",
+    "        return refills"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumRefill(self, plants: List[int], capacityA: int, capacityB: int) -> int:\n        left, right = 0, len(plants) - 1\n        [[new|water_a, water_b = capacityA, capacityB|Track Alice's and Bob's current remaining water in their cans|新增兩個變數分別追蹤 Alice 與 Bob 水壺目前的剩餘水量]]\n        refills = 0\n        while left < right:\n            [[mod|if water_a < plants[left]:|Check if Alice needs to refill before watering the left plant instead of computing a pairwise metric|改為檢查 Alice 水量是否不足以澆灌左側植物，不足時先補水再澆灌]]\n                refills += 1\n                water_a = capacityA\n            water_a -= plants[left]\n            [[new|if water_b < plants[right]:|Symmetrically check if Bob needs to refill before watering the right plant simultaneously|對稱檢查 Bob 水量是否不足以澆灌右側植物，兩人同步向中間推進]]\n                refills += 1\n                water_b = capacityB\n            water_b -= plants[right]\n            left += 1\n            right -= 1\n        [[new|if left == right and max(water_a, water_b) < plants[left]:|Handle odd-length meeting at the middle plant using whoever has more water|處理奇數長度時兩人在中間植物相遇的情況：由剩餘水量較多者澆灌，若仍不足則補水一次]]\n            refills += 1\n        return refills\n",
+  "testCases": [
+    {
+      "input": {
+        "plants": [2, 2, 3, 3],
+        "capacityA": 5,
+        "capacityB": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "plants": [2, 2, 3, 3],
+        "capacityA": 3,
+        "capacityB": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "plants": [5],
+        "capacityA": 10,
+        "capacityB": 8
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "plants": [4, 5, 4],
+        "capacityA": 5,
+        "capacityB": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "plants": [4, 3, 2],
+        "capacityA": 5,
+        "capacityB": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "plants": [1, 2, 4, 4, 5],
+        "capacityA": 6,
+        "capacityB": 5
+      },
+      "expected": 2
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "problemId": 2146,
+  "titleSlug": "k-highest-ranked-items-within-a-price-range",
+  "title": "K Highest Ranked Items Within a Price Range",
+  "titleZh": "價格範圍內最高排名的 K 樣物品",
+  "difficulty": "Medium",
+  "rating": 1836.5,
+  "contest": "Biweekly Contest 70",
+  "leetcodeUrl": "https://leetcode.com/problems/k-highest-ranked-items-within-a-price-range/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 商店網格矩陣（0 為牆壁、1 為空地、其餘正整數為物品價格）",
+    "pricing": "目標價格區間 [low, high]",
+    "start": "起始搜尋座標 [row, col]",
+    "k": "欲回傳的最高排名物品數量上限",
+    "m": "網格列數",
+    "n": "網格行數",
+    "low": "目標價格區間下界",
+    "high": "目標價格區間上界",
+    "sr": "起始儲存格的列索引",
+    "sc": "起始儲存格的行索引",
+    "visited": "二維布林陣列，記錄各儲存格是否已造訪",
+    "level": "當前 BFS 同距離層待展開的儲存格座標列表",
+    "next_level": "下一層新探索到的可通行儲存格座標列表",
+    "candidates": "當前距離層內符合價格區間的候選物品列表，元素為 (價格, 列, 行)",
+    "result": "依排名由高至低收集的結果座標列表",
+    "r": "當前展開儲存格的列索引（對應模板 node）",
+    "c": "當前展開儲存格的行索引（對應模板 node）",
+    "dr": "四方向相鄰位移的列偏移量",
+    "dc": "四方向相鄰位移的行偏移量",
+    "nr": "相鄰儲存格的列索引（對應模板 neighbor）",
+    "nc": "相鄰儲存格的行索引（對應模板 neighbor）"
+  },
+  "complexity": {
+    "time": "O(m * n log(m * n))",
+    "space": "O(m * n)"
+  },
+  "summary": "套用逐層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），將 m x n 商店網格視為無權四連通圖，從起點 (sr, sc) 依距離由近至遠逐層展開。由於同一層 level 內的所有儲存格與起點的最短距離完全相同，因此在遍歷當前層座標 (r, c) 時，將價格落在 [low, high] 區間內的物品以 (grid[r][c], r, c) 形式收集至 candidates，並同時向四方向探索未造訪且非牆壁（grid[nr][nc] > 0）的相鄰儲存格加入 next_level。每層展開完畢後對 candidates 排序，即可嚴格依照距離、價格、列索引與行索引由小到大的順序寫入 result；一旦收滿 k 樣物品便提前結束並回傳結果，若所有可達區域皆搜尋完畢仍不足 k 樣則回傳已找到的全部物品。時間複雜度為 O(m * n log(m * n))，空間複雜度為 O(m * n)。",
+  "entryPoint": "highestRankedKItems",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def highestRankedKItems(self, grid: List[List[int]], pricing: List[int], start: List[int], k: int) -> List[List[int]]:",
+    "        m, n = len(grid), len(grid[0])",
+    "        low, high = pricing",
+    "        sr, sc = start",
+    "",
+    "        visited = [[False] * n for _ in range(m)]",
+    "        visited[sr][sc] = True",
+    "        level = [(sr, sc)]",
+    "        result = []",
+    "",
+    "        while level and len(result) < k:  # <- [MOD] 僅在尚有待展開層且結果未滿 k 樣物品時繼續 BFS",
+    "            candidates = []",
+    "            next_level = []",
+    "            for r, c in level:",
+    "                if low <= grid[r][c] <= high:  # <- [NEW] 篩選價格落在 [low, high] 區間內的物品（含起點本身）",
+    "                    candidates.append((grid[r][c], r, c))  # <- [NEW] 以 (價格, 列, 行) 記錄同距離層候選物品供後續排序",
+    "                for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):  # <- [MOD] 遍歷四方向網格鄰居，取代鄰接表遍歷",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if 0 <= nr < m and 0 <= nc < n and not visited[nr][nc] and grid[nr][nc] > 0:  # <- [MOD] 檢查邊界、未造訪且非牆壁（grid[nr][nc] > 0）",
+    "                        visited[nr][nc] = True",
+    "                        next_level.append((nr, nc))",
+    "            candidates.sort()  # <- [NEW] 依價格、列索引與行索引遞增排序當前同距離層的候選物品",
+    "            for _, r, c in candidates:",
+    "                result.append([r, c])",
+    "                if len(result) == k:  # <- [NEW] 收滿 k 樣最高排名物品時提前回傳",
+    "                    return result",
+    "            level = next_level",
+    "",
+    "        return result"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def highestRankedKItems(self, grid: List[List[int]], pricing: List[int], start: List[int], k: int) -> List[List[int]]:\n        m, n = len(grid), len(grid[0])\n        low, high = pricing\n        sr, sc = start\n\n        visited = [[False] * n for _ in range(m)]\n        visited[sr][sc] = True\n        level = [(sr, sc)]\n        result = []\n\n        [[mod|while level and len(result) < k:|Continue level-by-level BFS only while levels remain and fewer than k items are collected|僅在尚有待展開層且結果未滿 k 樣物品時繼續 BFS]]\n            candidates = []\n            next_level = []\n            for r, c in level:\n                [[new|if low <= grid[r][c] <= high:|Check whether the current cell holds an item within the inclusive price range (including start)|篩選價格落在 [low, high] 區間內的物品（含起點本身）]]\n                    [[new|candidates.append((grid[r][c], r, c))|Record same-distance candidates as (price, row, col) for tie-breaking sort|以 (價格, 列, 行) 記錄同距離層候選物品供後續排序]]\n                [[mod|for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):|Explore 4-directional grid neighbors instead of an adjacency list|遍歷四方向網格鄰居，取代鄰接表遍歷]]\n                    nr, nc = r + dr, c + dc\n                    [[mod|if 0 <= nr < m and 0 <= nc < n and not visited[nr][nc] and grid[nr][nc] > 0:|Verify grid bounds, unvisited state, and non-wall cell before enqueuing|檢查邊界、未造訪且非牆壁（grid[nr][nc] > 0）]]\n                        visited[nr][nc] = True\n                        next_level.append((nr, nc))\n            [[new|candidates.sort()|Sort all valid items at the current BFS distance by (price, row, col)|依價格、列索引與行索引遞增排序當前同距離層的候選物品]]\n            for _, r, c in candidates:\n                result.append([r, c])\n                [[new|if len(result) == k:|Return early once k highest-ranked items have been collected|收滿 k 樣最高排名物品時提前回傳]]\n                    return result\n            level = next_level\n\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [1, 2, 0, 1],
+          [1, 3, 0, 1],
+          [0, 2, 5, 1]
+        ],
+        "pricing": [2, 5],
+        "start": [0, 0],
+        "k": 3
+      },
+      "expected": [
+        [0, 1],
+        [1, 1],
+        [2, 1]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 0, 1],
+          [1, 3, 3, 1],
+          [0, 2, 5, 1]
+        ],
+        "pricing": [2, 3],
+        "start": [2, 3],
+        "k": 2
+      },
+      "expected": [
+        [2, 1],
+        [1, 2]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1],
+          [0, 0, 1],
+          [2, 3, 4]
+        ],
+        "pricing": [2, 3],
+        "start": [0, 0],
+        "k": 3
+      },
+      "expected": [
+        [2, 1],
+        [2, 0]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [3, 2],
+          [2, 4]
+        ],
+        "pricing": [2, 4],
+        "start": [0, 0],
+        "k": 3
+      },
+      "expected": [
+        [0, 0],
+        [0, 1],
+        [1, 0]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0, 2],
+          [0, 0, 3],
+          [4, 0, 2]
+        ],
+        "pricing": [2, 4],
+        "start": [0, 0],
+        "k": 5
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 1],
+          [2, 1, 2],
+          [0, 0, 2]
+        ],
+        "pricing": [2, 2],
+        "start": [1, 1],
+        "k": 4
+      },
+      "expected": [
+        [0, 1],
+        [1, 0],
+        [1, 2],
+        [2, 2]
+      ]
+    }
+  ]
+}

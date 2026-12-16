@@ -1,0 +1,186 @@
+{
+  "problemId": 2096,
+  "titleSlug": "step-by-step-directions-from-a-binary-tree-node-to-another",
+  "title": "Step-By-Step Directions From a Binary Tree Node to Another",
+  "titleZh": "從二元樹一個節點到另一個節點每一步的方向",
+  "difficulty": "Medium",
+  "rating": 1804.5,
+  "contest": "Weekly Contest 270",
+  "leetcodeUrl": "https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/",
+  "officialTags": [
+    "String",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree",
+    "Binary Lifting",
+    "Lowest Common Ancestor"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_2.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "startValue": "起點節點的數值",
+    "destValue": "終點節點的數值",
+    "parent": "記錄每個子節點對應的父節點數值與移動方向（L 或 R）的雜湊表",
+    "stack": "進行疊代前序深度優先搜尋的顯式堆疊",
+    "node": "當前從堆疊彈出並走訪的樹節點",
+    "build_path": "沿著父節點映射表反推並反轉出從根節點到目標節點方向路徑的輔助函式",
+    "path_s": "從根節點到起點節點的方向字元串列",
+    "path_d": "從根節點到終點節點的方向字元串列",
+    "k": "起點與終點路徑的最長共同前綴長度（對應最近共同祖先的深度）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "沿用二元樹前序疊代走訪模板（binary-tree/dfs_2 的 preorder_iterative），以顯式堆疊完成整棵樹的深度優先搜尋，避免退化為鏈狀樹時觸發遞迴深度上限。走訪過程中利用雜湊表 parent 記錄每個子節點對應的父節點數值與方向（L 或 R），接著透過 build_path 函式分別從 startValue 與 destValue 往回追溯至根節點並反轉，取得由根節點出發的方向路徑 path_s 與 path_d。兩條路徑的最長共同前綴長度 k 即對應兩節點的最近共同祖先（LCA）深度；去除共同前綴後，從起點往上移動 len(path_s) - k 步（皆為 U）到達最近共同祖先，再接續 path_d[k:] 即可得到最短路徑方向字串並回傳。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "getDirections",
+  "devPreview": [
+    "from typing import Dict, List, Optional, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def getDirections(",
+    "        self, root: Optional[TreeNode], startValue: int, destValue: int",
+    "    ) -> str:",
+    "        if not root:",
+    "            return \"\"",
+    "        parent: Dict[int, Tuple[int, str]] = {}",
+    "        stack: List[TreeNode] = [root]",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            if node.right:",
+    "                parent[node.right.val] = (node.val, \"R\")  # <- [NEW] 記錄右子節點的父節點與方向 R",
+    "                stack.append(node.right)",
+    "            if node.left:",
+    "                parent[node.left.val] = (node.val, \"L\")  # <- [NEW] 記錄左子節點的父節點與方向 L",
+    "                stack.append(node.left)",
+    "",
+    "        def build_path(target: int) -> List[str]:",
+    "            path: List[str] = []",
+    "            curr = target",
+    "            while curr in parent:",
+    "                prev_val, step = parent[curr]  # <- [NEW] 沿父節點映射表往回追溯至根節點",
+    "                path.append(step)",
+    "                curr = prev_val",
+    "            path.reverse()",
+    "            return path",
+    "",
+    "        path_s = build_path(startValue)",
+    "        path_d = build_path(destValue)",
+    "        k = 0",
+    "        while k < len(path_s) and k < len(path_d) and path_s[k] == path_d[k]:  # <- [NEW] 跳過兩條路徑的共同前綴（即最近共同祖先以上部分）",
+    "            k += 1",
+    "        return \"U\" * (len(path_s) - k) + \"\".join(path_d[k:])  # <- [NEW] 合併起點上行步數 U 與最近共同祖先至終點的下行方向"
+  ],
+  "annotatedCode": "from typing import Dict, List, Optional, Tuple\n\n\nclass Solution:\n    def getDirections(\n        self, root: Optional[TreeNode], startValue: int, destValue: int\n    ) -> str:\n        if not root:\n            return \"\"\n        parent: Dict[int, Tuple[int, str]] = {}\n        stack: List[TreeNode] = [root]\n        while stack:\n            node = stack.pop()\n            if node.right:\n                [[new|parent[node.right.val] = (node.val, \"R\")|Record right child's parent and 'R' edge direction|記錄右子節點的父節點與方向 R]]\n                stack.append(node.right)\n            if node.left:\n                [[new|parent[node.left.val] = (node.val, \"L\")|Record left child's parent and 'L' edge direction|記錄左子節點的父節點與方向 L]]\n                stack.append(node.left)\n\n        def build_path(target: int) -> List[str]:\n            path: List[str] = []\n            curr = target\n            while curr in parent:\n                [[new|prev_val, step = parent[curr]|Trace upward via parent map to reconstruct root-to-target path|沿父節點映射表往回追溯至根節點]]\n                path.append(step)\n                curr = prev_val\n            path.reverse()\n            return path\n\n        path_s = build_path(startValue)\n        path_d = build_path(destValue)\n        k = 0\n        [[new|while k < len(path_s) and k < len(path_d) and path_s[k] == path_d[k]:|Skip the common prefix shared above the lowest common ancestor|跳過兩條路徑的共同前綴（即最近共同祖先以上部分）]]\n            k += 1\n        [[new|return \"U\" * (len(path_s) - k) + \"\".join(path_d[k:])|Combine upward 'U' steps from start to LCA with downward steps to dest|合併起點上行步數 U 與最近共同祖先至終點的下行方向]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          5,
+          1,
+          2,
+          3,
+          null,
+          6,
+          4
+        ],
+        "startValue": 3,
+        "destValue": 6
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": "UURL"
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          1
+        ],
+        "startValue": 2,
+        "destValue": 1
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": "L"
+    },
+    {
+      "input": {
+        "root": [
+          2,
+          1
+        ],
+        "startValue": 1,
+        "destValue": 2
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": "U"
+    },
+    {
+      "input": {
+        "root": [
+          5,
+          1,
+          2,
+          3,
+          7,
+          6,
+          4
+        ],
+        "startValue": 3,
+        "destValue": 7
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": "UR"
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          null,
+          3,
+          null,
+          4,
+          null,
+          5
+        ],
+        "startValue": 5,
+        "destValue": 2
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": "UUU"
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          null,
+          2,
+          null,
+          3,
+          null,
+          4
+        ],
+        "startValue": 2,
+        "destValue": 4
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": "RR"
+    }
+  ]
+}

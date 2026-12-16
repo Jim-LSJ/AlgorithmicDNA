@@ -1,0 +1,274 @@
+{
+  "problemId": 2097,
+  "titleSlug": "valid-arrangement-of-pairs",
+  "title": "Valid Arrangement of Pairs",
+  "titleZh": "合法重新排列數對",
+  "difficulty": "Hard",
+  "rating": 2650.9,
+  "contest": "Weekly Contest 270",
+  "leetcodeUrl": "https://leetcode.com/problems/valid-arrangement-of-pairs/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Graph Theory",
+    "Eulerian Circuit",
+    "Eulerian Path",
+    "Semi-Eulerian Graph"
+  ],
+  "patternIds": [
+    "graph/hierholzer"
+  ],
+  "templateVariant": "patterns/graph/hierholzer_1.py",
+  "variableMapping": {
+    "pairs": "輸入的有向數對陣列，每組 `[u, v]` 代表由 `u` 指向 `v` 的有向邊",
+    "graph": "有向鄰接表，記錄每個節點尚未走訪的出邊目標清單",
+    "balance": "節點淨出度表（出度減去入度），用於定位半歐拉路徑起點",
+    "start_node": "歐拉路徑起點，優先取淨出度為 1 的節點，否則取首條邊起點",
+    "reverse_order": "無剩餘出邊時依序彈出記錄的逆序歐拉節點序列",
+    "stack": "迭代式 DFS 顯式堆疊，追蹤當前展開的節點路徑以避免遞迴溢位",
+    "order": "將逆序節點序列反轉後得到的正向歐拉路徑節點順序"
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)"
+  },
+  "summary": "套用迭代式 Hierholzer 演算法模板（hierholzer_1.py）求解有向圖的歐拉路徑或歐拉迴路。先將每個數對 `[u, v]` 視為有向邊建立鄰接表 `graph`，並以單一淨出度表 `balance`（出度減去入度）統計各節點度數差；遍歷 `balance` 尋找淨出度為 1 的節點作為起點（避免僅檢查入度表時遺漏入度為 0 的起點），若所有節點淨出度皆為 0 則代表圖為歐拉迴路，任選首條邊的起點出發。接著以顯式堆疊進行迭代式深度優先搜尋，每次從堆疊頂端節點 `pop()` 消耗一條出邊並推進，當節點已無剩餘出邊時將其彈出寫入 `reverse_order`；此迭代寫法可在邊數高達 10^5 時避免遞迴深度溢位。最後將 `reverse_order` 反轉為正向節點序列，並將相鄰兩節點配對還原成題目要求的數對陣列回傳。",
+  "entryPoint": "validArrangement",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def validArrangement(self, pairs: List[List[int]]) -> List[List[int]]:",
+    "        graph: Dict[int, List[int]] = defaultdict(list)",
+    "        balance: Dict[int, int] = defaultdict(int)  # <- [MOD] 合併入度與出度表為單一淨出度表（出度減入度），簡化起點判斷並涵蓋入度為 0 的節點",
+    "",
+    "        for u, v in pairs:",
+    "            graph[u].append(v)",
+    "            balance[u] += 1",
+    "            balance[v] -= 1",
+    "",
+    "        start_node = pairs[0][0]",
+    "        for node, diff in balance.items():  # <- [MOD] 遍歷所有出現過的節點淨出度，精準找出半歐拉路徑起點",
+    "            if diff == 1:",
+    "                start_node = node",
+    "                break",
+    "",
+    "        reverse_order: List[int] = []",
+    "        stack: List[int] = [start_node]",
+    "        while stack:",
+    "            node = stack[-1]",
+    "            if graph[node]:",
+    "                next_node = graph[node].pop()",
+    "                stack.append(next_node)",
+    "            else:",
+    "                reverse_order.append(stack.pop())",
+    "",
+    "        order = reverse_order[::-1]",
+    "        return [[u, v] for u, v in zip(order, order[1:])]  # <- [MOD] 將歐拉路徑的相鄰節點轉為有向數對陣列回傳"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def validArrangement(self, pairs: List[List[int]]) -> List[List[int]]:\n        graph: Dict[int, List[int]] = defaultdict(list)\n        [[mod|balance: Dict[int, int] = defaultdict(int)|Merge in-degree and out-degree into a single net degree balance (out - in) to simplify start-node detection and include zero in-degree nodes|合併入度與出度表為單一淨出度表（出度減入度），簡化起點判斷並涵蓋入度為 0 的節點]]\n\n        for u, v in pairs:\n            graph[u].append(v)\n            balance[u] += 1\n            balance[v] -= 1\n\n        start_node = pairs[0][0]\n        [[mod|for node, diff in balance.items():|Iterate over all seen nodes' net degrees to accurately locate the semi-Eulerian start node|遍歷所有出現過的節點淨出度，精準找出半歐拉路徑起點]]\n            if diff == 1:\n                start_node = node\n                break\n\n        reverse_order: List[int] = []\n        stack: List[int] = [start_node]\n        while stack:\n            node = stack[-1]\n            if graph[node]:\n                next_node = graph[node].pop()\n                stack.append(next_node)\n            else:\n                reverse_order.append(stack.pop())\n\n        order = reverse_order[::-1]\n        [[mod|return [[u, v] for u, v in zip(order, order[1:])]|Convert adjacent nodes in the Eulerian path back into directed pairs as required|將歐拉路徑的相鄰節點轉為有向數對陣列回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "pairs": [
+          [
+            5,
+            1
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            11,
+            9
+          ],
+          [
+            9,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        [
+          11,
+          9
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "pairs": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "input": {
+        "pairs": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "input": {
+        "pairs": [
+          [
+            0,
+            1000000000
+          ]
+        ]
+      },
+      "expected": [
+        [
+          0,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "input": {
+        "pairs": [
+          [
+            10,
+            20
+          ],
+          [
+            20,
+            30
+          ],
+          [
+            30,
+            20
+          ],
+          [
+            20,
+            40
+          ]
+        ]
+      },
+      "expected": [
+        [
+          10,
+          20
+        ],
+        [
+          20,
+          30
+        ],
+        [
+          30,
+          20
+        ],
+        [
+          20,
+          40
+        ]
+      ]
+    },
+    {
+      "input": {
+        "pairs": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    }
+  ]
+}

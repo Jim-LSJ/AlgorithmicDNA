@@ -1,0 +1,178 @@
+{
+  "problemId": 2122,
+  "titleSlug": "recover-the-original-array",
+  "title": "Recover the Original Array",
+  "titleZh": "還原原陣列",
+  "difficulty": "Hard",
+  "rating": 2158.9,
+  "contest": "Weekly Contest 273",
+  "leetcodeUrl": "https://leetcode.com/problems/recover-the-original-array/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Two Pointers",
+    "Sorting",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "包含 lower 與 higher 所有元素的合併陣列",
+    "m": "輸入陣列的總長度 2n",
+    "n": "欲還原的原陣列長度",
+    "i": "枚舉作為 nums[0] 配對對象的候選索引",
+    "diff": "候選的上下界差值，即 2k",
+    "k": "候選的正整數偏移量",
+    "used": "記錄各索引元素是否已被配對為 higher 的布林陣列",
+    "result": "當前候選 k 下逐步還原出的原陣列",
+    "right": "單調向右推進以搜尋 higher 配對元素的雙指標索引",
+    "left": "由左至右掃描尚未配對之 lower 元素的索引",
+    "target": "當前 lower 元素所期望配對的 higher 數值"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "先將輸入陣列 nums 由小到大排序，由於每個原元素皆滿足 arr[j] - k < arr[j] + k，排序後的最小值 nums[0] 必然屬於 lower 陣列，且其對應的 higher 元素必出現在索引 1 至 n 之間。演算法依序枚舉候選索引 i，計算差值 diff = nums[i] - nums[0] 作為 2k，過濾掉非正偶數與重複值後，利用雙指標與布林陣列 used 進行貪婪配對：左指標 left 由左至右掃描未配對的 lower 元素，右指標 right 單調向右搜尋數值恰好等於 nums[left] + diff 的元素並標記為已使用，同時將還原值 nums[left] + k 加入結果陣列。一旦成功配對全部 n 組元素即立刻回傳。排序耗時 O(n log n)，最多枚舉 n 個候選 k 且每次驗證耗時 O(n)，總時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "recoverArray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def recoverArray(self, nums: List[int]) -> List[int]:",
+    "        nums.sort()  # <- [NEW] 將陣列排序，確保最小值 nums[0] 必屬於 lower 陣列",
+    "        m = len(nums)",
+    "        n = m // 2",
+    "",
+    "        for i in range(1, n + 1):  # <- [NEW] 枚舉 nums[0] 可能的配對索引以決定候選差值 2k",
+    "            diff = nums[i] - nums[0]",
+    "            if diff == 0 or diff % 2 == 1:  # <- [NEW] 跳過無效的 2k，因題目要求 k 必為正整數",
+    "                continue",
+    "            if i > 1 and nums[i] == nums[i - 1]:",
+    "                continue",
+    "",
+    "            k = diff // 2",
+    "            used = [False] * m",
+    "            result: List[int] = []",
+    "            right = i",
+    "",
+    "            for left in range(m):",
+    "                if used[left]:",
+    "                    continue",
+    "                target = nums[left] + diff",
+    "                while right < m and nums[right] < target:  # <- [NEW] 單調右移右指標，尋找與 nums[left] 相差 2k 的配對值",
+    "                    right += 1",
+    "                if right == m or nums[right] != target:",
+    "                    break",
+    "                used[right] = True  # <- [NEW] 標記已配對的 higher 元素，避免後續被誤當作 lower 使用",
+    "                right += 1",
+    "                result.append(nums[left] + k)",
+    "",
+    "            if len(result) == n:  # <- [NEW] 當成功湊齊 n 組合法配對時，立即回傳還原的原陣列",
+    "                return result",
+    "",
+    "        return []"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def recoverArray(self, nums: List[int]) -> List[int]:\n        [[new|nums.sort()|Sort nums so nums[0] is guaranteed to be min(arr) - k|將陣列排序，確保最小值 nums[0] 必屬於 lower 陣列]]\n        m = len(nums)\n        n = m // 2\n\n        [[new|for i in range(1, n + 1):|Enumerate candidate partner indices for nums[0] to form 2k|枚舉 nums[0] 可能的配對索引以決定候選差值 2k]]\n            diff = nums[i] - nums[0]\n            [[new|if diff == 0 or diff % 2 == 1:|Skip invalid 2k since k must be a positive integer|跳過無效的 2k，因題目要求 k 必為正整數]]\n                continue\n            if i > 1 and nums[i] == nums[i - 1]:\n                continue\n\n            k = diff // 2\n            used = [False] * m\n            result: List[int] = []\n            right = i\n\n            for left in range(m):\n                if used[left]:\n                    continue\n                target = nums[left] + diff\n                [[new|while right < m and nums[right] < target:|Advance right pointer monotonically to find nums[left] + 2k|單調右移右指標，尋找與 nums[left] 相差 2k 的配對值]]\n                    right += 1\n                if right == m or nums[right] != target:\n                    break\n                [[new|used[right] = True|Mark matched higher element so it will not be reused as lower|標記已配對的 higher 元素，避免後續被誤當作 lower 使用]]\n                right += 1\n                result.append(nums[left] + k)\n\n            [[new|if len(result) == n:|Return immediately once all n pairs are validly matched|當成功湊齊 n 組合法配對時，立即回傳還原的原陣列]]\n                return result\n\n        return []\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          10,
+          6,
+          4,
+          8,
+          12
+        ]
+      },
+      "expected": [
+        3,
+        7,
+        11
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          3,
+          3
+        ]
+      },
+      "expected": [
+        2,
+        2
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          435
+        ]
+      },
+      "expected": [
+        220
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4
+        ]
+      },
+      "expected": [
+        2,
+        2,
+        3,
+        3
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          10,
+          10,
+          20,
+          20,
+          20
+        ]
+      },
+      "expected": [
+        15,
+        15,
+        15
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          3,
+          7,
+          5,
+          9
+        ]
+      },
+      "expected": [
+        3,
+        5,
+        7
+      ]
+    }
+  ]
+}
