@@ -1,0 +1,154 @@
+{
+  "problemId": 2049,
+  "titleSlug": "count-nodes-with-the-highest-score",
+  "title": "Count Nodes With the Highest Score",
+  "titleZh": "統計最高分的節點數目",
+  "difficulty": "Medium",
+  "rating": 1911.7,
+  "contest": "Weekly Contest 264",
+  "leetcodeUrl": "https://leetcode.com/problems/count-nodes-with-the-highest-score/",
+  "officialTags": [
+    "Array",
+    "Tree",
+    "Depth-First Search",
+    "Binary Tree",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "parents": "每個節點的父節點索引陣列，根節點為 -1",
+    "n": "二元樹的節點總數",
+    "children": "由父節點陣列建構的有向子節點鄰接表，對應模板中的 graph",
+    "i": "建圖時遍歷非根節點的索引",
+    "order": "深度優先搜尋的前序拜訪序列，反轉後即為自底向上的後序序列",
+    "stack": "顯式堆疊，用於迭代式深度優先搜尋以避免極端退化樹造成遞迴溢位",
+    "node": "當前處理的樹節點編號",
+    "child": "當前節點的子節點編號，對應模板中的 neighbor",
+    "sub_size": "以各節點為根的子樹節點總數（初始皆為 1）",
+    "max_score": "目前找到的最高節點分數",
+    "count": "擁有最高分數的節點數量",
+    "score": "移除當前節點後，各連通子樹大小的乘積",
+    "remain": "移除當前節點子樹後，上方剩餘連通區塊的節點數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為樹狀深度優先搜尋（Tree DFS）與子樹大小統計問題。先依據 parents 陣列建立有向子節點鄰接表 children，由於節點數上限為 10^5，為避免極端斜鏈樹觸發 Python 遞迴深度上限，改採顯式堆疊進行迭代式深度優先搜尋：因有根樹無環，不需額外維護 visited 陣列，即可直接取得前序拜訪序列 order。將 order 反轉後即為自底向上的後序順序，依序累加每個子節點的子樹大小 sub_size[child] 至 sub_size[node]，並同步計算移除該節點後的分數——將所有子樹大小相乘，若上方剩餘連通區塊大小 remain = n - sub_size[node] 大於 0 則再乘上 remain。最後維護全域最高分數 max_score 與對應節點計數 count 並回傳。每個節點與邊皆僅拜訪常數次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "countHighestScoreNodes",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countHighestScoreNodes(self, parents: List[int]) -> int:",
+    "        n = len(parents)",
+    "        children = [[] for _ in range(n)]  # <- [NEW] 由父節點陣列建立有向子節點鄰接表",
+    "        for i in range(1, n):",
+    "            children[parents[i]].append(i)",
+    "",
+    "        order = []",
+    "        stack = [0]  # <- [MOD] 以顯式堆疊實作迭代式 DFS，避免退化樹遞迴溢位且樹無環不需 visited",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            order.append(node)",
+    "            for child in children[node]:",
+    "                stack.append(child)",
+    "",
+    "        sub_size = [1] * n  # <- [NEW] 記錄以各節點為根的子樹節點總數",
+    "        max_score = 0",
+    "        count = 0",
+    "",
+    "        for node in reversed(order):  # <- [MOD] 反轉前序序列進行自底向上後序統計",
+    "            score = 1",
+    "            for child in children[node]:",
+    "                sub_size[node] += sub_size[child]  # <- [NEW] 累加子節點的子樹大小",
+    "                score *= sub_size[child]  # <- [NEW] 乘上各子樹連通區塊大小",
+    "            remain = n - sub_size[node]  # <- [NEW] 計算移除此子樹後上方剩餘區塊大小",
+    "            if remain > 0:",
+    "                score *= remain",
+    "            if score > max_score:  # <- [NEW] 更新最高分數與達成最高分的節點計數",
+    "                max_score = score",
+    "                count = 1",
+    "            elif score == max_score:",
+    "                count += 1",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countHighestScoreNodes(self, parents: List[int]) -> int:\n        n = len(parents)\n        [[new|children = [[] for _ in range(n)]|Build directed children adjacency list from parents array|由父節點陣列建立有向子節點鄰接表]]\n        for i in range(1, n):\n            children[parents[i]].append(i)\n\n        order = []\n        [[mod|stack = [0]|Use explicit stack for iterative DFS on rooted tree without visited array to avoid RecursionError|以顯式堆疊實作迭代式 DFS，避免退化樹遞迴溢位且樹無環不需 visited]]\n        while stack:\n            node = stack.pop()\n            order.append(node)\n            for child in children[node]:\n                stack.append(child)\n\n        [[new|sub_size = [1] * n|Track subtree size rooted at each node|記錄以各節點為根的子樹節點總數]]\n        max_score = 0\n        count = 0\n\n        [[mod|for node in reversed(order):|Reverse preorder traversal to process nodes bottom-up in postorder|反轉前序序列進行自底向上後序統計]]\n            score = 1\n            for child in children[node]:\n                [[new|sub_size[node] += sub_size[child]|Accumulate child subtree size into current node|累加子節點的子樹大小]]\n                [[new|score *= sub_size[child]|Multiply score by each child subtree component size|乘上各子樹連通區塊大小]]\n            [[new|remain = n - sub_size[node]|Compute remaining upper component size after removing subtree|計算移除此子樹後上方剩餘區塊大小]]\n            if remain > 0:\n                score *= remain\n            [[new|if score > max_score:|Track highest score and count of nodes achieving it|更新最高分數與達成最高分的節點計數]]\n                max_score = score\n                count = 1\n            elif score == max_score:\n                count += 1\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "parents": [
+          -1,
+          2,
+          0,
+          2,
+          0
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          2,
+          0
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          0
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}
