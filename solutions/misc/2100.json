@@ -1,0 +1,168 @@
+{
+  "problemId": 2100,
+  "titleSlug": "find-good-days-to-rob-the-bank",
+  "title": "Find Good Days to Rob the Bank",
+  "titleZh": "適合打劫銀行的日子",
+  "difficulty": "Medium",
+  "rating": 1702.5,
+  "contest": "Biweekly Contest 67",
+  "leetcodeUrl": "https://leetcode.com/problems/find-good-days-to-rob-the-bank/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "security": "每日警衛人數陣列",
+    "time": "前後各需滿足單調條件的連續天數",
+    "n": "總天數",
+    "non_inc": "記錄截至每天為止連續非遞增天數的前綴陣列",
+    "non_dec": "記錄自每天起連續非遞減天數的後綴陣列",
+    "i": "目前走訪的天數索引",
+    "res": "符合條件的適合打劫日期索引清單"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求找出所有索引 i，使得第 i 天前後各有至少 time 天，且前 time 天內警衛人數連續非遞增、後 time 天內連續非遞減。先處理兩個邊界情況：當 time 為 0 時每天皆符合條件，直接回傳所有索引；當 2 * time >= n 時不可能存在足夠的前後天數，直接回傳空清單。接著以兩次線性掃描建立動態規劃陣列：由左向右計算 non_inc[i]，記錄截至第 i 天為止連續非遞增的天數；再由右向左計算 non_dec[i]，記錄自第 i 天起連續非遞減的天數。最後走訪有效索引區間 [time, n - time)，將同時滿足 non_inc[i] >= time 且 non_dec[i] >= time 的索引收集至 res 並回傳。整體時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "goodDaysToRobBank",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def goodDaysToRobBank(self, security: List[int], time: int) -> List[int]:",
+    "        n = len(security)",
+    "        if time == 0:",
+    "            return list(range(n))",
+    "        if 2 * time >= n:",
+    "            return []",
+    "",
+    "        non_inc = [0] * n",
+    "        for i in range(1, n):",
+    "            if security[i] <= security[i - 1]:",
+    "                non_inc[i] = non_inc[i - 1] + 1  # <- [NEW] 累計截至第 i 天為止連續非遞增的天數",
+    "",
+    "        non_dec = [0] * n",
+    "        for i in range(n - 2, -1, -1):",
+    "            if security[i] <= security[i + 1]:",
+    "                non_dec[i] = non_dec[i + 1] + 1  # <- [NEW] 累計自第 i 天起連續非遞減的天數",
+    "",
+    "        res: List[int] = []",
+    "        for i in range(time, n - time):",
+    "            if non_inc[i] >= time and non_dec[i] >= time:  # <- [NEW] 檢查前後兩側連續天數是否皆至少為 time",
+    "                res.append(i)",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def goodDaysToRobBank(self, security: List[int], time: int) -> List[int]:\n        n = len(security)\n        if time == 0:\n            return list(range(n))\n        if 2 * time >= n:\n            return []\n\n        non_inc = [0] * n\n        for i in range(1, n):\n            if security[i] <= security[i - 1]:\n                non_inc[i] = [[new|non_inc[i - 1] + 1|Accumulate consecutive non-increasing days ending at i|累計截至第 i 天為止連續非遞增的天數]]\n\n        non_dec = [0] * n\n        for i in range(n - 2, -1, -1):\n            if security[i] <= security[i + 1]:\n                non_dec[i] = [[new|non_dec[i + 1] + 1|Accumulate consecutive non-decreasing days starting at i|累計自第 i 天起連續非遞減的天數]]\n\n        res: List[int] = []\n        for i in range(time, n - time):\n            if [[new|non_inc[i] >= time and non_dec[i] >= time|Check both prefix non-increasing and suffix non-decreasing lengths|檢查前後兩側連續天數是否皆至少為 time]]:\n                res.append(i)\n        return res",
+  "testCases": [
+    {
+      "input": {
+        "security": [
+          5,
+          3,
+          3,
+          3,
+          5,
+          6,
+          2
+        ],
+        "time": 2
+      },
+      "expected": [
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "security": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "time": 0
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "security": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "time": 2
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "security": [
+          4,
+          3,
+          2,
+          3
+        ],
+        "time": 2
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "security": [
+          7
+        ],
+        "time": 1
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "security": [
+          5,
+          3,
+          4,
+          2,
+          2,
+          6
+        ],
+        "time": 1
+      },
+      "expected": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "security": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "time": 1
+      },
+      "expected": []
+    }
+  ]
+}

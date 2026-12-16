@@ -1,0 +1,225 @@
+{
+  "problemId": 2101,
+  "titleSlug": "detonate-the-maximum-bombs",
+  "title": "Detonate the Maximum Bombs",
+  "titleZh": "引爆最多的炸彈",
+  "difficulty": "Medium",
+  "rating": 1880.1,
+  "contest": "Biweekly Contest 67",
+  "leetcodeUrl": "https://leetcode.com/problems/detonate-the-maximum-bombs/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Geometry"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "bombs": "炸彈座標與引爆半徑清單，每項為 [x, y, r]",
+    "n": "炸彈總數",
+    "graph": "有向鄰接表，記錄每顆炸彈可直接引爆的其他炸彈索引",
+    "i": "目前作為引爆來源的炸彈索引",
+    "x1": "來源炸彈的 X 座標",
+    "y1": "來源炸彈的 Y 座標",
+    "r1": "來源炸彈的引爆半徑",
+    "r1_sq": "來源炸彈引爆半徑的平方，用於避免浮點數誤差",
+    "j": "目前檢查是否受波及的目標炸彈索引",
+    "x2": "目標炸彈的 X 座標",
+    "y2": "目標炸彈的 Y 座標",
+    "dx": "兩顆炸彈在 X 軸上的座標差",
+    "dy": "兩顆炸彈在 Y 軸上的座標差",
+    "ans": "僅引爆一顆炸彈時可連鎖引爆的最大炸彈數量",
+    "start": "對應原模板 src，目前嘗試作為初始引爆點的炸彈索引",
+    "visited": "記錄本次廣度優先搜尋中各炸彈是否已被引爆的布林陣列",
+    "queue": "儲存已引爆且待展開連鎖範圍的炸彈索引雙端佇列",
+    "count": "從目前起始炸彈出發可連鎖引爆的炸彈總數",
+    "node": "目前從佇列前端彈出並展開引爆範圍的炸彈索引",
+    "neighbor": "位於目前炸彈引爆範圍內的相鄰炸彈索引"
+  },
+  "complexity": {
+    "time": "O(N^3)",
+    "space": "O(N^2)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留布林陣列 visited、雙端佇列 queue、彈出節點 node 與遍歷鄰居 neighbor 的核心骨架，求解單次引爆最多可連鎖觸發的炸彈數量。由於炸彈 i 能否引爆炸彈 j 取決於兩者歐幾里得距離是否小於等於 r_i，且各炸彈半徑可能不同，因此引爆關係屬於有向邊。先以兩層迴圈建立有向鄰接表 graph，改用平方距離比較 dx * dx + dy * dy <= r1 * r1 來避免浮點數精度誤差，若條件成立則加入有向邊 i -> j。接著外層迴圈枚舉每顆炸彈 start 作為初始引爆點，各自執行一次廣度優先搜尋並以 count 累計本次連通可達的炸彈總數，最後取所有起點結果的最大值 ans 回傳。建圖時間為 O(N^2)，對 N 個起點各執行一次 BFS 的最壞時間複雜度為 O(N^3)，空間複雜度為 O(N^2)。",
+  "entryPoint": "maximumDetonation",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumDetonation(self, bombs: List[List[int]]) -> int:",
+    "        n = len(bombs)",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for i in range(n):",
+    "            x1, y1, r1 = bombs[i]",
+    "            r1_sq = r1 * r1",
+    "            for j in range(n):",
+    "                if i == j:",
+    "                    continue",
+    "                x2, y2, _ = bombs[j]",
+    "                dx = x1 - x2",
+    "                dy = y1 - y2",
+    "                if dx * dx + dy * dy <= r1_sq:  # <- [NEW] 以平方距離判定炸彈 i 是否涵蓋炸彈 j 並建立有向邊（避免浮點數誤差）",
+    "                    graph[i].append(j)",
+    "",
+    "        ans = 0",
+    "        for start in range(n):  # <- [NEW] 由於引爆關係具方向性，枚舉每顆炸彈作為初始引爆點執行 BFS",
+    "            visited = [False] * n",
+    "            visited[start] = True",
+    "            queue = deque([start])",
+    "            count = 1  # <- [NEW] 累計從目前起始炸彈出發可連鎖引爆的炸彈總數",
+    "",
+    "            while queue:",
+    "                node = queue.popleft()",
+    "                for neighbor in graph[node]:",
+    "                    if not visited[neighbor]:",
+    "                        visited[neighbor] = True",
+    "                        count += 1  # <- [NEW] 每當新炸彈被連鎖引爆時遞增計數",
+    "                        queue.append(neighbor)",
+    "",
+    "            ans = max(ans, count)  # <- [NEW] 更新所有初始引爆點中可達成的最大引爆數量",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def maximumDetonation(self, bombs: List[List[int]]) -> int:\n        n = len(bombs)\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for i in range(n):\n            x1, y1, r1 = bombs[i]\n            r1_sq = r1 * r1\n            for j in range(n):\n                if i == j:\n                    continue\n                x2, y2, _ = bombs[j]\n                dx = x1 - x2\n                dy = y1 - y2\n                [[new|if dx * dx + dy * dy <= r1_sq:|Check squared Euclidean distance to add directed detonation edge i -> j without floating-point inaccuracy|以平方距離判定炸彈 i 是否涵蓋炸彈 j 並建立有向邊（避免浮點數誤差）]]\n                    graph[i].append(j)\n\n        ans = 0\n        [[new|for start in range(n):|Try every bomb as the initial detonation source since detonation edges are directed|由於引爆關係具方向性，枚舉每顆炸彈作為初始引爆點執行 BFS]]\n            visited = [False] * n\n            visited[start] = True\n            queue = deque([start])\n            [[new|count = 1|Track the total number of bombs detonated starting from the current source bomb|累計從目前起始炸彈出發可連鎖引爆的炸彈總數]]\n\n            while queue:\n                node = queue.popleft()\n                for neighbor in graph[node]:\n                    if not visited[neighbor]:\n                        visited[neighbor] = True\n                        [[new|count += 1|Increment the detonation count each time an unvisited bomb is triggered|每當新炸彈被連鎖引爆時遞增計數]]\n                        queue.append(neighbor)\n\n            [[new|ans = max(ans, count)|Update the maximum number of bombs detonated across all starting choices|更新所有初始引爆點中可達成的最大引爆數量]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "bombs": [
+          [
+            2,
+            1,
+            3
+          ],
+          [
+            6,
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "bombs": [
+          [
+            1,
+            1,
+            5
+          ],
+          [
+            10,
+            10,
+            5
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "bombs": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            4,
+            2
+          ],
+          [
+            4,
+            5,
+            3
+          ],
+          [
+            5,
+            6,
+            4
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "bombs": [
+          [
+            5,
+            5,
+            1
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "bombs": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            4,
+            1,
+            2
+          ],
+          [
+            7,
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "bombs": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            5
+          ],
+          [
+            6,
+            1,
+            1
+          ],
+          [
+            7,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    }
+  ]
+}

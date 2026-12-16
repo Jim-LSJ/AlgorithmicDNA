@@ -1,0 +1,343 @@
+{
+  "problemId": 2102,
+  "titleSlug": "sequentially-ordinal-rank-tracker",
+  "title": "Sequentially Ordinal Rank Tracker",
+  "titleZh": "序列順序查詢",
+  "difficulty": "Hard",
+  "rating": 2158.8,
+  "contest": "Biweekly Contest 67",
+  "leetcodeUrl": "https://leetcode.com/problems/sequentially-ordinal-rank-tracker/",
+  "officialTags": [
+    "Design",
+    "Heap (Priority Queue)",
+    "Data Stream",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "heap/two-heaps"
+  ],
+  "templateVariant": "patterns/heap/two-heaps_1.py",
+  "variableMapping": {
+    "self.left": "最小堆積，存放已查詢過的前 i 個最佳景點 (score, _RevStr(name))，堆積頂為前 i 名中最差者",
+    "self.right": "最小堆積，存放剩餘候選景點 (-score, name)，堆積頂為剩餘中最佳者",
+    "_RevStr": "反轉字串比較順序的包裝類別，讓相同分數時字典序較大者位於堆積頂",
+    "name": "景點名稱（唯一小寫英文字串）",
+    "score": "景點吸引力分數",
+    "s": "從前 i 名堆積彈出的最差景點分數",
+    "rev": "從前 i 名堆積彈出的最差景點反轉名稱包裝物件",
+    "neg_s": "從候選堆積彈出的最佳景點負分數"
+  },
+  "complexity": {
+    "time": "O(log n) add/get",
+    "space": "O(n)"
+  },
+  "summary": "採用雙堆積（Two Heaps）動態維護第 i 佳景點的即時排名。由於每次呼叫 get() 時查詢名次 i 嚴格遞增 1，我們以兩個最小堆積切分資料流：left 保存目前前 i - 1 佳景點，並透過自訂包裝類別 _RevStr 反轉字串比較，將 (score, _RevStr(name)) 存入最小堆積，使堆積頂始終是前 i - 1 名中最差的景點（分數最低，同分時字典序最大）；right 則以 (-score, name) 保存其餘候選景點，使堆積頂始終是剩餘景點中最佳者（分數最高，同分時字典序最小）。執行 add(name, score) 時，先以 heappushpop 將新景點推入 left 並彈出最差者，再轉推入 right，在維持 left 大小不變的前提下確保 left 中所有景點皆優於 right。執行 get() 時，直接從 right 彈出堆積頂即為第 i 佳景點，將其移入 left 擴充前綴大小並回傳名稱。單次 add 與 get 時間複雜度皆為 O(log n)，空間複雜度為 O(n)。",
+  "entryPoint": "SORTracker",
+  "devPreview": [
+    "import heapq",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class _RevStr:",
+    "    def __init__(self, s: str) -> None:",
+    "        self.s = s",
+    "",
+    "    def __lt__(self, other: \"_RevStr\") -> bool:",
+    "        return self.s > other.s  # <- [NEW] 反轉字串比較，讓同分時字典序較大者（較差景點）排在最小堆積頂",
+    "",
+    "",
+    "class SORTracker:",
+    "    def __init__(self) -> None:",
+    "        self.left: List[Tuple[int, _RevStr]] = []",
+    "        self.right: List[Tuple[int, str]] = []",
+    "",
+    "    def add(self, name: str, score: int) -> None:",
+    "        s, rev = heapq.heappushpop(self.left, (score, _RevStr(name)))  # <- [MOD] 推入前 i 名堆積並彈出其中最差者，維持 left 大小不變",
+    "        heapq.heappush(self.right, (-s, rev.s))  # <- [MOD] 將降級景點以 (-score, name) 推入候選堆積，保持最佳者在頂",
+    "",
+    "    def get(self) -> str:",
+    "        neg_s, name = heapq.heappop(self.right)  # <- [MOD] 彈出候選堆積頂即為本次查詢的第 i 佳景點",
+    "        heapq.heappush(self.left, (-neg_s, _RevStr(name)))  # <- [MOD] 將已查詢景點晉升至 left，使前綴大小遞增 1 供下次查詢",
+    "        return name"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List, Tuple\n\n\nclass _RevStr:\n    def __init__(self, s: str) -> None:\n        self.s = s\n\n    def __lt__(self, other: \"_RevStr\") -> bool:\n        [[new|return self.s > other.s|Reverse string order for min-heap tie-break|反轉字串比較，讓同分時字典序較大者（較差景點）排在最小堆積頂]]\n\n\nclass SORTracker:\n    def __init__(self) -> None:\n        self.left: List[Tuple[int, _RevStr]] = []\n        self.right: List[Tuple[int, str]] = []\n\n    def add(self, name: str, score: int) -> None:\n        [[mod|s, rev = heapq.heappushpop(self.left, (score, _RevStr(name)))|Push into top-i heap and demote worst|推入前 i 名堆積並彈出其中最差者，維持 left 大小不變]]\n        [[mod|heapq.heappush(self.right, (-s, rev.s))|Move demoted item to candidate min-heap|將降級景點以 (-score, name) 推入候選堆積，保持最佳者在頂]]\n\n    def get(self) -> str:\n        [[mod|neg_s, name = heapq.heappop(self.right)|Pop i-th best from candidate heap|彈出候選堆積頂即為本次查詢的第 i 佳景點]]\n        [[mod|heapq.heappush(self.left, (-neg_s, _RevStr(name)))|Promote queried item into top-i heap|將已查詢景點晉升至 left，使前綴大小遞增 1 供下次查詢]]\n        return name\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SORTracker",
+          "add",
+          "add",
+          "get",
+          "add",
+          "get",
+          "add",
+          "get",
+          "add",
+          "get",
+          "add",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "bradford",
+            2
+          ],
+          [
+            "branford",
+            3
+          ],
+          [],
+          [
+            "alps",
+            2
+          ],
+          [],
+          [
+            "orland",
+            2
+          ],
+          [],
+          [
+            "orlando",
+            3
+          ],
+          [],
+          [
+            "alpine",
+            2
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        "branford",
+        null,
+        "alps",
+        null,
+        "bradford",
+        null,
+        "bradford",
+        null,
+        "bradford",
+        "orland"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SORTracker",
+          "add",
+          "add",
+          "add",
+          "add",
+          "get",
+          "get",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "zeta",
+            5
+          ],
+          [
+            "alpha",
+            5
+          ],
+          [
+            "mid",
+            5
+          ],
+          [
+            "beta",
+            5
+          ],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "alpha",
+        "beta",
+        "mid",
+        "zeta"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SORTracker",
+          "add",
+          "get",
+          "add",
+          "get",
+          "add",
+          "get",
+          "add",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "a",
+            1
+          ],
+          [],
+          [
+            "b",
+            2
+          ],
+          [],
+          [
+            "c",
+            3
+          ],
+          [],
+          [
+            "d",
+            4
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        "a",
+        null,
+        "a",
+        null,
+        "a",
+        null,
+        "a"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SORTracker",
+          "add",
+          "get",
+          "add",
+          "get",
+          "add",
+          "get",
+          "add",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "d",
+            100
+          ],
+          [],
+          [
+            "c",
+            50
+          ],
+          [],
+          [
+            "b",
+            20
+          ],
+          [],
+          [
+            "a",
+            1
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        "d",
+        null,
+        "c",
+        null,
+        "b",
+        null,
+        "a"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SORTracker",
+          "add",
+          "get",
+          "add",
+          "add",
+          "get",
+          "add",
+          "get",
+          "add",
+          "get",
+          "get"
+        ],
+        "args": [
+          [],
+          [
+            "bb",
+            10
+          ],
+          [],
+          [
+            "ba",
+            10
+          ],
+          [
+            "bc",
+            10
+          ],
+          [],
+          [
+            "aa",
+            10
+          ],
+          [],
+          [
+            "z",
+            100000
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        "bb",
+        null,
+        null,
+        "bb",
+        null,
+        "bb",
+        null,
+        "bb",
+        "bc"
+      ]
+    }
+  ]
+}
