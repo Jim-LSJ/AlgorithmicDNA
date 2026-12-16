@@ -1,0 +1,108 @@
+{
+  "problemId": 2147,
+  "titleSlug": "number-of-ways-to-divide-a-long-corridor",
+  "title": "Number of Ways to Divide a Long Corridor",
+  "titleZh": "分隔長廊的方案數",
+  "difficulty": "Hard",
+  "rating": 1914.7,
+  "contest": "Biweekly Contest 70",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-to-divide-a-long-corridor/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "corridor": "走廊配置字串（'S' 代表座位，'P' 代表植物）",
+    "mod": "結果取餘數的模數 10^9 + 7",
+    "ways": "累計的合法分隔方案總數",
+    "seats": "目前為止已掃描到的座位累計數量",
+    "prev_seat": "上一張座位出現的索引位置",
+    "i": "當前掃描的字元索引",
+    "ch": "當前掃描的走廊字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題採用單次掃描組合計數演算法。由於每個分隔區段必須恰好包含兩張座位，且最左與最右兩端已裝有隔板，因此所有座位會由左至右依序兩兩配對為獨立區段；區段內部兩張座位之間的植物不可插入隔板，唯獨在第 2k 張座位（前一段結尾）與第 2k + 1 張座位（下一段開頭）之間的空隙，必須且僅能安裝一面隔板。若這兩張座位的索引分別為 prev_seat 與 i，其間共有 i - prev_seat 個可擺放隔板的位置，且各區段之間的選擇彼此獨立。演算法在單次遍歷中維護累計座位數 seats 與前一張座位的索引 prev_seat：每當遇到第 3、5、7... 張座位（即 seats > 2 且為奇數）時，將方案數 ways 乘上 (i - prev_seat) 並對 10^9 + 7 取模。遍歷結束後，若總座位數為 0 或奇數，表示無法合法分隔並回傳 0，否則回傳 ways。演算法僅需掃描字串一次並使用常數個變數，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "numberOfWays",
+  "devPreview": [
+    "class Solution:",
+    "    def numberOfWays(self, corridor: str) -> int:",
+    "        mod = 10**9 + 7",
+    "        ways = 1",
+    "        seats = 0",
+    "        prev_seat = -1",
+    "        for i, ch in enumerate(corridor):",
+    "            if ch == \"S\":",
+    "                seats += 1",
+    "                if seats > 2 and seats % 2 == 1:  # <- [NEW] 每逢新區段的第一張座位（第 3、5、7... 張），準備結算前一段空隙的隔板擺法",
+    "                    ways = (ways * (i - prev_seat)) % mod  # <- [NEW] 乘上與前一張座位之間的隔板可放位置數 (i - prev_seat) 並取模",
+    "                prev_seat = i  # <- [NEW] 更新最近一張座位的索引，供下一區段計算間距",
+    "        if seats == 0 or seats % 2 == 1:  # <- [NEW] 若座位總數為 0 或奇數，無法每段恰好分配兩張座位，直接回傳 0",
+    "            return 0",
+    "        return ways"
+  ],
+  "annotatedCode": "class Solution:\n    def numberOfWays(self, corridor: str) -> int:\n        mod = 10**9 + 7\n        ways = 1\n        seats = 0\n        prev_seat = -1\n        for i, ch in enumerate(corridor):\n            if ch == \"S\":\n                seats += 1\n                [[new|if seats > 2 and seats % 2 == 1:|Detect start of a new seat pair after a completed section|每逢新區段的第一張座位（第 3、5、7... 張），準備結算前一段空隙的隔板擺法]]\n                    [[new|ways = (ways * (i - prev_seat)) % mod|Multiply divider choices between previous section end and current seat|乘上與前一張座位之間的隔板可放位置數 (i - prev_seat) 並取模]]\n                [[new|prev_seat = i|Record index of latest seat to measure gap to next section|更新最近一張座位的索引，供下一區段計算間距]]\n        [[new|if seats == 0 or seats % 2 == 1:|Reject corridors with zero or odd total seats|若座位總數為 0 或奇數，無法每段恰好分配兩張座位，直接回傳 0]]\n            return 0\n        return ways\n",
+  "testCases": [
+    {
+      "input": {
+        "corridor": "SSPPSPS"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "corridor": "PPSPSP"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "corridor": "S"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "corridor": "PPP"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "corridor": "SS"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "corridor": "SSS"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "corridor": "SSPPSSPPSS"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "corridor": "SPPSPSPSPPSS"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "corridor": "SSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSSPPSS"
+      },
+      "expected": 651090399
+    }
+  ]
+}

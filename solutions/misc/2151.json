@@ -1,0 +1,144 @@
+{
+  "problemId": 2151,
+  "titleSlug": "maximum-good-people-based-on-statements",
+  "title": "Maximum Good People Based on Statements",
+  "titleZh": "基於陳述統計最多好人數",
+  "difficulty": "Hard",
+  "rating": 1979.9,
+  "contest": "Weekly Contest 277",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-good-people-based-on-statements/",
+  "officialTags": [
+    "Array",
+    "Backtracking",
+    "Bit Manipulation",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "statements": "陳述矩陣，記錄每人對他人的好壞評價（0 為壞人、1 為好人、2 為未陳述）",
+    "n": "總人數",
+    "good_req": "各人指認為好人的目標位元遮罩陣列",
+    "bad_req": "各人指認為壞人的目標位元遮罩陣列",
+    "i": "發表陳述者的索引",
+    "j": "被陳述對象的索引",
+    "best": "目前已找到的最大合法好人數",
+    "mask": "代表當前假設好人集合的位元遮罩",
+    "good_count": "當前位元遮罩中假設為好人的人數",
+    "valid": "標記當前假設的好人集合是否與其所有陳述一致"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用位元遮罩枚舉與一致性驗證演算法。由於好人必定說實話而壞人可能說實話或說謊，只有被假設為好人者的陳述會對整體真偽造成約束；又因人數上限 n 不超過 15，我們可以先將每人指認為好人與壞人的對象分別壓縮為兩個位元遮罩陣列 good_req 與 bad_req，再枚舉 1 到 2^n - 1 的所有非空好人子集遮罩 mask。對每個遮罩，先透過 bin(mask).count(\"1\") 計算好人數並在不大於當前最佳值時直接剪枝；接著逐一檢查遮罩中每位好人 i，確認其指認的好人皆包含於遮罩內（(mask & good_req[i]) == good_req[i]）且指認的壞人皆不在遮罩內（(mask & bad_req[i]) == 0）。若全部相容則更新最大好人數，最終回傳結果。時間複雜度為 O(n * 2^n)，空間複雜度為 O(n)。",
+  "entryPoint": "maximumGood",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumGood(self, statements: List[List[int]]) -> int:",
+    "        n = len(statements)",
+    "        good_req = [0] * n",
+    "        bad_req = [0] * n",
+    "        for i in range(n):",
+    "            for j in range(n):",
+    "                if statements[i][j] == 1:",
+    "                    good_req[i] |= 1 << j",
+    "                elif statements[i][j] == 0:",
+    "                    bad_req[i] |= 1 << j",
+    "",
+    "        best = 0",
+    "        for mask in range(1, 1 << n):  # <- [NEW] 枚舉所有非空位元遮罩，代表候選的好人集合",
+    "            good_count = bin(mask).count(\"1\")  # <- [NEW] 計算目前位元遮罩中假設為好人的人數",
+    "            if good_count <= best:  # <- [NEW] 剪枝略過無法超越目前已找到最佳好人數的子集",
+    "                continue",
+    "            valid = True",
+    "            for i in range(n):",
+    "                if (mask >> i) & 1:  # <- [NEW] 僅檢查在目前遮罩中被假設為好人者所做的陳述",
+    "                    if (mask & good_req[i]) != good_req[i] or (mask & bad_req[i]) != 0:  # <- [NEW] 若其指認的好人未全在遮罩中，或指認的壞人出現在遮罩中，即代表矛盾",
+    "                        valid = False",
+    "                        break",
+    "            if valid:",
+    "                best = good_count  # <- [NEW] 當所有假設為好人者的陳述皆無矛盾時，更新最大好人數",
+    "        return best"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumGood(self, statements: List[List[int]]) -> int:\n        n = len(statements)\n        good_req = [0] * n\n        bad_req = [0] * n\n        for i in range(n):\n            for j in range(n):\n                if statements[i][j] == 1:\n                    good_req[i] |= 1 << j\n                elif statements[i][j] == 0:\n                    bad_req[i] |= 1 << j\n\n        best = 0\n        [[new|for mask in range(1, 1 << n):|Enumerate all non-empty bitmasks representing candidate sets of good people|枚舉所有非空位元遮罩，代表候選的好人集合]]\n            [[new|good_count = bin(mask).count(\"1\")|Count how many people are assumed good in the current bitmask|計算目前位元遮罩中假設為好人的人數]]\n            [[new|if good_count <= best:|Prune subsets that cannot beat the best good-person count found so far|剪枝略過無法超越目前已找到最佳好人數的子集]]\n                continue\n            valid = True\n            for i in range(n):\n                [[new|if (mask >> i) & 1:|Only verify statements made by people assumed to be good in mask|僅檢查在目前遮罩中被假設為好人者所做的陳述]]\n                    [[new|if (mask & good_req[i]) != good_req[i] or (mask & bad_req[i]) != 0:|Detect contradiction if any required good person is absent or any required bad person is present|若其指認的好人未全在遮罩中，或指認的壞人出現在遮罩中，即代表矛盾]]\n                        valid = False\n                        break\n            if valid:\n                [[new|best = good_count|Update maximum good people count when all assumed good people are mutually consistent|當所有假設為好人者的陳述皆無矛盾時，更新最大好人數]]\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "statements": [
+          [2, 1, 2],
+          [1, 2, 2],
+          [2, 0, 2]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "statements": [
+          [2, 0],
+          [0, 2]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "statements": [
+          [2, 1, 0],
+          [0, 2, 1],
+          [1, 0, 2]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "statements": [
+          [2, 2, 2, 2],
+          [2, 2, 2, 2],
+          [2, 2, 2, 2],
+          [2, 2, 2, 2]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "statements": [
+          [2, 1, 0, 0, 0],
+          [1, 2, 0, 0, 0],
+          [0, 0, 2, 1, 1],
+          [0, 0, 1, 2, 1],
+          [0, 0, 1, 1, 2]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "statements": [
+          [2, 0, 0],
+          [0, 2, 0],
+          [0, 0, 2]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "statements": [
+          [2, 1, 1],
+          [1, 2, 1],
+          [1, 1, 2]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

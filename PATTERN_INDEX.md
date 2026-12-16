@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2147`
-- **Solved Problems**: `1645` (total solution entries: `1646`)
+- **Next Problem ID**: `2152`
+- **Solved Problems**: `1650` (total solution entries: `1651`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `501`
 - **Registered Patterns**: `61`
 
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 769 | **Rating Avg (Min–Max)**: 1589 (1084–3018)
+- **Count**: 774 | **Rating Avg (Min–Max)**: 1589 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -931,3 +931,8 @@
 - [#2139 Minimum Moves to Reach Target Score](solutions/misc/2139.json) (Rating: 1417.4)
 - [#2144 Minimum Cost of Buying Candies With Discount](solutions/misc/2144.json) (Rating: 1260.9)
 - [#2145 Count the Hidden Sequences](solutions/misc/2145.json) (Rating: 1614.5)
+- [#2147 Number of Ways to Divide a Long Corridor](solutions/misc/2147.json) (Rating: 1914.7)
+- [#2148 Count Elements With Strictly Smaller and Greater Elements](solutions/misc/2148.json) (Rating: 1201.9)
+- [#2149 Rearrange Array Elements by Sign](solutions/misc/2149.json) (Rating: 1235.9)
+- [#2150 Find All Lonely Numbers in the Array](solutions/misc/2150.json) (Rating: 1275.6)
+- [#2151 Maximum Good People Based on Statements](solutions/misc/2151.json) (Rating: 1979.9)
