@@ -1,0 +1,185 @@
+{
+  "problemId": 1998,
+  "titleSlug": "gcd-sort-of-an-array",
+  "title": "GCD Sort of an Array",
+  "titleZh": "陣列的最大公因數排序",
+  "difficulty": "Hard",
+  "rating": 2429.1,
+  "contest": "Weekly Contest 257",
+  "leetcodeUrl": "https://leetcode.com/problems/gcd-sort-of-an-array/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Union-Find",
+    "Sorting",
+    "Number Theory",
+    "Prime Factorization",
+    "Euclidean Algorithm",
+    "Greatest Common Divisor"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "max_val": "輸入陣列中的最大數值",
+    "spf": "記錄各正整數最小質因數的篩表",
+    "d": "埃拉托斯特尼篩法中枚舉的候選質因數",
+    "multiple": "篩法中標記最小質因數的合數倍數",
+    "parent": "並查集的父節點陣列，涵蓋 0 至最大值的數值與質因數",
+    "rank": "並查集各集合的樹高上界，用於按秩合併",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "ri": "第一個節點所屬集合的根節點",
+    "rj": "第二個節點所屬集合的根節點",
+    "num": "目前進行質因數分解的不重複數值",
+    "x": "質因數分解過程中持續除以質因數後的剩餘商數",
+    "p": "當前提取出的最小質因數",
+    "a": "原始陣列在對應索引位置的元素值",
+    "b": "排序後陣列在對應索引位置的目標值"
+  },
+  "complexity": {
+    "time": "O(M log log M + n log M * alpha(M) + n log n)",
+    "space": "O(M + n)"
+  },
+  "summary": "兩數能直接交換的條件為最大公因數大於 1，等價於兩數共享至少一個質因數；透過多次交換，屬於同一連通分量的元素可任意重排。本解法先以埃拉托斯特尼篩法建立 0 至 max(nums) 的最小質因數篩表，再建立相同大小且搭配路徑壓縮與按秩合併的並查集（Union-Find）。接著對陣列中每個不重複數值進行快速質因數分解，將該數值與其每個質因數合併至同一集合。最後將原陣列與排序後的陣列逐一比對，若每個索引位置上的原值與目標值皆屬於同一個連通分量，即可透過合法交換完成排序並回傳 True，否則回傳 False。",
+  "entryPoint": "gcdSort",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def gcdSort(self, nums: List[int]) -> bool:",
+    "        max_val = max(nums)",
+    "        spf = list(range(max_val + 1))  # <- [NEW] 預先建立至最大值的最小質因數篩表，以利快速進行質因數分解",
+    "        for d in range(2, int(max_val ** 0.5) + 1):",
+    "            if spf[d] == d:",
+    "                for multiple in range(d * d, max_val + 1, d):",
+    "                    if spf[multiple] == multiple:",
+    "                        spf[multiple] = d",
+    "",
+    "        parent = list(range(max_val + 1))  # <- [MOD] 將並查集父節點陣列擴展至最大值加一，讓數值與其質因數共用節點空間",
+    "        rank = [0] * (max_val + 1)",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            ri, rj = find(i), find(j)",
+    "            if ri == rj:",
+    "                return",
+    "            if rank[ri] < rank[rj]:",
+    "                ri, rj = rj, ri",
+    "            parent[rj] = ri",
+    "            if rank[ri] == rank[rj]:",
+    "                rank[ri] += 1",
+    "",
+    "        for num in set(nums):  # <- [NEW] 透過最小質因數篩表分解每個不重複數值，並將其與所有質因數合併",
+    "            x = num",
+    "            while x > 1:",
+    "                p = spf[x]",
+    "                union(num, p)",
+    "                while x % p == 0:",
+    "                    x //= p",
+    "",
+    "        return all(find(a) == find(b) for a, b in zip(nums, sorted(nums)))  # <- [MOD] 驗證每個索引的原值與排序後目標值是否同屬一個連通分量，取代計算分量總數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def gcdSort(self, nums: List[int]) -> bool:\n        max_val = max(nums)\n        [[new|spf = list(range(max_val + 1))|Build a smallest prime factor sieve up to max(nums) for fast factorization|預先建立至最大值的最小質因數篩表，以利快速進行質因數分解]]\n        for d in range(2, int(max_val ** 0.5) + 1):\n            if spf[d] == d:\n                for multiple in range(d * d, max_val + 1, d):\n                    if spf[multiple] == multiple:\n                        spf[multiple] = d\n\n        [[mod|parent = list(range(max_val + 1))|Size parent array to max(nums) + 1 so values and prime factors share one node space|將並查集父節點陣列擴展至最大值加一，讓數值與其質因數共用節點空間]]\n        rank = [0] * (max_val + 1)\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            ri, rj = find(i), find(j)\n            if ri == rj:\n                return\n            if rank[ri] < rank[rj]:\n                ri, rj = rj, ri\n            parent[rj] = ri\n            if rank[ri] == rank[rj]:\n                rank[ri] += 1\n\n        [[new|for num in set(nums):|Factorize each distinct value via spf and union it with all its prime factors|透過最小質因數篩表分解每個不重複數值，並將其與所有質因數合併]]\n            x = num\n            while x > 1:\n                p = spf[x]\n                union(num, p)\n                while x % p == 0:\n                    x //= p\n\n        [[mod|return all(find(a) == find(b) for a, b in zip(nums, sorted(nums)))|Verify every position's original and sorted values share a root instead of counting components|驗證每個索引的原值與排序後目標值是否同屬一個連通分量，取代計算分量總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          7,
+          21,
+          3
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          2,
+          6,
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          5,
+          9,
+          3,
+          15
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          5,
+          7,
+          11
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          35,
+          5,
+          15,
+          3,
+          6,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          2,
+          7,
+          4,
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          3,
+          6,
+          2,
+          4,
+          9
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          17
+        ]
+      },
+      "expected": true
+    }
+  ]
+}

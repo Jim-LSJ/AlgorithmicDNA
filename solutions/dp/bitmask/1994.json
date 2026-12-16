@@ -1,0 +1,178 @@
+{
+  "problemId": 1994,
+  "titleSlug": "the-number-of-good-subsets",
+  "title": "The Number of Good Subsets",
+  "titleZh": "好子集的數目",
+  "difficulty": "Hard",
+  "rating": 2464.5,
+  "contest": "Biweekly Contest 60",
+  "leetcodeUrl": "https://leetcode.com/problems/the-number-of-good-subsets/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Counting",
+    "Number Theory",
+    "Bitmask",
+    "Sieve Theory"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列，元素值介於 1 至 30 之間",
+    "MOD": "題目要求的取模常數 10^9 + 7",
+    "primes": "小於等於 30 的 10 個質數元組，對應位元遮罩的各個位元",
+    "total_masks": "質因數集合位元遮罩的狀態總數",
+    "freq": "記錄數值 1 至 30 各自出現次數的計數陣列",
+    "x": "統計出現次數時逐一走訪的輸入元素",
+    "dp": "一維動態規劃表，記錄各質因數遮罩對應的好子集計數",
+    "num": "目前考慮納入子集的候選正整數",
+    "num_mask": "候選正整數所包含質因數對應的位元遮罩",
+    "valid": "標記候選正整數是否不含平方質因數",
+    "i": "質數在位元遮罩中對應的位元索引",
+    "p": "目前檢查是否整除候選數的質數",
+    "mask": "由大到小枚舉的既有質因數集合位元遮罩",
+    "next_mask": "納入當前候選數後合併而成的新質因數遮罩",
+    "ans": "僅由大於等於 2 的元素組成的非空好子集總數"
+  },
+  "complexity": {
+    "time": "O(n + U * 2^P)",
+    "space": "O(2^P)"
+  },
+  "summary": "本題要求統計陣列 nums 中有多少個不同索引構成的非空子集，其元素乘積可表示為一或多個相異質數之積（結果對 10^9 + 7 取模）。由於元素值域僅限 1 至 30，區間內僅有 P = 10 個質數（2、3、5、7、11、13、17、19、23、29），故可用 10 位元的位元遮罩表示子集乘積所含的質因數集合，狀態總數為 2^10 = 1024。先以陣列 freq 統計 1 至 30 的出現次數，並令 dp[mask] 表示僅選取大於等於 2 的元素時，乘積質因數集合恰為 mask 的子集數，初始化 dp[0] = 1。接著枚舉每個出現過的候選數 num（2 至 30），若其可被任一質數的平方整除（例如 4、9、12 等）則直接跳過；否則將其質因數編碼為 num_mask，並採用 0-1 背包的逆序迴圈由 1023 遞減至 0 枚舉 mask。凡是 dp[mask] > 0 且 mask 與 num_mask 無重疊位元（(mask & num_mask) == 0），即可由 freq[num] 個相同數值擇一加入，將 dp[mask] * freq[num] 累加至 dp[mask + num_mask] 並取模。最後將所有非空遮罩的計數加總為 ans = sum(dp[1:]) % MOD；由於每個 1 皆可任意選或不選且不影響乘積，將 ans 乘以 2^freq[1] 取模即為最終答案並回傳。令 U = 30、P = 10，此演算法的時間複雜度為 O(n + U * 2^P)，空間複雜度為 O(2^P)。",
+  "entryPoint": "numberOfGoodSubsets",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfGoodSubsets(self, nums: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        primes = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29)  # <- [NEW] 列出值域 30 以內的 10 個質數，作為位元遮罩的基底",
+    "        total_masks = 1 << len(primes)",
+    "        freq = [0] * 31  # <- [NEW] 統計數值 1 至 30 的出現次數，以相同數值為單位進行轉移",
+    "        for x in nums:",
+    "            freq[x] += 1",
+    "",
+    "        dp = [0] * total_masks  # <- [MOD] 改採由下而上的位元遮罩動態規劃表，記錄各質因數集合的好子集數",
+    "        dp[0] = 1",
+    "",
+    "        for num in range(2, 31):",
+    "            if freq[num] == 0:",
+    "                continue",
+    "            num_mask = 0",
+    "            valid = True",
+    "            for i, p in enumerate(primes):",
+    "                if num % (p * p) == 0:  # <- [NEW] 若候選數含平方質因數則必不合法，標記並跳過",
+    "                    valid = False",
+    "                    break",
+    "                if num % p == 0:",
+    "                    num_mask += 1 << i",
+    "            if not valid:",
+    "                continue",
+    "",
+    "            for mask in range(total_masks - 1, -1, -1):  # <- [MOD] 依 0-1 背包逆序枚舉遮罩，確保每個數值至多選取一次",
+    "                if dp[mask] and (mask & num_mask) == 0:  # <- [MOD] 確認既有遮罩與候選數的質因數集合完全互斥",
+    "                    next_mask = mask + num_mask",
+    "                    dp[next_mask] = (dp[next_mask] + dp[mask] * freq[num]) % MOD  # <- [MOD] 乘上候選數出現次數並累加至合併後的質因數遮罩狀態",
+    "",
+    "        ans = sum(dp[1:]) % MOD",
+    "        return ans * pow(2, freq[1], MOD) % MOD  # <- [MOD] 將非空質因數子集總數乘以所有 1 的子集選法數後回傳"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def numberOfGoodSubsets(self, nums: List[int]) -> int:\n        MOD = 10**9 + 7\n        [[new|primes = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29)|List the 10 primes up to 30 as the bit positions of the prime-factor mask|列出值域 30 以內的 10 個質數，作為位元遮罩的基底]]\n        total_masks = 1 << len(primes)\n        [[new|freq = [0] * 31|Count occurrences of each value 1..30 to group identical elements|統計數值 1 至 30 的出現次數，以相同數值為單位進行轉移]]\n        for x in nums:\n            freq[x] += 1\n\n        [[mod|dp = [0] * total_masks|Use bottom-up 1D bitmask DP table counting good subsets per prime-factor mask|改採由下而上的位元遮罩動態規劃表，記錄各質因數集合的好子集數]]\n        dp[0] = 1\n\n        for num in range(2, 31):\n            if freq[num] == 0:\n                continue\n            num_mask = 0\n            valid = True\n            for i, p in enumerate(primes):\n                [[new|if num % (p * p) == 0:|Skip numbers divisible by a prime square since they cannot form a good subset|若候選數含平方質因數則必不合法，標記並跳過]]\n                    valid = False\n                    break\n                if num % p == 0:\n                    num_mask += 1 << i\n            if not valid:\n                continue\n\n            [[mod|for mask in range(total_masks - 1, -1, -1):|Iterate masks in reverse 0-1 knapsack order so each value is picked at most once|依 0-1 背包逆序枚舉遮罩，確保每個數值至多選取一次]]\n                [[mod|if dp[mask] and (mask & num_mask) == 0:|Ensure the existing mask shares no prime factors with num_mask|確認既有遮罩與候選數的質因數集合完全互斥]]\n                    next_mask = mask + num_mask\n                    [[mod|dp[next_mask] = (dp[next_mask] + dp[mask] * freq[num]) % MOD|Accumulate ways weighted by freq[num] into the combined prime-factor mask|乘上候選數出現次數並累加至合併後的質因數遮罩狀態]]\n\n        ans = sum(dp[1:]) % MOD\n        [[mod|return ans * pow(2, freq[1], MOD) % MOD|Multiply non-empty prime-subset count by 2^freq[1] choices of ones modulo MOD|將非空質因數子集總數乘以所有 1 的子集選法數後回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          2,
+          3,
+          15
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          9,
+          25,
+          12,
+          18
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          6
+        ]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29
+        ]
+      },
+      "expected": 1023
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          6,
+          10,
+          15,
+          21,
+          30
+        ]
+      },
+      "expected": 48
+    }
+  ]
+}
