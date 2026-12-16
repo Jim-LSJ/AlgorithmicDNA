@@ -1,0 +1,205 @@
+{
+  "problemId": 2018,
+  "titleSlug": "check-if-word-can-be-placed-in-crossword",
+  "title": "Check if Word Can Be Placed In Crossword",
+  "titleZh": "判斷單字是否能放入填字遊戲內",
+  "difficulty": "Medium",
+  "rating": 1929.9,
+  "contest": "Weekly Contest 260",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-word-can-be-placed-in-crossword/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "board": "填字遊戲二維字元矩陣，包含空格 ' '、障礙格 '#' 與小寫字母",
+    "word": "待檢查是否能放入的目標單字",
+    "target_len": "目標單字的長度，用來篩選長度完全相符的連續空槽",
+    "candidates": "正向與反轉後的目標單字元組，對應雙向放置",
+    "line": "當前正在掃描的單一橫列或轉置後的單一直行",
+    "slot": "以障礙格 '#' 切分出的極大連續非障礙槽位字串",
+    "candidate": "當前嘗試比對的正向或反轉單字",
+    "cell": "槽位中當前位置的棋盤字元",
+    "ch": "候選單字中對應位置的目標字母"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(max(m, n))"
+  },
+  "summary": "將水平與垂直四個方向的填字放置問題，轉化為對每一橫列與轉置後每一直行（zip(*board)）的極大連續槽位比對。由於單字前後不可緊鄰空格 ' ' 或其他字母，因此任何合法放置必定完整填滿由障礙格 '#' 或邊界所夾出的連續區間。演算法將每條橫列與直行合併為字串並以 '#' 切分，只保留長度恰好等於 word 長度的槽位，再逐格檢查是否能與正向 word 或反轉 word[::-1] 完全相容（每一格為空格 ' ' 或與目標字母相同）。每個格子在橫向與縱向各只會被掃描常數次，時間複雜度為 O(m * n)，額外空間複雜度為 O(max(m, n))。",
+  "entryPoint": "placeWordInCrossword",
+  "devPreview": [
+    "from itertools import chain",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def placeWordInCrossword(self, board: List[List[str]], word: str) -> bool:",
+    "        target_len = len(word)",
+    "        candidates = (word, word[::-1])  # <- [NEW] 同時準備正向與反轉單字以支援雙向放置",
+    "",
+    "        for line in chain(board, zip(*board)):  # <- [NEW] 透過轉置依序掃描所有橫列與直行",
+    "            for slot in \"\".join(line).split(\"#\"):  # <- [NEW] 以障礙格 '#' 切分出極大連續非障礙槽位",
+    "                if len(slot) != target_len:",
+    "                    continue",
+    "                for candidate in candidates:",
+    "                    if all(cell == \" \" or cell == ch for cell, ch in zip(slot, candidate)):  # <- [NEW] 驗證槽位每一格皆為空格或與目標字母相符",
+    "                        return True",
+    "        return False"
+  ],
+  "annotatedCode": "from itertools import chain\nfrom typing import List\n\n\nclass Solution:\n    def placeWordInCrossword(self, board: List[List[str]], word: str) -> bool:\n        target_len = len(word)\n        [[new|candidates = (word, word[::-1])|Prepare forward and reversed word candidates for bidirectional placement|同時準備正向與反轉單字以支援雙向放置]]\n\n        [[new|for line in chain(board, zip(*board)):|Iterate over both rows and transposed columns uniformly|透過轉置依序掃描所有橫列與直行]]\n            [[new|for slot in \"\".join(line).split(\"#\"):|Split each line on '#' into maximal obstacle-free slots|以障礙格 '#' 切分出極大連續非障礙槽位]]\n                if len(slot) != target_len:\n                    continue\n                for candidate in candidates:\n                    [[new|if all(cell == \" \" or cell == ch for cell, ch in zip(slot, candidate)):|Verify every cell in the slot is blank or matches the candidate character|驗證槽位每一格皆為空格或與目標字母相符]]\n                        return True\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "board": [
+          [
+            "#",
+            " ",
+            "#"
+          ],
+          [
+            " ",
+            " ",
+            "#"
+          ],
+          [
+            "#",
+            "c",
+            " "
+          ]
+        ],
+        "word": "abc"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            " ",
+            "#",
+            "a"
+          ],
+          [
+            " ",
+            "#",
+            "c"
+          ],
+          [
+            " ",
+            "#",
+            "a"
+          ]
+        ],
+        "word": "ac"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "#",
+            " ",
+            "#"
+          ],
+          [
+            " ",
+            " ",
+            "#"
+          ],
+          [
+            "#",
+            " ",
+            "c"
+          ]
+        ],
+        "word": "ca"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "#",
+            "a",
+            " ",
+            "c",
+            "#"
+          ],
+          [
+            "#",
+            "#",
+            "#",
+            "#",
+            "#"
+          ]
+        ],
+        "word": "abc"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "#",
+            "c",
+            "#"
+          ],
+          [
+            "#",
+            " ",
+            "#"
+          ],
+          [
+            "#",
+            "a",
+            "#"
+          ]
+        ],
+        "word": "abc"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "board": [
+          [
+            "#",
+            "a",
+            "x",
+            "c",
+            "#"
+          ],
+          [
+            " ",
+            " ",
+            " ",
+            " ",
+            " "
+          ]
+        ],
+        "word": "abc"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "board": [
+          [
+            " "
+          ]
+        ],
+        "word": "z"
+      },
+      "expected": true
+    }
+  ]
+}

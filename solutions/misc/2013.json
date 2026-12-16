@@ -1,0 +1,463 @@
+{
+  "problemId": 2013,
+  "titleSlug": "detect-squares",
+  "title": "Detect Squares",
+  "titleZh": "偵測正方形",
+  "difficulty": "Medium",
+  "rating": 1841.4,
+  "contest": "Weekly Contest 259",
+  "leetcodeUrl": "https://leetcode.com/problems/detect-squares/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Design",
+    "Counting",
+    "Data Stream"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.points_count": "記錄每個座標 (x, y) 出現次數的雜湊計數表，以區分重複加入的點",
+    "self.by_x": "依橫座標分組存放不重複縱座標的雜湊表，用於加速列舉同垂直線的候選點",
+    "point": "輸入的二維整數座標 [x, y]",
+    "qx": "查詢點的橫座標",
+    "qy": "查詢點的縱座標",
+    "y": "與查詢點位於同一直線上的候選縱座標",
+    "side": "正方形的邊長，等於候選點與查詢點縱座標差的絕對值",
+    "cnt_same_x": "同垂直線上候選點的出現次數",
+    "x2": "正方形另一側垂直邊的候選橫座標（往左或往右偏移一個邊長）",
+    "total": "累計可構成正面積軸對齊正方形的組合總數"
+  },
+  "complexity": {
+    "time": "O(1) add, O(n) count",
+    "space": "O(n)"
+  },
+  "summary": "使用兩個雜湊表維護資料流中的二維點集：以計數雜湊表 self.points_count 記錄各座標出現次數（重複加入的點視為不同點），並以 self.by_x 依橫座標分組記錄所有出現過的不重複縱座標。呼叫 add 時以 O(1) 時間更新點計數與縱座標集合。呼叫 count 查詢點 (qx, qy) 時，只需列舉與查詢點同橫座標的候選縱座標 y，計算邊長 side = |y - qy|；若邊長為 0（與查詢點重疊，面積為 0）則跳過，否則正方形的另一條垂直邊必位於 x2 = qx - side 或 qx + side。對左右兩種可能，直接將其餘三個頂點 (qx, y)、(x2, qy)、(x2, y) 的出現次數相乘並累加至 total，即為所有正面積軸對齊正方形的構成方式總數。",
+  "entryPoint": "DetectSquares",
+  "devPreview": [
+    "from collections import Counter, defaultdict",
+    "from typing import Dict, List, Set, Tuple",
+    "",
+    "",
+    "class DetectSquares:",
+    "    def __init__(self) -> None:",
+    "        self.points_count: Dict[Tuple[int, int], int] = Counter()  # <- [NEW] 以雜湊計數表記錄每個座標點的出現次數，區分重複加入的點",
+    "        self.by_x: Dict[int, Set[int]] = defaultdict(set)",
+    "",
+    "    def add(self, point: List[int]) -> None:",
+    "        x, y = point",
+    "        self.points_count[(x, y)] += 1",
+    "        self.by_x[x].add(y)",
+    "",
+    "    def count(self, point: List[int]) -> int:",
+    "        qx, qy = point",
+    "        if qx not in self.by_x:",
+    "            return 0",
+    "        total = 0",
+    "        for y in self.by_x[qx]:  # <- [NEW] 列舉與查詢點同橫座標的候選縱座標，固定正方形的一條垂直邊",
+    "            side = abs(y - qy)",
+    "            if side == 0:  # <- [NEW] 略過與查詢點重疊的候選點，確保正方形具有正面積",
+    "                continue",
+    "            cnt_same_x = self.points_count[(qx, y)]",
+    "            for x2 in (qx - side, qx + side):  # <- [NEW] 檢查查詢點左側與右側距離為 side 的另一條垂直邊",
+    "                total += cnt_same_x * self.points_count[(x2, qy)] * self.points_count[(x2, y)]  # <- [NEW] 將其餘三個頂點的出現次數相乘，累計所有不同正方形組合",
+    "        return total"
+  ],
+  "annotatedCode": "from collections import Counter, defaultdict\nfrom typing import Dict, List, Set, Tuple\n\n\nclass DetectSquares:\n    def __init__(self) -> None:\n        [[new|self.points_count: Dict[Tuple[int, int], int] = Counter()|Count multiplicity of each (x, y) point since duplicates are distinct|以雜湊計數表記錄每個座標點的出現次數，區分重複加入的點]]\n        self.by_x: Dict[int, Set[int]] = defaultdict(set)\n\n    def add(self, point: List[int]) -> None:\n        x, y = point\n        self.points_count[(x, y)] += 1\n        self.by_x[x].add(y)\n\n    def count(self, point: List[int]) -> int:\n        qx, qy = point\n        if qx not in self.by_x:\n            return 0\n        total = 0\n        [[new|for y in self.by_x[qx]:|Enumerate distinct y-coordinates sharing x = qx to fix one vertical edge|列舉與查詢點同橫座標的候選縱座標，固定正方形的一條垂直邊]]\n            side = abs(y - qy)\n            [[new|if side == 0:|Reject zero-area degenerate squares overlapping the query point|略過與查詢點重疊的候選點，確保正方形具有正面積]]\n                continue\n            cnt_same_x = self.points_count[(qx, y)]\n            [[new|for x2 in (qx - side, qx + side):|Check both left and right vertical edges at distance side from qx|檢查查詢點左側與右側距離為 side 的另一條垂直邊]]\n                [[new|total += cnt_same_x * self.points_count[(x2, qy)] * self.points_count[(x2, y)]|Multiply frequencies of the three other corners to count all distinct squares|將其餘三個頂點的出現次數相乘，累計所有不同正方形組合]]\n        return total\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "DetectSquares",
+          "add",
+          "add",
+          "add",
+          "count",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [
+            [
+              3,
+              10
+            ]
+          ],
+          [
+            [
+              11,
+              2
+            ]
+          ],
+          [
+            [
+              3,
+              2
+            ]
+          ],
+          [
+            [
+              11,
+              10
+            ]
+          ],
+          [
+            [
+              14,
+              8
+            ]
+          ],
+          [
+            [
+              11,
+              2
+            ]
+          ],
+          [
+            [
+              11,
+              10
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1,
+        0,
+        null,
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "DetectSquares",
+          "add",
+          "add",
+          "add",
+          "count",
+          "add",
+          "add",
+          "add",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              5,
+              8
+            ]
+          ],
+          [
+            [
+              8,
+              5
+            ]
+          ],
+          [
+            [
+              8,
+              8
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              5,
+              8
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        0,
+        null,
+        null,
+        null,
+        1,
+        null,
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "DetectSquares",
+          "add",
+          "add",
+          "add",
+          "count",
+          "add",
+          "add",
+          "count",
+          "add",
+          "add",
+          "add",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [
+            [
+              5,
+              4
+            ]
+          ],
+          [
+            [
+              4,
+              5
+            ]
+          ],
+          [
+            [
+              4,
+              4
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              6,
+              5
+            ]
+          ],
+          [
+            [
+              6,
+              4
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              5,
+              8
+            ]
+          ],
+          [
+            [
+              8,
+              5
+            ]
+          ],
+          [
+            [
+              8,
+              8
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            [
+              4,
+              4
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        2,
+        null,
+        null,
+        null,
+        3,
+        null,
+        4
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "DetectSquares",
+          "count",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add",
+          "count",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              1000
+            ]
+          ],
+          [
+            [
+              0,
+              1000
+            ]
+          ],
+          [
+            [
+              1000,
+              0
+            ]
+          ],
+          [
+            [
+              1000,
+              0
+            ]
+          ],
+          [
+            [
+              1000,
+              0
+            ]
+          ],
+          [
+            [
+              1000,
+              1000
+            ]
+          ],
+          [
+            [
+              1000,
+              1000
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              1000,
+              1000
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              1000,
+              1000
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        12,
+        0,
+        null,
+        6
+      ]
+    }
+  ]
+}
