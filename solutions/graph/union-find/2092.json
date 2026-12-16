@@ -1,0 +1,288 @@
+{
+  "problemId": 2092,
+  "titleSlug": "find-all-people-with-secret",
+  "title": "Find All People With Secret",
+  "titleZh": "找出知曉秘密的所有專家",
+  "difficulty": "Hard",
+  "rating": 2003.6,
+  "contest": "Weekly Contest 269",
+  "leetcodeUrl": "https://leetcode.com/problems/find-all-people-with-secret/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory",
+    "Sorting"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "n": "專家的總人數（編號從 0 開始）",
+    "meetings": "會議清單，每個元素為 [x, y, time] 表示兩位專家在該時間開會",
+    "firstPerson": "時間 0 時第一位得知秘密的專家編號",
+    "parent": "並查集的父節點陣列，維護各專家所屬連通分量",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "idx": "掃描已排序會議清單的目前索引",
+    "total": "會議清單的總筆數",
+    "curr_time": "目前正在分批處理的會議時間點",
+    "group": "記錄目前時間點所有參與會議的專家編號清單",
+    "x": "單場會議中的第一位專家編號",
+    "y": "單場會議中的第二位專家編號",
+    "secret_root": "專家 0 所屬連通分量的根節點編號",
+    "p": "目前時間點參與者中逐一檢查是否需重置的專家編號"
+  },
+  "complexity": {
+    "time": "O(m log m + (n + m) * alpha(n))",
+    "space": "O(n + m)"
+  },
+  "summary": "由於秘密只會隨著時間推進傳播，且同一時間點的多場會議可以瞬間遞移分享秘密，因此先將會議依時間遞增排序，並以並查集（Union-Find）維護與專家 0 連通的知密群體。初始化時先將 0 與第一位知情者合併，接著逐批處理相同時間點的所有會議並合併參與者；每批結束後，將未與專家 0 連通的參與者父節點重置回自身，以撤銷該時段的無效連線，防止秘密在未來時段錯誤洩漏。最後掃描所有專家並回傳與 0 同根的編號清單。",
+  "entryPoint": "findAllPeople",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findAllPeople(self, n: int, meetings: List[List[int]], firstPerson: int) -> List[int]:",
+    "        parent = [i for i in range(n)]",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        union(0, firstPerson)  # <- [NEW] 時間 0 時先將專家 0 與第一位知情者合併至秘密連通分量",
+    "        meetings.sort(key=lambda m: m[2])  # <- [NEW] 依會議時間遞增排序，確保同一時間點的會議連續分組處理",
+    "",
+    "        idx = 0",
+    "        total = len(meetings)",
+    "        while idx < total:",
+    "            curr_time = meetings[idx][2]",
+    "            group = []",
+    "            while idx < total and meetings[idx][2] == curr_time:  # <- [MOD] 分批合併同一時間點的所有會議，模擬秘密在同刻瞬間遞移傳播",
+    "                x, y, _ = meetings[idx]",
+    "                union(x, y)",
+    "                group.append(x)",
+    "                group.append(y)",
+    "                idx += 1",
+    "",
+    "            secret_root = find(0)",
+    "            for p in group:",
+    "                if find(p) != secret_root:  # <- [NEW] 檢查本時段參與者是否未與專家 0 連通",
+    "                    parent[p] = p  # <- [NEW] 重置未知密者的父節點，避免無效連線影響後續時段的秘密傳播",
+    "",
+    "        secret_root = find(0)",
+    "        return [i for i in range(n) if find(i) == secret_root]  # <- [MOD] 收集所有與專家 0 屬於同一連通分量的專家編號，取代統計連通分量總數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def findAllPeople(self, n: int, meetings: List[List[int]], firstPerson: int) -> List[int]:\n        parent = [i for i in range(n)]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        [[new|union(0, firstPerson)|Initially share the secret between person 0 and firstPerson at time 0|時間 0 時先將專家 0 與第一位知情者合併至秘密連通分量]]\n        [[new|meetings.sort(key=lambda m: m[2])|Sort meetings chronologically so same-time meetings are grouped together|依會議時間遞增排序，確保同一時間點的會議連續分組處理]]\n\n        idx = 0\n        total = len(meetings)\n        while idx < total:\n            curr_time = meetings[idx][2]\n            group = []\n            [[mod|while idx < total and meetings[idx][2] == curr_time:|Process all simultaneous meetings in one batch so secrets propagate instantaneously|分批合併同一時間點的所有會議，模擬秘密在同刻瞬間遞移傳播]]\n                x, y, _ = meetings[idx]\n                union(x, y)\n                group.append(x)\n                group.append(y)\n                idx += 1\n\n            secret_root = find(0)\n            for p in group:\n                [[new|if find(p) != secret_root:|Check if a participant in this time batch failed to connect to person 0|檢查本時段參與者是否未與專家 0 連通]]\n                    [[new|parent[p] = p|Reset unconnected participants so secret does not leak to future meetings|重置未知密者的父節點，避免無效連線影響後續時段的秘密傳播]]\n\n        secret_root = find(0)\n        [[mod|return [i for i in range(n) if find(i) == secret_root]|Collect all people sharing the same root as person 0 instead of counting components|收集所有與專家 0 屬於同一連通分量的專家編號，取代統計連通分量總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "meetings": [
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            2,
+            3,
+            8
+          ],
+          [
+            1,
+            5,
+            10
+          ]
+        ],
+        "firstPerson": 1
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "meetings": [
+          [
+            3,
+            1,
+            3
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            0,
+            3,
+            3
+          ]
+        ],
+        "firstPerson": 3
+      },
+      "expected": [
+        0,
+        1,
+        3
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 5,
+        "meetings": [
+          [
+            3,
+            4,
+            2
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ]
+        ],
+        "firstPerson": 1
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 5,
+        "meetings": [
+          [
+            3,
+            4,
+            1
+          ],
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "firstPerson": 1
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 6,
+        "meetings": [
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            4,
+            1
+          ],
+          [
+            1,
+            5,
+            1
+          ],
+          [
+            5,
+            2,
+            2
+          ]
+        ],
+        "firstPerson": 1
+      },
+      "expected": [
+        0,
+        1,
+        2,
+        5
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 2,
+        "meetings": [
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "firstPerson": 1
+      },
+      "expected": [
+        0,
+        1
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "n": 5,
+        "meetings": [
+          [
+            2,
+            3,
+            1
+          ],
+          [
+            3,
+            4,
+            2
+          ],
+          [
+            2,
+            4,
+            3
+          ]
+        ],
+        "firstPerson": 1
+      },
+      "expected": [
+        0,
+        1
+      ],
+      "unordered": true
+    }
+  ]
+}
