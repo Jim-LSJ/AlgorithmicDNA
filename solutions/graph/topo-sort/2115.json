@@ -1,0 +1,244 @@
+{
+  "problemId": 2115,
+  "titleSlug": "find-all-possible-recipes-from-given-supplies",
+  "title": "Find All Possible Recipes from Given Supplies",
+  "titleZh": "從給定原材料中找出所有可以做出的菜",
+  "difficulty": "Medium",
+  "rating": 1678.6,
+  "contest": "Biweekly Contest 68",
+  "leetcodeUrl": "https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Graph Theory",
+    "Topological Sort",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "recipes": "所有目標食譜名稱的字串串列",
+    "ingredients": "二維字串串列，對應每道食譜所需的原料清單",
+    "supplies": "初始即擁有且無限供應的原材料字串串列",
+    "graph": "鄰接字典，記錄每種原料指向的所有相依食譜",
+    "in_degree": "入度字典，記錄每道食譜尚未備齊的原料數量",
+    "recipe": "建圖過程中當前處理的食譜名稱",
+    "req_ingredients": "當前食譜所需的原料名稱串列",
+    "ing": "單項原料名稱，作為有向邊的起點",
+    "order": "存放所有可製作食譜名稱的結果串列",
+    "queue": "雙端佇列，存放目前已備齊且可用於解鎖食譜的原料與食譜",
+    "curr_node": "當前從佇列取出的可用原料或已完成食譜名稱",
+    "next_node": "依賴當前原料的下游食譜名稱"
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)"
+  },
+  "summary": "套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py），將食譜與原料之間的依賴關係建模為有向圖：每條邊由所需原料指向相依食譜，並以入度字典記錄每道食譜尚未備齊的原料數。與標準模板不同之處在於節點為字串名稱，故改用雜湊字典建圖並以初始擁有的原材料 supplies 作為 BFS 佇列起點。當原料或已完成的食譜 curr_node 出列時，將所有依賴它的下游食譜 next_node 入度減 1；一旦入度歸零即代表該食譜可製作，遂加入結果串列 order 並推入佇列以繼續解鎖後續食譜。最終直接回傳 order，自然排除缺少原料或形成環狀依賴的食譜。",
+  "entryPoint": "findAllRecipes",
+  "devPreview": [
+    "from collections import defaultdict, deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findAllRecipes(self, recipes: List[str], ingredients: List[List[str]], supplies: List[str]) -> List[str]:",
+    "        graph = defaultdict(list)  # <- [MOD] 改用字串鍵鄰接字典，記錄每種原料指向的所有相依食譜",
+    "        in_degree = {recipe: 0 for recipe in recipes}  # <- [MOD] 改用字典記錄每道食譜尚未備齊的原料數量",
+    "        for recipe, req_ingredients in zip(recipes, ingredients):",
+    "            for ing in req_ingredients:",
+    "                graph[ing].append(recipe)",
+    "                in_degree[recipe] += 1",
+    "",
+    "        order = []",
+    "        queue = deque(supplies)  # <- [MOD] 以初始擁有的原材料初始化佇列，取代入度為 0 的節點",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            for next_node in graph[curr_node]:",
+    "                in_degree[next_node] -= 1",
+    "                if in_degree[next_node] == 0:",
+    "                    order.append(next_node)  # <- [MOD] 在食譜所有原料皆備齊時才加入結果，避免將初始原材料計入",
+    "                    queue.append(next_node)",
+    "",
+    "        return order  # <- [MOD] 直接回傳所有可製作的食譜，無須檢查是否包含全部節點"
+  ],
+  "annotatedCode": "from collections import defaultdict, deque\nfrom typing import List\n\n\nclass Solution:\n    def findAllRecipes(self, recipes: List[str], ingredients: List[List[str]], supplies: List[str]) -> List[str]:\n        [[mod|graph = defaultdict(list)|Use a string-keyed adjacency dict mapping each ingredient to dependent recipes|改用字串鍵鄰接字典，記錄每種原料指向的所有相依食譜]]\n        [[mod|in_degree = {recipe: 0 for recipe in recipes}|Track remaining missing ingredient count for each recipe by name|改用字典記錄每道食譜尚未備齊的原料數量]]\n        for recipe, req_ingredients in zip(recipes, ingredients):\n            for ing in req_ingredients:\n                graph[ing].append(recipe)\n                in_degree[recipe] += 1\n\n        order = []\n        [[mod|queue = deque(supplies)|Seed BFS queue with initially available supplies instead of zero-in-degree nodes|以初始擁有的原材料初始化佇列，取代入度為 0 的節點]]\n        while queue:\n            curr_node = queue.popleft()\n            for next_node in graph[curr_node]:\n                in_degree[next_node] -= 1\n                if in_degree[next_node] == 0:\n                    [[mod|order.append(next_node)|Record recipe when all its ingredients become available so initial supplies are excluded|在食譜所有原料皆備齊時才加入結果，避免將初始原材料計入]]\n                    queue.append(next_node)\n\n        [[mod|return order|Return all craftable recipes directly without requiring all nodes to be visited|直接回傳所有可製作的食譜，無須檢查是否包含全部節點]]\n",
+  "testCases": [
+    {
+      "input": {
+        "recipes": [
+          "bread"
+        ],
+        "ingredients": [
+          [
+            "yeast",
+            "flour"
+          ]
+        ],
+        "supplies": [
+          "yeast",
+          "flour",
+          "corn"
+        ]
+      },
+      "expected": [
+        "bread"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "recipes": [
+          "bread",
+          "sandwich"
+        ],
+        "ingredients": [
+          [
+            "yeast",
+            "flour"
+          ],
+          [
+            "bread",
+            "meat"
+          ]
+        ],
+        "supplies": [
+          "yeast",
+          "flour",
+          "meat"
+        ]
+      },
+      "expected": [
+        "bread",
+        "sandwich"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "recipes": [
+          "bread",
+          "sandwich",
+          "burger"
+        ],
+        "ingredients": [
+          [
+            "yeast",
+            "flour"
+          ],
+          [
+            "bread",
+            "meat"
+          ],
+          [
+            "sandwich",
+            "meat",
+            "bread"
+          ]
+        ],
+        "supplies": [
+          "yeast",
+          "flour",
+          "meat"
+        ]
+      },
+      "expected": [
+        "bread",
+        "sandwich",
+        "burger"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "recipes": [
+          "a",
+          "b"
+        ],
+        "ingredients": [
+          [
+            "b"
+          ],
+          [
+            "a"
+          ]
+        ],
+        "supplies": [
+          "c"
+        ]
+      },
+      "expected": [],
+      "unordered": true
+    },
+    {
+      "input": {
+        "recipes": [
+          "bread",
+          "cake",
+          "pie"
+        ],
+        "ingredients": [
+          [
+            "yeast",
+            "flour"
+          ],
+          [
+            "bread",
+            "sugar"
+          ],
+          [
+            "yeast",
+            "flour"
+          ]
+        ],
+        "supplies": [
+          "yeast",
+          "flour"
+        ]
+      },
+      "expected": [
+        "bread",
+        "pie"
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "recipes": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+        ],
+        "ingredients": [
+          [
+            "s1"
+          ],
+          [
+            "r1",
+            "s2"
+          ],
+          [
+            "r2",
+            "r4"
+          ],
+          [
+            "r3"
+          ]
+        ],
+        "supplies": [
+          "s1",
+          "s2"
+        ]
+      },
+      "expected": [
+        "r1",
+        "r2"
+      ],
+      "unordered": true
+    }
+  ]
+}

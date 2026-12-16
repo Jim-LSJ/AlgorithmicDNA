@@ -1,0 +1,113 @@
+{
+  "problemId": 2111,
+  "titleSlug": "minimum-operations-to-make-the-array-k-increasing",
+  "title": "Minimum Operations to Make the Array K-Increasing",
+  "titleZh": "使陣列 K 遞增的最少操作次數",
+  "difficulty": "Hard",
+  "rating": 1940.6,
+  "contest": "Weekly Contest 272",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-operations-to-make-the-array-k-increasing/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Longest Increasing Subsequence"
+  ],
+  "patternIds": [
+    "dp/lis"
+  ],
+  "templateVariant": "patterns/dp/lis_2.py",
+  "variableMapping": {
+    "arr": "原始正整數陣列",
+    "k": "遞增條件的索引間隔",
+    "kept": "所有獨立子序列中可保留不動的元素總數",
+    "start": "目前處理的模 k 同餘分組起始索引",
+    "end_deck": "耐心排序牌堆頂端清單，維護各長度非遞減子序列的最小結尾值",
+    "num": "目前走訪到的子序列元素值",
+    "idx": "二分搜尋找到第一個嚴格大於目前元素的插入索引"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n / k)"
+  },
+  "summary": "題目要求對所有 k <= i < n 皆滿足 arr[i - k] <= arr[i]，可將陣列依索引對 k 取餘數拆分為 k 個彼此獨立的子序列（arr[start::k]）。由於每次操作可將任意元素改為任意正整數，欲使每個子序列變為非遞減，最少修改次數即為該子序列長度減去其最長非遞減子序列長度。針對每一組同餘子序列，套用最長遞增子序列的耐心排序搭配二分搜尋演算法（lis_2.py）維護變數 end_deck；因題目允許相鄰元素相等，將標準模板的 bisect_left 改為呼叫 bisect_right 函式以搜尋第一個嚴格大於 num 的插入索引 idx。最後累計各組可保留的元素總數 kept，並回傳 len(arr) - kept。時間複雜度為 O(n log n)，空間複雜度為 O(n / k)。",
+  "entryPoint": "kIncreasing",
+  "devPreview": [
+    "import bisect",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def kIncreasing(self, arr: List[int], k: int) -> int:",
+    "        kept = 0",
+    "        for start in range(k):  # <- [NEW] 依索引對 k 取餘數，分別處理 k 個獨立子序列",
+    "            end_deck: List[int] = []",
+    "            for num in arr[start::k]:  # <- [MOD] 以步長 k 走訪目前同餘分組的子序列元素",
+    "                idx = bisect.bisect_right(end_deck, num)  # <- [MOD] 改用 bisect_right 允許相等元素接續形成非遞減子序列",
+    "                if idx == len(end_deck):",
+    "                    end_deck.append(num)",
+    "                else:",
+    "                    end_deck[idx] = num",
+    "            kept += len(end_deck)  # <- [NEW] 累計各組最長非遞減子序列的可保留元素個數",
+    "",
+    "        return len(arr) - kept  # <- [MOD] 最少操作次數為總長度減去所有分組可保留的元素總數"
+  ],
+  "annotatedCode": "import bisect\nfrom typing import List\n\n\nclass Solution:\n    def kIncreasing(self, arr: List[int], k: int) -> int:\n        kept = 0\n        [[new|for start in range(k):|Split array into k independent subsequences by index modulo k|依索引對 k 取餘數，分別處理 k 個獨立子序列]]\n            end_deck: List[int] = []\n            [[mod|for num in arr[start::k]:|Iterate over elements in the current stride-k subsequence|以步長 k 走訪目前同餘分組的子序列元素]]\n                [[mod|idx = bisect.bisect_right(end_deck, num)|Use bisect_right to allow equal values in a non-decreasing subsequence|改用 bisect_right 允許相等元素接續形成非遞減子序列]]\n                if idx == len(end_deck):\n                    end_deck.append(num)\n                else:\n                    end_deck[idx] = num\n            [[new|kept += len(end_deck)|Accumulate the longest non-decreasing subsequence length for this group|累計各組最長非遞減子序列的可保留元素個數]]\n\n        [[mod|return len(arr) - kept|Minimum operations equal total length minus total kept elements|最少操作次數為總長度減去所有分組可保留的元素總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [5, 4, 3, 2, 1],
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [4, 1, 5, 2, 6, 2],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [4, 1, 5, 2, 6, 2],
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr": [2, 2, 2, 2, 2, 1, 1, 4, 4, 3, 3, 3, 3, 3],
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr": [3, 3, 3, 3],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [12, 6, 12, 6, 14, 2, 13, 17, 3, 8, 11, 7, 4, 11, 18, 8, 8, 3],
+        "k": 1
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "arr": [1],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [5, 4, 3],
+        "k": 3
+      },
+      "expected": 0
+    }
+  ]
+}
