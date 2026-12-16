@@ -1,0 +1,130 @@
+{
+  "problemId": 2188,
+  "titleSlug": "minimum-time-to-finish-the-race",
+  "title": "Minimum Time to Finish the Race",
+  "titleZh": "完成比賽的最少時間",
+  "difficulty": "Hard",
+  "rating": 2315.1,
+  "contest": "Weekly Contest 282",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-time-to-finish-the-race/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "tires": "輪胎規格二維陣列，每項為 [首圈耗時 f, 衰退倍率 r]",
+    "changeTime": "更換輪胎所需的固定等待時間",
+    "numLaps": "比賽總圈數",
+    "min_single": "預先計算的陣列，min_single[k] 表示單條輪胎不換胎連續跑 k 圈的最少耗時",
+    "f": "當前輪胎第 1 圈的耗時",
+    "r": "當前輪胎每多跑一圈的耗時倍率",
+    "lap_time": "當前輪胎跑第 k 圈的單圈耗時",
+    "total_time": "當前輪胎連續跑前 k 圈的累計耗時",
+    "k": "單條輪胎連續行駛的圈數",
+    "max_k": "不換胎情境下值得考慮的最大連續圈數上限",
+    "n": "比賽總圈數，對應線性動態規劃陣列的長度上界",
+    "dp": "長度為 n + 1 的一維動態規劃陣列，dp[i] 表示完成前 i 圈所需的最少總時間",
+    "i": "當前計算的已完成總圈數索引"
+  },
+  "complexity": {
+    "time": "O((M + N) log C)",
+    "space": "O(N)"
+  },
+  "summary": "本題採用一維線性動態規劃（dp/linear 的 linear_2 變體）搭配單胎連續圈數剪枝預處理。首先觀察任意輪胎 (f, r) 連續行駛至第 k 圈時，若該圈單圈耗時 f * r^(k - 1) 已大於或等於 f + changeTime，則直接更換同一款新胎必不更差且能重置衰退；由於 r >= 2 且 changeTime <= 10^5，單條輪胎值得連續行駛的圈數上限 max_k 至多為 O(log C)（本題不超過 17 圈）。因此可先遍歷所有輪胎預先計算 min_single[k]，代表不換胎連續跑 k 圈的最少耗時。接著定義 dp[i] 為完成前 i 圈的最少總時間，並巧妙設定基底 dp[0] = -changeTime 以抵消首段起跑無須換胎的費用；由 i = 1..n 依序枚舉最後一段連續行駛圈數 k = 1..min(i, max_k)，透過 dp[i] = min(dp[i], dp[i - k] + changeTime + min_single[k]) 進行轉移。最終回傳 dp[n]，時間複雜度為 O((M + N) log C)，空間複雜度為 O(N)。",
+  "entryPoint": "minimumFinishTime",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumFinishTime(self, tires: List[List[int]], changeTime: int, numLaps: int) -> int:",
+    "        min_single = [0]  # <- [NEW] 預先計算單條輪胎不換胎連續跑 k 圈的最少耗時",
+    "        for f, r in tires:",
+    "            lap_time = f",
+    "            total_time = f",
+    "            k = 1",
+    "            while k <= numLaps and lap_time < f + changeTime:  # <- [NEW] 當單圈耗時達到或超過 f + changeTime 時剪枝停止（換上新胎必不更差）",
+    "                if k == len(min_single):",
+    "                    min_single.append(total_time)",
+    "                elif total_time < min_single[k]:",
+    "                    min_single[k] = total_time",
+    "                lap_time *= r",
+    "                total_time += lap_time",
+    "                k += 1",
+    "",
+    "        max_k = len(min_single) - 1",
+    "        n = numLaps",
+    "        dp = [math.inf] * (n + 1)",
+    "        dp[0] = -changeTime  # <- [MOD] 將 dp[0] 設為 -changeTime，使首段起跑時自然抵消轉移式中的換胎時間",
+    "",
+    "        for i in range(1, n + 1):",
+    "            for k in range(1, min(i, max_k) + 1):  # <- [MOD] 將內層枚舉範圍限制在單胎最多連續跑 max_k 圈，無須枚舉所有前綴索引",
+    "                dp[i] = min(dp[i], dp[i - k] + changeTime + min_single[k])  # <- [MOD] 以換胎後再單胎連續跑 k 圈的方式轉移，更新完成前 i 圈的最少總時間",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def minimumFinishTime(self, tires: List[List[int]], changeTime: int, numLaps: int) -> int:\n        [[new|min_single = [0]|Precompute minimum time for running k consecutive laps on a single tire without changing|預先計算單條輪胎不換胎連續跑 k 圈的最少耗時]]\n        for f, r in tires:\n            lap_time = f\n            total_time = f\n            k = 1\n            [[new|while k <= numLaps and lap_time < f + changeTime:|Prune consecutive laps once a single lap costs at least f + changeTime (changing to a fresh tire is never worse)|當單圈耗時達到或超過 f + changeTime 時剪枝停止（換上新胎必不更差）]]\n                if k == len(min_single):\n                    min_single.append(total_time)\n                elif total_time < min_single[k]:\n                    min_single[k] = total_time\n                lap_time *= r\n                total_time += lap_time\n                k += 1\n\n        max_k = len(min_single) - 1\n        n = numLaps\n        dp = [math.inf] * (n + 1)\n        [[mod|dp[0] = -changeTime|Set dp[0] to -changeTime so the first stint cancels out the uniform changeTime transition cost|將 dp[0] 設為 -changeTime，使首段起跑時自然抵消轉移式中的換胎時間]]\n\n        for i in range(1, n + 1):\n            [[mod|for k in range(1, min(i, max_k) + 1):|Restrict inner loop to at most max_k consecutive laps per stint instead of all j < i|將內層枚舉範圍限制在單胎最多連續跑 max_k 圈，無須枚舉所有前綴索引]]\n                [[mod|dp[i] = min(dp[i], dp[i - k] + changeTime + min_single[k])|Transition by appending a k-lap stint after a tire change to minimize total race time|以換胎後再單胎連續跑 k 圈的方式轉移，更新完成前 i 圈的最少總時間]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "tires": [[2, 3], [3, 4]],
+        "changeTime": 5,
+        "numLaps": 4
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "tires": [[1, 10], [2, 2], [3, 4]],
+        "changeTime": 6,
+        "numLaps": 5
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "tires": [[5, 2]],
+        "changeTime": 10,
+        "numLaps": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "tires": [[1, 2]],
+        "changeTime": 100000,
+        "numLaps": 18
+      },
+      "expected": 101022
+    },
+    {
+      "input": {
+        "tires": [[100000, 2]],
+        "changeTime": 100000,
+        "numLaps": 5
+      },
+      "expected": 900000
+    },
+    {
+      "input": {
+        "tires": [[1, 2], [2, 2], [1, 3]],
+        "changeTime": 1,
+        "numLaps": 10
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "tires": [[3, 2], [2, 3], [5, 2]],
+        "changeTime": 4,
+        "numLaps": 8
+      },
+      "expected": 44
+    }
+  ]
+}
