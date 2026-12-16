@@ -1,0 +1,128 @@
+{
+  "problemId": 1981,
+  "titleSlug": "minimize-the-difference-between-target-and-chosen-elements",
+  "title": "Minimize the Difference Between Target and Chosen Elements",
+  "titleZh": "最小化目標值與所選元素的差",
+  "difficulty": "Medium",
+  "rating": 2009.7,
+  "contest": "Weekly Contest 255",
+  "leetcodeUrl": "https://leetcode.com/problems/minimize-the-difference-between-target-and-chosen-elements/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "mat": "輸入的 m x n 整數矩陣",
+    "target": "目標整數值",
+    "bits": "以位元遮罩記錄目前所有可達元素總和的整數",
+    "row": "目前處理的矩陣列",
+    "next_bits": "納入目前列元素後的下一輪可達總和位元遮罩",
+    "val": "目前列中去重後的元素數值",
+    "diff": "由 0 開始向外擴展搜尋的目標絕對差值"
+  },
+  "complexity": {
+    "time": "O(m * n * S / w)",
+    "space": "O(S / w)"
+  },
+  "summary": "本題要求從矩陣每一列各選一個元素，使總和與目標值 target 的絕對差最小。演算法採用位元集動態規劃（Bitset DP），利用 Python 任意精度整數 bits 作為位元遮罩，第 s 個位元為 1 表示總和 s 可達，初始值設為 1（僅總和 0 可達）。逐列處理時，先以 set(row) 對該列元素去重以減少重複位移，並將 bits 左移每個元素值 val 後做位元 OR 合併至 next_bits，完成整列後更新 bits。所有列處理完畢後，從差值 diff = 0 開始逐步遞增，檢查 bits 中 target + diff 或 target - diff（當 diff <= target）對應的位元是否為 1，第一個命中的 diff 即為最小絕對差並直接回傳。設 S 為所有列最大值之總和、w 為機器字長，時間複雜度為 O(m * n * S / w)，額外空間複雜度為 O(S / w)。",
+  "entryPoint": "minimizeTheDifference",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimizeTheDifference(self, mat: List[List[int]], target: int) -> int:",
+    "        bits = 1  # <- [NEW] 以位元遮罩初始化可達總和集合，第 0 位為 1 代表總和 0 可達",
+    "        for row in mat:",
+    "            next_bits = 0",
+    "            for val in set(row):  # <- [NEW] 對目前列的元素去重，避免重複執行位元位移運算",
+    "                next_bits |= bits << val",
+    "            bits = next_bits",
+    "        diff = 0",
+    "        while True:",
+    "            if (bits >> (target + diff)) & 1:  # <- [NEW] 檢查位元遮罩中是否存在可達總和 target + diff",
+    "                return diff",
+    "            if diff <= target and (bits >> (target - diff)) & 1:  # <- [NEW] 檢查位元遮罩中是否存在可達總和 target - diff",
+    "                return diff",
+    "            diff += 1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimizeTheDifference(self, mat: List[List[int]], target: int) -> int:\n        [[new|bits = 1|Initialize bitset with bit 0 set to represent reachable sum 0|以位元遮罩初始化可達總和集合，第 0 位為 1 代表總和 0 可達]]\n        for row in mat:\n            next_bits = 0\n            [[new|for val in set(row):|Deduplicate values in the current row to avoid redundant bit shifts|對目前列的元素去重，避免重複執行位元位移運算]]\n                next_bits |= bits << val\n            bits = next_bits\n        diff = 0\n        while True:\n            [[new|if (bits >> (target + diff)) & 1:|Check if reachable sum target + diff exists in the bitset|檢查位元遮罩中是否存在可達總和 target + diff]]\n                return diff\n            [[new|if diff <= target and (bits >> (target - diff)) & 1:|Check if reachable sum target - diff exists in the bitset|檢查位元遮罩中是否存在可達總和 target - diff]]\n                return diff\n            diff += 1\n",
+  "testCases": [
+    {
+      "input": {
+        "mat": [
+          [1, 2, 3],
+          [4, 5, 6],
+          [7, 8, 9]
+        ],
+        "target": 13
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "mat": [
+          [1],
+          [2],
+          [3]
+        ],
+        "target": 100
+      },
+      "expected": 94
+    },
+    {
+      "input": {
+        "mat": [
+          [1, 2, 9, 8, 7]
+        ],
+        "target": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "mat": [
+          [10, 20],
+          [30, 40]
+        ],
+        "target": 1
+      },
+      "expected": 39
+    },
+    {
+      "input": {
+        "mat": [
+          [5]
+        ],
+        "target": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "mat": [
+          [2, 2, 2],
+          [3, 3, 9],
+          [4, 4, 4]
+        ],
+        "target": 11
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "mat": [
+          [1, 5],
+          [1, 5]
+        ],
+        "target": 4
+      },
+      "expected": 2
+    }
+  ]
+}

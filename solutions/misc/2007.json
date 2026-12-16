@@ -1,0 +1,172 @@
+{
+  "problemId": 2007,
+  "titleSlug": "find-original-array-from-doubled-array",
+  "title": "Find Original Array From Doubled Array",
+  "titleZh": "從雙倍陣列中還原原陣列",
+  "difficulty": "Medium",
+  "rating": 1557.0,
+  "contest": "Biweekly Contest 61",
+  "leetcodeUrl": "https://leetcode.com/problems/find-original-array-from-doubled-array/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "changed": "輸入的疑似雙倍陣列",
+    "count": "記錄每個整數剩餘未配對次數的頻率雜湊表",
+    "original": "依序還原出的原始陣列結果",
+    "num": "由小到大遍歷的目前待配對相異整數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序搭配頻率雜湊表的貪婪配對演算法。先檢查輸入陣列長度是否為偶數，若為奇數則不可能由原陣列構成，直接回傳空陣列。接著以 Counter 統計每個非負整數的出現次數，並由小到大遍歷所有相異數值：對於目前最小的未配對元素 num，必不存在更小的元素 y 滿足 num = 2 * y，因此 num 只能作為原陣列元素並與 2 * num 配對。特別針對 num == 0 時，0 只能與自身配對，故出現次數必為偶數並加入一半數量的 0；其餘正整數則檢查 2 * num 的剩餘次數是否足夠，不足即回傳空陣列，否則扣除對應次數並將 num 加入結果陣列。整體時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "findOriginalArray",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findOriginalArray(self, changed: List[int]) -> List[int]:",
+    "        if len(changed) % 2 != 0:  # <- [NEW] 合法的雙倍陣列長度必為偶數，奇數直接回傳空陣列",
+    "            return []",
+    "        count = Counter(changed)",
+    "        original: List[int] = []",
+    "        for num in sorted(count):  # <- [NEW] 由小到大遍歷相異數值，確保未配對的 num 只能與 2*num 配對",
+    "            if count[num] == 0:",
+    "                continue",
+    "            if num == 0:",
+    "                if count[0] % 2 != 0:  # <- [NEW] 0 只能與自身配對，因此出現次數必須為偶數",
+    "                    return []",
+    "                original.extend([0] * (count[0] // 2))",
+    "            else:",
+    "                if count[2 * num] < count[num]:  # <- [NEW] 若 2*num 的剩餘次數不足以配對所有剩餘的 num，立即回傳空陣列",
+    "                    return []",
+    "                count[2 * num] -= count[num]  # <- [NEW] 從頻率雜湊表中扣除已配對的 2*num 次數",
+    "                original.extend([num] * count[num])",
+    "        return original"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def findOriginalArray(self, changed: List[int]) -> List[int]:\n        [[new|if len(changed) % 2 != 0:|A valid doubled array must have even length|合法的雙倍陣列長度必為偶數，奇數直接回傳空陣列]]\n            return []\n        count = Counter(changed)\n        original: List[int] = []\n        [[new|for num in sorted(count):|Iterate distinct values in ascending order so each num must pair with 2*num|由小到大遍歷相異數值，確保未配對的 num 只能與 2*num 配對]]\n            if count[num] == 0:\n                continue\n            if num == 0:\n                [[new|if count[0] % 2 != 0:|Zero can only pair with itself, so its frequency must be even|0 只能與自身配對，因此出現次數必須為偶數]]\n                    return []\n                original.extend([0] * (count[0] // 2))\n            else:\n                [[new|if count[2 * num] < count[num]:|Fail early if there are not enough 2*num values to pair with num|若 2*num 的剩餘次數不足以配對所有剩餘的 num，立即回傳空陣列]]\n                    return []\n                [[new|count[2 * num] -= count[num]|Consume paired 2*num occurrences from the frequency map|從頻率雜湊表中扣除已配對的 2*num 次數]]\n                original.extend([num] * count[num])\n        return original\n",
+  "testCases": [
+    {
+      "input": {
+        "changed": [
+          1,
+          3,
+          4,
+          2,
+          6,
+          8
+        ]
+      },
+      "expected": [
+        1,
+        3,
+        4
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "changed": [
+          6,
+          3,
+          0,
+          1
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "changed": [
+          1
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "changed": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "changed": [
+          0,
+          0,
+          0,
+          2
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "changed": [
+          1,
+          2,
+          2,
+          4,
+          4,
+          8
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        4
+      ],
+      "unordered": true
+    },
+    {
+      "input": {
+        "changed": [
+          1,
+          2,
+          4,
+          8,
+          4,
+          16
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "changed": [
+          0,
+          0,
+          2,
+          4,
+          1,
+          2
+        ]
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ],
+      "unordered": true
+    }
+  ]
+}

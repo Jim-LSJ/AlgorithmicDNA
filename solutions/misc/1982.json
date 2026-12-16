@@ -1,0 +1,209 @@
+{
+  "problemId": 1982,
+  "titleSlug": "find-array-given-subset-sums",
+  "title": "Find Array Given Subset Sums",
+  "titleZh": "從子集的和還原陣列",
+  "difficulty": "Hard",
+  "rating": 2872.0,
+  "contest": "Weekly Contest 255",
+  "leetcodeUrl": "https://leetcode.com/problems/find-array-given-subset-sums/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sorting",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "待還原陣列的目標元素個數",
+    "sums": "目前剩餘所有子集和的已排序串列",
+    "ans": "逐步還原出的原始陣列元素串列",
+    "diff": "當前兩最小子集和之差，對應某個元素的絕對值",
+    "excluding": "配對拆分後較小的那一半子集和（不含正差值）",
+    "including": "配對拆分後較大的那一半子集和（對應較小值加上差值）",
+    "expected_inc": "記錄尚待配對之較大子集和的雙端佇列",
+    "zero_in_exc": "標記空子集和 0 是否落於較小那一半之中",
+    "val": "掃描排序子集和時目前處理的數值"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(2^n)"
+  },
+  "summary": "採用排序搭配雙端佇列（Deque）線性配對拆分演算法，每回合將子集和規模折半並還原出一個元素。先將長度為 2^n 的 sums 排序一次；對任意剩餘陣列而言，最小子集和必為所有負數元素之和，而次小子集和必為其加上某個元素的最小絕對值，因此 diff = sums[1] - sums[0] >= 0 必定等於原始陣列中某個元素的絕對值 |x|。接著利用雙端佇列 expected_inc 在線性時間內將已排序的 sums 拆成配對的 excluding 與 including 兩半（滿足 including[i] = excluding[i] + diff）：依序掃描每個數值 val，若與佇列前端相等則出隊並歸入 including，否則歸入 excluding 並將 val + diff 入隊。由於 sums 已遞增排序，拆分後的兩個串列亦自然保持排序，無須再次排序。最後依據「合法子集和必含空子集和 0」的性質決定符號：若 0 落在 excluding 中，則該元素為 +diff 並以 excluding 進入下一回合；否則該元素為 -diff 並以 including 進入下一回合。初始排序耗時 O(2^n log 2^n) = O(n * 2^n)，n 回合折半拆分總耗時 O(2^n)，整體時間複雜度為 O(n * 2^n)，空間複雜度為 O(2^n)。",
+  "entryPoint": "recoverArray",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def recoverArray(self, n: int, sums: List[int]) -> List[int]:",
+    "        sums = sorted(sums)  # <- [NEW] 僅在開始時排序一次，後續每回合拆分出的兩半都會自然維持遞增順序",
+    "        ans = []",
+    "        for _ in range(n):",
+    "            diff = sums[1] - sums[0]  # <- [NEW] 兩最小子集和之差必等於陣列中某個元素的絕對值",
+    "            excluding = []",
+    "            including = []",
+    "            expected_inc = deque()",
+    "            zero_in_exc = False",
+    "            for val in sums:",
+    "                if expected_inc and expected_inc[0] == val:  # <- [NEW] 若當前數值符合佇列前端期待的配對值，則歸入 including 並出隊",
+    "                    expected_inc.popleft()",
+    "                    including.append(val)",
+    "                else:",
+    "                    excluding.append(val)",
+    "                    expected_inc.append(val + diff)  # <- [NEW] 將 val 歸入 excluding，並把對應的 val + diff 加入待配對佇列",
+    "                    if val == 0:  # <- [NEW] 檢查空子集和 0 是否出現在 excluding 中，用以判定元素正負號",
+    "                        zero_in_exc = True",
+    "            if zero_in_exc:  # <- [NEW] 若 0 位於 excluding，代表還原出 +diff 且下一回合繼續處理 excluding",
+    "                ans.append(diff)",
+    "                sums = excluding",
+    "            else:",
+    "                ans.append(-diff)  # <- [NEW] 否則 0 位於 including，代表還原出 -diff 且下一回合改處理 including",
+    "                sums = including",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def recoverArray(self, n: int, sums: List[int]) -> List[int]:\n        [[new|sums = sorted(sums)|Sort subset sums once so all subsequent partitions remain sorted|僅在開始時排序一次，後續每回合拆分出的兩半都會自然維持遞增順序]]\n        ans = []\n        for _ in range(n):\n            [[new|diff = sums[1] - sums[0]|Compute candidate element magnitude from the two smallest subset sums|兩最小子集和之差必等於陣列中某個元素的絕對值]]\n            excluding = []\n            including = []\n            expected_inc = deque()\n            zero_in_exc = False\n            for val in sums:\n                [[new|if expected_inc and expected_inc[0] == val:|Match val with the earliest expected shifted sum via deque|若當前數值符合佇列前端期待的配對值，則歸入 including 並出隊]]\n                    expected_inc.popleft()\n                    including.append(val)\n                else:\n                    excluding.append(val)\n                    [[new|expected_inc.append(val + diff)|Place val into excluding and enqueue its shifted partner val + diff|將 val 歸入 excluding，並把對應的 val + diff 加入待配對佇列]]\n                    [[new|if val == 0:|Track whether the empty-subset sum 0 falls into excluding|檢查空子集和 0 是否出現在 excluding 中，用以判定元素正負號]]\n                        zero_in_exc = True\n            [[new|if zero_in_exc:|Choose +diff and keep excluding when 0 is in excluding|若 0 位於 excluding，代表還原出 +diff 且下一回合繼續處理 excluding]]\n                ans.append(diff)\n                sums = excluding\n            else:\n                [[new|ans.append(-diff)|Otherwise choose -diff and keep including for the next round|否則 0 位於 including，代表還原出 -diff 且下一回合改處理 including]]\n                sums = including\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "sums": [
+          -3,
+          -2,
+          -1,
+          0,
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        -3
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "sums": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "sums": [
+          0,
+          0,
+          5,
+          5,
+          4,
+          -1,
+          4,
+          9,
+          9,
+          -1,
+          4,
+          3,
+          4,
+          8,
+          3,
+          8
+        ]
+      },
+      "expected": [
+        0,
+        -1,
+        4,
+        5
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "sums": [
+          -7,
+          -1,
+          -3,
+          -8,
+          -2,
+          -6,
+          0,
+          -5
+        ]
+      },
+      "expected": [
+        -1,
+        -2,
+        -5
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "sums": [
+          -4,
+          -4,
+          -1,
+          0,
+          -1,
+          -4,
+          3,
+          0,
+          3,
+          3,
+          -1,
+          0,
+          3,
+          0,
+          -4,
+          -1
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        3,
+        -4
+      ]
+    },
+    {
+      "input": {
+        "n": 1,
+        "sums": [
+          -7,
+          0
+        ]
+      },
+      "expected": [
+        -7
+      ]
+    },
+    {
+      "input": {
+        "n": 1,
+        "sums": [
+          0,
+          4
+        ]
+      },
+      "expected": [
+        4
+      ]
+    }
+  ]
+}

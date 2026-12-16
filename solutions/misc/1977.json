@@ -1,0 +1,126 @@
+{
+  "problemId": 1977,
+  "titleSlug": "number-of-ways-to-separate-numbers",
+  "title": "Number of Ways to Separate Numbers",
+  "titleZh": "劃分數字的方案數",
+  "difficulty": "Hard",
+  "rating": 2817.3,
+  "contest": "Biweekly Contest 59",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-to-separate-numbers/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "num": "輸入的數字字串",
+    "MOD": "題目要求的取模常數 10^9 + 7",
+    "n": "輸入字串的長度",
+    "lcp": "記錄任意兩起始索引最長共同前綴長度的二維表格",
+    "pref": "記錄各結束位置對最後一段長度的二維前綴和表格",
+    "end": "目前考量前綴的結束索引（不含）",
+    "length": "目前劃分出的最後一個整數之長度",
+    "start": "目前最後一個整數的起始索引",
+    "prev_start": "前一個等長整數的起始索引",
+    "common": "相鄰兩段等長子字串的最長共同前綴長度",
+    "max_len": "合法前一段整數所允許的最大長度",
+    "ways": "以目前段落作為結尾的合法劃分方案數"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題要求將數字字串劃分為非遞減且無前導零的正整數序列，並回傳合法方案總數（對 10^9 + 7 取模）。演算法結合 O(n^2) 最長共同前綴表（LCP）與前綴和最佳化的動態規劃：先反向預計算任意兩起始索引的 lcp[i][j]，以便在 O(1) 時間內比較兩個相鄰等長子字串的數值大小；接著定義 pref[end][length] 為前 end 個字元且最後一個整數長度不超過 length 的合法劃分方案數總和。對每個段落 num[start:end]，若 num[start] 為 '0' 則不合法；否則任何長度嚴格小於 length 的前一段整數因無前導零必然嚴格較小，而當 start >= length 時，再透過 lcp[start - length][start] 在 O(1) 判斷等長前一段是否小於等於目前段落，以決定允許的最大前段長度 max_len，進而直接以 pref[start][max_len] 完成 O(1) 狀態轉移並累加前綴和。整體時間與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "numberOfCombinations",
+  "devPreview": [
+    "class Solution:",
+    "    def numberOfCombinations(self, num: str) -> int:",
+    "        if num[0] == \"0\":  # <- [NEW] 若開頭為零則無法切分為無前導零的正整數，直接回傳 0",
+    "            return 0",
+    "        MOD = 10**9 + 7",
+    "        n = len(num)",
+    "        lcp = [[0] * (n + 1) for _ in range(n + 1)]",
+    "        for i in range(n - 1, -1, -1):",
+    "            for j in range(n - 1, i, -1):",
+    "                if num[i] == num[j]:",
+    "                    lcp[i][j] = lcp[i + 1][j + 1] + 1  # <- [NEW] 反向預計算最長共同前綴長度表，支援 O(1) 等長子字串比較",
+    "",
+    "        pref = [[0] * (n + 1) for _ in range(n + 1)]  # <- [NEW] 維護二維前綴和表，記錄前 end 個字元且最後一段長度不超過 length 的合法劃分數",
+    "        for end in range(1, n + 1):",
+    "            row = pref[end]",
+    "            for length in range(1, end + 1):",
+    "                start = end - length",
+    "                if num[start] == \"0\":",
+    "                    ways = 0",
+    "                elif start == 0:",
+    "                    ways = 1",
+    "                else:",
+    "                    if start < length:",
+    "                        max_len = start",
+    "                    else:",
+    "                        prev_start = start - length",
+    "                        common = lcp[prev_start][start]  # <- [NEW] 以 O(1) 查詢相鄰兩段等長子字串的最長共同前綴長度",
+    "                        if common >= length or num[prev_start + common] < num[start + common]:  # <- [NEW] 僅當前一段等長數值小於等於目前段落時，才允許前一段取相同長度",
+    "                            max_len = length",
+    "                        else:",
+    "                            max_len = length - 1",
+    "                    ways = pref[start][max_len]",
+    "                row[length] = (row[length - 1] + ways) % MOD  # <- [NEW] 將目前段落的合法劃分數累加至長度前綴和並取模",
+    "        return pref[n][n]"
+  ],
+  "annotatedCode": "class Solution:\n    def numberOfCombinations(self, num: str) -> int:\n        [[new|if num[0] == \"0\":|Reject strings starting with zero since positive integers cannot have leading zeros|若開頭為零則無法切分為無前導零的正整數，直接回傳 0]]\n            return 0\n        MOD = 10**9 + 7\n        n = len(num)\n        lcp = [[0] * (n + 1) for _ in range(n + 1)]\n        for i in range(n - 1, -1, -1):\n            for j in range(n - 1, i, -1):\n                if num[i] == num[j]:\n                    [[new|lcp[i][j] = lcp[i + 1][j + 1] + 1|Precompute longest common prefix lengths backwards for O(1) equal-length comparisons|反向預計算最長共同前綴長度表，支援 O(1) 等長子字串比較]]\n\n        [[new|pref = [[0] * (n + 1) for _ in range(n + 1)]|Maintain 2D prefix sums of valid partitions of num[:end] with last integer length <= length|維護二維前綴和表，記錄前 end 個字元且最後一段長度不超過 length 的合法劃分數]]\n        for end in range(1, n + 1):\n            row = pref[end]\n            for length in range(1, end + 1):\n                start = end - length\n                if num[start] == \"0\":\n                    ways = 0\n                elif start == 0:\n                    ways = 1\n                else:\n                    if start < length:\n                        max_len = start\n                    else:\n                        prev_start = start - length\n                        [[new|common = lcp[prev_start][start]|Look up the longest common prefix length of the two adjacent equal-length segments in O(1)|以 O(1) 查詢相鄰兩段等長子字串的最長共同前綴長度]]\n                        [[new|if common >= length or num[prev_start + common] < num[start + common]:|Allow equal previous length only when the previous integer is less than or equal to the current one|僅當前一段等長數值小於等於目前段落時，才允許前一段取相同長度]]\n                            max_len = length\n                        else:\n                            max_len = length - 1\n                    ways = pref[start][max_len]\n                [[new|row[length] = (row[length - 1] + ways) % MOD|Accumulate the current partition count into the length prefix sum modulo 10^9 + 7|將目前段落的合法劃分數累加至長度前綴和並取模]]\n        return pref[n][n]\n",
+  "testCases": [
+    {
+      "input": {
+        "num": "327"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "num": "094"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "num": "0"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "num": "9999999999999"
+      },
+      "expected": 101
+    },
+    {
+      "input": {
+        "num": "1203"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "num": "10101"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "num": "123456"
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "num": "1"
+      },
+      "expected": 1
+    }
+  ]
+}

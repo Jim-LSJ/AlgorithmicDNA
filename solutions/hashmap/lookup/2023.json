@@ -1,0 +1,123 @@
+{
+  "problemId": 2023,
+  "titleSlug": "number-of-pairs-of-strings-with-concatenation-equal-to-target",
+  "title": "Number of Pairs of Strings With Concatenation Equal to Target",
+  "titleZh": "串接後等於目標字串的字串對",
+  "difficulty": "Medium",
+  "rating": 1341.4,
+  "contest": "Biweekly Contest 62",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-pairs-of-strings-with-concatenation-equal-to-target/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Counting"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_1.py",
+  "variableMapping": {
+    "nums": "輸入的數字字串陣列",
+    "target": "目標串接字串",
+    "seen": "頻率雜湊表，記錄先前已遍歷各字串的出現次數",
+    "ans": "累計串接後等於目標字串的合法索引對總數",
+    "s": "當前遍歷到的字串元素"
+  },
+  "complexity": {
+    "time": "O(n * L)",
+    "space": "O(n * L)"
+  },
+  "summary": "本題要求統計所有滿足 i != j 且 nums[i] + nums[j] == target 的有序索引對數量。本演算法套用單次遍歷雜湊表補數查詢模板，維護頻率雜湊表 seen 記錄已遍歷各字串的出現次數。每當遍歷到字串 s 時，分別檢查 s 是否為 target 的前綴或後綴：若為前綴則查詢對應後綴 target[len(s):] 在 seen 中的次數（代表 s + prev 順序），若為後綴則查詢對應前綴 target[:-len(s)] 在 seen 中的次數（代表 prev + s 順序），將兩者累加至答案變數 ans 後再更新 seen[s]。先查詢再更新的設計天然保證索引相異（i != j），且當 target 由兩個相同子字串組成時（例如 \"1\" + \"1\" == \"11\"），前後綴檢查會剛好各自累計 (i, j) 與 (j, i) 兩種順序，無需額外特判。整體時間複雜度為 O(n * L)，空間複雜度為 O(n * L)，其中 n 為陣列長度，L 為目標字串長度。",
+  "entryPoint": "numOfPairs",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "class Solution:",
+    "    def numOfPairs(self, nums: List[str], target: str) -> int:",
+    "        seen: Dict[str, int] = {}",
+    "        ans = 0",
+    "        for s in nums:",
+    "            if target.startswith(s):",
+    "                ans += seen.get(target[len(s):], 0)  # <- [MOD] 若 s 為目標前綴，累加對應後綴補字串的已出現次數",
+    "            if target.endswith(s):",
+    "                ans += seen.get(target[:-len(s)], 0)  # <- [NEW] 若 s 為目標後綴，同時累加對應前綴補字串的已出現次數",
+    "            seen[s] = seen.get(s, 0) + 1  # <- [MOD] 改以雜湊表記錄各字串的出現次數，而非僅存單一索引",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\nclass Solution:\n    def numOfPairs(self, nums: List[str], target: str) -> int:\n        seen: Dict[str, int] = {}\n        ans = 0\n        for s in nums:\n            if target.startswith(s):\n                [[mod|ans += seen.get(target[len(s):], 0)|Accumulate frequency of matching suffix complement when s is a prefix of target|若 s 為目標前綴，累加對應後綴補字串的已出現次數]]\n            if target.endswith(s):\n                [[new|ans += seen.get(target[:-len(s)], 0)|Also accumulate frequency of matching prefix complement when s is a suffix of target|若 s 為目標後綴，同時累加對應前綴補字串的已出現次數]]\n            [[mod|seen[s] = seen.get(s, 0) + 1|Count frequency of each string instead of storing a single index|改以雜湊表記錄各字串的出現次數，而非僅存單一索引]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          "777",
+          "7",
+          "77",
+          "77"
+        ],
+        "target": "7777"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          "123",
+          "4",
+          "12",
+          "34"
+        ],
+        "target": "1234"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          "1",
+          "1",
+          "1"
+        ],
+        "target": "11"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          "1234",
+          "12345",
+          "12",
+          "35"
+        ],
+        "target": "1234"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          "12",
+          "12",
+          "34",
+          "34",
+          "34"
+        ],
+        "target": "1234"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          "22",
+          "2",
+          "222",
+          "22"
+        ],
+        "target": "2222"
+      },
+      "expected": 4
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "problemId": 1976,
+  "titleSlug": "number-of-ways-to-arrive-at-destination",
+  "title": "Number of Ways to Arrive at Destination",
+  "titleZh": "到達目的地的方案數",
+  "difficulty": "Medium",
+  "rating": 2094.6,
+  "contest": "Biweekly Contest 59",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Graph Theory",
+    "Topological Sort",
+    "Shortest Path",
+    "Dijkstra's Algorithm"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "n": "城市中的路口總數（編號 0 到 n - 1）",
+    "roads": "輸入的雙向道路清單，每條道路包含兩端路口編號與通行時間",
+    "MOD": "題目指定的取模常數 10^9 + 7",
+    "graph": "無向加權鄰接表，記錄各路口的相鄰路口與通行時間元組",
+    "u": "目前處理的路口編號或道路的一端路口",
+    "v": "相鄰路口編號或道路的另一端路口",
+    "time": "通行單條雙向道路所需的分鐘數",
+    "dist": "從起點 0 到各路口的最短通行時間陣列",
+    "ways": "從起點 0 以最短時間抵達各路口的方案數陣列",
+    "heap": "最小堆，依累計時間排序並儲存（累計時間、路口編號）",
+    "cur_dist": "從最小堆彈出的目前路口累計通行時間",
+    "new_dist": "經由目前路口前往相鄰路口後的候選累計時間"
+  },
+  "complexity": {
+    "time": "O((V + E) log V)",
+    "space": "O(V + E)"
+  },
+  "summary": "本題要求計算在無向正權重圖中，從路口 0 以最短時間抵達路口 n - 1 的路徑方案數（對 10^9 + 7 取模）。我們直接套用標準 Dijkstra 演算法模板，並額外維護最短路徑計數陣列 ways（初始設定 ways[0] = 1，其餘為 0）。由於所有道路通行時間皆為正整數，最小堆依累計距離由小到大彈出節點時，每個路口的最短距離與對應方案數皆已完全確定。鬆弛相鄰路口 v 時分為兩種情況：若新距離 new_dist 嚴格小於 dist[v]，則更新 dist[v] = new_dist、將 ways[v] 覆寫為 ways[u]，並將 (new_dist, v) 推入最小堆；若 new_dist 等於 dist[v]，則代表找到另一條等長最短路徑，直接將 ways[u] 累加至 ways[v] 並對 MOD 取模，且無須重複推入堆中。演算法結束後回傳 ways[n - 1]（當 n = 1 且 roads 為空時亦自然回傳 1）。設 V = n、E = len(roads)，時間複雜度為 O((V + E) log V)，空間複雜度為 O(V + E)。",
+  "entryPoint": "countPaths",
+  "devPreview": [
+    "import heapq",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def countPaths(self, n: int, roads: List[List[int]]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]",
+    "        for u, v, time in roads:",
+    "            graph[u].append((v, time))",
+    "            graph[v].append((u, time))",
+    "",
+    "        dist = [float('inf')] * n",
+    "        dist[0] = 0",
+    "        ways = [0] * n  # <- [NEW] 新增陣列記錄起點到各路口的最短路徑方案數",
+    "        ways[0] = 1  # <- [NEW] 起始條件：起點抵達自身的方案數為 1",
+    "        heap = [(0, 0)]",
+    "",
+    "        while heap:",
+    "            cur_dist, u = heapq.heappop(heap)",
+    "            if cur_dist > dist[u]:",
+    "                continue",
+    "            for v, time in graph[u]:",
+    "                new_dist = cur_dist + time",
+    "                if new_dist < dist[v]:",
+    "                    dist[v] = new_dist",
+    "                    ways[v] = ways[u]  # <- [NEW] 找到嚴格更短的路徑時，以目前路口的方案數覆寫相鄰路口的方案數",
+    "                    heapq.heappush(heap, (new_dist, v))",
+    "                elif new_dist == dist[v]:  # <- [NEW] 遇到相同最短時間的另一條路徑時，進入方案數累加分支",
+    "                    ways[v] = (ways[v] + ways[u]) % MOD  # <- [NEW] 將目前路口的方案數累加至相鄰路口並對 10^9 + 7 取模，無須重複推入堆中",
+    "",
+    "        return ways[n - 1]  # <- [MOD] 改為回傳抵達終點 n - 1 的最短路徑方案數，而非回傳整個距離陣列"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def countPaths(self, n: int, roads: List[List[int]]) -> int:\n        MOD = 10**9 + 7\n        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]\n        for u, v, time in roads:\n            graph[u].append((v, time))\n            graph[v].append((u, time))\n\n        dist = [float('inf')] * n\n        dist[0] = 0\n        [[new|ways = [0] * n|Track the number of shortest paths from intersection 0 to each node|新增陣列記錄起點到各路口的最短路徑方案數]]\n        [[new|ways[0] = 1|Base case: exactly one shortest path stays at the starting intersection|起始條件：起點抵達自身的方案數為 1]]\n        heap = [(0, 0)]\n\n        while heap:\n            cur_dist, u = heapq.heappop(heap)\n            if cur_dist > dist[u]:\n                continue\n            for v, time in graph[u]:\n                new_dist = cur_dist + time\n                if new_dist < dist[v]:\n                    dist[v] = new_dist\n                    [[new|ways[v] = ways[u]|Reset neighbor path count when a strictly shorter path is discovered|找到嚴格更短的路徑時，以目前路口的方案數覆寫相鄰路口的方案數]]\n                    heapq.heappush(heap, (new_dist, v))\n                [[new|elif new_dist == dist[v]:|Handle ties when another path matches the shortest distance to v|遇到相同最短時間的另一條路徑時，進入方案數累加分支]]\n                    [[new|ways[v] = (ways[v] + ways[u]) % MOD|Accumulate shortest-path counts modulo 10^9 + 7 without re-pushing v|將目前路口的方案數累加至相鄰路口並對 10^9 + 7 取模，無須重複推入堆中]]\n\n        [[mod|return ways[n - 1]|Return the shortest-path count to destination n - 1 instead of the distance array|改為回傳抵達終點 n - 1 的最短路徑方案數，而非回傳整個距離陣列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 7,
+        "roads": [
+          [0, 6, 7],
+          [0, 1, 2],
+          [1, 2, 3],
+          [1, 3, 3],
+          [6, 3, 3],
+          [3, 5, 1],
+          [6, 5, 1],
+          [2, 5, 1],
+          [0, 4, 5],
+          [4, 6, 2]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 2,
+        "roads": [
+          [1, 0, 10]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 1,
+        "roads": []
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 6,
+        "roads": [
+          [0, 1, 1000000000],
+          [1, 3, 1000000000],
+          [3, 5, 1000000000],
+          [0, 2, 1000000000],
+          [2, 4, 1000000000],
+          [4, 5, 1000000000],
+          [1, 4, 1000000000]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 7,
+        "roads": [
+          [0, 1, 1],
+          [0, 2, 1],
+          [1, 3, 1],
+          [2, 3, 1],
+          [0, 3, 2],
+          [3, 4, 2],
+          [3, 5, 2],
+          [4, 6, 2],
+          [5, 6, 2],
+          [0, 6, 10]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 5,
+        "roads": [
+          [0, 1, 1],
+          [1, 4, 10],
+          [0, 2, 2],
+          [2, 4, 9],
+          [0, 3, 3],
+          [3, 4, 1]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

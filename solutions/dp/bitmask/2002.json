@@ -1,0 +1,109 @@
+{
+  "problemId": 2002,
+  "titleSlug": "maximum-product-of-the-length-of-two-palindromic-subsequences",
+  "title": "Maximum Product of the Length of Two Palindromic Subsequences",
+  "titleZh": "兩個回文子序列長度的最大乘積",
+  "difficulty": "Medium",
+  "rating": 1869.4,
+  "contest": "Weekly Contest 258",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-product-of-the-length-of-two-palindromic-subsequences/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "s": "輸入的小寫英文字母字串",
+    "n": "輸入字串的長度",
+    "full_mask": "涵蓋所有字串索引的全滿位元遮罩",
+    "pal_len": "記錄各回文子序列位元遮罩長度的陣列，非回文則為 0",
+    "mask": "代表所選字元索引集合的位元遮罩",
+    "sub": "依目前位元遮罩擷取出的字元子序列清單",
+    "i": "字串的字元索引位置",
+    "dp": "記憶化遞迴函式，計算指定索引集合內最長回文子序列的長度",
+    "best": "當前索引集合內已知的最長回文子序列長度",
+    "ans": "兩個不相交回文子序列長度的最大乘積"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(2^n)"
+  },
+  "summary": "由於字串長度 n 上限僅為 12，所有子序列總數最多為 2^12 = 4096，非常適合採用位元遮罩動態規劃演算法求解。首先枚舉所有非空位元遮罩 mask，擷取對應字元檢查是否構成回文，若是則於 pal_len[mask] 記錄該子序列長度。接著定義記憶化遞迴函式 dp(mask)，表示僅使用遮罩 mask 所涵蓋的索引時能組出的最長回文子序列長度：若 pal_len[mask] > 0（代表整個集合本身已是回文）或 mask == 0，直接回傳 pal_len[mask]；否則嘗試以互斥或 mask ^ (1 << i) 移除任一個已選索引，取所有子遮罩的最大值。最後枚舉每個回文遮罩 mask，將其長度 pal_len[mask] 與完全不相交的互補集合結果 dp(full_mask ^ mask) 相乘，取最大乘積回傳。預處理與記憶化狀態轉移皆最多處理 2^n 個狀態且每狀態轉移 O(n) 次，總時間複雜度為 O(n * 2^n)，空間複雜度為 O(2^n)。",
+  "entryPoint": "maxProduct",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def maxProduct(self, s: str) -> int:",
+    "        n = len(s)",
+    "        full_mask = (1 << n) - 1",
+    "        pal_len = [0] * (1 << n)  # <- [NEW] 預先記錄每個回文子序列位元遮罩的長度",
+    "",
+    "        for mask in range(1, 1 << n):",
+    "            sub = [s[i] for i in range(n) if mask & (1 << i)]",
+    "            if sub == sub[::-1]:  # <- [NEW] 檢查目前位元遮罩選出的子序列是否為回文",
+    "                pal_len[mask] = len(sub)",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(mask: int) -> int:  # <- [MOD] 狀態簡化為可用索引集合的位元遮罩，求其最長回文子序列長度",
+    "            if pal_len[mask] > 0 or mask == 0:  # <- [MOD] 終止條件：若集合本身已是回文或為空，直接回傳其長度",
+    "                return pal_len[mask]",
+    "            best = 0",
+    "            for i in range(n):",
+    "                if mask & (1 << i):",
+    "                    best = max(best, dp(mask ^ (1 << i)))  # <- [MOD] 透過互斥或移除單一位元，自所有子遮罩取最長回文長度",
+    "            return best",
+    "",
+    "        ans = 0",
+    "        for mask in range(1, 1 << n):",
+    "            if pal_len[mask] > 0:",
+    "                ans = max(ans, pal_len[mask] * dp(full_mask ^ mask))  # <- [NEW] 將回文遮罩與其互補集合的最長回文長度相乘並更新最大值",
+    "        return ans"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def maxProduct(self, s: str) -> int:\n        n = len(s)\n        full_mask = (1 << n) - 1\n        [[new|pal_len = [0] * (1 << n)|Precompute length of every palindromic subsequence bitmask|預先記錄每個回文子序列位元遮罩的長度]]\n\n        for mask in range(1, 1 << n):\n            sub = [s[i] for i in range(n) if mask & (1 << i)]\n            [[new|if sub == sub[::-1]:|Verify whether the subsequence selected by mask is a palindrome|檢查目前位元遮罩選出的子序列是否為回文]]\n                pal_len[mask] = len(sub)\n\n        @lru_cache(None)\n        [[mod|def dp(mask: int) -> int:|State tracks available index subset mask instead of (used_mask, curr_idx)|狀態簡化為可用索引集合的位元遮罩，求其最長回文子序列長度]]\n            [[mod|if pal_len[mask] > 0 or mask == 0:|Base case: return immediately if mask itself is already palindromic or empty|終止條件：若集合本身已是回文或為空，直接回傳其長度]]\n                return pal_len[mask]\n            best = 0\n            for i in range(n):\n                if mask & (1 << i):\n                    [[mod|best = max(best, dp(mask ^ (1 << i)))|Transition removes one set bit via XOR to find the longest palindromic submask|透過互斥或移除單一位元，自所有子遮罩取最長回文長度]]\n            return best\n\n        ans = 0\n        for mask in range(1, 1 << n):\n            if pal_len[mask] > 0:\n                [[new|ans = max(ans, pal_len[mask] * dp(full_mask ^ mask))|Pair each palindromic mask with the longest palindrome in its disjoint complement|將回文遮罩與其互補集合的最長回文長度相乘並更新最大值]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "leetcodecom"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "s": "bb"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "accbcaxxcxx"
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "s": "ab"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcba"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "aaaaaaaaaaaa"
+      },
+      "expected": 36
+    }
+  ]
+}

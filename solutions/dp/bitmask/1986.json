@@ -1,0 +1,167 @@
+{
+  "problemId": 1986,
+  "titleSlug": "minimum-number-of-work-sessions-to-finish-the-tasks",
+  "title": "Minimum Number of Work Sessions to Finish the Tasks",
+  "titleZh": "完成任務的最少工作時間段",
+  "difficulty": "Medium",
+  "rating": 1995.3,
+  "contest": "Weekly Contest 256",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-work-sessions-to-finish-the-tasks/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "tasks": "各項任務所需時數的整數陣列",
+    "sessionTime": "單一工作時段的最大連續時數上限",
+    "n": "任務總數",
+    "total_masks": "所有位元遮罩狀態的總數",
+    "init_state": "表示尚未更新狀態的初始哨兵元組",
+    "dp": "一維動態規劃表，記錄各任務子集對應的最少時段數與當前時段已用時數",
+    "mask": "代表目前已完成任務子集的位元遮罩",
+    "best": "當前遮罩狀態下由各前驅轉移求得的最優時段元組",
+    "i": "當前嘗試作為最後完成項目的任務索引",
+    "prev": "清除任務位元後的前驅位元遮罩狀態",
+    "sessions": "前驅狀態已使用的工作時段總數",
+    "cur_time": "前驅狀態在最後一個工作時段已累積的時數",
+    "cand": "加入當前任務後所構成的候選時段狀態元組"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(2^n)"
+  },
+  "summary": "本題要求將 n 項任務分配到若干個長度不超過 sessionTime 小時的工作時段中，且任務不可拆分並可任意排序，求最少需要的工作時段數，本質上是小規模的裝箱問題（Bin Packing）。由於 n <= 14，可採用由下而上的位元遮罩動態規劃（Bitmask DP）求解。令 dp[mask] = (sessions, cur_time) 表示完成位元遮罩 mask 所對應的任務子集時，所需的最少工作時段數，以及在時段數相同下當前最後一個時段已使用的最少時數。初始狀態設為 dp[0] = (1, 0)，代表從第 1 個工作時段且已用 0 小時開始。由小到大枚舉每個非空遮罩 mask 與其每個為 1 的位元索引 i，以 XOR 清除第 i 位元取得前驅狀態 prev = mask ^ (1 << i) 與其狀態 (sessions, cur_time)。若 cur_time + tasks[i] <= sessionTime，則可將任務 i 併入當前時段，候選狀態為 (sessions, cur_time + tasks[i])；否則必須開啟新時段，候選狀態為 (sessions + 1, tasks[i])。利用 Python 元組的字典序比較取最小值更新 dp[mask]，最終回傳滿遮罩狀態 dp[total_masks - 1][0]。此演算法的時間複雜度為 O(n * 2^n)，空間複雜度為 O(2^n)。",
+  "entryPoint": "minSessions",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minSessions(self, tasks: List[int], sessionTime: int) -> int:",
+    "        n = len(tasks)",
+    "        total_masks = 1 << n",
+    "        init_state: Tuple[int, int] = (n + 1, 0)",
+    "        dp = [init_state] * total_masks  # <- [MOD] 改採由下而上的位元遮罩動態規劃表，以元組記錄最少工作時段數與當前時段已用時數",
+    "        dp[0] = (1, 0)  # <- [NEW] 初始化空集合為第 1 個工作時段且已用 0 小時",
+    "",
+    "        for mask in range(1, total_masks):",
+    "            best = init_state",
+    "            for i in range(n):",
+    "                if (mask >> i) & 1:",
+    "                    prev = mask ^ (1 << i)  # <- [MOD] 以 XOR 清除第 i 位元，取得尚未完成任務 i 前的前驅狀態",
+    "                    sessions, cur_time = dp[prev]",
+    "                    if cur_time + tasks[i] <= sessionTime:",
+    "                        cand = (sessions, cur_time + tasks[i])  # <- [NEW] 若不超過單段上限，將任務 i 併入當前工作時段",
+    "                    else:",
+    "                        cand = (sessions + 1, tasks[i])  # <- [NEW] 若當前時段空間不足，則開啟新工作時段來執行任務 i",
+    "                    if cand < best:",
+    "                        best = cand",
+    "            dp[mask] = best",
+    "",
+    "        return dp[total_masks - 1][0]  # <- [MOD] 回傳滿遮罩最優狀態元組中的最少工作時段數"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def minSessions(self, tasks: List[int], sessionTime: int) -> int:\n        n = len(tasks)\n        total_masks = 1 << n\n        init_state: Tuple[int, int] = (n + 1, 0)\n        [[mod|dp = [init_state] * total_masks|Use bottom-up 1D bitmask DP table storing optimal (sessions, cur_time) tuples|改採由下而上的位元遮罩動態規劃表，以元組記錄最少工作時段數與當前時段已用時數]]\n        [[new|dp[0] = (1, 0)|Initialize empty subset to 1 work session with 0 elapsed hours|初始化空集合為第 1 個工作時段且已用 0 小時]]\n\n        for mask in range(1, total_masks):\n            best = init_state\n            for i in range(n):\n                if (mask >> i) & 1:\n                    [[mod|prev = mask ^ (1 << i)|Clear bit i via XOR to obtain the predecessor task subset|以 XOR 清除第 i 位元，取得尚未完成任務 i 前的前驅狀態]]\n                    sessions, cur_time = dp[prev]\n                    if cur_time + tasks[i] <= sessionTime:\n                        [[new|cand = (sessions, cur_time + tasks[i])|Pack task i into the current work session when within sessionTime|若不超過單段上限，將任務 i 併入當前工作時段]]\n                    else:\n                        [[new|cand = (sessions + 1, tasks[i])|Start a new work session for task i when current session overflows|若當前時段空間不足，則開啟新工作時段來執行任務 i]]\n                    if cand < best:\n                        best = cand\n            dp[mask] = best\n\n        [[mod|return dp[total_masks - 1][0]|Return the minimum session count from the full-mask optimal tuple|回傳滿遮罩最優狀態元組中的最少工作時段數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "tasks": [
+          1,
+          2,
+          3
+        ],
+        "sessionTime": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "tasks": [
+          3,
+          1,
+          3,
+          1,
+          1
+        ],
+        "sessionTime": 8
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "tasks": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "sessionTime": 15
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "tasks": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3
+        ],
+        "sessionTime": 12
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "tasks": [
+          10
+        ],
+        "sessionTime": 10
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "tasks": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "sessionTime": 5
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "tasks": [
+          7,
+          7,
+          6,
+          6,
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1
+        ],
+        "sessionTime": 14
+      },
+      "expected": 4
+    }
+  ]
+}

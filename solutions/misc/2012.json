@@ -1,0 +1,135 @@
+{
+  "problemId": 2012,
+  "titleSlug": "sum-of-beauty-in-the-array",
+  "title": "Sum of Beauty in the Array",
+  "titleZh": "陣列美麗值總和",
+  "difficulty": "Medium",
+  "rating": 1467.9,
+  "contest": "Weekly Contest 259",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-beauty-in-the-array/",
+  "officialTags": [
+    "Array"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "n": "陣列長度",
+    "suffix_min": "後綴最小值陣列，記錄每個索引及其右側所有元素的最小值",
+    "prefix_max": "動態維護當前索引左側所有元素的最大值",
+    "total": "所有合法索引美麗值的累計總和",
+    "i": "當前遍歷的陣列索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求計算每個中間索引 i（1 <= i <= n - 2）的美麗值總和。條件一要求 nums[i] 嚴格大於左側所有元素且嚴格小於右側所有元素，等價於 max(nums[0..i-1]) < nums[i] < min(nums[i+1..n-1])；若不滿足則檢查條件二 nums[i - 1] < nums[i] < nums[i + 1]。透過預先由右往左建立後綴最小值陣列 suffix_min，即可在 O(1) 時間內取得任意索引右側的最小值；接著由左往右單次掃描，同時以變數 prefix_max 滾動維護左側最大值，依序判定每個位置獲得 2 分、1 分或 0 分並累加至 total 後回傳。整體時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "sumOfBeauties",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def sumOfBeauties(self, nums: List[int]) -> int:",
+    "        n = len(nums)",
+    "        suffix_min = [0] * n",
+    "        suffix_min[n - 1] = nums[n - 1]",
+    "        for i in range(n - 2, -1, -1):",
+    "            suffix_min[i] = min(nums[i], suffix_min[i + 1])  # <- [NEW] 由右往左預計算後綴最小值，以 O(1) 查詢右側區間最小值",
+    "",
+    "        prefix_max = nums[0]",
+    "        total = 0",
+    "        for i in range(1, n - 1):",
+    "            if prefix_max < nums[i] < suffix_min[i + 1]:  # <- [NEW] 檢查嚴格全域遞增條件：大於左側最大值且小於右側最小值（美麗值 2）",
+    "                total += 2",
+    "            elif nums[i - 1] < nums[i] < nums[i + 1]:  # <- [NEW] 若不滿足全域條件，退而檢查與相鄰元素的嚴格遞增關係（美麗值 1）",
+    "                total += 1",
+    "            if nums[i] > prefix_max:",
+    "                prefix_max = nums[i]  # <- [NEW] 滾動更新左側前綴最大值供後續索引判斷",
+    "        return total"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def sumOfBeauties(self, nums: List[int]) -> int:\n        n = len(nums)\n        suffix_min = [0] * n\n        suffix_min[n - 1] = nums[n - 1]\n        for i in range(n - 2, -1, -1):\n            [[new|suffix_min[i] = min(nums[i], suffix_min[i + 1])|Precompute suffix minimum from right to left for O(1) right-side range min queries|由右往左預計算後綴最小值，以 O(1) 查詢右側區間最小值]]\n\n        prefix_max = nums[0]\n        total = 0\n        for i in range(1, n - 1):\n            [[new|if prefix_max < nums[i] < suffix_min[i + 1]:|Check strict global ordering: greater than all left elements and smaller than all right elements (beauty = 2)|檢查嚴格全域遞增條件：大於左側最大值且小於右側最小值（美麗值 2）]]\n                total += 2\n            [[new|elif nums[i - 1] < nums[i] < nums[i + 1]:|Fallback to local strict ordering with immediate neighbors (beauty = 1)|若不滿足全域條件，退而檢查與相鄰元素的嚴格遞增關係（美麗值 1）]]\n                total += 1\n            if nums[i] > prefix_max:\n                [[new|prefix_max = nums[i]|Roll forward the running prefix maximum for subsequent indices|滾動更新左側前綴最大值供後續索引判斷]]\n        return total\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          6,
+          4
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          2,
+          4,
+          5
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          2,
+          5
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

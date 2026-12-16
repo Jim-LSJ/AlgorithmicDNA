@@ -1,0 +1,117 @@
+{
+  "problemId": 2014,
+  "titleSlug": "longest-subsequence-repeated-k-times",
+  "title": "Longest Subsequence Repeated k Times",
+  "titleZh": "重複 K 次的最長子序列",
+  "difficulty": "Hard",
+  "rating": 2558.3,
+  "contest": "Weekly Contest 259",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-subsequence-repeated-k-times/",
+  "officialTags": [
+    "Hash Table",
+    "Two Pointers",
+    "String",
+    "Backtracking",
+    "Counting",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "s": "輸入的小寫英文字母字串",
+    "k": "目標子序列必須重複出現的次數",
+    "freq": "統計字串中各字元出現次數的雜湊表",
+    "hot": "出現次數不少於目標重複次數且依字典序升冪排序的候選字元串列",
+    "is_k_subseq": "檢查候選字串重複目標次數後是否仍為原字串子序列的輔助函式",
+    "cand": "待驗證的候選子序列字串",
+    "it": "用於單次線性掃描原字串的字元迭代器",
+    "ans": "目前搜尋到的最長且字典序最大的合法子序列",
+    "queue": "依長度與字典序由小到大展開合法字首的廣度優先搜尋佇列",
+    "node": "目前從佇列前端彈出的合法子序列字首",
+    "nxt": "在目前字首尾端附加一個高頻字元後產生的新候選字串"
+  },
+  "complexity": {
+    "time": "O(n * (n / k)!)",
+    "space": "O((n / k)!)"
+  },
+  "summary": "套用佇列式廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留 deque 與逐一彈出展開的核心架構。由於題目限制 n < 8 * k，任何合法子序列的長度必不超過 7，且其中每個字元在原字串中至少須出現 k 次。先以 Counter 篩選出出現次數不少於 k 次的高頻字元並依字典序升冪排序，再從空字串起點出發進行廣度優先搜尋：每次從佇列彈出合法字首並在尾端附加每個高頻字元，透過單次掃描迭代器即時檢查候選字串重複 k 次後是否為原字串的子序列。不合法的字首會立刻剪枝，合法者則加入佇列並直接覆寫答案；因廣度優先搜尋嚴格依長度遞增且同長度按字典序升冪產生候選，最後覆寫的結果必為最長且字典序最大的合法子序列。由於字首展開形成樹狀結構無重複狀態，省略 visited 陣列。",
+  "entryPoint": "longestSubsequenceRepeatedK",
+  "devPreview": [
+    "from collections import Counter, deque",
+    "",
+    "",
+    "class Solution:",
+    "    def longestSubsequenceRepeatedK(self, s: str, k: int) -> str:",
+    "        freq = Counter(s)",
+    "        hot = sorted(ch for ch, cnt in freq.items() if cnt >= k)  # <- [NEW] 篩選出現至少 k 次的字元並依字典序升冪排序",
+    "",
+    "        def is_k_subseq(cand: str) -> bool:",
+    "            it = iter(s)",
+    "            return all(ch in it for ch in cand * k)  # <- [NEW] 利用單次掃描迭代器檢查候選字串重複 k 次後是否為原字串的子序列",
+    "",
+    "        ans = \"\"",
+    "        queue = deque([\"\"])  # <- [MOD] 以空字串作為佇列起點取代圖起點節點，因字首展開呈樹狀無重複狀態故省略 visited",
+    "        while queue:",
+    "            node = queue.popleft()",
+    "            for ch in hot:  # <- [MOD] 以附加每個高頻字元作為隱式鄰居展開，取代遍歷相鄰串列",
+    "                nxt = node + ch",
+    "                if is_k_subseq(nxt):  # <- [MOD] 以子序列驗證即時剪枝無效字首，取代原模板的 visited 檢查",
+    "                    ans = nxt  # <- [NEW] 因廣度優先搜尋依長度遞增且同長按字典序升冪展開，直接覆寫更新最佳答案",
+    "                    queue.append(nxt)",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import Counter, deque\n\n\nclass Solution:\n    def longestSubsequenceRepeatedK(self, s: str, k: int) -> str:\n        freq = Counter(s)\n        [[new|hot = sorted(ch for ch, cnt in freq.items() if cnt >= k)|Filter characters appearing at least k times in ascending lexicographical order|篩選出現至少 k 次的字元並依字典序升冪排序]]\n\n        def is_k_subseq(cand: str) -> bool:\n            it = iter(s)\n            [[new|return all(ch in it for ch in cand * k)|Verify cand repeated k times is a subsequence of s via a single-pass iterator|利用單次掃描迭代器檢查候選字串重複 k 次後是否為原字串的子序列]]\n\n        ans = \"\"\n        [[mod|queue = deque([\"\"])|Initialize BFS queue with empty string instead of graph source node, omitting visited since prefixes form a tree|以空字串作為佇列起點取代圖起點節點，因字首展開呈樹狀無重複狀態故省略 visited]]\n        while queue:\n            node = queue.popleft()\n            [[mod|for ch in hot:|Expand implicit neighbors by appending each hot character instead of traversing adjacency lists|以附加每個高頻字元作為隱式鄰居展開，取代遍歷相鄰串列]]\n                nxt = node + ch\n                [[mod|if is_k_subseq(nxt):|Prune invalid prefixes immediately via subsequence check instead of checking visited|以子序列驗證即時剪枝無效字首，取代原模板的 visited 檢查]]\n                    [[new|ans = nxt|Overwrite answer directly since BFS visits longer and lexicographically larger candidates last|因廣度優先搜尋依長度遞增且同長按字典序升冪展開，直接覆寫更新最佳答案]]\n                    queue.append(nxt)\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "letsleetcode",
+        "k": 2
+      },
+      "expected": "let"
+    },
+    {
+      "input": {
+        "s": "bb",
+        "k": 2
+      },
+      "expected": "b"
+    },
+    {
+      "input": {
+        "s": "ab",
+        "k": 2
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "s": "bababcba",
+        "k": 2
+      },
+      "expected": "bba"
+    },
+    {
+      "input": {
+        "s": "ababab",
+        "k": 2
+      },
+      "expected": "ba"
+    },
+    {
+      "input": {
+        "s": "aaaaaa",
+        "k": 2
+      },
+      "expected": "aaa"
+    },
+    {
+      "input": {
+        "s": "abcdefgabcdefg",
+        "k": 2
+      },
+      "expected": "abcdefg"
+    }
+  ]
+}

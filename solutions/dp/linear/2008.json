@@ -1,0 +1,231 @@
+{
+  "problemId": 2008,
+  "titleSlug": "maximum-earnings-from-taxi",
+  "title": "Maximum Earnings From Taxi",
+  "titleZh": "計程車的最大盈利",
+  "difficulty": "Medium",
+  "rating": 1871.8,
+  "contest": "Biweekly Contest 61",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-earnings-from-taxi/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "n": "道路上地點的總數（編號 1 至 n）",
+    "rides": "所有乘客的乘車需求陣列，每筆為 [上車點, 下車點, 小費]",
+    "rides_by_end": "依下車地點分組的訂單桶，儲存對應的（上車點, 該趟總收益）",
+    "start": "乘客的上車地點",
+    "end": "乘客的下車地點",
+    "tip": "乘客願意支付的小費金額",
+    "dp": "一維動態規劃陣列，記錄行駛至各地點時可獲得的最大累積收益",
+    "point": "目前枚舉的道路地點索引（1 至 n）",
+    "earning": "單筆訂單的總收益（下車點 - 上車點 + 小費）"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n + m)"
+  },
+  "summary": "本題採用一維線性動態規劃（dp/linear 的 linear_2 變體），將道路地點 1 至 n 視為線性狀態空間求解最大收益。先將所有 m 筆乘車需求依下車地點分桶存入 rides_by_end，同時預先計算每筆訂單的總收益 end - start + tip。定義 dp[point] 為計程車行駛至地點 point 時可獲得的最大累積收益（基底 dp[0] = 0）。依序枚舉 point = 1..n：首先繼承不在該點載客下車的狀態 dp[point] = dp[point - 1]，接著走訪所有於 point 下車的乘客 (start, earning)，因題目允許在同一地點下車後立即接載下一位乘客，故狀態轉移為 dp[point] = max(dp[point], dp[start] + earning)。最終回傳 dp[n]，時間與空間複雜度皆為 O(n + m)，其中 m 為訂單數量。",
+  "entryPoint": "maxTaxiEarnings",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def maxTaxiEarnings(self, n: int, rides: List[List[int]]) -> int:",
+    "        rides_by_end: List[List[Tuple[int, int]]] = [[] for _ in range(n + 1)]",
+    "        for start, end, tip in rides:",
+    "            rides_by_end[end].append((start, end - start + tip))  # <- [NEW] 預先計算每筆訂單的總收益 end - start + tip，並與上車點配對存入對應下車點",
+    "",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改以整數陣列記錄抵達各地點的最大累積收益，取代模板中的布林可達性狀態",
+    "",
+    "        for point in range(1, n + 1):",
+    "            dp[point] = dp[point - 1]",
+    "            for start, earning in rides_by_end[point]:",
+    "                dp[point] = max(dp[point], dp[start] + earning)  # <- [MOD] 比較不載客與接載於此下車的乘客收益 dp[start] + earning，取較大值更新狀態",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def maxTaxiEarnings(self, n: int, rides: List[List[int]]) -> int:\n        rides_by_end: List[List[Tuple[int, int]]] = [[] for _ in range(n + 1)]\n        for start, end, tip in rides:\n            [[new|rides_by_end[end].append((start, end - start + tip))|Precompute each ride's total earning (end - start + tip) paired with its start point|預先計算每筆訂單的總收益 end - start + tip，並與上車點配對存入對應下車點]]\n\n        [[mod|dp = [0] * (n + 1)|Track maximum integer earnings up to each point instead of boolean reachability|改以整數陣列記錄抵達各地點的最大累積收益，取代模板中的布林可達性狀態]]\n\n        for point in range(1, n + 1):\n            dp[point] = dp[point - 1]\n            for start, earning in rides_by_end[point]:\n                dp[point] = [[mod|max(dp[point], dp[start] + earning)|Transition from ride start state plus ride earning to maximize profit at current drop-off point|比較不載客與接載於此下車的乘客收益 dp[start] + earning，取較大值更新狀態]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "rides": [
+          [
+            2,
+            5,
+            4
+          ],
+          [
+            1,
+            5,
+            1
+          ]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 20,
+        "rides": [
+          [
+            1,
+            6,
+            1
+          ],
+          [
+            3,
+            10,
+            2
+          ],
+          [
+            10,
+            12,
+            3
+          ],
+          [
+            11,
+            12,
+            2
+          ],
+          [
+            12,
+            15,
+            2
+          ],
+          [
+            13,
+            18,
+            1
+          ]
+        ]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "n": 2,
+        "rides": [
+          [
+            1,
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 10,
+        "rides": [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            3,
+            6,
+            4
+          ],
+          [
+            6,
+            10,
+            1
+          ]
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "n": 10,
+        "rides": [
+          [
+            1,
+            10,
+            100
+          ],
+          [
+            1,
+            5,
+            10
+          ],
+          [
+            5,
+            10,
+            10
+          ]
+        ]
+      },
+      "expected": 109
+    },
+    {
+      "input": {
+        "n": 15,
+        "rides": [
+          [
+            2,
+            5,
+            1
+          ],
+          [
+            2,
+            5,
+            10
+          ],
+          [
+            2,
+            5,
+            3
+          ],
+          [
+            5,
+            8,
+            2
+          ]
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "n": 12,
+        "rides": [
+          [
+            8,
+            11,
+            5
+          ],
+          [
+            1,
+            4,
+            2
+          ],
+          [
+            4,
+            7,
+            3
+          ],
+          [
+            2,
+            9,
+            1
+          ]
+        ]
+      },
+      "expected": 19
+    }
+  ]
+}

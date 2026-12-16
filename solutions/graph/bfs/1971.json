@@ -1,0 +1,193 @@
+{
+  "problemId": 1971,
+  "titleSlug": "find-if-path-exists-in-graph",
+  "title": "Find if Path Exists in Graph",
+  "titleZh": "尋找圖中是否存在路徑",
+  "difficulty": "Easy",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/find-if-path-exists-in-graph/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "圖中頂點總數",
+    "edges": "輸入的無向邊列表",
+    "source": "搜尋起點頂點編號（對應模板 src）",
+    "destination": "目標終點頂點編號",
+    "graph": "無向圖的鄰接表，記錄各頂點的所有相鄰頂點",
+    "u": "無向邊的第一個端點編號",
+    "v": "無向邊的第二個端點編號",
+    "visited": "布林列表，標記各頂點是否已造訪",
+    "queue": "BFS 雙端佇列，存放待展開的頂點",
+    "node": "當前從佇列前端取出的頂點",
+    "neighbor": "當前頂點的相鄰頂點"
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue）判斷無向圖中兩點是否連通。首先處理起點與終點相同的特例，若 source == destination 則直接回傳 True；接著遍歷所有無向邊 edges，將每條邊雙向加入鄰接表 graph。隨後從 source 啟動標準 deque BFS，標記 visited 避免重複造訪，並在展開每個相鄰頂點 neighbor 時立即檢查是否等於 destination，一旦命中即提前回傳 True。若佇列清空仍未觸及終點，代表兩點屬於不同連通分量，回傳 False。時間與空間複雜度皆為 O(V + E)，其中 V = n、E = len(edges)。",
+  "entryPoint": "validPath",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def validPath(self, n: int, edges: List[List[int]], source: int, destination: int) -> bool:",
+    "        if source == destination:  # <- [NEW] 處理起點與終點相同時的特例，直接判定存在路徑",
+    "            return True",
+    "",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 依據無向邊列表建構圖的鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        visited = [False] * n",
+    "        visited[source] = True",
+    "        queue = deque([source])",
+    "",
+    "        while queue:",
+    "            node = queue.popleft()",
+    "            for neighbor in graph[node]:",
+    "                if neighbor == destination:  # <- [NEW] 搜尋到目標頂點時立即提前回傳 True，無需繼續遍歷剩餘節點",
+    "                    return True",
+    "                if not visited[neighbor]:",
+    "                    visited[neighbor] = True",
+    "                    queue.append(neighbor)",
+    "",
+    "        return False  # <- [NEW] 若起點所屬連通分量全數遍歷完畢仍未抵達終點，則回傳 False"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def validPath(self, n: int, edges: List[List[int]], source: int, destination: int) -> bool:\n        [[new|if source == destination:|Handle trivial case where start and target vertices are identical|處理起點與終點相同時的特例，直接判定存在路徑]]\n            return True\n\n        [[new|graph = [[] for _ in range(n)]|Build undirected adjacency list from the input edge pairs|依據無向邊列表建構圖的鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        visited = [False] * n\n        visited[source] = True\n        queue = deque([source])\n\n        while queue:\n            node = queue.popleft()\n            for neighbor in graph[node]:\n                [[new|if neighbor == destination:|Terminate BFS immediately once the target vertex is reached|搜尋到目標頂點時立即提前回傳 True，無需繼續遍歷剩餘節點]]\n                    return True\n                if not visited[neighbor]:\n                    visited[neighbor] = True\n                    queue.append(neighbor)\n\n        [[new|return False|Return False if the entire connected component of source is exhausted without reaching destination|若起點所屬連通分量全數遍歷完畢仍未抵達終點，則回傳 False]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "source": 0,
+        "destination": 2
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        "source": 0,
+        "destination": 5
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": [],
+        "source": 0,
+        "destination": 0
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [],
+        "source": 0,
+        "destination": 1
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "source": 0,
+        "destination": 4
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "source": 2,
+        "destination": 5
+      },
+      "expected": true
+    }
+  ]
+}
