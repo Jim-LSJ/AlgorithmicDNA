@@ -1,0 +1,162 @@
+{
+  "problemId": 2172,
+  "titleSlug": "maximum-and-sum-of-array",
+  "title": "Maximum AND Sum of Array",
+  "titleZh": "陣列的最大與和",
+  "difficulty": "Hard",
+  "rating": 2392.1,
+  "contest": "Weekly Contest 280",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-and-sum-of-array/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "numSlots": "可用籃子的總數，每個籃子最多可放置兩個數字",
+    "n": "輸入陣列的長度",
+    "total_slots": "將每個籃子拆分為兩個獨立位元後的總位元位置數",
+    "dp": "記憶化遞迴函式，回傳在指定已佔用位元遮罩與當前元素索引下的最大位元 AND 總和",
+    "used_mask": "記錄各半籃子位元是否已被佔用的位元遮罩",
+    "curr_idx": "當前正在決定放置位置的輸入陣列索引",
+    "max_sum": "當前狀態下嘗試所有合法籃子後求得的最大位元 AND 總和",
+    "val": "當前準備放入籃子的整數值",
+    "j": "迴圈枚舉的半籃子位元位置索引，對應籃子編號為 j // 2 + 1",
+    "next_mask": "標記第 j 個半籃子位元為已佔用後的下一個位元遮罩",
+    "cand": "將當前數字放入對應籃子後與子問題結果相加的候選總和"
+  },
+  "complexity": {
+    "time": "O(numSlots * 3^numSlots)",
+    "space": "O(3^numSlots)"
+  },
+  "summary": "本題要求將長度為 n 的陣列元素全數放入 numSlots 個編號為 1 至 numSlots 的籃子中，每個籃子最多容納兩個數字，並最大化所有元素與其所在籃子編號的位元 AND 總和。由於 numSlots <= 9，可將每個容量為 2 的籃子拆分為兩個相鄰的二進位位元（總計 total_slots = 2 * numSlots 個半籃子位元），第 j 個位元對應的籃子編號即為 j // 2 + 1，再套用由上而下的記憶化位元遮罩動態規劃（Bitmask DP）。狀態 dp(used_mask, curr_idx) 表示在半籃子佔用狀態為 used_mask、準備放置 nums[curr_idx] 時可獲得的最大位元 AND 總和；因同一籃子的兩個半位元彼此對稱，若奇數位元 j 欲被選取但相鄰的偶數位元 j - 1 尚未佔用則直接剪枝跳過，確保每個籃子僅會出現三種正規狀態（空、佔 1 格、佔 2 格），使實際走訪狀態數從 2^(2 * numSlots) 大幅縮減至最多 3^numSlots。此外透過參數 curr_idx 直接追蹤目前處理的索引，無須計算位元中 1 的個數即可完全相容 Python 3.9，最終回傳 dp(0, 0)。此演算法的時間複雜度為 O(numSlots * 3^numSlots)，空間複雜度為 O(3^numSlots)。",
+  "entryPoint": "maximumANDSum",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumANDSum(self, nums: List[int], numSlots: int) -> int:",
+    "        n = len(nums)",
+    "        total_slots = 2 * numSlots  # <- [NEW] 將每個容量為二的籃子拆成兩個獨立位元位置",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int, curr_idx: int) -> int:",
+    "            if curr_idx == n:  # <- [MOD] 當所有輸入數字都完成放置時終止遞迴",
+    "                return 0",
+    "",
+    "            max_sum = 0  # <- [MOD] 改為最大化位元 AND 總和而非最小化成本",
+    "            val = nums[curr_idx]",
+    "            for j in range(total_slots):",
+    "                if (used_mask >> j) & 1:",
+    "                    continue",
+    "                if (j & 1) and not ((used_mask >> (j - 1)) & 1):  # <- [NEW] 剪枝對稱的半籃子狀態，強制先填偶數位元再填奇數位元",
+    "                    continue",
+    "                next_mask = used_mask | (1 << j)",
+    "                cand = (val & (j // 2 + 1)) + dp(next_mask, curr_idx + 1)  # <- [MOD] 將當前數字與籃子編號 j // 2 + 1 的位元 AND 值加上子問題結果",
+    "                if cand > max_sum:",
+    "                    max_sum = cand",
+    "            return max_sum",
+    "",
+    "        return dp(0, 0)  # <- [MOD] 從空位元遮罩與陣列起始索引 0 開始求解"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def maximumANDSum(self, nums: List[int], numSlots: int) -> int:\n        n = len(nums)\n        [[new|total_slots = 2 * numSlots|Model each slot of capacity 2 as two binary bit positions|將每個容量為二的籃子拆成兩個獨立位元位置]]\n\n        @lru_cache(None)\n        def dp(used_mask: int, curr_idx: int) -> int:\n            [[mod|if curr_idx == n:|Stop recursion once all elements in nums have been placed|當所有輸入數字都完成放置時終止遞迴]]\n                return 0\n\n            [[mod|max_sum = 0|Maximize the AND sum instead of minimizing cost|改為最大化位元 AND 總和而非最小化成本]]\n            val = nums[curr_idx]\n            for j in range(total_slots):\n                if (used_mask >> j) & 1:\n                    continue\n                [[new|if (j & 1) and not ((used_mask >> (j - 1)) & 1):|Prune symmetric half-slots by requiring the even bit to be filled first|剪枝對稱的半籃子狀態，強制先填偶數位元再填奇數位元]]\n                    continue\n                next_mask = used_mask | (1 << j)\n                [[mod|cand = (val & (j // 2 + 1)) + dp(next_mask, curr_idx + 1)|Add bitwise AND with 1-indexed slot number j // 2 + 1 to subproblem result|將當前數字與籃子編號 j // 2 + 1 的位元 AND 值加上子問題結果]]\n                if cand > max_sum:\n                    max_sum = cand\n            return max_sum\n\n        [[mod|return dp(0, 0)|Start from empty slot mask and index 0 of nums|從空位元遮罩與陣列起始索引 0 開始求解]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "numSlots": 3
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          10,
+          4,
+          7,
+          1
+        ],
+        "numSlots": 9
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "nums": [
+          15
+        ],
+        "numSlots": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          15
+        ],
+        "numSlots": 9
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          14,
+          7,
+          9,
+          8,
+          2,
+          4,
+          11,
+          1,
+          9
+        ],
+        "numSlots": 8
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "nums": [
+          15,
+          14,
+          13,
+          12,
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          15,
+          14,
+          13
+        ],
+        "numSlots": 9
+      },
+      "expected": 90
+    }
+  ]
+}

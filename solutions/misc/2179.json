@@ -1,0 +1,125 @@
+{
+  "problemId": 2179,
+  "titleSlug": "count-good-triplets-in-an-array",
+  "title": "Count Good Triplets in an Array",
+  "titleZh": "統計陣列中好三元組數目",
+  "difficulty": "Hard",
+  "rating": 2272.4,
+  "contest": "Biweekly Contest 72",
+  "leetcodeUrl": "https://leetcode.com/problems/count-good-triplets-in-an-array/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Divide and Conquer",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Merge Sort",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums1": "第一個 0 至 n - 1 的排列陣列",
+    "nums2": "第二個 0 至 n - 1 的排列陣列",
+    "n": "兩個排列陣列的長度",
+    "pos2": "記錄每個數值在第二個陣列中索引位置的對照表",
+    "bit": "以 1-indexed 實作的樹狀陣列（Fenwick Tree），統計已出現的位置數",
+    "idx": "樹狀陣列更新或查詢時使用的 1-indexed 索引",
+    "delta": "樹狀陣列單點更新的增量（此題固定為 1）",
+    "total": "樹狀陣列前綴和查詢的累計總數",
+    "ans": "符合條件的好三元組總數",
+    "i": "目前走訪第一個陣列的索引，亦等於已處理元素個數",
+    "val": "目前作為三元組中間值的元素",
+    "p": "當前元素在第二個陣列中的 0-indexed 索引位置",
+    "left_smaller": "在兩陣列中皆位於當前元素左側的元素個數",
+    "right_larger": "在兩陣列中皆位於當前元素右側的元素個數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "先建立對照表 pos2 記錄每個數值在 nums2 中的索引位置，再由左至右走訪 nums1，將當前元素 val（在 nums2 中的索引為 p = pos2[val]）視為好三元組的中間元素。透過 1-indexed 樹狀陣列（Fenwick Tree）維護目前已走訪元素在 nums2 的索引分布：呼叫 query(p) 可在 O(log n) 時間內取得在 nums1 與 nums2 中皆位於 val 左側的元素個數 left_smaller；由於所有數值皆互異，nums2 中共有 n - 1 - p 個索引大於 p 的元素，扣除已在 nums1 左側出現且索引大於 p 的 (i - left_smaller) 個元素，即可直接推得兩陣列中皆位於 val 右側的元素個數 right_larger = (n - 1 - p) - (i - left_smaller)。依乘法原理將 left_smaller * right_larger 累加至答案，最後呼叫 update(p + 1, 1) 將當前位置標記為已出現。整體演算法時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "goodTriplets",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def goodTriplets(self, nums1: List[int], nums2: List[int]) -> int:",
+    "        n = len(nums1)",
+    "        pos2 = [0] * n  # <- [NEW] 建立數值對應至 nums2 索引位置的對照表",
+    "        for i, val in enumerate(nums2):",
+    "            pos2[val] = i",
+    "",
+    "        bit = [0] * (n + 1)  # <- [NEW] 建立 1-indexed 樹狀陣列，維護已出現元素在 nums2 的位置計數",
+    "",
+    "        def update(idx: int, delta: int) -> None:",
+    "            while idx <= n:",
+    "                bit[idx] += delta",
+    "                idx += idx & -idx",
+    "",
+    "        def query(idx: int) -> int:",
+    "            total = 0",
+    "            while idx > 0:",
+    "                total += bit[idx]",
+    "                idx -= idx & -idx",
+    "            return total",
+    "",
+    "        ans = 0",
+    "        for i, val in enumerate(nums1):",
+    "            p = pos2[val]",
+    "            left_smaller = query(p)  # <- [NEW] 查詢在兩陣列中皆位於當前元素左側的元素個數",
+    "            right_larger = (n - 1 - p) - (i - left_smaller)  # <- [NEW] 扣除左側已出現且 pos2 較大的個數，推得兩側皆在右方的元素數",
+    "            ans += left_smaller * right_larger  # <- [NEW] 以乘法原理累加當前元素作為中間值所構成的好三元組數",
+    "            update(p + 1, 1)  # <- [NEW] 將當前元素的 1-indexed 位置 p + 1 標記為已出現",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def goodTriplets(self, nums1: List[int], nums2: List[int]) -> int:\n        n = len(nums1)\n        [[new|pos2 = [0] * n|Map each value to its 0-indexed position in nums2|建立數值對應至 nums2 索引位置的對照表]]\n        for i, val in enumerate(nums2):\n            pos2[val] = i\n\n        [[new|bit = [0] * (n + 1)|Initialize 1-indexed Fenwick Tree to count seen positions in nums2|建立 1-indexed 樹狀陣列，維護已出現元素在 nums2 的位置計數]]\n\n        def update(idx: int, delta: int) -> None:\n            while idx <= n:\n                bit[idx] += delta\n                idx += idx & -idx\n\n        def query(idx: int) -> int:\n            total = 0\n            while idx > 0:\n                total += bit[idx]\n                idx -= idx & -idx\n            return total\n\n        ans = 0\n        for i, val in enumerate(nums1):\n            p = pos2[val]\n            [[new|left_smaller = query(p)|Count already-seen elements with pos2 strictly less than p|查詢在兩陣列中皆位於當前元素左側的元素個數]]\n            [[new|right_larger = (n - 1 - p) - (i - left_smaller)|Deduce unseen elements with pos2 strictly greater than p|扣除左側已出現且 pos2 較大的個數，推得兩側皆在右方的元素數]]\n            [[new|ans += left_smaller * right_larger|Accumulate good triplets with val as the middle element|以乘法原理累加當前元素作為中間值所構成的好三元組數]]\n            [[new|update(p + 1, 1)|Mark 1-indexed position p + 1 as seen in the Fenwick Tree|將當前元素的 1-indexed 位置 p + 1 標記為已出現]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [2, 0, 1, 3],
+        "nums2": [0, 1, 2, 3]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [4, 0, 1, 3, 2],
+        "nums2": [4, 1, 0, 2, 3]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums1": [0, 1, 2],
+        "nums2": [0, 1, 2]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [0, 1, 2],
+        "nums2": [2, 1, 0]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [0, 1, 2, 3, 4],
+        "nums2": [0, 1, 2, 3, 4]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums1": [0, 1, 2, 3, 4, 5],
+        "nums2": [0, 2, 1, 4, 3, 5]
+      },
+      "expected": 12
+    }
+  ]
+}
