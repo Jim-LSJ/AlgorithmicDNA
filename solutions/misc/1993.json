@@ -1,0 +1,339 @@
+{
+  "problemId": 1993,
+  "titleSlug": "operations-on-tree",
+  "title": "Operations on Tree",
+  "titleZh": "樹上的操作",
+  "difficulty": "Medium",
+  "rating": 1861.5,
+  "contest": "Biweekly Contest 60",
+  "leetcodeUrl": "https://leetcode.com/problems/operations-on-tree/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.parent": "各節點的父節點索引串列（根節點 0 的父節點為 -1）",
+    "self.children": "各節點對應的子節點索引鄰接串列",
+    "self.locked": "雜湊表，記錄已上鎖節點索引對應的持有使用者編號",
+    "parent": "初始化傳入的父節點陣列",
+    "num": "操作目標節點的編號",
+    "user": "執行操作的使用者編號",
+    "curr": "向上檢查祖先節點時使用的目前節點指標",
+    "has_locked_descendant": "布林旗標，記錄子樹中是否至少有一個已上鎖的後代節點",
+    "stack": "用於迭代走訪目標節點所有後代的堆疊",
+    "node": "從堆疊彈出並檢查上鎖狀態的後代節點編號"
+  },
+  "complexity": {
+    "time": "__init__: O(n), lock/unlock: O(1), upgrade: O(n)",
+    "space": "O(n)"
+  },
+  "summary": "建立子節點鄰接串列並以雜湊表記錄每個已上鎖節點的持有者，使 lock 與 unlock 皆可在 O(1) 時間完成。執行 upgrade 時，先沿父節點指標向上走訪自身與所有祖先以確認均未上鎖，再透過堆疊進行迭代式深度優先搜尋走訪所有後代，順勢將已上鎖的後代全數解鎖；若存在至少一個已上鎖後代，則將目標節點上鎖並回傳 True，否則回傳 False。",
+  "entryPoint": "LockingTree",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class LockingTree:",
+    "    def __init__(self, parent: List[int]):",
+    "        self.parent = parent",
+    "        self.children: List[List[int]] = [[] for _ in range(len(parent))]",
+    "        for i in range(1, len(parent)):",
+    "            self.children[parent[i]].append(i)  # <- [NEW] 建立每個節點的子節點鄰接串列",
+    "        self.locked: Dict[int, int] = {}  # <- [NEW] 記錄已上鎖節點與對應的使用者",
+    "",
+    "    def lock(self, num: int, user: int) -> bool:",
+    "        if num in self.locked:",
+    "            return False",
+    "        self.locked[num] = user",
+    "        return True",
+    "",
+    "    def unlock(self, num: int, user: int) -> bool:",
+    "        if self.locked.get(num) != user:",
+    "            return False",
+    "        del self.locked[num]",
+    "        return True",
+    "",
+    "    def upgrade(self, num: int, user: int) -> bool:",
+    "        curr = num",
+    "        while curr != -1:  # <- [NEW] 向上走訪自身與所有祖先節點",
+    "            if curr in self.locked:",
+    "                return False",
+    "            curr = self.parent[curr]",
+    "",
+    "        has_locked_descendant = False",
+    "        stack = list(self.children[num])  # <- [NEW] 使用堆疊迭代遍歷子樹以避免遞迴過深",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            if node in self.locked:",
+    "                has_locked_descendant = True",
+    "                del self.locked[node]  # <- [NEW] 將所有已上鎖的後代節點解鎖",
+    "            stack.extend(self.children[node])",
+    "",
+    "        if not has_locked_descendant:",
+    "            return False",
+    "        self.locked[num] = user  # <- [NEW] 升級條件皆滿足後將目標節點上鎖",
+    "        return True"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass LockingTree:\n    def __init__(self, parent: List[int]):\n        self.parent = parent\n        self.children: List[List[int]] = [[] for _ in range(len(parent))]\n        for i in range(1, len(parent)):\n            [[new|self.children[parent[i]].append(i)|Build children adjacency list|建立每個節點的子節點鄰接串列]]\n        [[new|self.locked: Dict[int, int] = {}|Track locked nodes and owners|記錄已上鎖節點與對應的使用者]]\n\n    def lock(self, num: int, user: int) -> bool:\n        if num in self.locked:\n            return False\n        self.locked[num] = user\n        return True\n\n    def unlock(self, num: int, user: int) -> bool:\n        if self.locked.get(num) != user:\n            return False\n        del self.locked[num]\n        return True\n\n    def upgrade(self, num: int, user: int) -> bool:\n        curr = num\n        [[new|while curr != -1:|Check node and all ancestors|向上走訪自身與所有祖先節點]]\n            if curr in self.locked:\n                return False\n            curr = self.parent[curr]\n\n        has_locked_descendant = False\n        [[new|stack = list(self.children[num])|Iterative DFS over descendants|使用堆疊迭代遍歷子樹以避免遞迴過深]]\n        while stack:\n            node = stack.pop()\n            if node in self.locked:\n                has_locked_descendant = True\n                [[new|del self.locked[node]|Unlock every locked descendant|將所有已上鎖的後代節點解鎖]]\n            stack.extend(self.children[node])\n\n        if not has_locked_descendant:\n            return False\n        [[new|self.locked[num] = user|Lock target node after upgrade|升級條件皆滿足後將目標節點上鎖]]\n        return True",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "LockingTree",
+          "lock",
+          "unlock",
+          "unlock",
+          "lock",
+          "upgrade",
+          "lock"
+        ],
+        "args": [
+          [
+            [
+              -1,
+              0,
+              0,
+              1,
+              1,
+              2,
+              2
+            ]
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "LockingTree",
+          "lock",
+          "lock",
+          "upgrade",
+          "lock",
+          "unlock",
+          "upgrade",
+          "lock"
+        ],
+        "args": [
+          [
+            [
+              -1,
+              0,
+              1,
+              2
+            ]
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            3,
+            20
+          ],
+          [
+            1,
+            30
+          ],
+          [
+            3,
+            40
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            1,
+            30
+          ],
+          [
+            3,
+            40
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "LockingTree",
+          "upgrade",
+          "lock",
+          "lock",
+          "upgrade",
+          "unlock"
+        ],
+        "args": [
+          [
+            [
+              -1,
+              0,
+              0
+            ]
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        true,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "LockingTree",
+          "lock",
+          "lock",
+          "lock",
+          "upgrade",
+          "unlock",
+          "unlock",
+          "unlock",
+          "lock",
+          "unlock"
+        ],
+        "args": [
+          [
+            [
+              -1,
+              0,
+              0,
+              1,
+              1,
+              2,
+              2
+            ]
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            0,
+            9
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            0,
+            9
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true
+      ]
+    }
+  ]
+}
