@@ -1,0 +1,235 @@
+{
+  "problemId": 2003,
+  "titleSlug": "smallest-missing-genetic-value-in-each-subtree",
+  "title": "Smallest Missing Genetic Value in Each Subtree",
+  "titleZh": "每棵子樹內缺失的最小基因值",
+  "difficulty": "Hard",
+  "rating": 2415.0,
+  "contest": "Weekly Contest 258",
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-missing-genetic-value-in-each-subtree/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Union-Find"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "parents": "各節點的父節點編號陣列（根節點 0 為 -1）",
+    "nums": "各節點對應的相異基因值陣列",
+    "n": "樹中的節點總數",
+    "ans": "結果陣列，儲存各節點子樹內缺失的最小基因值",
+    "graph": "由父節點陣列建構而成的有向子樹鄰接表",
+    "i": "建構鄰接表時遍歷的節點編號",
+    "visited": "記錄各節點是否已納入子樹集合的布林陣列，避免重複走訪",
+    "seen": "目前祖先子樹內已收集到的所有基因值集合",
+    "mex": "單調遞增的當前子樹最小缺失正整數基因值",
+    "node": "沿祖先鏈向上移動時的當前祖先節點編號",
+    "stack": "用於迭代深度優先搜尋的顯式節點堆疊",
+    "curr": "迭代深度優先搜尋中從堆疊彈出的當前節點編號",
+    "child": "當前節點在鄰接表中的子節點編號"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "由於所有節點的基因值皆相異，任何不包含基因值 1 的子樹，其缺失的最小正整數基因值必為 1；因此唯有「持有基因值 1 的節點及其所有祖先」這條從該節點到根節點的路徑上，答案才可能大於 1。若整棵樹不含 1，直接回傳全 1 陣列即可。否則先由 parents 建立子樹鄰接表 graph，再從唯一滿足 nums[node] == 1 的節點沿 parents[node] 一路向上走至根節點。每抵達一個祖先節點時，利用顯式堆疊 stack 進行迭代深度優先搜尋（DFS），將該子樹內所有尚未造訪的節點基因值加入集合 seen 並標記 visited，避免重複走訪前一個已處理的子樹，也防止深度達 10^5 的退化樹觸發遞迴溢位。隨著子樹範圍單調擴大，最小缺失基因值指標 mex 只需從 1 開始單調遞增直到不在 seen 中，即可寫入 ans[node]。每個節點最多被堆疊推入與彈出一次且 mex 最多遞增 n 次，時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "smallestMissingValueSubtree",
+  "devPreview": [
+    "from typing import List, Set",
+    "",
+    "",
+    "class Solution:",
+    "    def smallestMissingValueSubtree(self, parents: List[int], nums: List[int]) -> List[int]:",
+    "        n = len(parents)",
+    "        ans = [1] * n  # <- [MOD] 所有子樹預設答案為 1，因唯有包含基因值 1 的祖先子樹答案才可能大於 1",
+    "        if 1 not in nums:  # <- [NEW] 若整棵樹皆不含基因值 1，所有子樹答案皆為 1 而提前結束",
+    "            return ans",
+    "",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for i in range(1, n):",
+    "            graph[parents[i]].append(i)",
+    "",
+    "        visited = [False] * n",
+    "        seen: Set[int] = set()  # <- [MOD] 改以集合收集已造訪子樹的基因值，取代模板中的走訪順序清單",
+    "        mex = 1  # <- [NEW] 維護單調遞增的最小缺失基因值指標",
+    "        node = nums.index(1)  # <- [NEW] 從唯一持有基因值 1 的節點開始沿祖先鏈向上推進",
+    "",
+    "        while node != -1:  # <- [NEW] 沿父節點鏈向上走至根節點，增量收集各祖先新增的子樹節點",
+    "            stack = [node]  # <- [MOD] 改用顯式堆疊執行迭代 DFS，避免深度達 10^5 的退化樹觸發遞迴溢位",
+    "            visited[node] = True",
+    "            while stack:",
+    "                curr = stack.pop()",
+    "                seen.add(nums[curr])",
+    "                for child in graph[curr]:",
+    "                    if not visited[child]:",
+    "                        visited[child] = True",
+    "                        stack.append(child)",
+    "            while mex in seen:  # <- [NEW] 將最小缺失基因值單調遞增，直到找到尚未出現於目前子樹集合的正整數",
+    "                mex += 1",
+    "            ans[node] = mex  # <- [NEW] 記錄當前祖先節點子樹的最小缺失基因值",
+    "            node = parents[node]",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List, Set\n\n\nclass Solution:\n    def smallestMissingValueSubtree(self, parents: List[int], nums: List[int]) -> List[int]:\n        n = len(parents)\n        [[mod|ans = [1] * n|Default all subtrees to 1 since only ancestors of value 1 can exceed 1|所有子樹預設答案為 1，因唯有包含基因值 1 的祖先子樹答案才可能大於 1]]\n        [[new|if 1 not in nums:|Early exit when genetic value 1 is absent from the entire tree|若整棵樹皆不含基因值 1，所有子樹答案皆為 1 而提前結束]]\n            return ans\n\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for i in range(1, n):\n            graph[parents[i]].append(i)\n\n        visited = [False] * n\n        [[mod|seen: Set[int] = set()|Collect distinct genetic values in visited subtrees instead of traversal order|改以集合收集已造訪子樹的基因值，取代模板中的走訪順序清單]]\n        [[new|mex = 1|Maintain monotonically increasing smallest missing genetic value|維護單調遞增的最小缺失基因值指標]]\n        [[new|node = nums.index(1)|Start ancestor walk from the unique node carrying genetic value 1|從唯一持有基因值 1 的節點開始沿祖先鏈向上推進]]\n\n        [[new|while node != -1:|Walk upward along the ancestor path to root collecting newly added subtrees|沿父節點鏈向上走至根節點，增量收集各祖先新增的子樹節點]]\n            [[mod|stack = [node]|Use explicit stack for iterative DFS to prevent recursion limit overflow on deep trees|改用顯式堆疊執行迭代 DFS，避免深度達 10^5 的退化樹觸發遞迴溢位]]\n            visited[node] = True\n            while stack:\n                curr = stack.pop()\n                seen.add(nums[curr])\n                for child in graph[curr]:\n                    if not visited[child]:\n                        visited[child] = True\n                        stack.append(child)\n            [[new|while mex in seen:|Advance mex monotonically past all genetic values present in the current subtree|將最小缺失基因值單調遞增，直到找到尚未出現於目前子樹集合的正整數]]\n                mex += 1\n            [[new|ans[node] = mex|Record the smallest missing genetic value for the current ancestor subtree|記錄當前祖先節點子樹的最小缺失基因值]]\n            node = parents[node]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "parents": [
+          -1,
+          0,
+          0,
+          2
+        ],
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": [
+        5,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          0,
+          1,
+          0,
+          3,
+          3
+        ],
+        "nums": [
+          5,
+          4,
+          6,
+          2,
+          1,
+          3
+        ]
+      },
+      "expected": [
+        7,
+        1,
+        1,
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          2,
+          3,
+          0,
+          2,
+          4,
+          1
+        ],
+        "nums": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          0,
+          1,
+          2,
+          3
+        ],
+        "nums": [
+          5,
+          2,
+          4,
+          3,
+          1
+        ]
+      },
+      "expected": [
+        6,
+        5,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          0
+        ],
+        "nums": [
+          2,
+          1
+        ]
+      },
+      "expected": [
+        3,
+        2
+      ]
+    },
+    {
+      "input": {
+        "parents": [
+          -1,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ],
+        "nums": [
+          7,
+          4,
+          2,
+          1,
+          3,
+          5,
+          6
+        ]
+      },
+      "expected": [
+        8,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}
