@@ -1,0 +1,173 @@
+{
+  "problemId": 2035,
+  "titleSlug": "partition-array-into-two-arrays-to-minimize-sum-difference",
+  "title": "Partition Array Into Two Arrays to Minimize Sum Difference",
+  "titleZh": "將陣列分成兩個陣列並最小化陣列和的差",
+  "difficulty": "Hard",
+  "rating": 2489.7,
+  "contest": "Weekly Contest 262",
+  "leetcodeUrl": "https://leetcode.com/problems/partition-array-into-two-arrays-to-minimize-sum-difference/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Meet in the Middle",
+    "Sorting",
+    "Ordered Set",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "nums": "輸入的 2n 長度整數陣列",
+    "n": "每個分組所需的元素個數",
+    "total": "整個陣列的所有元素總和",
+    "left_half": "輸入陣列的前半段元素",
+    "right_half": "輸入陣列的後半段元素",
+    "arr": "傳入下界二分搜尋的已排序子集和清單",
+    "target": "使兩組總和最接近平分的右半部理想子集和",
+    "left": "半開區間下界索引，迴圈結束後指向首個大於等於目標值的位置",
+    "right": "半開區間不含端點的上界索引",
+    "mid": "二分搜尋的中點索引",
+    "ans": "目前找到的兩組總和最小絕對差",
+    "k": "從前半段選取的元素個數",
+    "left_sums": "從前半段任選 k 個元素所得的不重複子集和集合",
+    "right_sums": "從後半段任選 n - k 個元素所得的遞增排序子集和清單",
+    "s1": "前半段選取的其中一個子集和",
+    "idx": "右半部排序清單中首個大於等於目標值的索引",
+    "j": "檢查下界與其前驅位置的候選索引"
+  },
+  "complexity": {
+    "time": "O(n * 2^n)",
+    "space": "O(2^n)"
+  },
+  "summary": "由於陣列總長度為 2n（n 最大為 15），直接枚舉所有 C(2n, n) 種分組方式過於龐大，因此採用「折半枚舉（Meet in the Middle）」搭配「下界二分搜尋（Lower Bound）」。將陣列平分為長度各為 n 的前半段與後半段，設整條陣列總和為 total；若選出的一組總和為 s1 + s2，則兩組絕對差為 |total - 2 * (s1 + s2)|，故欲使絕對差最小，應使 s2 最接近 target = total / 2 - s1。先以全部選取前半段（k = n）或後半段（k = 0）的差值初始化答案，接著枚舉從前半段選取 k 個元素（1 <= k < n），分別產生前半段任選 k 個元素的不重複子集和集合 left_sums，以及後半段任選 n - k 個元素的遞增排序清單 right_sums。對每個 s1，套用下界二分搜尋函式找出 right_sums 中首個大於等於 target 的索引 idx，並同時檢查 idx 與其前驅索引 idx - 1 兩處的候選值來更新最小絕對差。時間複雜度為 O(n * 2^n)，空間複雜度為 O(2^n)。",
+  "entryPoint": "minimumDifference",
+  "devPreview": [
+    "from itertools import combinations",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumDifference(self, nums: List[int]) -> int:",
+    "        n = len(nums) // 2",
+    "        total = sum(nums)",
+    "        left_half, right_half = nums[:n], nums[n:]  # <- [NEW] 將陣列對半切分為左右兩段，進行折半枚舉",
+    "",
+    "        def lower_bound(arr: List[int], target: float) -> int:",
+    "            left, right = 0, len(arr)",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if arr[mid] < target:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        ans = abs(sum(left_half) - sum(right_half))  # <- [NEW] 以全部取前半段或後半段的邊界分組初始化最小差值",
+    "        for k in range(1, n):",
+    "            left_sums = {sum(comb) for comb in combinations(left_half, k)}  # <- [NEW] 枚舉前半段任選 k 個元素的所有子集和並去重",
+    "            right_sums = sorted({sum(comb) for comb in combinations(right_half, n - k)})  # <- [NEW] 枚舉並排序後半段任選 n - k 個元素的子集和，供二分搜尋使用",
+    "            for s1 in left_sums:",
+    "                target = total / 2 - s1  # <- [NEW] 計算使兩組總和最接近平分的理想後半段子集和目標值",
+    "                idx = lower_bound(right_sums, target)",
+    "                for j in (idx, idx - 1):  # <- [MOD] 同時檢查下界索引 idx 與其前驅索引 idx - 1，找出最接近目標值的候選和",
+    "                    if 0 <= j < len(right_sums):",
+    "                        ans = min(ans, abs(total - 2 * (s1 + right_sums[j])))",
+    "        return ans"
+  ],
+  "annotatedCode": "from itertools import combinations\nfrom typing import List\n\n\nclass Solution:\n    def minimumDifference(self, nums: List[int]) -> int:\n        n = len(nums) // 2\n        total = sum(nums)\n        [[new|left_half, right_half = nums[:n], nums[n:]|Split array into two halves of length n for Meet in the Middle|將陣列對半切分為左右兩段，進行折半枚舉]]\n\n        def lower_bound(arr: List[int], target: float) -> int:\n            left, right = 0, len(arr)\n            while left < right:\n                mid = left + (right - left) // 2\n                if arr[mid] < target:\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        [[new|ans = abs(sum(left_half) - sum(right_half))|Initialize answer with the k=0 and k=n boundary partitions|以全部取前半段或後半段的邊界分組初始化最小差值]]\n        for k in range(1, n):\n            [[new|left_sums = {sum(comb) for comb in combinations(left_half, k)}|Enumerate deduplicated k-element subset sums of the left half|枚舉前半段任選 k 個元素的所有子集和並去重]]\n            [[new|right_sums = sorted({sum(comb) for comb in combinations(right_half, n - k)})|Sort deduplicated (n-k)-element subset sums of the right half for binary search|枚舉並排序後半段任選 n - k 個元素的子集和，供二分搜尋使用]]\n            for s1 in left_sums:\n                [[new|target = total / 2 - s1|Compute ideal right-half subset sum to balance both partition sums|計算使兩組總和最接近平分的理想後半段子集和目標值]]\n                idx = lower_bound(right_sums, target)\n                [[mod|for j in (idx, idx - 1):|Check both the lower bound and its predecessor to find the closest sum to target|同時檢查下界索引 idx 與其前驅索引 idx - 1，找出最接近目標值的候選和]]\n                    if 0 <= j < len(right_sums):\n                        ans = min(ans, abs(total - 2 * (s1 + right_sums[j])))\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          9,
+          7,
+          3
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          -36,
+          36
+        ]
+      },
+      "expected": 72
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          -1,
+          0,
+          4,
+          -2,
+          -9
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          -10,
+          -20,
+          -30,
+          -40,
+          -50,
+          -60
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          10000000,
+          -10000000,
+          10000000,
+          -10000000,
+          1,
+          2,
+          3,
+          5
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          76,
+          8,
+          45,
+          20,
+          74,
+          84,
+          28,
+          1
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

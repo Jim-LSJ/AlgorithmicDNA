@@ -1,0 +1,373 @@
+{
+  "problemId": 2034,
+  "titleSlug": "stock-price-fluctuation",
+  "title": "Stock Price Fluctuation",
+  "titleZh": "股票價格波動",
+  "difficulty": "Medium",
+  "rating": 1831.9,
+  "contest": "Weekly Contest 262",
+  "leetcodeUrl": "https://leetcode.com/problems/stock-price-fluctuation/",
+  "officialTags": [
+    "Hash Table",
+    "Design",
+    "Heap (Priority Queue)",
+    "Data Stream",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.prices": "對應各時間戳記最新價格的雜湊表",
+    "self.latest_time": "目前記錄到的最大時間戳記",
+    "self.max_heap": "存放 (-price, timestamp) 的最大堆積，搭配延遲刪除查詢最高價",
+    "self.min_heap": "存放 (price, timestamp) 的最小堆積，搭配延遲刪除查詢最低價",
+    "timestamp": "股票紀錄的時間戳記",
+    "price": "股票在該時間戳記的價格",
+    "neg_price": "最大堆積頂端取出的負價格",
+    "ts": "堆積頂端元素對應的時間戳記"
+  },
+  "complexity": {
+    "time": "O(log n) update/max/min, O(1) current",
+    "space": "O(n)"
+  },
+  "summary": "使用雜湊表 self.prices 記錄每個時間戳記的最新價格，並以 self.latest_time 追蹤目前出現過的最大時間戳記，讓 current() 能在 O(1) 時間直接回傳最新價格。為了支援歷史最高價與最低價查詢，同時維護最大堆積 self.max_heap（存入 (-price, timestamp)）與最小堆積 self.min_heap（存入 (price, timestamp)）。每次 update 時直接將新紀錄推入兩個堆積而不即時移除舊值；呼叫 maximum() 或 minimum() 時採用延遲刪除策略，比對堆積頂端價格與 self.prices[ts]，若已過期則持續彈出，直到頂端為有效紀錄並回傳。每筆紀錄最多推入與彈出堆積各一次，均攤時間複雜度為 O(log n)。",
+  "entryPoint": "StockPrice",
+  "devPreview": [
+    "import heapq",
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class StockPrice:",
+    "    def __init__(self) -> None:",
+    "        self.prices: Dict[int, int] = {}",
+    "        self.latest_time: int = 0",
+    "        self.max_heap: List[Tuple[int, int]] = []",
+    "        self.min_heap: List[Tuple[int, int]] = []",
+    "",
+    "    def update(self, timestamp: int, price: int) -> None:",
+    "        self.prices[timestamp] = price",
+    "        self.latest_time = max(self.latest_time, timestamp)  # <- [NEW] 更新目前記錄到的最新時間戳記",
+    "        heapq.heappush(self.max_heap, (-price, timestamp))  # <- [NEW] 將負價格與時間戳記推入最大堆積，以延遲刪除處理後續修正",
+    "        heapq.heappush(self.min_heap, (price, timestamp))  # <- [NEW] 將價格與時間戳記推入最小堆積，以延遲刪除處理後續修正",
+    "",
+    "    def current(self) -> int:",
+    "        return self.prices[self.latest_time]",
+    "",
+    "    def maximum(self) -> int:",
+    "        while True:",
+    "            neg_price, ts = self.max_heap[0]",
+    "            if -neg_price == self.prices[ts]:  # <- [NEW] 檢查最大堆積頂端是否仍與該時間戳記最新價格相符",
+    "                return -neg_price",
+    "            heapq.heappop(self.max_heap)  # <- [NEW] 延遲刪除已過期的最大堆積紀錄",
+    "",
+    "    def minimum(self) -> int:",
+    "        while True:",
+    "            price, ts = self.min_heap[0]",
+    "            if price == self.prices[ts]:  # <- [NEW] 檢查最小堆積頂端是否仍與該時間戳記最新價格相符",
+    "                return price",
+    "            heapq.heappop(self.min_heap)  # <- [NEW] 延遲刪除已過期的最小堆積紀錄"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import Dict, List, Tuple\n\n\nclass StockPrice:\n    def __init__(self) -> None:\n        self.prices: Dict[int, int] = {}\n        self.latest_time: int = 0\n        self.max_heap: List[Tuple[int, int]] = []\n        self.min_heap: List[Tuple[int, int]] = []\n\n    def update(self, timestamp: int, price: int) -> None:\n        self.prices[timestamp] = price\n        [[new|self.latest_time = max(self.latest_time, timestamp)|Track the latest timestamp seen so far|更新目前記錄到的最新時間戳記]]\n        [[new|heapq.heappush(self.max_heap, (-price, timestamp))|Push negated price and timestamp to max-heap for lazy deletion|將負價格與時間戳記推入最大堆積，以延遲刪除處理後續修正]]\n        [[new|heapq.heappush(self.min_heap, (price, timestamp))|Push price and timestamp to min-heap for lazy deletion|將價格與時間戳記推入最小堆積，以延遲刪除處理後續修正]]\n\n    def current(self) -> int:\n        return self.prices[self.latest_time]\n\n    def maximum(self) -> int:\n        while True:\n            neg_price, ts = self.max_heap[0]\n            [[new|if -neg_price == self.prices[ts]:|Check whether the max-heap top still matches the latest price for that timestamp|檢查最大堆積頂端是否仍與該時間戳記最新價格相符]]\n                return -neg_price\n            [[new|heapq.heappop(self.max_heap)|Lazily discard stale max-heap entry|延遲刪除已過期的最大堆積紀錄]]\n\n    def minimum(self) -> int:\n        while True:\n            price, ts = self.min_heap[0]\n            [[new|if price == self.prices[ts]:|Check whether the min-heap top still matches the latest price for that timestamp|檢查最小堆積頂端是否仍與該時間戳記最新價格相符]]\n                return price\n            [[new|heapq.heappop(self.min_heap)|Lazily discard stale min-heap entry|延遲刪除已過期的最小堆積紀錄]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockPrice",
+          "update",
+          "update",
+          "current",
+          "maximum",
+          "update",
+          "maximum",
+          "update",
+          "minimum"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            5
+          ],
+          [],
+          [],
+          [
+            1,
+            3
+          ],
+          [],
+          [
+            4,
+            2
+          ],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        5,
+        10,
+        null,
+        5,
+        null,
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockPrice",
+          "update",
+          "update",
+          "current",
+          "maximum",
+          "minimum",
+          "update",
+          "current",
+          "minimum",
+          "update",
+          "maximum",
+          "minimum"
+        ],
+        "args": [
+          [],
+          [
+            5,
+            100
+          ],
+          [
+            2,
+            200
+          ],
+          [],
+          [],
+          [],
+          [
+            5,
+            50
+          ],
+          [],
+          [],
+          [
+            2,
+            30
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        100,
+        200,
+        100,
+        null,
+        50,
+        50,
+        null,
+        50,
+        30
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockPrice",
+          "update",
+          "current",
+          "maximum",
+          "minimum",
+          "update",
+          "current",
+          "maximum",
+          "minimum",
+          "update",
+          "current",
+          "maximum",
+          "minimum",
+          "update",
+          "current",
+          "maximum",
+          "minimum"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            10
+          ],
+          [],
+          [],
+          [],
+          [
+            1,
+            50
+          ],
+          [],
+          [],
+          [],
+          [
+            1,
+            20
+          ],
+          [],
+          [],
+          [],
+          [
+            1,
+            5
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        10,
+        10,
+        10,
+        null,
+        50,
+        50,
+        50,
+        null,
+        20,
+        20,
+        20,
+        null,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockPrice",
+          "update",
+          "update",
+          "update",
+          "maximum",
+          "update",
+          "maximum",
+          "minimum",
+          "update",
+          "maximum",
+          "current"
+        ],
+        "args": [
+          [],
+          [
+            1,
+            100
+          ],
+          [
+            2,
+            100
+          ],
+          [
+            3,
+            50
+          ],
+          [],
+          [
+            1,
+            20
+          ],
+          [],
+          [],
+          [
+            2,
+            40
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        100,
+        null,
+        100,
+        20,
+        null,
+        50,
+        50
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "StockPrice",
+          "update",
+          "update",
+          "current",
+          "maximum",
+          "minimum",
+          "update",
+          "update",
+          "current",
+          "maximum",
+          "minimum"
+        ],
+        "args": [
+          [],
+          [
+            1000000000,
+            1000000000
+          ],
+          [
+            1,
+            1
+          ],
+          [],
+          [],
+          [],
+          [
+            1000000000,
+            500000000
+          ],
+          [
+            1,
+            999999999
+          ],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        1000000000,
+        1000000000,
+        1,
+        null,
+        null,
+        500000000,
+        999999999,
+        500000000
+      ]
+    }
+  ]
+}
