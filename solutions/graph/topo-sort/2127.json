@@ -1,0 +1,199 @@
+{
+  "problemId": 2127,
+  "titleSlug": "maximum-employees-to-be-invited-to-a-meeting",
+  "title": "Maximum Employees to Be Invited to a Meeting",
+  "titleZh": "參加會議的最多員工數",
+  "difficulty": "Hard",
+  "rating": 2449.1,
+  "contest": "Weekly Contest 274",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-employees-to-be-invited-to-a-meeting/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Depth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Kosaraju's Algorithm",
+    "Tarjan's SCC Algorithm"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "favorite": "每位員工最喜歡的對象索引陣列",
+    "n": "員工總數（節點數量）",
+    "in_degree": "入度陣列，記錄指向各員工且尚未被剝除的邊數",
+    "depth": "各節點在拓撲剝除過程中累積的最長非環入鏈長度",
+    "queue": "雙端佇列，存放目前入度歸零且可剝除的樹枝節點",
+    "curr_node": "當前處理的員工節點索引",
+    "next_node": "當前員工指向的喜歡對象節點索引",
+    "max_cycle": "長度至少為 3 的單一有向環最大節點數",
+    "two_cycle_sum": "所有長度為 2 的雙向喜歡環及其兩側最長鏈的總人數",
+    "i": "掃描殘留環節點時使用的迴圈索引",
+    "cycle_len": "當前走訪之有向環包含的節點數量",
+    "partner": "二元環中與節點 i 互相喜歡的另一位員工索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py），將每個節點出度恰為 1 的有向圖（基環內向樹森林）拆解為有向環與附掛於環上的樹枝鏈。先計算各節點入度並將入度為 0 的節點加入佇列，於 BFS 剝除所有非環樹枝節點的同時，沿有向邊以 depth[next_node] = max(depth[next_node], depth[curr_node] + 1) 向上遞推最長入鏈長度。拓撲剝除結束後，所有入度仍大於 0 的節點必位於彼此不相交的有向環上：若環長大於等於 3，該環需獨自圍成圓桌，僅能取最大環長 max_cycle；若環長為 2，則可將該對互相喜歡的員工連同兩側各自最長入鏈串接成開放線段，且多組二元環線段可同時並排於圓桌而彼此相容，故將所有二元環的 2 + depth[i] + depth[favorite[i]] 累加至 two_cycle_sum。最終回傳 max(max_cycle, two_cycle_sum) 即為最多可邀請的員工數。",
+  "entryPoint": "maximumInvitations",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumInvitations(self, favorite: List[int]) -> int:",
+    "        n = len(favorite)",
+    "        in_degree = [0] * n",
+    "        for next_node in favorite:",
+    "            in_degree[next_node] += 1",
+    "",
+    "        depth = [0] * n  # <- [NEW] 記錄指向每個節點的最長非環鏈長度",
+    "        queue = deque(i for i in range(n) if in_degree[i] == 0)",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            next_node = favorite[curr_node]  # <- [MOD] 沿函式圖唯一的喜歡對象有向邊推進至下一個節點",
+    "            depth[next_node] = max(depth[next_node], depth[curr_node] + 1)  # <- [NEW] 於剝除樹枝節點時向上遞推更新最長入鏈長度",
+    "            in_degree[next_node] -= 1",
+    "            if in_degree[next_node] == 0:",
+    "                queue.append(next_node)",
+    "",
+    "        max_cycle = 0",
+    "        two_cycle_sum = 0",
+    "        for i in range(n):",
+    "            if in_degree[i] == 0:",
+    "                continue",
+    "            cycle_len = 0",
+    "            curr_node = i",
+    "            while in_degree[curr_node] > 0:  # <- [NEW] 走訪拓撲剝除後殘留的每個有向環並計算環長",
+    "                in_degree[curr_node] = 0",
+    "                curr_node = favorite[curr_node]",
+    "                cycle_len += 1",
+    "            if cycle_len == 2:",
+    "                partner = favorite[i]",
+    "                two_cycle_sum += 2 + depth[i] + depth[partner]  # <- [NEW] 將所有二元環與兩側最長入鏈長度加總以串接安排入座",
+    "            else:",
+    "                max_cycle = max(max_cycle, cycle_len)  # <- [NEW] 更新長度至少為 3 的單一有向環最大長度",
+    "",
+    "        return max(max_cycle, two_cycle_sum)  # <- [MOD] 回傳最長大環與所有二元環鏈總和兩者中的較大值"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def maximumInvitations(self, favorite: List[int]) -> int:\n        n = len(favorite)\n        in_degree = [0] * n\n        for next_node in favorite:\n            in_degree[next_node] += 1\n\n        [[new|depth = [0] * n|Track the longest non-cycle chain ending at each node|記錄指向每個節點的最長非環鏈長度]]\n        queue = deque(i for i in range(n) if in_degree[i] == 0)\n        while queue:\n            curr_node = queue.popleft()\n            [[mod|next_node = favorite[curr_node]|Follow the unique outgoing favorite edge in the functional graph|沿函式圖唯一的喜歡對象有向邊推進至下一個節點]]\n            [[new|depth[next_node] = max(depth[next_node], depth[curr_node] + 1)|Propagate the longest incoming chain length while peeling tree branches|於剝除樹枝節點時向上遞推更新最長入鏈長度]]\n            in_degree[next_node] -= 1\n            if in_degree[next_node] == 0:\n                queue.append(next_node)\n\n        max_cycle = 0\n        two_cycle_sum = 0\n        for i in range(n):\n            if in_degree[i] == 0:\n                continue\n            cycle_len = 0\n            curr_node = i\n            [[new|while in_degree[curr_node] > 0:|Traverse each unvisited directed cycle remaining after topological peeling|走訪拓撲剝除後殘留的每個有向環並計算環長]]\n                in_degree[curr_node] = 0\n                curr_node = favorite[curr_node]\n                cycle_len += 1\n            if cycle_len == 2:\n                partner = favorite[i]\n                [[new|two_cycle_sum += 2 + depth[i] + depth[partner]|Sum all 2-cycles together with their two longest attached chains|將所有二元環與兩側最長入鏈長度加總以串接安排入座]]\n            else:\n                [[new|max_cycle = max(max_cycle, cycle_len)|Track the maximum cycle length among cycles of length at least 3|更新長度至少為 3 的單一有向環最大長度]]\n\n        [[mod|return max(max_cycle, two_cycle_sum)|Return the larger of the longest cycle and the combined 2-cycle chains|回傳最長大環與所有二元環鏈總和兩者中的較大值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "favorite": [
+          2,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "favorite": [
+          1,
+          2,
+          0
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "favorite": [
+          3,
+          0,
+          1,
+          4,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "favorite": [
+          1,
+          0
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "favorite": [
+          1,
+          0,
+          0,
+          2,
+          1,
+          4
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "favorite": [
+          1,
+          0,
+          0,
+          4,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "favorite": [
+          1,
+          2,
+          3,
+          4,
+          0,
+          6,
+          5
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "favorite": [
+          1,
+          2,
+          0,
+          4,
+          3,
+          6,
+          5
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "favorite": [
+          1,
+          0,
+          0,
+          0,
+          2,
+          1,
+          5,
+          1
+        ]
+      },
+      "expected": 6
+    }
+  ]
+}
