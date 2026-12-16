@@ -1,0 +1,139 @@
+{
+  "problemId": 2059,
+  "titleSlug": "minimum-operations-to-convert-number",
+  "title": "Minimum Operations to Convert Number",
+  "titleZh": "轉換數字的最小運算次數",
+  "difficulty": "Medium",
+  "rating": 1849.8,
+  "contest": "Weekly Contest 265",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-operations-to-convert-number/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "nums": "可用於加、減、位元 XOR 運算的相異整數陣列",
+    "start": "初始整數值，範圍介於 0 至 1000",
+    "goal": "欲轉換達成的目標整數，可落在 [0, 1000] 之外",
+    "visited": "長度 1001 的布林陣列，記錄 [0, 1000] 中各數值是否已造訪",
+    "queue": "雙端佇列，儲存待展開的 (數值, 步數) 狀態",
+    "x": "當前從佇列取出的整數狀態",
+    "steps": "從起點到達當前狀態所需的最小運算次數",
+    "num": "陣列中當前嘗試套用的運算元",
+    "nxt": "對當前數值套用加、減或 XOR 後產生的下一個狀態"
+  },
+  "complexity": {
+    "time": "O(n * U)",
+    "space": "O(U)"
+  },
+  "summary": "套用佇列式廣度優先搜尋模板（graph/bfs_1），將區間 [0, 1000] 內的整數視為無權圖節點，求從起點轉換至目標值的最小運算次數。由於最後一步允許使結果超出 [0, 1000]，因此產生下一個狀態（加、減或位元 XOR）後，須優先判斷是否等於目標值並直接回傳步數加一；若尚未到達目標，則僅將落在 [0, 1000] 且未造訪過的狀態標記後加入佇列繼續搜尋。當佇列清空仍無法到達目標時回傳 -1。時間複雜度為 O(n * U)，空間複雜度為 O(U)（U = 1001）。",
+  "entryPoint": "minimumOperations",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumOperations(self, nums: List[int], start: int, goal: int) -> int:",
+    "        visited = [False] * 1001  # <- [MOD] 固定狀態空間為 0 至 1000，配置長度 1001 的造訪陣列",
+    "        visited[start] = True",
+    "        queue = deque([(start, 0)])  # <- [MOD] 佇列元素改存 (數值, 步數) 元組以追蹤最少運算次數",
+    "",
+    "        while queue:",
+    "            x, steps = queue.popleft()",
+    "            for num in nums:",
+    "                for nxt in (x + num, x - num, x ^ num):  # <- [MOD] 以加、減與位元 XOR 動態產生下一個狀態，取代鄰接表",
+    "                    if nxt == goal:  # <- [NEW] 在邊界檢查前先比對目標值，允許最後一步落在 [0, 1000] 之外",
+    "                        return steps + 1",
+    "                    if 0 <= nxt <= 1000 and not visited[nxt]:  # <- [MOD] 僅將位於 [0, 1000] 且未造訪的狀態入佇列，越界後不可再運算",
+    "                        visited[nxt] = True",
+    "                        queue.append((nxt, steps + 1))",
+    "",
+    "        return -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def minimumOperations(self, nums: List[int], start: int, goal: int) -> int:\n        [[mod|visited = [False] * 1001|Allocate a boolean array of size 1001 for the bounded state space [0, 1000]|固定狀態空間為 0 至 1000，配置長度 1001 的造訪陣列]]\n        visited[start] = True\n        [[mod|queue = deque([(start, 0)])|Store (value, steps) tuples in the queue to track minimum operation count|佇列元素改存 (數值, 步數) 元組以追蹤最少運算次數]]\n\n        while queue:\n            x, steps = queue.popleft()\n            for num in nums:\n                [[mod|for nxt in (x + num, x - num, x ^ num):|Generate next states via addition, subtraction, and bitwise XOR instead of an adjacency list|以加、減與位元 XOR 動態產生下一個狀態，取代鄰接表]]\n                    [[new|if nxt == goal:|Check for goal before bounds filtering since the final operation may land outside [0, 1000]|在邊界檢查前先比對目標值，允許最後一步落在 [0, 1000] 之外]]\n                        return steps + 1\n                    [[mod|if 0 <= nxt <= 1000 and not visited[nxt]:|Enqueue only unvisited states within [0, 1000] because out-of-range states cannot transition further|僅將位於 [0, 1000] 且未造訪的狀態入佇列，越界後不可再運算]]\n                        visited[nxt] = True\n                        queue.append((nxt, steps + 1))\n\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          12
+        ],
+        "start": 2,
+        "goal": 12
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          5,
+          7
+        ],
+        "start": 0,
+        "goal": -4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          8,
+          16
+        ],
+        "start": 0,
+        "goal": 1
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          500,
+          600
+        ],
+        "start": 0,
+        "goal": 1100
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "start": 3,
+        "goal": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          -500,
+          1000
+        ],
+        "start": 1000,
+        "goal": 2000
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1001
+        ],
+        "start": 1000,
+        "goal": 2002
+      },
+      "expected": -1
+    }
+  ]
+}
