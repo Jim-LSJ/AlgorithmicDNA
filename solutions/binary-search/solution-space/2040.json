@@ -1,0 +1,185 @@
+{
+  "problemId": 2040,
+  "titleSlug": "kth-smallest-product-of-two-sorted-arrays",
+  "title": "Kth Smallest Product of Two Sorted Arrays",
+  "titleZh": "兩個有序陣列的第 K 小乘積",
+  "difficulty": "Hard",
+  "rating": 2517.7,
+  "contest": "Biweekly Contest 63",
+  "leetcodeUrl": "https://leetcode.com/problems/kth-smallest-product-of-two-sorted-arrays/",
+  "officialTags": [
+    "Array",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "nums1": "第一個已排序的整數陣列（較短者置於外層迴圈）",
+    "nums2": "第二個已排序的整數陣列（於內層進行二分搜尋）",
+    "k": "欲尋找的乘積排名（從 1 開始）",
+    "n2": "第二個陣列的長度",
+    "is_feasible": "單調可行性驗算函式，判斷乘積不大於目標值的配對數是否至少達指定排名",
+    "target": "驗算函式測試的乘積上限值",
+    "count": "累計乘積不大於目標上限的數對總數",
+    "a": "外層遍歷的第一個陣列當前元素",
+    "corners": "兩排序陣列首尾端點兩兩相乘的四個極值候選",
+    "low": "乘積值域的二分搜尋下界",
+    "high": "乘積值域的二分搜尋上界",
+    "left": "半開搜尋區間的左邊界，最終收斂於第 K 小乘積",
+    "right": "半開搜尋區間的右邊界（不含），初始為上界加 1",
+    "mid": "當前二分測試的候選乘積值"
+  },
+  "complexity": {
+    "time": "O(min(N, M) * log(max(N, M)) * log U)",
+    "space": "O(1)"
+  },
+  "summary": "在乘積值域上套用最小可行解二分搜尋（solution-space_1）。由於兩個陣列皆已排序，所有可能乘積的最小值與最大值必定落在首尾四個端點乘積之中，以此作為二分搜尋的上下界 [low, high]。針對候選乘積值 target，驗算函式 is_feasible 逐一分類外層陣列元素 a 的正負號來統計滿足 a * b <= target 的數對總數：當 a > 0 時需滿足 b <= target // a，以 bisect_right 計算；當 a < 0 時不等式反轉為 b >= ceil(-target / -a) = (-target - a - 1) // (-a)，以 n2 - bisect_left 計算；當 a == 0 且 target >= 0 時全部 n2 個配對皆成立。此外先將較短陣列置於外層以壓低常數與複雜度。隨著 target 增加，合法配對數單調不減，經半開區間二分搜尋收斂即可回傳第 K 小乘積，時間複雜度為 O(min(N, M) * log(max(N, M)) * log U)（其中 U 為乘積值域寬度，至多 2 * 10^10），額外空間複雜度為 O(1)。",
+  "entryPoint": "kthSmallestProduct",
+  "devPreview": [
+    "from bisect import bisect_left, bisect_right",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def kthSmallestProduct(self, nums1: List[int], nums2: List[int], k: int) -> int:",
+    "        if len(nums1) > len(nums2):",
+    "            nums1, nums2 = nums2, nums1",
+    "        n2 = len(nums2)",
+    "",
+    "        def is_feasible(target: int) -> bool:",
+    "            count = 0",
+    "            for a in nums1:",
+    "                if a > 0:",
+    "                    count += bisect_right(nums2, target // a)  # <- [NEW] 正數 a 時以 bisect_right 統計滿足 b <= target // a 的個數",
+    "                elif a < 0:",
+    "                    count += n2 - bisect_left(nums2, (-target - a - 1) // (-a))  # <- [NEW] 負數 a 時不等式反轉，以整數無條件進位與 bisect_left 統計滿足條件的個數",
+    "                elif target >= 0:",
+    "                    count += n2  # <- [NEW] a 為 0 且目標值非負時，所有配對乘積皆為 0 且符合條件",
+    "            return count >= k",
+    "",
+    "        corners = (nums1[0] * nums2[0], nums1[0] * nums2[-1], nums1[-1] * nums2[0], nums1[-1] * nums2[-1])",
+    "        low, high = min(corners), max(corners)  # <- [MOD] 以兩排序陣列四個端點乘積的最小與最大值作為搜尋上下界",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "from bisect import bisect_left, bisect_right\nfrom typing import List\n\n\nclass Solution:\n    def kthSmallestProduct(self, nums1: List[int], nums2: List[int], k: int) -> int:\n        if len(nums1) > len(nums2):\n            nums1, nums2 = nums2, nums1\n        n2 = len(nums2)\n\n        def is_feasible(target: int) -> bool:\n            count = 0\n            for a in nums1:\n                if a > 0:\n                    [[new|count += bisect_right(nums2, target // a)|For a > 0, count b <= floor(target / a) via bisect_right|正數 a 時以 bisect_right 統計滿足 b <= target // a 的個數]]\n                elif a < 0:\n                    [[new|count += n2 - bisect_left(nums2, (-target - a - 1) // (-a))|For a < 0, inequality reverses so count b >= ceil(-target / -a) via bisect_left|負數 a 時不等式反轉，以整數無條件進位與 bisect_left 統計滿足條件的個數]]\n                elif target >= 0:\n                    [[new|count += n2|For a == 0, all n2 products equal 0 which satisfy <= target when target >= 0|a 為 0 且目標值非負時，所有配對乘積皆為 0 且符合條件]]\n            return count >= k\n\n        corners = (nums1[0] * nums2[0], nums1[0] * nums2[-1], nums1[-1] * nums2[0], nums1[-1] * nums2[-1])\n        [[mod|low, high = min(corners), max(corners)|Initialize product search bounds from the four extreme corner products|以兩排序陣列四個端點乘積的最小與最大值作為搜尋上下界]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          2,
+          5
+        ],
+        "nums2": [
+          3,
+          4
+        ],
+        "k": 2
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums1": [
+          -4,
+          -2,
+          0,
+          3
+        ],
+        "nums2": [
+          2,
+          4
+        ],
+        "k": 6
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          -2,
+          -1,
+          0,
+          1,
+          2
+        ],
+        "nums2": [
+          -3,
+          -1,
+          2,
+          4,
+          5
+        ],
+        "k": 3
+      },
+      "expected": -6
+    },
+    {
+      "input": {
+        "nums1": [
+          -5,
+          -3,
+          -1
+        ],
+        "nums2": [
+          -4,
+          -2
+        ],
+        "k": 4
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums1": [
+          0,
+          0,
+          0
+        ],
+        "nums2": [
+          -5,
+          0,
+          5
+        ],
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [
+          -100000,
+          100000
+        ],
+        "nums2": [
+          -100000,
+          100000
+        ],
+        "k": 1
+      },
+      "expected": -10000000000
+    },
+    {
+      "input": {
+        "nums1": [
+          -100000,
+          100000
+        ],
+        "nums2": [
+          -100000,
+          100000
+        ],
+        "k": 4
+      },
+      "expected": 10000000000
+    }
+  ]
+}

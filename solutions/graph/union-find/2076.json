@@ -1,0 +1,291 @@
+{
+  "problemId": 2076,
+  "titleSlug": "process-restricted-friend-requests",
+  "title": "Process Restricted Friend Requests",
+  "titleZh": "處理含限制條件的好友請求",
+  "difficulty": "Hard",
+  "rating": 2130.9,
+  "contest": "Weekly Contest 267",
+  "leetcodeUrl": "https://leetcode.com/problems/process-restricted-friend-requests/",
+  "officialTags": [
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "parent": "並查集父節點陣列",
+    "res": "各筆好友請求的核准結果",
+    "ru": "請求第一人所屬群組的根節點",
+    "rv": "請求第二人所屬群組的根節點",
+    "rx": "限制對象第一人所屬群組的根節點",
+    "ry": "限制對象第二人所屬群組的根節點",
+    "valid": "本次好友請求是否合法的旗標"
+  },
+  "complexity": {
+    "time": "O(Q * R * alpha(n))",
+    "space": "O(n)"
+  },
+  "summary": "利用並查集維護目前的好友連通群組。處理每筆好友請求 [u, v] 時，先透過 find 函式取得兩人的根節點 ru 與 rv；若兩者相同代表已在同一群組，直接核准並回傳 True。否則遍歷所有限制條件 [x, y]，檢查合併 ru 與 rv 後是否會讓受限兩人的根節點 rx 與 ry 相連；唯有在完全不違反任何限制時才呼叫 union 合併兩個群組，最終回傳每筆請求的布林結果。",
+  "entryPoint": "friendRequests",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def friendRequests(",
+    "        self, n: int, restrictions: List[List[int]], requests: List[List[int]]",
+    "    ) -> List[bool]:",
+    "        parent = [i for i in range(n)]",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        res: List[bool] = []",
+    "        for u, v in requests:",
+    "            ru, rv = find(u), find(v)",
+    "            if ru == rv:  # <- [NEW] 若兩人已在同一好友群組，直接核准請求",
+    "                res.append(True)",
+    "                continue",
+    "",
+    "            valid = True",
+    "            for x, y in restrictions:  # <- [NEW] 逐一檢查所有限制條件是否會因本次合併而衝突",
+    "                rx, ry = find(x), find(y)",
+    "                if (rx == ru and ry == rv) or (rx == rv and ry == ru):  # <- [NEW] 若合併會使受限兩人的根節點相連，則判定違規",
+    "                    valid = False",
+    "                    break",
+    "",
+    "            if valid:  # <- [MOD] 僅在無任何限制衝突時才執行群組合併",
+    "                union(ru, rv)",
+    "            res.append(valid)",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def friendRequests(\n        self, n: int, restrictions: List[List[int]], requests: List[List[int]]\n    ) -> List[bool]:\n        parent = [i for i in range(n)]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        res: List[bool] = []\n        for u, v in requests:\n            ru, rv = find(u), find(v)\n            [[new|if ru == rv:|Short-circuit when u and v are already in the same friend group|若兩人已在同一好友群組，直接核准請求]]\n                res.append(True)\n                continue\n\n            valid = True\n            [[new|for x, y in restrictions:|Validate every restriction pair against the candidate merge|逐一檢查所有限制條件是否會因本次合併而衝突]]\n                rx, ry = find(x), find(y)\n                [[new|if (rx == ru and ry == rv) or (rx == rv and ry == ru):|Reject if merging ru and rv would connect restricted roots rx and ry|若合併會使受限兩人的根節點相連，則判定違規]]\n                    valid = False\n                    break\n\n            [[mod|if valid:|Commit union only when no restriction is violated|僅在無任何限制衝突時才執行群組合併]]\n                union(ru, rv)\n            res.append(valid)\n\n        return res",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "restrictions": [
+          [
+            0,
+            1
+          ]
+        ],
+        "requests": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "restrictions": [
+          [
+            0,
+            1
+          ]
+        ],
+        "requests": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "restrictions": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "requests": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "input": {
+        "n": 6,
+        "restrictions": [
+          [
+            0,
+            5
+          ]
+        ],
+        "requests": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "restrictions": [],
+        "requests": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "restrictions": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "requests": [
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        false,
+        true,
+        true,
+        false,
+        false
+      ]
+    }
+  ]
+}

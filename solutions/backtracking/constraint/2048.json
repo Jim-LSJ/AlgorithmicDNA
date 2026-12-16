@@ -1,0 +1,120 @@
+{
+  "problemId": 2048,
+  "titleSlug": "next-greater-numerically-balanced-number",
+  "title": "Next Greater Numerically Balanced Number",
+  "titleZh": "下一個更大的數值平衡數",
+  "difficulty": "Medium",
+  "rating": 1734.1,
+  "contest": "Weekly Contest 264",
+  "leetcodeUrl": "https://leetcode.com/problems/next-greater-numerically-balanced-number/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "Backtracking",
+    "Counting",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "backtracking/constraint"
+  ],
+  "templateVariant": "patterns/backtracking/constraint_1.py",
+  "variableMapping": {
+    "n": "輸入的整數下界",
+    "digits": "輸入整數的十進位位數",
+    "length": "目前枚舉的目標位數",
+    "counts": "各數字目前已出現次數的陣列",
+    "pos": "目前回溯填入的數位索引",
+    "val": "目前已組合出的數值",
+    "need": "已選用數字尚須補齊的總次數",
+    "d": "目前按升序嘗試填入的數字",
+    "next_need": "填入該數字後尚須補齊的總次數",
+    "res": "遞迴搜尋找到的合法平衡數",
+    "ans": "目前目標位數找到的最小答案"
+  },
+  "complexity": {
+    "time": "O(D!)",
+    "space": "O(D)"
+  },
+  "summary": "採用約束滿足回溯演算法（Constraint Backtracking: Place & Undo），依目標位數 length（從 digits 到 digits + 1）由小到大逐位填入數字 1 到 length。使用 counts 陣列記錄各數字已使用次數，並以變數 need 維護已出現數字尚須補齊的剩餘次數；若填入後的 next_need 超過剩餘可填位數 length - pos - 1，即提前剪枝。由於每一層皆依升序枚舉候選數字，第一個湊滿 length 位且嚴格大於 n 的數值必為最小合法答案，可直接短路回傳。",
+  "entryPoint": "nextBeautifulNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def nextBeautifulNumber(self, n: int) -> int:",
+    "        digits = len(str(n))",
+    "",
+    "        for length in (digits, digits + 1):  # <- [NEW] 依序搜尋位數為 digits 與 digits + 1 的數值平衡數",
+    "            counts = [0] * (length + 1)  # <- [MOD] 以陣列記錄各數字已使用次數，取代集合約束",
+    "",
+    "            def backtrack(pos: int, val: int, need: int) -> int:",
+    "                if pos == length:",
+    "                    return val if val > n else 0  # <- [MOD] 湊滿目標位數時，若數值嚴格大於 n 即回傳該合法解",
+    "                for d in range(1, length + 1):",
+    "                    if counts[d] == d:  # <- [MOD] 若數字 d 已出現滿 d 次則跳過",
+    "                        continue",
+    "                    next_need = need + (d - 1) if counts[d] == 0 else need - 1  # <- [NEW] 更新已選用數字尚須補齊的總次數",
+    "                    if next_need > length - pos - 1:  # <- [NEW] 若剩餘空位不足以補齊已選用數字則提前剪枝",
+    "                        continue",
+    "                    counts[d] += 1",
+    "                    res = backtrack(pos + 1, val * 10 + d, next_need)",
+    "                    if res:  # <- [NEW] 因數字按升序嘗試，找到第一個合法解即可短路回傳",
+    "                        return res",
+    "                    counts[d] -= 1",
+    "                return 0",
+    "",
+    "            ans = backtrack(0, 0, 0)",
+    "            if ans:",
+    "                return ans",
+    "        return 0"
+  ],
+  "annotatedCode": "class Solution:\n    def nextBeautifulNumber(self, n: int) -> int:\n        digits = len(str(n))\n\n        [[new|for length in (digits, digits + 1):|Search target lengths from len(str(n)) to len(str(n)) + 1|依序搜尋位數為 digits 與 digits + 1 的數值平衡數]]\n            [[mod|counts = [0] * (length + 1)|Track per-digit occurrence counts instead of queen column/diagonal sets|以陣列記錄各數字已使用次數，取代集合約束]]\n\n            def backtrack(pos: int, val: int, need: int) -> int:\n                if pos == length:\n                    [[mod|return val if val > n else 0|Return the first complete balanced number strictly greater than n|湊滿目標位數時，若數值嚴格大於 n 即回傳該合法解]]\n                for d in range(1, length + 1):\n                    [[mod|if counts[d] == d:|Skip digit d once it has already appeared d times|若數字 d 已出現滿 d 次則跳過]]\n                        continue\n                    [[new|next_need = need + (d - 1) if counts[d] == 0 else need - 1|Update remaining mandatory placements for all started digits|更新已選用數字尚須補齊的總次數]]\n                    [[new|if next_need > length - pos - 1:|Prune when remaining slots cannot satisfy committed digit counts|若剩餘空位不足以補齊已選用數字則提前剪枝]]\n                        continue\n                    counts[d] += 1\n                    res = backtrack(pos + 1, val * 10 + d, next_need)\n                    [[new|if res:|Short-circuit on the first valid answer since digits are tried in ascending order|因數字按升序嘗試，找到第一個合法解即可短路回傳]]\n                        return res\n                    counts[d] -= 1\n                return 0\n\n            ans = backtrack(0, 0, 0)\n            if ans:\n                return ans\n        return 0\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "n": 212
+      },
+      "expected": 221
+    },
+    {
+      "input": {
+        "n": 333
+      },
+      "expected": 1333
+    },
+    {
+      "input": {
+        "n": 1000
+      },
+      "expected": 1333
+    },
+    {
+      "input": {
+        "n": 3000
+      },
+      "expected": 3133
+    },
+    {
+      "input": {
+        "n": 666666
+      },
+      "expected": 1224444
+    },
+    {
+      "input": {
+        "n": 1000000
+      },
+      "expected": 1224444
+    }
+  ]
+}

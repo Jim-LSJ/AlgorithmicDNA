@@ -1,0 +1,224 @@
+{
+  "problemId": 2039,
+  "titleSlug": "the-time-when-the-network-becomes-idle",
+  "title": "The Time When the Network Becomes Idle",
+  "titleZh": "網路空閒的時刻",
+  "difficulty": "Medium",
+  "rating": 1865.3,
+  "contest": "Biweekly Contest 63",
+  "leetcodeUrl": "https://leetcode.com/problems/the-time-when-the-network-becomes-idle/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "edges": "伺服器之間的無向連線邊清單",
+    "patience": "各伺服器的重傳等待週期陣列",
+    "n": "網路中的伺服器總數",
+    "graph": "由連線邊建構的無向圖鄰接表",
+    "u": "連線邊的其中一端伺服器編號",
+    "v": "連線邊的另一端伺服器編號",
+    "dist": "取代原模板 visited，記錄各伺服器至主伺服器 0 的最短距離陣列（-1 表未造訪）",
+    "queue": "儲存待展開鄰居節點的雙端佇列",
+    "node": "目前從佇列前端彈出的伺服器編號",
+    "neighbor": "目前伺服器在鄰接表中的相鄰伺服器編號",
+    "ans": "網路進入空閒狀態的最早時刻",
+    "i": "目前枚舉的資料伺服器編號",
+    "round_trip": "資料伺服器往返主伺服器一次所需的總秒數",
+    "last_send": "收到首封回覆前最後一次重送訊息的時刻"
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），保留雙端佇列 queue、彈出節點 node 與遍歷鄰接表 neighbor 的核心骨架，計算所有資料伺服器到主伺服器 0 的最短路徑距離。由於題目給定的是無向邊清單 edges，先建構長度為 n 的鄰接表 graph；並以最短距離陣列 dist（初始為 -1 表示未造訪）取代原模板的布林陣列 visited，從節點 0 出發進行廣度優先搜尋，即可在 O(V + E) 時間內求得每個伺服器 i 的單程最短時間 dist[i]。接著針對每個資料伺服器 i（1 到 n - 1），其訊息往返時間為 round_trip = 2 * dist[i]。在收到首封回覆（第 round_trip 秒）之前，該伺服器每隔 patience[i] 秒重送一次訊息，故最後一次送出訊息的時刻為 last_send = ((round_trip - 1) // patience[i]) * patience[i]，該訊息的回覆將於 last_send + round_trip 秒抵達。因此所有資料伺服器中最大的 last_send + round_trip + 1 即為整個網路開始進入空閒狀態的最早時刻，最終回傳該最大值。",
+  "entryPoint": "networkBecomesIdle",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def networkBecomesIdle(self, edges: List[List[int]], patience: List[int]) -> int:",
+    "        n = len(patience)",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        dist = [-1] * n  # <- [MOD] 以最短距離陣列 dist（-1 表未造訪）取代原模板的布林陣列 visited",
+    "        dist[0] = 0",
+    "        queue = deque([0])",
+    "",
+    "        while queue:",
+    "            node = queue.popleft()",
+    "            for neighbor in graph[node]:",
+    "                if dist[neighbor] == -1:",
+    "                    dist[neighbor] = dist[node] + 1  # <- [MOD] 標記鄰居已造訪並記錄其至主伺服器 0 的最短距離",
+    "                    queue.append(neighbor)",
+    "",
+    "        ans = 0",
+    "        for i in range(1, n):",
+    "            round_trip = 2 * dist[i]  # <- [NEW] 計算資料伺服器 i 往返主伺服器一次的總耗時",
+    "            last_send = ((round_trip - 1) // patience[i]) * patience[i]  # <- [NEW] 計算首封回覆抵達前最後一次重送訊息的時刻",
+    "            ans = max(ans, last_send + round_trip + 1)  # <- [NEW] 更新所有資料伺服器最後一封回覆抵達後的空閒時刻最大值",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def networkBecomesIdle(self, edges: List[List[int]], patience: List[int]) -> int:\n        n = len(patience)\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[mod|dist = [-1] * n|Replace boolean visited with a shortest-distance array dist initialized to -1 for unvisited nodes|以最短距離陣列 dist（-1 表未造訪）取代原模板的布林陣列 visited]]\n        dist[0] = 0\n        queue = deque([0])\n\n        while queue:\n            node = queue.popleft()\n            for neighbor in graph[node]:\n                if dist[neighbor] == -1:\n                    [[mod|dist[neighbor] = dist[node] + 1|Mark the neighbor as visited while recording its shortest distance from master server 0|標記鄰居已造訪並記錄其至主伺服器 0 的最短距離]]\n                    queue.append(neighbor)\n\n        ans = 0\n        for i in range(1, n):\n            [[new|round_trip = 2 * dist[i]|Compute the round-trip latency for a message from data server i to master server 0 and back|計算資料伺服器 i 往返主伺服器一次的總耗時]]\n            [[new|last_send = ((round_trip - 1) // patience[i]) * patience[i]|Compute the timestamp of the last resend strictly before the first reply arrives at round_trip|計算首封回覆抵達前最後一次重送訊息的時刻]]\n            [[new|ans = max(ans, last_send + round_trip + 1)|Update the earliest idle second after the final reply arrives across all data servers|更新所有資料伺服器最後一封回覆抵達後的空閒時刻最大值]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "patience": [
+          0,
+          2,
+          1
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "patience": [
+          0,
+          10,
+          10
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1
+          ]
+        ],
+        "patience": [
+          0,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "patience": [
+          0,
+          3,
+          2,
+          4,
+          3
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "patience": [
+          0,
+          5,
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "patience": [
+          0,
+          2,
+          4,
+          6
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}

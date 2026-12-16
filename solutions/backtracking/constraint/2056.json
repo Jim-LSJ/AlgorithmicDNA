@@ -1,0 +1,204 @@
+{
+  "problemId": 2056,
+  "titleSlug": "number-of-valid-move-combinations-on-chessboard",
+  "title": "Number of Valid Move Combinations On Chessboard",
+  "titleZh": "棋盤上有效移動組合的數目",
+  "difficulty": "Hard",
+  "rating": 2611.0,
+  "contest": "Biweekly Contest 64",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-valid-move-combinations-on-chessboard/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Backtracking",
+    "Simulation"
+  ],
+  "patternIds": [
+    "backtracking/constraint"
+  ],
+  "templateVariant": "patterns/backtracking/constraint_1.py",
+  "variableMapping": {
+    "dir_map": "各類棋子對應的合法移動方向向量對照表",
+    "moves": "每顆棋子預先展開的所有合法移動軌跡清單",
+    "chosen": "目前回溯路徑中已選定且互不碰撞的棋子軌跡串列",
+    "count": "累積統計的合法移動組合總數",
+    "idx": "目前正在選擇移動軌跡的棋子索引",
+    "move": "目前嘗試套用於該棋子的候選軌跡元組"
+  },
+  "complexity": {
+    "time": "O(M^n * n * L)",
+    "space": "O(n * M)"
+  },
+  "summary": "採用約束滿足回溯（Constraint Backtracking: Place & Undo）模板求解棋盤上有效移動組合總數。首先依據每顆棋子的類型（城堡、皇后、主教）與起始座標，在 8x8 棋盤內預先展開所有合法移動軌跡 (r, c, dr, dc, step)，包含停留原地的 (r, c, 0, 0, 0)。接著定義碰撞檢測函式 collides，逐秒模擬 t = 1..max(s1, s2) 兩顆棋子的即時位置（抵達終點後保持靜止），若任意秒數座標重疊即判定碰撞（相鄰棋子一秒內互換位置不會重疊，符合題意）。在回溯搜尋 backtrack(idx) 中，逐一為第 idx 顆棋子嘗試候選軌跡，只要與已選軌跡串列 chosen 中任一棋子碰撞便立即剪枝跳過，否則加入 chosen 遞迴下一顆棋子並於回溯時移除；當所有棋子皆合法安排完畢即累加計數，最後回傳總組合數。",
+  "entryPoint": "countCombinations",
+  "devPreview": [
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def countCombinations(self, pieces: List[str], positions: List[List[int]]) -> int:",
+    "        rook_dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))",
+    "        bishop_dirs = ((1, 1), (1, -1), (-1, 1), (-1, -1))",
+    "        dir_map: Dict[str, Tuple[Tuple[int, int], ...]] = {",
+    "            \"rook\": rook_dirs,",
+    "            \"bishop\": bishop_dirs,",
+    "            \"queen\": rook_dirs + bishop_dirs,",
+    "        }",
+    "",
+    "        n = len(pieces)",
+    "        moves: List[List[Tuple[int, int, int, int, int]]] = []",
+    "        for piece, (r, c) in zip(pieces, positions):",
+    "            cand: List[Tuple[int, int, int, int, int]] = [(r, c, 0, 0, 0)]",
+    "            for dr, dc in dir_map[piece]:",
+    "                nr, nc, step = r + dr, c + dc, 1",
+    "                while 1 <= nr <= 8 and 1 <= nc <= 8:  # <- [NEW] 沿著棋子允許的方向展開 8x8 棋盤內的所有可達步數",
+    "                    cand.append((r, c, dr, dc, step))",
+    "                    nr += dr",
+    "                    nc += dc",
+    "                    step += 1",
+    "            moves.append(cand)",
+    "",
+    "        def collides(",
+    "            a: Tuple[int, int, int, int, int],",
+    "            b: Tuple[int, int, int, int, int],",
+    "        ) -> bool:",
+    "            r1, c1, dr1, dc1, s1 = a",
+    "            r2, c2, dr2, dc2, s2 = b",
+    "            for t in range(1, max(s1, s2) + 1):  # <- [NEW] 逐秒模擬至兩顆棋子皆抵達終點為止，檢查是否發生碰撞",
+    "                t1 = t if t < s1 else s1  # <- [NEW] 抵達終點後保持靜止，有效移動秒數上限為步數 s1",
+    "                t2 = t if t < s2 else s2",
+    "                if r1 + dr1 * t1 == r2 + dr2 * t2 and c1 + dc1 * t1 == c2 + dc2 * t2:  # <- [NEW] 若同一秒兩顆棋子位於相同座標即判定碰撞",
+    "                    return True",
+    "            return False",
+    "",
+    "        chosen: List[Tuple[int, int, int, int, int]] = []",
+    "        count = 0",
+    "",
+    "        def backtrack(idx: int) -> None:",
+    "            nonlocal count",
+    "            if idx == n:",
+    "                count += 1",
+    "                return",
+    "            for move in moves[idx]:  # <- [MOD] 枚舉第 idx 顆棋子的所有預先展開移動軌跡",
+    "                if any(collides(move, prev) for prev in chosen):  # <- [MOD] 若候選軌跡與任一已擺放棋子在任意秒碰撞即剪枝跳過",
+    "                    continue",
+    "                chosen.append(move)  # <- [MOD] 將目前合法軌跡加入已選串列以施加約束",
+    "                backtrack(idx + 1)",
+    "                chosen.pop()  # <- [MOD] 回溯時移除目前軌跡以撤銷約束",
+    "",
+    "        backtrack(0)",
+    "        return count"
+  ],
+  "annotatedCode": "from typing import Dict, List, Tuple\n\n\nclass Solution:\n    def countCombinations(self, pieces: List[str], positions: List[List[int]]) -> int:\n        rook_dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))\n        bishop_dirs = ((1, 1), (1, -1), (-1, 1), (-1, -1))\n        dir_map: Dict[str, Tuple[Tuple[int, int], ...]] = {\n            \"rook\": rook_dirs,\n            \"bishop\": bishop_dirs,\n            \"queen\": rook_dirs + bishop_dirs,\n        }\n\n        n = len(pieces)\n        moves: List[List[Tuple[int, int, int, int, int]]] = []\n        for piece, (r, c) in zip(pieces, positions):\n            cand: List[Tuple[int, int, int, int, int]] = [(r, c, 0, 0, 0)]\n            for dr, dc in dir_map[piece]:\n                nr, nc, step = r + dr, c + dc, 1\n                [[new|while 1 <= nr <= 8 and 1 <= nc <= 8:|Expand all reachable step counts within the 8x8 board along allowed directions|沿著棋子允許的方向展開 8x8 棋盤內的所有可達步數]]\n                    cand.append((r, c, dr, dc, step))\n                    nr += dr\n                    nc += dc\n                    step += 1\n            moves.append(cand)\n\n        def collides(\n            a: Tuple[int, int, int, int, int],\n            b: Tuple[int, int, int, int, int],\n        ) -> bool:\n            r1, c1, dr1, dc1, s1 = a\n            r2, c2, dr2, dc2, s2 = b\n            [[new|for t in range(1, max(s1, s2) + 1):|Simulate second by second until both pieces reach their destinations|逐秒模擬至兩顆棋子皆抵達終點為止，檢查是否發生碰撞]]\n                [[new|t1 = t if t < s1 else s1|Clamp elapsed time to step count so a piece remains stationary after arriving|抵達終點後保持靜止，有效移動秒數上限為步數 s1]]\n                t2 = t if t < s2 else s2\n                [[new|if r1 + dr1 * t1 == r2 + dr2 * t2 and c1 + dc1 * t1 == c2 + dc2 * t2:|Detect collision when both pieces occupy the same square at the same second|若同一秒兩顆棋子位於相同座標即判定碰撞]]\n                    return True\n            return False\n\n        chosen: List[Tuple[int, int, int, int, int]] = []\n        count = 0\n\n        def backtrack(idx: int) -> None:\n            nonlocal count\n            if idx == n:\n                count += 1\n                return\n            [[mod|for move in moves[idx]:|Iterate over all precomputed trajectories for piece idx|枚舉第 idx 顆棋子的所有預先展開移動軌跡]]\n                [[mod|if any(collides(move, prev) for prev in chosen):|Prune immediately if the candidate trajectory collides with any placed piece|若候選軌跡與任一已擺放棋子在任意秒碰撞即剪枝跳過]]\n                    continue\n                [[mod|chosen.append(move)|Record the valid trajectory to enforce collision constraints|將目前合法軌跡加入已選串列以施加約束]]\n                backtrack(idx + 1)\n                [[mod|chosen.pop()|Remove the trajectory when backtracking to undo constraints|回溯時移除目前軌跡以撤銷約束]]\n\n        backtrack(0)\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "pieces": [
+          "rook"
+        ],
+        "positions": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "pieces": [
+          "queen"
+        ],
+        "positions": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "pieces": [
+          "bishop"
+        ],
+        "positions": [
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "pieces": [
+          "rook",
+          "rook"
+        ],
+        "positions": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 196
+    },
+    {
+      "input": {
+        "pieces": [
+          "queen",
+          "bishop"
+        ],
+        "positions": [
+          [
+            5,
+            7
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 281
+    },
+    {
+      "input": {
+        "pieces": [
+          "rook",
+          "rook",
+          "bishop",
+          "bishop"
+        ],
+        "positions": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": 10648
+    }
+  ]
+}

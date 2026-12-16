@@ -1,0 +1,215 @@
+{
+  "problemId": 2071,
+  "titleSlug": "maximum-number-of-tasks-you-can-assign",
+  "title": "Maximum Number of Tasks You Can Assign",
+  "titleZh": "你可以安排的最多任務數目",
+  "difficulty": "Hard",
+  "rating": 2648.2,
+  "contest": "Biweekly Contest 65",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-tasks-you-can-assign/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Greedy",
+    "Queue",
+    "Sorting",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "variableMapping": {
+    "tasks": "遞增排序後的任務力量需求陣列",
+    "workers": "遞增排序後的工人力量陣列",
+    "pills": "可分配的神奇藥丸總數",
+    "strength": "每顆藥丸可提升的力量值",
+    "m": "工人總數",
+    "is_feasible": "單調可行性檢查函式，驗證是否能完成指定數目的任務",
+    "k": "當前測試嘗試完成的任務數目",
+    "rem_pills": "驗算過程中剩餘可用的藥丸數目",
+    "q": "存放服藥後可勝任任務之候選工人的雙端佇列，由強至弱排列",
+    "idx": "由最強工人往回掃描的指標索引",
+    "task": "當前從難到易配對中的任務力量需求",
+    "left": "半開搜尋區間的左邊界，收斂後減 1 即為最大可完成任務數",
+    "right": "半開搜尋區間的右邊界（不含），初始為最大可能任務數加 1",
+    "mid": "當前二分搜尋測試的候選完成任務數目"
+  },
+  "complexity": {
+    "time": "O(n log n + m log m)",
+    "space": "O(n + m)"
+  },
+  "summary": "若能完成 k 項任務，則任意少於 k 項也必然可行，因此可在答案值域 [0, min(n, m)] 上套用最大化可行解二分搜尋（solution-space_2）。先將任務需求與工人力量遞增排序，驗算 k 項任務時必定選擇最容易的 k 項任務與最強的 k 名工人；接著由難到易遍歷這 k 項任務，以單調雙端佇列維護服藥後可勝任當前任務的候選工人（前端最強、尾端最弱）。若前端工人不需藥丸即可勝任則直接從前端出列，否則消耗一顆藥丸並從尾端移除最弱的合格工人，以保留較強戰力應對後續較簡單任務。整體時間複雜度為 O(n log n + m log m)，額外空間複雜度為 O(n + m)。",
+  "entryPoint": "maxTaskAssign",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import Deque, List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxTaskAssign(self, tasks: List[int], workers: List[int], pills: int, strength: int) -> int:",
+    "        tasks.sort()  # <- [NEW] 遞增排序任務與工人陣列，驗算 k 項時只需配對最容易的 k 項與最強的 k 人",
+    "        workers.sort()",
+    "        m = len(workers)",
+    "",
+    "        def is_feasible(k: int) -> bool:  # <- [NEW] 可行性檢查：由難到易配對前 k 項最容易任務與最強的 k 名工人",
+    "            rem_pills = pills",
+    "            q: Deque[int] = deque()",
+    "            idx = m - 1",
+    "            for i in range(k - 1, -1, -1):",
+    "                task = tasks[i]",
+    "                while idx >= m - k and workers[idx] + strength >= task:  # <- [NEW] 將服藥後可勝任當前任務的候選工人依力量由強至弱加入佇列尾端",
+    "                    q.append(workers[idx])",
+    "                    idx -= 1",
+    "                if not q:",
+    "                    return False",
+    "                if q[0] >= task:  # <- [NEW] 若佇列前端最強工人不需藥丸即可勝任，直接出列以保留藥丸",
+    "                    q.popleft()",
+    "                elif rem_pills > 0:  # <- [NEW] 若均需服藥且尚有藥丸，將藥丸分給佇列尾端最弱的合格工人",
+    "                    q.pop()",
+    "                    rem_pills -= 1",
+    "                else:",
+    "                    return False",
+    "            return True",
+    "",
+    "        left, right = 0, min(len(tasks), m) + 1  # <- [MOD] 設定半開搜尋區間 [0, min(n, m) + 1)，搜尋最大可完成任務數 k",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left - 1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import Deque, List\n\n\nclass Solution:\n    def maxTaskAssign(self, tasks: List[int], workers: List[int], pills: int, strength: int) -> int:\n        [[new|tasks.sort()|Sort tasks and workers ascending to pair the k easiest tasks with the k strongest workers|遞增排序任務與工人陣列，驗算 k 項時只需配對最容易的 k 項與最強的 k 人]]\n        workers.sort()\n        m = len(workers)\n\n        [[new|def is_feasible(k: int) -> bool:|Feasibility check: greedily match the k easiest tasks hardest-first against the k strongest workers|可行性檢查：由難到易配對前 k 項最容易任務與最強的 k 名工人]]\n            rem_pills = pills\n            q: Deque[int] = deque()\n            idx = m - 1\n            for i in range(k - 1, -1, -1):\n                task = tasks[i]\n                [[new|while idx >= m - k and workers[idx] + strength >= task:|Push eligible workers (with pill) in descending strength order to the deque|將服藥後可勝任當前任務的候選工人依力量由強至弱加入佇列尾端]]\n                    q.append(workers[idx])\n                    idx -= 1\n                if not q:\n                    return False\n                [[new|if q[0] >= task:|Use the strongest available worker without a pill when possible|若佇列前端最強工人不需藥丸即可勝任，直接出列以保留藥丸]]\n                    q.popleft()\n                [[new|elif rem_pills > 0:|Otherwise give a pill to the weakest eligible worker at the back of the deque|若均需服藥且尚有藥丸，將藥丸分給佇列尾端最弱的合格工人]]\n                    q.pop()\n                    rem_pills -= 1\n                else:\n                    return False\n            return True\n\n        left, right = [[mod|0, min(len(tasks), m) + 1|Set half-open search range [0, min(n, m) + 1) for maximum feasible tasks k|設定半開搜尋區間 [0, min(n, m) + 1)，搜尋最大可完成任務數 k]]\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        return left - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "tasks": [
+          3,
+          2,
+          1
+        ],
+        "workers": [
+          0,
+          3,
+          3
+        ],
+        "pills": 1,
+        "strength": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "tasks": [
+          5,
+          4
+        ],
+        "workers": [
+          0,
+          0,
+          0
+        ],
+        "pills": 1,
+        "strength": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "tasks": [
+          10,
+          15,
+          30
+        ],
+        "workers": [
+          0,
+          10,
+          10,
+          10,
+          10
+        ],
+        "pills": 3,
+        "strength": 10
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "tasks": [
+          5,
+          9,
+          8,
+          5,
+          9
+        ],
+        "workers": [
+          1,
+          6,
+          4,
+          2,
+          6
+        ],
+        "pills": 0,
+        "strength": 5
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "tasks": [
+          10,
+          20
+        ],
+        "workers": [
+          1,
+          2,
+          3
+        ],
+        "pills": 2,
+        "strength": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "tasks": [
+          5,
+          9,
+          8,
+          5,
+          9
+        ],
+        "workers": [
+          1,
+          6,
+          4,
+          2,
+          6
+        ],
+        "pills": 1,
+        "strength": 5
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "tasks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "workers": [
+          1,
+          2
+        ],
+        "pills": 1,
+        "strength": 1
+      },
+      "expected": 2
+    }
+  ]
+}

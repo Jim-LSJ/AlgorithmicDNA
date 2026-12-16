@@ -1,0 +1,311 @@
+{
+  "problemId": 2080,
+  "titleSlug": "range-frequency-queries",
+  "title": "Range Frequency Queries",
+  "titleZh": "區間內查詢數字的頻率",
+  "difficulty": "Medium",
+  "rating": 1702.4,
+  "contest": "Weekly Contest 268",
+  "leetcodeUrl": "https://leetcode.com/problems/range-frequency-queries/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Design",
+    "Segment Tree"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "self.pos": "雜湊表，將每個數值映射至其於原始陣列中所有出現索引的嚴格遞增列表",
+    "arr": "初始化傳入的整數陣列",
+    "indices": "目標數值在原始陣列中所有出現位置的遞增索引列表",
+    "left": "查詢閉區間的左邊界索引，於下界二分搜尋中亦表示左指標",
+    "right": "查詢閉區間的右邊界索引，於下界二分搜尋中亦表示右指標",
+    "value": "欲查詢出現頻率的目標數值",
+    "lo": "首個大於等於查詢左邊界的索引位置",
+    "hi": "首個嚴格大於查詢右邊界的索引位置",
+    "mid": "二分搜尋中點索引"
+  },
+  "complexity": {
+    "time": "O(n) init, O(log n) query",
+    "space": "O(n)"
+  },
+  "summary": "在初始化階段以 O(n) 時間遍歷陣列 arr，利用雜湊表 self.pos 將每個數值映射至其出現位置的索引列表；由於按索引由小到大依序加入，每個數值對應的索引列表天然保持嚴格遞增。每次呼叫 query(left, right, value) 時，先從 self.pos 取出 value 對應的索引列表 indices，若不存在則直接回傳 0；否則套用下界二分搜尋（Lower Bound）模板，分別計算第一個大於等於 left 的位置 lo 與第一個大於等於 right + 1（即嚴格大於 right）的位置 hi，兩者差值 hi - lo 即為 value 在閉區間 [left, right] 內的出現頻率。初始化時間複雜度 O(n)，單次查詢時間複雜度 O(log n)，空間複雜度 O(n)。",
+  "entryPoint": "RangeFreqQuery",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class RangeFreqQuery:",
+    "    def __init__(self, arr: List[int]):",
+    "        self.pos: Dict[int, List[int]] = defaultdict(list)  # <- [NEW] 建立雜湊表將每個數值映射至其出現位置的遞增索引列表",
+    "        for i, val in enumerate(arr):",
+    "            self.pos[val].append(i)  # <- [NEW] 依序記錄各數值出現的索引位置，天然維持遞增順序",
+    "",
+    "    def _lower_bound(self, nums: List[int], target: int) -> int:",
+    "        left, right = 0, len(nums)",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if nums[mid] < target:",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left",
+    "",
+    "    def query(self, left: int, right: int, value: int) -> int:",
+    "        indices = self.pos.get(value)  # <- [NEW] 取得目標數值對應的有序索引列表",
+    "        if not indices:",
+    "            return 0",
+    "        lo = self._lower_bound(indices, left)  # <- [MOD] 以自訂下界二分搜尋找出首個大於等於 left 的位置",
+    "        hi = self._lower_bound(indices, right + 1)  # <- [MOD] 以 right + 1 執行下界二分搜尋，等價於首個嚴格大於 right 的上界位置",
+    "        return hi - lo  # <- [NEW] 兩邊界索引差值即為閉區間 [left, right] 內的出現頻率"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass RangeFreqQuery:\n    def __init__(self, arr: List[int]):\n        self.pos: Dict[int, List[int]] = [[new|defaultdict(list)|Map each value to a sorted list of its occurrence indices|建立雜湊表將每個數值映射至其出現位置的遞增索引列表]]\n        for i, val in enumerate(arr):\n            [[new|self.pos[val].append(i)|Append each index in ascending order so every list stays sorted|依序記錄各數值出現的索引位置，天然維持遞增順序]]\n\n    def _lower_bound(self, nums: List[int], target: int) -> int:\n        left, right = 0, len(nums)\n        while left < right:\n            mid = left + (right - left) // 2\n            if nums[mid] < target:\n                left = mid + 1\n            else:\n                right = mid\n        return left\n\n    def query(self, left: int, right: int, value: int) -> int:\n        [[new|indices = self.pos.get(value)|Look up the sorted index list for the queried value|取得目標數值對應的有序索引列表]]\n        if not indices:\n            return 0\n        [[mod|lo = self._lower_bound(indices, left)|Find the first occurrence index greater than or equal to left|以自訂下界二分搜尋找出首個大於等於 left 的位置]]\n        [[mod|hi = self._lower_bound(indices, right + 1)|Find the first occurrence index strictly greater than right via lower bound on right + 1|以 right + 1 執行下界二分搜尋，等價於首個嚴格大於 right 的上界位置]]\n        [[new|return hi - lo|Count occurrences within [left, right] as the difference of bounds|兩邊界索引差值即為閉區間 [left, right] 內的出現頻率]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeFreqQuery",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              12,
+              33,
+              4,
+              56,
+              22,
+              2,
+              34,
+              33,
+              22,
+              12,
+              34,
+              56
+            ]
+          ],
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            0,
+            11,
+            33
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeFreqQuery",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              1,
+              2,
+              3,
+              2,
+              1
+            ]
+          ],
+          [
+            0,
+            4,
+            99
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            4,
+            4,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeFreqQuery",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              7
+            ]
+          ],
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            0,
+            0,
+            8
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeFreqQuery",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          ],
+          [
+            0,
+            4,
+            5
+          ],
+          [
+            1,
+            3,
+            5
+          ],
+          [
+            2,
+            2,
+            5
+          ],
+          [
+            0,
+            4,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        5,
+        3,
+        1,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "RangeFreqQuery",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query",
+          "query"
+        ],
+        "args": [
+          [
+            [
+              10,
+              20,
+              10,
+              30,
+              10,
+              20,
+              10
+            ]
+          ],
+          [
+            0,
+            6,
+            10
+          ],
+          [
+            1,
+            5,
+            10
+          ],
+          [
+            2,
+            4,
+            10
+          ],
+          [
+            2,
+            3,
+            10
+          ],
+          [
+            3,
+            3,
+            10
+          ],
+          [
+            1,
+            5,
+            20
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        4,
+        2,
+        2,
+        1,
+        0,
+        2
+      ]
+    }
+  ]
+}

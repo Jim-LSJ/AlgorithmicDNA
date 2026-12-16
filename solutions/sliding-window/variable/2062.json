@@ -1,0 +1,124 @@
+{
+  "problemId": 2062,
+  "titleSlug": "count-vowel-substrings-of-a-string",
+  "title": "Count Vowel Substrings of a String",
+  "titleZh": "統計字串中的母音子字串",
+  "difficulty": "Easy",
+  "rating": 1458.4,
+  "contest": "Weekly Contest 266",
+  "leetcodeUrl": "https://leetcode.com/problems/count-vowel-substrings-of-a-string/",
+  "officialTags": [
+    "Hash Table",
+    "String"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "word": "輸入的小寫英文字串",
+    "vowels": "包含五個英文母音字元的集合",
+    "limit": "輔助函式允許視窗內最多包含的不同母音種類數",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "window": "記錄目前視窗內各母音出現次數的雜湊表",
+    "ch": "右指標目前掃描到的字元",
+    "left_ch": "收縮視窗時準備移出的左邊界字元",
+    "count": "累計最多包含指定種類數母音的連續子字串總數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求統計字串中僅由母音組成且同時包含全部五種母音（a, e, i, o, u）的連續子字串總數。可套用可變長度滑動視窗計數模板（variable_1.py），透過排容原理將「恰含 5 種母音」拆解為 count_at_most(5) - count_at_most(4)。在輔助函式 count_at_most 中，右指標掃描字元時若遇到非母音則清空雜湊表並將左邊界重設為 right + 1；若為母音則累加計數，當視窗內不同母音種類數超過上限時收縮左邊界，並於字元計數歸零時刪除對應鍵值。每次迭代累加 right - left + 1 即為以當前索引結尾的合法子字串數，最後回傳兩次呼叫的差值。因母音種類至多 5 種，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "countVowelSubstrings",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class Solution:",
+    "    def countVowelSubstrings(self, word: str) -> int:",
+    "        vowels = set(\"aeiou\")",
+    "",
+    "        def count_at_most(limit: int) -> int:",
+    "            left = 0",
+    "            window = defaultdict(int)  # <- [MOD] 改用雜湊表記錄視窗內各母音的出現次數，取代原本的數值總和",
+    "            count = 0",
+    "",
+    "            for right in range(len(word)):",
+    "                ch = word[right]",
+    "                if ch not in vowels:  # <- [NEW] 遇到非母音字元時重置滑動視窗，確保子字串僅包含母音",
+    "                    window.clear()",
+    "                    left = right + 1",
+    "                    continue",
+    "",
+    "                # expand",
+    "                window[ch] += 1",
+    "",
+    "                # shrink",
+    "                while len(window) > limit:  # <- [MOD] 當視窗內不同母音種類數超過上限時收縮左邊界",
+    "                    left_ch = word[left]",
+    "                    window[left_ch] -= 1",
+    "                    if window[left_ch] == 0:",
+    "                        del window[left_ch]  # <- [NEW] 計數歸零時刪除對應鍵值，維持不同母音種類數的準確性",
+    "                    left += 1",
+    "",
+    "                # update",
+    "                count += right - left + 1",
+    "",
+    "            return count",
+    "",
+    "        return count_at_most(5) - count_at_most(4)  # <- [NEW] 以排容原理相減：恰含 5 種母音等於最多 5 種減去最多 4 種"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass Solution:\n    def countVowelSubstrings(self, word: str) -> int:\n        vowels = set(\"aeiou\")\n\n        def count_at_most(limit: int) -> int:\n            left = 0\n            [[mod|window = defaultdict(int)|Track vowel frequencies in the window instead of a running sum|改用雜湊表記錄視窗內各母音的出現次數，取代原本的數值總和]]\n            count = 0\n\n            for right in range(len(word)):\n                ch = word[right]\n                [[new|if ch not in vowels:|Reset the sliding window whenever a consonant breaks the vowel substring|遇到非母音字元時重置滑動視窗，確保子字串僅包含母音]]\n                    window.clear()\n                    left = right + 1\n                    continue\n\n                # expand\n                window[ch] += 1\n\n                # shrink\n                [[mod|while len(window) > limit:|Shrink window while distinct vowel count exceeds limit|當視窗內不同母音種類數超過上限時收縮左邊界]]\n                    left_ch = word[left]\n                    window[left_ch] -= 1\n                    if window[left_ch] == 0:\n                        [[new|del window[left_ch]|Remove vowel key once its count drops to zero so len(window) stays accurate|計數歸零時刪除對應鍵值，維持不同母音種類數的準確性]]\n                    left += 1\n\n                # update\n                count += right - left + 1\n\n            return count\n\n        [[new|return count_at_most(5) - count_at_most(4)|Compute exact 5 distinct vowels via at_most(5) minus at_most(4)|以排容原理相減：恰含 5 種母音等於最多 5 種減去最多 4 種]]\n",
+  "testCases": [
+    {
+      "input": {
+        "word": "aeiouu"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "unicornarihan"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "cuaieuouac"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "word": "aeio"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "bcdfg"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "uoiea"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "aaeeiioouu"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "word": "aeioubaeiouu"
+      },
+      "expected": 3
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "problemId": 2045,
+  "titleSlug": "second-minimum-time-to-reach-destination",
+  "title": "Second Minimum Time to Reach Destination",
+  "titleZh": "到達目的地的第二短時間",
+  "difficulty": "Hard",
+  "rating": 2201.6,
+  "contest": "Weekly Contest 263",
+  "leetcodeUrl": "https://leetcode.com/problems/second-minimum-time-to-reach-destination/",
+  "officialTags": [
+    "Breadth-First Search",
+    "Graph Theory",
+    "Shortest Path",
+    "Dijkstra's Algorithm",
+    "K Shortest Path"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "城市頂點總數（編號 1 到 n）",
+    "edges": "無向邊列表，每條邊連接兩個頂點",
+    "time": "通過任意一條邊所需的時間",
+    "change": "交通號誌綠燈與紅燈切換的時間間隔",
+    "graph": "無向圖的鄰接表（1-indexed）",
+    "dist1": "起點 1 到各頂點的最短邊數（取代模板的已造訪陣列）",
+    "dist2": "起點 1 到各頂點的嚴格次短邊數",
+    "queue": "BFS 佇列，存放 (頂點, 已走邊數) 狀態",
+    "node": "當前從佇列取出的頂點",
+    "d": "抵達當前頂點已走的邊數",
+    "nd": "前往相鄰頂點的下一步邊數",
+    "neighbor": "當前頂點的相鄰頂點",
+    "ans": "模擬走完次短邊數後的累計總耗時"
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)"
+  },
+  "summary": "本題套用佇列式廣度優先搜尋模板（graph/bfs_1）。由於每條邊的通行時間皆固定為 time，且每次出發前的紅燈等待時間隨抵達時間單調非遞減，經過每條邊後總耗時必嚴格遞增，因此從頂點 1 到頂點 n 的嚴格次短抵達時間，必定對應嚴格次短的經過邊數 dist2[n]。演算法將模板的已造訪陣列改為記錄各頂點的最短邊數 dist1 與嚴格次短邊數 dist2，並在佇列中存放 (node, d) 狀態：當某頂點首次抵達時更新 dist1，當首次以嚴格大於 dist1 的邊數抵達時更新 dist2，每個頂點最多進入佇列兩次，一旦求得 dist2[n] 即可提早結束搜尋。最後再依交通號誌規則模擬走過 dist2[n] 條邊：每次出發前若 (ans // change) % 2 == 1 表示遇到紅燈，便加上剩餘等待時間 change - (ans % change) 後再加上通行時間 time，最終回傳累計總耗時 ans。",
+  "entryPoint": "secondMinimum",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def secondMinimum(self, n: int, edges: List[List[int]], time: int, change: int) -> int:",
+    "        graph: List[List[int]] = [[] for _ in range(n + 1)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        dist1, dist2 = [-1] * (n + 1), [-1] * (n + 1)  # <- [MOD] 以最短邊數與嚴格次短邊數陣列取代單一已造訪標記",
+    "        dist1[1] = 0",
+    "        queue = deque([(1, 0)])  # <- [MOD] 佇列改存 (頂點, 已走邊數) 以區分最短與嚴格次短路徑",
+    "",
+    "        while queue and dist2[n] == -1:  # <- [MOD] 一旦找到終點 n 的嚴格次短邊數即提早結束搜尋",
+    "            node, d = queue.popleft()",
+    "            nd = d + 1",
+    "            for neighbor in graph[node]:",
+    "                if dist1[neighbor] == -1:",
+    "                    dist1[neighbor] = nd",
+    "                    queue.append((neighbor, nd))",
+    "                elif dist2[neighbor] == -1 and nd > dist1[neighbor]:  # <- [NEW] 僅當邊數嚴格大於最短邊數時，記錄為次短邊數並入隊",
+    "                    dist2[neighbor] = nd",
+    "                    queue.append((neighbor, nd))",
+    "",
+    "        ans = 0  # <- [NEW] 依交通號誌週期模擬走過次短邊數所需的累計時間",
+    "        for _ in range(dist2[n]):",
+    "            if (ans // change) % 2 == 1:  # <- [NEW] 奇數週期為紅燈，出發前須等待至下一個綠燈",
+    "                ans += change - (ans % change)  # <- [NEW] 補上等待至綠燈的剩餘時間",
+    "            ans += time",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def secondMinimum(self, n: int, edges: List[List[int]], time: int, change: int) -> int:\n        graph: List[List[int]] = [[] for _ in range(n + 1)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[mod|dist1, dist2 = [-1] * (n + 1), [-1] * (n + 1)|Track shortest and strictly second-shortest hop counts instead of a single visited array|以最短邊數與嚴格次短邊數陣列取代單一已造訪標記]]\n        dist1[1] = 0\n        [[mod|queue = deque([(1, 0)])|Store (node, hops) pairs in the queue to distinguish first and second shortest paths|佇列改存 (頂點, 已走邊數) 以區分最短與嚴格次短路徑]]\n\n        [[mod|while queue and dist2[n] == -1:|Stop BFS early once the strictly second-shortest hop count to n is found|一旦找到終點 n 的嚴格次短邊數即提早結束搜尋]]\n            node, d = queue.popleft()\n            nd = d + 1\n            for neighbor in graph[node]:\n                if dist1[neighbor] == -1:\n                    dist1[neighbor] = nd\n                    queue.append((neighbor, nd))\n                [[new|elif dist2[neighbor] == -1 and nd > dist1[neighbor]:|Record strictly greater hop count as dist2 and enqueue at most twice per node|僅當邊數嚴格大於最短邊數時，記錄為次短邊數並入隊]]\n                    dist2[neighbor] = nd\n                    queue.append((neighbor, nd))\n\n        [[new|ans = 0|Simulate elapsed time over dist2[n] hops under the traffic signal rule|依交通號誌週期模擬走過次短邊數所需的累計時間]]\n        for _ in range(dist2[n]):\n            [[new|if (ans // change) % 2 == 1:|Odd intervals are red lights; wait until the next green light before departing|奇數週期為紅燈，出發前須等待至下一個綠燈]]\n                [[new|ans += change - (ans % change)|Add remaining wait time until the signal turns green|補上等待至綠燈的剩餘時間]]\n            ans += time\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "time": 3,
+        "change": 5
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            1,
+            2
+          ]
+        ],
+        "time": 3,
+        "change": 2
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "time": 2,
+        "change": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "time": 4,
+        "change": 100
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "time": 1,
+        "change": 2
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "time": 5,
+        "change": 3
+      },
+      "expected": 17
+    }
+  ]
+}

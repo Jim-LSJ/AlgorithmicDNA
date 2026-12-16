@@ -1,0 +1,149 @@
+{
+  "problemId": 2060,
+  "titleSlug": "check-if-an-original-string-exists-given-two-encoded-strings",
+  "title": "Check if an Original String Exists Given Two Encoded Strings",
+  "titleZh": "同源字串檢測",
+  "difficulty": "Hard",
+  "rating": 2803.8,
+  "contest": "Weekly Contest 265",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-an-original-string-exists-given-two-encoded-strings/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s1": "第一個編碼字串",
+    "s2": "第二個編碼字串",
+    "n1": "第一個編碼字串的長度",
+    "n2": "第二個編碼字串的長度",
+    "dfs": "記憶化搜尋函式，回傳從目前狀態是否能配對出同源原字串",
+    "i": "第一個編碼字串目前的讀取索引",
+    "j": "第二個編碼字串目前的讀取索引",
+    "diff": "兩編碼字串已展開的長度差值（正數代表前者領先的萬用字元數，負數代表後者領先）",
+    "val": "連續數字區段解析出的展開長度",
+    "k": "掃描連續數字區段時的目前索引"
+  },
+  "complexity": {
+    "time": "O(n1 * n2 * D)",
+    "space": "O(n1 * n2 * D)"
+  },
+  "summary": "採用由上而下的記憶化動態規劃（`@lru_cache(None)`），定義狀態 `dfs(i, j, diff)` 表示分別讀到 `s1[i:]` 與 `s2[j:]`，且目前兩邊已展開長度的差值為 `diff`（`diff > 0` 表示 `s1` 尚有 `diff` 個萬用字元領先 `s2`，`diff < 0` 表示 `s2` 領先 `-diff` 個萬用字元）時，是否存在合法的原字串。當 `diff == 0` 且兩邊當前字元為相同字母時可同步前進；當 `diff <= 0` 時推進 `s1`（若為數字則枚舉 1 至 3 位連續數字累加 `diff + val`，若為字母且 `diff < 0` 則抵銷 1 個萬用字元 `diff + 1`）；當 `diff >= 0` 時對稱推進 `s2`（數字扣減 `diff - val`，字母在 `diff > 0` 時抵銷 `diff - 1`）。由於連續數字最多 3 位，差值範圍被限制在 `|diff| <= 999`（`D <= 2000`），且每個狀態僅進行常數次轉移，時間與空間複雜度皆為 `O(n1 * n2 * D)`。",
+  "entryPoint": "possiblyEquals",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def possiblyEquals(self, s1: str, s2: str) -> bool:",
+    "        n1, n2 = len(s1), len(s2)",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(i: int, j: int, diff: int) -> bool:  # <- [NEW] 記憶化狀態 (i, j, diff) 追蹤未抵銷的萬用字元長度差",
+    "            if i == n1 and j == n2:",
+    "                return diff == 0  # <- [NEW] 兩字串皆走訪完畢時，須滿足長度差歸零",
+    "",
+    "            if diff == 0 and i < n1 and j < n2 and s1[i] == s2[j] and not s1[i].isdigit():  # <- [NEW] 長度對齊且同為相同字母時同步推進",
+    "                if dfs(i + 1, j + 1, 0):",
+    "                    return True",
+    "",
+    "            if diff <= 0 and i < n1:",
+    "                if s1[i].isdigit():",
+    "                    val = 0",
+    "                    k = i",
+    "                    while k < n1 and s1[k].isdigit():",
+    "                        val = val * 10 + int(s1[k])",
+    "                        if dfs(k + 1, j, diff + val):  # <- [NEW] 枚舉 s1 連續數字切分並累加萬用字元長度",
+    "                            return True",
+    "                        k += 1",
+    "                elif diff < 0:",
+    "                    if dfs(i + 1, j, diff + 1):  # <- [NEW] s2 領先時以 s1 字母抵銷 1 個萬用字元",
+    "                        return True",
+    "",
+    "            if diff >= 0 and j < n2:",
+    "                if s2[j].isdigit():",
+    "                    val = 0",
+    "                    k = j",
+    "                    while k < n2 and s2[k].isdigit():",
+    "                        val = val * 10 + int(s2[k])",
+    "                        if dfs(i, k + 1, diff - val):  # <- [NEW] 枚舉 s2 連續數字切分並扣減萬用字元長度",
+    "                            return True",
+    "                        k += 1",
+    "                elif diff > 0:",
+    "                    if dfs(i, j + 1, diff - 1):  # <- [NEW] s1 領先時以 s2 字母抵銷 1 個萬用字元",
+    "                        return True",
+    "",
+    "            return False",
+    "",
+    "        return dfs(0, 0, 0)"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def possiblyEquals(self, s1: str, s2: str) -> bool:\n        n1, n2 = len(s1), len(s2)\n\n        @lru_cache(None)\n        [[new|def dfs(i: int, j: int, diff: int) -> bool:|Memoized DP state (i, j, diff) tracking pending wildcard length difference|記憶化狀態 (i, j, diff) 追蹤未抵銷的萬用字元長度差]]\n            if i == n1 and j == n2:\n                [[new|return diff == 0|Valid match when both strings end with zero pending offset|兩字串皆走訪完畢時，須滿足長度差歸零]]\n\n            [[new|if diff == 0 and i < n1 and j < n2 and s1[i] == s2[j] and not s1[i].isdigit():|Advance both indices on matching literal letters when aligned|長度對齊且同為相同字母時同步推進]]\n                if dfs(i + 1, j + 1, 0):\n                    return True\n\n            if diff <= 0 and i < n1:\n                if s1[i].isdigit():\n                    val = 0\n                    k = i\n                    while k < n1 and s1[k].isdigit():\n                        val = val * 10 + int(s1[k])\n                        [[new|if dfs(k + 1, j, diff + val):|Expand 1 to 3 consecutive digits in s1 into pending wildcards|枚舉 s1 連續數字切分並累加萬用字元長度]]\n                            return True\n                        k += 1\n                elif diff < 0:\n                    [[new|if dfs(i + 1, j, diff + 1):|Consume one literal letter in s1 against s2's pending wildcard|s2 領先時以 s1 字母抵銷 1 個萬用字元]]\n                        return True\n\n            if diff >= 0 and j < n2:\n                if s2[j].isdigit():\n                    val = 0\n                    k = j\n                    while k < n2 and s2[k].isdigit():\n                        val = val * 10 + int(s2[k])\n                        [[new|if dfs(i, k + 1, diff - val):|Expand 1 to 3 consecutive digits in s2 into pending wildcards|枚舉 s2 連續數字切分並扣減萬用字元長度]]\n                            return True\n                        k += 1\n                elif diff > 0:\n                    [[new|if dfs(i, j + 1, diff - 1):|Consume one literal letter in s2 against s1's pending wildcard|s1 領先時以 s2 字母抵銷 1 個萬用字元]]\n                        return True\n\n            return False\n\n        return dfs(0, 0, 0)",
+  "testCases": [
+    {
+      "input": {
+        "s1": "internationalization",
+        "s2": "i18n"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "l123e",
+        "s2": "44"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "a5b",
+        "s2": "c5b"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "112s",
+        "s2": "g841"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "ab",
+        "s2": "a2"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "111",
+        "s2": "55a55"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "999a999",
+        "s2": "999b999"
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s1": "9a9",
+        "s2": "9b9"
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s1": "a99b",
+        "s2": "1991"
+      },
+      "expected": true
+    }
+  ]
+}

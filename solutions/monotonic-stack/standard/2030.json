@@ -1,0 +1,135 @@
+{
+  "problemId": 2030,
+  "titleSlug": "smallest-k-length-subsequence-with-occurrences-of-a-letter",
+  "title": "Smallest K-Length Subsequence With Occurrences of a Letter",
+  "titleZh": "含特定字母的最小子序列",
+  "difficulty": "Hard",
+  "rating": 2561.8,
+  "contest": "Weekly Contest 261",
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-k-length-subsequence-with-occurrences-of-a-letter/",
+  "officialTags": [
+    "String",
+    "Stack",
+    "Greedy",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "k": "目標子序列的規定長度",
+    "letter": "必須至少出現指定次數的特定字元",
+    "repetition": "特定字元在子序列中至少須出現的次數",
+    "n": "輸入字串的總長度",
+    "rem_letter": "尚未處理區段中特定字元的剩餘數量",
+    "in_stack": "目前已放入堆疊中的特定字元數量",
+    "stack": "維護字典序最小子序列的單調遞增堆疊",
+    "i": "當前遍歷到的字元索引",
+    "ch": "當前遍歷到的字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(k)"
+  },
+  "summary": "採用單調遞增堆疊（Monotonic Stack）搭配貪婪策略，在線性時間內建構長度為 k 且至少包含 repetition 個指定字元 letter 的字典序最小子序列。演算法先統計字串中 letter 的總數作為剩餘可用數量 rem_letter，並以 in_stack 記錄堆疊內已有的 letter 數量。由左至右遍歷字串索引 i 與字元 ch 時，若堆疊頂端字元大於 ch，需同時滿足兩項不變量才彈出：其一為 len(stack) + (n - i) > k，確保彈出後仍有足夠字元湊滿長度 k；其二為若頂端字元是 letter，則須滿足 in_stack + rem_letter > repetition，確保剩餘與堆疊內的 letter 總數仍足以達成要求。彈出結束後，僅在堆疊長度小於 k，且 ch 為 letter 或剩餘空位 k - len(stack) 大於尚缺的 letter 數量 repetition - in_stack 時，才將 ch 壓入堆疊，以預留足夠位置給後續必要的 letter。每個字元至多進出堆疊各一次，時間複雜度為 O(n)，空間複雜度為 O(k)。",
+  "entryPoint": "smallestSubsequence",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def smallestSubsequence(self, s: str, k: int, letter: str, repetition: int) -> str:",
+    "        n = len(s)",
+    "        rem_letter = s.count(letter)  # <- [NEW] 預先統計字元 letter 在字串中的剩餘出現次數",
+    "        in_stack = 0",
+    "        stack: List[str] = []",
+    "        for i, ch in enumerate(s):",
+    "            while stack and stack[-1] > ch and len(stack) + (n - i) > k and (stack[-1] != letter or in_stack + rem_letter > repetition):  # <- [MOD] 僅在剩餘字元足夠湊滿長度 k 且剩餘與堆疊內的 letter 總數仍大於 repetition 時才彈出",
+    "                if stack.pop() == letter:",
+    "                    in_stack -= 1",
+    "            if len(stack) < k and (ch == letter or k - len(stack) > repetition - in_stack):  # <- [NEW] 僅在堆疊未滿 k，且當前字元為 letter 或剩餘空位大於還缺少的 letter 數量時才壓入",
+    "                stack.append(ch)",
+    "                if ch == letter:",
+    "                    in_stack += 1",
+    "            if ch == letter:",
+    "                rem_letter -= 1",
+    "        return \"\".join(stack)"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def smallestSubsequence(self, s: str, k: int, letter: str, repetition: int) -> str:\n        n = len(s)\n        [[new|rem_letter = s.count(letter)|Pre-count remaining occurrences of letter in s|預先統計字元 letter 在字串中的剩餘出現次數]]\n        in_stack = 0\n        stack: List[str] = []\n        for i, ch in enumerate(s):\n            while stack and stack[-1] > ch [[mod|and len(stack) + (n - i) > k and (stack[-1] != letter or in_stack + rem_letter > repetition)|Only pop when enough characters remain for length k and enough letters remain for repetition|僅在剩餘字元足夠湊滿長度 k 且剩餘與堆疊內的 letter 總數仍大於 repetition 時才彈出]]:\n                if stack.pop() == letter:\n                    in_stack -= 1\n            [[new|if len(stack) < k and (ch == letter or k - len(stack) > repetition - in_stack):|Only push when stack has room and either ch is letter or enough slots remain for required letters|僅在堆疊未滿 k，且當前字元為 letter 或剩餘空位大於還缺少的 letter 數量時才壓入]]\n                stack.append(ch)\n                if ch == letter:\n                    in_stack += 1\n            if ch == letter:\n                rem_letter -= 1\n        return \"\".join(stack)\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "leet",
+        "k": 3,
+        "letter": "e",
+        "repetition": 1
+      },
+      "expected": "eet"
+    },
+    {
+      "input": {
+        "s": "leetcode",
+        "k": 4,
+        "letter": "e",
+        "repetition": 2
+      },
+      "expected": "ecde"
+    },
+    {
+      "input": {
+        "s": "bb",
+        "k": 2,
+        "letter": "b",
+        "repetition": 2
+      },
+      "expected": "bb"
+    },
+    {
+      "input": {
+        "s": "abacaba",
+        "k": 3,
+        "letter": "a",
+        "repetition": 3
+      },
+      "expected": "aaa"
+    },
+    {
+      "input": {
+        "s": "abzazb",
+        "k": 3,
+        "letter": "z",
+        "repetition": 2
+      },
+      "expected": "azz"
+    },
+    {
+      "input": {
+        "s": "zyxawva",
+        "k": 3,
+        "letter": "a",
+        "repetition": 1
+      },
+      "expected": "ava"
+    },
+    {
+      "input": {
+        "s": "cba",
+        "k": 3,
+        "letter": "b",
+        "repetition": 1
+      },
+      "expected": "cba"
+    },
+    {
+      "input": {
+        "s": "ccba",
+        "k": 3,
+        "letter": "c",
+        "repetition": 2
+      },
+      "expected": "cca"
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "problemId": 2088,
+  "titleSlug": "count-fertile-pyramids-in-a-land",
+  "title": "Count Fertile Pyramids in a Land",
+  "titleZh": "統計農場中肥沃金字塔的數目",
+  "difficulty": "Hard",
+  "rating": 2104.7,
+  "contest": "Biweekly Contest 66",
+  "leetcodeUrl": "https://leetcode.com/problems/count-fertile-pyramids-in-a-land/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m × n 二元農地矩陣（1 為肥沃、0 為貧瘠）",
+    "m": "農地矩陣的列數",
+    "n": "農地矩陣的欄數",
+    "count_inverse": "計算給定矩陣中所有倒金字塔數量的輔助函式",
+    "mat": "傳入輔助函式的二元矩陣（原矩陣或上下翻轉後的矩陣）",
+    "dp": "二維狀態表，記錄以各格為頂點的最大倒金字塔高度",
+    "row": "複製矩陣初始化狀態表時所遍歷的每一列",
+    "total": "累計目前矩陣中合法倒金字塔的總數量",
+    "i": "目前處理的列索引（1 至 m - 1）",
+    "j": "目前處理的欄索引（1 至 n - 2）"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）模板分別統計倒金字塔與正金字塔的總數。關鍵對稱性在於將原農地矩陣上下翻轉後，原本的正金字塔恰好一一對應為翻轉矩陣中的倒金字塔，因此只需撰寫單一輔助函式計算倒金字塔數量並呼叫兩次。定義狀態 dp[i][j] 為以座標 (i, j) 為頂點所能形成的最大倒金字塔高度：初始化時直接複製矩陣值（肥沃為 1、貧瘠為 0）；當 i >= 1、1 <= j <= n - 2 且該格為 1 時，高度受限於上一列左上、正上與右上三個相鄰狀態的最小值再加 1，即 dp[i][j] = min(dp[i - 1][j - 1], dp[i - 1][j], dp[i - 1][j + 1]) + 1。由於題目要求高度至少為 2，每個頂點 (i, j) 恰好貢獻 dp[i][j] - 1 座合法倒金字塔。最後加總原矩陣與上下翻轉矩陣的結果並回傳，時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "countPyramids",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countPyramids(self, grid: List[List[int]]) -> int:",
+    "        m, n = len(grid), len(grid[0])",
+    "",
+    "        def count_inverse(mat: List[List[int]]) -> int:",
+    "            dp = [row[:] for row in mat]  # <- [MOD] 直接複製網格作為初始高度表（肥沃為 1、貧瘠為 0），取代模板的零初始化",
+    "            total = 0",
+    "            for i in range(1, m):",
+    "                for j in range(1, n - 1):",
+    "                    if mat[i][j] == 1:",
+    "                        dp[i][j] = min(dp[i - 1][j - 1], dp[i - 1][j], dp[i - 1][j + 1]) + 1  # <- [MOD] 以 (i, j) 為頂點的倒金字塔最大高度取決於左上、正上與右上三格最小值加 1",
+    "                        total += dp[i][j] - 1  # <- [NEW] 高度為 h 的倒金字塔涵蓋高度 2 至 h，共貢獻 dp[i][j] - 1 座",
+    "            return total",
+    "",
+    "        return count_inverse(grid) + count_inverse(grid[::-1])  # <- [NEW] 原網格統計倒金字塔，將列反轉後即可重用同一函式統計正金字塔"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countPyramids(self, grid: List[List[int]]) -> int:\n        m, n = len(grid), len(grid[0])\n\n        def count_inverse(mat: List[List[int]]) -> int:\n            dp = [[mod|[row[:] for row in mat]|Copy grid values as base heights (1 for fertile, 0 for barren) instead of zero-init|直接複製網格作為初始高度表（肥沃為 1、貧瘠為 0），取代模板的零初始化]]\n            total = 0\n            for i in range(1, m):\n                for j in range(1, n - 1):\n                    if mat[i][j] == 1:\n                        dp[i][j] = [[mod|min(dp[i - 1][j - 1], dp[i - 1][j], dp[i - 1][j + 1]) + 1|Max inverse pyramid height at (i, j) depends on top-left, top, and top-right cells|以 (i, j) 為頂點的倒金字塔最大高度取決於左上、正上與右上三格最小值加 1]]\n                        [[new|total += dp[i][j] - 1|Each height >= 2 adds dp[i][j] - 1 valid inverse pyramids ending at apex (i, j)|高度為 h 的倒金字塔涵蓋高度 2 至 h，共貢獻 dp[i][j] - 1 座]]\n            return total\n\n        return [[new|count_inverse(grid) + count_inverse(grid[::-1])|Count inverse pyramids on original grid and upright pyramids via vertical flip|原網格統計倒金字塔，將列反轉後即可重用同一函式統計正金字塔]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

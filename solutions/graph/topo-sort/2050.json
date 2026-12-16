@@ -1,0 +1,217 @@
+{
+  "problemId": 2050,
+  "titleSlug": "parallel-courses-iii",
+  "title": "Parallel Courses III",
+  "titleZh": "並行課程 III",
+  "difficulty": "Hard",
+  "rating": 2084.1,
+  "contest": "Weekly Contest 264",
+  "leetcodeUrl": "https://leetcode.com/problems/parallel-courses-iii/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Graph Theory",
+    "Topological Sort",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "n": "課程總數（節點數量）",
+    "relations": "先修關係串列，每組二元組代表先修與後續課程編號",
+    "time": "各課程完成所需的月數陣列（0-indexed）",
+    "graph": "鄰接表，記錄每門課程指向的所有後續課程",
+    "in_degree": "入度陣列，記錄每門課程尚未完成的先修課程數量",
+    "prev_course": "單筆先修關係中的先修課程編號（1-indexed）",
+    "next_course": "單筆先修關係中的後續課程編號（1-indexed）",
+    "u": "轉換為 0-indexed 的先修課程節點索引",
+    "v": "轉換為 0-indexed 的後續課程節點索引",
+    "dist": "動態規劃陣列，記錄每門課程的最早完成時間",
+    "queue": "雙端佇列，存放目前入度歸零且可立即修習的課程",
+    "curr_node": "當前從佇列取出並展開後續課程的節點索引",
+    "next_node": "當前課程沿有向邊指向的下游課程節點索引"
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V + E)"
+  },
+  "summary": "套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py），並於 BFS 拓撲展開過程中結合有向無環圖（DAG）動態規劃求最長路徑。將 1-indexed 課程編號轉為 0-indexed 建圖並計算各節點入度後，以各課程自身所需月數初始化最早完成時間陣列 dist，再將所有入度為 0 的課程加入佇列。每當節點 curr_node 出列時，其所有先修課程皆已處理完畢，遂對每個後續課程 next_node 以 dist[curr_node] + time[next_node] 取最大值進行鬆弛，並在入度歸零時推入佇列。最終回傳 dist 中的最大值即為完成所有課程所需的最少月數。",
+  "entryPoint": "minimumTime",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumTime(self, n: int, relations: List[List[int]], time: List[int]) -> int:",
+    "        graph = [[] for _ in range(n)]",
+    "        in_degree = [0] * n",
+    "        for prev_course, next_course in relations:",
+    "            u, v = prev_course - 1, next_course - 1  # <- [NEW] 將 1-indexed 課程編號轉換為 0-indexed 節點索引",
+    "            graph[u].append(v)",
+    "            in_degree[v] += 1",
+    "",
+    "        dist = list(time)  # <- [NEW] 以各課程自身所需月數初始化最早完成時間陣列",
+    "        queue = deque(i for i in range(n) if in_degree[i] == 0)",
+    "",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            for next_node in graph[curr_node]:",
+    "                dist[next_node] = max(dist[next_node], dist[curr_node] + time[next_node])  # <- [NEW] 沿先修關係以當前課程完成時間加上自身耗時鬆弛後續課程最早完成時間",
+    "                in_degree[next_node] -= 1",
+    "                if in_degree[next_node] == 0:",
+    "                    queue.append(next_node)",
+    "",
+    "        return max(dist)  # <- [MOD] 回傳所有課程中最大的最早完成時間以取代拓撲排序結果"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def minimumTime(self, n: int, relations: List[List[int]], time: List[int]) -> int:\n        graph = [[] for _ in range(n)]\n        in_degree = [0] * n\n        for prev_course, next_course in relations:\n            [[new|u, v = prev_course - 1, next_course - 1|Convert 1-indexed course labels to 0-indexed node indices|將 1-indexed 課程編號轉換為 0-indexed 節點索引]]\n            graph[u].append(v)\n            in_degree[v] += 1\n\n        [[new|dist = list(time)|Initialize earliest completion time of each course with its own duration|以各課程自身所需月數初始化最早完成時間陣列]]\n        queue = deque(i for i in range(n) if in_degree[i] == 0)\n\n        while queue:\n            curr_node = queue.popleft()\n            for next_node in graph[curr_node]:\n                [[new|dist[next_node] = max(dist[next_node], dist[curr_node] + time[next_node])|Relax earliest completion time of next_node via prerequisite curr_node|沿先修關係以當前課程完成時間加上自身耗時鬆弛後續課程最早完成時間]]\n                in_degree[next_node] -= 1\n                if in_degree[next_node] == 0:\n                    queue.append(next_node)\n\n        [[mod|return max(dist)|Return the maximum completion time across all courses instead of topological order|回傳所有課程中最大的最早完成時間以取代拓撲排序結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "relations": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "time": [
+          3,
+          2,
+          5
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 5,
+        "relations": [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "time": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "n": 1,
+        "relations": [],
+        "time": [
+          7
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 4,
+        "relations": [],
+        "time": [
+          4,
+          9,
+          2,
+          6
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 4,
+        "relations": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "time": [
+          3,
+          10,
+          4,
+          5
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "n": 6,
+        "relations": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        "time": [
+          2,
+          3,
+          5,
+          4,
+          8,
+          6
+        ]
+      },
+      "expected": 14
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "problemId": 2058,
+  "titleSlug": "find-the-minimum-and-maximum-number-of-nodes-between-critical-points",
+  "title": "Find the Minimum and Maximum Number of Nodes Between Critical Points",
+  "titleZh": "找出臨界點之間的最小和最大距離",
+  "difficulty": "Medium",
+  "rating": 1310.9,
+  "contest": "Weekly Contest 265",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-minimum-and-maximum-number-of-nodes-between-critical-points/",
+  "officialTags": [
+    "Linked List"
+  ],
+  "patternIds": [
+    "linked-list/basic"
+  ],
+  "templateVariant": "patterns/linked-list/basic_1.py",
+  "variableMapping": {
+    "head": "輸入單向鏈結串列的頭節點",
+    "first_idx": "第一個臨界點的節點索引",
+    "last_idx": "最近一次遇到的臨界點節點索引",
+    "min_dist": "任意兩個相異臨界點之間的最小距離",
+    "prev": "指向目前節點前驅的走訪指標",
+    "curr": "目前正在檢查是否為臨界點的節點指標",
+    "idx": "目前節點在鏈結串列中的位置索引",
+    "dist": "目前臨界點與上一個臨界點之間的距離"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "沿用基本鏈結串列雙指標走訪模板（linked-list/basic_1），在單次線性掃描演算法中同步維護前驅節點 prev、目前節點 curr 與節點索引 idx。由於臨界點必須同時存在前驅與後繼節點，迴圈條件調整為 while curr and curr.next；每當目前節點嚴格大於或嚴格小於兩側相鄰節點時，即為臨界點。由於所有臨界點索引嚴格遞增，最小距離必定出現在相鄰兩個臨界點之間，而最大距離則固定為首尾兩個臨界點的索引差；因此僅需以變數 first_idx、last_idx 與 min_dist 動態更新即可，無須額外陣列儲存所有臨界點。若走訪結束後臨界點不足兩個則回傳 [-1, -1]，否則回傳 [min_dist, last_idx - first_idx]。時間複雜度 O(n)，空間複雜度 O(1)。",
+  "entryPoint": "nodesBetweenCriticalPoints",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def nodesBetweenCriticalPoints(self, head: Optional[ListNode]) -> List[int]:",
+    "        first_idx = -1",
+    "        last_idx = -1",
+    "        min_dist = -1",
+    "        prev = head",
+    "        curr = head.next",
+    "        idx = 1",
+    "",
+    "        while curr and curr.next:  # <- [MOD] 確保目前節點同時具有前驅與後繼節點才能判定臨界點",
+    "            if (prev.val < curr.val > curr.next.val) or (prev.val > curr.val < curr.next.val):  # <- [NEW] 判斷目前節點是否為嚴格局部極大值或局部極小值（臨界點）",
+    "                if first_idx == -1:",
+    "                    first_idx = idx  # <- [NEW] 記錄第一個臨界點索引以計算最大距離",
+    "                else:",
+    "                    dist = idx - last_idx",
+    "                    if min_dist == -1 or dist < min_dist:  # <- [NEW] 利用相鄰臨界點間距更新最小距離",
+    "                        min_dist = dist",
+    "                last_idx = idx",
+    "            prev = curr",
+    "            curr = curr.next",
+    "            idx += 1",
+    "",
+    "        if min_dist == -1:",
+    "            return [-1, -1]",
+    "        return [min_dist, last_idx - first_idx]  # <- [NEW] 回傳相鄰最小距離與首尾臨界點之間的最大距離"
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def nodesBetweenCriticalPoints(self, head: Optional[ListNode]) -> List[int]:\n        first_idx = -1\n        last_idx = -1\n        min_dist = -1\n        prev = head\n        curr = head.next\n        idx = 1\n\n        [[mod|while curr and curr.next:|Ensure both previous and next nodes exist for critical point check|確保目前節點同時具有前驅與後繼節點才能判定臨界點]]\n            [[new|if (prev.val < curr.val > curr.next.val) or (prev.val > curr.val < curr.next.val):|Identify local maxima or local minima as a critical point|判斷目前節點是否為嚴格局部極大值或局部極小值（臨界點）]]\n                if first_idx == -1:\n                    [[new|first_idx = idx|Record the first critical point index for maximum distance|記錄第一個臨界點索引以計算最大距離]]\n                else:\n                    dist = idx - last_idx\n                    [[new|if min_dist == -1 or dist < min_dist:|Update minimum distance using adjacent critical points|利用相鄰臨界點間距更新最小距離]]\n                        min_dist = dist\n                last_idx = idx\n            prev = curr\n            curr = curr.next\n            idx += 1\n\n        if min_dist == -1:\n            return [-1, -1]\n        [[new|return [min_dist, last_idx - first_idx]|Return minimum adjacent distance and span between first and last critical points|回傳相鄰最小距離與首尾臨界點之間的最大距離]]\n",
+  "testCases": [
+    {
+      "input": {
+        "head": [
+          3,
+          1
+        ]
+      },
+      "expected": [
+        -1,
+        -1
+      ],
+      "linkedListInputs": [
+        "head"
+      ]
+    },
+    {
+      "input": {
+        "head": [
+          5,
+          3,
+          1,
+          2,
+          5,
+          1,
+          2
+        ]
+      },
+      "expected": [
+        1,
+        3
+      ],
+      "linkedListInputs": [
+        "head"
+      ]
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          3,
+          2,
+          2,
+          3,
+          2,
+          2,
+          2,
+          7
+        ]
+      },
+      "expected": [
+        3,
+        3
+      ],
+      "linkedListInputs": [
+        "head"
+      ]
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          5,
+          2
+        ]
+      },
+      "expected": [
+        -1,
+        -1
+      ],
+      "linkedListInputs": [
+        "head"
+      ]
+    },
+    {
+      "input": {
+        "head": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": [
+        -1,
+        -1
+      ],
+      "linkedListInputs": [
+        "head"
+      ]
+    },
+    {
+      "input": {
+        "head": [
+          1,
+          3,
+          1,
+          3,
+          1
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ],
+      "linkedListInputs": [
+        "head"
+      ]
+    }
+  ]
+}

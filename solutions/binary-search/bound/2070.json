@@ -1,0 +1,239 @@
+{
+  "problemId": 2070,
+  "titleSlug": "most-beautiful-item-for-each-query",
+  "title": "Most Beautiful Item for Each Query",
+  "titleZh": "每一個查詢的最大美麗值",
+  "difficulty": "Medium",
+  "rating": 1724.2,
+  "contest": "Biweekly Contest 65",
+  "leetcodeUrl": "https://leetcode.com/problems/most-beautiful-item-for-each-query/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_2.py",
+  "variableMapping": {
+    "items": "商品的價格與美麗值二維陣列",
+    "queries": "各筆查詢的預算上限陣列",
+    "sorted_items": "依價格由小到大排序後的商品陣列",
+    "n": "商品總數",
+    "prefix_max": "前綴最大美麗值陣列，記錄每個索引之前的最大美麗值",
+    "max_beauty": "掃描過程中維護的目前最大美麗值",
+    "i": "建構前綴最大值時的迴圈索引",
+    "upper_bound": "尋找首個價格嚴格大於目標預算索引的上界二分搜尋函式",
+    "target": "二分搜尋的目標預算上限",
+    "left": "二分搜尋半開區間的左邊界，收斂後指向首個價格大於預算的索引",
+    "right": "二分搜尋半開區間的右邊界（不含）",
+    "mid": "二分搜尋的中點索引",
+    "ans": "儲存每筆查詢結果的答案陣列",
+    "q": "目前處理的單筆查詢預算上限",
+    "idx": "首個價格嚴格大於查詢預算的商品索引"
+  },
+  "complexity": {
+    "time": "O((N + Q) log N)",
+    "space": "O(N)"
+  },
+  "summary": "先將所有商品依價格由小到大排序，並掃描一次建構前綴最大美麗值陣列 prefix_max，使 prefix_max[i] 代表前 i + 1 個商品中可取得的最大美麗值。接著針對每筆查詢預算 q，套用上界二分搜尋（Upper Bound）找出首個價格嚴格大於 q 的商品索引 idx；此時索引 [0, idx) 內的所有商品價格皆小於或等於 q。若 idx > 0 則答案為 prefix_max[idx - 1]，否則代表無符合預算的商品而回傳 0。令 N 為商品數、Q 為查詢數，時間複雜度為 O((N + Q) log N)，空間複雜度為 O(N)。",
+  "entryPoint": "maximumBeauty",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumBeauty(self, items: List[List[int]], queries: List[int]) -> List[int]:",
+    "        sorted_items = sorted(items, key=lambda x: x[0])  # <- [NEW] 依商品價格由小到大排序，以利後續二分搜尋",
+    "        n = len(sorted_items)",
+    "        prefix_max = [0] * n",
+    "        max_beauty = 0",
+    "        for i in range(n):",
+    "            max_beauty = max(max_beauty, sorted_items[i][1])  # <- [NEW] 維護前綴區間內目前最大的美麗值",
+    "            prefix_max[i] = max_beauty",
+    "",
+    "        def upper_bound(target: int) -> int:",
+    "            left, right = 0, n",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if sorted_items[mid][0] <= target:  # <- [MOD] 改為比較商品價格與查詢預算上限",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        ans = []",
+    "        for q in queries:",
+    "            idx = upper_bound(q)  # <- [NEW] 找出首個價格嚴格大於查詢預算 q 的商品索引",
+    "            ans.append(prefix_max[idx - 1] if idx > 0 else 0)  # <- [NEW] 若有符合預算的商品則取 prefix_max[idx - 1]，否則回傳 0",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumBeauty(self, items: List[List[int]], queries: List[int]) -> List[int]:\n        [[new|sorted_items = sorted(items, key=lambda x: x[0])|Sort items by price ascending for binary search|依商品價格由小到大排序，以利後續二分搜尋]]\n        n = len(sorted_items)\n        prefix_max = [0] * n\n        max_beauty = 0\n        for i in range(n):\n            [[new|max_beauty = max(max_beauty, sorted_items[i][1])|Track running maximum beauty up to each price prefix|維護前綴區間內目前最大的美麗值]]\n            prefix_max[i] = max_beauty\n\n        def upper_bound(target: int) -> int:\n            left, right = 0, n\n            while left < right:\n                mid = left + (right - left) // 2\n                if [[mod|sorted_items[mid][0]|Compare item price against query budget target|改為比較商品價格與查詢預算上限]] <= target:\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        ans = []\n        for q in queries:\n            [[new|idx = upper_bound(q)|Find first index with price strictly greater than query q|找出首個價格嚴格大於查詢預算 q 的商品索引]]\n            [[new|ans.append(prefix_max[idx - 1] if idx > 0 else 0)|Use prefix max beauty for items <= q, or 0 if none qualify|若有符合預算的商品則取 prefix_max[idx - 1]，否則回傳 0]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "items": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "queries": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": [
+        2,
+        4,
+        5,
+        5,
+        6,
+        6
+      ]
+    },
+    {
+      "input": {
+        "items": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "queries": [
+          1
+        ]
+      },
+      "expected": [
+        4
+      ]
+    },
+    {
+      "input": {
+        "items": [
+          [
+            10,
+            1000
+          ]
+        ],
+        "queries": [
+          5
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "items": [
+          [
+            5,
+            3
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            8,
+            7
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            10,
+            1
+          ]
+        ],
+        "queries": [
+          1,
+          2,
+          4,
+          5,
+          8,
+          10,
+          100
+        ]
+      },
+      "expected": [
+        0,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "input": {
+        "items": [
+          [
+            1000000000,
+            50
+          ],
+          [
+            1000000000,
+            999999999
+          ],
+          [
+            500,
+            20
+          ],
+          [
+            500,
+            100
+          ]
+        ],
+        "queries": [
+          1000000000,
+          499,
+          500,
+          999999999
+        ]
+      },
+      "expected": [
+        999999999,
+        0,
+        100,
+        100
+      ]
+    }
+  ]
+}
