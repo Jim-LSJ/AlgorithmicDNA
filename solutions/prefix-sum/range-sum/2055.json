@@ -1,0 +1,229 @@
+{
+  "problemId": 2055,
+  "titleSlug": "plates-between-candles",
+  "title": "Plates Between Candles",
+  "titleZh": "蠟燭之間的盤子",
+  "difficulty": "Medium",
+  "rating": 1819.3,
+  "contest": "Biweekly Contest 64",
+  "leetcodeUrl": "https://leetcode.com/problems/plates-between-candles/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Binary Search",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "s": "輸入的盤子與蠟燭字元字串",
+    "queries": "查詢區間清單，每筆包含左右邊界索引",
+    "n": "字串總長度",
+    "prefix": "盤子數量的前綴和陣列",
+    "prev_candle": "每個位置左側（含自身）最近的蠟燭索引陣列",
+    "next_candle": "每個位置右側（含自身）最近的蠟燭索引陣列",
+    "last": "由左向右掃描時記錄的最近蠟燭索引",
+    "nxt": "由右向左掃描時記錄的最近蠟燭索引",
+    "start": "查詢區間內最左側的蠟燭索引",
+    "end": "查詢區間內最右側的蠟燭索引",
+    "ans": "各筆查詢結果組成的答案陣列"
+  },
+  "complexity": {
+    "time": "O(n + q)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在多個區間查詢中，計算位於至少兩根蠟燭之間的盤子數量。對於查詢區間 [left, right]，有效盤子必然夾在區間內最左側蠟燭 start 與最右側蠟燭 end 之間；一旦確定這兩根邊界蠟燭的索引，其間的盤子數即可透過一維前綴和在 O(1) 時間內由 prefix[end + 1] - prefix[start] 求得。我們先以線性掃描預處理三個陣列：prefix 累計前 i 個字元的盤子總數，prev_candle 記錄每個位置左側（含自身）最近的蠟燭索引（不存在時設為 -1），next_candle 則由右向左掃描記錄每個位置右側（含自身）最近的蠟燭索引（不存在時設為 n）。處理每筆查詢時，取 start = next_candle[left] 與 end = prev_candle[right]，若 start < end 代表區間內至少有兩根蠟燭，直接回傳前綴和差值，否則回傳 0。整體演算法預處理需 O(n) 時間，每筆查詢僅需 O(1) 時間，總時間複雜度為 O(n + q)，空間複雜度為 O(n)。",
+  "entryPoint": "platesBetweenCandles",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def platesBetweenCandles(self, s: str, queries: List[List[int]]) -> List[int]:",
+    "        n = len(s)",
+    "        prefix = [0] * (n + 1)",
+    "        prev_candle = [-1] * n",
+    "        next_candle = [n] * n",
+    "        last = -1",
+    "        for i, ch in enumerate(s):",
+    "            prefix[i + 1] = prefix[i] + (1 if ch == \"*\" else 0)  # <- [MOD] 將前綴和改為累計盤子數量而非一般數值陣列",
+    "            if ch == \"|\":",
+    "                last = i",
+    "            prev_candle[i] = last  # <- [NEW] 預處理每個位置左側（含自身）最近的蠟燭索引",
+    "        nxt = n",
+    "        for i in range(n - 1, -1, -1):",
+    "            if s[i] == \"|\":",
+    "                nxt = i",
+    "            next_candle[i] = nxt  # <- [NEW] 預處理每個位置右側（含自身）最近的蠟燭索引",
+    "        ans: List[int] = []",
+    "        for left, right in queries:",
+    "            start = next_candle[left]  # <- [NEW] 將查詢左邊界向內收縮至區間內第一根蠟燭",
+    "            end = prev_candle[right]  # <- [NEW] 將查詢右邊界向內收縮至區間內最後一根蠟燭",
+    "            ans.append(prefix[end + 1] - prefix[start] if start < end else 0)  # <- [MOD] 以 O(1) 前綴和差值計算兩根邊界蠟燭間的盤子數，若無有效區間則為 0",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def platesBetweenCandles(self, s: str, queries: List[List[int]]) -> List[int]:\n        n = len(s)\n        prefix = [0] * (n + 1)\n        prev_candle = [-1] * n\n        next_candle = [n] * n\n        last = -1\n        for i, ch in enumerate(s):\n            [[mod|prefix[i + 1] = prefix[i] + (1 if ch == \"*\" else 0)|Accumulate plate count instead of numeric array values|將前綴和改為累計盤子數量而非一般數值陣列]]\n            if ch == \"|\":\n                last = i\n            [[new|prev_candle[i] = last|Precompute nearest candle index at or left of each position|預處理每個位置左側（含自身）最近的蠟燭索引]]\n        nxt = n\n        for i in range(n - 1, -1, -1):\n            if s[i] == \"|\":\n                nxt = i\n            [[new|next_candle[i] = nxt|Precompute nearest candle index at or right of each position|預處理每個位置右側（含自身）最近的蠟燭索引]]\n        ans: List[int] = []\n        for left, right in queries:\n            [[new|start = next_candle[left]|Shrink left boundary inward to the first candle in the query range|將查詢左邊界向內收縮至區間內第一根蠟燭]]\n            [[new|end = prev_candle[right]|Shrink right boundary inward to the last candle in the query range|將查詢右邊界向內收縮至區間內最後一根蠟燭]]\n            [[mod|ans.append(prefix[end + 1] - prefix[start] if start < end else 0)|Query plate count between bounding candles in O(1), or 0 if invalid|以 O(1) 前綴和差值計算兩根邊界蠟燭間的盤子數，若無有效區間則為 0]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "**|**|***|",
+        "queries": [
+          [
+            2,
+            5
+          ],
+          [
+            5,
+            9
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "s": "***|**|*****|**||**|*",
+        "queries": [
+          [
+            1,
+            17
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            14,
+            17
+          ],
+          [
+            5,
+            11
+          ],
+          [
+            15,
+            16
+          ]
+        ]
+      },
+      "expected": [
+        9,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "s": "*****",
+        "queries": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "s": "**|***",
+        "queries": [
+          [
+            0,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "s": "|||**||",
+        "queries": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        2,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "s": "|*|",
+        "queries": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
