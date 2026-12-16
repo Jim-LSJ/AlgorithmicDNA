@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `1980`
-- **Solved Problems**: `1515` (total solution entries: `1516`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `464`
+- **Next Problem ID**: `1986`
+- **Solved Problems**: `1520` (total solution entries: `1521`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `465`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 702 | **Rating Avg (Min–Max)**: 1594 (1084–3018)
+- **Count**: 707 | **Rating Avg (Min–Max)**: 1596 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -864,3 +864,8 @@
 - [#1974 Minimum Time to Type Word Using Special Typewriter](solutions/misc/1974.json) (Rating: 1364.2)
 - [#1975 Maximum Matrix Sum](solutions/misc/1975.json) (Rating: 1648.1)
 - [#1977 Number of Ways to Separate Numbers](solutions/misc/1977.json) (Rating: 2817.3)
+- [#1980 Find Unique Binary String](solutions/misc/1980.json) (Rating: 1361.6)
+- [#1981 Minimize the Difference Between Target and Chosen Elements](solutions/misc/1981.json) (Rating: 2009.7)
+- [#1982 Find Array Given Subset Sums](solutions/misc/1982.json) (Rating: 2872.0)
+- [#1984 Minimum Difference Between Highest and Lowest of K Scores](solutions/misc/1984.json) (Rating: 1306.3)
+- [#1985 Find the Kth Largest Integer in the Array](solutions/misc/1985.json) (Rating: 1414.4)
