@@ -1,0 +1,164 @@
+{
+  "problemId": 2025,
+  "titleSlug": "maximum-number-of-ways-to-partition-an-array",
+  "title": "Maximum Number of Ways to Partition an Array",
+  "titleZh": "分割陣列的最多方案數",
+  "difficulty": "Hard",
+  "rating": 2217.8,
+  "contest": "Biweekly Contest 62",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-ways-to-partition-an-array/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Counting",
+    "Enumeration",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/subarray-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/subarray-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "k": "允許將單一元素替換成的目標整數",
+    "n": "輸入陣列的長度",
+    "total": "整個陣列的元素總和",
+    "diffs": "依序記錄各分割點前綴和減後綴和差值的串列",
+    "right_cnt": "記錄目前索引右側所有分割點差值出現次數的雜湊表",
+    "left_cnt": "記錄目前索引左側所有分割點差值出現次數的雜湊表",
+    "curr_sum": "目前累計的前綴和",
+    "diff": "單一分割點的前綴和與後綴和差值",
+    "ans": "目前找到的最大有效分割方案數",
+    "i": "目前遍歷到的陣列索引",
+    "num": "目前遍歷到的陣列元素",
+    "delta": "將目前元素改為目標值所產生的變化量",
+    "d": "準備從右側移至左側的分割點差值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在最多將一個元素改為 k 的情況下，最大化使前綴和等於後綴和的分割點數量。對於每個分割索引 p（1 <= p < n），前綴和減去後綴和的差值為 diff = 2 * prefix - total，原始未修改陣列的有效方案數即為差值為 0 的次數。演算法先計算所有 n - 1 個分割點的差值並存入雜湊表 right_cnt，接著由左至右掃描每個索引 i，嘗試將 nums[i] 改為 k（變化量 delta = k - nums[i]）：對於 i 左側的分割點（記錄於 left_cnt），i 位於後綴而使差值減少 delta，故需原差值為 delta；對於 i 右側的分割點（記錄於 right_cnt），i 位於前綴而使差值增加 delta，故需原差值為 -delta。每次更新最大方案數 ans = max(ans, left_cnt[delta] + right_cnt[-delta]) 後，將第 i 個分割點的差值從 right_cnt 移至 left_cnt，最後回傳 ans。時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "waysToPartition",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def waysToPartition(self, nums: List[int], k: int) -> int:",
+    "        n = len(nums)",
+    "        total = sum(nums)",
+    "        diffs: List[int] = []",
+    "        right_cnt: Dict[int, int] = defaultdict(int)",
+    "        curr_sum = 0",
+    "",
+    "        for i in range(n - 1):",
+    "            curr_sum += nums[i]",
+    "            diff = 2 * curr_sum - total  # <- [MOD] 計算每個分割點的前綴和與後綴和差值 2 * curr_sum - total",
+    "            diffs.append(diff)",
+    "            right_cnt[diff] += 1",
+    "",
+    "        ans = right_cnt[0]  # <- [NEW] 以不修改任何元素時差值為 0 的分割數初始化答案",
+    "        left_cnt: Dict[int, int] = defaultdict(int)  # <- [NEW] 維護目前索引左側分割點差值的頻率雜湊表",
+    "",
+    "        for i, num in enumerate(nums):",
+    "            delta = k - num  # <- [NEW] 計算將目前元素改為 k 所產生的數值變化量",
+    "            ans = max(ans, left_cnt[delta] + right_cnt[-delta])  # <- [MOD] 合併左側差值為 delta 與右側差值為 -delta 的分割數以更新最大方案數",
+    "            if i < n - 1:",
+    "                d = diffs[i]",
+    "                right_cnt[d] -= 1  # <- [NEW] 隨掃描推進將分割點差值從右側頻率表移出",
+    "                left_cnt[d] += 1  # <- [NEW] 隨掃描推進將分割點差值移入左側頻率表",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def waysToPartition(self, nums: List[int], k: int) -> int:\n        n = len(nums)\n        total = sum(nums)\n        diffs: List[int] = []\n        right_cnt: Dict[int, int] = defaultdict(int)\n        curr_sum = 0\n\n        for i in range(n - 1):\n            curr_sum += nums[i]\n            [[mod|diff = 2 * curr_sum - total|Compute prefix-minus-suffix difference for each split point|計算每個分割點的前綴和與後綴和差值 2 * curr_sum - total]]\n            diffs.append(diff)\n            right_cnt[diff] += 1\n\n        [[new|ans = right_cnt[0]|Initialize answer with valid partitions without changing any element|以不修改任何元素時差值為 0 的分割數初始化答案]]\n        [[new|left_cnt: Dict[int, int] = defaultdict(int)|Track split differences strictly to the left of current index|維護目前索引左側分割點差值的頻率雜湊表]]\n\n        for i, num in enumerate(nums):\n            [[new|delta = k - num|Compute value change when replacing nums[i] with k|計算將目前元素改為 k 所產生的數值變化量]]\n            [[mod|ans = max(ans, left_cnt[delta] + right_cnt[-delta])|Combine left splits matching +delta and right splits matching -delta|合併左側差值為 delta 與右側差值為 -delta 的分割數以更新最大方案數]]\n            if i < n - 1:\n                d = diffs[i]\n                [[new|right_cnt[d] -= 1|Remove split point i from right frequency map as sweep advances|隨掃描推進將分割點差值從右側頻率表移出]]\n                [[new|left_cnt[d] += 1|Add split point i into left frequency map as sweep advances|隨掃描推進將分割點差值移入左側頻率表]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          -1,
+          2
+        ],
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          22,
+          4,
+          -25,
+          -20,
+          -15,
+          15,
+          -16,
+          7,
+          19,
+          -10,
+          0,
+          -13,
+          -14
+        ],
+        "k": -33
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5
+        ],
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -5
+        ],
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          -2,
+          4,
+          -2,
+          0
+        ],
+        "k": 0
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          10
+        ],
+        "k": 5
+      },
+      "expected": 0
+    }
+  ]
+}

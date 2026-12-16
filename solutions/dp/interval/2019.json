@@ -1,0 +1,165 @@
+{
+  "problemId": 2019,
+  "titleSlug": "the-score-of-students-solving-math-expression",
+  "title": "The Score of Students Solving Math Expression",
+  "titleZh": "解出數學運算式的學生分數",
+  "difficulty": "Hard",
+  "rating": 2583.9,
+  "contest": "Weekly Contest 260",
+  "leetcodeUrl": "https://leetcode.com/problems/the-score-of-students-solving-math-expression/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "String",
+    "Dynamic Programming",
+    "Stack",
+    "Memoization"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "s": "輸入的數學運算式字串，由個位數字與 +、* 交替組成",
+    "answers": "所有學生提交的答案陣列",
+    "n": "運算式字串的總長度",
+    "stack": "依先乘後加規則計算正確答案時使用的數值堆疊",
+    "idx": "遍歷運算式奇數位置運算子的索引",
+    "val": "目前運算子右側緊鄰的個位數字數值",
+    "exact": "依標準運算優先順序（先乘後加）算出的正確答案",
+    "dfs": "帶記憶化的區間遞迴函式，回傳子區間所有可能括號順序的結果集合",
+    "left": "目前子運算式的左端數字索引（偶數）",
+    "right": "目前子運算式的右端數字索引（偶數）",
+    "res": "儲存目前子運算式所有可達結果的集合（超過 1000 以哨兵 1001 表示）",
+    "k": "目前區間內枚舉作為最後執行的運算子索引（奇數）",
+    "left_res": "切分點左側子區間的所有可達結果集合",
+    "right_res": "切分點右側子區間的所有可達結果集合",
+    "a": "左側子區間集合中的任一可達數值",
+    "b": "右側子區間集合中的任一可達數值",
+    "valid": "整個運算式透過任意運算順序可達到的所有結果集合",
+    "score": "累加所有學生得分的總分",
+    "ans": "單一學生提交的答案"
+  },
+  "complexity": {
+    "time": "O(m^3 * U^2 + A)",
+    "space": "O(m^2 * U)"
+  },
+  "summary": "本題結合堆疊求值與由上而下記憶化區間動態規劃（Interval DP with @lru_cache(None)）求解。首先透過小型堆疊依標準「先乘後加」優先順序掃描一次運算式，求出精確正確答案 exact。接著定義 dfs(left, right) 回傳子運算式 s[left..right] 在任意括號順序下所有可達到的結果集合：當 left == right 時為單一數字，直接回傳 {int(s[left])}；否則枚舉區間內每個奇數索引的運算子 k 作為最後執行的運算，合併左右子區間結果集合 left_res 與 right_res。由於學生答案範圍不超過 1000，若直接剪枝超過 1000 的中間值會遺漏「大數乘以 0 歸零」的合法路徑，因此將大於 1000 的中間值統一截斷為哨兵值 1001（滿足 1001 * 0 == 0 且最多僅增加 1 個狀態）。最後逐一評分：等於 exact 得 5 分，介於 0 至 1000 且在 valid 集合內得 2 分，其餘得 0 分。設數字個數 m = (n + 1) / 2、值域上限 U = 1002、答案個數為 A，時間複雜度為 O(m^3 * U^2 + A)，空間複雜度為 O(m^2 * U)。",
+  "entryPoint": "scoreOfStudents",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List, Set",
+    "",
+    "",
+    "class Solution:",
+    "    def scoreOfStudents(self, s: str, answers: List[int]) -> int:",
+    "        n = len(s)",
+    "",
+    "        stack: List[int] = [int(s[0])]  # <- [NEW] 使用堆疊依先乘後加規則計算正確答案",
+    "        for idx in range(1, n, 2):",
+    "            val = int(s[idx + 1])",
+    "            if s[idx] == \"*\":",
+    "                stack[-1] *= val",
+    "            else:",
+    "                stack.append(val)",
+    "        exact = sum(stack)",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(left: int, right: int) -> Set[int]:",
+    "            if left == right:  # <- [MOD] 基底條件：單一數字子區間直接回傳該數字集合",
+    "                return {int(s[left])}",
+    "",
+    "            res: Set[int] = set()  # <- [MOD] 改以集合記錄子區間所有可達到的計算結果",
+    "            for k in range(left + 1, right, 2):  # <- [MOD] 枚舉區間內所有奇數索引的運算子作為最後執行的切分點",
+    "                left_res = dfs(left, k - 1)",
+    "                right_res = dfs(k + 1, right)",
+    "                if s[k] == \"+\":",
+    "                    for a in left_res:",
+    "                        for b in right_res:",
+    "                            res.add(min(a + b, 1001))  # <- [MOD] 合併加法結果並將超過 1000 的中間值截斷為哨兵 1001",
+    "                else:",
+    "                    for a in left_res:",
+    "                        for b in right_res:",
+    "                            res.add(min(a * b, 1001))  # <- [MOD] 合併乘法結果並截斷為哨兵 1001，同時保留乘以 0 歸零的正確性",
+    "            return res",
+    "",
+    "        valid = dfs(0, n - 1)",
+    "        score = 0",
+    "        for ans in answers:",
+    "            if ans == exact:",
+    "                score += 5",
+    "            elif ans <= 1000 and ans in valid:  # <- [NEW] 若答案在 1000 以內且屬於任一括號順序的可達結果，給予 2 分",
+    "                score += 2",
+    "        return score"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List, Set\n\n\nclass Solution:\n    def scoreOfStudents(self, s: str, answers: List[int]) -> int:\n        n = len(s)\n\n        [[new|stack: List[int] = [int(s[0])]|Compute exact answer with standard precedence using a stack|使用堆疊依先乘後加規則計算正確答案]]\n        for idx in range(1, n, 2):\n            val = int(s[idx + 1])\n            if s[idx] == \"*\":\n                stack[-1] *= val\n            else:\n                stack.append(val)\n        exact = sum(stack)\n\n        @lru_cache(None)\n        def dfs(left: int, right: int) -> Set[int]:\n            [[mod|if left == right:|Base case: single-digit subexpression evaluates to itself|基底條件：單一數字子區間直接回傳該數字集合]]\n                return {int(s[left])}\n\n            [[mod|res: Set[int] = set()|Track all reachable values for the subexpression|改以集合記錄子區間所有可達到的計算結果]]\n            [[mod|for k in range(left + 1, right, 2):|Split at every odd-indexed operator between left and right|枚舉區間內所有奇數索引的運算子作為最後執行的切分點]]\n                left_res = dfs(left, k - 1)\n                right_res = dfs(k + 1, right)\n                if s[k] == \"+\":\n                    for a in left_res:\n                        for b in right_res:\n                            [[mod|res.add(min(a + b, 1001))|Combine addition results and cap values above 1000 at sentinel 1001|合併加法結果並將超過 1000 的中間值截斷為哨兵 1001]]\n                else:\n                    for a in left_res:\n                        for b in right_res:\n                            [[mod|res.add(min(a * b, 1001))|Combine multiplication results while preserving 1001 * 0 = 0|合併乘法結果並截斷為哨兵 1001，同時保留乘以 0 歸零的正確性]]\n            return res\n\n        valid = dfs(0, n - 1)\n        score = 0\n        for ans in answers:\n            if ans == exact:\n                score += 5\n            [[new|elif ans <= 1000 and ans in valid:|Award 2 points for wrong-order reachable answers within [0, 1000]|若答案在 1000 以內且屬於任一括號順序的可達結果，給予 2 分]]\n                score += 2\n        return score\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "7+3*1*2",
+        "answers": [
+          20,
+          13,
+          42
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "s": "3+5*2",
+        "answers": [
+          13,
+          0,
+          10,
+          13,
+          13,
+          16,
+          16
+        ]
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "s": "6+0*1",
+        "answers": [
+          12,
+          9,
+          6,
+          4,
+          8,
+          6
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "s": "5+9*9*9*9*0",
+        "answers": [
+          5,
+          0,
+          1001,
+          1000
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "s": "1+2*3+4*5",
+        "answers": [
+          27,
+          29,
+          65,
+          105,
+          1001,
+          1005
+        ]
+      },
+      "expected": 11
+    }
+  ]
+}
