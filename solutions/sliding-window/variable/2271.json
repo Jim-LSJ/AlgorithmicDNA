@@ -1,0 +1,114 @@
+{
+  "problemId": 2271,
+  "titleSlug": "maximum-white-tiles-covered-by-a-carpet",
+  "title": "Maximum White Tiles Covered by a Carpet",
+  "titleZh": "毯子覆蓋的最多白色磚塊數",
+  "difficulty": "Medium",
+  "rating": 2021.8,
+  "contest": "Biweekly Contest 78",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-white-tiles-covered-by-a-carpet/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Greedy",
+    "Sliding Window",
+    "Sorting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "tiles": "白色磚塊的互不重疊區間清單",
+    "carpetLen": "毯子的固定覆蓋長度",
+    "left": "滑動視窗左邊界區間索引",
+    "right": "滑動視窗右邊界區間索引",
+    "total": "目前視窗內各區間的白色磚塊總數",
+    "best": "目前找到的毯子最大覆蓋白色磚塊數",
+    "carpet_left": "毯子右端對齊目前區間右界時的左端位置",
+    "uncovered": "最左區間中未被毯子覆蓋的前段磚塊數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(1)"
+  },
+  "summary": "採用排序搭配可變長滑動視窗演算法。由於最佳放置方式必定可將毯子右端對齊某個白色磚塊區間的右端點，先將所有區間依起點排序後，以索引 right 依序擴張視窗並累加該區間的磚塊數至 total，同時計算毯子左端位置 carpet_left。當最左區間完全落在 carpet_left 左側時，持續扣除其磚塊數並遞增 left 收縮視窗；最後扣除最左區間未被毯子覆蓋的前段磚塊數 uncovered，更新最大覆蓋數 best 並回傳。排序耗時 O(n log n)，滑動視窗走訪為 O(n)，總時間複雜度 O(n log n)，額外空間複雜度 O(1)（不計排序暫存）。",
+  "entryPoint": "maximumWhiteTiles",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumWhiteTiles(self, tiles: List[List[int]], carpetLen: int) -> int:",
+    "        tiles.sort()  # <- [NEW] 依區間起點排序白色磚塊區間，以套用單調滑動視窗",
+    "        left = 0",
+    "        total = 0",
+    "        best = 0",
+    "",
+    "        for right in range(len(tiles)):",
+    "            total += tiles[right][1] - tiles[right][0] + 1",
+    "            carpet_left = tiles[right][1] - carpetLen + 1  # <- [NEW] 將毯子右端對齊目前區間右界，計算毯子左端位置",
+    "",
+    "            while tiles[left][1] < carpet_left:  # <- [MOD] 移除完全落在毯子左端之前的區間以收縮視窗",
+    "                total -= tiles[left][1] - tiles[left][0] + 1",
+    "                left += 1",
+    "",
+    "            uncovered = max(0, carpet_left - tiles[left][0])  # <- [NEW] 計算最左區間中超出毯子左端的未覆蓋磚塊數",
+    "            best = max(best, total - uncovered)  # <- [MOD] 扣除左端未覆蓋部分並更新最大覆蓋白磚數",
+    "",
+    "        return best"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumWhiteTiles(self, tiles: List[List[int]], carpetLen: int) -> int:\n        [[new|tiles.sort()|Sort tile intervals by start position for monotonic sliding window|依區間起點排序白色磚塊區間，以套用單調滑動視窗]]\n        left = 0\n        total = 0\n        best = 0\n\n        for right in range(len(tiles)):\n            total += tiles[right][1] - tiles[right][0] + 1\n            [[new|carpet_left = tiles[right][1] - carpetLen + 1|Align carpet right end with current interval end to get left boundary|將毯子右端對齊目前區間右界，計算毯子左端位置]]\n\n            while [[mod|tiles[left][1] < carpet_left|Shrink intervals completely before the carpet left boundary|移除完全落在毯子左端之前的區間以收縮視窗]]:\n                total -= tiles[left][1] - tiles[left][0] + 1\n                left += 1\n\n            [[new|uncovered = max(0, carpet_left - tiles[left][0])|Compute uncovered tiles in the leftmost partially covered interval|計算最左區間中超出毯子左端的未覆蓋磚塊數]]\n            [[mod|best = max(best, total - uncovered)|Update maximum covered white tiles after subtracting uncovered prefix|扣除左端未覆蓋部分並更新最大覆蓋白磚數]]\n\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "tiles": [[1, 5], [10, 11], [12, 18], [20, 25], [30, 32]],
+        "carpetLen": 10
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "tiles": [[10, 11], [1, 1]],
+        "carpetLen": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "tiles": [[1, 100]],
+        "carpetLen": 10
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "tiles": [[1, 3], [5, 8], [10, 12]],
+        "carpetLen": 50
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "tiles": [[1, 5], [10, 20]],
+        "carpetLen": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "tiles": [[20, 25], [1, 5], [7, 12]],
+        "carpetLen": 8
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "tiles": [[1000000000, 1000000000], [1, 1]],
+        "carpetLen": 1000000000
+      },
+      "expected": 2
+    }
+  ]
+}
