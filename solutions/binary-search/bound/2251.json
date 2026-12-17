@@ -1,0 +1,130 @@
+{
+  "problemId": 2251,
+  "titleSlug": "number-of-flowers-in-full-bloom",
+  "title": "Number of Flowers in Full Bloom",
+  "titleZh": "花期內花的數目",
+  "difficulty": "Hard",
+  "rating": 2022.3,
+  "contest": "Weekly Contest 290",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-flowers-in-full-bloom/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Sorting",
+    "Prefix Sum",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_2.py",
+  "variableMapping": {
+    "flowers": "記錄每朵花盛開起訖時間 [start, end] 的二維陣列",
+    "people": "記錄每位訪客抵達時間的陣列",
+    "starts": "所有花的開花起始時間由小到大排序後的陣列",
+    "ends": "所有花的謝花結束時間由小到大排序後的陣列",
+    "s": "單朵花的開花起始時間",
+    "e": "單朵花的謝花結束時間",
+    "upper_bound": "上界二分搜尋輔助函式，回傳首個嚴格大於目標值的索引",
+    "nums": "欲執行上界二分搜尋的已排序陣列",
+    "target": "二分搜尋的目標時間點",
+    "left": "半開區間 [left, right) 的下界，迴圈結束後指向首個嚴格大於目標值的索引",
+    "right": "半開區間 [left, right) 的不含端點上界，初始化為陣列長度",
+    "mid": "二分搜尋的中點索引",
+    "t": "遍歷訪客陣列時的單一抵達時間"
+  },
+  "complexity": {
+    "time": "O((n + m) log n)",
+    "space": "O(n)"
+  },
+  "summary": "將每朵花的開花區間 [start, end] 拆解為獨立的起始時間陣列 starts 與結束時間陣列 ends，並各自由小到大排序。對於任意訪客的抵達時間 t，此時正處於花期內的花朵數目等於「在時間 t 之前或當下已開花的花數」減去「在時間 t 之前已謝花的花數」，即滿足 start <= t 的數量減去滿足 end < t 的數量（等同於 bisect_right(starts, t) - bisect_left(ends, t)）。由於所有時間皆為整數，end < t 等價於 end <= t - 1，因此可直接對 starts 與 ends 皆套用上界二分搜尋（Upper Bound）模板，分別計算 upper_bound(starts, t) 與 upper_bound(ends, t - 1) 並相減即得該訪客能看到的花數。令 n 為花朵數、m 為訪客數，排序耗時 O(n log n)，m 次二分搜尋耗時 O(m log n)，總時間複雜度 O((n + m) log n)，額外空間複雜度 O(n)。",
+  "entryPoint": "fullBloomFlowers",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def fullBloomFlowers(self, flowers: List[List[int]], people: List[int]) -> List[int]:",
+    "        starts = sorted(s for s, _ in flowers)  # <- [NEW] 擷取並排序所有花的開花起始時間",
+    "        ends = sorted(e for _, e in flowers)  # <- [NEW] 擷取並排序所有花的謝花結束時間",
+    "",
+    "        def upper_bound(nums: List[int], target: int) -> int:",
+    "            left, right = 0, len(nums)",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if nums[mid] <= target:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        return [upper_bound(starts, t) - upper_bound(ends, t - 1) for t in people]  # <- [MOD] 計算時間 t 前已開花數減去嚴格早於 t 已謝花數（end <= t - 1）"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def fullBloomFlowers(self, flowers: List[List[int]], people: List[int]) -> List[int]:\n        [[new|starts = sorted(s for s, _ in flowers)|Extract and sort all flower bloom start times|擷取並排序所有花的開花起始時間]]\n        [[new|ends = sorted(e for _, e in flowers)|Extract and sort all flower bloom end times|擷取並排序所有花的謝花結束時間]]\n\n        def upper_bound(nums: List[int], target: int) -> int:\n            left, right = 0, len(nums)\n            while left < right:\n                mid = left + (right - left) // 2\n                if nums[mid] <= target:\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        return [[mod|[upper_bound(starts, t) - upper_bound(ends, t - 1) for t in people]|Count flowers started by t minus those ended strictly before t (end <= t - 1)|計算時間 t 前已開花數減去嚴格早於 t 已謝花數（end <= t - 1）]]\n",
+  "testCases": [
+    {
+      "input": {
+        "flowers": [
+          [1, 6],
+          [3, 7],
+          [9, 12],
+          [4, 13]
+        ],
+        "people": [2, 3, 7, 11]
+      },
+      "expected": [1, 2, 2, 2]
+    },
+    {
+      "input": {
+        "flowers": [
+          [1, 10],
+          [3, 3]
+        ],
+        "people": [3, 3, 2]
+      },
+      "expected": [2, 2, 1]
+    },
+    {
+      "input": {
+        "flowers": [
+          [5, 10],
+          [6, 8]
+        ],
+        "people": [1, 4, 5, 6, 8, 10, 11]
+      },
+      "expected": [0, 0, 1, 2, 2, 1, 0]
+    },
+    {
+      "input": {
+        "flowers": [
+          [1, 1]
+        ],
+        "people": [1, 2]
+      },
+      "expected": [1, 0]
+    },
+    {
+      "input": {
+        "flowers": [
+          [1000000000, 1000000000],
+          [1000000000, 1000000000],
+          [1, 1000000000]
+        ],
+        "people": [1, 500000000, 999999999, 1000000000]
+      },
+      "expected": [1, 1, 1, 3]
+    },
+    {
+      "input": {
+        "flowers": [
+          [1, 2],
+          [3, 4],
+          [5, 6]
+        ],
+        "people": [2, 3, 4, 5]
+      },
+      "expected": [1, 1, 1, 1]
+    }
+  ]
+}
