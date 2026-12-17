@@ -1,0 +1,162 @@
+{
+  "problemId": 2312,
+  "titleSlug": "selling-pieces-of-wood",
+  "title": "Selling Pieces of Wood",
+  "titleZh": "賣木頭塊",
+  "difficulty": "Hard",
+  "rating": 2363.0,
+  "contest": "Weekly Contest 298",
+  "leetcodeUrl": "https://leetcode.com/problems/selling-pieces-of-wood/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Memoization"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "m": "原始木塊的總高度",
+    "n": "原始木塊的總寬度",
+    "prices": "各尺寸木塊的直接售價清單，每項為 [h, w, price]",
+    "dp": "二維 DP 表格，dp[i][j] 表示高為 i、寬為 j 的木塊可獲得的最大收益",
+    "h": "單筆售價紀錄中的木塊高度",
+    "w": "單筆售價紀錄中的木塊寬度",
+    "price": "尺寸為 h × w 的木塊直接售價",
+    "i": "當前子問題的木塊高度索引（範圍 1 到 m）",
+    "j": "當前子問題的木塊寬度索引（範圍 1 到 n）",
+    "best": "當前 i × j 木塊在直接出售與所有切割方案中的最大收益",
+    "k": "水平或垂直切割的位置索引",
+    "cand": "單次水平或垂直切割後兩塊子木塊的最大收益總和"
+  },
+  "complexity": {
+    "time": "O(m * n * (m + n))",
+    "space": "O(m * n)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）求解切割 m × n 木塊可獲得的最大收益。定義狀態 dp[i][j] 為尺寸高 i、寬 j 的木塊所能賺取的最大金額。初始化時，先將 prices 中每個 (h, w) 對應的直接售價填入 dp[h][w] 作為不切割時的基準收益。接著依尺寸由小到大遞推每個子問題 (i, j)：除保留直接出售的收益外，由於每次切割皆會貫穿整條邊並產生兩塊獨立的子木塊，且對稱切法結果相同，只需枚舉水平切割位置 k（範圍 1 到 i // 2，轉移自 dp[k][j] + dp[i - k][j]）與垂直切割位置 k（範圍 1 到 j // 2，轉移自 dp[i][k] + dp[i][j - k]），取所有候選方案的最大值更新 dp[i][j]。最終回傳 dp[m][n]。時間複雜度為 O(m * n * (m + n))，空間複雜度為 O(m * n)。",
+  "entryPoint": "sellingWood",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def sellingWood(self, m: int, n: int, prices: List[List[int]]) -> int:",
+    "        dp = [[0] * (n + 1) for _ in range(m + 1)]",
+    "        for h, w, price in prices:",
+    "            dp[h][w] = price  # <- [NEW] 先將各尺寸木塊的直接售價填入初始 DP 表格作為不切割時的基準收益",
+    "        for i in range(1, m + 1):",
+    "            for j in range(1, n + 1):",
+    "                best = dp[i][j]",
+    "                for k in range(1, i // 2 + 1):  # <- [NEW] 利用對稱性枚舉 1 到 i // 2 的水平切割位置",
+    "                    cand = dp[k][j] + dp[i - k][j]  # <- [MOD] 狀態轉移改為水平切割成上下兩塊後的收益總和",
+    "                    if cand > best:",
+    "                        best = cand",
+    "                for k in range(1, j // 2 + 1):  # <- [NEW] 利用對稱性枚舉 1 到 j // 2 的垂直切割位置",
+    "                    cand = dp[i][k] + dp[i][j - k]  # <- [MOD] 狀態轉移改為垂直切割成左右兩塊後的收益總和",
+    "                    if cand > best:",
+    "                        best = cand",
+    "                dp[i][j] = best",
+    "        return dp[m][n]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def sellingWood(self, m: int, n: int, prices: List[List[int]]) -> int:\n        dp = [[0] * (n + 1) for _ in range(m + 1)]\n        for h, w, price in prices:\n            [[new|dp[h][w] = price|Seed each (h, w) board size with its direct selling price as the uncut baseline|先將各尺寸木塊的直接售價填入初始 DP 表格作為不切割時的基準收益]]\n        for i in range(1, m + 1):\n            for j in range(1, n + 1):\n                best = dp[i][j]\n                [[new|for k in range(1, i // 2 + 1):|Enumerate horizontal cuts up to i // 2 by symmetry|利用對稱性枚舉 1 到 i // 2 的水平切割位置]]\n                    [[mod|cand = dp[k][j] + dp[i - k][j]|Transition by summing the optimal revenues of the top and bottom sub-boards|狀態轉移改為水平切割成上下兩塊後的收益總和]]\n                    if cand > best:\n                        best = cand\n                [[new|for k in range(1, j // 2 + 1):|Enumerate vertical cuts up to j // 2 by symmetry|利用對稱性枚舉 1 到 j // 2 的垂直切割位置]]\n                    [[mod|cand = dp[i][k] + dp[i][j - k]|Transition by summing the optimal revenues of the left and right sub-boards|狀態轉移改為垂直切割成左右兩塊後的收益總和]]\n                    if cand > best:\n                        best = cand\n                dp[i][j] = best\n        return dp[m][n]\n",
+  "testCases": [
+    {
+      "input": {
+        "m": 3,
+        "n": 5,
+        "prices": [
+          [1, 4, 2],
+          [2, 2, 7],
+          [2, 1, 3]
+        ]
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "m": 4,
+        "n": 6,
+        "prices": [
+          [3, 2, 10],
+          [1, 4, 2],
+          [4, 1, 3]
+        ]
+      },
+      "expected": 32
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 1,
+        "prices": [
+          [1, 1, 5]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 3,
+        "prices": [
+          [2, 3, 100],
+          [1, 1, 10]
+        ]
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 3,
+        "prices": [
+          [2, 3, 5],
+          [1, 1, 10]
+        ]
+      },
+      "expected": 60
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 4,
+        "prices": [
+          [1, 3, 100],
+          [2, 2, 15],
+          [3, 1, 7]
+        ]
+      },
+      "expected": 307
+    },
+    {
+      "input": {
+        "m": 5,
+        "n": 5,
+        "prices": [
+          [1, 2, 3],
+          [2, 3, 11],
+          [3, 1, 7],
+          [2, 2, 9],
+          [4, 4, 25]
+        ]
+      },
+      "expected": 55
+    },
+    {
+      "input": {
+        "m": 10,
+        "n": 12,
+        "prices": [
+          [1, 3, 5],
+          [2, 5, 19],
+          [3, 4, 24],
+          [5, 2, 21],
+          [4, 6, 47],
+          [1, 1, 1]
+        ]
+      },
+      "expected": 252
+    }
+  ]
+}

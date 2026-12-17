@@ -1,0 +1,147 @@
+{
+  "problemId": 2316,
+  "titleSlug": "count-unreachable-pairs-of-nodes-in-an-undirected-graph",
+  "title": "Count Unreachable Pairs of Nodes in an Undirected Graph",
+  "titleZh": "統計無向圖中無法互相到達點對數",
+  "difficulty": "Medium",
+  "rating": 1604.1,
+  "contest": "Biweekly Contest 81",
+  "leetcodeUrl": "https://leetcode.com/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "n": "圖中節點總數，編號從 0 到 n - 1，亦即並查集節點總數",
+    "edges": "無向邊陣列，每個元素 [a, b] 代表節點 a 與節點 b 之間的無向邊",
+    "parent": "並查集的父節點陣列，初始時每個節點各自指向自己",
+    "i": "並查集查詢或合併時使用的節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "a": "當前無向邊連接的第一個節點編號",
+    "b": "當前無向邊連接的第二個節點編號",
+    "comp_size": "記錄每個連通分量根節點對應節點數量的計數器",
+    "p": "遍歷 parent 陣列時取得的父節點編號，用於查詢所屬連通分量根節點",
+    "pairs": "累計跨連通分量且無法互相到達的節點對總數",
+    "seen": "先前已處理連通分量的累計節點數",
+    "size": "當前連通分量包含的節點數量"
+  },
+  "complexity": {
+    "time": "O(n + E log n)",
+    "space": "O(n)"
+  },
+  "summary": "同一連通分量內的節點皆可互相到達，因此無法互相到達的點對必來自兩個不同的連通分量。利用迭代路徑減半的並查集（Union-Find）合併所有無向邊，再用計數器統計每個連通分量的節點數 size。依序遍歷各分量大小，維護已處理節點總數 seen，每次將 seen * size 加入答案 pairs 並更新 seen += size，即可在 O(n) 內不重複地計算所有跨分量不可達點對數。因僅使用路徑減半而未搭配按秩或按大小合併，整體時間複雜度為 O(n + E log n)，空間複雜度為 O(n)。",
+  "entryPoint": "countPairs",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countPairs(self, n: int, edges: List[List[int]]) -> int:",
+    "        parent = [i for i in range(n)]",
+    "",
+    "        def find(i: int) -> int:",
+    "            while parent[i] != i:  # <- [MOD] 改用迭代路徑減半取代遞迴壓縮，避免 n = 10^5 長鏈觸發 RecursionError",
+    "                parent[i] = parent[parent[i]]",
+    "                i = parent[i]",
+    "            return i",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            parent[find(j)] = find(i)",
+    "",
+    "        for a, b in edges:",
+    "            union(a, b)",
+    "",
+    "        comp_size = Counter()  # <- [MOD] 改用計數器統計各連通分量的節點數，而非僅收集不重複的根節點",
+    "        for p in parent:",
+    "            comp_size[find(p)] += 1  # <- [MOD] 累加每個節點所屬連通分量的大小",
+    "",
+    "        pairs = 0",
+    "        seen = 0",
+    "        for size in comp_size.values():",
+    "            pairs += seen * size  # <- [NEW] 累加先前已處理節點數與當前分量大小的乘積，計算跨分量不可達點對數",
+    "            seen += size",
+    "",
+    "        return pairs  # <- [MOD] 回傳所有連通分量之間無法互相到達的總點對數"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def countPairs(self, n: int, edges: List[List[int]]) -> int:\n        parent = [i for i in range(n)]\n\n        def find(i: int) -> int:\n            [[mod|while parent[i] != i:|Use iterative path halving instead of recursive compression to prevent RecursionError when n = 10^5|改用迭代路徑減半取代遞迴壓縮，避免 n = 10^5 長鏈觸發 RecursionError]]\n                parent[i] = parent[parent[i]]\n                i = parent[i]\n            return i\n\n        def union(i: int, j: int) -> None:\n            parent[find(j)] = find(i)\n\n        for a, b in edges:\n            union(a, b)\n\n        [[mod|comp_size = Counter()|Count nodes per connected component root instead of only collecting unique roots|改用計數器統計各連通分量的節點數，而非僅收集不重複的根節點]]\n        for p in parent:\n            [[mod|comp_size[find(p)] += 1|Increment the size of each node's connected component|累加每個節點所屬連通分量的大小]]\n\n        pairs = 0\n        seen = 0\n        for size in comp_size.values():\n            [[new|pairs += seen * size|Accumulate unreachable pairs between previously processed components and the current component|累加先前已處理節點數與當前分量大小的乘積，計算跨分量不可達點對數]]\n            seen += size\n\n        [[mod|return pairs|Return total number of unreachable node pairs across all components|回傳所有連通分量之間無法互相到達的總點對數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 2]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [0, 2],
+          [0, 5],
+          [2, 4],
+          [1, 6],
+          [5, 4]
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": []
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [2, 3]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3]
+        ]
+      },
+      "expected": 9
+    }
+  ]
+}
