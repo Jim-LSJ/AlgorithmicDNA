@@ -1,0 +1,153 @@
+{
+  "problemId": 2234,
+  "titleSlug": "maximum-total-beauty-of-the-gardens",
+  "title": "Maximum Total Beauty of the Gardens",
+  "titleZh": "花園的最大總美麗值",
+  "difficulty": "Hard",
+  "rating": 2561.5,
+  "contest": "Weekly Contest 288",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-total-beauty-of-the-gardens/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Greedy",
+    "Sorting",
+    "Enumeration",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "flowers": "各花園已種植的花朵數陣列（截斷至目標值後遞增排序）",
+    "newFlowers": "最多可額外種植的花朵總數",
+    "target": "構成完善花園所需的最少花朵數",
+    "full": "每座完善花園所貢獻的美麗值",
+    "partial": "不完善花園最小花朵數的美麗值權重",
+    "n": "花園總數",
+    "left": "補滿當前完善花園後綴後所剩餘的可用花朵數",
+    "ans": "目前求得的最大總美麗值",
+    "i": "枚舉不完善花園前綴右界之索引",
+    "j": "單調向右推進的指標，代表可統一拉高至同一水位的前綴花園數",
+    "prefix_sum": "前 j 座花園的原始花朵數前綴總和",
+    "min_val": "當前不完善花園前綴可達到的最大最小花朵數（上限為 target - 1）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用貪婪排序、枚舉後綴與單調雙指標前綴和（Greedy Sorting + Suffix Enumeration + Monotonic Two Pointers）。由於多於 target 的花朵不影響完善判定且無法移除，先將各花園花朵數截斷為 min(f, target) 並由小到大排序；若剩餘花朵數足以讓全部 n 座花園皆達 target，則先以 n * full 作為全完善候選答案。接著從左至右枚舉不完善前綴 flowers[0..i]（對應完善後綴 flowers[i+1..n-1]）：若遇到原本即已達 target 的花園則立刻中止，因為既有的完善花園不可降為不完善；每次將 flowers[i] 釋出為不完善時，剩餘可用花朵數 left 會單調遞增，因此維護單調向右指標 j 與前綴和 prefix_sum，找出最多可將前 j 座花園拉平至同一水位，其最大最小值受限於 min(target - 1, (prefix_sum + left) // j)，並即時更新總美麗值。排序時間為 O(n log n)，雙指標掃描總計 O(n)，額外空間為 O(n)。",
+  "entryPoint": "maximumBeauty",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumBeauty(self, flowers: List[int], newFlowers: int, target: int, full: int, partial: int) -> int:",
+    "        n = len(flowers)",
+    "        flowers = sorted(min(f, target) for f in flowers)  # <- [NEW] 將超過目標值的花園截斷為 target 並由小到大排序",
+    "        left = newFlowers - (n * target - sum(flowers))  # <- [NEW] 計算先將全部花園補滿至 target 後的剩餘花朵數（可能為負）",
+    "        ans = n * full if left >= 0 else 0",
+    "",
+    "        j = 0",
+    "        prefix_sum = 0",
+    "        for i in range(n):",
+    "            if flowers[i] == target:  # <- [NEW] 原本即已完善的花園無法退回不完善狀態，直接結束枚舉",
+    "                break",
+    "            left += target - flowers[i]",
+    "            if left < 0:",
+    "                continue",
+    "            while j <= i and flowers[j] * j - prefix_sum <= left:  # <- [NEW] 隨剩餘花朵數單調增加，向右推進指標 j 擴大可拉平的前綴範圍",
+    "                prefix_sum += flowers[j]",
+    "                j += 1",
+    "            min_val = min(target - 1, (prefix_sum + left) // j)  # <- [NEW] 計算不完善前綴可達到的最大最小花朵數，上限為 target - 1",
+    "            ans = max(ans, (n - 1 - i) * full + min_val * partial)  # <- [NEW] 結合完善後綴與不完善前綴美麗值更新全域最大值",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumBeauty(self, flowers: List[int], newFlowers: int, target: int, full: int, partial: int) -> int:\n        n = len(flowers)\n        [[new|flowers = sorted(min(f, target) for f in flowers)|Clamp each garden at target and sort ascending|將超過目標值的花園截斷為 target 並由小到大排序]]\n        [[new|left = newFlowers - (n * target - sum(flowers))|Compute remaining flowers after filling all gardens to target|計算先將全部花園補滿至 target 後的剩餘花朵數（可能為負）]]\n        ans = n * full if left >= 0 else 0\n\n        j = 0\n        prefix_sum = 0\n        for i in range(n):\n            [[new|if flowers[i] == target:|Stop once reaching gardens already complete in the input|原本即已完善的花園無法退回不完善狀態，直接結束枚舉]]\n                break\n            left += target - flowers[i]\n            if left < 0:\n                continue\n            [[new|while j <= i and flowers[j] * j - prefix_sum <= left:|Advance monotonic pointer j to maximize leveled prefix count|隨剩餘花朵數單調增加，向右推進指標 j 擴大可拉平的前綴範圍]]\n                prefix_sum += flowers[j]\n                j += 1\n            [[new|min_val = min(target - 1, (prefix_sum + left) // j)|Compute max achievable minimum for incomplete prefix capped at target - 1|計算不完善前綴可達到的最大最小花朵數，上限為 target - 1]]\n            [[new|ans = max(ans, (n - 1 - i) * full + min_val * partial)|Update best total beauty from complete suffix and incomplete prefix|結合完善後綴與不完善前綴美麗值更新全域最大值]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "flowers": [1, 3, 1, 1],
+        "newFlowers": 7,
+        "target": 6,
+        "full": 12,
+        "partial": 1
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "flowers": [2, 4, 5, 3],
+        "newFlowers": 10,
+        "target": 5,
+        "full": 2,
+        "partial": 6
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "flowers": [5, 5, 5],
+        "newFlowers": 10,
+        "target": 5,
+        "full": 3,
+        "partial": 100
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "flowers": [1, 2, 3],
+        "newFlowers": 100,
+        "target": 5,
+        "full": 10,
+        "partial": 1
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "flowers": [1, 2, 3],
+        "newFlowers": 100,
+        "target": 5,
+        "full": 1,
+        "partial": 100
+      },
+      "expected": 402
+    },
+    {
+      "input": {
+        "flowers": [2],
+        "newFlowers": 1,
+        "target": 5,
+        "full": 10,
+        "partial": 4
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "flowers": [1, 1],
+        "newFlowers": 1,
+        "target": 1,
+        "full": 7,
+        "partial": 50
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "flowers": [8, 2],
+        "newFlowers": 24,
+        "target": 18,
+        "full": 6,
+        "partial": 3
+      },
+      "expected": 54
+    }
+  ]
+}

@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2228`
-- **Solved Problems**: `1710` (total solution entries: `1711`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `517`
+- **Next Problem ID**: `2236`
+- **Solved Problems**: `1715` (total solution entries: `1716`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `520`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 820 | **Rating Avg (Min–Max)**: 1585 (1084–3018)
+- **Count**: 825 | **Rating Avg (Min–Max)**: 1586 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -982,3 +982,8 @@
 - [#2224 Minimum Number of Operations to Convert Time](solutions/misc/2224.json) (Rating: 1295.9)
 - [#2225 Find Players With Zero or One Losses](solutions/misc/2225.json) (Rating: 1316.2)
 - [#2227 Encrypt and Decrypt Strings](solutions/misc/2227.json) (Rating: 1944.6)
+- [#2231 Largest Number After Digit Swaps by Parity](solutions/misc/2231.json) (Rating: 1365.2)
+- [#2232 Minimize Result by Adding Parentheses to Expression](solutions/misc/2232.json) (Rating: 1611.8)
+- [#2233 Maximum Product After K Increments](solutions/misc/2233.json) (Rating: 1685.5)
+- [#2234 Maximum Total Beauty of the Gardens](solutions/misc/2234.json) (Rating: 2561.5)
+- [#2235 Add Two Integers](solutions/misc/2235.json)
