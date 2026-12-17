@@ -1,0 +1,319 @@
+{
+  "problemId": 2286,
+  "titleSlug": "booking-concert-tickets-in-groups",
+  "title": "Booking Concert Tickets in Groups",
+  "titleZh": "以組為單位訂購音樂會門票",
+  "difficulty": "Hard",
+  "rating": 2470.2,
+  "contest": "Biweekly Contest 79",
+  "leetcodeUrl": "https://leetcode.com/problems/booking-concert-tickets-in-groups/",
+  "officialTags": [
+    "Binary Search",
+    "Design",
+    "Binary Indexed Tree",
+    "Segment Tree"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "self.n": "音樂廳的總排數，定義線段樹根節點涵蓋的區間 [0, self.n - 1]",
+    "self.m": "每一排的座位總數，用於初始化剩餘座位並計算起始座位索引",
+    "self.min_row": "目前尚未完全坐滿的最前排索引，供 scatter 單調遞增掃描使用",
+    "self.rem": "記錄每一排目前剩餘空座位數量的陣列",
+    "self.tree": "1-indexed 線段樹陣列（長度 4 * self.n），儲存各節點區間內的剩餘座位總和",
+    "self.seg_max": "1-indexed 輔助線段樹陣列，儲存各節點區間內單排剩餘座位數的最大值",
+    "node": "線段樹當前節點編號（根節點為 1，左右子節點為 node * 2 與 node * 2 + 1）",
+    "left": "建樹或區間總和查詢時的目標區間左端點",
+    "right": "建樹或區間總和查詢時的目標區間右端點",
+    "l": "遞迴走訪時當前節點所代表區間的左端點",
+    "r": "遞迴走訪時當前節點所代表區間的右端點",
+    "mid": "當前區間的中點，將區間切分為左半 [l, mid] 與右半 [mid + 1, r]",
+    "idx": "單點更新的目標排數索引",
+    "value": "單點更新後的該排剩餘座位數",
+    "max_row": "搜尋最前可用排數時的排數上限",
+    "k": "本次訂票請求所需的座位數量",
+    "maxRow": "觀眾允許訂票的最大排數上限",
+    "row": "gather 透過線段樹二分搜尋找到的最前可用排數索引（無解時為 -1）",
+    "start_seat": "gather 在選定排中分配到的第一個連續空座位索引",
+    "take": "scatter 在目前掃描排中實際分配走的座位數量"
+  },
+  "complexity": {
+    "time": "O(n) init, O(log n) gather, amortized O(log n) scatter",
+    "space": "O(n)"
+  },
+  "summary": "採用標準陣列實作的遞迴線段樹（segment-tree/standard 模板），同時維護每個區間的剩餘座位總和 self.tree 與單排最大剩餘座位數 self.seg_max，並搭配單調指標 self.min_row 記錄尚未坐滿的最前排索引。執行 gather(k, maxRow) 時，透過 _find_first 在線段樹上進行二分搜尋，優先走訪左子樹以在 O(log n) 時間內找到索引不超過 maxRow 且剩餘座位數至少為 k 的最前排，計算起始座位索引後扣除 k 個座位並單點更新線段樹。執行 scatter(k, maxRow) 時，先以 _query 在 O(log n) 時間內確認區間 [0, maxRow] 的剩餘座位總和是否足夠；若足夠則從 self.min_row 依序向後補滿各排並更新線段樹，每排一旦坐滿便永久遞增 self.min_row，因此所有 scatter 呼叫的均攤時間複雜度為 O(log n)。整體空間複雜度為 O(n)。",
+  "entryPoint": "BookMyShow",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class BookMyShow:  # <- [MOD] 將模板類別名稱 SegmentTree 調整為題目指定的 BookMyShow",
+    "    def __init__(self, n: int, m: int):",
+    "        self.n = n",
+    "        self.m = m",
+    "        self.min_row = 0  # <- [NEW] 維護尚未坐滿的最前排索引，使 scatter 總掃描次數為均攤 O(n)",
+    "        self.rem = [m] * n",
+    "        self.tree = [0] * (4 * self.n)",
+    "        self.seg_max = [0] * (4 * self.n)  # <- [NEW] 額外維護區間最大剩餘座位數以支援線段樹二分搜尋",
+    "        self._build(1, 0, self.n - 1)",
+    "",
+    "    def _build(self, node: int, left: int, right: int) -> None:",
+    "        if left == right:",
+    "            self.tree[node] = self.m",
+    "            self.seg_max[node] = self.m",
+    "        else:",
+    "            mid = left + (right - left) // 2",
+    "            self._build(node * 2, left, mid)",
+    "            self._build(node * 2 + 1, mid + 1, right)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "            self.seg_max[node] = max(self.seg_max[node * 2], self.seg_max[node * 2 + 1])  # <- [NEW] 自底向上合併左右子樹的單排最大剩餘座位數",
+    "",
+    "    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:",
+    "        if right < l or left > r:",
+    "            return 0",
+    "        if left <= l and r <= right:",
+    "            return self.tree[node]",
+    "",
+    "        mid = (l + r) // 2",
+    "        return (",
+    "            self._query(node * 2, l, mid, left, right)",
+    "            + self._query(node * 2 + 1, mid + 1, r, left, right)",
+    "        )",
+    "",
+    "    def _update(self, node: int, l: int, r: int, idx: int, value: int) -> None:",
+    "        if l == r:",
+    "            self.tree[node] = value",
+    "            self.seg_max[node] = value",
+    "        else:",
+    "            mid = (l + r) // 2",
+    "            if idx <= mid:",
+    "                self._update(node * 2, l, mid, idx, value)",
+    "            else:",
+    "                self._update(node * 2 + 1, mid + 1, r, idx, value)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "            self.seg_max[node] = max(self.seg_max[node * 2], self.seg_max[node * 2 + 1])  # <- [NEW] 單點更新回溯時同步維護區間最大值",
+    "",
+    "    def _find_first(self, node: int, l: int, r: int, max_row: int, k: int) -> int:  # <- [NEW] 在線段樹上二分搜尋索引不超過 max_row 且空位至少 k 的最前排",
+    "        if l > max_row or self.seg_max[node] < k:",
+    "            return -1",
+    "        if l == r:",
+    "            return l",
+    "        mid = (l + r) // 2",
+    "        if self.seg_max[node * 2] >= k:  # <- [NEW] 優先走訪左子樹以保證找到編號最小的可用排",
+    "            return self._find_first(node * 2, l, mid, max_row, k)",
+    "        return self._find_first(node * 2 + 1, mid + 1, r, max_row, k)",
+    "",
+    "    def gather(self, k: int, maxRow: int) -> List[int]:  # <- [NEW] 實作連續座位訂票介面，O(log n) 搜尋並單點更新",
+    "        row = self._find_first(1, 0, self.n - 1, maxRow, k)",
+    "        if row == -1:",
+    "            return []",
+    "        start_seat = self.m - self.rem[row]  # <- [NEW] 由該排已佔座位數推算第一個連續空座位的索引",
+    "        self.rem[row] -= k",
+    "        self._update(1, 0, self.n - 1, row, self.rem[row])",
+    "        return [row, start_seat]",
+    "",
+    "    def scatter(self, k: int, maxRow: int) -> bool:  # <- [NEW] 實作分散座位訂票介面，先查詢區間總和再自 min_row 依序分配",
+    "        if self._query(1, 0, self.n - 1, 0, maxRow) < k:  # <- [NEW] 利用線段樹區間總和查詢判斷前 maxRow 排剩餘座位是否足夠",
+    "            return False",
+    "        while k > 0:",
+    "            take = min(k, self.rem[self.min_row])",
+    "            if take > 0:",
+    "                self.rem[self.min_row] -= take",
+    "                self._update(1, 0, self.n - 1, self.min_row, self.rem[self.min_row])",
+    "                k -= take",
+    "            if self.rem[self.min_row] == 0:  # <- [NEW] 該排坐滿後永久遞增 min_row，避免後續重複掃描",
+    "                self.min_row += 1",
+    "        return True"
+  ],
+  "annotatedCode": "from typing import List\n\n\n[[mod|class BookMyShow:|Rename SegmentTree class to LeetCode's required BookMyShow entry point|將模板類別名稱 SegmentTree 調整為題目指定的 BookMyShow]]\n    def __init__(self, n: int, m: int):\n        self.n = n\n        self.m = m\n        [[new|self.min_row = 0|Track the leftmost non-full row so scatter scans amortized O(n) rows total|維護尚未坐滿的最前排索引，使 scatter 總掃描次數為均攤 O(n)]]\n        self.rem = [m] * n\n        self.tree = [0] * (4 * self.n)\n        [[new|self.seg_max = [0] * (4 * self.n)|Maintain parallel segment tree of range max remaining seats for tree binary search|額外維護區間最大剩餘座位數以支援線段樹二分搜尋]]\n        self._build(1, 0, self.n - 1)\n\n    def _build(self, node: int, left: int, right: int) -> None:\n        if left == right:\n            self.tree[node] = self.m\n            self.seg_max[node] = self.m\n        else:\n            mid = left + (right - left) // 2\n            self._build(node * 2, left, mid)\n            self._build(node * 2 + 1, mid + 1, right)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n            [[new|self.seg_max[node] = max(self.seg_max[node * 2], self.seg_max[node * 2 + 1])|Merge child max remaining seats bottom-up during build|自底向上合併左右子樹的單排最大剩餘座位數]]\n\n    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:\n        if right < l or left > r:\n            return 0\n        if left <= l and r <= right:\n            return self.tree[node]\n\n        mid = (l + r) // 2\n        return (\n            self._query(node * 2, l, mid, left, right)\n            + self._query(node * 2 + 1, mid + 1, r, left, right)\n        )\n\n    def _update(self, node: int, l: int, r: int, idx: int, value: int) -> None:\n        if l == r:\n            self.tree[node] = value\n            self.seg_max[node] = value\n        else:\n            mid = (l + r) // 2\n            if idx <= mid:\n                self._update(node * 2, l, mid, idx, value)\n            else:\n                self._update(node * 2 + 1, mid + 1, r, idx, value)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n            [[new|self.seg_max[node] = max(self.seg_max[node * 2], self.seg_max[node * 2 + 1])|Maintain range max remaining seats on point-update backtrack|單點更新回溯時同步維護區間最大值]]\n\n    [[new|def _find_first(self, node: int, l: int, r: int, max_row: int, k: int) -> int:|Binary search down the segment tree for leftmost row <= max_row with >= k seats|在線段樹上二分搜尋索引不超過 max_row 且空位至少 k 的最前排]]\n        if l > max_row or self.seg_max[node] < k:\n            return -1\n        if l == r:\n            return l\n        mid = (l + r) // 2\n        [[new|if self.seg_max[node * 2] >= k:|Descend left child first to guarantee the smallest valid row index|優先走訪左子樹以保證找到編號最小的可用排]]\n            return self._find_first(node * 2, l, mid, max_row, k)\n        return self._find_first(node * 2 + 1, mid + 1, r, max_row, k)\n\n    [[new|def gather(self, k: int, maxRow: int) -> List[int]:|Allocate k consecutive seats in the earliest valid row in O(log n)|實作連續座位訂票介面，O(log n) 搜尋並單點更新]]\n        row = self._find_first(1, 0, self.n - 1, maxRow, k)\n        if row == -1:\n            return []\n        [[new|start_seat = self.m - self.rem[row]|Compute starting seat index from seats already booked in this row|由該排已佔座位數推算第一個連續空座位的索引]]\n        self.rem[row] -= k\n        self._update(1, 0, self.n - 1, row, self.rem[row])\n        return [row, start_seat]\n\n    [[new|def scatter(self, k: int, maxRow: int) -> bool:|Allocate k scattered seats across rows 0..maxRow if total capacity suffices|實作分散座位訂票介面，先查詢區間總和再自 min_row 依序分配]]\n        [[new|if self._query(1, 0, self.n - 1, 0, maxRow) < k:|Check total remaining seats in [0, maxRow] via segment tree range sum|利用線段樹區間總和查詢判斷前 maxRow 排剩餘座位是否足夠]]\n            return False\n        while k > 0:\n            take = min(k, self.rem[self.min_row])\n            if take > 0:\n                self.rem[self.min_row] -= take\n                self._update(1, 0, self.n - 1, self.min_row, self.rem[self.min_row])\n                k -= take\n            [[new|if self.rem[self.min_row] == 0:|Advance min_row permanently once a row is completely filled|該排坐滿後永久遞增 min_row，避免後續重複掃描]]\n                self.min_row += 1\n        return True\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BookMyShow",
+          "gather",
+          "gather",
+          "scatter",
+          "scatter"
+        ],
+        "args": [
+          [2, 5],
+          [4, 0],
+          [2, 0],
+          [5, 1],
+          [5, 1]
+        ]
+      },
+      "expected": [
+        null,
+        [0, 0],
+        [],
+        true,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BookMyShow",
+          "gather",
+          "gather",
+          "scatter",
+          "scatter",
+          "gather"
+        ],
+        "args": [
+          [1, 4],
+          [5, 0],
+          [2, 0],
+          [3, 0],
+          [2, 0],
+          [1, 0]
+        ]
+      },
+      "expected": [
+        null,
+        [],
+        [0, 0],
+        false,
+        true,
+        []
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BookMyShow",
+          "gather",
+          "gather",
+          "scatter",
+          "gather",
+          "scatter"
+        ],
+        "args": [
+          [3, 4],
+          [4, 2],
+          [3, 2],
+          [5, 2],
+          [1, 2],
+          [1, 2]
+        ]
+      },
+      "expected": [
+        null,
+        [0, 0],
+        [1, 0],
+        true,
+        [],
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BookMyShow",
+          "gather",
+          "gather",
+          "gather",
+          "scatter",
+          "gather",
+          "scatter",
+          "gather"
+        ],
+        "args": [
+          [4, 3],
+          [3, 0],
+          [3, 1],
+          [2, 1],
+          [1, 1],
+          [2, 2],
+          [4, 3],
+          [1, 3]
+        ]
+      },
+      "expected": [
+        null,
+        [0, 0],
+        [1, 0],
+        [],
+        false,
+        [2, 0],
+        true,
+        []
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BookMyShow",
+          "gather",
+          "scatter",
+          "scatter",
+          "gather",
+          "scatter"
+        ],
+        "args": [
+          [3, 1000000000],
+          [1000000000, 0],
+          [1000000000, 1],
+          [1000000000, 1],
+          [1000000000, 2],
+          [1, 2]
+        ]
+      },
+      "expected": [
+        null,
+        [0, 0],
+        true,
+        false,
+        [2, 0],
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "BookMyShow",
+          "gather",
+          "gather",
+          "gather",
+          "scatter",
+          "gather",
+          "gather",
+          "scatter",
+          "scatter"
+        ],
+        "args": [
+          [5, 3],
+          [2, 0],
+          [2, 2],
+          [3, 4],
+          [4, 3],
+          [1, 3],
+          [2, 4],
+          [2, 4],
+          [1, 4]
+        ]
+      },
+      "expected": [
+        null,
+        [0, 0],
+        [1, 0],
+        [2, 0],
+        true,
+        [3, 2],
+        [4, 0],
+        false,
+        true
+      ]
+    }
+  ]
+}

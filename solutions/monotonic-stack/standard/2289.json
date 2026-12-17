@@ -1,0 +1,104 @@
+{
+  "problemId": 2289,
+  "titleSlug": "steps-to-make-array-non-decreasing",
+  "title": "Steps to Make Array Non-decreasing",
+  "titleZh": "使陣列按非遞減順序排列",
+  "difficulty": "Medium",
+  "rating": 2481.9,
+  "contest": "Weekly Contest 295",
+  "leetcodeUrl": "https://leetcode.com/problems/steps-to-make-array-non-decreasing/",
+  "officialTags": [
+    "Array",
+    "Linked List",
+    "Dynamic Programming",
+    "Stack",
+    "Monotonic Stack",
+    "Simulation"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列（對應模板中的 nums）",
+    "ans": "使陣列成為非遞減順序所需執行的總步數",
+    "stack": "維護嚴格單調遞減的 (數值, 被移除所需步數) 元組堆疊（對應模板中的 stack）",
+    "num": "當前遍歷到的陣列元素數值（對應模板中的 num）",
+    "max_steps": "當前元素左側被彈出的較小或相等元素中，最大的被移除步數",
+    "steps": "當前元素被其左側嚴格較大元素移除所需的步數，若不會被移除則為 0"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用嚴格單調遞減堆疊（Monotonic Stack）在線性時間內計算每個元素被移除的回合數。若元素 num 左側存在嚴格大於它的元素，num 必然會被左側最近一個嚴格大於它的元素所移除，且必須等待介於兩者之間所有小於等於 num 的元素全數被移除後的下一步才會發生。因此以堆疊 stack 儲存 (數值, 被移除所需步數) 元組：遍歷每個 num 時，持續彈出堆疊頂端數值小於等於 num 的元素，同時以變數 max_steps 記錄被彈出元素的最大步數。迴圈結束後，若堆疊仍非空，代表左側存在嚴格較大元素，當前元素需經過 steps = max_steps + 1 步才會被移除；若堆疊已空，則該元素永遠不會被移除（steps = 0）。最後更新全域最大步數 ans 並將 (num, steps) 壓入堆疊，遍歷完成後回傳 ans。每個元素至多壓入與彈出堆疊各一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "totalSteps",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def totalSteps(self, nums: List[int]) -> int:",
+    "        ans = 0",
+    "        stack: List[Tuple[int, int]] = []",
+    "        for num in nums:",
+    "            max_steps = 0",
+    "            while stack and stack[-1][0] <= num:  # <- [MOD] 維護嚴格單調遞減堆疊，彈出所有小於等於當前數值的堆疊頂端元素",
+    "                max_steps = max(max_steps, stack.pop()[1])  # <- [MOD] 記錄被彈出元素中最大的移除步數，作為當前元素被移除前須等待的回合數",
+    "            steps = max_steps + 1 if stack else 0  # <- [NEW] 若堆疊非空代表左側有嚴格較大元素，需多一步移除；否則永遠保留",
+    "            ans = max(ans, steps)",
+    "            stack.append((num, steps))  # <- [MOD] 將當前數值及其被移除所需步數一併壓入堆疊",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def totalSteps(self, nums: List[int]) -> int:\n        ans = 0\n        stack: List[Tuple[int, int]] = []\n        for num in nums:\n            max_steps = 0\n            while stack and [[mod|stack[-1][0] <= num|Maintain a strictly decreasing stack by popping elements less than or equal to num|維護嚴格單調遞減堆疊，彈出所有小於等於當前數值的堆疊頂端元素]]:\n                [[mod|max_steps = max(max_steps, stack.pop()[1])|Track the maximum removal steps among popped elements blocking num|記錄被彈出元素中最大的移除步數，作為當前元素被移除前須等待的回合數]]\n            [[new|steps = max_steps + 1 if stack else 0|If a larger left element remains in stack, num is removed one step after blockers; otherwise it survives|若堆疊非空代表左側有嚴格較大元素，需多一步移除；否則永遠保留]]\n            ans = max(ans, steps)\n            [[mod|stack.append((num, steps))|Push current value paired with its required removal steps onto the stack|將當前數值及其被移除所需步數一併壓入堆疊]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [5, 3, 4, 4, 7, 3, 6, 11, 8, 5, 11]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [4, 5, 7, 7, 13]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [10, 1, 2, 3, 4, 5, 6, 1, 2, 3]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [7, 14, 4, 14, 13, 2, 6, 13]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [5]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [5, 4, 3, 2, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [10, 6, 5, 10, 15]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [3, 3, 3, 3]
+      },
+      "expected": 0
+    }
+  ]
+}
