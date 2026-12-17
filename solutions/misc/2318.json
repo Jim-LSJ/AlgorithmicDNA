@@ -1,0 +1,110 @@
+{
+  "problemId": 2318,
+  "titleSlug": "number-of-distinct-roll-sequences",
+  "title": "Number of Distinct Roll Sequences",
+  "titleZh": "不同骰子序列的數目",
+  "difficulty": "Hard",
+  "rating": 2090.4,
+  "contest": "Biweekly Contest 81",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-distinct-roll-sequences/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Memoization"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "擲骰子的總次數",
+    "MOD": "答案取餘數使用的質數模數 10^9 + 7",
+    "valid_next": "預先建立的每個點數可合法接續之相鄰點數清單",
+    "dp": "記錄目前長度下各組結尾點數對 (prev, last) 的序列數量",
+    "nxt_dp": "儲存長度加一後各組新結尾點數對 (last, nxt) 的滾動狀態表",
+    "prev": "目前序列倒數第二次擲出的骰子點數",
+    "last": "目前序列最後一次擲出的骰子點數",
+    "count": "以 (prev, last) 結尾的合法序列數量",
+    "nxt": "下一步嘗試接續的骰子點數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "題目要求計算長度為 n 的擲骰子序列總數，滿足相鄰兩次點數互質（最大公因數為 1）且相同點數之間至少間隔 2 次（即新點數不得等於前一次與前兩次的點數）。當 n = 1 時 6 種點數皆合法，直接回傳 6。由於下一步的合法性僅取決於最後兩次擲出的點數 (prev, last)，採用滾動狀態機動態規劃演算法：先預處理每個點數 last 可合法接續的相鄰互質且不等於自身的點數清單 valid_next[last]，再初始化長度為 2 的二維狀態表 dp[prev][last] = 1（對應所有合法點數對）。接著從長度 3 迭代至 n，每輪建立新的滾動狀態表 nxt_dp，從每個合法狀態 (prev, last) 轉移至滿足 nxt != prev 的下一個點數 nxt，並將方案數累加至 nxt_dp[last][nxt] 後對 10^9 + 7 取餘數。最後加總 dp 中所有狀態並取餘數即為答案。由於骰子點數上限為常數 6，狀態數與轉移數皆為常數，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "distinctSequences",
+  "devPreview": [
+    "from math import gcd",
+    "",
+    "class Solution:",
+    "    def distinctSequences(self, n: int) -> int:",
+    "        if n == 1:  # <- [NEW] 處理僅擲一次骰子的邊界情況，6 種點數皆為合法序列",
+    "            return 6",
+    "        MOD = 10**9 + 7",
+    "        valid_next = [[nxt for nxt in range(1, 7) if nxt != last and gcd(last, nxt) == 1] for last in range(7)]  # <- [NEW] 預先計算每個點數可合法接續的互質且不同點數清單",
+    "        dp = [[0] * 7 for _ in range(7)]",
+    "        for prev in range(1, 7):",
+    "            for last in valid_next[prev]:",
+    "                dp[prev][last] = 1  # <- [NEW] 初始化所有長度為 2 的合法相鄰點數對狀態為 1",
+    "        for _ in range(3, n + 1):  # <- [NEW] 使用滾動狀態機動態規劃從長度 3 逐步推進至 n",
+    "            nxt_dp = [[0] * 7 for _ in range(7)]",
+    "            for prev in range(1, 7):",
+    "                for last in valid_next[prev]:",
+    "                    count = dp[prev][last]",
+    "                    for nxt in valid_next[last]:",
+    "                        if nxt != prev:  # <- [NEW] 確保新點數不等於前兩次的點數，滿足相同值間隔大於 2 的限制",
+    "                            nxt_dp[last][nxt] = (nxt_dp[last][nxt] + count) % MOD  # <- [NEW] 將轉移方案數累加至下一輪滾動狀態表並對 10^9 + 7 取餘數",
+    "            dp = nxt_dp",
+    "        return sum(sum(row) for row in dp) % MOD"
+  ],
+  "annotatedCode": "from math import gcd\n\nclass Solution:\n    def distinctSequences(self, n: int) -> int:\n        [[new|if n == 1:|Handle base case of a single roll where all 6 faces are valid|處理僅擲一次骰子的邊界情況，6 種點數皆為合法序列]]\n            return 6\n        MOD = 10**9 + 7\n        [[new|valid_next = [[nxt for nxt in range(1, 7) if nxt != last and gcd(last, nxt) == 1] for last in range(7)]|Precompute valid coprime adjacent transitions for each dice face|預先計算每個點數可合法接續的互質且不同點數清單]]\n        dp = [[0] * 7 for _ in range(7)]\n        for prev in range(1, 7):\n            for last in valid_next[prev]:\n                [[new|dp[prev][last] = 1|Initialize base states for all valid length-2 roll pairs|初始化所有長度為 2 的合法相鄰點數對狀態為 1]]\n        [[new|for _ in range(3, n + 1):|Advance rolling state-machine DP from length 3 up to n|使用滾動狀態機動態規劃從長度 3 逐步推進至 n]]\n            nxt_dp = [[0] * 7 for _ in range(7)]\n            for prev in range(1, 7):\n                for last in valid_next[prev]:\n                    count = dp[prev][last]\n                    for nxt in valid_next[last]:\n                        [[new|if nxt != prev:|Enforce gap greater than 2 so equal values cannot appear two rolls apart|確保新點數不等於前兩次的點數，滿足相同值間隔大於 2 的限制]]\n                            [[new|nxt_dp[last][nxt] = (nxt_dp[last][nxt] + count) % MOD|Accumulate transitions into the next rolling state modulo 10^9 + 7|將轉移方案數累加至下一輪滾動狀態表並對 10^9 + 7 取餘數]]\n            dp = nxt_dp\n        return sum(sum(row) for row in dp) % MOD\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4
+      },
+      "expected": 184
+    },
+    {
+      "input": {
+        "n": 2
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 3
+      },
+      "expected": 66
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": 516
+    },
+    {
+      "input": {
+        "n": 6
+      },
+      "expected": 1472
+    },
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 93120
+    },
+    {
+      "input": {
+        "n": 10000
+      },
+      "expected": 874574246
+    }
+  ]
+}

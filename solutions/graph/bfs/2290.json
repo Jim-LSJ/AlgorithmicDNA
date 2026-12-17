@@ -1,0 +1,146 @@
+{
+  "problemId": 2290,
+  "titleSlug": "minimum-obstacle-removal-to-reach-corner",
+  "title": "Minimum Obstacle Removal to Reach Corner",
+  "titleZh": "到達角落需要移除障礙物的最小數目",
+  "difficulty": "Hard",
+  "rating": 2137.6,
+  "contest": "Weekly Contest 295",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-obstacle-removal-to-reach-corner/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Matrix",
+    "Shortest Path",
+    "0-1 BFS",
+    "Dijkstra's Algorithm"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 二維網格（0 表示空地、1 表示可移除的障礙物）",
+    "rows": "網格總列數 m",
+    "cols": "網格總行數 n",
+    "inf": "尚未到達格的初始距離上限（rows * cols）",
+    "dist": "記錄起點 (0, 0) 至各格所需最少移除障礙物數量的二維表",
+    "queue": "實作 0-1 BFS 的雙端佇列（0 代價插入隊首、1 代價插入隊尾）",
+    "r": "當前從佇列取出展開的格列索引",
+    "c": "當前從佇列取出展開的格行索引",
+    "nr": "四方向相鄰格的列索引",
+    "nc": "四方向相鄰格的行索引",
+    "cost": "進入相鄰格所需移除的障礙物代價（0 或 1）",
+    "new_dist": "經由當前格移動至相鄰格的候選累計移除數"
+  },
+  "complexity": {
+    "time": "O(m * n) where m = len(grid) and n = len(grid[0]) (0-1 BFS relaxes each cell in O(1) amortized time using a deque)",
+    "space": "O(m * n) (for the 2D distance table dist and the deque)"
+  },
+  "summary": "將網格視為邊權僅為 0 或 1 的圖：移動至空地（grid[nr][nc] == 0）的邊權為 0，移動至障礙物（grid[nr][nc] == 1）的邊權為 1。從廣度優先搜尋模板出發，改以雙端佇列（deque）實作 0-1 BFS 演算法，並以二維距離表 dist 記錄從起點 (0, 0) 到各格所需移除的最少障礙物數量。每次從隊首取出距離最小的格 (r, c)，若已到達右下角終點 (rows - 1, cols - 1) 即可直接回傳 dist[r][c]；否則走訪四方向相鄰格 (nr, nc)，若新路徑代價更小便更新 dist[nr][nc]，並依邊權將 0 代價空地以 appendleft 插入隊首優先展開、將 1 代價障礙物以 append 插入隊尾。由於每個格最多只需常數次進出佇列，時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "minimumObstacles",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumObstacles(self, grid: List[List[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        inf = rows * cols",
+    "        dist = [[inf] * cols for _ in range(rows)]  # <- [MOD] 以二維最小移除數表取代布林 visited 陣列",
+    "        dist[0][0] = 0",
+    "        queue = deque([(0, 0)])  # <- [MOD] 改用雙端佇列支援 0-1 BFS 的前後端插入",
+    "",
+    "        while queue:",
+    "            r, c = queue.popleft()",
+    "            if r == rows - 1 and c == cols - 1:  # <- [NEW] 首次從隊首取出右下角終點即為最少移除數，提前回傳",
+    "                return dist[r][c]",
+    "            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):",
+    "                if 0 <= nr < rows and 0 <= nc < cols:",
+    "                    cost = grid[nr][nc]  # <- [NEW] 進入空地代價為 0、進入障礙物代價為 1",
+    "                    new_dist = dist[r][c] + cost",
+    "                    if new_dist < dist[nr][nc]:  # <- [MOD] 以最短路徑鬆弛條件取代未造訪檢查",
+    "                        dist[nr][nc] = new_dist",
+    "                        if cost == 0:",
+    "                            queue.appendleft((nr, nc))  # <- [NEW] 0-1 BFS 核心：0 代價空地插入隊首優先展開",
+    "                        else:",
+    "                            queue.append((nr, nc))",
+    "",
+    "        return dist[rows - 1][cols - 1]"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def minimumObstacles(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        inf = rows * cols\n        [[mod|dist = [[inf] * cols for _ in range(rows)]|Replace boolean visited array with 2D minimum obstacle count table|以二維最小移除數表取代布林 visited 陣列]]\n        dist[0][0] = 0\n        [[mod|queue = deque([(0, 0)])|Use a double-ended queue to support front/back pushes for 0-1 BFS|改用雙端佇列支援 0-1 BFS 的前後端插入]]\n\n        while queue:\n            r, c = queue.popleft()\n            [[new|if r == rows - 1 and c == cols - 1:|Early return once bottom-right corner is popped with minimum removals|首次從隊首取出右下角終點即為最少移除數，提前回傳]]\n                return dist[r][c]\n            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= nr < rows and 0 <= nc < cols:\n                    [[new|cost = grid[nr][nc]|Entering an empty cell costs 0 and an obstacle cell costs 1|進入空地代價為 0、進入障礙物代價為 1]]\n                    new_dist = dist[r][c] + cost\n                    [[mod|if new_dist < dist[nr][nc]:|Relax neighbor distance instead of a simple unvisited check|以最短路徑鬆弛條件取代未造訪檢查]]\n                        dist[nr][nc] = new_dist\n                        if cost == 0:\n                            [[new|queue.appendleft((nr, nc))|Push 0-cost empty cell to deque front for 0-1 BFS priority|0-1 BFS 核心：0 代價空地插入隊首優先展開]]\n                        else:\n                            queue.append((nr, nc))\n\n        return dist[rows - 1][cols - 1]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [0, 1, 1],
+          [1, 1, 0],
+          [1, 1, 0]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 0, 0, 0],
+          [0, 1, 0, 1, 0],
+          [0, 0, 0, 1, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 1, 1, 0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [0],
+          [1],
+          [0],
+          [1],
+          [0]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 0, 0, 0],
+          [0, 1, 0, 1, 0],
+          [0, 1, 0, 1, 0],
+          [0, 0, 0, 1, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 1],
+          [1, 1, 1],
+          [1, 1, 0]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "problemId": 2300,
+  "titleSlug": "successful-pairs-of-spells-and-potions",
+  "title": "Successful Pairs of Spells and Potions",
+  "titleZh": "咒語和藥水的成功對數",
+  "difficulty": "Medium",
+  "rating": 1476.9,
+  "contest": "Biweekly Contest 80",
+  "leetcodeUrl": "https://leetcode.com/problems/successful-pairs-of-spells-and-potions/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "spells": "記錄每個咒語能量的正整數陣列",
+    "potions": "記錄每瓶藥水能量的正整數陣列，經排序後供二分搜尋使用",
+    "success": "成功組合所需的能量乘積門檻值",
+    "m": "藥水陣列的總長度",
+    "lower_bound": "下界二分搜尋輔助函式，回傳首個大於等於目標值的索引",
+    "nums": "欲執行下界二分搜尋的已排序陣列",
+    "target": "使咒語與藥水乘積達標所需的最小藥水能量（向上取整）",
+    "left": "半開區間 [left, right) 的下界，迴圈結束後指向首個大於等於目標值的索引",
+    "right": "半開區間 [left, right) 的不含端點上界，初始化為陣列長度",
+    "mid": "二分搜尋的中點索引",
+    "pairs": "存放每個咒語對應之成功組合數量的結果陣列",
+    "spell": "遍歷咒語陣列時的單一咒語能量"
+  },
+  "complexity": {
+    "time": "O((n + m) log m)",
+    "space": "O(m)"
+  },
+  "summary": "將藥水陣列 potions 由小到大排序後，對每個咒語能量 spell，成功條件 spell * potion >= success 等價於 potion >= ceil(success / spell)，可用整數運算 (success + spell - 1) // spell 精確計算所需最小藥水能量 target，避免浮點數精度誤差。接著直接套用下界二分搜尋（Lower Bound）模板 lower_bound(potions, target)，找出排序後首個大於等於 target 的藥水索引，該索引之後（含該索引）的所有藥水皆能與此咒語構成成功組合，因此成功對數即為 m - lower_bound(potions, target)。令 n 為咒語數量、m 為藥水數量，排序耗時 O(m log m)，對 n 個咒語各執行一次二分搜尋耗時 O(n log m)，總時間複雜度 O((n + m) log m)；若不計回傳陣列 pairs，Python 內建排序（Timsort）額外空間複雜度為 O(m)。",
+  "entryPoint": "successfulPairs",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def successfulPairs(self, spells: List[int], potions: List[int], success: int) -> List[int]:",
+    "        potions.sort()  # <- [NEW] 將藥水陣列由小到大排序以套用二分搜尋",
+    "        m = len(potions)",
+    "",
+    "        def lower_bound(nums: List[int], target: int) -> int:",
+    "            left, right = 0, len(nums)",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if nums[mid] < target:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        pairs = []",
+    "        for spell in spells:",
+    "            target = (success + spell - 1) // spell  # <- [NEW] 以整數向上取整計算達標所需的最小藥水能量",
+    "            pairs.append(m - lower_bound(potions, target))  # <- [MOD] 找出首個達標藥水索引並計算右側成功對數",
+    "        return pairs"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def successfulPairs(self, spells: List[int], potions: List[int], success: int) -> List[int]:\n        [[new|potions.sort()|Sort potions in ascending order for binary search|將藥水陣列由小到大排序以套用二分搜尋]]\n        m = len(potions)\n\n        def lower_bound(nums: List[int], target: int) -> int:\n            left, right = 0, len(nums)\n            while left < right:\n                mid = left + (right - left) // 2\n                if nums[mid] < target:\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        pairs = []\n        for spell in spells:\n            [[new|target = (success + spell - 1) // spell|Compute minimum required potion strength using integer ceiling division|以整數向上取整計算達標所需的最小藥水能量]]\n            [[mod|pairs.append(m - lower_bound(potions, target))|Find first qualifying potion index and count remaining successful pairs|找出首個達標藥水索引並計算右側成功對數]]\n        return pairs\n",
+  "testCases": [
+    {
+      "input": {
+        "spells": [5, 1, 3],
+        "potions": [1, 2, 3, 4, 5],
+        "success": 7
+      },
+      "expected": [4, 0, 3]
+    },
+    {
+      "input": {
+        "spells": [3, 1, 2],
+        "potions": [8, 5, 8],
+        "success": 16
+      },
+      "expected": [2, 0, 2]
+    },
+    {
+      "input": {
+        "spells": [1, 2, 3],
+        "potions": [1, 1, 1],
+        "success": 1
+      },
+      "expected": [3, 3, 3]
+    },
+    {
+      "input": {
+        "spells": [1, 2],
+        "potions": [1, 2, 3],
+        "success": 100
+      },
+      "expected": [0, 0]
+    },
+    {
+      "input": {
+        "spells": [2, 4, 5],
+        "potions": [5, 5, 5, 2, 2],
+        "success": 10
+      },
+      "expected": [3, 3, 5]
+    },
+    {
+      "input": {
+        "spells": [100000, 1, 99999],
+        "potions": [100000, 99999, 100000],
+        "success": 10000000000
+      },
+      "expected": [2, 0, 0]
+    },
+    {
+      "input": {
+        "spells": [7],
+        "potions": [3],
+        "success": 21
+      },
+      "expected": [1]
+    }
+  ]
+}

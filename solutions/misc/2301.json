@@ -1,0 +1,151 @@
+{
+  "problemId": 2301,
+  "titleSlug": "match-substring-after-replacement",
+  "title": "Match Substring After Replacement",
+  "titleZh": "替換字元後匹配",
+  "difficulty": "Hard",
+  "rating": 1860.5,
+  "contest": "Biweekly Contest 80",
+  "leetcodeUrl": "https://leetcode.com/problems/match-substring-after-replacement/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "String Matching"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "目標主字串",
+    "sub": "待比對的子字串",
+    "mappings": "字元單向替換規則清單",
+    "allowed": "記錄每個原始字元可替換目標字元集合的雜湊表",
+    "old_c": "替換規則中的原始字元",
+    "new_c": "替換規則中的目標替換字元",
+    "n": "主字串的長度",
+    "m": "子字串的長度",
+    "start": "當前嘗試對齊的主字串起始索引",
+    "matched": "當前起始位置是否完全匹配的布林旗標",
+    "j": "子字串內部的偏移索引",
+    "sc": "主字串在當前對齊位置的字元",
+    "tc": "子字串在當前偏移位置的字元"
+  },
+  "complexity": {
+    "time": "O(k + (n - m + 1) * m)",
+    "space": "O(k)"
+  },
+  "summary": "先將所有單向替換規則整理進雜湊表 allowed，以每個原始字元為鍵、所有可替換成的目標字元集合為值，以便在 O(1) 時間內查詢替換是否合法。接著列舉主字串 s 中所有可能的起始索引 start，逐一比對長度為 m 的子字串區段；對於每個偏移索引 j，若主字串字元 sc 與子字串字元 tc 相同，或 sc 存在於 allowed[tc] 中，代表該位置可經由零次或一次替換達成匹配，否則立即中斷當前起始位置的比對。只要找到任一起始索引能使全部 m 個字元皆匹配，便直接回傳 True；若列舉完所有位置仍無解，則回傳 False。設 n 為 s 長度、m 為 sub 長度、k 為 mappings 長度，時間複雜度為 O(k + (n - m + 1) * m)，空間複雜度為 O(k)。",
+  "entryPoint": "matchReplacement",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def matchReplacement(self, s: str, sub: str, mappings: List[List[str]]) -> bool:",
+    "        allowed = defaultdict(set)  # <- [NEW] 建立雜湊表，記錄每個原始字元可替換成的合法字元集合",
+    "        for old_c, new_c in mappings:",
+    "            allowed[old_c].add(new_c)  # <- [NEW] 記錄由原始字元單向替換為目標字元的規則",
+    "        n = len(s)",
+    "        m = len(sub)",
+    "        for start in range(n - m + 1):  # <- [NEW] 列舉主字串中所有可對齊子字串的起始索引位置",
+    "            matched = True",
+    "            for j in range(m):",
+    "                sc = s[start + j]",
+    "                tc = sub[j]",
+    "                if sc != tc and sc not in allowed[tc]:  # <- [NEW] 若字元不相等且無法經由單次替換匹配，則中斷此次比對",
+    "                    matched = False",
+    "                    break",
+    "            if matched:",
+    "                return True",
+    "        return False"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\nclass Solution:\n    def matchReplacement(self, s: str, sub: str, mappings: List[List[str]]) -> bool:\n        [[new|allowed = defaultdict(set)|Build a hash map from each original character to its set of allowed replacement characters|建立雜湊表，記錄每個原始字元可替換成的合法字元集合]]\n        for old_c, new_c in mappings:\n            [[new|allowed[old_c].add(new_c)|Record directed single-step replacement from original character to target character|記錄由原始字元單向替換為目標字元的規則]]\n        n = len(s)\n        m = len(sub)\n        [[new|for start in range(n - m + 1):|Enumerate every valid starting index in s where sub can align|列舉主字串中所有可對齊子字串的起始索引位置]]\n            matched = True\n            for j in range(m):\n                sc = s[start + j]\n                tc = sub[j]\n                [[new|if sc != tc and sc not in allowed[tc]:|Abort current alignment if characters neither match nor have a valid replacement|若字元不相等且無法經由單次替換匹配，則中斷此次比對]]\n                    matched = False\n                    break\n            if matched:\n                return True\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "fool3e7bar",
+        "sub": "leet",
+        "mappings": [
+          ["e", "3"],
+          ["t", "7"],
+          ["t", "8"]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "fooleetbar",
+        "sub": "f00l",
+        "mappings": [
+          ["o", "0"]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "Fool33tbaR",
+        "sub": "leetd",
+        "mappings": [
+          ["e", "3"],
+          ["t", "7"],
+          ["t", "8"],
+          ["d", "b"],
+          ["p", "b"]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "abcdef",
+        "sub": "cde",
+        "mappings": []
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "abcdef",
+        "sub": "cdx",
+        "mappings": []
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "c",
+        "sub": "a",
+        "mappings": [
+          ["a", "b"],
+          ["b", "c"]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "s": "9Z",
+        "sub": "aB",
+        "mappings": [
+          ["a", "9"],
+          ["B", "Z"]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "s": "aBc",
+        "sub": "abc",
+        "mappings": [
+          ["B", "b"]
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

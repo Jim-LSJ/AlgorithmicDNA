@@ -1,0 +1,188 @@
+{
+  "problemId": 2304,
+  "titleSlug": "minimum-path-cost-in-a-grid",
+  "title": "Minimum Path Cost in a Grid",
+  "titleZh": "網格中的最小路徑代價",
+  "difficulty": "Medium",
+  "rating": 1658.4,
+  "contest": "Weekly Contest 297",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-path-cost-in-a-grid/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m × n 整數矩陣，包含 0 至 m * n - 1 的相異整數",
+    "moveCost": "大小為 (m * n) × n 的移動代價矩陣，moveCost[v][j] 表示從格值 v 移至下一列第 j 欄的代價",
+    "m": "網格總列數 len(grid)",
+    "n": "網格總欄數 len(grid[0])",
+    "dp": "二維 DP 表格，dp[i][j] 表示路徑抵達座標 (i, j) 的最小總代價",
+    "i": "目前處理的列索引（範圍 1 至 m - 1）",
+    "j": "目前處理的欄索引（範圍 0 至 n - 1）",
+    "k": "上一列的前驅欄索引（範圍 0 至 n - 1）",
+    "best": "上一列所有欄位轉移至 (i, j) 的最小前驅累計代價",
+    "prev_val": "上一列前驅格子 (i - 1, k) 的數值，用於查詢移動代價",
+    "cost": "經由上一列第 k 欄轉移至 (i, j) 的候選累計代價"
+  },
+  "complexity": {
+    "time": "O(m * n^2)",
+    "space": "O(m * n)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）模板求解 m × n 網格中從第 0 列任意格出發至最後一列任意格的最小路徑代價。定義狀態 dp[i][j] 為路徑抵達座標 (i, j) 時的最小總代價（含經過格子的數值與移動代價）：首先將第 0 列初始化為 dp[0][j] = grid[0][j]。接著由第 1 列逐列遞推至第 m - 1 列，對每一欄 j 枚舉上一列的所有欄索引 k，取得前驅格值 prev_val = grid[i - 1][k] 並計算候選代價 cost = dp[i - 1][k] + moveCost[prev_val][j]，取其中最小值 best 後更新 dp[i][j] = grid[i][j] + best。因終點可落於最後一列任一欄，最終回傳 min(dp[m - 1])。整體時間複雜度為 O(m * n^2)，空間複雜度為 O(m * n)。",
+  "entryPoint": "minPathCost",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minPathCost(self, grid: List[List[int]], moveCost: List[List[int]]) -> int:",
+    "        m, n = len(grid), len(grid[0])",
+    "        dp = [[0] * n for _ in range(m)]",
+    "        for j in range(n):",
+    "            dp[0][j] = grid[0][j]  # <- [MOD] 第 0 列任一欄皆可作為起點，將初始狀態設為該格數值",
+    "        for i in range(1, m):",
+    "            for j in range(n):",
+    "                best = float(\"inf\")",
+    "                for k in range(n):  # <- [NEW] 枚舉上一列的所有欄索引 k 作為合法前驅狀態",
+    "                    prev_val = grid[i - 1][k]",
+    "                    cost = dp[i - 1][k] + moveCost[prev_val][j]  # <- [MOD] 累加由上一列格值轉移至目前欄位 j 的移動代價",
+    "                    if cost < best:",
+    "                        best = cost",
+    "                dp[i][j] = grid[i][j] + best  # <- [MOD] 將目前格子的數值加上抵達此格的最小前驅路徑代價",
+    "        return min(dp[m - 1])  # <- [MOD] 路徑可結束於最後一列任一欄，故回傳最底列的最小值"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minPathCost(self, grid: List[List[int]], moveCost: List[List[int]]) -> int:\n        m, n = len(grid), len(grid[0])\n        dp = [[0] * n for _ in range(m)]\n        for j in range(n):\n            [[mod|dp[0][j] = grid[0][j]|Initialize the first row with grid values since any column can be the start|第 0 列任一欄皆可作為起點，將初始狀態設為該格數值]]\n        for i in range(1, m):\n            for j in range(n):\n                best = float(\"inf\")\n                [[new|for k in range(n):|Enumerate every column k in the previous row as a valid predecessor|枚舉上一列的所有欄索引 k 作為合法前驅狀態]]\n                    prev_val = grid[i - 1][k]\n                    [[mod|cost = dp[i - 1][k] + moveCost[prev_val][j]|Add transition cost from previous cell value to column j|累加由上一列格值轉移至目前欄位 j 的移動代價]]\n                    if cost < best:\n                        best = cost\n                [[mod|dp[i][j] = grid[i][j] + best|Add current cell value to the minimum incoming path cost|將目前格子的數值加上抵達此格的最小前驅路徑代價]]\n        [[mod|return min(dp[m - 1])|Return the minimum cost across all columns in the last row|路徑可結束於最後一列任一欄，故回傳最底列的最小值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [5, 3],
+          [4, 0],
+          [2, 1]
+        ],
+        "moveCost": [
+          [9, 8],
+          [1, 5],
+          [10, 12],
+          [18, 6],
+          [2, 4],
+          [14, 3]
+        ]
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "grid": [
+          [5, 1, 2],
+          [4, 0, 3]
+        ],
+        "moveCost": [
+          [12, 10, 15],
+          [20, 23, 8],
+          [21, 7, 1],
+          [8, 1, 13],
+          [9, 10, 25],
+          [5, 3, 2]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1],
+          [2, 3]
+        ],
+        "moveCost": [
+          [1, 1],
+          [1, 1],
+          [1, 1],
+          [1, 1]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 3],
+          [1, 2]
+        ],
+        "moveCost": [
+          [100, 100],
+          [1, 1],
+          [1, 1],
+          [1, 50]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 2],
+          [3, 4, 5],
+          [6, 7, 8]
+        ],
+        "moveCost": [
+          [50, 50, 1],
+          [50, 50, 50],
+          [1, 50, 50],
+          [1, 50, 50],
+          [50, 50, 50],
+          [50, 1, 50],
+          [1, 1, 1],
+          [1, 1, 1],
+          [1, 1, 1]
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1],
+          [2, 3],
+          [4, 5],
+          [6, 7]
+        ],
+        "moveCost": [
+          [10, 2],
+          [1, 10],
+          [10, 1],
+          [2, 10],
+          [10, 2],
+          [1, 10],
+          [1, 1],
+          [1, 1]
+        ]
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "grid": [
+          [7, 6, 5, 4],
+          [3, 2, 1, 0]
+        ],
+        "moveCost": [
+          [100, 100, 100, 100],
+          [100, 100, 100, 100],
+          [100, 100, 100, 100],
+          [100, 100, 100, 100],
+          [100, 100, 100, 100],
+          [100, 100, 100, 100],
+          [100, 100, 100, 1],
+          [100, 100, 2, 100]
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}

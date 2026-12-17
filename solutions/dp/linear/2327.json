@@ -1,0 +1,110 @@
+{
+  "problemId": 2327,
+  "titleSlug": "number-of-people-aware-of-a-secret",
+  "title": "Number of People Aware of a Secret",
+  "titleZh": "知道秘密的人數",
+  "difficulty": "Medium",
+  "rating": 1893.5,
+  "contest": "Weekly Contest 300",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-people-aware-of-a-secret/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Queue",
+    "Simulation"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "n": "總天數",
+    "delay": "得知秘密後開始分享所需的延遲天數",
+    "forget": "得知秘密後遺忘秘密的天數",
+    "MOD": "取餘常數 10^9 + 7，防止方案數溢位",
+    "dp": "一維動態規劃陣列，dp[i] 代表第 i 天新得知秘密的人數",
+    "share": "滑動視窗累計值，代表當天能夠分享秘密的總人數",
+    "i": "當前枚舉的天數索引，範圍由 2 遞增至 n"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維線性動態規劃（dp/linear 的 linear_2 變體）搭配滑動視窗前綴和優化，計算第 n 天結束時仍記得秘密的總人數。定義 dp[i] 為第 i 天新得知秘密的人數，基底狀態為 dp[1] = 1。由於在第 j 天得知秘密的人只會在第 j + delay 天至第 j + forget - 1 天之間每天分享給 1 位新人，因此第 i 天的新增人數等於區間 [i - forget + 1, i - delay] 內的 dp 總和。我們維護一個變數 share 記錄當天可分享秘密的總人數：由第 2 天遞增枚舉至第 n 天，當 i - delay >= 1 時將 dp[i - delay] 加入 share，當 i - forget >= 1 時將 dp[i - forget] 自 share 移除（全程對 10^9 + 7 取餘），並令 dp[i] = share，將原本 O(n^2) 的轉移降為 O(1)。最後加總所有尚未遺忘的區間 dp[n - forget + 1 : n + 1] 並對 10^9 + 7 取餘回傳，整體時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "peopleAwareOfSecret",
+  "devPreview": [
+    "class Solution:",
+    "    def peopleAwareOfSecret(self, n: int, delay: int, forget: int) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改以整數陣列 dp[i] 記錄第 i 天新得知秘密的人數，取代布林可達性狀態",
+    "        dp[1] = 1",
+    "        share = 0",
+    "",
+    "        for i in range(2, n + 1):",
+    "            if i - delay >= 1:",
+    "                share = (share + dp[i - delay]) % MOD  # <- [NEW] 加入 delay 天前得知秘密、今天起可開始分享的人數至滑動視窗",
+    "            if i - forget >= 1:",
+    "                share = (share - dp[i - forget]) % MOD  # <- [NEW] 移除 forget 天前得知秘密、今天已遺忘而無法分享的人數",
+    "            dp[i] = share",
+    "",
+    "        return sum(dp[n - forget + 1:n + 1]) % MOD  # <- [MOD] 加總最後 forget 天內新得知秘密且尚未遺忘的人數並對 10^9 + 7 取餘"
+  ],
+  "annotatedCode": "class Solution:\n    def peopleAwareOfSecret(self, n: int, delay: int, forget: int) -> int:\n        MOD = 10 ** 9 + 7\n        [[mod|dp = [0] * (n + 1)|Track count of people newly learning the secret on day i instead of boolean reachability|改以整數陣列 dp[i] 記錄第 i 天新得知秘密的人數，取代布林可達性狀態]]\n        dp[1] = 1\n        share = 0\n\n        for i in range(2, n + 1):\n            if i - delay >= 1:\n                [[new|share = (share + dp[i - delay]) % MOD|Add newly eligible sharers who learned the secret delay days ago|加入 delay 天前得知秘密、今天起可開始分享的人數至滑動視窗]]\n            if i - forget >= 1:\n                [[new|share = (share - dp[i - forget]) % MOD|Remove people who learned the secret forget days ago and forget today|移除 forget 天前得知秘密、今天已遺忘而無法分享的人數]]\n            dp[i] = share\n\n        [[mod|return sum(dp[n - forget + 1:n + 1]) % MOD|Sum people who learned within the last forget days and still remember on day n|加總最後 forget 天內新得知秘密且尚未遺忘的人數並對 10^9 + 7 取餘]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "delay": 2,
+        "forget": 4
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 4,
+        "delay": 1,
+        "forget": 3
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 2,
+        "delay": 1,
+        "forget": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 5,
+        "delay": 1,
+        "forget": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 10,
+        "delay": 2,
+        "forget": 10
+      },
+      "expected": 55
+    },
+    {
+      "input": {
+        "n": 100,
+        "delay": 1,
+        "forget": 100
+      },
+      "expected": 988185646
+    },
+    {
+      "input": {
+        "n": 1000,
+        "delay": 2,
+        "forget": 50
+      },
+      "expected": 39721813
+    }
+  ]
+}
