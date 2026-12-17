@@ -1,0 +1,117 @@
+{
+  "problemId": 2209,
+  "titleSlug": "minimum-white-tiles-after-covering-with-carpets",
+  "title": "Minimum White Tiles After Covering With Carpets",
+  "titleZh": "用地毯覆蓋後的最少白色磚塊",
+  "difficulty": "Hard",
+  "rating": 2105.9,
+  "contest": "Biweekly Contest 74",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-white-tiles-after-covering-with-carpets/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "floor": "輸入的 0-indexed 二元地板字串（'0' 為黑色、'1' 為白色）",
+    "numCarpets": "可使用的黑色地毯總數",
+    "carpetLen": "每條黑色地毯可覆蓋的連續磚塊長度",
+    "n": "地板字串的總長度",
+    "dp": "滾動一維狀態陣列，記錄使用前一層地毯數覆蓋前 j 塊磚的最少可見白磚數",
+    "j": "當前考慮的地板前綴長度索引（1 至 n）",
+    "i": "當前使用的地毯數量（1 至 numCarpets）",
+    "next_dp": "使用 i 條地毯時的下一層滾動狀態陣列",
+    "skip": "不以地毯覆蓋第 j 塊磚時的最少可見白磚數",
+    "cover": "以第 i 條地毯覆蓋區間 [j - carpetLen, j - 1] 時的最少可見白磚數"
+  },
+  "complexity": {
+    "time": "O(numCarpets * n)",
+    "space": "O(n)"
+  },
+  "summary": "套用滾動一維化的二維網格動態規劃（2D Grid DP）求解使用最多 numCarpets 條長度為 carpetLen 的黑色地毯後，剩餘可見白色磚塊的最少數量。若 numCarpets * carpetLen >= n，所有磚塊皆可完全覆蓋，直接提前回傳 0。定義狀態 dp[i][j]（滾動壓縮為 dp[j] 與 next_dp[j]）為使用 i 條地毯覆蓋前 j 塊磚（floor[:j]）時的最少可見白磚數：第 0 層（不使用地毯）即為白磚的前綴和；推進至第 i 層時，前 i * carpetLen 塊磚必可被 i 條地毯完全覆蓋而維持 0，因此僅需針對 j = i * carpetLen + 1 至 n 進行狀態轉移。對於第 j 塊磚（floor[j - 1]），有兩種決策：不覆蓋該磚則由同層前一個索引轉移，白磚數為 next_dp[j - 1] + (1 if floor[j - 1] == '1' else 0)；若以第 i 條地毯覆蓋末端區間 [j - carpetLen, j - 1]，則白磚數直接取自上一層狀態 dp[j - carpetLen]，兩者取最小值即可。逐層滾動更新後回傳 dp[n]，時間複雜度為 O(numCarpets * n)，空間複雜度壓縮至 O(n)。",
+  "entryPoint": "minimumWhiteTiles",
+  "devPreview": [
+    "class Solution:",
+    "    def minimumWhiteTiles(self, floor: str, numCarpets: int, carpetLen: int) -> int:",
+    "        n = len(floor)",
+    "        if numCarpets * carpetLen >= n:  # <- [NEW] 若所有地毯總長度足以覆蓋整條地板，直接提前回傳 0",
+    "            return 0",
+    "",
+    "        dp = [0] * (n + 1)",
+    "        for j in range(1, n + 1):",
+    "            dp[j] = dp[j - 1] + (1 if floor[j - 1] == \"1\" else 0)  # <- [MOD] 第 0 層（未使用地毯）以前綴和初始化前 j 塊磚的白磚總數，取代模板的常數邊界",
+    "",
+    "        for i in range(1, numCarpets + 1):",
+    "            next_dp = [0] * (n + 1)",
+    "            for j in range(i * carpetLen + 1, n + 1):  # <- [MOD] 前 i * carpetLen 塊磚可由 i 條地毯完全覆蓋為 0，僅需從之後的索引開始轉移",
+    "                skip = next_dp[j - 1] + (1 if floor[j - 1] == \"1\" else 0)",
+    "                cover = dp[j - carpetLen]",
+    "                next_dp[j] = min(skip, cover)  # <- [MOD] 在「不覆蓋第 j 塊磚」與「以第 i 條地毯覆蓋末端長度 carpetLen 區間」兩者間取最小值",
+    "            dp = next_dp",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "class Solution:\n    def minimumWhiteTiles(self, floor: str, numCarpets: int, carpetLen: int) -> int:\n        n = len(floor)\n        [[new|if numCarpets * carpetLen >= n:|Early exit if total carpet coverage reaches or exceeds floor length|若所有地毯總長度足以覆蓋整條地板，直接提前回傳 0]]\n            return 0\n\n        dp = [0] * (n + 1)\n        for j in range(1, n + 1):\n            [[mod|dp[j] = dp[j - 1] + (1 if floor[j - 1] == \"1\" else 0)|Initialize 0-carpet base row as prefix sum of white tiles|第 0 層（未使用地毯）以前綴和初始化前 j 塊磚的白磚總數，取代模板的常數邊界]]\n\n        for i in range(1, numCarpets + 1):\n            next_dp = [0] * (n + 1)\n            [[mod|for j in range(i * carpetLen + 1, n + 1):|First i * carpetLen tiles can be fully covered (0 white tiles), so start transition after them|前 i * carpetLen 塊磚可由 i 條地毯完全覆蓋為 0，僅需從之後的索引開始轉移]]\n                skip = next_dp[j - 1] + (1 if floor[j - 1] == \"1\" else 0)\n                cover = dp[j - carpetLen]\n                [[mod|next_dp[j] = min(skip, cover)|Take minimum of leaving tile j - 1 uncovered versus covering [j - carpetLen, j - 1] with the i-th carpet|在「不覆蓋第 j 塊磚」與「以第 i 條地毯覆蓋末端長度 carpetLen 區間」兩者間取最小值]]\n            dp = next_dp\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "floor": "10110101",
+        "numCarpets": 2,
+        "carpetLen": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "floor": "11111",
+        "numCarpets": 2,
+        "carpetLen": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "floor": "000000",
+        "numCarpets": 1,
+        "carpetLen": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "floor": "111111",
+        "numCarpets": 1,
+        "carpetLen": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "floor": "111111",
+        "numCarpets": 6,
+        "carpetLen": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "floor": "1010101",
+        "numCarpets": 2,
+        "carpetLen": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "floor": "11011011",
+        "numCarpets": 2,
+        "carpetLen": 3
+      },
+      "expected": 2
+    }
+  ]
+}

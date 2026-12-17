@@ -1,0 +1,139 @@
+{
+  "problemId": 2156,
+  "titleSlug": "find-substring-with-given-hash-value",
+  "title": "Find Substring With Given Hash Value",
+  "titleZh": "找出給定雜湊值的子字串",
+  "difficulty": "Hard",
+  "rating": 2063.0,
+  "contest": "Weekly Contest 278",
+  "leetcodeUrl": "https://leetcode.com/problems/find-substring-with-given-hash-value/",
+  "officialTags": [
+    "String",
+    "Sliding Window",
+    "Rolling Hash",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "sliding-window/rolling-hash"
+  ],
+  "templateVariant": "patterns/sliding-window/rolling-hash_1.py",
+  "variableMapping": {
+    "s": "輸入的目標小寫英文字串",
+    "power": "多項式滾動雜湊基數",
+    "modulo": "取模運算的模數",
+    "k": "固定滑動視窗的子字串長度",
+    "hashValue": "目標子字串需符合的雜湊值",
+    "n": "輸入字串的總長度",
+    "pk": "預先計算的 power^k mod modulo，用於扣除右端移出字元",
+    "curr_hash": "當前長度為 k 視窗的多項式滾動雜湊值",
+    "ans_idx": "最左側符合目標雜湊值的子字串起始索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用固定長度滑動視窗多項式滾動雜湊（Rolling Hash）模板，但關鍵在於改為由右向左逆向滑動計算。由於題目未保證 power 與 modulo 互質，若由左向右滑動並嘗試除以 power 會因模逆元不存在而失敗；改為由右向左掃描後，每向左移動一格只需將當前雜湊值乘上 power、加上左端新字元 val(s[i])，再扣除右端移出字元 val(s[i + k]) 乘上預先計算的 pk = pow(power, k, modulo) 並對 modulo 取模即可完成 O(1) 轉移。初始化最右側長度為 k 的視窗雜湊值後，一路向左滑動至索引 0；每次遇到 curr_hash == hashValue 時即覆寫起始索引 ans_idx，確保最終保留最左側的匹配子字串並回傳 s[ans_idx : ans_idx + k]。時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "subStrHash",
+  "devPreview": [
+    "class Solution:",
+    "    def subStrHash(self, s: str, power: int, modulo: int, k: int, hashValue: int) -> str:",
+    "        n = len(s)",
+    "        pk = pow(power, k, modulo)  # <- [MOD] 預先計算 power^k mod modulo，供左移乘上 power 後扣除右端移出字元",
+    "",
+    "        curr_hash = 0",
+    "        for i in range(n - 1, n - k - 1, -1):  # <- [MOD] 改為由右向左建立初始視窗雜湊，使左移僅需乘上 power，避免 power 與 modulo 不互質時無法求模逆元",
+    "            curr_hash = (curr_hash * power + (ord(s[i]) - 96)) % modulo",
+    "",
+    "        ans_idx = n - k if curr_hash == hashValue else -1",
+    "",
+    "        for i in range(n - k - 1, -1, -1):",
+    "            curr_hash = (curr_hash * power + (ord(s[i]) - 96) - (ord(s[i + k]) - 96) * pk) % modulo  # <- [MOD] 向左滾動雜湊：乘上 power、加上左端新字元並扣除右端移出字元乘上 pk",
+    "            if curr_hash == hashValue:",
+    "                ans_idx = i  # <- [NEW] 由右向左掃描時持續覆寫匹配起始索引，確保最終保留最左側的子字串",
+    "",
+    "        return s[ans_idx : ans_idx + k]"
+  ],
+  "annotatedCode": "class Solution:\n    def subStrHash(self, s: str, power: int, modulo: int, k: int, hashValue: int) -> str:\n        n = len(s)\n        [[mod|pk = pow(power, k, modulo)|Precompute power^k mod modulo to remove the outgoing right-end character after multiplying by power|預先計算 power^k mod modulo，供左移乘上 power 後扣除右端移出字元]]\n\n        curr_hash = 0\n        [[mod|for i in range(n - 1, n - k - 1, -1):|Scan right-to-left so shifting left multiplies by power and avoids modular inverse when gcd(power, modulo) > 1|改為由右向左建立初始視窗雜湊，使左移僅需乘上 power，避免 power 與 modulo 不互質時無法求模逆元]]\n            curr_hash = (curr_hash * power + (ord(s[i]) - 96)) % modulo\n\n        ans_idx = n - k if curr_hash == hashValue else -1\n\n        for i in range(n - k - 1, -1, -1):\n            [[mod|curr_hash = (curr_hash * power + (ord(s[i]) - 96) - (ord(s[i + k]) - 96) * pk) % modulo|Roll the hash leftward by multiplying by power, adding val(s[i]), and subtracting val(s[i + k]) * pk|向左滾動雜湊：乘上 power、加上左端新字元並扣除右端移出字元乘上 pk]]\n            if curr_hash == hashValue:\n                [[new|ans_idx = i|Overwrite ans_idx on each match during the right-to-left scan to retain the leftmost matching substring|由右向左掃描時持續覆寫匹配起始索引，確保最終保留最左側的子字串]]\n\n        return s[ans_idx : ans_idx + k]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "leetcode",
+        "power": 7,
+        "modulo": 20,
+        "k": 2,
+        "hashValue": 0
+      },
+      "expected": "ee"
+    },
+    {
+      "input": {
+        "s": "fbxzaad",
+        "power": 31,
+        "modulo": 100,
+        "k": 3,
+        "hashValue": 32
+      },
+      "expected": "fbx"
+    },
+    {
+      "input": {
+        "s": "abacaba",
+        "power": 2,
+        "modulo": 4,
+        "k": 3,
+        "hashValue": 1
+      },
+      "expected": "aba"
+    },
+    {
+      "input": {
+        "s": "bcdaf",
+        "power": 2,
+        "modulo": 4,
+        "k": 2,
+        "hashValue": 1
+      },
+      "expected": "af"
+    },
+    {
+      "input": {
+        "s": "hello",
+        "power": 31,
+        "modulo": 1000000007,
+        "k": 5,
+        "hashValue": 14222002
+      },
+      "expected": "hello"
+    },
+    {
+      "input": {
+        "s": "xyzabc",
+        "power": 10,
+        "modulo": 100,
+        "k": 1,
+        "hashValue": 24
+      },
+      "expected": "x"
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "power": 5,
+        "modulo": 1,
+        "k": 2,
+        "hashValue": 0
+      },
+      "expected": "ab"
+    },
+    {
+      "input": {
+        "s": "aaaaaa",
+        "power": 1000000000,
+        "modulo": 1000000000,
+        "k": 3,
+        "hashValue": 1
+      },
+      "expected": "aaa"
+    }
+  ]
+}

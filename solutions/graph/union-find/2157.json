@@ -1,0 +1,223 @@
+{
+  "problemId": 2157,
+  "titleSlug": "groups-of-strings",
+  "title": "Groups of Strings",
+  "titleZh": "字串分組",
+  "difficulty": "Hard",
+  "rating": 2499.3,
+  "contest": "Weekly Contest 278",
+  "leetcodeUrl": "https://leetcode.com/problems/groups-of-strings/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Bit Manipulation",
+    "Union-Find"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "words": "輸入的字串陣列，每個字串由互不重複的小寫英文字母組成",
+    "n": "輸入字串的總數量",
+    "parent": "並查集的父節點陣列，索引 0 至 n-1 對應各字串",
+    "size": "每個連通分量的節點數陣列，僅在根節點處維護有效大小",
+    "groups": "目前剩餘的字串分組（連通分量）總數",
+    "max_size": "目前所有分組中最大的群組大小",
+    "i": "並查集查詢或合併時的第一個節點編號",
+    "j": "並查集合併時的第二個節點編號",
+    "root_i": "節點 i 所屬連通分量的根節點編號",
+    "root_j": "節點 j 所屬連通分量的根節點編號",
+    "mask_to_id": "完整位元遮罩對應至首次出現字串索引的雜湊表",
+    "del_to_id": "刪除一個位元後之中繼遮罩對應至字串索引的雜湊表",
+    "idx": "當前處理的字串在陣列中的索引",
+    "word": "當前處理的字串",
+    "mask": "將當前字串所含字母編碼而成的 26 位元整數遮罩",
+    "ch": "遍歷當前字串時的單一字元",
+    "del_mask": "從完整遮罩移除單一字母位元後得到的中繼遮罩"
+  },
+  "complexity": {
+    "time": "O(26n * alpha(n))",
+    "space": "O(26n)"
+  },
+  "summary": "每個字串不含重複字母，可將其字元集合編碼為 26 位元整數遮罩，並以並查集（Union-Find）維護各字串的連通分組與最大群組大小。為避免以 O(26^2 * n) 暴力枚舉替換關係，程式同時維護完整遮罩雜湊表與「刪除單一字母後的中繼遮罩」雜湊表：若兩字串僅差一次新增或刪除，其中一方的完整遮罩會命中另一方的中繼遮罩或完整遮罩；若兩字串僅差一次字母替換，兩者各自刪除被替換的字元後必定會得到相同的中繼遮罩，藉此以 O(26n * alpha(n)) 時間完成所有分組合併並回傳組數與最大組大小。",
+  "entryPoint": "groupStrings",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def groupStrings(self, words: List[str]) -> List[int]:",
+    "        n = len(words)",
+    "        parent = [i for i in range(n)]",
+    "        size = [1] * n  # <- [NEW] 額外維護各連通分量大小、分組總數與最大群組大小",
+    "        groups = n",
+    "        max_size = 1",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            nonlocal groups, max_size",
+    "            root_i, root_j = find(i), find(j)  # <- [MOD] 合併不同根節點時同步累加群組大小、遞減組數並更新最大值",
+    "            if root_i == root_j:",
+    "                return",
+    "            parent[root_j] = root_i",
+    "            size[root_i] += size[root_j]",
+    "            groups -= 1",
+    "            if size[root_i] > max_size:",
+    "                max_size = size[root_i]",
+    "",
+    "        mask_to_id: Dict[int, int] = {}  # <- [NEW] 記錄完整 26 位元遮罩對應的字串索引，處理相同字串與刪字連通",
+    "        del_to_id: Dict[int, int] = {}  # <- [NEW] 記錄刪除單一字母後的中繼遮罩，以 O(26n) 同時捕捉加字與替換連通",
+    "",
+    "        for idx, word in enumerate(words):",
+    "            mask = 0",
+    "            for ch in word:",
+    "                mask |= 1 << (ord(ch) - 97)",
+    "",
+    "            if mask in mask_to_id:  # <- [NEW] 若字元集合完全相同，直接併入既有群組並跳過重複的鄰居枚舉",
+    "                union(idx, mask_to_id[mask])",
+    "                continue",
+    "",
+    "            mask_to_id[mask] = idx",
+    "            if mask in del_to_id:  # <- [NEW] 若當前遮罩恰好是先前某字串刪去一字後的中繼遮罩，合併兩者（加字關係）",
+    "                union(idx, del_to_id[mask])",
+    "",
+    "            for ch in word:",
+    "                del_mask = mask ^ (1 << (ord(ch) - 97))  # <- [NEW] 逐一移除單一字元位元產生中繼遮罩，檢查刪字與替換連通",
+    "                if del_mask in mask_to_id:",
+    "                    union(idx, mask_to_id[del_mask])",
+    "                if del_mask in del_to_id:  # <- [NEW] 兩字串共用相同中繼遮罩代表僅差一次字元替換，將兩者合併",
+    "                    union(idx, del_to_id[del_mask])",
+    "                else:",
+    "                    del_to_id[del_mask] = idx",
+    "",
+    "        return [groups, max_size]  # <- [MOD] 同時回傳分組總數與最大群組大小，取代僅回傳連通分量數"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass Solution:\n    def groupStrings(self, words: List[str]) -> List[int]:\n        n = len(words)\n        parent = [i for i in range(n)]\n        [[new|size = [1] * n|Track component sizes, group count, and maximum group size alongside parent array|額外維護各連通分量大小、分組總數與最大群組大小]]\n        groups = n\n        max_size = 1\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            nonlocal groups, max_size\n            [[mod|root_i, root_j = find(i), find(j)|When merging distinct roots, accumulate component size, decrement group count, and update max_size|合併不同根節點時同步累加群組大小、遞減組數並更新最大值]]\n            if root_i == root_j:\n                return\n            parent[root_j] = root_i\n            size[root_i] += size[root_j]\n            groups -= 1\n            if size[root_i] > max_size:\n                max_size = size[root_i]\n\n        [[new|mask_to_id: Dict[int, int] = {}|Map full 26-bit masks to first seen word index for duplicate and deletion links|記錄完整 26 位元遮罩對應的字串索引，處理相同字串與刪字連通]]\n        [[new|del_to_id: Dict[int, int] = {}|Map 1-bit-deleted intermediate masks to word index to capture add and replace links in O(26n)|記錄刪除單一字母後的中繼遮罩，以 O(26n) 同時捕捉加字與替換連通]]\n\n        for idx, word in enumerate(words):\n            mask = 0\n            for ch in word:\n                mask |= 1 << (ord(ch) - 97)\n\n            [[new|if mask in mask_to_id:|If an identical letter set was already seen, union with it and skip redundant neighbor checks|若字元集合完全相同，直接併入既有群組並跳過重複的鄰居枚舉]]\n                union(idx, mask_to_id[mask])\n                continue\n\n            mask_to_id[mask] = idx\n            [[new|if mask in del_to_id:|If current mask equals a 1-bit-deleted mask of an earlier word, union them (add-letter link)|若當前遮罩恰好是先前某字串刪去一字後的中繼遮罩，合併兩者（加字關係）]]\n                union(idx, del_to_id[mask])\n\n            for ch in word:\n                [[new|del_mask = mask ^ (1 << (ord(ch) - 97))|Clear each set bit to form a 1-deleted intermediate mask for delete and replace checks|逐一移除單一字元位元產生中繼遮罩，檢查刪字與替換連通]]\n                if del_mask in mask_to_id:\n                    union(idx, mask_to_id[del_mask])\n                [[new|if del_mask in del_to_id:|Two words sharing the same 1-deleted mask differ by one letter replacement, so union them|兩字串共用相同中繼遮罩代表僅差一次字元替換，將兩者合併]]\n                    union(idx, del_to_id[del_mask])\n                else:\n                    del_to_id[del_mask] = idx\n\n        [[mod|return [groups, max_size]|Return both total group count and largest group size instead of only component count|同時回傳分組總數與最大群組大小，取代僅回傳連通分量數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "a",
+          "b",
+          "ab",
+          "cde"
+        ]
+      },
+      "expected": [
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "ab",
+          "abc"
+        ]
+      },
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "a"
+        ]
+      },
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "cba",
+          "bac"
+        ]
+      },
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "z",
+          "m"
+        ]
+      },
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "cd",
+          "ef"
+        ]
+      },
+      "expected": [
+        3,
+        1
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "cd",
+          "ac"
+        ]
+      },
+      "expected": [
+        1,
+        3
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "a"
+        ]
+      },
+      "expected": [
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "xyz",
+          "xy",
+          "x",
+          "w",
+          "wz",
+          "wza",
+          "ab"
+        ]
+      },
+      "expected": [
+        2,
+        6
+      ]
+    }
+  ]
+}

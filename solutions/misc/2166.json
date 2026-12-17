@@ -1,0 +1,364 @@
+{
+  "problemId": 2166,
+  "titleSlug": "design-bitset",
+  "title": "Design Bitset",
+  "titleZh": "設計位元集",
+  "difficulty": "Medium",
+  "rating": 1751.5,
+  "contest": "Weekly Contest 279",
+  "leetcodeUrl": "https://leetcode.com/problems/design-bitset/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.size": "位元集的總長度",
+    "self.bits": "儲存底層未翻轉狀態的位元陣列（元素為 0 或 1）",
+    "self.flipped": "延遲翻轉旗標（0 表示未翻轉，1 表示全域已翻轉）",
+    "self.ones": "目前邏輯狀態下值為 1 的位元總數",
+    "size": "初始化位元集的位元總數",
+    "idx": "欲操作目標位元的 0-indexed 索引",
+    "bit": "串接輸出字串時遍歷的單一底層位元值"
+  },
+  "complexity": {
+    "time": "O(1) per operation, O(n) init/toString",
+    "space": "O(n)"
+  },
+  "summary": "採用延遲翻轉（Lazy Flip）技巧設計位元集，讓所有單點與查詢操作皆達 O(1) 時間。以陣列 self.bits 記錄底層位元，搭配全域翻轉旗標 self.flipped（0 或 1）與計數變數 self.ones 維護目前邏輯狀態下 1 的總數。索引 idx 的實際位元值為 self.bits[idx] ^ self.flipped：執行 fix 或 unfix 時先以 XOR 檢查實際值，僅在狀態確實改變時才反轉底層位元並增減 self.ones；執行 flip 時僅反轉 self.flipped 並將 self.ones 更新為 self.size - self.ones；all、one 與 count 直接透過 self.ones 判斷；僅在呼叫 toString（題目保證最多 5 次）時才遍歷陣列做 XOR 並串接回傳字串。",
+  "entryPoint": "Bitset",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Bitset:",
+    "    def __init__(self, size: int) -> None:",
+    "        self.size: int = size",
+    "        self.bits: List[int] = [0] * size",
+    "        self.flipped: int = 0  # <- [NEW] 以延遲翻轉旗標取代 O(n) 逐位反轉",
+    "        self.ones: int = 0",
+    "",
+    "    def fix(self, idx: int) -> None:",
+    "        if (self.bits[idx] ^ self.flipped) == 0:  # <- [NEW] 透過 XOR 還原邏輯位元值，僅在實際為 0 時更新",
+    "            self.bits[idx] ^= 1",
+    "            self.ones += 1",
+    "",
+    "    def unfix(self, idx: int) -> None:",
+    "        if (self.bits[idx] ^ self.flipped) == 1:  # <- [NEW] 透過 XOR 還原邏輯位元值，僅在實際為 1 時更新",
+    "            self.bits[idx] ^= 1",
+    "            self.ones -= 1",
+    "",
+    "    def flip(self) -> None:",
+    "        self.flipped ^= 1  # <- [NEW] 以 O(1) 反轉延遲旗標完成全域位元翻轉",
+    "        self.ones = self.size - self.ones  # <- [NEW] 翻轉後 1 的總數同步更新為 size - ones",
+    "",
+    "    def all(self) -> bool:",
+    "        return self.ones == self.size",
+    "",
+    "    def one(self) -> bool:",
+    "        return self.ones > 0",
+    "",
+    "    def count(self) -> int:",
+    "        return self.ones",
+    "",
+    "    def toString(self) -> str:",
+    "        return \"\".join(str(bit ^ self.flipped) for bit in self.bits)  # <- [NEW] 輸出時才將每個底層位元與翻轉旗標做 XOR 串接成字串"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Bitset:\n    def __init__(self, size: int) -> None:\n        self.size: int = size\n        self.bits: List[int] = [0] * size\n        [[new|self.flipped: int = 0|Use lazy flip flag instead of O(n) full array flip|以延遲翻轉旗標取代 O(n) 逐位反轉]]\n        self.ones: int = 0\n\n    def fix(self, idx: int) -> None:\n        [[new|if (self.bits[idx] ^ self.flipped) == 0:|Resolve logical bit via XOR and update only if currently 0|透過 XOR 還原邏輯位元值，僅在實際為 0 時更新]]\n            self.bits[idx] ^= 1\n            self.ones += 1\n\n    def unfix(self, idx: int) -> None:\n        [[new|if (self.bits[idx] ^ self.flipped) == 1:|Resolve logical bit via XOR and update only if currently 1|透過 XOR 還原邏輯位元值，僅在實際為 1 時更新]]\n            self.bits[idx] ^= 1\n            self.ones -= 1\n\n    def flip(self) -> None:\n        [[new|self.flipped ^= 1|Toggle lazy flip flag in O(1) time|以 O(1) 反轉延遲旗標完成全域位元翻轉]]\n        [[new|self.ones = self.size - self.ones|Update total count of ones after global flip|翻轉後 1 的總數同步更新為 size - ones]]\n\n    def all(self) -> bool:\n        return self.ones == self.size\n\n    def one(self) -> bool:\n        return self.ones > 0\n\n    def count(self) -> int:\n        return self.ones\n\n    def toString(self) -> str:\n        [[new|return \"\".join(str(bit ^ self.flipped) for bit in self.bits)|Apply lazy flip via XOR and join bits into string on demand|輸出時才將每個底層位元與翻轉旗標做 XOR 串接成字串]]",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Bitset",
+          "fix",
+          "fix",
+          "flip",
+          "all",
+          "unfix",
+          "flip",
+          "one",
+          "unfix",
+          "count",
+          "toString"
+        ],
+        "args": [
+          [
+            5
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [],
+          [],
+          [
+            0
+          ],
+          [],
+          [],
+          [
+            0
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        false,
+        null,
+        null,
+        true,
+        null,
+        2,
+        "01010"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Bitset",
+          "all",
+          "one",
+          "count",
+          "toString",
+          "fix",
+          "fix",
+          "all",
+          "one",
+          "count",
+          "toString",
+          "flip",
+          "all",
+          "one",
+          "unfix",
+          "unfix",
+          "count",
+          "toString"
+        ],
+        "args": [
+          [
+            1
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        false,
+        0,
+        "0",
+        null,
+        null,
+        true,
+        true,
+        1,
+        "1",
+        null,
+        false,
+        false,
+        null,
+        null,
+        0,
+        "0"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Bitset",
+          "flip",
+          "all",
+          "one",
+          "count",
+          "toString",
+          "flip",
+          "all",
+          "one",
+          "count",
+          "toString"
+        ],
+        "args": [
+          [
+            3
+          ],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        true,
+        true,
+        3,
+        "111",
+        null,
+        false,
+        false,
+        0,
+        "000"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Bitset",
+          "flip",
+          "fix",
+          "unfix",
+          "unfix",
+          "count",
+          "all",
+          "one",
+          "toString",
+          "fix",
+          "all",
+          "toString"
+        ],
+        "args": [
+          [
+            4
+          ],
+          [],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [],
+          [],
+          [],
+          [],
+          [
+            2
+          ],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        3,
+        false,
+        true,
+        "1101",
+        null,
+        true,
+        "1111"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Bitset",
+          "fix",
+          "fix",
+          "toString",
+          "flip",
+          "unfix",
+          "fix",
+          "count",
+          "toString",
+          "flip",
+          "count",
+          "toString"
+        ],
+        "args": [
+          [
+            4
+          ],
+          [
+            0
+          ],
+          [
+            3
+          ],
+          [],
+          [],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        "1001",
+        null,
+        null,
+        null,
+        2,
+        "1010",
+        null,
+        2,
+        "0101"
+      ]
+    }
+  ]
+}

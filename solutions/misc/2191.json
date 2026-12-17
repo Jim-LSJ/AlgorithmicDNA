@@ -1,0 +1,97 @@
+{
+  "problemId": 2191,
+  "titleSlug": "sort-the-jumbled-numbers",
+  "title": "Sort the Jumbled Numbers",
+  "titleZh": "將雜亂無章的數字排序",
+  "difficulty": "Medium",
+  "rating": 1496.1,
+  "contest": "Biweekly Contest 73",
+  "leetcodeUrl": "https://leetcode.com/problems/sort-the-jumbled-numbers/",
+  "officialTags": [
+    "Array",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "mapping": "數字 0 到 9 的對應轉換規則陣列",
+    "nums": "待依映射值排序的原始整數陣列",
+    "map_value": "計算單一整數對應映射值的輔助函式",
+    "num": "目前正在逐位轉換的整數",
+    "mapped": "逐位累加還原後的映射數值",
+    "place": "目前處理位數所對應的十進位位權",
+    "digit": "從整數尾端取出的單一十進位數字"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "定義輔助函式 map_value 計算每個整數經由 mapping 轉換後的映射值：針對 num == 0 的邊界情況直接回傳 mapping[0]，其餘正整數則以 divmod 逐位取出十進位數字，查詢 mapping 後乘上對應位權 place 累加還原（前導零會在數值累加時自然消除）。接著呼叫 Python 內建的 sorted 函式並指定 key=map_value，利用 Timsort 穩定排序的特性，在依映射值非遞減排序的同時保留相同映射值元素的原始相對順序，且不覆寫原本的數值。由於每個整數最多僅有 9 位數，轉換耗時為 O(n)，排序主導整體時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "sortJumbled",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def sortJumbled(self, mapping: List[int], nums: List[int]) -> List[int]:",
+    "        def map_value(num: int) -> int:",
+    "            if num == 0:  # <- [NEW] 特判數值 0，直接回傳 mapping[0] 以避免迴圈直接跳過",
+    "                return mapping[0]",
+    "            mapped = 0",
+    "            place = 1",
+    "            while num > 0:",
+    "                num, digit = divmod(num, 10)  # <- [NEW] 透過 divmod 取出最低位數並將剩餘數值右移一位",
+    "                mapped += mapping[digit] * place  # <- [NEW] 將轉換後的數字乘上對應位權並累加至映射結果",
+    "                place *= 10",
+    "            return mapped",
+    "",
+    "        return sorted(nums, key=map_value)  # <- [NEW] 以映射值作為鍵值進行穩定排序，並保留原始元素與相對順序"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def sortJumbled(self, mapping: List[int], nums: List[int]) -> List[int]:\n        def map_value(num: int) -> int:\n            [[new|if num == 0:|Handle zero explicitly since its single digit maps to mapping[0]|特判數值 0，直接回傳 mapping[0] 以避免迴圈直接跳過]]\n                return mapping[0]\n            mapped = 0\n            place = 1\n            while num > 0:\n                [[new|num, digit = divmod(num, 10)|Extract the least significant digit and shift the remaining value|透過 divmod 取出最低位數並將剩餘數值右移一位]]\n                [[new|mapped += mapping[digit] * place|Accumulate the mapped digit at its current decimal place|將轉換後的數字乘上對應位權並累加至映射結果]]\n                place *= 10\n            return mapped\n\n        [[new|return sorted(nums, key=map_value)|Sort nums stably by mapped values while preserving original elements|以映射值作為鍵值進行穩定排序，並保留原始元素與相對順序]]\n",
+  "testCases": [
+    {
+      "input": {
+        "mapping": [8, 9, 4, 0, 2, 1, 3, 5, 7, 6],
+        "nums": [991, 338, 38]
+      },
+      "expected": [338, 38, 991]
+    },
+    {
+      "input": {
+        "mapping": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "nums": [789, 456, 123]
+      },
+      "expected": [123, 456, 789]
+    },
+    {
+      "input": {
+        "mapping": [9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+        "nums": [0, 1, 9, 90, 99]
+      },
+      "expected": [9, 99, 1, 0, 90]
+    },
+    {
+      "input": {
+        "mapping": [9, 0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "nums": [10, 0, 11, 1]
+      },
+      "expected": [11, 1, 10, 0]
+    },
+    {
+      "input": {
+        "mapping": [5, 4, 3, 2, 1, 0, 9, 8, 7, 6],
+        "nums": [0]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "mapping": [1, 2, 3, 4, 5, 6, 7, 8, 9, 0],
+        "nums": [999999999, 100000000, 900000000]
+      },
+      "expected": [999999999, 900000000, 100000000]
+    }
+  ]
+}

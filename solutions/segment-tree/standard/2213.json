@@ -1,0 +1,159 @@
+{
+  "problemId": 2213,
+  "titleSlug": "longest-substring-of-one-repeating-character",
+  "title": "Longest Substring of One Repeating Character",
+  "titleZh": "由單一字元重複組成的最長子字串",
+  "difficulty": "Hard",
+  "rating": 2628.8,
+  "contest": "Weekly Contest 285",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-substring-of-one-repeating-character/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Segment Tree",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "n": "輸入字串的長度",
+    "size": "大於等於字串長度的最小 2 的冪次，作為葉節點起始偏移量",
+    "total": "線段樹扁平陣列的總長度（2 * size）",
+    "pref": "各節點區間從左端開始的最長連續相同字元長度",
+    "suff": "各節點區間至右端結束的最長連續相同字元長度",
+    "best": "各節點區間內最長連續相同字元子字串的長度",
+    "left_ch": "各節點區間最左端的字元（空哨兵節點為空字串）",
+    "right_ch": "各節點區間最右端的字元（空哨兵節點為空字串）",
+    "seg_len": "各節點涵蓋的有效字元數（空哨兵節點為 0）",
+    "lc": "當前節點的左子節點索引",
+    "rc": "當前節點的右子節點索引",
+    "same_mid": "左子區間右端字元與右子區間左端字元是否相同",
+    "mid_run": "跨過左右子區間交界處的連續相同字元長度",
+    "ans": "依序記錄每次單點更新後全域最長連續相同字元子字串長度的陣列"
+  },
+  "complexity": {
+    "time": "O((n + k) log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用底層向上的迭代線段樹（改編自 segment-tree/standard 模板），以扁平陣列維護每個區間的最長前綴連續長度 pref、最長後綴連續長度 suff、區間最佳解 best、左右端點字元 left_ch 與 right_ch，以及有效字元數 seg_len（補齊至 2 的冪次的空哨兵葉節點 seg_len 為 0）。合併左右子節點 lc 與 rc 時，若右子區間為空哨兵則直接繼承左子節點；否則當右端字元 right_ch[lc] 等於左端字元 left_ch[rc] 時，可跨界串接形成長度 suff[lc] + pref[rc] 的連續子字串，並視左半或右半是否全由同一字元組成來延伸父節點的 pref 與 suff，最後取左右最佳解與跨界串接長度的最大值更新 best。每次單點更新僅需修改對應葉節點並沿父節點一路向上呼叫 pull 至根節點 1，即可於 O(log n) 維護完成並直接以 best[1] 回傳全域答案。整體時間複雜度為 O((n + k) log n)，空間複雜度為 O(n)。",
+  "entryPoint": "longestRepeating",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def longestRepeating(self, s: str, queryCharacters: str, queryIndices: List[int]) -> List[int]:",
+    "        n = len(s)",
+    "        size = 1  # <- [MOD] 改以底層向上的 2 的冪次容量配置線段樹",
+    "        while size < n:",
+    "            size <<= 1",
+    "",
+    "        total = 2 * size",
+    "        pref = [0] * total  # <- [MOD] 改用扁平陣列維護各區間前綴連續長度",
+    "        suff = [0] * total  # <- [NEW] 維護各區間後綴連續相同字元長度",
+    "        best = [0] * total  # <- [NEW] 維護各區間最長連續相同字元長度",
+    "        left_ch = [\"\"] * total  # <- [NEW] 記錄各區間最左端字元以判斷跨界串接",
+    "        right_ch = [\"\"] * total",
+    "        seg_len = [0] * total  # <- [NEW] 記錄各區間有效字元數，空哨兵葉節點為 0",
+    "",
+    "        for i, ch in enumerate(s):",
+    "            node = size + i",
+    "            left_ch[node] = ch",
+    "            right_ch[node] = ch",
+    "            pref[node] = 1",
+    "            suff[node] = 1",
+    "            best[node] = 1",
+    "            seg_len[node] = 1",
+    "",
+    "        def pull(node: int) -> None:",
+    "            lc = node << 1",
+    "            rc = lc + 1",
+    "            if seg_len[rc] == 0:  # <- [NEW] 右半區間為空哨兵時直接繼承左子節點資訊",
+    "                seg_len[node] = seg_len[lc]",
+    "                left_ch[node] = left_ch[lc]",
+    "                right_ch[node] = right_ch[lc]",
+    "                pref[node] = pref[lc]",
+    "                suff[node] = suff[lc]",
+    "                best[node] = best[lc]",
+    "                return",
+    "",
+    "            seg_len[node] = seg_len[lc] + seg_len[rc]",
+    "            left_ch[node] = left_ch[lc]",
+    "            right_ch[node] = right_ch[rc]",
+    "            same_mid = right_ch[lc] == left_ch[rc]  # <- [NEW] 檢查左右子區間交界字元是否相同以決定能否串接",
+    "            pref[node] = pref[lc] + pref[rc] if same_mid and pref[lc] == seg_len[lc] else pref[lc]  # <- [NEW] 若左半全同且交界相同則將前綴延伸至右半",
+    "            suff[node] = suff[rc] + suff[lc] if same_mid and suff[rc] == seg_len[rc] else suff[rc]  # <- [NEW] 若右半全同且交界相同則將後綴延伸至左半",
+    "            mid_run = suff[lc] + pref[rc] if same_mid else 0",
+    "            best[node] = max(best[lc], best[rc], mid_run)  # <- [MOD] 合併左右子區間最佳解與跨界連續長度取代模板加法",
+    "",
+    "        for node in range(size - 1, 0, -1):  # <- [MOD] 改以底層向上迴圈建立所有內部節點",
+    "            pull(node)",
+    "",
+    "        ans: List[int] = []",
+    "        for ch, idx in zip(queryCharacters, queryIndices):",
+    "            node = size + idx",
+    "            if left_ch[node] != ch:",
+    "                left_ch[node] = ch",
+    "                right_ch[node] = ch",
+    "                node >>= 1",
+    "                while node:  # <- [MOD] 改以迭代迴圈由葉節點一路向上更新至根節點",
+    "                    pull(node)",
+    "                    node >>= 1",
+    "            ans.append(best[1])  # <- [NEW] 直接從根節點讀取當前全域最長連續子字串長度",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def longestRepeating(self, s: str, queryCharacters: str, queryIndices: List[int]) -> List[int]:\n        n = len(s)\n        [[mod|size = 1|Use bottom-up power-of-two segment tree sizing|改以底層向上的 2 的冪次容量配置線段樹]]\n        while size < n:\n            size <<= 1\n\n        total = 2 * size\n        [[mod|pref = [0] * total|Store prefix run lengths in flat array|改用扁平陣列維護各區間前綴連續長度]]\n        [[new|suff = [0] * total|Store suffix run lengths in flat array|維護各區間後綴連續相同字元長度]]\n        [[new|best = [0] * total|Store longest run length per segment|維護各區間最長連續相同字元長度]]\n        [[new|left_ch = [\"\"] * total|Store leftmost character of each segment|記錄各區間最左端字元以判斷跨界串接]]\n        right_ch = [\"\"] * total\n        [[new|seg_len = [0] * total|Track valid element count per segment (0 for padding)|記錄各區間有效字元數，空哨兵葉節點為 0]]\n\n        for i, ch in enumerate(s):\n            node = size + i\n            left_ch[node] = ch\n            right_ch[node] = ch\n            pref[node] = 1\n            suff[node] = 1\n            best[node] = 1\n            seg_len[node] = 1\n\n        def pull(node: int) -> None:\n            lc = node << 1\n            rc = lc + 1\n            [[new|if seg_len[rc] == 0:|Copy left child directly when right half is empty padding|右半區間為空哨兵時直接繼承左子節點資訊]]\n                seg_len[node] = seg_len[lc]\n                left_ch[node] = left_ch[lc]\n                right_ch[node] = right_ch[lc]\n                pref[node] = pref[lc]\n                suff[node] = suff[lc]\n                best[node] = best[lc]\n                return\n\n            seg_len[node] = seg_len[lc] + seg_len[rc]\n            left_ch[node] = left_ch[lc]\n            right_ch[node] = right_ch[rc]\n            [[new|same_mid = right_ch[lc] == left_ch[rc]|Check whether left and right halves merge across boundary|檢查左右子區間交界字元是否相同以決定能否串接]]\n            [[new|pref[node] = pref[lc] + pref[rc] if same_mid and pref[lc] == seg_len[lc] else pref[lc]|Extend prefix across boundary if left half is uniform|若左半全同且交界相同則將前綴延伸至右半]]\n            [[new|suff[node] = suff[rc] + suff[lc] if same_mid and suff[rc] == seg_len[rc] else suff[rc]|Extend suffix across boundary if right half is uniform|若右半全同且交界相同則將後綴延伸至左半]]\n            mid_run = suff[lc] + pref[rc] if same_mid else 0\n            [[mod|best[node] = max(best[lc], best[rc], mid_run)|Merge child optima and cross-boundary run instead of summing|合併左右子區間最佳解與跨界連續長度取代模板加法]]\n\n        [[mod|for node in range(size - 1, 0, -1):|Build internal nodes iteratively bottom-up|改以底層向上迴圈建立所有內部節點]]\n            pull(node)\n\n        ans: List[int] = []\n        for ch, idx in zip(queryCharacters, queryIndices):\n            node = size + idx\n            if left_ch[node] != ch:\n                left_ch[node] = ch\n                right_ch[node] = ch\n                node >>= 1\n                [[mod|while node:|Propagate point update iteratively up to the root|改以迭代迴圈由葉節點一路向上更新至根節點]]\n                    pull(node)\n                    node >>= 1\n            [[new|ans.append(best[1])|Read global maximum directly from root node|直接從根節點讀取當前全域最長連續子字串長度]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "babacc",
+        "queryCharacters": "bcb",
+        "queryIndices": [1, 3, 3]
+      },
+      "expected": [3, 3, 4]
+    },
+    {
+      "input": {
+        "s": "abyzz",
+        "queryCharacters": "aa",
+        "queryIndices": [2, 1]
+      },
+      "expected": [2, 3]
+    },
+    {
+      "input": {
+        "s": "a",
+        "queryCharacters": "bza",
+        "queryIndices": [0, 0, 0]
+      },
+      "expected": [1, 1, 1]
+    },
+    {
+      "input": {
+        "s": "aaaaa",
+        "queryCharacters": "baba",
+        "queryIndices": [2, 2, 0, 4]
+      },
+      "expected": [2, 5, 4, 4]
+    },
+    {
+      "input": {
+        "s": "abcdefg",
+        "queryCharacters": "aaaaaaa",
+        "queryIndices": [0, 2, 4, 6, 1, 3, 5]
+      },
+      "expected": [1, 1, 1, 1, 3, 5, 7]
+    },
+    {
+      "input": {
+        "s": "zzzzzzzzzzzzz",
+        "queryCharacters": "abczz",
+        "queryIndices": [6, 3, 9, 6, 3]
+      },
+      "expected": [6, 6, 3, 5, 9]
+    }
+  ]
+}

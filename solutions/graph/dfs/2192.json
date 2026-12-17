@@ -1,0 +1,191 @@
+{
+  "problemId": 2192,
+  "titleSlug": "all-ancestors-of-a-node-in-a-directed-acyclic-graph",
+  "title": "All Ancestors of a Node in a Directed Acyclic Graph",
+  "titleZh": "有向無環圖中一個節點的所有祖先",
+  "difficulty": "Medium",
+  "rating": 1787.9,
+  "contest": "Biweekly Contest 73",
+  "leetcodeUrl": "https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "n": "有向無環圖的節點總數，編號為 0 至 n - 1",
+    "edges": "輸入的有向邊清單，每筆 [u, v] 表示由 u 指向 v 的單向邊",
+    "graph": "有向無環圖的鄰接表，記錄每個節點直接指向的相鄰節點，對應模板中的 graph",
+    "u": "建圖時目前有向邊的起點節點編號",
+    "v": "建圖時目前有向邊的終點節點編號",
+    "ancestors": "結果二維清單，第 i 項依遞增順序儲存節點 i 的所有祖先編號",
+    "visited": "以最近一次造訪的祖先編號作為標記的陣列，取代模板中的布林 visited",
+    "dfs": "遞迴深度優先搜尋函式，從固定祖先出發走訪所有可抵達的後代節點，對應模板中的 dfs",
+    "node": "DFS 當前走訪的節點編號，對應模板中的 node",
+    "ancestor": "目前作為搜尋起點的祖先節點編號，依 0 至 n - 1 遞增列舉",
+    "neighbor": "當前節點在鄰接表中直接指向的下一個節點編號，對應模板中的 neighbor"
+  },
+  "complexity": {
+    "time": "O(N * (N + E))",
+    "space": "O(N + E)"
+  },
+  "summary": "若從單一節點反推所有祖先，需額外使用集合去重並排序；反過來思考，若依編號 0 到 n - 1 的遞增順序，將每個節點 ancestor 作為起點執行深度優先搜尋（DFS），每抵達一個尚未在本次搜尋中造訪過的後代節點 neighbor，便直接將 ancestor 加入 ancestors[neighbor]。由於起點編號嚴格遞增且每個後代節點在單次 DFS 中至多被造訪一次，每個節點的祖先清單自然保持嚴格遞增且無重複，完全省去集合與排序開銷。實作上以時間戳陣列 visited 記錄最近一次造訪該節點的祖先編號，避免每輪重新配置布林陣列。總計執行 N 次 DFS，時間複雜度為 O(N * (N + E))，鄰接表、標記陣列與遞迴堆疊的額外空間複雜度為 O(N + E)（不含回傳答案所佔的空間）。",
+  "entryPoint": "getAncestors",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def getAncestors(self, n: int, edges: List[List[int]]) -> List[List[int]]:",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "",
+    "        ancestors: List[List[int]] = [[] for _ in range(n)]",
+    "        visited = [-1] * n  # <- [MOD] 以時間戳陣列記錄最近造訪的祖先編號，避免每次 DFS 重新配置布林陣列",
+    "",
+    "        def dfs(node: int, ancestor: int) -> None:",
+    "            visited[node] = ancestor",
+    "            for neighbor in graph[node]:",
+    "                if visited[neighbor] != ancestor:  # <- [MOD] 檢查相鄰節點是否尚未在本次祖先搜尋中被造訪",
+    "                    ancestors[neighbor].append(ancestor)  # <- [NEW] 依遞增順序將目前祖先加入所有可抵達後代節點的祖先清單",
+    "                    dfs(neighbor, ancestor)",
+    "",
+    "        for ancestor in range(n):  # <- [MOD] 依編號遞增順序從每個節點啟動 DFS，確保所有祖先清單自然有序",
+    "            dfs(ancestor, ancestor)",
+    "",
+    "        return ancestors"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def getAncestors(self, n: int, edges: List[List[int]]) -> List[List[int]]:\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for u, v in edges:\n            graph[u].append(v)\n\n        ancestors: List[List[int]] = [[] for _ in range(n)]\n        [[mod|visited = [-1] * n|Track the latest ancestor ID that visited each node to avoid reallocating visited|以時間戳陣列記錄最近造訪的祖先編號，避免每次 DFS 重新配置布林陣列]]\n\n        def dfs(node: int, ancestor: int) -> None:\n            visited[node] = ancestor\n            for neighbor in graph[node]:\n                [[mod|if visited[neighbor] != ancestor:|Check whether neighbor has already been reached from the current ancestor|檢查相鄰節點是否尚未在本次祖先搜尋中被造訪]]\n                    [[new|ancestors[neighbor].append(ancestor)|Record current ancestor in ascending order for every reachable descendant|依遞增順序將目前祖先加入所有可抵達後代節點的祖先清單]]\n                    dfs(neighbor, ancestor)\n\n        [[mod|for ancestor in range(n):|Run DFS from each node in ascending order so all ancestor lists stay sorted|依編號遞增順序從每個節點啟動 DFS，確保所有祖先清單自然有序]]\n            dfs(ancestor, ancestor)\n\n        return ancestors\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 8,
+        "edges": [
+          [0, 3],
+          [0, 4],
+          [1, 3],
+          [2, 4],
+          [2, 7],
+          [3, 5],
+          [3, 6],
+          [3, 7],
+          [4, 6]
+        ]
+      },
+      "expected": [
+        [],
+        [],
+        [],
+        [0, 1],
+        [0, 2],
+        [0, 1, 3],
+        [0, 1, 2, 3, 4],
+        [0, 1, 2, 3]
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4],
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [2, 3],
+          [2, 4],
+          [3, 4]
+        ]
+      },
+      "expected": [
+        [],
+        [0],
+        [0, 1],
+        [0, 1, 2],
+        [0, 1, 2, 3]
+      ]
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": []
+      },
+      "expected": [
+        []
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": []
+      },
+      "expected": [
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [3, 2],
+          [2, 1],
+          [1, 0]
+        ]
+      },
+      "expected": [
+        [1, 2, 3],
+        [2, 3],
+        [3],
+        []
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [2, 3]
+        ]
+      },
+      "expected": [
+        [],
+        [0],
+        [0],
+        [0, 1, 2]
+      ]
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [5, 2],
+          [4, 2],
+          [2, 0],
+          [3, 1]
+        ]
+      },
+      "expected": [
+        [2, 4, 5],
+        [3],
+        [4, 5],
+        [],
+        [],
+        []
+      ]
+    }
+  ]
+}

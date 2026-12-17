@@ -1,0 +1,112 @@
+{
+  "problemId": 2182,
+  "titleSlug": "construct-string-with-repeat-limit",
+  "title": "Construct String With Repeat Limit",
+  "titleZh": "建構限制重複的字串",
+  "difficulty": "Medium",
+  "rating": 1680.1,
+  "contest": "Weekly Contest 281",
+  "leetcodeUrl": "https://leetcode.com/problems/construct-string-with-repeat-limit/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Greedy",
+    "Heap (Priority Queue)",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "repeatLimit": "相同字母可連續出現的最大次數上限",
+    "cnt": "長度為 26 的字母出現次數統計陣列",
+    "res": "依序存放建構結果片段的字串陣列",
+    "i": "指向當前嘗試取用的最大字母索引（從 25 遞減）",
+    "j": "指向當前可用次大字母的單調遞減索引",
+    "take": "本輪連續取用當前最大字母的個數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用基於 26 個英文字母頻率統計的貪婪演算法。為了建構字典序最大的合法字串，應盡可能優先放置字典序較大的字母。我們先統計字串 s 中各小寫字母的出現次數於陣列 cnt，並維護兩個從大到小移動的索引變數 i 與 j：主指標 i 指向當前剩餘的最大字母，每次貪婪地連續取用 min(cnt[i], repeatLimit) 個字元並加入結果陣列 res。若該字母已全數用完，則將 i 遞減以處理下一個較小字母；若仍有剩餘，為避免超過連續重複上限，必須插入恰一個次大可用字母來隔開，此時透過單調左移的次指標 j 搜尋小於 i 且仍有剩餘的最大字母並取用一個。一旦找不到任何更小的可用字母，代表剩餘字元無法再合法串接，即可提前終止並回傳串接結果。由於兩個指標皆最多遞減 26 次，整體時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "repeatLimitedString",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def repeatLimitedString(self, s: str, repeatLimit: int) -> str:",
+    "        cnt = [0] * 26  # <- [NEW] 統計 26 個小寫英文字母的出現次數",
+    "        for ch in s:",
+    "            cnt[ord(ch) - 97] += 1",
+    "        res: List[str] = []",
+    "        i = 25",
+    "        j = 24",
+    "        while i >= 0:",
+    "            if cnt[i] == 0:",
+    "                i -= 1",
+    "                continue",
+    "            take = min(cnt[i], repeatLimit)  # <- [NEW] 貪婪地取用當前字典序最大的字母，最多連續取 repeatLimit 次",
+    "            res.append(chr(i + 97) * take)",
+    "            cnt[i] -= take",
+    "            if cnt[i] > 0:  # <- [NEW] 若最大字母仍有剩餘，必須插入一個次大字母以中斷連續重複",
+    "                j = min(j, i - 1)",
+    "                while j >= 0 and cnt[j] == 0:  # <- [NEW] 單調左移次指標 j，尋找下一個仍有剩餘的次大字母",
+    "                    j -= 1",
+    "                if j < 0:  # <- [NEW] 若已無更小字母可用來隔開剩餘字元，直接結束建構",
+    "                    break",
+    "                res.append(chr(j + 97))",
+    "                cnt[j] -= 1",
+    "            else:",
+    "                i -= 1",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def repeatLimitedString(self, s: str, repeatLimit: int) -> str:\n        [[new|cnt = [0] * 26|Count the frequency of each lowercase English letter|統計 26 個小寫英文字母的出現次數]]\n        for ch in s:\n            cnt[ord(ch) - 97] += 1\n        res: List[str] = []\n        i = 25\n        j = 24\n        while i >= 0:\n            if cnt[i] == 0:\n                i -= 1\n                continue\n            [[new|take = min(cnt[i], repeatLimit)|Greedily append the largest available letter up to repeatLimit times|貪婪地取用當前字典序最大的字母，最多連續取 repeatLimit 次]]\n            res.append(chr(i + 97) * take)\n            cnt[i] -= take\n            [[new|if cnt[i] > 0:|When the largest letter still has leftovers, insert one smaller letter to break the streak|若最大字母仍有剩餘，必須插入一個次大字母以中斷連續重複]]\n                j = min(j, i - 1)\n                [[new|while j >= 0 and cnt[j] == 0:|Advance the secondary pointer monotonically to find the next available smaller letter|單調左移次指標 j，尋找下一個仍有剩餘的次大字母]]\n                    j -= 1\n                [[new|if j < 0:|Stop early when no smaller letter exists to separate the remaining characters|若已無更小字母可用來隔開剩餘字元，直接結束建構]]\n                    break\n                res.append(chr(j + 97))\n                cnt[j] -= 1\n            else:\n                i -= 1\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "cczazcc",
+        "repeatLimit": 3
+      },
+      "expected": "zzcccac"
+    },
+    {
+      "input": {
+        "s": "aababab",
+        "repeatLimit": 2
+      },
+      "expected": "bbabaa"
+    },
+    {
+      "input": {
+        "s": "aaaa",
+        "repeatLimit": 2
+      },
+      "expected": "aa"
+    },
+    {
+      "input": {
+        "s": "cczazcc",
+        "repeatLimit": 1
+      },
+      "expected": "zczcac"
+    },
+    {
+      "input": {
+        "s": "abbb",
+        "repeatLimit": 1
+      },
+      "expected": "bab"
+    },
+    {
+      "input": {
+        "s": "a",
+        "repeatLimit": 1
+      },
+      "expected": "a"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "problemId": 2162,
+  "titleSlug": "minimum-cost-to-set-cooking-time",
+  "title": "Minimum Cost to Set Cooking Time",
+  "titleZh": "設定時間的最少成本",
+  "difficulty": "Medium",
+  "rating": 1851.7,
+  "contest": "Biweekly Contest 71",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-set-cooking-time/",
+  "officialTags": [
+    "Math",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "startAt": "手指初始所在的數位鍵",
+    "moveCost": "移動手指至不同數位鍵的成本",
+    "pushCost": "按下目前所在數位鍵的成本",
+    "targetSeconds": "目標烹飪總秒數",
+    "mins": "候選表示法的分鐘數",
+    "secs": "候選表示法的秒數",
+    "digits": "去除前導零後的輸入數位字串",
+    "curr": "手指目前所在的數位字元",
+    "cost": "模擬輸入該候選組合所需的總成本",
+    "ch": "逐一按下的目標數位字元",
+    "base_mins": "目標秒數除以 60 所得的標準分鐘數",
+    "base_secs": "目標秒數除以 60 所得的餘數秒數",
+    "candidates": "最多兩種可能的分秒候選組合串列",
+    "best": "所有合法輸入方式中的最小總成本"
+  },
+  "complexity": {
+    "time": "O(1)",
+    "space": "O(1)"
+  },
+  "summary": "本題採用常數級候選列舉與模擬。由於微波爐會自動在輸入數位左側補零成四位數，且移動與按鍵成本皆為正整數，額外輸入前導零只會增加成本，因此對任意合法的分秒組合 (mins, secs)，最佳按鍵序列必為將 mins * 100 + secs 轉為字串後的結果。將 targetSeconds 除以 60 取得標準分秒 (base_mins, base_secs) 後，只需考慮標準分秒與借位一分鐘後的 (base_mins - 1, base_secs + 60) 共兩種候選組合，並過濾出分鐘與秒數皆介於 0 至 99 的合法組合（例如 targetSeconds = 6000 時僅 99:60 合法）。最後分別模擬手指從 startAt 依序移動並按下各數位字元的總成本，取最小值並回傳。候選組合最多 2 組、每組最多 4 位數，時間與空間複雜度皆為 O(1)。",
+  "entryPoint": "minCostSetTime",
+  "devPreview": [
+    "class Solution:",
+    "    def minCostSetTime(self, startAt: int, moveCost: int, pushCost: int, targetSeconds: int) -> int:",
+    "        def calc_cost(mins: int, secs: int) -> int:",
+    "            digits = str(mins * 100 + secs)  # <- [NEW] 以 mins * 100 + secs 轉字串自然去除前導零",
+    "            curr = str(startAt)",
+    "            cost = 0",
+    "            for ch in digits:",
+    "                if ch != curr:  # <- [NEW] 僅在目標數位與目前位置不同時累計移動成本",
+    "                    cost += moveCost",
+    "                    curr = ch",
+    "                cost += pushCost",
+    "            return cost",
+    "",
+    "        base_mins, base_secs = divmod(targetSeconds, 60)",
+    "        candidates = [(base_mins, base_secs), (base_mins - 1, base_secs + 60)]  # <- [NEW] 列舉標準分秒與借位分秒共兩種候選表示法",
+    "        best = float(\"inf\")",
+    "        for mins, secs in candidates:",
+    "            if 0 <= mins <= 99 and 0 <= secs <= 99:  # <- [NEW] 過濾超出 0 至 99 顯示範圍的無效候選組合",
+    "                best = min(best, calc_cost(mins, secs))",
+    "        return int(best)"
+  ],
+  "annotatedCode": "class Solution:\n    def minCostSetTime(self, startAt: int, moveCost: int, pushCost: int, targetSeconds: int) -> int:\n        def calc_cost(mins: int, secs: int) -> int:\n            [[new|digits = str(mins * 100 + secs)|Format mins and secs as a string without leading zeros|以 mins * 100 + secs 轉字串自然去除前導零]]\n            curr = str(startAt)\n            cost = 0\n            for ch in digits:\n                [[new|if ch != curr:|Charge move cost only when finger changes digit|僅在目標數位與目前位置不同時累計移動成本]]\n                    cost += moveCost\n                    curr = ch\n                cost += pushCost\n            return cost\n\n        base_mins, base_secs = divmod(targetSeconds, 60)\n        [[new|candidates = [(base_mins, base_secs), (base_mins - 1, base_secs + 60)]|Enumerate standard and borrowed minute-second representations|列舉標準分秒與借位分秒共兩種候選表示法]]\n        best = float(\"inf\")\n        for mins, secs in candidates:\n            [[new|if 0 <= mins <= 99 and 0 <= secs <= 99:|Filter candidates within the valid 0 to 99 display range|過濾超出 0 至 99 顯示範圍的無效候選組合]]\n                best = min(best, calc_cost(mins, secs))\n        return int(best)\n",
+  "testCases": [
+    {
+      "input": {
+        "startAt": 1,
+        "moveCost": 2,
+        "pushCost": 1,
+        "targetSeconds": 600
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "startAt": 0,
+        "moveCost": 1,
+        "pushCost": 2,
+        "targetSeconds": 76
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "startAt": 9,
+        "moveCost": 1,
+        "pushCost": 1,
+        "targetSeconds": 6000
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "startAt": 9,
+        "moveCost": 5,
+        "pushCost": 2,
+        "targetSeconds": 6039
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "startAt": 6,
+        "moveCost": 10,
+        "pushCost": 1,
+        "targetSeconds": 60
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "startAt": 1,
+        "moveCost": 10,
+        "pushCost": 1,
+        "targetSeconds": 60
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "startAt": 1,
+        "moveCost": 100,
+        "pushCost": 5,
+        "targetSeconds": 1
+      },
+      "expected": 5
+    }
+  ]
+}

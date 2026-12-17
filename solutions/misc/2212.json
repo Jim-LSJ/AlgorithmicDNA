@@ -1,0 +1,108 @@
+{
+  "problemId": 2212,
+  "titleSlug": "maximum-points-in-an-archery-competition",
+  "title": "Maximum Points in an Archery Competition",
+  "titleZh": "射箭比賽中的最大得分",
+  "difficulty": "Medium",
+  "rating": 1869.0,
+  "contest": "Weekly Contest 285",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-points-in-an-archery-competition/",
+  "officialTags": [
+    "Array",
+    "Backtracking",
+    "Bit Manipulation",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "numArrows": "Bob 可使用的總箭數",
+    "aliceArrows": "Alice 在 0 至 11 分區各自射出的箭數陣列",
+    "best_score": "目前找到的 Bob 最高總得分",
+    "best_mask": "對應最高總得分的區間選取位元遮罩",
+    "mask": "表示區間 1 至 11 選取狀態的位元遮罩",
+    "arrows_used": "目前子集合所需消耗的總箭數",
+    "score": "目前子集合可獲得的總得分",
+    "section": "目前走訪的靶面得分區間編號",
+    "bob_arrows": "最終回傳的 Bob 各區間射箭分配陣列",
+    "remaining": "分配完得勝區間後剩餘的箭數",
+    "needed": "贏得該區間所需的最少箭數"
+  },
+  "complexity": {
+    "time": "O(k * 2^k)",
+    "space": "O(k)"
+  },
+  "summary": "採用位元遮罩子集合列舉策略。由於靶面僅有 1 至 11 共 k = 11 個會產生分數的區間（0 分區不影響得分），對每個區間 Bob 只需決定是否以剛好 aliceArrows[section] + 1 支箭拿下該區分數。透過列舉全部 2^11 = 2048 種位元遮罩，在總消耗箭數不超過 numArrows 的合法組合中記錄最高得分與對應遮罩 best_mask；最後依 best_mask 還原各區間箭數，並將所有剩餘箭數全數放入 0 分區以滿足總箭數等於 numArrows 的要求，即可回傳最佳分配方案。",
+  "entryPoint": "maximumBobPoints",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumBobPoints(self, numArrows: int, aliceArrows: List[int]) -> List[int]:",
+    "        best_score = 0",
+    "        best_mask = 0",
+    "",
+    "        for mask in range(1, 1 << 11):  # <- [NEW] 列舉得分區間 1 到 11 的全部 2^11 種選取子集合",
+    "            arrows_used = 0",
+    "            score = 0",
+    "            for section in range(1, 12):",
+    "                if (mask >> (section - 1)) & 1:  # <- [NEW] 檢查 Bob 是否選擇拿下目前的得分區間",
+    "                    arrows_used += aliceArrows[section] + 1  # <- [NEW] 至少需比 Alice 多射一支箭才能贏得該區間分數",
+    "                    score += section",
+    "            if arrows_used <= numArrows and score > best_score:  # <- [NEW] 若總箭數不超過上限且得分更高，更新最佳得分與遮罩",
+    "                best_score = score",
+    "                best_mask = mask",
+    "",
+    "        bob_arrows = [0] * 12",
+    "        remaining = numArrows",
+    "        for section in range(1, 12):",
+    "            if (best_mask >> (section - 1)) & 1:",
+    "                needed = aliceArrows[section] + 1",
+    "                bob_arrows[section] = needed",
+    "                remaining -= needed",
+    "        bob_arrows[0] = remaining  # <- [NEW] 將所有剩餘箭矢放入 0 分區以滿足總箭數限制",
+    "",
+    "        return bob_arrows"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumBobPoints(self, numArrows: int, aliceArrows: List[int]) -> List[int]:\n        best_score = 0\n        best_mask = 0\n\n        [[new|for mask in range(1, 1 << 11):|Enumerate all 2^11 subsets of scoring sections 1 through 11|列舉得分區間 1 到 11 的全部 2^11 種選取子集合]]\n            arrows_used = 0\n            score = 0\n            for section in range(1, 12):\n                [[new|if (mask >> (section - 1)) & 1:|Check whether Bob chooses to win the current section|檢查 Bob 是否選擇拿下目前的得分區間]]\n                    [[new|arrows_used += aliceArrows[section] + 1|Need strictly more arrows than Alice to claim this section|至少需比 Alice 多射一支箭才能贏得該區間分數]]\n                    score += section\n            [[new|if arrows_used <= numArrows and score > best_score:|Update optimal score and mask if arrows stay within budget|若總箭數不超過上限且得分更高，更新最佳得分與遮罩]]\n                best_score = score\n                best_mask = mask\n\n        bob_arrows = [0] * 12\n        remaining = numArrows\n        for section in range(1, 12):\n            if (best_mask >> (section - 1)) & 1:\n                needed = aliceArrows[section] + 1\n                bob_arrows[section] = needed\n                remaining -= needed\n        [[new|bob_arrows[0] = remaining|Assign all leftover arrows to section 0 since it yields 0 points|將所有剩餘箭矢放入 0 分區以滿足總箭數限制]]\n\n        return bob_arrows\n",
+  "testCases": [
+    {
+      "input": {
+        "numArrows": 9,
+        "aliceArrows": [1, 1, 0, 1, 0, 0, 2, 1, 0, 1, 2, 0]
+      },
+      "expected": [0, 0, 0, 0, 1, 1, 0, 0, 1, 2, 3, 1]
+    },
+    {
+      "input": {
+        "numArrows": 3,
+        "aliceArrows": [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2]
+      },
+      "expected": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0]
+    },
+    {
+      "input": {
+        "numArrows": 1,
+        "aliceArrows": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+      },
+      "expected": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+    },
+    {
+      "input": {
+        "numArrows": 15,
+        "aliceArrows": [15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      },
+      "expected": [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    },
+    {
+      "input": {
+        "numArrows": 5,
+        "aliceArrows": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2]
+      },
+      "expected": [0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 2, 0]
+    }
+  ]
+}
