@@ -1,0 +1,126 @@
+{
+  "problemId": 2261,
+  "titleSlug": "k-divisible-elements-subarrays",
+  "title": "K Divisible Elements Subarrays",
+  "titleZh": "含最多 K 個可整除元素的子陣列",
+  "difficulty": "Medium",
+  "rating": 1724.4,
+  "contest": "Weekly Contest 291",
+  "leetcodeUrl": "https://leetcode.com/problems/k-divisible-elements-subarrays/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Trie",
+    "Rolling Hash",
+    "Hash Function",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "k": "子陣列中允許被 p 整除元素的最大個數",
+    "p": "用於判斷元素是否可整除的除數",
+    "n": "陣列的總長度",
+    "trie": "以巢狀字典實作的前綴樹根節點，用於去重合法子陣列",
+    "distinct_count": "已發現的相異合法子陣列總數",
+    "i": "目前枚舉的子陣列起始索引",
+    "node": "當前走訪到的前綴樹節點",
+    "div_count": "當前子陣列中可被 p 整除的元素計數",
+    "j": "目前枚舉的子陣列結束索引",
+    "val": "當前擴展加入子陣列的元素數值"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "採用前綴樹（Trie）搭配雙層迴圈枚舉子陣列。由每個起始索引 i 向右依序擴展結束索引 j，同時維護當前子陣列中可被 p 整除的元素個數 div_count；一旦 div_count 超過 k，由於繼續向右延伸必定仍不合法，即可直接提前中止內層迴圈。走訪過程中同步沿前綴樹節點向下移動，若當前元素值尚未存在於子節點字典中，代表發現一個全新的相異合法子陣列，便建立新節點並將計數器加一。此演算法無須將子陣列切片或建立元組，也完全避免雜湊碰撞風險，時間複雜度與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "countDistinct",
+  "devPreview": [
+    "from typing import Any, Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def countDistinct(self, nums: List[int], k: int, p: int) -> int:",
+    "        n = len(nums)",
+    "        trie: Dict[int, Any] = {}  # <- [NEW] 以巢狀字典建構前綴樹（Trie），於 O(n^2) 時間內為子陣列去重且無雜湊碰撞風險",
+    "        distinct_count = 0",
+    "",
+    "        for i in range(n):",
+    "            node = trie",
+    "            div_count = 0",
+    "            for j in range(i, n):",
+    "                val = nums[j]",
+    "                if val % p == 0:",
+    "                    div_count += 1",
+    "                    if div_count > k:  # <- [NEW] 一旦可整除元素超過 k 即提前中止，因繼續向右延伸必定仍不合法",
+    "                        break",
+    "                if val not in node:  # <- [NEW] 每個新建的前綴樹節點皆與一個未出現過的合法子陣列一一對應",
+    "                    node[val] = {}",
+    "                    distinct_count += 1  # <- [NEW] 僅於建立新節點時計入相異子陣列總數",
+    "                node = node[val]",
+    "",
+    "        return distinct_count"
+  ],
+  "annotatedCode": "from typing import Any, Dict, List\n\n\nclass Solution:\n    def countDistinct(self, nums: List[int], k: int, p: int) -> int:\n        n = len(nums)\n        [[new|trie: Dict[int, Any] = {}|Use a nested dictionary as a Trie to deduplicate subarrays in O(n^2) time without hash collisions|以巢狀字典建構前綴樹（Trie），於 O(n^2) 時間內為子陣列去重且無雜湊碰撞風險]]\n        distinct_count = 0\n\n        for i in range(n):\n            node = trie\n            div_count = 0\n            for j in range(i, n):\n                val = nums[j]\n                if val % p == 0:\n                    div_count += 1\n                    [[new|if div_count > k:|Prune immediately once divisible elements exceed k since extending further stays invalid|一旦可整除元素超過 k 即提前中止，因繼續向右延伸必定仍不合法]]\n                        break\n                [[new|if val not in node:|Each newly created Trie node corresponds one-to-one with a newly discovered distinct valid subarray|每個新建的前綴樹節點皆與一個未出現過的合法子陣列一一對應]]\n                    node[val] = {}\n                    [[new|distinct_count += 1|Increment answer only when inserting a brand-new Trie node|僅於建立新節點時計入相異子陣列總數]]\n                node = node[val]\n\n        return distinct_count\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [2, 3, 3, 2, 2],
+        "k": 2,
+        "p": 2
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4],
+        "k": 4,
+        "p": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [2, 2, 2, 2],
+        "k": 2,
+        "p": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [6],
+        "k": 1,
+        "p": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 3, 5],
+        "k": 1,
+        "p": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [1, 2, 1, 2],
+        "k": 1,
+        "p": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [5, 5, 5],
+        "k": 1,
+        "p": 10
+      },
+      "expected": 3
+    }
+  ]
+}
