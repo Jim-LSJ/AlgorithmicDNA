@@ -1,0 +1,316 @@
+{
+  "problemId": 2349,
+  "titleSlug": "design-a-number-container-system",
+  "title": "Design a Number Container System",
+  "titleZh": "設計數字容器系統",
+  "difficulty": "Medium",
+  "rating": 1540.2,
+  "contest": "Biweekly Contest 83",
+  "leetcodeUrl": "https://leetcode.com/problems/design-a-number-container-system/",
+  "officialTags": [
+    "Hash Table",
+    "Design",
+    "Heap (Priority Queue)",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.idx_to_num": "記錄每個索引目前對應數字的雜湊表",
+    "self.num_to_heap": "以數字為鍵、存放候選索引最小堆積的雜湊表",
+    "index": "欲寫入或替換數字的目標索引",
+    "number": "欲存入或查詢最小索引的目標數字",
+    "heap": "目標數字對應的候選索引最小堆積"
+  },
+  "complexity": {
+    "time": "O(log n) change, O(log n) amortized find",
+    "space": "O(n)"
+  },
+  "summary": "使用雜湊表 self.idx_to_num 記錄每個索引目前實際存放的最新數字，並以雜湊表 self.num_to_heap 為每個數字維護一個候選索引的最小堆積，採用延遲刪除策略避免修改時搜尋堆積。呼叫 change(index, number) 時，直接覆寫 self.idx_to_num[index] 並將 index 推入 self.num_to_heap[number]，不即時移除舊數字堆積中的過期紀錄。呼叫 find(number) 時，不斷檢查堆積頂端索引在 self.idx_to_num 中對應的數字是否仍等於 number，若不符則彈出該過期索引；最後若堆積非空即回傳堆積頂端最小索引，否則回傳 -1。每個推入堆積的索引最多只會被彈出一次，因此查詢具攤還 O(log n) 時間複雜度。",
+  "entryPoint": "NumberContainers",
+  "devPreview": [
+    "from collections import defaultdict",
+    "import heapq",
+    "from typing import Dict",
+    "",
+    "",
+    "class NumberContainers:",
+    "    def __init__(self) -> None:",
+    "        self.idx_to_num: Dict[int, int] = {}",
+    "        self.num_to_heap = defaultdict(list)  # <- [NEW] 為每個數字維護支援延遲刪除的索引最小堆積",
+    "",
+    "    def change(self, index: int, number: int) -> None:",
+    "        self.idx_to_num[index] = number  # <- [NEW] 更新該索引目前實際存放的最新數字",
+    "        heapq.heappush(self.num_to_heap[number], index)  # <- [NEW] 將索引推入目標數字的最小堆積，不即時刪除舊數字的紀錄",
+    "",
+    "    def find(self, number: int) -> int:",
+    "        heap = self.num_to_heap.get(number)",
+    "        if not heap:",
+    "            return -1",
+    "        while heap and self.idx_to_num[heap[0]] != number:",
+    "            heapq.heappop(heap)  # <- [NEW] 彈出堆積頂端已改存其他數字的過期索引",
+    "        return heap[0] if heap else -1  # <- [NEW] 若堆積仍有有效索引則回傳最小索引，否則回傳 -1"
+  ],
+  "annotatedCode": "from collections import defaultdict\nimport heapq\nfrom typing import Dict\n\n\nclass NumberContainers:\n    def __init__(self) -> None:\n        self.idx_to_num: Dict[int, int] = {}\n        [[new|self.num_to_heap = defaultdict(list)|Maintain a lazy-deletion min-heap of indices for each number|為每個數字維護支援延遲刪除的索引最小堆積]]\n\n    def change(self, index: int, number: int) -> None:\n        [[new|self.idx_to_num[index] = number|Overwrite the authoritative current number stored at index|更新該索引目前實際存放的最新數字]]\n        [[new|heapq.heappush(self.num_to_heap[number], index)|Push index into the target number's min-heap without eager removal|將索引推入目標數字的最小堆積，不即時刪除舊數字的紀錄]]\n\n    def find(self, number: int) -> int:\n        heap = self.num_to_heap.get(number)\n        if not heap:\n            return -1\n        while heap and self.idx_to_num[heap[0]] != number:\n            [[new|heapq.heappop(heap)|Discard stale heap tops whose index has been reassigned to another number|彈出堆積頂端已改存其他數字的過期索引]]\n        [[new|return heap[0] if heap else -1|Return the smallest valid index or -1 if the heap is exhausted|若堆積仍有有效索引則回傳最小索引，否則回傳 -1]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumberContainers",
+          "find",
+          "change",
+          "change",
+          "change",
+          "change",
+          "find",
+          "change",
+          "find"
+        ],
+        "args": [
+          [],
+          [10],
+          [2, 10],
+          [1, 10],
+          [3, 10],
+          [5, 10],
+          [10],
+          [1, 20],
+          [10]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumberContainers",
+          "change",
+          "change",
+          "find",
+          "change",
+          "change",
+          "find",
+          "change",
+          "find"
+        ],
+        "args": [
+          [],
+          [5, 100],
+          [2, 100],
+          [100],
+          [2, 200],
+          [5, 300],
+          [100],
+          [1, 100],
+          [100]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        2,
+        null,
+        null,
+        -1,
+        null,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumberContainers",
+          "change",
+          "change",
+          "change",
+          "find",
+          "change",
+          "find",
+          "find"
+        ],
+        "args": [
+          [],
+          [3, 7],
+          [3, 7],
+          [3, 7],
+          [7],
+          [3, 8],
+          [7],
+          [8]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        3,
+        null,
+        -1,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumberContainers",
+          "change",
+          "change",
+          "change",
+          "find",
+          "find",
+          "change",
+          "find",
+          "find"
+        ],
+        "args": [
+          [],
+          [1, 10],
+          [1, 20],
+          [1, 10],
+          [10],
+          [20],
+          [1, 30],
+          [10],
+          [30]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1,
+        -1,
+        null,
+        -1,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumberContainers",
+          "change",
+          "change",
+          "find",
+          "change",
+          "find",
+          "find"
+        ],
+        "args": [
+          [],
+          [1000000000, 1000000000],
+          [999999999, 1000000000],
+          [1000000000],
+          [999999999, 1],
+          [1000000000],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        999999999,
+        null,
+        1000000000,
+        999999999
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumberContainers",
+          "find",
+          "find",
+          "change",
+          "change",
+          "find",
+          "find",
+          "change",
+          "find"
+        ],
+        "args": [
+          [],
+          [1],
+          [99],
+          [10, 5],
+          [4, 5],
+          [5],
+          [6],
+          [4, 6],
+          [5]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        -1,
+        null,
+        null,
+        4,
+        -1,
+        null,
+        10
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "NumberContainers",
+          "change",
+          "change",
+          "change",
+          "change",
+          "change",
+          "change",
+          "change",
+          "find"
+        ],
+        "args": [
+          [],
+          [1, 42],
+          [2, 42],
+          [3, 42],
+          [10, 42],
+          [1, 99],
+          [2, 99],
+          [3, 99],
+          [42]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        10
+      ]
+    }
+  ]
+}

@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2345`
-- **Solved Problems**: `1800` (total solution entries: `1801`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `544`
+- **Next Problem ID**: `2352`
+- **Solved Problems**: `1805` (total solution entries: `1806`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `546`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -161,7 +161,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 882 | **Rating Avg (Min–Max)**: 1584 (1084–3018)
+- **Count**: 887 | **Rating Avg (Min–Max)**: 1583 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1045,3 +1045,8 @@
 - [#2338 Count the Number of Ideal Arrays](solutions/misc/2338.json) (Rating: 2615.1)
 - [#2341 Maximum Number of Pairs in Array](solutions/misc/2341.json) (Rating: 1184.8)
 - [#2343 Query Kth Smallest Trimmed Number](solutions/misc/2343.json) (Rating: 1651.6)
+- [#2347 Best Poker Hand](solutions/misc/2347.json) (Rating: 1241.6)
+- [#2348 Number of Zero-Filled Subarrays](solutions/misc/2348.json) (Rating: 1315.9)
+- [#2349 Design a Number Container System](solutions/misc/2349.json) (Rating: 1540.2)
+- [#2350 Shortest Impossible Sequence of Rolls](solutions/misc/2350.json) (Rating: 1960.6)
+- [#2351 First Letter to Appear Twice](solutions/misc/2351.json) (Rating: 1155.5)
