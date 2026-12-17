@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2274`
-- **Solved Problems**: `1745` (total solution entries: `1746`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `528`
+- **Next Problem ID**: `2280`
+- **Solved Problems**: `1750` (total solution entries: `1751`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `529`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -161,7 +161,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 846 | **Rating Avg (Min–Max)**: 1586 (1084–3018)
+- **Count**: 851 | **Rating Avg (Min–Max)**: 1585 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1009,3 +1009,8 @@
 - [#2270 Number of Ways to Split Array](solutions/misc/2270.json) (Rating: 1334.1)
 - [#2272 Substring With Largest Variance](solutions/misc/2272.json) (Rating: 2515.8)
 - [#2273 Find Resultant Array After Removing Anagrams](solutions/misc/2273.json) (Rating: 1294.6)
+- [#2274 Maximum Consecutive Floors Without Special Floors](solutions/misc/2274.json) (Rating: 1332.6)
+- [#2275 Largest Combination With Bitwise AND Greater Than Zero](solutions/misc/2275.json) (Rating: 1642.1)
+- [#2276 Count Integers in Intervals](solutions/misc/2276.json) (Rating: 2222.5)
+- [#2278 Percentage of Letter in String](solutions/misc/2278.json) (Rating: 1161.8)
+- [#2279 Maximum Bags With Full Capacity of Rocks](solutions/misc/2279.json) (Rating: 1249.3)

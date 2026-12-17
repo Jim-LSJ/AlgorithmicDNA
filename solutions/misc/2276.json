@@ -1,0 +1,247 @@
+{
+  "problemId": 2276,
+  "titleSlug": "count-integers-in-intervals",
+  "title": "Count Integers in Intervals",
+  "titleZh": "統計區間中的整數數目",
+  "difficulty": "Hard",
+  "rating": 2222.5,
+  "contest": "Weekly Contest 293",
+  "leetcodeUrl": "https://leetcode.com/problems/count-integers-in-intervals/",
+  "officialTags": [
+    "Design",
+    "Segment Tree",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.starts": "排序後互不相交且不相鄰閉區間的左端點列表",
+    "self.ends": "與左端點列表一一對應的閉區間右端點列表",
+    "self.total": "目前所有區間所涵蓋的整數總數",
+    "left": "欲加入閉區間的左端點（含），合併後更新為合併區間左端點",
+    "right": "欲加入閉區間的右端點（含），合併後更新為合併區間右端點",
+    "lo": "第一個右端點大於等於 left - 1 的區間索引（合併起點）",
+    "hi": "第一個左端點嚴格大於 right + 1 的區間索引（合併終點，不含）",
+    "idx": "遍歷待合併區間範圍 [lo, hi) 的索引變數"
+  },
+  "complexity": {
+    "time": "O(n) worst-case per add due to list slice replacement (O(log n) for binary search, amortized O(1) intervals deleted per add), O(1) per count",
+    "space": "O(n) to store at most n disjoint closed intervals"
+  },
+  "summary": "以兩個平行排序列表 self.starts 與 self.ends 維護所有互不相交且不相鄰的閉區間 [start, end]，並以變數 self.total 即時累計涵蓋的整數總數。每次呼叫 add(left, right) 時，先以二分搜尋 bisect_left(self.ends, left - 1) 找出第一個與新區間重疊或相鄰的區間索引 lo，再以 bisect_right(self.starts, right + 1) 找出第一個位於新區間右側且不相鄰的區間索引 hi。範圍 [lo, hi) 內的所有既有區間皆須與 [left, right] 合併：將合併後的左右端點擴展為 min(left, self.starts[lo]) 與 max(right, self.ends[hi - 1])，自 self.total 扣除被合併區間的長度總和，再以切片替換寫入單一合併區間並加上新區間長度。呼叫 count() 時直接回傳 self.total，時間複雜度為 O(1)。",
+  "entryPoint": "CountIntervals",
+  "devPreview": [
+    "from bisect import bisect_left, bisect_right",
+    "from typing import List",
+    "",
+    "",
+    "class CountIntervals:",
+    "    def __init__(self) -> None:",
+    "        self.starts: List[int] = []",
+    "        self.ends: List[int] = []",
+    "        self.total: int = 0",
+    "",
+    "    def add(self, left: int, right: int) -> None:",
+    "        lo = bisect_left(self.ends, left - 1)  # <- [NEW] 以二分搜尋找出第一個重疊或相鄰的區間索引",
+    "        hi = bisect_right(self.starts, right + 1)  # <- [NEW] 以二分搜尋找出第一個嚴格位於右側且不相鄰的區間索引",
+    "        if lo < hi:",
+    "            left = min(left, self.starts[lo])  # <- [NEW] 將合併後的左端點擴展為最左側起點",
+    "            right = max(right, self.ends[hi - 1])  # <- [NEW] 將合併後的右端點擴展為最右側終點",
+    "            for idx in range(lo, hi):",
+    "                self.total -= self.ends[idx] - self.starts[idx] + 1  # <- [NEW] 從總數中扣除即將被合併的既有區間長度",
+    "        self.starts[lo:hi] = [left]",
+    "        self.ends[lo:hi] = [right]",
+    "        self.total += right - left + 1  # <- [NEW] 加上合併後新區間涵蓋的整數個數",
+    "",
+    "    def count(self) -> int:",
+    "        return self.total"
+  ],
+  "annotatedCode": "from bisect import bisect_left, bisect_right\nfrom typing import List\n\n\nclass CountIntervals:\n    def __init__(self) -> None:\n        self.starts: List[int] = []\n        self.ends: List[int] = []\n        self.total: int = 0\n\n    def add(self, left: int, right: int) -> None:\n        [[new|lo = bisect_left(self.ends, left - 1)|Find the first interval overlapping or adjacent on the left via binary search|以二分搜尋找出第一個重疊或相鄰的區間索引]]\n        [[new|hi = bisect_right(self.starts, right + 1)|Find the first interval strictly past the right boundary via binary search|以二分搜尋找出第一個嚴格位於右側且不相鄰的區間索引]]\n        if lo < hi:\n            [[new|left = min(left, self.starts[lo])|Expand the merged start to the earliest covered endpoint|將合併後的左端點擴展為最左側起點]]\n            [[new|right = max(right, self.ends[hi - 1])|Expand the merged end to the latest covered endpoint|將合併後的右端點擴展為最右側終點]]\n            for idx in range(lo, hi):\n                [[new|self.total -= self.ends[idx] - self.starts[idx] + 1|Subtract lengths of existing intervals being merged|從總數中扣除即將被合併的既有區間長度]]\n        self.starts[lo:hi] = [left]\n        self.ends[lo:hi] = [right]\n        [[new|self.total += right - left + 1|Add the integer count covered by the merged interval|加上合併後新區間涵蓋的整數個數]]\n\n    def count(self) -> int:\n        return self.total\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CountIntervals",
+          "add",
+          "add",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [2, 3],
+          [7, 10],
+          [],
+          [5, 8],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        6,
+        null,
+        8
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CountIntervals",
+          "count",
+          "add",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [],
+          [5, 5],
+          [],
+          [5, 5],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        null,
+        1,
+        null,
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CountIntervals",
+          "add",
+          "add",
+          "add",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [1, 2],
+          [3, 4],
+          [5, 6],
+          [],
+          [2, 5],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        6,
+        null,
+        6
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CountIntervals",
+          "add",
+          "add",
+          "add",
+          "add",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [1, 2],
+          [5, 6],
+          [9, 10],
+          [13, 14],
+          [],
+          [2, 13],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        8,
+        null,
+        14
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CountIntervals",
+          "add",
+          "add",
+          "add",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [10, 100],
+          [20, 30],
+          [10, 100],
+          [100, 100],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        91
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "CountIntervals",
+          "add",
+          "add",
+          "count",
+          "add",
+          "count"
+        ],
+        "args": [
+          [],
+          [1, 1],
+          [1000000000, 1000000000],
+          [],
+          [1, 1000000000],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        2,
+        null,
+        1000000000
+      ]
+    }
+  ]
+}
