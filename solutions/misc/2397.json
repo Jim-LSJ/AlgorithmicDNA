@@ -1,0 +1,143 @@
+{
+  "problemId": 2397,
+  "titleSlug": "maximum-rows-covered-by-columns",
+  "title": "Maximum Rows Covered by Columns",
+  "titleZh": "被欄覆蓋的最多列數",
+  "difficulty": "Medium",
+  "rating": 1718.8,
+  "contest": "Biweekly Contest 86",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-rows-covered-by-columns/",
+  "officialTags": [
+    "Array",
+    "Backtracking",
+    "Bit Manipulation",
+    "Matrix",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "matrix": "由 0 與 1 組成的二維整數矩陣",
+    "numSelect": "必須選取的不同欄位數量",
+    "n": "矩陣的總欄位數",
+    "row_masks": "儲存每一列位元遮罩的串列",
+    "row": "目前正在編碼的矩陣單一列",
+    "mask": "目前列對應的位元遮罩",
+    "c": "欄位索引",
+    "val": "目前儲存格的數值",
+    "best": "可被覆蓋的最大列數",
+    "cols": "目前枚舉到的選取欄位索引組合",
+    "col_mask": "選取欄位組合對應的位元遮罩",
+    "covered": "目前欄位組合能覆蓋的列數",
+    "rm": "單一列的位元遮罩"
+  },
+  "complexity": {
+    "time": "O(m * n + C(n, numSelect) * (m + numSelect))",
+    "space": "O(m + numSelect)"
+  },
+  "summary": "由於矩陣尺寸 m 與 n 皆不超過 12，可利用位元遮罩搭配組合枚舉求解。先將每一列轉換為一個 n 位元整數並存入 row_masks，其中第 c 個位元為 1 代表該列在第 c 欄的值為 1（全 0 列對應遮罩 0）。接著透過 itertools.combinations 列舉所有恰好選出 numSelect 個不同欄位索引的組合，將選取的欄位合併為位元遮罩 col_mask。一列被覆蓋的充要條件為其所有 1 位元皆包含於 col_mask 中，即 (rm & col_mask) == rm（全 0 列恆滿足此條件）。統計每種欄位組合能覆蓋的列數並取最大值回傳。時間複雜度為 O(m * n + C(n, numSelect) * (m + numSelect))，空間複雜度為 O(m + numSelect)。",
+  "entryPoint": "maximumRows",
+  "devPreview": [
+    "from itertools import combinations",
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def maximumRows(self, matrix: List[List[int]], numSelect: int) -> int:",
+    "        n = len(matrix[0])",
+    "        row_masks = []",
+    "        for row in matrix:",
+    "            mask = 0",
+    "            for c, val in enumerate(row):",
+    "                if val == 1:",
+    "                    mask += 1 << c  # <- [NEW] 將該列中數值為 1 的欄位編碼為第 c 個位元",
+    "            row_masks.append(mask)",
+    "",
+    "        best = 0",
+    "        for cols in combinations(range(n), numSelect):  # <- [NEW] 列舉所有恰好選出 numSelect 個不同欄位的組合",
+    "            col_mask = sum(1 << c for c in cols)  # <- [NEW] 將選取的欄位索引合併為單一位元遮罩",
+    "            covered = sum(1 for rm in row_masks if (rm & col_mask) == rm)  # <- [NEW] 計算所有 1 位元皆被選取欄位遮罩包含的列數",
+    "            if covered > best:",
+    "                best = covered",
+    "        return best"
+  ],
+  "annotatedCode": "from itertools import combinations\nfrom typing import List\n\nclass Solution:\n    def maximumRows(self, matrix: List[List[int]], numSelect: int) -> int:\n        n = len(matrix[0])\n        row_masks = []\n        for row in matrix:\n            mask = 0\n            for c, val in enumerate(row):\n                if val == 1:\n                    [[new|mask += 1 << c|Encode each 1 in the row as a set bit at column c|將該列中數值為 1 的欄位編碼為第 c 個位元]]\n            row_masks.append(mask)\n\n        best = 0\n        [[new|for cols in combinations(range(n), numSelect):|Enumerate every combination of exactly numSelect distinct columns|列舉所有恰好選出 numSelect 個不同欄位的組合]]\n            [[new|col_mask = sum(1 << c for c in cols)|Combine selected column indices into a single bitmask|將選取的欄位索引合併為單一位元遮罩]]\n            [[new|covered = sum(1 for rm in row_masks if (rm & col_mask) == rm)|Count rows whose 1-bits are a subset of the selected column mask|計算所有 1 位元皆被選取欄位遮罩包含的列數]]\n            if covered > best:\n                best = covered\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "matrix": [
+          [0, 0, 0],
+          [1, 0, 1],
+          [0, 1, 1],
+          [0, 0, 1]
+        ],
+        "numSelect": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "matrix": [
+          [1],
+          [0]
+        ],
+        "numSelect": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "matrix": [
+          [0, 0, 0],
+          [0, 0, 0],
+          [0, 0, 0]
+        ],
+        "numSelect": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "matrix": [
+          [1, 1, 1],
+          [1, 1, 1]
+        ],
+        "numSelect": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "matrix": [
+          [1, 1, 1],
+          [1, 1, 1]
+        ],
+        "numSelect": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "matrix": [
+          [1]
+        ],
+        "numSelect": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "matrix": [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0],
+          [1, 1, 0, 0],
+          [0, 0, 1, 1],
+          [0, 0, 0, 1]
+        ],
+        "numSelect": 2
+      },
+      "expected": 3
+    }
+  ]
+}

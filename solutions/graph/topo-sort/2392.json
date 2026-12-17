@@ -1,0 +1,213 @@
+{
+  "problemId": 2392,
+  "titleSlug": "build-a-matrix-with-conditions",
+  "title": "Build a Matrix With Conditions",
+  "titleZh": "給定條件下建構矩陣",
+  "difficulty": "Hard",
+  "rating": 1960.6,
+  "contest": "Weekly Contest 308",
+  "leetcodeUrl": "https://leetcode.com/problems/build-a-matrix-with-conditions/",
+  "officialTags": [
+    "Array",
+    "Graph Theory",
+    "Topological Sort",
+    "Matrix",
+    "Directed Acyclic Graph"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "k": "矩陣邊長與需填入的數字範圍上限（1 至 k）",
+    "rowConditions": "列相對順序限制串列，每項 [u, v] 表示數字 u 必須位於數字 v 的上方列",
+    "colConditions": "行相對順序限制串列，每項 [u, v] 表示數字 u 必須位於數字 v 的左側行",
+    "topo_sort": "對給定有向邊執行 Kahn's BFS 拓撲排序的輔助函式",
+    "edges": "傳入輔助函式的有向邊串列，對應列條件或行條件",
+    "graph": "1-indexed 鄰接表，記錄每個數字指向的後續數字",
+    "in_degree": "1-indexed 入度陣列，記錄各數字尚未滿足的前置條件數量",
+    "u": "有向邊的起點數字，須排在目標數字之前",
+    "v": "有向邊的終點數字，須排在起點數字之後",
+    "order": "拓撲排序產生的合法數字順序串列",
+    "queue": "雙端佇列，存放目前入度歸零且可立即輸出的數字",
+    "curr_node": "當前自佇列取出並加入拓撲順序的數字",
+    "next_node": "當前數字指向的相鄰後續數字",
+    "row_order": "由列條件求得的數字拓撲順序，決定各數字由上至下的列次",
+    "col_order": "由行條件求得的數字拓撲順序，決定各數字由左至右的行次",
+    "row_pos": "雜湊表，將每個數字映射至其在矩陣中的列索引",
+    "col_pos": "雜湊表，將每個數字映射至其在矩陣中的行索引",
+    "matrix": "最終建構完成的 k x k 二維結果矩陣",
+    "val": "正在分配矩陣座標並填入的數字（1 至 k）",
+    "r": "當前數字在矩陣中的目標列索引",
+    "c": "當前數字在矩陣中的目標行索引"
+  },
+  "complexity": {
+    "time": "O(k^2 + n + m)",
+    "space": "O(k^2 + n + m)"
+  },
+  "summary": "本題的列限制與行限制彼此獨立，因此可套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py）分別求解。實作 1-indexed 的輔助函式 topo_sort，針對節點 1 至 k 建立鄰接表 graph 與入度陣列 in_degree，並以雙端佇列 queue 依序輸出入度為 0 的節點；若最終排序長度小於 k，代表圖中存在環而回傳空陣列。分別對 rowConditions 與 colConditions 執行拓撲排序取得 row_order 與 col_order，只要任一結果為空即無解並回傳 []。否則以雜湊表 row_pos 與 col_pos 記錄每個數字對應的列索引與行索引，將 1 至 k 逐一填入 k x k 零矩陣的對應交會位置即可。",
+  "entryPoint": "buildMatrix",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def buildMatrix(self, k: int, rowConditions: List[List[int]], colConditions: List[List[int]]) -> List[List[int]]:",
+    "        def topo_sort(edges: List[List[int]]) -> List[int]:",
+    "            graph = [[] for _ in range(k + 1)]  # <- [MOD] 改用 1-indexed 鄰接表以對應節點 1 至 k",
+    "            in_degree = [0] * (k + 1)",
+    "            for u, v in edges:",
+    "                graph[u].append(v)",
+    "                in_degree[v] += 1",
+    "",
+    "            order = []",
+    "            queue = deque(i for i in range(1, k + 1) if in_degree[i] == 0)  # <- [MOD] 將節點 1 至 k 中所有入度為 0 者加入雙端佇列",
+    "            while queue:",
+    "                curr_node = queue.popleft()",
+    "                order.append(curr_node)",
+    "                for next_node in graph[curr_node]:",
+    "                    in_degree[next_node] -= 1",
+    "                    if in_degree[next_node] == 0:",
+    "                        queue.append(next_node)",
+    "",
+    "            return order if len(order) == k else []  # <- [MOD] 檢查排序結果是否包含全部 k 個節點以偵測環",
+    "",
+    "        row_order = topo_sort(rowConditions)  # <- [NEW] 獨立對列條件執行拓撲排序以取得合法的列順序",
+    "        col_order = topo_sort(colConditions)  # <- [NEW] 獨立對行條件執行拓撲排序以取得合法的行順序",
+    "        if not row_order or not col_order:  # <- [NEW] 若列或行條件任一存在環則無解，回傳空矩陣",
+    "            return []",
+    "",
+    "        row_pos = {val: idx for idx, val in enumerate(row_order)}  # <- [NEW] 建立各數字對應至矩陣列索引的雜湊表",
+    "        col_pos = {val: idx for idx, val in enumerate(col_order)}",
+    "        matrix = [[0] * k for _ in range(k)]",
+    "        for val in range(1, k + 1):",
+    "            r, c = row_pos[val], col_pos[val]",
+    "            matrix[r][c] = val  # <- [NEW] 將每個數字填入其列索引與行索引交會的儲存格",
+    "",
+    "        return matrix"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def buildMatrix(self, k: int, rowConditions: List[List[int]], colConditions: List[List[int]]) -> List[List[int]]:\n        def topo_sort(edges: List[List[int]]) -> List[int]:\n            [[mod|graph = [[] for _ in range(k + 1)]|Allocate 1-indexed adjacency list for nodes 1 through k|改用 1-indexed 鄰接表以對應節點 1 至 k]]\n            in_degree = [0] * (k + 1)\n            for u, v in edges:\n                graph[u].append(v)\n                in_degree[v] += 1\n\n            order = []\n            [[mod|queue = deque(i for i in range(1, k + 1) if in_degree[i] == 0)|Seed the queue with all zero in-degree nodes from 1 to k|將節點 1 至 k 中所有入度為 0 者加入雙端佇列]]\n            while queue:\n                curr_node = queue.popleft()\n                order.append(curr_node)\n                for next_node in graph[curr_node]:\n                    in_degree[next_node] -= 1\n                    if in_degree[next_node] == 0:\n                        queue.append(next_node)\n\n            [[mod|return order if len(order) == k else []|Verify all k nodes are ordered to detect cycles|檢查排序結果是否包含全部 k 個節點以偵測環]]\n\n        [[new|row_order = topo_sort(rowConditions)|Run Kahn's topological sort independently for row ordering|獨立對列條件執行拓撲排序以取得合法的列順序]]\n        [[new|col_order = topo_sort(colConditions)|Run Kahn's topological sort independently for column ordering|獨立對行條件執行拓撲排序以取得合法的行順序]]\n        [[new|if not row_order or not col_order:|Return empty matrix if either row or column constraints contain a cycle|若列或行條件任一存在環則無解，回傳空矩陣]]\n            return []\n\n        [[new|row_pos = {val: idx for idx, val in enumerate(row_order)}|Map each number to its assigned row index in the matrix|建立各數字對應至矩陣列索引的雜湊表]]\n        col_pos = {val: idx for idx, val in enumerate(col_order)}\n        matrix = [[0] * k for _ in range(k)]\n        for val in range(1, k + 1):\n            r, c = row_pos[val], col_pos[val]\n            [[new|matrix[r][c] = val|Place each number at the intersection of its topological row and column|將每個數字填入其列索引與行索引交會的儲存格]]\n\n        return matrix\n",
+  "testCases": [
+    {
+      "input": {
+        "k": 3,
+        "rowConditions": [
+          [1, 2],
+          [3, 2]
+        ],
+        "colConditions": [
+          [2, 1],
+          [3, 2]
+        ]
+      },
+      "expected": [
+        [0, 0, 1],
+        [3, 0, 0],
+        [0, 2, 0]
+      ]
+    },
+    {
+      "input": {
+        "k": 3,
+        "rowConditions": [
+          [1, 2],
+          [2, 3],
+          [3, 1],
+          [2, 3]
+        ],
+        "colConditions": [
+          [2, 1]
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "k": 3,
+        "rowConditions": [
+          [1, 2],
+          [2, 3]
+        ],
+        "colConditions": [
+          [1, 2],
+          [2, 1]
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "k": 2,
+        "rowConditions": [
+          [2, 1]
+        ],
+        "colConditions": [
+          [1, 2]
+        ]
+      },
+      "expected": [
+        [0, 2],
+        [1, 0]
+      ]
+    },
+    {
+      "input": {
+        "k": 4,
+        "rowConditions": [
+          [4, 3],
+          [3, 2],
+          [2, 1]
+        ],
+        "colConditions": [
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ]
+      },
+      "expected": [
+        [0, 0, 0, 4],
+        [0, 0, 3, 0],
+        [0, 2, 0, 0],
+        [1, 0, 0, 0]
+      ]
+    },
+    {
+      "input": {
+        "k": 4,
+        "rowConditions": [
+          [1, 2],
+          [1, 2],
+          [3, 4]
+        ],
+        "colConditions": [
+          [4, 3],
+          [2, 1],
+          [2, 1]
+        ]
+      },
+      "expected": [
+        [0, 0, 1, 0],
+        [0, 0, 0, 3],
+        [2, 0, 0, 0],
+        [0, 4, 0, 0]
+      ]
+    },
+    {
+      "input": {
+        "k": 4,
+        "rowConditions": [
+          [1, 2],
+          [3, 4],
+          [4, 3]
+        ],
+        "colConditions": [
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ]
+      },
+      "expected": []
+    }
+  ]
+}
