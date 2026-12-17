@@ -1,0 +1,129 @@
+{
+  "problemId": 2328,
+  "titleSlug": "number-of-increasing-paths-in-a-grid",
+  "title": "Number of Increasing Paths in a Grid",
+  "titleZh": "網格圖中遞增路徑的數目",
+  "difficulty": "Hard",
+  "rating": 2001.2,
+  "contest": "Weekly Contest 300",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-increasing-paths-in-a-grid/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Memoization",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_2.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 整數二維網格",
+    "MOD": "結果取模用的質數常數 10^9 + 7",
+    "rows": "網格的列數 (m)",
+    "cols": "網格的行數 (n)",
+    "directions": "四個相鄰移動方向（上、下、左、右）",
+    "dfs": "記憶化遞迴函式，回傳以儲存格 (r, c) 為起點的嚴格遞增路徑總數",
+    "total": "以當前儲存格 (r, c) 為起點的嚴格遞增路徑數，初始為 1（僅包含自身）",
+    "nr": "相鄰儲存格的新列索引",
+    "nc": "相鄰儲存格的新行索引"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "將二維網格視為隱式有向無環圖（DAG）：若相鄰儲存格的數值嚴格大於當前儲存格，則存在一條有向邊，嚴格遞增條件保證圖中不存在環。透過四方向記憶化深度優先搜尋（Top-Down Memoized DFS），定義函式回傳以 (r, c) 為起點的嚴格遞增路徑總數，初始值為 1（僅包含自身），再累加所有嚴格遞增鄰居的回傳值並對 10^9 + 7 取模。利用 @lru_cache(None) 快取每個儲存格的計算結果，使每個狀態與四個方向最多只計算一次，最後加總所有起點的路徑數並取模回傳。時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "countPaths",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countPaths(self, grid: List[List[int]]) -> int:",
+    "        MOD = 10**9 + 7  # <- [NEW] 題目要求的取模常數",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(r: int, c: int) -> int:",
+    "            total = 1",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] > grid[r][c]:",
+    "                    total = (total + dfs(nr, nc)) % MOD  # <- [MOD] 改為累加嚴格遞增相鄰儲存格的路徑數並取模，而非取最大值",
+    "            return total",
+    "",
+    "        return sum(dfs(r, c) for r in range(rows) for c in range(cols)) % MOD  # <- [MOD] 將所有儲存格作為起點的路徑數加總並取模，而非取最大值"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def countPaths(self, grid: List[List[int]]) -> int:\n        [[new|MOD = 10**9 + 7|Modulo constant required by the problem|題目要求的取模常數]]\n        rows, cols = len(grid), len(grid[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n\n        @lru_cache(None)\n        def dfs(r: int, c: int) -> int:\n            total = 1\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] > grid[r][c]:\n                    [[mod|total = (total + dfs(nr, nc)) % MOD|Accumulate path counts from strictly increasing neighbors modulo MOD instead of taking max|改為累加嚴格遞增相鄰儲存格的路徑數並取模，而非取最大值]]\n            return total\n\n        return [[mod|sum(dfs(r, c) for r in range(rows) for c in range(cols)) % MOD|Sum paths starting from every cell modulo MOD instead of taking the maximum|將所有儲存格作為起點的路徑數加總並取模，而非取最大值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [1, 1],
+          [3, 4]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "grid": [
+          [1],
+          [2]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [5]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [2, 2],
+          [2, 2]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3, 4]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3],
+          [6, 5, 4],
+          [7, 8, 9]
+        ]
+      },
+      "expected": 77
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 1],
+          [2, 3, 2],
+          [1, 2, 1]
+        ]
+      },
+      "expected": 29
+    }
+  ]
+}
