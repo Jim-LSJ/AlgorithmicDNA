@@ -1,0 +1,276 @@
+{
+  "problemId": 2227,
+  "titleSlug": "encrypt-and-decrypt-strings",
+  "title": "Encrypt and Decrypt Strings",
+  "titleZh": "加密解密字串",
+  "difficulty": "Hard",
+  "rating": 1944.6,
+  "contest": "Weekly Contest 287",
+  "leetcodeUrl": "https://leetcode.com/problems/encrypt-and-decrypt-strings/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Design",
+    "Trie"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.enc_map": "字元對應至雙字元密文的雜湊表",
+    "self.encrypted_counts": "預先統計各密文字串出現次數的雜湊表",
+    "keys": "可加密的原始字元串列",
+    "values": "各字元對應的長度為 2 的密文字串串列",
+    "dictionary": "解密後允許出現的合法單字串列",
+    "word": "遍歷字典時的單個原始單字",
+    "encrypted": "字典單字經加密後的密文字串",
+    "word1": "待加密的輸入字串",
+    "parts": "暫存各字元加密片段的串列",
+    "ch": "待加密字串中的單個字元",
+    "word2": "待解密統計的密文字串"
+  },
+  "complexity": {
+    "time": "O(K + D * L) init, O(M) encrypt, O(N) decrypt",
+    "space": "O(K + D * L)"
+  },
+  "summary": "採用逆向思維，在初始化時將字典中所有合法單字預先加密並統計各密文的出現次數。建構函式先將 keys 與 values 組成雜湊表 self.enc_map，再逐一加密 dictionary 中的單字並以 self.encrypted_counts 累計次數；若單字包含未出現於 keys 的字元，encrypt 會回傳空字串且不納入統計。加密函式 encrypt 逐字查表並將密文片段串接回傳；解密函式 decrypt 不需展開所有可能的解密組合，直接以雜湊表查詢 word2 在 self.encrypted_counts 中的出現次數即可，大幅避免指數級搜尋。",
+  "entryPoint": "Encrypter",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Encrypter:",
+    "    def __init__(self, keys: List[str], values: List[str], dictionary: List[str]) -> None:",
+    "        self.enc_map: Dict[str, str] = dict(zip(keys, values))  # <- [NEW] 建立字元到對應雙字元密文的雜湊表",
+    "        self.encrypted_counts: Dict[str, int] = defaultdict(int)",
+    "        for word in dictionary:",
+    "            encrypted = self.encrypt(word)  # <- [NEW] 初始化時預先將字典中的每個單字加密",
+    "            if encrypted:",
+    "                self.encrypted_counts[encrypted] += 1  # <- [NEW] 統計每個密文字串對應的合法字典單字數量",
+    "",
+    "    def encrypt(self, word1: str) -> str:",
+    "        parts: List[str] = []",
+    "        for ch in word1:",
+    "            if ch not in self.enc_map:  # <- [NEW] 若遇到未定義於字元表的字元則無法加密並回傳空字串",
+    "                return \"\"",
+    "            parts.append(self.enc_map[ch])",
+    "        return \"\".join(parts)",
+    "",
+    "    def decrypt(self, word2: str) -> int:",
+    "        return self.encrypted_counts.get(word2, 0)  # <- [NEW] 直接查詢預先統計的密文出現次數"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Encrypter:\n    def __init__(self, keys: List[str], values: List[str], dictionary: List[str]) -> None:\n        [[new|self.enc_map: Dict[str, str] = dict(zip(keys, values))|Map each key character to its 2-letter encrypted string|建立字元到對應雙字元密文的雜湊表]]\n        self.encrypted_counts: Dict[str, int] = defaultdict(int)\n        for word in dictionary:\n            [[new|encrypted = self.encrypt(word)|Pre-encrypt each dictionary word during initialization|初始化時預先將字典中的每個單字加密]]\n            if encrypted:\n                [[new|self.encrypted_counts[encrypted] += 1|Count how many dictionary words produce each ciphertext|統計每個密文字串對應的合法字典單字數量]]\n\n    def encrypt(self, word1: str) -> str:\n        parts: List[str] = []\n        for ch in word1:\n            [[new|if ch not in self.enc_map:|Return empty string if any character has no key mapping|若遇到未定義於字元表的字元則無法加密並回傳空字串]]\n                return \"\"\n            parts.append(self.enc_map[ch])\n        return \"\".join(parts)\n\n    def decrypt(self, word2: str) -> int:\n        [[new|return self.encrypted_counts.get(word2, 0)|Look up precomputed ciphertext frequency in hash table|直接查詢預先統計的密文出現次數]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Encrypter",
+          "encrypt",
+          "decrypt"
+        ],
+        "args": [
+          [
+            [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            [
+              "ei",
+              "zf",
+              "ei",
+              "am"
+            ],
+            [
+              "abcd",
+              "acbd",
+              "adbc",
+              "badc",
+              "dacb",
+              "cadb",
+              "cbda",
+              "abad"
+            ]
+          ],
+          [
+            "abcd"
+          ],
+          [
+            "eizfeiam"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        "eizfeiam",
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Encrypter",
+          "encrypt",
+          "encrypt",
+          "decrypt",
+          "decrypt"
+        ],
+        "args": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "aa",
+              "aa"
+            ],
+            [
+              "ab",
+              "ba",
+              "aa",
+              "bb",
+              "ac"
+            ]
+          ],
+          [
+            "ab"
+          ],
+          [
+            "ac"
+          ],
+          [
+            "aaaa"
+          ],
+          [
+            "bbbb"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        "aaaa",
+        "",
+        4,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Encrypter",
+          "encrypt",
+          "decrypt",
+          "decrypt",
+          "decrypt"
+        ],
+        "args": [
+          [
+            [
+              "a",
+              "b",
+              "c"
+            ],
+            [
+              "xx",
+              "xx",
+              "xx"
+            ],
+            [
+              "a",
+              "b",
+              "c",
+              "ab"
+            ]
+          ],
+          [
+            "c"
+          ],
+          [
+            "xx"
+          ],
+          [
+            "xxxx"
+          ],
+          [
+            "xxxxxx"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        "xx",
+        3,
+        1,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Encrypter",
+          "encrypt",
+          "encrypt",
+          "decrypt",
+          "decrypt",
+          "decrypt",
+          "decrypt"
+        ],
+        "args": [
+          [
+            [
+              "x",
+              "y",
+              "z"
+            ],
+            [
+              "ab",
+              "cd",
+              "ef"
+            ],
+            [
+              "xyz",
+              "zyx",
+              "xxy"
+            ]
+          ],
+          [
+            "xyz"
+          ],
+          [
+            "xxy"
+          ],
+          [
+            "abcdef"
+          ],
+          [
+            "efcdab"
+          ],
+          [
+            "ababcd"
+          ],
+          [
+            "ababab"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        "abcdef",
+        "ababcd",
+        1,
+        1,
+        1,
+        0
+      ]
+    }
+  ]
+}
