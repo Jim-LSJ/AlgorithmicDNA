@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2217`
-- **Solved Problems**: `1700` (total solution entries: `1701`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `516`
+- **Next Problem ID**: `2223`
+- **Solved Problems**: `1705` (total solution entries: `1706`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `517`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -138,7 +138,7 @@
 | Trie | `trie/standard` `[auto_added]` | [standard_1](patterns/trie/standard_1.py)* | 14 | 1926 (1545–2479) | [#208](solutions/trie/standard/208.json), [#211](solutions/trie/standard/211.json), [#421](solutions/trie/standard/421.json), [#648](solutions/trie/standard/648.json), [#676](solutions/trie/standard/676.json), [#677](solutions/trie/standard/677.json), [#720](solutions/trie/standard/720.json), [#745](solutions/trie/standard/745.json), [#820](solutions/trie/standard/820.json), [#1032](solutions/trie/standard/1032.json), [#1233](solutions/trie/standard/1233.json), [#1268](solutions/trie/standard/1268.json), [#1707](solutions/trie/standard/1707.json), [#1803](solutions/trie/standard/1803.json) |
 | Dynamic Programming | `dp/digit` `[auto_added]` | [digit_1](patterns/dp/digit_1.py)* | 4 | 2328 (1990–2667) | [#233](solutions/dp/digit/233.json), [#600](solutions/dp/digit/600.json), [#902](solutions/dp/digit/902.json), [#1397](solutions/dp/digit/1397.json) |
 | Monotonic Queue | `monotonic-queue/standard` `[auto_added]` | [standard_1](patterns/monotonic-queue/standard_1.py)* | 6 | 2272 (1954–2610) | [#239](solutions/monotonic-queue/standard/239.json), [#862](solutions/monotonic-queue/standard/862.json), [#1425](solutions/monotonic-queue/standard/1425.json), [#1499](solutions/monotonic-queue/standard/1499.json), [#1687](solutions/monotonic-queue/standard/1687.json), [#1696](solutions/monotonic-queue/standard/1696.json) |
-| Dynamic Programming | `dp/knapsack` `[auto_added]` | [knapsack_1](patterns/dp/knapsack_1.py)*, [knapsack_2](patterns/dp/knapsack_2.py)*, [knapsack_3](patterns/dp/knapsack_3.py)* | 13 | 1994 (1654–2382) | [#279](solutions/dp/knapsack/279.json), [#322](solutions/dp/knapsack/322.json), [#377](solutions/dp/knapsack/377.json), [#416](solutions/dp/knapsack/416.json), [#474](solutions/dp/knapsack/474.json), [#494](solutions/dp/knapsack/494.json), [#518](solutions/dp/knapsack/518.json), [#879](solutions/dp/knapsack/879.json), [#956](solutions/dp/knapsack/956.json), [#1049](solutions/dp/knapsack/1049.json), [#1155](solutions/dp/knapsack/1155.json), [#1449](solutions/dp/knapsack/1449.json), [#1774](solutions/dp/knapsack/1774.json) |
+| Dynamic Programming | `dp/knapsack` `[auto_added]` | [knapsack_1](patterns/dp/knapsack_1.py)*, [knapsack_2](patterns/dp/knapsack_2.py)*, [knapsack_3](patterns/dp/knapsack_3.py)* | 14 | 2017 (1654–2382) | [#279](solutions/dp/knapsack/279.json), [#322](solutions/dp/knapsack/322.json), [#377](solutions/dp/knapsack/377.json), [#416](solutions/dp/knapsack/416.json), [#474](solutions/dp/knapsack/474.json), [#494](solutions/dp/knapsack/494.json), [#518](solutions/dp/knapsack/518.json), [#879](solutions/dp/knapsack/879.json), [#956](solutions/dp/knapsack/956.json), [#1049](solutions/dp/knapsack/1049.json), [#1155](solutions/dp/knapsack/1155.json), [#1449](solutions/dp/knapsack/1449.json), [#1774](solutions/dp/knapsack/1774.json), [#2218](solutions/dp/knapsack/2218.json) |
 | Priority Queue (Heap) | `heap/two-heaps` `[auto_added]` | [two-heaps_1](patterns/heap/two-heaps_1.py)* | 3 | 2159 (2159–2159) | [#295](solutions/heap/two-heaps/295.json), [#480](solutions/heap/two-heaps/480.json), [#2102](solutions/heap/two-heaps/2102.json) |
 | Prefix Sum | `prefix-sum/range-sum` `[auto_added]` | [range-sum_1](patterns/prefix-sum/range-sum_1.py)*, [range-sum_2](patterns/prefix-sum/range-sum_2.py)* | 28 | 1741 (1257–2467) | [#303](solutions/prefix-sum/range-sum/303.json), [#304](solutions/prefix-sum/range-sum/304.json), [#689](solutions/prefix-sum/range-sum/689.json), [#724](solutions/prefix-sum/range-sum/724.json), [#798](solutions/prefix-sum/range-sum/798.json), [#825](solutions/prefix-sum/range-sum/825.json), [#995](solutions/prefix-sum/range-sum/995.json), [#1031](solutions/prefix-sum/range-sum/1031.json), [#1109](solutions/prefix-sum/range-sum/1109.json), [#1177](solutions/prefix-sum/range-sum/1177.json), [#1292](solutions/prefix-sum/range-sum/1292.json), [#1310](solutions/prefix-sum/range-sum/1310.json), [#1314](solutions/prefix-sum/range-sum/1314.json), [#1652](solutions/prefix-sum/range-sum/1652.json), [#1664](solutions/prefix-sum/range-sum/1664.json), [#1685](solutions/prefix-sum/range-sum/1685.json), [#1703](solutions/prefix-sum/range-sum/1703.json), [#1712](solutions/prefix-sum/range-sum/1712.json), [#1732](solutions/prefix-sum/range-sum/1732.json), [#1738](solutions/prefix-sum/range-sum/1738.json), [#1744](solutions/prefix-sum/range-sum/1744.json), [#1854](solutions/prefix-sum/range-sum/1854.json), [#1862](solutions/prefix-sum/range-sum/1862.json), [#1893](solutions/prefix-sum/range-sum/1893.json), [#2017](solutions/prefix-sum/range-sum/2017.json), [#2055](solutions/prefix-sum/range-sum/2055.json), [#2121](solutions/prefix-sum/range-sum/2121.json), [#2132](solutions/prefix-sum/range-sum/2132.json) |
 | Graph | `graph/dfs` `[auto_added]` | [dfs_1](patterns/graph/dfs_1.py)*, [dfs_2](patterns/graph/dfs_2.py)*, [dfs_3](patterns/graph/dfs_3.py)* | 25 | 1865 (1382–2415) | [#329](solutions/graph/dfs/329.json), [#399](solutions/graph/dfs/399.json), [#417](solutions/graph/dfs/417.json), [#529](solutions/graph/dfs/529.json), [#690](solutions/graph/dfs/690.json), [#695](solutions/graph/dfs/695.json), [#733](solutions/graph/dfs/733.json), [#749](solutions/graph/dfs/749.json), [#797](solutions/graph/dfs/797.json), [#827](solutions/graph/dfs/827.json), [#834](solutions/graph/dfs/834.json), [#841](solutions/graph/dfs/841.json), [#851](solutions/graph/dfs/851.json), [#1020](solutions/graph/dfs/1020.json), [#1034](solutions/graph/dfs/1034.json), [#1192](solutions/graph/dfs/1192.json), [#1254](solutions/graph/dfs/1254.json), [#1443](solutions/graph/dfs/1443.json), [#1466](solutions/graph/dfs/1466.json), [#1519](solutions/graph/dfs/1519.json), [#1766](solutions/graph/dfs/1766.json), [#2003](solutions/graph/dfs/2003.json), [#2049](solutions/graph/dfs/2049.json), [#2065](solutions/graph/dfs/2065.json), [#2192](solutions/graph/dfs/2192.json) |
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 812 | **Rating Avg (Min–Max)**: 1585 (1084–3018)
+- **Count**: 816 | **Rating Avg (Min–Max)**: 1584 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -974,3 +974,7 @@
 - [#2212 Maximum Points in an Archery Competition](solutions/misc/2212.json) (Rating: 1869.0)
 - [#2215 Find the Difference of Two Arrays](solutions/misc/2215.json) (Rating: 1207.7)
 - [#2216 Minimum Deletions to Make Array Beautiful](solutions/misc/2216.json) (Rating: 1509.6)
+- [#2217 Find Palindrome With Fixed Length](solutions/misc/2217.json) (Rating: 1822.1)
+- [#2220 Minimum Bit Flips to Convert Number](solutions/misc/2220.json) (Rating: 1282.2)
+- [#2221 Find Triangular Sum of an Array](solutions/misc/2221.json) (Rating: 1317.3)
+- [#2222 Number of Ways to Select Buildings](solutions/misc/2222.json) (Rating: 1656.6)
