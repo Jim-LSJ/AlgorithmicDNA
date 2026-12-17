@@ -1,0 +1,122 @@
+{
+  "problemId": 2343,
+  "titleSlug": "query-kth-smallest-trimmed-number",
+  "title": "Query Kth Smallest Trimmed Number",
+  "titleZh": "裁剪數字後查詢第 K 小的數字",
+  "difficulty": "Medium",
+  "rating": 1651.6,
+  "contest": "Weekly Contest 302",
+  "leetcodeUrl": "https://leetcode.com/problems/query-kth-smallest-trimmed-number/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Divide and Conquer",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Radix Sort",
+    "Quickselect"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "等長純數字字串陣列",
+    "queries": "查詢清單，每筆包含目標名次 k 與裁剪位數 trim",
+    "n": "數字字串陣列的總元素個數",
+    "m": "每個數字字串的固定字元長度",
+    "max_trim": "所有查詢中所需的最大裁剪位數",
+    "grouped": "依裁剪位數分組儲存的離線查詢清單",
+    "qi": "當前查詢在原始查詢陣列中的索引",
+    "k": "當前查詢欲求的第 k 小名次（從 1 開始）",
+    "trim": "當前由右至左保留的裁剪位數",
+    "order": "依最右側 trim 位數穩定排序後的原索引序列",
+    "ans": "對應每筆查詢的最終結果索引陣列",
+    "pos": "當前基數排序所比較的字元索引位置",
+    "buckets": "對應數字 0 至 9 的十個穩定分桶清單",
+    "idx": "當前處理的原數字字串索引",
+    "bucket": "單一數字分桶中暫存的原索引清單"
+  },
+  "complexity": {
+    "time": "O(n * m + q)",
+    "space": "O(n + q)"
+  },
+  "summary": "採用離線分組搭配最低位優先基數排序（LSD Radix Sort）演算法。由於 nums 中所有數字字串皆為等長 m 且僅含數字字元，裁剪後保留相同位數 trim 時，數值大小比較完全等價於字典序比較。先將所有查詢依裁剪位數 trim 離線分組至 grouped，並將初始索引序列 order 設為 0 至 n-1。接著從最右側字元往左逐位執行最多 max_trim 輪的十進位穩定分桶排序：每輪依當前位數的字元將 order 中的索引依序放入對應的 0 至 9 分桶再串接回 order。由於分桶排序具備穩定性，數值相同時會自動保留原始較小索引在前的順序；每完成第 trim 輪排序後，即可直接以 order[k - 1] 在 O(1) 時間內回答所有對應位數的查詢並回傳 ans。時間複雜度為 O(n * m + q)，額外空間複雜度為 O(n + q)。",
+  "entryPoint": "smallestTrimmedNumbers",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def smallestTrimmedNumbers(self, nums: List[str], queries: List[List[int]]) -> List[int]:",
+    "        n = len(nums)",
+    "        m = len(nums[0])",
+    "        max_trim = max(trim for _, trim in queries)",
+    "        grouped = [[] for _ in range(max_trim + 1)]",
+    "        for qi, (k, trim) in enumerate(queries):",
+    "            grouped[trim].append((k, qi))  # <- [NEW] 依裁剪位數離線分組查詢，以便在單次基數排序過程中一併回答",
+    "        order = list(range(n))  # <- [NEW] 初始化索引順序 0..n-1，確保穩定排序在數值相同時優先保留較小索引",
+    "        ans = [0] * len(queries)",
+    "        for trim in range(1, max_trim + 1):  # <- [NEW] 由最右側字元往左逐位執行 LSD 基數排序直到最大裁剪位數",
+    "            pos = m - trim",
+    "            buckets = [[] for _ in range(10)]",
+    "            for idx in order:",
+    "                buckets[ord(nums[idx][pos]) - 48].append(idx)  # <- [NEW] 依當前位數的數字字元將索引穩定分配至 0 至 9 分桶",
+    "            order = [idx for bucket in buckets for idx in bucket]",
+    "            for k, qi in grouped[trim]:",
+    "                ans[qi] = order[k - 1]  # <- [NEW] 直接從當前排序後的索引序列取出第 k 小的原索引作為答案",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def smallestTrimmedNumbers(self, nums: List[str], queries: List[List[int]]) -> List[int]:\n        n = len(nums)\n        m = len(nums[0])\n        max_trim = max(trim for _, trim in queries)\n        grouped = [[] for _ in range(max_trim + 1)]\n        for qi, (k, trim) in enumerate(queries):\n            [[new|grouped[trim].append((k, qi))|Group queries offline by trim length to answer each length in one radix pass|依裁剪位數離線分組查詢，以便在單次基數排序過程中一併回答]]\n        [[new|order = list(range(n))|Initialize index order 0..n-1 so stable sorting breaks ties by smaller index|初始化索引順序 0..n-1，確保穩定排序在數值相同時優先保留較小索引]]\n        ans = [0] * len(queries)\n        [[new|for trim in range(1, max_trim + 1):|Run LSD radix sort from rightmost digit up to the maximum queried trim length|由最右側字元往左逐位執行 LSD 基數排序直到最大裁剪位數]]\n            pos = m - trim\n            buckets = [[] for _ in range(10)]\n            for idx in order:\n                [[new|buckets[ord(nums[idx][pos]) - 48].append(idx)|Distribute indices stably into digit buckets 0-9 by the current digit|依當前位數的數字字元將索引穩定分配至 0 至 9 分桶]]\n            order = [idx for bucket in buckets for idx in bucket]\n            for k, qi in grouped[trim]:\n                [[new|ans[qi] = order[k - 1]|Read the k-th smallest original index directly from the sorted order|直接從當前排序後的索引序列取出第 k 小的原索引作為答案]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": ["102", "473", "251", "814"],
+        "queries": [[1, 1], [2, 3], [4, 2], [1, 2]]
+      },
+      "expected": [2, 2, 1, 0]
+    },
+    {
+      "input": {
+        "nums": ["24", "37", "96", "04"],
+        "queries": [[2, 1], [2, 2]]
+      },
+      "expected": [3, 0]
+    },
+    {
+      "input": {
+        "nums": ["007", "007", "007", "007"],
+        "queries": [[1, 1], [2, 2], [3, 3], [4, 1]]
+      },
+      "expected": [0, 1, 2, 3]
+    },
+    {
+      "input": {
+        "nums": ["0012", "1012", "0112", "0002", "9002"],
+        "queries": [[1, 1], [5, 1], [1, 2], [2, 2], [3, 2], [1, 3], [2, 3], [4, 4]]
+      },
+      "expected": [0, 4, 3, 4, 0, 3, 4, 1]
+    },
+    {
+      "input": {
+        "nums": ["9"],
+        "queries": [[1, 1]]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "nums": ["123456789012345678901", "923456789012345678901", "023456789012345678901"],
+        "queries": [[1, 20], [2, 20], [3, 20], [1, 21], [2, 21], [3, 21]]
+      },
+      "expected": [0, 1, 2, 2, 0, 1]
+    },
+    {
+      "input": {
+        "nums": ["98", "87", "76", "65", "54"],
+        "queries": [[1, 1], [5, 1], [3, 2], [1, 2]]
+      },
+      "expected": [4, 0, 2, 4]
+    }
+  ]
+}

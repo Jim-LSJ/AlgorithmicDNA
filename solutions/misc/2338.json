@@ -1,0 +1,131 @@
+{
+  "problemId": 2338,
+  "titleSlug": "count-the-number-of-ideal-arrays",
+  "title": "Count the Number of Ideal Arrays",
+  "titleZh": "統計理想陣列的數目",
+  "difficulty": "Hard",
+  "rating": 2615.1,
+  "contest": "Weekly Contest 301",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-ideal-arrays/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Combinatorics",
+    "Number Theory",
+    "Prime Factorization",
+    "Fermat's Little Theorem"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "理想陣列的長度",
+    "maxValue": "陣列元素的最大允許值",
+    "MOD": "取模常數 10^9 + 7",
+    "spf": "記錄每個正整數最小質因數的篩法陣列",
+    "limit": "篩法外層迴圈的上界",
+    "max_exp": "質因數次方的最大可能值",
+    "comb_e": "預先計算的重複組合數表",
+    "ans": "所有結尾值對應的理想陣列總數",
+    "v": "當前枚舉的理想陣列最後一個元素值",
+    "ways": "結尾值為 v 的理想陣列數量",
+    "x": "正在進行質因數分解的剩餘數值",
+    "p": "當前分解出的最小質因數",
+    "exp": "質因數 p 在 v 中的次方數"
+  },
+  "complexity": {
+    "time": "O(M log log M)",
+    "space": "O(M)"
+  },
+  "summary": "採用最小質因數篩法（SPF）結合質因數分解與組合數學的演算法。若理想陣列的最後一個元素為 v，則整條非遞減整除鏈中，v 的每一個質因數 p^e 在陣列各位置的次方變化彼此獨立，等價於將 e 個相同的質因數分配到 n 個位置中（允許為 0），由重複組合公式（插板法）可知方法數為 C(n - 1 + e, e)。演算法先建立 1 到 maxValue（記為 M）的最小質因數陣列 spf，再預先計算所有可能次方 e（至多 bit_length(M)）對應的組合數 comb_e[e]。接著枚舉每個結尾值 v，利用 spf 快速分解其質因數與次方，將各質因數對應的 comb_e[exp] 相乘即得結尾為 v 的理想陣列數，最後累加取模回傳。篩法與全體質因數次方總和皆為 O(M log log M)，空間複雜度為 O(M)。",
+  "entryPoint": "idealArrays",
+  "devPreview": [
+    "import math",
+    "",
+    "class Solution:",
+    "    def idealArrays(self, n: int, maxValue: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        spf = list(range(maxValue + 1))  # <- [NEW] 初始化最小質因數陣列，預設每個數的最小質因數為自己",
+    "        limit = math.isqrt(maxValue)",
+    "        for p in range(2, limit + 1):",
+    "            if spf[p] == p:",
+    "                for m in range(p * p, maxValue + 1, p):  # <- [NEW] 以埃拉托斯特尼篩法標記各合數的最小質因數",
+    "                    if spf[m] == m:",
+    "                        spf[m] = p",
+    "        max_exp = maxValue.bit_length()",
+    "        comb_e = [math.comb(n - 1 + e, e) % MOD for e in range(max_exp + 1)]  # <- [NEW] 預先計算重複組合數 C(n - 1 + e, e) 取模結果",
+    "        ans = 0",
+    "        for v in range(1, maxValue + 1):",
+    "            ways = 1",
+    "            x = v",
+    "            while x > 1:",
+    "                p = spf[x]  # <- [NEW] 透過最小質因數表快速取得當前質因數 p",
+    "                exp = 0",
+    "                while x % p == 0:",
+    "                    x //= p",
+    "                    exp += 1",
+    "                ways = (ways * comb_e[exp]) % MOD  # <- [NEW] 各質因數分配彼此獨立，將對應的組合數相乘",
+    "            ans = (ans + ways) % MOD  # <- [NEW] 累加結尾值為 v 的理想陣列數量並取模",
+    "        return ans"
+  ],
+  "annotatedCode": "import math\n\nclass Solution:\n    def idealArrays(self, n: int, maxValue: int) -> int:\n        MOD = 10**9 + 7\n        [[new|spf = list(range(maxValue + 1))|Initialize smallest prime factor array with each integer mapping to itself|初始化最小質因數陣列，預設每個數的最小質因數為自己]]\n        limit = math.isqrt(maxValue)\n        for p in range(2, limit + 1):\n            if spf[p] == p:\n                [[new|for m in range(p * p, maxValue + 1, p):|Sieve multiples of prime p to record their smallest prime factor|以埃拉托斯特尼篩法標記各合數的最小質因數]]\n                    if spf[m] == m:\n                        spf[m] = p\n        max_exp = maxValue.bit_length()\n        [[new|comb_e = [math.comb(n - 1 + e, e) % MOD for e in range(max_exp + 1)]|Precompute stars-and-bars combinations C(n - 1 + e, e) modulo MOD|預先計算重複組合數 C(n - 1 + e, e) 取模結果]]\n        ans = 0\n        for v in range(1, maxValue + 1):\n            ways = 1\n            x = v\n            while x > 1:\n                [[new|p = spf[x]|Extract the smallest prime factor of x in O(1) time|透過最小質因數表快速取得當前質因數 p]]\n                exp = 0\n                while x % p == 0:\n                    x //= p\n                    exp += 1\n                [[new|ways = (ways * comb_e[exp]) % MOD|Multiply independent stars-and-bars counts for each prime power|各質因數分配彼此獨立，將對應的組合數相乘]]\n            [[new|ans = (ans + ways) % MOD|Accumulate total ideal arrays ending at value v modulo MOD|累加結尾值為 v 的理想陣列數量並取模]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "maxValue": 5
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 5,
+        "maxValue": 3
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "n": 2,
+        "maxValue": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 100,
+        "maxValue": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "maxValue": 16
+      },
+      "expected": 204
+    },
+    {
+      "input": {
+        "n": 10,
+        "maxValue": 20
+      },
+      "expected": 3176
+    },
+    {
+      "input": {
+        "n": 100,
+        "maxValue": 100
+      },
+      "expected": 959337187
+    },
+    {
+      "input": {
+        "n": 10000,
+        "maxValue": 10000
+      },
+      "expected": 22940607
+    }
+  ]
+}
