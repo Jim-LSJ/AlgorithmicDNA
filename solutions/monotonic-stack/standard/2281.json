@@ -1,0 +1,158 @@
+{
+  "problemId": 2281,
+  "titleSlug": "sum-of-total-strength-of-wizards",
+  "title": "Sum of Total Strength of Wizards",
+  "titleZh": "巫師的總力量和",
+  "difficulty": "Hard",
+  "rating": 2621.1,
+  "contest": "Weekly Contest 294",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-total-strength-of-wizards/",
+  "officialTags": [
+    "Array",
+    "Stack",
+    "Monotonic Stack",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_2.py",
+  "variableMapping": {
+    "strength": "輸入的巫師力量正整數陣列，對應柱狀圖高度陣列",
+    "MOD": "結果取餘數用的模數常數 10^9 + 7",
+    "prefix": "長度為 n + 1 的前綴和陣列，記錄取餘數後的前綴總和",
+    "pprefix": "長度為 n + 2 的前綴和的前綴和陣列，用於 O(1) 查詢多段前綴和總和",
+    "stack": "儲存索引的單調遞增堆疊",
+    "ans": "累計所有連續子陣列總力量之和（取餘數後）",
+    "mid": "彈出堆疊的索引，作為當前計算貢獻的區間最小值位置",
+    "left": "彈出元素左側第一個嚴格較小元素的索引，無則為 -1",
+    "l_cnt": "以當前最小值為基準可選擇的左端點數量",
+    "r_cnt": "以當前最小值為基準可選擇的右端點數量",
+    "right_sum": "所有合法右端點對應前綴和的總和",
+    "left_sum": "所有合法左端點對應前綴和的總和",
+    "sub_sum": "所有以當前元素為最小值的子陣列元素總和之和（取餘數後）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "運用單調遞增堆疊演算法與「前綴和的前綴和」技巧，以貢獻度法求解所有子陣列的總力量和。為了避免相同最小值重複計算，維護單調遞增堆疊並在遇到小於等於堆疊頂端的元素（含尾端哨兵 0）時彈出頂端索引 mid，使其左側邊界 left 為第一個嚴格較小元素索引（無則為 -1），右側邊界 i 為第一個小於等於元素索引。對於所有跨越 mid 的合法子陣列 [l, r]，其元素總和 prefix[r + 1] - prefix[l] 加總後可拆為 l_cnt * right_sum - r_cnt * left_sum，透過預先建立的二階前綴和陣列 pprefix 即可在 O(1) 時間內算出，再乘以 strength[mid] 累加至結果並對 10^9 + 7 取餘數。每個元素至多進出堆疊各一次，時間複雜度 O(n)，空間複雜度 O(n)。",
+  "entryPoint": "totalStrength",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def totalStrength(self, strength: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(strength)",
+    "        prefix = [0] * (n + 1)",
+    "        pprefix = [0] * (n + 2)",
+    "        for i, val in enumerate(strength):",
+    "            prefix[i + 1] = (prefix[i] + val) % MOD",
+    "            pprefix[i + 2] = (pprefix[i + 1] + prefix[i + 1]) % MOD  # <- [NEW] 預先建立前綴和的前綴和，以 O(1) 查詢多段前綴和總和",
+    "",
+    "        stack = []",
+    "        ans = 0",
+    "        for i in range(n + 1):",
+    "            h = strength[i] if i < n else 0",
+    "            while stack and strength[stack[-1]] >= h:",
+    "                mid = stack.pop()",
+    "                left = stack[-1] if stack else -1",
+    "                l_cnt = mid - left",
+    "                r_cnt = i - mid",
+    "                right_sum = pprefix[i + 1] - pprefix[mid + 1]  # <- [NEW] 計算所有合法右端點對應的 prefix[r + 1] 總和",
+    "                left_sum = pprefix[mid + 1] - pprefix[left + 1]  # <- [NEW] 計算所有合法左端點對應的 prefix[l] 總和",
+    "                sub_sum = (l_cnt * right_sum - r_cnt * left_sum) % MOD  # <- [MOD] 以所有合法子陣列的元素總和之和取代原本的矩形寬度",
+    "                ans = (ans + strength[mid] * sub_sum) % MOD  # <- [MOD] 將當前最小值對所有合法子陣列的總力量貢獻累加至答案",
+    "            stack.append(i)",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def totalStrength(self, strength: List[int]) -> int:\n        MOD = 10**9 + 7\n        n = len(strength)\n        prefix = [0] * (n + 1)\n        pprefix = [0] * (n + 2)\n        for i, val in enumerate(strength):\n            prefix[i + 1] = (prefix[i] + val) % MOD\n            [[new|pprefix[i + 2] = (pprefix[i + 1] + prefix[i + 1]) % MOD|Precompute prefix sums of prefix sums to query sums of prefix sums in O(1)|預先建立前綴和的前綴和，以 O(1) 查詢多段前綴和總和]]\n\n        stack = []\n        ans = 0\n        for i in range(n + 1):\n            h = strength[i] if i < n else 0\n            while stack and strength[stack[-1]] >= h:\n                mid = stack.pop()\n                left = stack[-1] if stack else -1\n                l_cnt = mid - left\n                r_cnt = i - mid\n                [[new|right_sum = pprefix[i + 1] - pprefix[mid + 1]|Sum prefix[r + 1] over all valid right endpoints r in [mid, i - 1]|計算所有合法右端點對應的 prefix[r + 1] 總和]]\n                [[new|left_sum = pprefix[mid + 1] - pprefix[left + 1]|Sum prefix[l] over all valid left endpoints l in [left + 1, mid]|計算所有合法左端點對應的 prefix[l] 總和]]\n                [[mod|sub_sum = (l_cnt * right_sum - r_cnt * left_sum) % MOD|Replace rectangle width with total sum of all subarrays where strength[mid] is minimum|以所有合法子陣列的元素總和之和取代原本的矩形寬度]]\n                [[mod|ans = (ans + strength[mid] * sub_sum) % MOD|Accumulate total strength contribution of strength[mid] modulo 10^9 + 7|將當前最小值對所有合法子陣列的總力量貢獻累加至答案]]\n            stack.append(i)\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "strength": [
+          1,
+          3,
+          1,
+          2
+        ]
+      },
+      "expected": 44
+    },
+    {
+      "input": {
+        "strength": [
+          5,
+          4,
+          6
+        ]
+      },
+      "expected": 213
+    },
+    {
+      "input": {
+        "strength": [
+          7
+        ]
+      },
+      "expected": 49
+    },
+    {
+      "input": {
+        "strength": [
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": 80
+    },
+    {
+      "input": {
+        "strength": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 98
+    },
+    {
+      "input": {
+        "strength": [
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 98
+    },
+    {
+      "input": {
+        "strength": [
+          1000000000,
+          1000000000
+        ]
+      },
+      "expected": 196
+    },
+    {
+      "input": {
+        "strength": [
+          13,
+          13,
+          12,
+          12,
+          13,
+          12
+        ]
+      },
+      "expected": 8441
+    }
+  ]
+}
