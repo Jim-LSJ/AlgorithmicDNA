@@ -1,0 +1,144 @@
+{
+  "problemId": 2333,
+  "titleSlug": "minimum-sum-of-squared-difference",
+  "title": "Minimum Sum of Squared Difference",
+  "titleZh": "最小差值平方和",
+  "difficulty": "Medium",
+  "rating": 2011.0,
+  "contest": "Biweekly Contest 82",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-sum-of-squared-difference/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums1": "第一個整數陣列",
+    "nums2": "第二個整數陣列",
+    "k1": "可對第一個陣列執行的最大加減操作次數",
+    "k2": "可對第二個陣列執行的最大加減操作次數",
+    "diffs": "由大到小排序的絕對差值陣列，尾端補 0 作為哨兵",
+    "k": "合併後的總剩餘可操作次數",
+    "n": "輸入陣列的長度",
+    "i": "目前掃描到的階梯邊界索引",
+    "gap": "目前差值與下一個較小差值之間的高度差",
+    "count": "目前並列於最高階梯的元素個數",
+    "cost": "將前 count 個最大差值全部降至下一個階梯高度所需的操作次數",
+    "q": "剩餘操作次數平均分給每個最高階梯元素的遞減量",
+    "r": "平均分配後多出、需再額外減 1 的元素個數",
+    "level": "均勻遞減後最高階梯的基準差值高度",
+    "prefix_sum": "經剩餘操作均勻拉平後的前綴差值平方和",
+    "suffix_sum": "未受操作影響的剩餘後綴差值平方和"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "由於對 nums1 或 nums2 的任意元素加 1 或減 1 皆可使對應絕對差值減少 1，且允許元素為負數，因此 k1 與 k2 次操作完全等價，可合併為總操作預算 k = k1 + k2。因為差值平方在數值愈大時遞減 1 所減少的量（2d - 1）愈大，貪婪策略是每次皆縮減目前最大的差值。先計算所有絕對差值並由大到小排序存入 diffs，尾端補上哨兵 0；接著以索引 i 由左至右掃描每個階梯，計算與下一階梯的高度差 gap 及並列於最高階梯的元素數 count。若剩餘操作數 k 足以支付 cost = count * gap，便將這 count 個最大差值一併降至下一階梯高度並扣除 cost；否則將剩餘的 k 平均分配給這 count 個元素（q, r = divmod(k, count)），其中 r 個元素降至 level - 1、其餘 count - r 個元素維持在 level，加上未變動的後綴平方和即刻回傳。若迴圈結束代表所有差值皆可歸零，回傳 0。時間複雜度由排序主導為 O(n log n)，儲存 diffs 陣列的空間複雜度為 O(n)。",
+  "entryPoint": "minSumSquareDiff",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minSumSquareDiff(self, nums1: List[int], nums2: List[int], k1: int, k2: int) -> int:",
+    "        diffs = sorted((abs(a - b) for a, b in zip(nums1, nums2)), reverse=True)  # <- [NEW] 將各組絕對差值由大到小排序，以便貪婪地優先縮減最大差值",
+    "        diffs.append(0)",
+    "        k = k1 + k2",
+    "        n = len(nums1)",
+    "        for i in range(n):",
+    "            gap = diffs[i] - diffs[i + 1]",
+    "            count = i + 1",
+    "            cost = count * gap",
+    "            if k >= cost:  # <- [NEW] 若剩餘操作次數足夠，將前 count 個最大差值一併降至下一個階梯高度",
+    "                k -= cost",
+    "            else:",
+    "                q, r = divmod(k, count)  # <- [NEW] 將剩餘操作次數平均分配給前 count 個並列最大的差值",
+    "                level = diffs[i] - q",
+    "                prefix_sum = r * (level - 1) ** 2 + (count - r) * level ** 2  # <- [NEW] 計算前綴中多減 1 的 r 個元素與其餘維持在 level 的元素之平方和",
+    "                suffix_sum = sum(d * d for d in diffs[i + 1:])",
+    "                return prefix_sum + suffix_sum",
+    "        return 0"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minSumSquareDiff(self, nums1: List[int], nums2: List[int], k1: int, k2: int) -> int:\n        [[new|diffs = sorted((abs(a - b) for a, b in zip(nums1, nums2)), reverse=True)|Sort absolute differences descending to greedily shrink the largest terms first|將各組絕對差值由大到小排序，以便貪婪地優先縮減最大差值]]\n        diffs.append(0)\n        k = k1 + k2\n        n = len(nums1)\n        for i in range(n):\n            gap = diffs[i] - diffs[i + 1]\n            count = i + 1\n            cost = count * gap\n            [[new|if k >= cost:|Check if remaining operations suffice to lower the top count differences to the next level|若剩餘操作次數足夠，將前 count 個最大差值一併降至下一個階梯高度]]\n                k -= cost\n            else:\n                [[new|q, r = divmod(k, count)|Evenly distribute remaining operations across the tied largest differences|將剩餘操作次數平均分配給前 count 個並列最大的差值]]\n                level = diffs[i] - q\n                [[new|prefix_sum = r * (level - 1) ** 2 + (count - r) * level ** 2|Compute squared sum for the r elements reduced by one extra and the rest at level|計算前綴中多減 1 的 r 個元素與其餘維持在 level 的元素之平方和]]\n                suffix_sum = sum(d * d for d in diffs[i + 1:])\n                return prefix_sum + suffix_sum\n        return 0\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [1, 2, 3, 4],
+        "nums2": [2, 10, 20, 19],
+        "k1": 0,
+        "k2": 0
+      },
+      "expected": 579
+    },
+    {
+      "input": {
+        "nums1": [1, 4, 10, 12],
+        "nums2": [5, 8, 6, 9],
+        "k1": 1,
+        "k2": 1
+      },
+      "expected": 43
+    },
+    {
+      "input": {
+        "nums1": [1, 4, 10, 12],
+        "nums2": [5, 8, 6, 9],
+        "k1": 10,
+        "k2": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [7, 11, 4, 19, 11, 5, 6, 1, 8],
+        "nums2": [4, 7, 6, 16, 12, 9, 10, 2, 10],
+        "k1": 3,
+        "k2": 6
+      },
+      "expected": 27
+    },
+    {
+      "input": {
+        "nums1": [5],
+        "nums2": [1],
+        "k1": 1,
+        "k2": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums1": [5, 5, 5],
+        "nums2": [5, 5, 5],
+        "k1": 0,
+        "k2": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [10, 10, 10],
+        "nums2": [0, 0, 0],
+        "k1": 5,
+        "k2": 6
+      },
+      "expected": 121
+    },
+    {
+      "input": {
+        "nums1": [0, 100000],
+        "nums2": [100000, 0],
+        "k1": 1000000000,
+        "k2": 1000000000
+      },
+      "expected": 0
+    }
+  ]
+}

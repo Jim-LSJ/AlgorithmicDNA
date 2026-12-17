@@ -1,0 +1,286 @@
+{
+  "problemId": 2336,
+  "titleSlug": "smallest-number-in-infinite-set",
+  "title": "Smallest Number in Infinite Set",
+  "titleZh": "無限集中的最小數字",
+  "difficulty": "Medium",
+  "rating": 1375.0,
+  "contest": "Weekly Contest 301",
+  "leetcodeUrl": "https://leetcode.com/problems/smallest-number-in-infinite-set/",
+  "officialTags": [
+    "Hash Table",
+    "Design",
+    "Heap (Priority Queue)",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.next_num": "尚未彈出過的最小正整數下界",
+    "self.heap": "儲存低於下界且被放回數字的最小堆積",
+    "self.added": "記錄目前在堆積中數字的雜湊集合，用於 O(1) 去重",
+    "val": "本次 popSmallest 彈出並回傳的最小正整數",
+    "num": "呼叫 addBack 欲放回集合的正整數"
+  },
+  "complexity": {
+    "time": "O(log k) per popSmallest and addBack, where k is the number of distinct elements currently in the heap",
+    "space": "O(k) to store added-back elements in the min-heap and hash set"
+  },
+  "summary": "使用「遞增下界 self.next_num + 最小堆積 self.heap + 雜湊集合 self.added」表示包含所有正整數的無窮集合，無需實際儲存無窮多元素。self.next_num 維護所有尚未被彈出過的正整數下界（初始為 1），代表區間 [self.next_num, +∞) 皆仍在集合中；任何小於 self.next_num 且之後透過 addBack 放回的數字則存入最小堆積 self.heap，並以集合 self.added 提供 O(1) 去重檢查。執行 popSmallest() 時，若 self.heap 非空則優先彈出堆頂元素並同步從 self.added 移除，否則回傳 self.next_num 並將其遞增 1。執行 addBack(num) 時，僅在 num < self.next_num 且 num 不在 self.added 中才推入堆積與集合。每次操作時間複雜度為 O(log k)，其中 k 為堆積中放回元素的數量。",
+  "entryPoint": "SmallestInfiniteSet",
+  "devPreview": [
+    "import heapq",
+    "from typing import List, Set",
+    "",
+    "",
+    "class SmallestInfiniteSet:",
+    "    def __init__(self) -> None:",
+    "        self.next_num: int = 1  # <- [NEW] 記錄尚未彈出的最小正整數下界",
+    "        self.heap: List[int] = []  # <- [NEW] 最小堆積儲存低於下界且被放回的數字",
+    "        self.added: Set[int] = set()  # <- [NEW] 雜湊集合提供 O(1) 檢查數字是否已在堆積中",
+    "",
+    "    def popSmallest(self) -> int:",
+    "        if self.heap:  # <- [NEW] 優先彈出曾放回且小於下界的最小數字",
+    "            val = heapq.heappop(self.heap)",
+    "            self.added.remove(val)",
+    "            return val",
+    "        val = self.next_num",
+    "        self.next_num += 1",
+    "        return val",
+    "",
+    "    def addBack(self, num: int) -> None:",
+    "        if num < self.next_num and num not in self.added:  # <- [NEW] 忽略仍在無窮尾端或已存在於堆積中的重複數字",
+    "            heapq.heappush(self.heap, num)",
+    "            self.added.add(num)"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List, Set\n\n\nclass SmallestInfiniteSet:\n    def __init__(self) -> None:\n        [[new|self.next_num: int = 1|Track smallest positive integer never popped yet|記錄尚未彈出的最小正整數下界]]\n        [[new|self.heap: List[int] = []|Min-heap storing numbers added back below next_num|最小堆積儲存低於下界且被放回的數字]]\n        [[new|self.added: Set[int] = set()|Hash set for O(1) duplicate check in heap|雜湊集合提供 O(1) 檢查數字是否已在堆積中]]\n\n    def popSmallest(self) -> int:\n        [[new|if self.heap:|Prefer smaller numbers previously added back|優先彈出曾放回且小於下界的最小數字]]\n            val = heapq.heappop(self.heap)\n            self.added.remove(val)\n            return val\n        val = self.next_num\n        self.next_num += 1\n        return val\n\n    def addBack(self, num: int) -> None:\n        [[new|if num < self.next_num and num not in self.added:|Ignore numbers already in infinite tail or heap|忽略仍在無窮尾端或已存在於堆積中的重複數字]]\n            heapq.heappush(self.heap, num)\n            self.added.add(num)\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SmallestInfiniteSet",
+          "addBack",
+          "popSmallest",
+          "popSmallest",
+          "popSmallest",
+          "addBack",
+          "popSmallest",
+          "popSmallest",
+          "popSmallest"
+        ],
+        "args": [
+          [],
+          [2],
+          [],
+          [],
+          [],
+          [1],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        1,
+        2,
+        3,
+        null,
+        1,
+        4,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SmallestInfiniteSet",
+          "popSmallest",
+          "popSmallest",
+          "addBack",
+          "addBack",
+          "popSmallest",
+          "popSmallest"
+        ],
+        "args": [
+          [],
+          [],
+          [],
+          [1],
+          [1],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        null,
+        null,
+        1,
+        3
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SmallestInfiniteSet",
+          "popSmallest",
+          "popSmallest",
+          "popSmallest",
+          "popSmallest",
+          "addBack",
+          "addBack",
+          "addBack",
+          "popSmallest",
+          "popSmallest",
+          "popSmallest",
+          "popSmallest"
+        ],
+        "args": [
+          [],
+          [],
+          [],
+          [],
+          [],
+          [3],
+          [1],
+          [2],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        null,
+        null,
+        null,
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SmallestInfiniteSet",
+          "addBack",
+          "addBack",
+          "addBack",
+          "popSmallest",
+          "addBack",
+          "popSmallest"
+        ],
+        "args": [
+          [],
+          [1],
+          [5],
+          [1000],
+          [],
+          [2],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SmallestInfiniteSet",
+          "popSmallest",
+          "addBack",
+          "popSmallest",
+          "addBack",
+          "popSmallest",
+          "popSmallest"
+        ],
+        "args": [
+          [],
+          [],
+          [1],
+          [],
+          [1],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        null,
+        1,
+        null,
+        1,
+        2
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SmallestInfiniteSet",
+          "popSmallest",
+          "popSmallest",
+          "popSmallest",
+          "addBack",
+          "popSmallest",
+          "addBack",
+          "addBack",
+          "popSmallest",
+          "popSmallest",
+          "popSmallest"
+        ],
+        "args": [
+          [],
+          [],
+          [],
+          [],
+          [2],
+          [],
+          [3],
+          [1],
+          [],
+          [],
+          []
+        ]
+      },
+      "expected": [
+        null,
+        1,
+        2,
+        3,
+        null,
+        2,
+        null,
+        null,
+        1,
+        3,
+        4
+      ]
+    }
+  ]
+}
