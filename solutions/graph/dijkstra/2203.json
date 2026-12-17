@@ -1,0 +1,193 @@
+{
+  "problemId": 2203,
+  "titleSlug": "minimum-weighted-subgraph-with-the-required-paths",
+  "title": "Minimum Weighted Subgraph With the Required Paths",
+  "titleZh": "得到要求路徑的最小帶權子圖",
+  "difficulty": "Hard",
+  "rating": 2364.3,
+  "contest": "Weekly Contest 284",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-weighted-subgraph-with-the-required-paths/",
+  "officialTags": [
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Shortest Path"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "n": "有向加權圖中的節點總數（編號 0 到 n - 1）",
+    "edges": "輸入的有向邊清單，每條邊包含起點、終點與權重",
+    "src1": "第一條必要路徑的起始節點",
+    "src2": "第二條必要路徑的起始節點",
+    "dest": "兩條路徑共同的目標終點節點",
+    "graph": "正向有向圖的鄰接表，保留平行邊與對應權重",
+    "rev_graph": "將所有有向邊反轉後的反向圖鄰接表，用於從終點反向計算最短路徑",
+    "u": "目前處理的節點編號或有向邊的起點",
+    "v": "相鄰節點編號或有向邊的終點",
+    "w": "單條有向邊的非負權重",
+    "start": "單源最短路徑搜尋的起始節點",
+    "adj": "傳入 Dijkstra 輔助函式的鄰接表（正向圖或反向圖）",
+    "dist": "從起始節點到各節點的最短距離陣列",
+    "heap": "最小堆積，依累計距離排序並儲存（累計距離、節點編號）",
+    "d": "從最小堆積彈出的目前節點累計距離",
+    "dist1": "在正向圖中從第一個起點到各節點的最短距離陣列",
+    "dist2": "在正向圖中從第二個起點到各節點的最短距離陣列",
+    "dist_dest": "在反向圖中從終點到各節點（即各節點到終點）的最短距離陣列",
+    "mid": "枚舉的兩條路徑匯合中繼節點編號",
+    "ans": "所有候選匯合點對應的最小子圖總權重"
+  },
+  "complexity": {
+    "time": "O((V + E) log V)",
+    "space": "O(V + E)"
+  },
+  "summary": "本題要求在正權重有向圖中找出總權重最小的子圖，使得從起點 src1 與 src2 皆能抵達終點 dest。由於邊權皆為正數，最優子圖必然呈現 Y 字形結構：兩條路徑先各自抵達某個匯合節點 mid（可能為 src1、src2 或 dest 本身），再共用同一條從 mid 前往 dest 的最短路徑，其總權重即為 dist(src1, mid) + dist(src2, mid) + dist(mid, dest)。因此，我們同時建立正向圖鄰接表 graph 與將所有有向邊反轉的反向圖鄰接表 rev_graph（以串列直接附加邊，自然保留平行邊），並套用標準 Dijkstra 演算法函式三次：在正向圖分別求出從 src1 與 src2 出發的最短距離 dist1、dist2，以及在反向圖求出從 dest 出發的最短距離 dist_dest（等價於各節點抵達 dest 的最短距離）。最後枚舉所有節點 mid 計算三段距離總和的最小值，若結果仍為無窮大則回傳 -1。設 V = n、E = len(edges)，三次 Dijkstra 演算法的總時間複雜度為 O((V + E) log V)，儲存正反向鄰接表與距離陣列的空間複雜度為 O(V + E)。",
+  "entryPoint": "minimumWeight",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumWeight(",
+    "        self, n: int, edges: List[List[int]], src1: int, src2: int, dest: int",
+    "    ) -> int:",
+    "        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]",
+    "        rev_graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]",
+    "        for u, v, w in edges:",
+    "            graph[u].append((v, w))",
+    "            rev_graph[v].append((u, w))  # <- [NEW] 建立反向圖鄰接表，讓單次從終點出發的 Dijkstra 即可求得所有節點抵達終點的最短距離",
+    "",
+    "        def dijkstra(start: int, adj: List[List[Tuple[int, int]]]) -> List[float]:",
+    "            dist = [math.inf] * n",
+    "            dist[start] = 0",
+    "            heap: List[Tuple[int, int]] = [(0, start)]",
+    "",
+    "            while heap:",
+    "                d, u = heapq.heappop(heap)",
+    "                if d > dist[u]:",
+    "                    continue",
+    "                for v, w in adj[u]:",
+    "                    if d + w < dist[v]:",
+    "                        dist[v] = d + w",
+    "                        heapq.heappush(heap, (d + w, v))",
+    "",
+    "            return dist",
+    "",
+    "        dist1 = dijkstra(src1, graph)  # <- [NEW] 在正向圖執行 Dijkstra，求取第一個起點到各節點的最短距離",
+    "        dist2 = dijkstra(src2, graph)  # <- [NEW] 在正向圖執行 Dijkstra，求取第二個起點到各節點的最短距離",
+    "        dist_dest = dijkstra(dest, rev_graph)  # <- [NEW] 在反向圖從終點執行 Dijkstra，等價於求取所有節點前往終點的最短距離",
+    "",
+    "        ans = min(dist1[mid] + dist2[mid] + dist_dest[mid] for mid in range(n))  # <- [NEW] 枚舉每個匯合節點，計算三段最短路徑總和的最小值",
+    "        return -1 if ans == math.inf else int(ans)  # <- [MOD] 若無法同時連通兩個起點與終點則回傳 -1，否則回傳最小子圖總權重"
+  ],
+  "annotatedCode": "import heapq\nimport math\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def minimumWeight(\n        self, n: int, edges: List[List[int]], src1: int, src2: int, dest: int\n    ) -> int:\n        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]\n        rev_graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]\n        for u, v, w in edges:\n            graph[u].append((v, w))\n            [[new|rev_graph[v].append((u, w))|Build reversed graph adjacency list so one Dijkstra from dest computes all distances to dest|建立反向圖鄰接表，讓單次從終點出發的 Dijkstra 即可求得所有節點抵達終點的最短距離]]\n\n        def dijkstra(start: int, adj: List[List[Tuple[int, int]]]) -> List[float]:\n            dist = [math.inf] * n\n            dist[start] = 0\n            heap: List[Tuple[int, int]] = [(0, start)]\n\n            while heap:\n                d, u = heapq.heappop(heap)\n                if d > dist[u]:\n                    continue\n                for v, w in adj[u]:\n                    if d + w < dist[v]:\n                        dist[v] = d + w\n                        heapq.heappush(heap, (d + w, v))\n\n            return dist\n\n        [[new|dist1 = dijkstra(src1, graph)|Run Dijkstra on the forward graph from src1|在正向圖執行 Dijkstra，求取第一個起點到各節點的最短距離]]\n        [[new|dist2 = dijkstra(src2, graph)|Run Dijkstra on the forward graph from src2|在正向圖執行 Dijkstra，求取第二個起點到各節點的最短距離]]\n        [[new|dist_dest = dijkstra(dest, rev_graph)|Run Dijkstra on the reversed graph from dest to obtain distances from every node to dest|在反向圖從終點執行 Dijkstra，等價於求取所有節點前往終點的最短距離]]\n\n        [[new|ans = min(dist1[mid] + dist2[mid] + dist_dest[mid] for mid in range(n))|Enumerate every meeting node mid to find the minimum Y-shaped subgraph weight|枚舉每個匯合節點，計算三段最短路徑總和的最小值]]\n        [[mod|return -1 if ans == math.inf else int(ans)|Return -1 if no valid subgraph connects both sources to dest, otherwise return the minimum weight|若無法同時連通兩個起點與終點則回傳 -1，否則回傳最小子圖總權重]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 2, 2],
+          [0, 5, 6],
+          [1, 0, 3],
+          [1, 4, 5],
+          [2, 1, 1],
+          [2, 3, 3],
+          [2, 3, 4],
+          [3, 4, 2],
+          [4, 5, 1]
+        ],
+        "src1": 0,
+        "src2": 1,
+        "dest": 5
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1, 1],
+          [2, 1, 1]
+        ],
+        "src1": 0,
+        "src2": 1,
+        "dest": 2
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 2, 10],
+          [0, 2, 2],
+          [1, 2, 10],
+          [1, 2, 3],
+          [2, 3, 20],
+          [2, 3, 4]
+        ],
+        "src1": 0,
+        "src2": 1,
+        "dest": 3
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 2, 2],
+          [1, 2, 3],
+          [2, 3, 1],
+          [3, 4, 1],
+          [0, 4, 10],
+          [1, 4, 10]
+        ],
+        "src1": 0,
+        "src2": 1,
+        "dest": 4
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1, 5],
+          [1, 2, 7],
+          [0, 2, 20]
+        ],
+        "src1": 0,
+        "src2": 1,
+        "dest": 2
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [],
+        "src1": 0,
+        "src2": 1,
+        "dest": 2
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 2, 1],
+          [2, 3, 1]
+        ],
+        "src1": 0,
+        "src2": 1,
+        "dest": 3
+      },
+      "expected": -1
+    }
+  ]
+}
