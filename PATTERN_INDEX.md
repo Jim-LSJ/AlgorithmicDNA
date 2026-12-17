@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2352`
-- **Solved Problems**: `1805` (total solution entries: `1806`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `546`
+- **Next Problem ID**: `2359`
+- **Solved Problems**: `1810` (total solution entries: `1811`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `548`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -161,7 +161,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 887 | **Rating Avg (Min–Max)**: 1583 (1084–3018)
+- **Count**: 892 | **Rating Avg (Min–Max)**: 1583 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1050,3 +1050,8 @@
 - [#2349 Design a Number Container System](solutions/misc/2349.json) (Rating: 1540.2)
 - [#2350 Shortest Impossible Sequence of Rolls](solutions/misc/2350.json) (Rating: 1960.6)
 - [#2351 First Letter to Appear Twice](solutions/misc/2351.json) (Rating: 1155.5)
+- [#2352 Equal Row and Column Pairs](solutions/misc/2352.json) (Rating: 1286.4)
+- [#2353 Design a Food Rating System](solutions/misc/2353.json) (Rating: 1781.8)
+- [#2354 Number of Excellent Pairs](solutions/misc/2354.json) (Rating: 2075.9)
+- [#2357 Make Array Zero by Subtracting Equal Amounts](solutions/misc/2357.json) (Rating: 1225.4)
+- [#2358 Maximum Number of Groups Entering a Competition](solutions/misc/2358.json) (Rating: 1502.5)
