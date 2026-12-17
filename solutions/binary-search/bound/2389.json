@@ -1,0 +1,110 @@
+{
+  "problemId": 2389,
+  "titleSlug": "longest-subsequence-with-limited-sum",
+  "title": "Longest Subsequence With Limited Sum",
+  "titleZh": "和有限的最長子序列",
+  "difficulty": "Easy",
+  "rating": 1387.7,
+  "contest": "Weekly Contest 308",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-subsequence-with-limited-sum/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Greedy",
+    "Sorting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_2.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列，排序後依序取最小元素以最大化子序列長度",
+    "queries": "查詢陣列，每個元素代表子序列總和上限",
+    "prefix": "排序後 nums 的前綴和陣列，對應上界二分模板中的 nums",
+    "running": "建構前綴和時累計的當前總和",
+    "num": "遍歷排序後 nums 時的單一元素",
+    "ans": "儲存各查詢對應最長子序列長度的答案陣列",
+    "q": "當前查詢的總和上限，對應上界二分模板中的 target",
+    "left": "半開區間 [left, right) 的左界，結束後即為首個大於 q 的索引與可選元素數量",
+    "right": "半開區間 [left, right) 的不含端點右界，初始化為 len(prefix)",
+    "mid": "二分搜尋的中點索引 left + (right - left) // 2"
+  },
+  "complexity": {
+    "time": "O((n + m) log n)",
+    "space": "O(n)"
+  },
+  "summary": "為了在總和不超過 queries[i] 的前提下取得最長子序列，根據貪婪策略應優先挑選數值最小的元素。先將 nums 由小到大排序，並建立前綴和陣列 prefix，其中 prefix[i] 代表選取 i + 1 個最小元素時的最小總和。由於 nums 中皆為正整數，prefix 嚴格遞增，因此可對每個查詢上限 q 在半開區間 [0, len(prefix)) 上直接套用上界二分搜尋（Upper Bound）模板，尋找首個滿足 prefix[i] > q 的索引 left。迴圈結束後，索引 0 至 left - 1 的前綴和皆小於等於 q，故 left 即為該查詢可取得的最長子序列長度，將其加入答案陣列並回傳。時間複雜度為 O((n + m) log n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "answerQueries",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def answerQueries(self, nums: List[int], queries: List[int]) -> List[int]:",
+    "        nums.sort()  # <- [NEW] 依貪婪策略由小到大排序，優先挑選最小元素以最大化子序列長度",
+    "        prefix = []",
+    "        running = 0",
+    "        for num in nums:",
+    "            running += num",
+    "            prefix.append(running)  # <- [NEW] 建立前綴和陣列，prefix[i] 為選取 i + 1 個最小元素的最小總和",
+    "",
+    "        ans = []",
+    "        for q in queries:",
+    "            left, right = 0, len(prefix)",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if prefix[mid] <= q:  # <- [MOD] 比較前綴和與查詢上限 q，尋找首個大於 q 的索引",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "",
+    "            ans.append(left)  # <- [MOD] left 即為滿足 prefix[i] <= q 的元素數量（最長子序列長度）",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def answerQueries(self, nums: List[int], queries: List[int]) -> List[int]:\n        [[new|nums.sort()|Sort nums in ascending order so smallest elements are picked first greedily|依貪婪策略由小到大排序，優先挑選最小元素以最大化子序列長度]]\n        prefix = []\n        running = 0\n        for num in nums:\n            running += num\n            [[new|prefix.append(running)|Build prefix sums where prefix[i] is the minimum sum of i + 1 elements|建立前綴和陣列，prefix[i] 為選取 i + 1 個最小元素的最小總和]]\n\n        ans = []\n        for q in queries:\n            left, right = 0, len(prefix)\n            while left < right:\n                mid = left + (right - left) // 2\n                [[mod|if prefix[mid] <= q:|Compare prefix sum against query limit q to find the first index exceeding q|比較前綴和與查詢上限 q，尋找首個大於 q 的索引]]\n                    left = mid + 1\n                else:\n                    right = mid\n\n            [[mod|ans.append(left)|left equals the count of elements with prefix[i] <= q, which is the max subsequence length|left 即為滿足 prefix[i] <= q 的元素數量（最長子序列長度）]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [4, 5, 2, 1],
+        "queries": [3, 10, 21]
+      },
+      "expected": [2, 3, 4]
+    },
+    {
+      "input": {
+        "nums": [2, 3, 4, 5],
+        "queries": [1]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "nums": [5],
+        "queries": [4, 5, 6]
+      },
+      "expected": [0, 1, 1]
+    },
+    {
+      "input": {
+        "nums": [2, 2, 2, 2],
+        "queries": [1, 2, 4, 5, 8, 10]
+      },
+      "expected": [0, 1, 2, 2, 4, 4]
+    },
+    {
+      "input": {
+        "nums": [10, 8, 6, 4, 2],
+        "queries": [2, 6, 12, 20, 30, 1]
+      },
+      "expected": [1, 2, 3, 4, 5, 0]
+    },
+    {
+      "input": {
+        "nums": [1000000, 1000000, 1],
+        "queries": [1, 1000000, 1000001, 2000000, 2000001]
+      },
+      "expected": [1, 1, 2, 2, 3]
+    }
+  ]
+}

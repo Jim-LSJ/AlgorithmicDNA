@@ -1,0 +1,225 @@
+{
+  "problemId": 2385,
+  "titleSlug": "amount-of-time-for-binary-tree-to-be-infected",
+  "title": "Amount of Time for Binary Tree to Be Infected",
+  "titleZh": "感染二元樹需要的總時間",
+  "difficulty": "Medium",
+  "rating": 1711.5,
+  "contest": "Weekly Contest 307",
+  "leetcodeUrl": "https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/",
+  "officialTags": [
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "root": "二元樹根節點",
+    "start": "第 0 分鐘起始感染的節點值（對應模板起點 src）",
+    "graph": "由二元樹轉換而成的無向圖鄰接表，記錄每個節點值相鄰的父子節點值",
+    "stack": "迭代深度優先搜尋建圖所使用的堆疊",
+    "curr": "建圖過程中目前自堆疊彈出的樹節點",
+    "visited": "已感染節點值的雜湊集合，避免重複造訪",
+    "level": "目前這一分鐘剛被感染的節點值列表",
+    "minutes": "感染擴散經過的分鐘數，初始化為 -1 以讓起始層對應第 0 分鐘",
+    "next_level": "下一分鐘即將被感染的相鄰節點值列表",
+    "node": "目前層中正在向外擴散感染的節點值",
+    "neighbor": "與當前節點在無向圖中相鄰的節點值"
+  },
+  "complexity": {
+    "time": "O(n) where n is the number of nodes in the binary tree (one iterative DFS pass to build the undirected adjacency list and one BFS pass visiting each node and edge at most once)",
+    "space": "O(n) (adjacency list, DFS stack, visited set, and BFS level lists each store at most O(n) elements)"
+  },
+  "summary": "套用分層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level），由於感染每分鐘會同時向父節點與左右子節點擴散，先以堆疊實作迭代深度優先搜尋，將二元樹轉為無向圖鄰接表 graph（避免鏈狀樹深度達 10^5 時觸發遞迴上限）。接著以 start 作為起始感染層 level，因為題目節點值互異但不一定連續，改用雜湊集合 visited 取代模板中的布林陣列，並將計時變數 minutes 初始化為 -1，使第 0 層起始節點對應第 0 分鐘。迴圈每展開一層即令 minutes 加 1，並將所有未感染的鄰居節點加入 visited 與 next_level，直到整棵樹皆被感染為止，最後回傳 minutes。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "amountOfTime",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def amountOfTime(self, root: Optional[TreeNode], start: int) -> int:",
+    "        graph = defaultdict(list)  # <- [NEW] 以迭代深度優先搜尋將二元樹轉為無向鄰接表",
+    "        stack = [root]",
+    "        while stack:",
+    "            curr = stack.pop()",
+    "            if curr.left:",
+    "                graph[curr.val].append(curr.left.val)",
+    "                graph[curr.left.val].append(curr.val)",
+    "                stack.append(curr.left)",
+    "            if curr.right:",
+    "                graph[curr.val].append(curr.right.val)",
+    "                graph[curr.right.val].append(curr.val)",
+    "                stack.append(curr.right)",
+    "",
+    "        visited = {start}  # <- [MOD] 因節點值不連續，改以雜湊集合記錄已感染節點，取代模板布林陣列",
+    "        level = [start]",
+    "        minutes = -1  # <- [NEW] 將經過時間初始化為 -1，使起始節點所在第 0 層對應第 0 分鐘",
+    "",
+    "        while level:",
+    "            minutes += 1  # <- [NEW] 每推進一層廣度優先搜尋即遞增經過分鐘數",
+    "            next_level = []",
+    "            for node in level:",
+    "                for neighbor in graph[node]:",
+    "                    if neighbor not in visited:  # <- [MOD] 改以集合查詢判斷鄰居是否尚未感染",
+    "                        visited.add(neighbor)",
+    "                        next_level.append(neighbor)",
+    "            level = next_level",
+    "",
+    "        return minutes  # <- [NEW] 回傳感染整棵二元樹所需的總分鐘數"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Optional\n\n\nclass Solution:\n    def amountOfTime(self, root: Optional[TreeNode], start: int) -> int:\n        [[new|graph = defaultdict(list)|Build an undirected adjacency list from the binary tree via iterative DFS|以迭代深度優先搜尋將二元樹轉為無向鄰接表]]\n        stack = [root]\n        while stack:\n            curr = stack.pop()\n            if curr.left:\n                graph[curr.val].append(curr.left.val)\n                graph[curr.left.val].append(curr.val)\n                stack.append(curr.left)\n            if curr.right:\n                graph[curr.val].append(curr.right.val)\n                graph[curr.right.val].append(curr.val)\n                stack.append(curr.right)\n\n        [[mod|visited = {start}|Use a hash set for visited node values since values are non-contiguous|因節點值不連續，改以雜湊集合記錄已感染節點，取代模板布林陣列]]\n        level = [start]\n        [[new|minutes = -1|Initialize elapsed time to -1 so the starting level corresponds to minute 0|將經過時間初始化為 -1，使起始節點所在第 0 層對應第 0 分鐘]]\n\n        while level:\n            [[new|minutes += 1|Increment elapsed minutes for each BFS wave of newly infected nodes|每推進一層廣度優先搜尋即遞增經過分鐘數]]\n            next_level = []\n            for node in level:\n                for neighbor in graph[node]:\n                    [[mod|if neighbor not in visited:|Check set membership instead of boolean array indexing|改以集合查詢判斷鄰居是否尚未感染]]\n                        visited.add(neighbor)\n                        next_level.append(neighbor)\n            level = next_level\n\n        [[new|return minutes|Return total minutes needed to infect the entire tree|回傳感染整棵二元樹所需的總分鐘數]]\n",
+  "testCases": [
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "input": {
+        "root": [
+          1,
+          5,
+          3,
+          null,
+          4,
+          10,
+          6,
+          9,
+          2
+        ],
+        "start": 3
+      },
+      "expected": 4
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "input": {
+        "root": [
+          1
+        ],
+        "start": 1
+      },
+      "expected": 0
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "input": {
+        "root": [
+          1,
+          5,
+          3,
+          null,
+          4,
+          10,
+          6,
+          9,
+          2
+        ],
+        "start": 1
+      },
+      "expected": 3
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "input": {
+        "root": [
+          1,
+          5,
+          3,
+          null,
+          4,
+          10,
+          6,
+          9,
+          2
+        ],
+        "start": 9
+      },
+      "expected": 5
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "input": {
+        "root": [
+          1,
+          2,
+          null,
+          3,
+          null,
+          4,
+          null,
+          5
+        ],
+        "start": 1
+      },
+      "expected": 4
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "input": {
+        "root": [
+          1,
+          2,
+          null,
+          3,
+          null,
+          4,
+          null,
+          5
+        ],
+        "start": 3
+      },
+      "expected": 2
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "input": {
+        "root": [
+          1,
+          null,
+          2,
+          null,
+          3,
+          null,
+          4
+        ],
+        "start": 4
+      },
+      "expected": 3
+    },
+    {
+      "treeInputs": [
+        "root"
+      ],
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "start": 4
+      },
+      "expected": 4
+    }
+  ]
+}
