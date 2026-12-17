@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2291`
-- **Solved Problems**: `1760` (total solution entries: `1761`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `530`
+- **Next Problem ID**: `2300`
+- **Solved Problems**: `1765` (total solution entries: `1766`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `534`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -161,7 +161,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 857 | **Rating Avg (Min–Max)**: 1584 (1084–3018)
+- **Count**: 862 | **Rating Avg (Min–Max)**: 1583 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1020,3 +1020,8 @@
 - [#2285 Maximum Total Importance of Roads](solutions/misc/2285.json) (Rating: 1496.3)
 - [#2287 Rearrange Characters to Make Target String](solutions/misc/2287.json) (Rating: 1299.8)
 - [#2288 Apply Discount to Prices](solutions/misc/2288.json) (Rating: 1577.1)
+- [#2293 Min Max Game](solutions/misc/2293.json) (Rating: 1241.1)
+- [#2294 Partition Array Such That Maximum Difference Is K](solutions/misc/2294.json) (Rating: 1416.4)
+- [#2295 Replace Elements in an Array](solutions/misc/2295.json) (Rating: 1445.1)
+- [#2296 Design a Text Editor](solutions/misc/2296.json) (Rating: 1911.8)
+- [#2299 Strong Password Checker II](solutions/misc/2299.json) (Rating: 1241.5)

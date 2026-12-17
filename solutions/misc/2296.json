@@ -1,0 +1,246 @@
+{
+  "problemId": 2296,
+  "titleSlug": "design-a-text-editor",
+  "title": "Design a Text Editor",
+  "titleZh": "設計文字編輯器",
+  "difficulty": "Hard",
+  "rating": 1911.8,
+  "contest": "Weekly Contest 296",
+  "leetcodeUrl": "https://leetcode.com/problems/design-a-text-editor/",
+  "officialTags": [
+    "Linked List",
+    "String",
+    "Stack",
+    "Design",
+    "Simulation",
+    "Doubly-Linked List"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.left": "游標左側的字元堆疊（由左至右排列，頂端緊鄰游標左側）",
+    "self.right": "游標右側的字元堆疊（反序儲存，頂端緊鄰游標右側）",
+    "text": "欲插入游標位置的字串",
+    "k": "刪除字元數或移動游標的步數上限",
+    "removed": "實際從游標左側刪除的字元數",
+    "moves": "游標實際可向左或向右移動的步數"
+  },
+  "complexity": {
+    "time": "O(L) for addText where L is len(text), O(k) for deleteText, cursorLeft, and cursorRight",
+    "space": "O(N) where N is the total number of characters currently in the editor"
+  },
+  "summary": "使用「對頂雙堆疊（Two Stacks）」表示游標位置：self.left 依序儲存游標左側所有字元，self.right 則以反序儲存游標右側所有字元，使兩堆疊的頂端皆緊鄰游標。執行 addText(text) 時，直接將 text 附加至 self.left 尾端；執行 deleteText(k) 時，從 self.left 尾端刪除 min(k, len(self.left)) 個字元並回傳實際刪除數；執行 cursorLeft(k) 時，將最多 k 個字元由 self.left 彈出並推入 self.right；執行 cursorRight(k) 時，則由 self.right 彈出並推入 self.left。移動後直接取 self.left[-10:] 串接回傳即可，所有操作皆僅在堆疊尾端進行，達成 O(k) 時間複雜度且實作簡潔高效。",
+  "entryPoint": "TextEditor",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class TextEditor:",
+    "    def __init__(self) -> None:",
+    "        self.left: List[str] = []  # <- [NEW] 游標左側字元堆疊（尾端緊鄰游標左側）",
+    "        self.right: List[str] = []  # <- [NEW] 游標右側字元堆疊（反序，尾端緊鄰游標右側）",
+    "",
+    "    def addText(self, text: str) -> None:",
+    "        self.left.extend(text)  # <- [NEW] 直接將新字串附加至游標左側堆疊尾端",
+    "",
+    "    def deleteText(self, k: int) -> int:",
+    "        removed = min(k, len(self.left))",
+    "        del self.left[len(self.left) - removed:]  # <- [NEW] 一次刪除游標左側最多 k 個字元",
+    "        return removed",
+    "",
+    "    def cursorLeft(self, k: int) -> str:",
+    "        moves = min(k, len(self.left))",
+    "        for _ in range(moves):",
+    "            self.right.append(self.left.pop())  # <- [NEW] 游標左移：將左側堆疊頂端字元移至右側堆疊",
+    "        return \"\".join(self.left[-10:])  # <- [NEW] 回傳游標左側最多 10 個字元",
+    "",
+    "    def cursorRight(self, k: int) -> str:",
+    "        moves = min(k, len(self.right))",
+    "        for _ in range(moves):",
+    "            self.left.append(self.right.pop())  # <- [NEW] 游標右移：將右側堆疊頂端字元移回左側堆疊",
+    "        return \"\".join(self.left[-10:])"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass TextEditor:\n    def __init__(self) -> None:\n        [[new|self.left: List[str] = []|Stack of characters to the left of the cursor (top adjacent to cursor)|游標左側字元堆疊（尾端緊鄰游標左側）]]\n        [[new|self.right: List[str] = []|Reversed stack of characters to the right of the cursor (top adjacent to cursor)|游標右側字元堆疊（反序，尾端緊鄰游標右側）]]\n\n    def addText(self, text: str) -> None:\n        [[new|self.left.extend(text)|Append inserted text directly to the left stack|直接將新字串附加至游標左側堆疊尾端]]\n\n    def deleteText(self, k: int) -> int:\n        removed = min(k, len(self.left))\n        [[new|del self.left[len(self.left) - removed:]|Delete up to k characters from the end of the left stack|一次刪除游標左側最多 k 個字元]]\n        return removed\n\n    def cursorLeft(self, k: int) -> str:\n        moves = min(k, len(self.left))\n        for _ in range(moves):\n            [[new|self.right.append(self.left.pop())|Move cursor left by transferring top char from left stack to right stack|游標左移：將左側堆疊頂端字元移至右側堆疊]]\n        [[new|return \"\".join(self.left[-10:])|Return the last min(10, len) characters to the left of the cursor|回傳游標左側最多 10 個字元]]\n\n    def cursorRight(self, k: int) -> str:\n        moves = min(k, len(self.right))\n        for _ in range(moves):\n            [[new|self.left.append(self.right.pop())|Move cursor right by transferring top char from right stack to left stack|游標右移：將右側堆疊頂端字元移回左側堆疊]]\n        return \"\".join(self.left[-10:])\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TextEditor",
+          "addText",
+          "deleteText",
+          "addText",
+          "cursorRight",
+          "cursorLeft",
+          "deleteText",
+          "cursorLeft",
+          "cursorRight"
+        ],
+        "args": [
+          [],
+          ["leetcode"],
+          [4],
+          ["practice"],
+          [3],
+          [8],
+          [10],
+          [2],
+          [6]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        4,
+        null,
+        "etpractice",
+        "leet",
+        4,
+        "",
+        "practi"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TextEditor",
+          "deleteText",
+          "cursorLeft",
+          "cursorRight",
+          "addText",
+          "cursorLeft",
+          "deleteText",
+          "cursorRight",
+          "deleteText"
+        ],
+        "args": [
+          [],
+          [5],
+          [3],
+          [3],
+          ["a"],
+          [1],
+          [1],
+          [1],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        "",
+        "",
+        null,
+        "",
+        0,
+        "a",
+        1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TextEditor",
+          "addText",
+          "cursorLeft",
+          "addText",
+          "cursorRight",
+          "cursorLeft",
+          "cursorRight"
+        ],
+        "args": [
+          [],
+          ["abcdefghijklmno"],
+          [5],
+          ["XYZ"],
+          [10],
+          [12],
+          [2]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        "abcdefghij",
+        null,
+        "ijXYZklmno",
+        "abcdef",
+        "abcdefgh"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TextEditor",
+          "addText",
+          "cursorLeft",
+          "deleteText",
+          "cursorRight",
+          "deleteText",
+          "cursorRight"
+        ],
+        "args": [
+          [],
+          ["helloworld"],
+          [5],
+          [10],
+          [3],
+          [2],
+          [10]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        "hello",
+        5,
+        "wor",
+        2,
+        "wld"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "TextEditor",
+          "addText",
+          "addText",
+          "cursorLeft",
+          "cursorRight",
+          "cursorLeft",
+          "deleteText",
+          "addText",
+          "cursorRight"
+        ],
+        "args": [
+          [],
+          ["algorithmic"],
+          ["dna"],
+          [3],
+          [2],
+          [10],
+          [1],
+          ["X"],
+          [20]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        "lgorithmic",
+        "orithmicdn",
+        "alg",
+        1,
+        null,
+        "rithmicdna"
+      ]
+    }
+  ]
+}
