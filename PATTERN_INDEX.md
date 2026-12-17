@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2410`
-- **Solved Problems**: `1850` (total solution entries: `1851`)
+- **Next Problem ID**: `2415`
+- **Solved Problems**: `1855` (total solution entries: `1856`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `559`
 - **Registered Patterns**: `61`
 
@@ -161,7 +161,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 918 | **Rating Avg (Min–Max)**: 1582 (1084–3018)
+- **Count**: 923 | **Rating Avg (Min–Max)**: 1582 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1081,3 +1081,8 @@
 - [#2405 Optimal Partition of String](solutions/misc/2405.json) (Rating: 1355.4)
 - [#2408 Design SQL](solutions/misc/2408.json)
 - [#2409 Count Days Spent Together](solutions/misc/2409.json) (Rating: 1562.1)
+- [#2410 Maximum Matching of Players With Trainers](solutions/misc/2410.json) (Rating: 1381.1)
+- [#2411 Smallest Subarrays With Maximum Bitwise OR](solutions/misc/2411.json) (Rating: 1938.1)
+- [#2412 Minimum Money Required Before Transactions](solutions/misc/2412.json) (Rating: 2092.0)
+- [#2413 Smallest Even Multiple](solutions/misc/2413.json) (Rating: 1145.0)
+- [#2414 Length of the Longest Alphabetical Continuous Substring](solutions/misc/2414.json) (Rating: 1221.8)
