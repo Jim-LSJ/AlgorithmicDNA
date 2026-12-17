@@ -1,0 +1,111 @@
+{
+  "problemId": 2376,
+  "titleSlug": "count-special-integers",
+  "title": "Count Special Integers",
+  "titleZh": "統計特殊整數",
+  "difficulty": "Hard",
+  "rating": 2120.4,
+  "contest": "Weekly Contest 306",
+  "leetcodeUrl": "https://leetcode.com/problems/count-special-integers/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/digit"
+  ],
+  "templateVariant": "patterns/dp/digit_1.py",
+  "variableMapping": {
+    "n": "輸入的正整數上限，統計區間 [1, n] 內各位數字互不重複的特殊整數個數",
+    "digits": "將整數 n 轉為十進位字串，用於逐位決定可填寫的數字上限",
+    "pos": "目前正在決策的數位索引（由最高位 0 往最低位遞增）",
+    "mask": "10 位元狀態壓縮遮罩，第 d 位為 1 表示數字 d 已在先前數位使用過",
+    "tight": "布林旗標，表示目前前綴是否貼齊 n 的前綴（為 True 時本位受限於 digits[pos]，否則可填 0~9）",
+    "started": "布林旗標，表示是否已填入第一個非零數字（用來略過前導零且不將 0 記入 mask）",
+    "limit": "本位可填寫的最大數字（若 tight 為 True 則為 int(digits[pos])，否則為 9）",
+    "total": "從目前狀態出發，所有合法後綴填法可構成的特殊整數總數",
+    "next_tight": "下一位的上界貼齊狀態，僅當本位貼齊且填入 limit 時維持為 True"
+  },
+  "complexity": {
+    "time": "O(10 * 2^10 * log n)",
+    "space": "O(2^10 * log n)"
+  },
+  "summary": "採用數位動態規劃（Digit DP）搭配由上而下記憶化遞迴（@lru_cache），將整數 n 轉為十進位字串 digits 後從最高位往最低位逐位填寫數字。狀態函式定義為 dfs(pos, mask, tight, started)，分別記錄目前數位索引 pos、已使用數字的 10 位元遮罩 mask、是否貼齊 n 前綴上界 tight，以及是否已開始填入非零數字 started。當尚未開始填數且本位選擇 0 時，視為前導零並直接往下一位遞迴，不將 0 標記於 mask；否則僅允許填入尚未出現於 mask 中的數字 d，並將 mask 更新為 mask + (1 << d) 且將 started 設為 True。所有數位皆決策完畢時，僅當 started 為 True 才回傳 1（排除全為 0 的無效數值）。設數位長度為 D = O(log n)，狀態總數為 D × 2^10 × 2 × 2，每個狀態枚舉至多 10 個數字，因此時間複雜度為 O(10 * 2^10 * log n)，空間複雜度為 O(2^10 * log n)。",
+  "entryPoint": "countSpecialNumbers",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def countSpecialNumbers(self, n: int) -> int:",
+    "        digits = str(n)",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(pos: int, mask: int, tight: bool, started: bool) -> int:  # <- [MOD] 狀態參數改以位元遮罩 mask 記錄已用數字，並加入 started 旗標區分前導零",
+    "            if pos == len(digits):",
+    "                return 1 if started else 0  # <- [MOD] 終止條件：僅當至少填入一個非零數字時回傳 1，排除數值 0",
+    "",
+    "            limit = int(digits[pos]) if tight else 9",
+    "            total = 0",
+    "            for d in range(limit + 1):",
+    "                next_tight = tight and (d == limit)",
+    "                if not started and d == 0:  # <- [NEW] 處理前導零：尚未開始填數時填入 0 不計入 mask",
+    "                    total += dfs(pos + 1, mask, next_tight, False)",
+    "                elif not (mask & (1 << d)):  # <- [NEW] 檢查數字 d 尚未出現在位元遮罩中，確保各位數字互異",
+    "                    total += dfs(pos + 1, mask + (1 << d), next_tight, True)  # <- [MOD] 狀態轉移：將數字 d 標記至 mask 並設定 started 為 True",
+    "            return total",
+    "",
+    "        return dfs(0, 0, True, False)"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def countSpecialNumbers(self, n: int) -> int:\n        digits = str(n)\n\n        @lru_cache(None)\n        [[mod|def dfs(pos: int, mask: int, tight: bool, started: bool) -> int:|Replace count parameter with used-digit bitmask and add started flag to handle leading zeros|狀態參數改以位元遮罩 mask 記錄已用數字，並加入 started 旗標區分前導零]]\n            if pos == len(digits):\n                [[mod|return 1 if started else 0|Base case: count as 1 only if at least one non-zero digit was placed, excluding 0|終止條件：僅當至少填入一個非零數字時回傳 1，排除數值 0]]\n\n            limit = int(digits[pos]) if tight else 9\n            total = 0\n            for d in range(limit + 1):\n                next_tight = tight and (d == limit)\n                [[new|if not started and d == 0:|Skip leading zeros without recording digit 0 in the bitmask|處理前導零：尚未開始填數時填入 0 不計入 mask]]\n                    total += dfs(pos + 1, mask, next_tight, False)\n                [[new|elif not (mask & (1 << d)):|Ensure digit d has not been used yet so all digits remain distinct|檢查數字 d 尚未出現在位元遮罩中，確保各位數字互異]]\n                    [[mod|total += dfs(pos + 1, mask + (1 << d), next_tight, True)|Transition: mark digit d as used in mask and set started to True|狀態轉移：將數字 d 標記至 mask 並設定 started 為 True]]\n            return total\n\n        return dfs(0, 0, True, False)\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 11
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 20
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "n": 135
+      },
+      "expected": 110
+    },
+    {
+      "input": {
+        "n": 1000
+      },
+      "expected": 738
+    },
+    {
+      "input": {
+        "n": 987654321
+      },
+      "expected": 5611770
+    },
+    {
+      "input": {
+        "n": 2000000000
+      },
+      "expected": 5974650
+    }
+  ]
+}

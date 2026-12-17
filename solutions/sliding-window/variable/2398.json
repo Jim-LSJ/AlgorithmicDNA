@@ -1,0 +1,137 @@
+{
+  "problemId": 2398,
+  "titleSlug": "maximum-number-of-robots-within-budget",
+  "title": "Maximum Number of Robots Within Budget",
+  "titleZh": "預算內的最多機器人數目",
+  "difficulty": "Hard",
+  "rating": 1917.2,
+  "contest": "Biweekly Contest 86",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-robots-within-budget/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Queue",
+    "Sliding Window",
+    "Heap (Priority Queue)",
+    "Prefix Sum",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "chargeTimes": "各機器人的充電成本整數列表",
+    "runningCosts": "各機器人的運行成本整數列表",
+    "budget": "允許的總成本預算上限",
+    "left": "滑動視窗左邊界索引",
+    "right": "滑動視窗右邊界索引",
+    "running_sum": "目前視窗內機器人的運行成本總和",
+    "dq": "維護視窗內最大充電時間索引的單調遞減雙端佇列",
+    "ans": "在預算內最多可連續運行的機器人數目"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求找出在總成本不超過 budget 的前提下，最多可連續運行的機器人數目，總成本為視窗內最大充電時間加上視窗長度乘以運行成本總和。由於所有充電與運行成本皆為正整數，視窗向右擴張時總成本單調遞增、向左收縮時總成本單調遞減，完全符合可變長度滑動視窗模板（variable_1.py）。使用雙指標 [left, right] 搭配變數 running_sum 維護視窗內運行成本總和，並以單調遞減雙端佇列 dq 存放索引，使其前端 dq[0] 始終對應目前視窗內的最大充電時間。每次右邊界擴張時，將尾端充電時間小於等於當前值的索引彈出再加入 right；若當前總成本超出 budget，則持續向右移動 left 收縮視窗、扣除 runningCosts[left]，並在 dq[0] == left 時從佇列前端移除過期最大值。每次視窗恢復合法後以 right - left + 1 更新 ans。每個索引最多進出佇列一次且左右指標各掃描陣列一次，時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "maximumRobots",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumRobots(self, chargeTimes: List[int], runningCosts: List[int], budget: int) -> int:",
+    "        left = 0",
+    "        running_sum = 0",
+    "        ans = 0",
+    "        dq = deque()  # <- [NEW] 維護單調遞減佇列存放索引，以 O(1) 取得視窗內最大充電時間",
+    "",
+    "        for right in range(len(chargeTimes)):",
+    "            # expand",
+    "            running_sum += runningCosts[right]",
+    "            while dq and chargeTimes[dq[-1]] <= chargeTimes[right]:",
+    "                dq.pop()  # <- [NEW] 彈出尾端充電時間小於等於當前值的索引，維持單調遞減性質",
+    "            dq.append(right)  # <- [NEW] 將當前機器人索引加入單調佇列尾端",
+    "",
+    "            # shrink",
+    "            while dq and chargeTimes[dq[0]] + (right - left + 1) * running_sum > budget:",
+    "                running_sum -= runningCosts[left]",
+    "                if dq[0] == left:  # <- [NEW] 檢查移出視窗的左邊界索引是否正好是佇列前端的最大值",
+    "                    dq.popleft()  # <- [NEW] 從佇列前端移除已離開視窗的最大值索引",
+    "                left += 1",
+    "",
+    "            # update",
+    "            ans = max(ans, right - left + 1)  # <- [MOD] 改為記錄最長合法視窗長度，而非累計合法子陣列數量",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def maximumRobots(self, chargeTimes: List[int], runningCosts: List[int], budget: int) -> int:\n        left = 0\n        running_sum = 0\n        ans = 0\n        [[new|dq = deque()|Maintain a monotonic decreasing deque of indices for window maximum charge time|維護單調遞減佇列存放索引，以 O(1) 取得視窗內最大充電時間]]\n\n        for right in range(len(chargeTimes)):\n            # expand\n            running_sum += runningCosts[right]\n            while dq and chargeTimes[dq[-1]] <= chargeTimes[right]:\n                [[new|dq.pop()|Pop indices with charge time less than or equal to current to keep deque monotonic|彈出尾端充電時間小於等於當前值的索引，維持單調遞減性質]]\n            [[new|dq.append(right)|Append current robot index to the monotonic deque|將當前機器人索引加入單調佇列尾端]]\n\n            # shrink\n            while dq and chargeTimes[dq[0]] + (right - left + 1) * running_sum > budget:\n                running_sum -= runningCosts[left]\n                [[new|if dq[0] == left:|Check if the outgoing left index is the current maximum in the deque|檢查移出視窗的左邊界索引是否正好是佇列前端的最大值]]\n                    [[new|dq.popleft()|Evict the expired maximum index from the front of the deque|從佇列前端移除已離開視窗的最大值索引]]\n                left += 1\n\n            # update\n            [[mod|ans = max(ans, right - left + 1)|Update maximum valid window length instead of counting valid subarrays|改為記錄最長合法視窗長度，而非累計合法子陣列數量]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "chargeTimes": [3, 6, 1, 3, 4],
+        "runningCosts": [2, 1, 3, 4, 5],
+        "budget": 25
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "chargeTimes": [11, 12, 19],
+        "runningCosts": [10, 8, 7],
+        "budget": 19
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "chargeTimes": [5],
+        "runningCosts": [5],
+        "budget": 10
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "chargeTimes": [5],
+        "runningCosts": [6],
+        "budget": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "chargeTimes": [1, 2, 3, 4, 5],
+        "runningCosts": [1, 1, 1, 1, 1],
+        "budget": 30
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "chargeTimes": [100, 1, 1, 1, 1],
+        "runningCosts": [1, 1, 1, 1, 1],
+        "budget": 17
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "chargeTimes": [10, 8, 6, 4, 2],
+        "runningCosts": [1, 2, 1, 2, 1],
+        "budget": 15
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "chargeTimes": [5, 5, 5, 5],
+        "runningCosts": [2, 2, 2, 2],
+        "budget": 23
+      },
+      "expected": 3
+    }
+  ]
+}

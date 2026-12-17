@@ -1,0 +1,162 @@
+{
+  "problemId": 2359,
+  "titleSlug": "find-closest-node-to-given-two-nodes",
+  "title": "Find Closest Node to Given Two Nodes",
+  "titleZh": "找到離給定兩個節點最近的節點",
+  "difficulty": "Medium",
+  "rating": 1715.0,
+  "contest": "Weekly Contest 304",
+  "leetcodeUrl": "https://leetcode.com/problems/find-closest-node-to-given-two-nodes/",
+  "officialTags": [
+    "Depth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "edges": "有向圖的出邊陣列，edges[i] 表示節點 i 指向的下一個節點，-1 表示無出邊",
+    "node1": "第一個起點節點索引",
+    "node2": "第二個起點節點索引",
+    "n": "有向圖中的節點總數",
+    "get_dist": "沿著唯一出邊走訪並計算從起點到各可達節點距離的輔助函式",
+    "start": "走訪起始節點索引",
+    "dist": "從起點到各節點的距離陣列，-1 表示無法到達",
+    "curr": "走訪過程中目前所在的節點索引",
+    "step": "從起點出發已走的步數",
+    "dist1": "從 node1 出發到各節點的距離陣列",
+    "dist2": "從 node2 出發到各節點的距離陣列",
+    "ans": "目前找到的最佳匯合節點索引，找不到時為 -1",
+    "best_dist": "目前最小的最大距離值",
+    "i": "枚舉檢查的候選節點索引",
+    "max_d": "兩起點到達節點 i 之距離的較大值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "由於圖中每個節點最多只有一條出邊，從任意起點出發的路徑是唯一確定的，不需要使用佇列或遞迴搜尋，只需以單純的迴圈沿著 edges[curr] 逐步前進即可求得最短距離。我們定義輔助函式 get_dist(start)，以 -1 初始化距離陣列，當節點未越界（curr != -1）且尚未走訪過（dist[curr] == -1）時記錄步數並前進，藉此自然處理有向環而不陷入無窮迴圈。分別計算從 node1 與 node2 出發的距離陣列 dist1 與 dist2 後，由小到大枚舉每個節點索引 i：若兩者皆可到達，計算 max(dist1[i], dist2[i])，並在嚴格小於目前最佳值 best_dist 時更新答案（嚴格小於可自動保證距離相同時優先回傳較小索引）。總時間與額外空間複雜度皆為 O(n)。",
+  "entryPoint": "closestMeetingNode",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def closestMeetingNode(self, edges: List[int], node1: int, node2: int) -> int:",
+    "        n = len(edges)",
+    "",
+    "        def get_dist(start: int) -> List[int]:",
+    "            dist = [-1] * n",
+    "            curr = start",
+    "            step = 0",
+    "            while curr != -1 and dist[curr] == -1:  # <- [NEW] 沿著唯一出邊走訪直到無出邊或遇到環（已拜訪節點）",
+    "                dist[curr] = step",
+    "                curr = edges[curr]",
+    "                step += 1",
+    "            return dist",
+    "",
+    "        dist1 = get_dist(node1)  # <- [NEW] 分別計算從 node1 與 node2 到各可達節點的最短距離",
+    "        dist2 = get_dist(node2)",
+    "",
+    "        ans = -1",
+    "        best_dist = float(\"inf\")",
+    "        for i in range(n):",
+    "            if dist1[i] != -1 and dist2[i] != -1:  # <- [NEW] 僅考慮同時可由兩個起點到達的節點",
+    "                max_d = max(dist1[i], dist2[i])  # <- [NEW] 計算兩起點到節點 i 距離的較大值",
+    "                if max_d < best_dist:  # <- [NEW] 嚴格小於才更新，確保距離平手時保留較小索引",
+    "                    best_dist = max_d",
+    "                    ans = i",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def closestMeetingNode(self, edges: List[int], node1: int, node2: int) -> int:\n        n = len(edges)\n\n        def get_dist(start: int) -> List[int]:\n            dist = [-1] * n\n            curr = start\n            step = 0\n            [[new|while curr != -1 and dist[curr] == -1:|Walk along unique outgoing edges until dead end or cycle|沿著唯一出邊走訪直到無出邊或遇到環（已拜訪節點）]]\n                dist[curr] = step\n                curr = edges[curr]\n                step += 1\n            return dist\n\n        [[new|dist1 = get_dist(node1)|Compute shortest distances from node1 and node2 to all reachable nodes|分別計算從 node1 與 node2 到各可達節點的最短距離]]\n        dist2 = get_dist(node2)\n\n        ans = -1\n        best_dist = float(\"inf\")\n        for i in range(n):\n            [[new|if dist1[i] != -1 and dist2[i] != -1:|Consider only nodes reachable from both starting nodes|僅考慮同時可由兩個起點到達的節點]]\n                [[new|max_d = max(dist1[i], dist2[i])|Compute maximum distance from either starting node to node i|計算兩起點到節點 i 距離的較大值]]\n                [[new|if max_d < best_dist:|Strict comparison preserves smaller index on distance ties|嚴格小於才更新，確保距離平手時保留較小索引]]\n                    best_dist = max_d\n                    ans = i\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          2,
+          2,
+          3,
+          -1
+        ],
+        "node1": 0,
+        "node2": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          2,
+          -1
+        ],
+        "node1": 0,
+        "node2": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          -1,
+          3,
+          -1
+        ],
+        "node1": 0,
+        "node2": 2
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          0
+        ],
+        "node1": 0,
+        "node2": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          2,
+          3,
+          1
+        ],
+        "node1": 0,
+        "node2": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          2,
+          0
+        ],
+        "node1": 2,
+        "node2": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          0,
+          3,
+          2
+        ],
+        "node1": 0,
+        "node2": 2
+      },
+      "expected": -1
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "problemId": 2384,
+  "titleSlug": "largest-palindromic-number",
+  "title": "Largest Palindromic Number",
+  "titleZh": "最大迴文數字",
+  "difficulty": "Medium",
+  "rating": 1636.5,
+  "contest": "Weekly Contest 307",
+  "leetcodeUrl": "https://leetcode.com/problems/largest-palindromic-number/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Greedy",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "num": "僅由數字字元組成的輸入字串",
+    "counts": "統計各數字字元出現次數的雜湊表",
+    "left_half": "由大到小收集的左半部字串片段列表",
+    "center": "置於迴文正中央的最大單一數字字元",
+    "digit": "當前由 '9' 至 '0' 枚舉的數字字元",
+    "pairs": "當前數字可成對置於左右兩側的組數",
+    "prefix": "串接左半部片段後形成的前半段字串"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用貪心策略與計數法建構最大迴文整數。先以 Counter 統計輸入字串 num 中各數字字元的出現次數，接著由 '9' 至 '0' 由大到小枚舉：對於每個數字，先計算可成對分配至左右兩側的組數 pairs = counts[digit] // 2；為了避免產生前導零，僅在 digit 非 '0' 或左半部 left_half 已非空時，才將 pairs 個該數字加入 left_half 並扣除已使用的次數。接著若尚未決定中心字元 center 且該數字仍有剩餘次數，則將其設為最大中心字元（當輸入全為 '0' 時，因前導零被跳過而保留剩餘的 '0'，自然將 center 設為 '0' 並回傳 \"0\"）。最後將 left_half 串接為 prefix，回傳 prefix + center + prefix[::-1]。時間複雜度 O(n)，空間複雜度 O(n)。",
+  "entryPoint": "largestPalindromic",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "class Solution:",
+    "    def largestPalindromic(self, num: str) -> str:",
+    "        counts = Counter(num)",
+    "        left_half = []",
+    "        center = \"\"",
+    "        for digit in \"9876543210\":  # <- [NEW] 由 '9' 至 '0' 貪心枚舉，優先把較大的數字放在高位與中心",
+    "            pairs = counts[digit] // 2",
+    "            if pairs > 0 and (digit != \"0\" or left_half):  # <- [NEW] 禁止將 '0' 放在最外層以免產生前導零，其餘成對數字加入左半部",
+    "                left_half.append(digit * pairs)",
+    "                counts[digit] -= pairs * 2",
+    "            if not center and counts[digit] > 0:  # <- [NEW] 取第一個仍有剩餘次數的最大數字作為中心，亦自動處理全為 '0' 的邊界情況",
+    "                center = digit",
+    "        prefix = \"\".join(left_half)",
+    "        return prefix + center + prefix[::-1]  # <- [NEW] 串接左半部、中心字元與反轉右半部，回傳最大迴文數字"
+  ],
+  "annotatedCode": "from collections import Counter\n\nclass Solution:\n    def largestPalindromic(self, num: str) -> str:\n        counts = Counter(num)\n        left_half = []\n        center = \"\"\n        [[new|for digit in \"9876543210\":|Greedily iterate from '9' down to '0' to place larger digits in higher positions and center|由 '9' 至 '0' 貪心枚舉，優先把較大的數字放在高位與中心]]\n            pairs = counts[digit] // 2\n            [[new|if pairs > 0 and (digit != \"0\" or left_half):|Avoid leading zeros by only placing '0' pairs after a non-zero outer digit exists|禁止將 '0' 放在最外層以免產生前導零，其餘成對數字加入左半部]]\n                left_half.append(digit * pairs)\n                counts[digit] -= pairs * 2\n            [[new|if not center and counts[digit] > 0:|Pick the largest remaining digit as the center, which also handles all-zero inputs|取第一個仍有剩餘次數的最大數字作為中心，亦自動處理全為 '0' 的邊界情況]]\n                center = digit\n        prefix = \"\".join(left_half)\n        [[new|return prefix + center + prefix[::-1]|Concatenate left half, optional center digit, and reversed left half|串接左半部、中心字元與反轉右半部，回傳最大迴文數字]]\n",
+  "testCases": [
+    {
+      "input": {
+        "num": "444947137"
+      },
+      "expected": "7449447"
+    },
+    {
+      "input": {
+        "num": "00009"
+      },
+      "expected": "9"
+    },
+    {
+      "input": {
+        "num": "0000"
+      },
+      "expected": "0"
+    },
+    {
+      "input": {
+        "num": "000"
+      },
+      "expected": "0"
+    },
+    {
+      "input": {
+        "num": "0"
+      },
+      "expected": "0"
+    },
+    {
+      "input": {
+        "num": "00011"
+      },
+      "expected": "10001"
+    },
+    {
+      "input": {
+        "num": "1100"
+      },
+      "expected": "1001"
+    },
+    {
+      "input": {
+        "num": "9876543210"
+      },
+      "expected": "9"
+    },
+    {
+      "input": {
+        "num": "00012"
+      },
+      "expected": "2"
+    }
+  ]
+}

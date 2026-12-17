@@ -1,0 +1,167 @@
+{
+  "problemId": 2407,
+  "titleSlug": "longest-increasing-subsequence-ii",
+  "title": "Longest Increasing Subsequence II",
+  "titleZh": "最長遞增子序列 II",
+  "difficulty": "Hard",
+  "rating": 2280.3,
+  "contest": "Weekly Contest 310",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-increasing-subsequence-ii/",
+  "officialTags": [
+    "Array",
+    "Divide and Conquer",
+    "Dynamic Programming",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Queue",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "self.n": "線段樹涵蓋的值域長度（max_val + 1）",
+    "self.tree": "以 1-indexed 陣列儲存的線段樹（長度 4 * n），節點儲存對應值域區間內的最長遞增子序列長度",
+    "max_val": "陣列 nums 中的最大數值，決定值域線段樹的範圍上限",
+    "seg": "維護值域區間最大值的線段樹（SegmentTree），支援區間最大值查詢與單點最大值更新",
+    "num": "目前走訪到的元素數值",
+    "best": "前驅數值落於 [max(1, num - k), num - 1] 區間內的最長合法遞增子序列長度"
+  },
+  "complexity": {
+    "time": "O(n log M)",
+    "space": "O(M)"
+  },
+  "summary": "採用值域動態規劃搭配標準陣列線段樹（segment-tree/standard 模板），以 dp[v] 表示以數值 v 結尾的最長合法遞增子序列長度。將模板中 _build、_query 與 _update 的區間加總邏輯改為取最大值，並於葉節點保留較大的 DP 長度。依序走訪 nums 中的每個元素 num 時，合法前驅數值必落於閉區間 [max(1, num - k), num - 1]，透過線段樹在 O(log M) 時間內查詢該區間最大值 best（num == 1 時無合法前驅故為 0），再以 best + 1 單點更新數值 num 的狀態。最後查詢整個值域 [1, max_val] 的最大值即為答案。令 M = max(nums)，整體時間複雜度為 O(n log M)，空間複雜度為 O(M)。",
+  "entryPoint": "lengthOfLIS",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class SegmentTree:",
+    "    def __init__(self, data: List[int]) -> None:",
+    "        self.n = len(data)",
+    "        self.tree = [0] * (4 * self.n)",
+    "        self._build(data, 1, 0, self.n - 1)",
+    "",
+    "    def _build(self, data: List[int], node: int, left: int, right: int) -> None:",
+    "        if left == right:",
+    "            self.tree[node] = data[left]",
+    "        else:",
+    "            mid = left + (right - left) // 2",
+    "            self._build(data, node * 2, left, mid)",
+    "            self._build(data, node * 2 + 1, mid + 1, right)",
+    "            self.tree[node] = max(self.tree[node * 2], self.tree[node * 2 + 1])  # <- [MOD] 將父節點合併邏輯由區間和改為取左右子節點最大值",
+    "",
+    "    def query(self, left: int, right: int) -> int:",
+    "        return self._query(1, 0, self.n - 1, left, right)",
+    "",
+    "    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:",
+    "        if right < l or left > r:",
+    "            return 0",
+    "        if left <= l and r <= right:",
+    "            return self.tree[node]",
+    "",
+    "        mid = (l + r) // 2",
+    "        return max(self._query(node * 2, l, mid, left, right), self._query(node * 2 + 1, mid + 1, r, left, right))  # <- [MOD] 查詢合併改取左右子區間回傳值的最大值而非相加",
+    "",
+    "    def update(self, idx: int, value: int) -> None:",
+    "        self._update(1, 0, self.n - 1, idx, value)",
+    "",
+    "    def _update(self, node: int, l: int, r: int, idx: int, value: int) -> None:",
+    "        if l == r:",
+    "            self.tree[node] = max(self.tree[node], value)  # <- [MOD] 葉節點保留較大的最長子序列長度而非直接覆寫",
+    "        else:",
+    "            mid = (l + r) // 2",
+    "            if idx <= mid:",
+    "                self._update(node * 2, l, mid, idx, value)",
+    "            else:",
+    "                self._update(node * 2 + 1, mid + 1, r, idx, value)",
+    "            self.tree[node] = max(self.tree[node * 2], self.tree[node * 2 + 1])  # <- [MOD] 更新後父節點改為取左右子節點的最大值",
+    "",
+    "",
+    "class Solution:",
+    "    def lengthOfLIS(self, nums: List[int], k: int) -> int:",
+    "        max_val = max(nums)  # <- [NEW] 取得陣列最大值以決定值域線段樹的範圍上限",
+    "        seg = SegmentTree([0] * (max_val + 1))  # <- [NEW] 建立維護值域 DP 狀態的最大值線段樹",
+    "",
+    "        for num in nums:",
+    "            best = seg.query(max(1, num - k), num - 1) if num > 1 else 0  # <- [NEW] 查詢合法前驅值域區間內的最長遞增子序列長度",
+    "            seg.update(num, best + 1)  # <- [NEW] 以 best + 1 更新以當前數值結尾的最長遞增子序列長度",
+    "",
+    "        return seg.query(1, max_val)  # <- [NEW] 查詢整個值域 1 至 max_val 的最大值並回傳全域答案"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass SegmentTree:\n    def __init__(self, data: List[int]) -> None:\n        self.n = len(data)\n        self.tree = [0] * (4 * self.n)\n        self._build(data, 1, 0, self.n - 1)\n\n    def _build(self, data: List[int], node: int, left: int, right: int) -> None:\n        if left == right:\n            self.tree[node] = data[left]\n        else:\n            mid = left + (right - left) // 2\n            self._build(data, node * 2, left, mid)\n            self._build(data, node * 2 + 1, mid + 1, right)\n            [[mod|self.tree[node] = max(self.tree[node * 2], self.tree[node * 2 + 1])|Merge child intervals by maximum instead of sum|將父節點合併邏輯由區間和改為取左右子節點最大值]]\n\n    def query(self, left: int, right: int) -> int:\n        return self._query(1, 0, self.n - 1, left, right)\n\n    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:\n        if right < l or left > r:\n            return 0\n        if left <= l and r <= right:\n            return self.tree[node]\n\n        mid = (l + r) // 2\n        [[mod|return max(self._query(node * 2, l, mid, left, right), self._query(node * 2 + 1, mid + 1, r, left, right))|Return maximum of left and right child queries instead of sum|查詢合併改取左右子區間回傳值的最大值而非相加]]\n\n    def update(self, idx: int, value: int) -> None:\n        self._update(1, 0, self.n - 1, idx, value)\n\n    def _update(self, node: int, l: int, r: int, idx: int, value: int) -> None:\n        if l == r:\n            [[mod|self.tree[node] = max(self.tree[node], value)|Keep maximum DP length at leaf instead of overwriting|葉節點保留較大的最長子序列長度而非直接覆寫]]\n        else:\n            mid = (l + r) // 2\n            if idx <= mid:\n                self._update(node * 2, l, mid, idx, value)\n            else:\n                self._update(node * 2 + 1, mid + 1, r, idx, value)\n            [[mod|self.tree[node] = max(self.tree[node * 2], self.tree[node * 2 + 1])|Recompute parent node as maximum of both children|更新後父節點改為取左右子節點的最大值]]\n\n\nclass Solution:\n    def lengthOfLIS(self, nums: List[int], k: int) -> int:\n        [[new|max_val = max(nums)|Determine value-domain upper bound for the segment tree|取得陣列最大值以決定值域線段樹的範圍上限]]\n        [[new|seg = SegmentTree([0] * (max_val + 1))|Initialize value-domain max segment tree for DP states|建立維護值域 DP 狀態的最大值線段樹]]\n\n        for num in nums:\n            [[new|best = seg.query(max(1, num - k), num - 1) if num > 1 else 0|Query max LIS length ending in valid predecessor range|查詢合法前驅值域區間內的最長遞增子序列長度]]\n            [[new|seg.update(num, best + 1)|Update best LIS length ending at current value|以 best + 1 更新以當前數值結尾的最長遞增子序列長度]]\n\n        [[new|return seg.query(1, max_val)|Return global maximum LIS length across all values|查詢整個值域 1 至 max_val 的最大值並回傳全域答案]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [4, 2, 1, 4, 3, 4, 5, 8, 15],
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [7, 4, 5, 1, 8, 12, 4, 7],
+        "k": 5
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [1, 5],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [5, 5, 5, 5, 5],
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [10, 9, 8, 7, 6, 5],
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 3, 5, 7, 9],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 3, 5, 7, 9],
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [2, 1, 3, 2, 4, 3, 5],
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [1, 100, 2, 99, 3, 98],
+        "k": 100
+      },
+      "expected": 4
+    }
+  ]
+}

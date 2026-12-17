@@ -1,0 +1,123 @@
+{
+  "problemId": 2386,
+  "titleSlug": "find-the-k-sum-of-an-array",
+  "title": "Find the K-Sum of an Array",
+  "titleZh": "找出陣列的第 K 大和",
+  "difficulty": "Hard",
+  "rating": 2647.8,
+  "contest": "Weekly Contest 307",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-k-sum-of-an-array/",
+  "officialTags": [
+    "Array",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入整數陣列",
+    "k": "所求的第 k 大子序列總和名次",
+    "max_sum": "所有正數的總和，即最大子序列總和",
+    "abs_nums": "依遞增排序後的絕對值陣列",
+    "n": "陣列長度",
+    "min_heap": "依子集合總和由小到大排序的最小堆積",
+    "sub_sum": "目前彈出的非空絕對值子集合總和",
+    "idx": "目前子集合最後選取元素的索引",
+    "next_val": "下一個候選索引對應的絕對值元素"
+  },
+  "complexity": {
+    "time": "O(n log n + k log k)",
+    "space": "O(n + k)"
+  },
+  "summary": "先求出陣列中所有正數的總和 max_sum，即為第 1 大的子序列總和。任意子序列總和皆可視為從 max_sum 中扣除某些正數或加上某些負數，等價於扣除一個由各元素絕對值組成的子集合總和，因此求第 k 大子序列總和可轉化為求絕對值陣列 abs_nums 的第 k 小子集合總和。將 abs_nums 由小到大排序後，若 k 為 1 直接回傳 max_sum；否則利用最小堆積 min_heap 從單元素子集合 (abs_nums[0], 0) 開始，以二元樹展開方式不重複地由小到大枚舉所有非空子集合總和：每次彈出目前最小狀態 (sub_sum, idx)，若 idx + 1 < n，分別推入「直接附加下一個元素」與「以新元素替換原結尾元素」兩個後繼狀態。重複彈出 k - 1 次後，回傳 max_sum - sub_sum 即為所求。時間複雜度 O(n log n + k log k)，空間複雜度 O(n + k)。",
+  "entryPoint": "kSum",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def kSum(self, nums: List[int], k: int) -> int:",
+    "        max_sum = sum(x for x in nums if x > 0)  # <- [NEW] 計算所有正數總和作為最大子序列總和基準",
+    "        abs_nums = sorted(abs(x) for x in nums)  # <- [NEW] 取絕對值並由小到大排序，轉化為最小子集合總和問題",
+    "        if k == 1:",
+    "            return max_sum",
+    "        n = len(abs_nums)",
+    "        min_heap = [(abs_nums[0], 0)]  # <- [NEW] 以最小單元素子集合初始化最小堆積，準備由小到大枚舉",
+    "        sub_sum = 0",
+    "        for _ in range(k - 1):",
+    "            sub_sum, idx = heapq.heappop(min_heap)",
+    "            if idx + 1 < n:",
+    "                next_val = abs_nums[idx + 1]",
+    "                heapq.heappush(min_heap, (sub_sum + next_val, idx + 1))  # <- [NEW] 展開分支一：在目前子集合後方附加下一個元素",
+    "                heapq.heappush(min_heap, (sub_sum - abs_nums[idx] + next_val, idx + 1))  # <- [NEW] 展開分支二：以下一個元素替換目前子集合的最後元素",
+    "        return max_sum - sub_sum"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\nclass Solution:\n    def kSum(self, nums: List[int], k: int) -> int:\n        [[new|max_sum = sum(x for x in nums if x > 0)|Compute the sum of all positive numbers as the maximum subsequence sum baseline|計算所有正數總和作為最大子序列總和基準]]\n        [[new|abs_nums = sorted(abs(x) for x in nums)|Sort absolute values in ascending order to reduce to finding smallest subset sums|取絕對值並由小到大排序，轉化為最小子集合總和問題]]\n        if k == 1:\n            return max_sum\n        n = len(abs_nums)\n        [[new|min_heap = [(abs_nums[0], 0)]|Initialize the min-heap with the smallest non-empty subset sum|以最小單元素子集合初始化最小堆積，準備由小到大枚舉]]\n        sub_sum = 0\n        for _ in range(k - 1):\n            sub_sum, idx = heapq.heappop(min_heap)\n            if idx + 1 < n:\n                next_val = abs_nums[idx + 1]\n                [[new|heapq.heappush(min_heap, (sub_sum + next_val, idx + 1))|Branch 1: append the next element to the current subset|展開分支一：在目前子集合後方附加下一個元素]]\n                [[new|heapq.heappush(min_heap, (sub_sum - abs_nums[idx] + next_val, idx + 1))|Branch 2: replace the last element of the current subset with the next element|展開分支二：以下一個元素替換目前子集合的最後元素]]\n        return max_sum - sub_sum\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [2, 4, -2],
+        "k": 5
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [1, -2, 3, 4, -10, 12],
+        "k": 16
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [2, 4, -2],
+        "k": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [2, 4, -2],
+        "k": 8
+      },
+      "expected": -2
+    },
+    {
+      "input": {
+        "nums": [-5, -3, -1],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [-5, -3, -1],
+        "k": 4
+      },
+      "expected": -4
+    },
+    {
+      "input": {
+        "nums": [0, 0, 0],
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1000000000, -1000000000, 500000000],
+        "k": 6
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [5],
+        "k": 2
+      },
+      "expected": 0
+    }
+  ]
+}

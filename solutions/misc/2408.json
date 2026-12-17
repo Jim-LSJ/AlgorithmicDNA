@@ -1,0 +1,499 @@
+{
+  "problemId": 2408,
+  "titleSlug": "design-sql",
+  "title": "Design SQL",
+  "titleZh": "設計 SQL",
+  "difficulty": "Medium",
+  "rating": null,
+  "leetcodeUrl": "https://leetcode.com/problems/design-sql/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.col_counts": "記錄每張資料表預期欄數的雜湊表",
+    "self.tables": "以表名為鍵、儲存列編號對應資料列雜湊表的巢狀結構",
+    "self.next_id": "記錄每張資料表下一筆自動遞增列編號的雜湊表",
+    "row_id": "本次插入或匯出資料列對應的自動遞增編號",
+    "table": "目前查詢或匯出目標資料表的列雜湊表",
+    "row": "欲插入或查詢到的單筆資料列字串串列"
+  },
+  "complexity": {
+    "time": "O(n) init, O(1) ins, rmv, and sel, O(r * c) exp where r is remaining rows and c is column count",
+    "space": "O(n + total stored cells)"
+  },
+  "summary": "使用三組雜湊表分別管理資料表的結構與內容：self.col_counts 記錄每張表的欄數，self.tables 以巢狀雜湊表儲存各表存活的「列編號 -> 資料列」，self.next_id 維護各表下一個自動遞增的列編號（初始為 1）。執行 ins 時先驗證表名存在且列長度相符，通過才寫入並遞增列編號，避免失敗插入消耗編號。執行 rmv 時直接從對應表的雜湊表彈出該列編號而不重設 self.next_id，使稀疏刪除後仍能節省記憶體並維持 O(1) 存取。執行 sel 時檢查表名、列編號與 1-indexed 欄編號範圍，無效一律回傳 \"<null>\"。執行 exp 時受惠於 Python 字典保留插入順序的特性，依序將列編號與各欄字串以逗號串接成 CSV 格式回傳。",
+  "entryPoint": "SQL",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class SQL:",
+    "    def __init__(self, names: List[str], columns: List[int]) -> None:",
+    "        self.col_counts: Dict[str, int] = dict(zip(names, columns))  # <- [NEW] 記錄每張資料表的合法欄數以供插入驗證",
+    "        self.tables: Dict[str, Dict[int, List[str]]] = {name: {} for name in names}",
+    "        self.next_id: Dict[str, int] = {name: 1 for name in names}  # <- [NEW] 獨立維護每張表的 1-indexed 自動遞增列編號",
+    "",
+    "    def ins(self, name: str, row: List[str]) -> bool:",
+    "        if name not in self.col_counts or len(row) != self.col_counts[name]:  # <- [NEW] 表名無效或欄數不符時直接回傳 False 且不消耗編號",
+    "            return False",
+    "        row_id = self.next_id[name]",
+    "        self.tables[name][row_id] = row",
+    "        self.next_id[name] = row_id + 1  # <- [NEW] 成功插入後遞增該表下一個可用列編號",
+    "        return True",
+    "",
+    "    def rmv(self, name: str, rowId: int) -> None:",
+    "        if name in self.tables:",
+    "            self.tables[name].pop(rowId, None)  # <- [NEW] 若列存在則移除，不影響自動遞增編號且避免稀疏陣列浪費空間",
+    "",
+    "    def sel(self, name: str, rowId: int, columnId: int) -> str:",
+    "        table = self.tables.get(name)",
+    "        if table is None or rowId not in table:",
+    "            return \"<null>\"",
+    "        row = table[rowId]",
+    "        if columnId < 1 or columnId > len(row):",
+    "            return \"<null>\"",
+    "        return row[columnId - 1]  # <- [NEW] 將 1-indexed 欄編號轉為 0-indexed 索引回傳儲存格內容",
+    "",
+    "    def exp(self, name: str) -> List[str]:",
+    "        table = self.tables.get(name)",
+    "        if table is None:",
+    "            return []",
+    "        return [f\"{row_id},{','.join(row)}\" for row_id, row in table.items()]  # <- [NEW] 依插入順序將存活列編號與欄值以逗號串接為 CSV 字串"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass SQL:\n    def __init__(self, names: List[str], columns: List[int]) -> None:\n        [[new|self.col_counts: Dict[str, int] = dict(zip(names, columns))|Record expected column count per table for insert validation|記錄每張資料表的合法欄數以供插入驗證]]\n        self.tables: Dict[str, Dict[int, List[str]]] = {name: {} for name in names}\n        [[new|self.next_id: Dict[str, int] = {name: 1 for name in names}|Track independent 1-indexed auto-increment row id per table|獨立維護每張表的 1-indexed 自動遞增列編號]]\n\n    def ins(self, name: str, row: List[str]) -> bool:\n        [[new|if name not in self.col_counts or len(row) != self.col_counts[name]:|Reject invalid table name or mismatched column count without incrementing id|表名無效或欄數不符時直接回傳 False 且不消耗編號]]\n            return False\n        row_id = self.next_id[name]\n        self.tables[name][row_id] = row\n        [[new|self.next_id[name] = row_id + 1|Advance auto-increment id only after a successful insertion|成功插入後遞增該表下一個可用列編號]]\n        return True\n\n    def rmv(self, name: str, rowId: int) -> None:\n        if name in self.tables:\n            [[new|self.tables[name].pop(rowId, None)|Delete row if present without affecting next_id or wasting sparse memory|若列存在則移除，不影響自動遞增編號且避免稀疏陣列浪費空間]]\n\n    def sel(self, name: str, rowId: int, columnId: int) -> str:\n        table = self.tables.get(name)\n        if table is None or rowId not in table:\n            return \"<null>\"\n        row = table[rowId]\n        if columnId < 1 or columnId > len(row):\n            return \"<null>\"\n        [[new|return row[columnId - 1]|Convert 1-indexed columnId to 0-indexed list access|將 1-indexed 欄編號轉為 0-indexed 索引回傳儲存格內容]]\n\n    def exp(self, name: str) -> List[str]:\n        table = self.tables.get(name)\n        if table is None:\n            return []\n        [[new|return [f\"{row_id},{','.join(row)}\" for row_id, row in table.items()]|Format each active row in insertion order as comma-separated CSV|依插入順序將存活列編號與欄值以逗號串接為 CSV 字串]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SQL",
+          "ins",
+          "sel",
+          "ins",
+          "exp",
+          "rmv",
+          "sel",
+          "exp"
+        ],
+        "args": [
+          [
+            [
+              "one",
+              "two",
+              "three"
+            ],
+            [
+              2,
+              3,
+              1
+            ]
+          ],
+          [
+            "two",
+            [
+              "first",
+              "second",
+              "third"
+            ]
+          ],
+          [
+            "two",
+            1,
+            3
+          ],
+          [
+            "two",
+            [
+              "fourth",
+              "fifth",
+              "sixth"
+            ]
+          ],
+          [
+            "two"
+          ],
+          [
+            "two",
+            1
+          ],
+          [
+            "two",
+            2,
+            2
+          ],
+          [
+            "two"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        "third",
+        true,
+        [
+          "1,first,second,third",
+          "2,fourth,fifth,sixth"
+        ],
+        null,
+        "fifth",
+        [
+          "2,fourth,fifth,sixth"
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SQL",
+          "ins",
+          "sel",
+          "rmv",
+          "sel",
+          "ins",
+          "ins"
+        ],
+        "args": [
+          [
+            [
+              "one",
+              "two",
+              "three"
+            ],
+            [
+              2,
+              3,
+              1
+            ]
+          ],
+          [
+            "two",
+            [
+              "first",
+              "second",
+              "third"
+            ]
+          ],
+          [
+            "two",
+            1,
+            3
+          ],
+          [
+            "two",
+            1
+          ],
+          [
+            "two",
+            1,
+            2
+          ],
+          [
+            "two",
+            [
+              "fourth",
+              "fifth"
+            ]
+          ],
+          [
+            "two",
+            [
+              "fourth",
+              "fifth",
+              "sixth"
+            ]
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        "third",
+        null,
+        "<null>",
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SQL",
+          "ins",
+          "rmv",
+          "sel",
+          "exp"
+        ],
+        "args": [
+          [
+            [
+              "alpha"
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            "beta",
+            [
+              "a",
+              "b"
+            ]
+          ],
+          [
+            "beta",
+            1
+          ],
+          [
+            "beta",
+            1,
+            1
+          ],
+          [
+            "beta"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        null,
+        "<null>",
+        []
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SQL",
+          "ins",
+          "ins",
+          "rmv",
+          "ins",
+          "ins",
+          "exp"
+        ],
+        "args": [
+          [
+            [
+              "t"
+            ],
+            [
+              1
+            ]
+          ],
+          [
+            "t",
+            [
+              "a"
+            ]
+          ],
+          [
+            "t",
+            [
+              "b",
+              "c"
+            ]
+          ],
+          [
+            "t",
+            1
+          ],
+          [
+            "t",
+            [
+              "d"
+            ]
+          ],
+          [
+            "t",
+            [
+              "e"
+            ]
+          ],
+          [
+            "t"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        false,
+        null,
+        true,
+        true,
+        [
+          "2,d",
+          "3,e"
+        ]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SQL",
+          "ins",
+          "sel",
+          "sel",
+          "sel",
+          "rmv",
+          "rmv",
+          "rmv",
+          "exp"
+        ],
+        "args": [
+          [
+            [
+              "users"
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            "users",
+            [
+              "alice",
+              "eng"
+            ]
+          ],
+          [
+            "users",
+            1,
+            0
+          ],
+          [
+            "users",
+            1,
+            3
+          ],
+          [
+            "users",
+            1,
+            1
+          ],
+          [
+            "users",
+            99
+          ],
+          [
+            "users",
+            1
+          ],
+          [
+            "users",
+            1
+          ],
+          [
+            "users"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        true,
+        "<null>",
+        "<null>",
+        "alice",
+        null,
+        null,
+        null,
+        []
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "SQL",
+          "exp",
+          "ins",
+          "ins",
+          "ins",
+          "sel",
+          "sel",
+          "exp",
+          "exp"
+        ],
+        "args": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            "a"
+          ],
+          [
+            "a",
+            [
+              "x"
+            ]
+          ],
+          [
+            "b",
+            [
+              "p",
+              "q"
+            ]
+          ],
+          [
+            "a",
+            [
+              "y"
+            ]
+          ],
+          [
+            "a",
+            2,
+            1
+          ],
+          [
+            "b",
+            1,
+            2
+          ],
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        [],
+        true,
+        true,
+        true,
+        "y",
+        "q",
+        [
+          "1,x",
+          "2,y"
+        ],
+        [
+          "1,p,q"
+        ]
+      ]
+    }
+  ]
+}

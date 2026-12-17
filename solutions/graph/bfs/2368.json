@@ -1,0 +1,165 @@
+{
+  "problemId": 2368,
+  "titleSlug": "reachable-nodes-with-restrictions",
+  "title": "Reachable Nodes With Restrictions",
+  "titleZh": "受限條件下可到達節點的數目",
+  "difficulty": "Medium",
+  "rating": 1476.9,
+  "contest": "Weekly Contest 305",
+  "leetcodeUrl": "https://leetcode.com/problems/reachable-nodes-with-restrictions/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "無向樹的節點總數（編號 0 至 n - 1）",
+    "edges": "樹的無向邊列表，每條邊為 [u, v]",
+    "restricted": "不可造訪的受限節點編號列表",
+    "graph": "無向樹的鄰接表，記錄每個節點的相鄰節點",
+    "u": "建圖時無向邊的一端節點",
+    "v": "建圖時無向邊的另一端節點",
+    "visited": "已造訪與受限節點的集合，預先放入 restricted 並加入起點 0",
+    "queue": "廣度優先搜尋用的雙端佇列，起始僅包含節點 0",
+    "reachable": "從節點 0 出發可到達的節點計數器",
+    "node": "當前從佇列取出並展開的節點編號",
+    "neighbor": "當前節點在鄰接表中的相鄰節點"
+  },
+  "complexity": {
+    "time": "O(n) (building the tree adjacency list takes O(n) for n - 1 edges, and BFS visits each node and edge at most once)",
+    "space": "O(n) (adjacency list, visited set, and BFS queue each store at most O(n) elements)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），先根據無向邊 edges 建立長度為 n 的鄰接表 graph。為避免重複造訪與誤入受限節點，直接將 visited 初始化為 set(restricted) 並加入起點 0，使受限節點在搜尋過程中自然被視為已造訪而跳過。接著以 queue = deque([0]) 啟動廣度優先搜尋，每次從佇列取出節點 node 時將可到達計數 reachable 加 1，並遍歷 graph[node] 中的鄰居 neighbor；若 neighbor 不在 visited 中，便加入 visited 並推入佇列尾端。當佇列清空時，所有從節點 0 出發且不經過受限節點的節點皆已統計完成，最後回傳 reachable。由於樹共有 n 個節點與 n - 1 條邊，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "reachableNodes",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def reachableNodes(self, n: int, edges: List[List[int]], restricted: List[int]) -> int:",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 根據樹的無向邊建立鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        visited = set(restricted)  # <- [MOD] 預先將所有受限節點加入已造訪集合，讓 BFS 自動跳過",
+    "        visited.add(0)",
+    "        queue = deque([0])",
+    "        reachable = 0  # <- [NEW] 累計從節點 0 出發可到達的節點數",
+    "",
+    "        while queue:",
+    "            node = queue.popleft()",
+    "            reachable += 1  # <- [NEW] 每從佇列取出一個節點即計入可到達節點數",
+    "            for neighbor in graph[node]:",
+    "                if neighbor not in visited:  # <- [MOD] 透過集合查詢同時過濾已造訪與受限的鄰居節點",
+    "                    visited.add(neighbor)",
+    "                    queue.append(neighbor)",
+    "",
+    "        return reachable  # <- [NEW] 回傳可到達節點的總數"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def reachableNodes(self, n: int, edges: List[List[int]], restricted: List[int]) -> int:\n        [[new|graph = [[] for _ in range(n)]|Build undirected adjacency list from tree edges|根據樹的無向邊建立鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[mod|visited = set(restricted)|Pre-mark all restricted nodes in the visited set so BFS never traverses them|預先將所有受限節點加入已造訪集合，讓 BFS 自動跳過]]\n        visited.add(0)\n        queue = deque([0])\n        [[new|reachable = 0|Track the count of nodes reachable from node 0|累計從節點 0 出發可到達的節點數]]\n\n        while queue:\n            node = queue.popleft()\n            [[new|reachable += 1|Count each popped node as reachable from node 0|每從佇列取出一個節點即計入可到達節點數]]\n            for neighbor in graph[node]:\n                [[mod|if neighbor not in visited:|Skip both already-visited and restricted neighbors via set membership check|透過集合查詢同時過濾已造訪與受限的鄰居節點]]\n                    visited.add(neighbor)\n                    queue.append(neighbor)\n\n        [[new|return reachable|Return total number of reachable nodes|回傳可到達節點的總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [3, 1],
+          [4, 0],
+          [0, 5],
+          [5, 6]
+        ],
+        "restricted": [4, 5]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 5],
+          [0, 4],
+          [3, 2],
+          [6, 5]
+        ],
+        "restricted": [4, 2, 1]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [0, 1]
+        ],
+        "restricted": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "restricted": [1, 2, 3]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "restricted": [4]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "restricted": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [2, 4],
+          [4, 5]
+        ],
+        "restricted": [1, 2]
+      },
+      "expected": 1
+    }
+  ]
+}

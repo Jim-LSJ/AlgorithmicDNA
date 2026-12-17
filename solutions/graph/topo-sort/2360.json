@@ -1,0 +1,170 @@
+{
+  "problemId": 2360,
+  "titleSlug": "longest-cycle-in-a-graph",
+  "title": "Longest Cycle in a Graph",
+  "titleZh": "圖中的最長環",
+  "difficulty": "Hard",
+  "rating": 1897.2,
+  "contest": "Weekly Contest 304",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-cycle-in-a-graph/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Kosaraju's Algorithm",
+    "Tarjan's SCC Algorithm"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "edges": "有向邊陣列，記錄每個節點的唯一出邊目標，-1 表示無出邊",
+    "n": "圖中的節點總數",
+    "in_degree": "入度陣列，記錄各節點目前入度，剝除後兼作環上造訪標記",
+    "v": "統計入度時當前有向邊的目標節點索引",
+    "queue": "雙端佇列，存放目前入度歸零且可自圖中剝除的節點",
+    "curr_node": "當前處理或沿環走訪的節點索引",
+    "next_node": "當前節點沿唯一出邊指向的下一個節點索引",
+    "longest": "目前找到的最長環長度，若無環則維持 -1",
+    "i": "外層迴圈掃描所有節點時的索引",
+    "cycle_len": "當前走訪中的單一環長度計數器"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py），利用函式圖（每個節點至多一條出邊）的結構特性求最長環。先直接掃描 edges 統計各節點入度 in_degree，無須額外建立鄰接表；接著將所有入度為 0 的節點加入雙端佇列 queue，持續剝除不屬於任何環的樹狀分支。BFS 結束後，所有入度仍大於 0 的節點必然構成若干彼此不相交的簡單環。最後逐一掃描每個尚未造訪的殘留節點，沿 edges 走訪整圈並將入度歸零以標記已造訪，同時累計環長並更新最大值 longest，若無任何環則回傳 -1。",
+  "entryPoint": "longestCycle",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def longestCycle(self, edges: List[int]) -> int:",
+    "        n = len(edges)",
+    "        in_degree = [0] * n",
+    "        for v in edges:",
+    "            if v != -1:  # <- [MOD] 統計入度時略過無出邊的節點",
+    "                in_degree[v] += 1",
+    "",
+    "        queue = deque(i for i in range(n) if in_degree[i] == 0)",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            next_node = edges[curr_node]  # <- [MOD] 直接從 edges 取得唯一出邊鄰居，無須建立鄰接表",
+    "            if next_node != -1:",
+    "                in_degree[next_node] -= 1",
+    "                if in_degree[next_node] == 0:",
+    "                    queue.append(next_node)",
+    "",
+    "        longest = -1  # <- [NEW] 記錄最長環長度，若無環則預設回傳 -1",
+    "        for i in range(n):",
+    "            if in_degree[i] > 0:  # <- [NEW] Kahn 剝除後入度仍大於 0 的節點必位於某個環上",
+    "                cycle_len = 0",
+    "                curr_node = i",
+    "                while in_degree[curr_node] > 0:  # <- [NEW] 沿唯一出邊遍歷該環並將入度歸零以標記已造訪",
+    "                    in_degree[curr_node] = 0",
+    "                    curr_node = edges[curr_node]",
+    "                    cycle_len += 1",
+    "                longest = max(longest, cycle_len)  # <- [NEW] 更新所有殘留環中的最大環長度",
+    "",
+    "        return longest  # <- [MOD] 回傳最長環長度以取代拓撲排序結果"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def longestCycle(self, edges: List[int]) -> int:\n        n = len(edges)\n        in_degree = [0] * n\n        for v in edges:\n            [[mod|if v != -1:|Skip nodes with no outgoing edge when counting in-degrees|統計入度時略過無出邊的節點]]\n                in_degree[v] += 1\n\n        queue = deque(i for i in range(n) if in_degree[i] == 0)\n        while queue:\n            curr_node = queue.popleft()\n            [[mod|next_node = edges[curr_node]|Read the single outgoing neighbor directly from edges instead of an adjacency list|直接從 edges 取得唯一出邊鄰居，無須建立鄰接表]]\n            if next_node != -1:\n                in_degree[next_node] -= 1\n                if in_degree[next_node] == 0:\n                    queue.append(next_node)\n\n        [[new|longest = -1|Track the maximum cycle length, defaulting to -1 if no cycle exists|記錄最長環長度，若無環則預設回傳 -1]]\n        for i in range(n):\n            [[new|if in_degree[i] > 0:|Any node with positive in-degree after Kahn peeling belongs to a cycle|Kahn 剝除後入度仍大於 0 的節點必位於某個環上]]\n                cycle_len = 0\n                curr_node = i\n                [[new|while in_degree[curr_node] > 0:|Traverse the disjoint cycle and clear in-degree to mark visited|沿唯一出邊遍歷該環並將入度歸零以標記已造訪]]\n                    in_degree[curr_node] = 0\n                    curr_node = edges[curr_node]\n                    cycle_len += 1\n                [[new|longest = max(longest, cycle_len)|Update the longest cycle length found across all remaining cycles|更新所有殘留環中的最大環長度]]\n\n        [[mod|return longest|Return the longest cycle length instead of topological order|回傳最長環長度以取代拓撲排序結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          3,
+          3,
+          4,
+          2,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "edges": [
+          2,
+          -1,
+          3,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          0
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "edges": [
+          -1,
+          -1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          0,
+          3,
+          4,
+          5,
+          2
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          2,
+          3,
+          4,
+          2,
+          6,
+          -1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "edges": [
+          1,
+          2,
+          3,
+          4,
+          0
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "edges": [
+          4,
+          4,
+          0,
+          1,
+          -1
+        ]
+      },
+      "expected": -1
+    }
+  ]
+}

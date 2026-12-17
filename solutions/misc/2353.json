@@ -1,0 +1,308 @@
+{
+  "problemId": 2353,
+  "titleSlug": "design-a-food-rating-system",
+  "title": "Design a Food Rating System",
+  "titleZh": "設計食物評分系統",
+  "difficulty": "Medium",
+  "rating": 1781.8,
+  "contest": "Weekly Contest 303",
+  "leetcodeUrl": "https://leetcode.com/problems/design-a-food-rating-system/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Design",
+    "Heap (Priority Queue)",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.food_rating": "記錄每道食物目前最新評分的雜湊表",
+    "self.food_cuisine": "記錄每道食物所屬料理種類的雜湊表",
+    "self.cuisine_heaps": "以料理種類為鍵、存放 (-評分, 食物名稱) 最小堆積的雜湊表",
+    "foods": "初始食物名稱清單",
+    "cuisines": "初始食物對應的料理種類清單",
+    "ratings": "初始食物評分清單",
+    "food": "目前處理或欲更新評分的食物名稱",
+    "cuisine": "目標料理種類名稱",
+    "rating": "食物的初始評分",
+    "newRating": "欲更新的食物最新評分",
+    "heap": "目標料理對應的候選食物最小堆積"
+  },
+  "complexity": {
+    "time": "O(n log n) init, O(log n) changeRating, O(log n) amortized highestRated",
+    "space": "O(n + q)"
+  },
+  "summary": "使用雜湊表 self.food_rating 記錄每道食物目前的最新評分、self.food_cuisine 記錄食物所屬的料理種類，並以 self.cuisine_heaps 為每種料理維護一個存放 (-評分, 食物名稱) 的最小堆積。將評分取負值後，評分較高者會排在堆積頂端，評分相同時則依元組第二欄位的字典序使較小名稱優先。呼叫 changeRating(food, newRating) 時，直接更新 self.food_rating[food] 並將 (-newRating, food) 推入對應料理的堆積，採用延遲刪除策略避免搜尋與即時移除舊紀錄。呼叫 highestRated(cuisine) 時，持續檢查堆積頂端紀錄的評分是否仍與 self.food_rating 相符，若已過期則彈出，最後回傳有效頂端的食物名稱。由於每筆推入堆積的紀錄最多只會被彈出一次，查詢具攤還 O(log n) 時間複雜度。",
+  "entryPoint": "FoodRatings",
+  "devPreview": [
+    "from collections import defaultdict",
+    "import heapq",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class FoodRatings:",
+    "    def __init__(self, foods: List[str], cuisines: List[str], ratings: List[int]) -> None:",
+    "        self.food_rating: Dict[str, int] = {}",
+    "        self.food_cuisine: Dict[str, str] = {}",
+    "        self.cuisine_heaps = defaultdict(list)  # <- [NEW] 為每種料理維護存放 (-評分, 食物名稱) 的延遲刪除最小堆積",
+    "        for food, cuisine, rating in zip(foods, cuisines, ratings):",
+    "            self.food_rating[food] = rating",
+    "            self.food_cuisine[food] = cuisine",
+    "            heapq.heappush(self.cuisine_heaps[cuisine], (-rating, food))  # <- [NEW] 存入負評分與食物名稱，使最高評分且字典序較小者位於堆積頂端",
+    "",
+    "    def changeRating(self, food: str, newRating: int) -> None:",
+    "        self.food_rating[food] = newRating",
+    "        cuisine = self.food_cuisine[food]",
+    "        heapq.heappush(self.cuisine_heaps[cuisine], (-newRating, food))  # <- [NEW] 推入最新評分紀錄，不即時移除堆積中的過期項目",
+    "",
+    "    def highestRated(self, cuisine: str) -> str:",
+    "        heap = self.cuisine_heaps[cuisine]",
+    "        while -heap[0][0] != self.food_rating[heap[0][1]]:",
+    "            heapq.heappop(heap)  # <- [NEW] 彈出堆積頂端與目前最新評分不符的過期紀錄",
+    "        return heap[0][1]  # <- [NEW] 回傳堆積頂端有效紀錄的食物名稱"
+  ],
+  "annotatedCode": "from collections import defaultdict\nimport heapq\nfrom typing import Dict, List\n\n\nclass FoodRatings:\n    def __init__(self, foods: List[str], cuisines: List[str], ratings: List[int]) -> None:\n        self.food_rating: Dict[str, int] = {}\n        self.food_cuisine: Dict[str, str] = {}\n        [[new|self.cuisine_heaps = defaultdict(list)|Maintain a lazy-deletion heap of (-rating, food) per cuisine|為每種料理維護存放 (-評分, 食物名稱) 的延遲刪除最小堆積]]\n        for food, cuisine, rating in zip(foods, cuisines, ratings):\n            self.food_rating[food] = rating\n            self.food_cuisine[food] = cuisine\n            [[new|heapq.heappush(self.cuisine_heaps[cuisine], (-rating, food))|Store negated rating so max-rating and lexicographically smallest food rise to top|存入負評分與食物名稱，使最高評分且字典序較小者位於堆積頂端]]\n\n    def changeRating(self, food: str, newRating: int) -> None:\n        self.food_rating[food] = newRating\n        cuisine = self.food_cuisine[food]\n        [[new|heapq.heappush(self.cuisine_heaps[cuisine], (-newRating, food))|Push the updated rating tuple without eagerly removing stale entries|推入最新評分紀錄，不即時移除堆積中的過期項目]]\n\n    def highestRated(self, cuisine: str) -> str:\n        heap = self.cuisine_heaps[cuisine]\n        while -heap[0][0] != self.food_rating[heap[0][1]]:\n            [[new|heapq.heappop(heap)|Lazily discard stale heap tops whose rating no longer matches current state|彈出堆積頂端與目前最新評分不符的過期紀錄]]\n        [[new|return heap[0][1]|Return the food name of the highest-rated valid entry|回傳堆積頂端有效紀錄的食物名稱]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FoodRatings",
+          "highestRated",
+          "highestRated",
+          "changeRating",
+          "highestRated",
+          "changeRating",
+          "highestRated"
+        ],
+        "args": [
+          [
+            ["kimchi", "miso", "sushi", "moussaka", "ramen", "bulgogi"],
+            ["korean", "japanese", "japanese", "greek", "japanese", "korean"],
+            [9, 12, 8, 15, 14, 7]
+          ],
+          ["korean"],
+          ["japanese"],
+          ["sushi", 16],
+          ["japanese"],
+          ["ramen", 16],
+          ["japanese"]
+        ]
+      },
+      "expected": [
+        null,
+        "kimchi",
+        "ramen",
+        null,
+        "sushi",
+        null,
+        "ramen"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FoodRatings",
+          "highestRated",
+          "changeRating",
+          "highestRated",
+          "changeRating",
+          "highestRated"
+        ],
+        "args": [
+          [
+            ["taco"],
+            ["mexican"],
+            [5]
+          ],
+          ["mexican"],
+          ["taco", 1],
+          ["mexican"],
+          ["taco", 100],
+          ["mexican"]
+        ]
+      },
+      "expected": [
+        null,
+        "taco",
+        null,
+        "taco",
+        null,
+        "taco"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FoodRatings",
+          "highestRated",
+          "changeRating",
+          "highestRated",
+          "changeRating",
+          "highestRated"
+        ],
+        "args": [
+          [
+            ["pasta", "pizza", "lasagna"],
+            ["italian", "italian", "italian"],
+            [10, 10, 10]
+          ],
+          ["italian"],
+          ["lasagna", 5],
+          ["italian"],
+          ["pasta", 1],
+          ["italian"]
+        ]
+      },
+      "expected": [
+        null,
+        "lasagna",
+        null,
+        "pasta",
+        null,
+        "pizza"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FoodRatings",
+          "changeRating",
+          "changeRating",
+          "changeRating",
+          "highestRated",
+          "changeRating",
+          "highestRated"
+        ],
+        "args": [
+          [
+            ["burger", "fries"],
+            ["american", "american"],
+            [10, 12]
+          ],
+          ["burger", 20],
+          ["burger", 15],
+          ["burger", 8],
+          ["american"],
+          ["fries", 8],
+          ["american"]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        "fries",
+        null,
+        "burger"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FoodRatings",
+          "highestRated",
+          "highestRated",
+          "changeRating",
+          "highestRated",
+          "highestRated"
+        ],
+        "args": [
+          [
+            ["aa", "a", "ab", "curry"],
+            ["thai", "thai", "thai", "indian"],
+            [10, 10, 10, 5]
+          ],
+          ["thai"],
+          ["indian"],
+          ["a", 9],
+          ["thai"],
+          ["indian"]
+        ]
+      },
+      "expected": [
+        null,
+        "a",
+        "curry",
+        null,
+        "aa",
+        "curry"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FoodRatings",
+          "highestRated",
+          "changeRating",
+          "highestRated",
+          "changeRating",
+          "highestRated"
+        ],
+        "args": [
+          [
+            ["pho", "bun"],
+            ["vietnamese", "vietnamese"],
+            [1, 100000000]
+          ],
+          ["vietnamese"],
+          ["pho", 100000000],
+          ["vietnamese"],
+          ["bun", 1],
+          ["vietnamese"]
+        ]
+      },
+      "expected": [
+        null,
+        "bun",
+        null,
+        "bun",
+        null,
+        "pho"
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FoodRatings",
+          "changeRating",
+          "changeRating",
+          "highestRated",
+          "changeRating",
+          "highestRated"
+        ],
+        "args": [
+          [
+            ["dumpling", "noodle", "bao"],
+            ["chinese", "chinese", "chinese"],
+            [15, 10, 12]
+          ],
+          ["dumpling", 5],
+          ["dumpling", 15],
+          ["chinese"],
+          ["dumpling", 11],
+          ["chinese"]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        "dumpling",
+        null,
+        "bao"
+      ]
+    }
+  ]
+}
