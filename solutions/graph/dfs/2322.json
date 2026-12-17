@@ -1,0 +1,341 @@
+{
+  "problemId": 2322,
+  "titleSlug": "minimum-score-after-removals-on-a-tree",
+  "title": "Minimum Score After Removals on a Tree",
+  "titleZh": "從樹中刪除邊的最小分數",
+  "difficulty": "Hard",
+  "rating": 2391.7,
+  "contest": "Weekly Contest 299",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-score-after-removals-on-a-tree/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation",
+    "Tree",
+    "Depth-First Search"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "nums": "各節點對應的整數數值陣列",
+    "edges": "無向樹的邊列表，每筆元素表示兩相鄰節點",
+    "n": "樹的節點總數",
+    "graph": "無向樹的鄰接表，對應模板中的圖結構",
+    "u": "建圖時的邊端點，以及枚舉第一條刪除邊所對應的子樹根節點",
+    "v": "建圖時的另一邊端點，以及枚舉第二條刪除邊所對應的子樹根節點",
+    "tin": "各節點在深度優先搜尋中的進入時間戳記",
+    "tout": "各節點在深度優先搜尋中的離開時間戳記",
+    "sub_xor": "以節點 0 為根時各子樹的異或總和",
+    "timer": "遞增的進入時間計數器",
+    "stack": "模擬深度優先搜尋的顯式堆疊，儲存節點、父節點與是否進入後序階段的旗標",
+    "node": "當前正在處理的節點編號",
+    "parent": "當前節點在搜尋樹中的父節點編號，用於避免回走",
+    "exited": "標記是否已完成所有子節點遍歷並進入後序彙整階段",
+    "val": "暫存當前節點與其所有子樹的異或累加值",
+    "neighbor": "鄰接表中與當前節點相鄰的節點編號",
+    "total": "整棵樹所有節點數值的異或總和",
+    "ans": "目前找到的最小分數",
+    "a": "刪除兩條邊後第一個連通塊的異或值",
+    "b": "刪除兩條邊後第二個連通塊的異或值",
+    "c": "刪除兩條邊後第三個連通塊的異或值",
+    "score": "當前刪除邊組合對應的三塊異或值極差"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在無向樹中刪除兩條相異的邊，使三個連通塊各自異或值的最大與最小差值最小化。演算法先將節點 0 固定為樹根並建立鄰接表，接著使用顯式堆疊執行迭代式深度優先搜尋（避免節點數達 1000 的鏈狀樹觸發遞迴深度上限），在遍歷過程中記錄每個節點的進入時間戳記 tin、離開時間戳記 tout，並於後序階段自底向上計算每個子樹的異或總和 sub_xor。由於樹中每條邊都唯一對應到較深端的非根節點（索引 1 至 n - 1），因此枚舉任意一對節點 u 與 v 即等價於枚舉所有刪除兩條邊的組合。透過時間戳記區間可在 O(1) 時間判斷兩者是否具祖先關係：若 u 為 v 的祖先，三塊異或值分別為 sub_xor[v]、sub_xor[u] ^ sub_xor[v] 與 total ^ sub_xor[u]；若 v 為 u 的祖先則對稱處理；若兩子樹互斥，三塊異或值為 sub_xor[u]、sub_xor[v] 與 total ^ sub_xor[u] ^ sub_xor[v]。遍歷所有配對並回傳最小極差，時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "minimumScore",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumScore(self, nums: List[int], edges: List[List[int]]) -> int:",
+    "        n = len(nums)",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 依據無向樹的邊列表建立鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        tin = [0] * n  # <- [NEW] 記錄各節點的 DFS 進入時間戳記以 O(1) 判斷祖先關係",
+    "        tout = [0] * n",
+    "        sub_xor = [0] * n  # <- [NEW] 儲存以各節點為根的子樹異或總和",
+    "        timer = 0",
+    "        stack = [(0, -1, False)]  # <- [MOD] 改用顯式堆疊實作迭代式 DFS 並以父節點取代拜訪陣列，避免鏈狀樹超過遞迴上限",
+    "",
+    "        while stack:",
+    "            node, parent, exited = stack.pop()",
+    "            if exited:",
+    "                val = nums[node]",
+    "                for neighbor in graph[node]:",
+    "                    if neighbor != parent:",
+    "                        val ^= sub_xor[neighbor]  # <- [NEW] 離開節點時彙整所有子樹的異或值",
+    "                sub_xor[node] = val",
+    "                tout[node] = timer  # <- [NEW] 記錄離開時間戳記以界定子樹區間",
+    "            else:",
+    "                timer += 1",
+    "                tin[node] = timer",
+    "                stack.append((node, parent, True))",
+    "                for neighbor in graph[node]:",
+    "                    if neighbor != parent:",
+    "                        stack.append((neighbor, node, False))",
+    "",
+    "        total = sub_xor[0]",
+    "        ans = 1 << 30",
+    "",
+    "        for u in range(1, n):",
+    "            for v in range(u + 1, n):",
+    "                if tin[u] < tin[v] <= tout[u]:  # <- [NEW] 情況一：節點 u 為節點 v 的祖先",
+    "                    a = sub_xor[v]",
+    "                    b = sub_xor[u] ^ sub_xor[v]",
+    "                    c = total ^ sub_xor[u]",
+    "                elif tin[v] < tin[u] <= tout[v]:  # <- [NEW] 情況二：節點 v 為節點 u 的祖先",
+    "                    a = sub_xor[u]",
+    "                    b = sub_xor[v] ^ sub_xor[u]",
+    "                    c = total ^ sub_xor[v]",
+    "                else:",
+    "                    a = sub_xor[u]",
+    "                    b = sub_xor[v]",
+    "                    c = total ^ sub_xor[u] ^ sub_xor[v]  # <- [NEW] 情況三：兩子樹互斥，剩餘連通塊為總異或值扣掉兩子樹",
+    "                score = max(a, b, c) - min(a, b, c)  # <- [NEW] 計算三個連通塊異或值的最大與最小差值",
+    "                if score < ans:",
+    "                    ans = score",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumScore(self, nums: List[int], edges: List[List[int]]) -> int:\n        n = len(nums)\n        [[new|graph = [[] for _ in range(n)]|Build undirected adjacency list from tree edges|依據無向樹的邊列表建立鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[new|tin = [0] * n|Record DFS entry timestamps for O(1) ancestor checks|記錄各節點的 DFS 進入時間戳記以 O(1) 判斷祖先關係]]\n        tout = [0] * n\n        [[new|sub_xor = [0] * n|Store subtree XOR values rooted at each node|儲存以各節點為根的子樹異或總和]]\n        timer = 0\n        [[mod|stack = [(0, -1, False)]|Use iterative DFS stack with parent tracking to avoid recursion limit on deep trees|改用顯式堆疊實作迭代式 DFS 並以父節點取代拜訪陣列，避免鏈狀樹超過遞迴上限]]\n\n        while stack:\n            node, parent, exited = stack.pop()\n            if exited:\n                val = nums[node]\n                for neighbor in graph[node]:\n                    if neighbor != parent:\n                        [[new|val ^= sub_xor[neighbor]|Combine child subtree XORs on postorder exit|離開節點時彙整所有子樹的異或值]]\n                sub_xor[node] = val\n                [[new|tout[node] = timer|Record exit timestamp marking the subtree interval|記錄離開時間戳記以界定子樹區間]]\n            else:\n                timer += 1\n                tin[node] = timer\n                stack.append((node, parent, True))\n                for neighbor in graph[node]:\n                    if neighbor != parent:\n                        stack.append((neighbor, node, False))\n\n        total = sub_xor[0]\n        ans = 1 << 30\n\n        for u in range(1, n):\n            for v in range(u + 1, n):\n                [[new|if tin[u] < tin[v] <= tout[u]:|Case 1: node u is an ancestor of node v|情況一：節點 u 為節點 v 的祖先]]\n                    a = sub_xor[v]\n                    b = sub_xor[u] ^ sub_xor[v]\n                    c = total ^ sub_xor[u]\n                [[new|elif tin[v] < tin[u] <= tout[v]:|Case 2: node v is an ancestor of node u|情況二：節點 v 為節點 u 的祖先]]\n                    a = sub_xor[u]\n                    b = sub_xor[v] ^ sub_xor[u]\n                    c = total ^ sub_xor[v]\n                else:\n                    a = sub_xor[u]\n                    b = sub_xor[v]\n                    [[new|c = total ^ sub_xor[u] ^ sub_xor[v]|Case 3: disjoint subtrees, remaining component removes both subtrees|情況三：兩子樹互斥，剩餘連通塊為總異或值扣掉兩子樹]]\n                [[new|score = max(a, b, c) - min(a, b, c)|Compute score as max XOR minus min XOR among three components|計算三個連通塊異或值的最大與最小差值]]\n                if score < ans:\n                    ans = score\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          5,
+          4,
+          11
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          2,
+          4,
+          4,
+          2
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          100000000,
+          50000000,
+          25000000,
+          75000000,
+          12500000,
+          87500000,
+          62500000
+        ],
+        "edges": [
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "expected": 20919264
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          8,
+          12,
+          5,
+          9,
+          14,
+          7
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}
