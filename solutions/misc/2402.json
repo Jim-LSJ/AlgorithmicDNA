@@ -1,0 +1,167 @@
+{
+  "problemId": 2402,
+  "titleSlug": "meeting-rooms-iii",
+  "title": "Meeting Rooms III",
+  "titleZh": "會議室 III",
+  "difficulty": "Hard",
+  "rating": 2092.9,
+  "contest": "Weekly Contest 309",
+  "leetcodeUrl": "https://leetcode.com/problems/meeting-rooms-iii/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "會議室總數（編號 0 至 n - 1）",
+    "meetings": "所有會議的原始起訖時間區間串列",
+    "available": "儲存目前空閒會議室編號的最小堆積",
+    "busy": "儲存使用中會議室 (結束時間, 編號) 的最小堆積",
+    "counts": "記錄各會議室舉辦會議次數的串列",
+    "start": "目前會議的原始開始時間",
+    "end": "目前會議的原始結束時間",
+    "room": "釋放或分配到的會議室編號",
+    "end_time": "最早結束會議室的釋放時間"
+  },
+  "complexity": {
+    "time": "O(m log m + m log n)",
+    "space": "O(m + n)"
+  },
+  "summary": "先將所有會議依原始開始時間由小到大排序，並維護兩個最小堆積來模擬會議室分配：available 存放目前空閒的會議室編號，busy 存放使用中會議室的 (結束時間, 會議室編號)，同時以 counts 記錄各會議室的使用次數。處理每場會議 [start, end) 時，先將 busy 中所有結束時間小於等於 start 的會議室彈出並放回 available。若 available 非空，取出編號最小的空閒會議室並將 (end, room) 推入 busy；若所有會議室皆已佔滿，則從 busy 彈出最早結束且編號最小的會議室，將延遲後的結束時間 (end_time + end - start, room) 重新推入 busy，並遞增該會議室的計數。全部模擬結束後，回傳 counts 中最大值對應的最小會議室索引。時間複雜度為 O(m log m + m log n)，空間複雜度為 O(m + n)。",
+  "entryPoint": "mostBooked",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def mostBooked(self, n: int, meetings: List[List[int]]) -> int:",
+    "        available = list(range(n))",
+    "        busy = []",
+    "        counts = [0] * n",
+    "",
+    "        for start, end in sorted(meetings):  # <- [NEW] 依原始開始時間排序會議，確保較早的會議優先分配",
+    "            while busy and busy[0][0] <= start:  # <- [NEW] 釋放所有在目前會議開始前已結束的會議室",
+    "                _, room = heapq.heappop(busy)",
+    "                heapq.heappush(available, room)",
+    "",
+    "            if available:",
+    "                room = heapq.heappop(available)  # <- [NEW] 取出編號最小的空閒會議室",
+    "                heapq.heappush(busy, (end, room))",
+    "            else:",
+    "                end_time, room = heapq.heappop(busy)  # <- [NEW] 當所有會議室皆忙碌時，等待最早結束且編號最小的會議室",
+    "                heapq.heappush(busy, (end_time + end - start, room))  # <- [NEW] 將延遲的會議保留原始時長並接續排入該會議室",
+    "            counts[room] += 1",
+    "",
+    "        return counts.index(max(counts))"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\nclass Solution:\n    def mostBooked(self, n: int, meetings: List[List[int]]) -> int:\n        available = list(range(n))\n        busy = []\n        counts = [0] * n\n\n        [[new|for start, end in sorted(meetings):|Sort meetings by original start time so earlier meetings are allocated first|依原始開始時間排序會議，確保較早的會議優先分配]]\n            [[new|while busy and busy[0][0] <= start:|Release all rooms whose meetings have ended by the current start time|釋放所有在目前會議開始前已結束的會議室]]\n                _, room = heapq.heappop(busy)\n                heapq.heappush(available, room)\n\n            if available:\n                [[new|room = heapq.heappop(available)|Pick the available room with the smallest room number|取出編號最小的空閒會議室]]\n                heapq.heappush(busy, (end, room))\n            else:\n                [[new|end_time, room = heapq.heappop(busy)|Wait for the earliest finishing room (lowest index on tie) when all rooms are busy|當所有會議室皆忙碌時，等待最早結束且編號最小的會議室]]\n                [[new|heapq.heappush(busy, (end_time + end - start, room))|Schedule the delayed meeting with its original duration right after the room frees up|將延遲的會議保留原始時長並接續排入該會議室]]\n            counts[room] += 1\n\n        return counts.index(max(counts))\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "meetings": [
+          [0, 10],
+          [1, 5],
+          [2, 7],
+          [3, 4]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 3,
+        "meetings": [
+          [1, 20],
+          [2, 10],
+          [3, 5],
+          [4, 9],
+          [6, 8]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 1,
+        "meetings": [
+          [0, 5],
+          [2, 8],
+          [10, 12],
+          [1, 3]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 3,
+        "meetings": [
+          [0, 100],
+          [1, 100],
+          [2, 5],
+          [3, 6],
+          [4, 7]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4,
+        "meetings": [
+          [18, 19],
+          [3, 12],
+          [17, 19],
+          [2, 13],
+          [7, 10]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2,
+        "meetings": [
+          [0, 10],
+          [1, 10],
+          [2, 5],
+          [3, 6],
+          [4, 7]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 3,
+        "meetings": [
+          [0, 5],
+          [5, 10],
+          [10, 15],
+          [15, 20]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2,
+        "meetings": [
+          [0, 100000],
+          [1, 100000],
+          [2, 100000],
+          [3, 100000],
+          [4, 100000]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}
