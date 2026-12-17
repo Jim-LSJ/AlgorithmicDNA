@@ -1,0 +1,137 @@
+{
+  "problemId": 2305,
+  "titleSlug": "fair-distribution-of-cookies",
+  "title": "Fair Distribution of Cookies",
+  "titleZh": "公平分發餅乾",
+  "difficulty": "Medium",
+  "rating": 1886.7,
+  "contest": "Weekly Contest 297",
+  "leetcodeUrl": "https://leetcode.com/problems/fair-distribution-of-cookies/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "cookies": "每袋餅乾數量的整數陣列",
+    "k": "分配餅乾的小孩總數",
+    "n": "餅乾袋總數，同時為位元遮罩的位元數",
+    "full_mask": "代表所有餅乾袋皆已分配的全 1 位元遮罩",
+    "sub_sum": "預先計算的陣列，記錄每個餅乾袋子集遮罩的餅乾總數",
+    "mask": "預處理子集總數時迭代的非空位元遮罩",
+    "lowbit": "當前遮罩的最低位 1，用於遞推計算子集總數",
+    "dp": "記憶化遞迴函式，回傳當前已分配狀態與小孩索引下的最小不公平程度",
+    "used_mask": "記錄已分配餅乾袋的位元遮罩，第 i 位為 1 表示第 i 袋已分配",
+    "curr_idx": "當前正在分配餅乾袋的小孩索引（0 至 k - 1）",
+    "rem_mask": "尚未分配的餅乾袋位元遮罩",
+    "low": "剩餘餅乾袋遮罩的最低位 1，強制分給當前小孩以消除對稱狀態",
+    "rest": "扣除最低位餅乾袋後的其餘未分配餅乾袋遮罩",
+    "min_cost": "當前狀態下已找到的最小化最大餅乾總數",
+    "sub": "枚舉 rest 的子集遮罩，與 low 組成當前小孩獲得的餅乾袋集合",
+    "chosen": "當前小孩最終獲得的餅乾袋子集遮罩（必含 low）",
+    "suffix_cost": "剩餘小孩分配其餘餅乾袋所能達成的最小不公平程度"
+  },
+  "complexity": {
+    "time": "O(k * 3^n)",
+    "space": "O(k * 2^n)"
+  },
+  "summary": "本題要求將 n 袋餅乾全數分配給 k 位小孩（每袋不可拆分），並最小化單一小孩獲得的最多餅乾總數（不公平程度）。由於 n <= 8，採用由上而下的記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）搭配子集枚舉與對稱性剪枝。首先利用 lowbit 技巧在 O(2^n) 時間內預先計算每個餅乾袋子集遮罩的餅乾總數 sub_sum。接著定義遞迴函式 dp(used_mask, curr_idx)，表示已分配集合為 used_mask、輪到第 curr_idx 位小孩時，剩餘分配能達成的最小不公平程度：當 used_mask == full_mask 時回傳 0；當 curr_idx == k - 1 時，最後一位小孩必須拿走所有剩餘餅乾袋 rem_mask，直接回傳 sub_sum[rem_mask]。因剩餘小孩彼此等價，強制將 rem_mask 的最低位餅乾袋 low 分給當前小孩以消除對稱狀態並避免無窮迴圈，僅枚舉 rest = rem_mask ^ low 的所有子集 sub 組成 chosen = sub ^ low。若 sub_sum[chosen] 已不小於目前最佳值 min_cost 則剪枝跳過，否則計算 suffix_cost = dp(used_mask | chosen, curr_idx + 1) 並以 max(sub_sum[chosen], suffix_cost) 更新 min_cost。每位小孩對應所有狀態的子集枚舉總量為 O(3^n)，故此演算法的時間複雜度為 O(k * 3^n)，記憶化狀態佔用的空間複雜度為 O(k * 2^n)。",
+  "entryPoint": "distributeCookies",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def distributeCookies(self, cookies: List[int], k: int) -> int:",
+    "        n = len(cookies)",
+    "        full_mask = (1 << n) - 1",
+    "",
+    "        sub_sum = [0] * (1 << n)  # <- [NEW] 預先以 lowbit 遞推計算每個餅乾袋子集遮罩的餅乾總數",
+    "        for mask in range(1, 1 << n):",
+    "            lowbit = mask & -mask",
+    "            sub_sum[mask] = sub_sum[mask ^ lowbit] + cookies[lowbit.bit_length() - 1]",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int, curr_idx: int) -> int:",
+    "            if used_mask == full_mask:",
+    "                return 0",
+    "            rem_mask = full_mask ^ used_mask",
+    "            if curr_idx == k - 1:  # <- [NEW] 輪到最後一位小孩時必須全數拿走剩餘餅乾袋，直接回傳子集總數",
+    "                return sub_sum[rem_mask]",
+    "",
+    "            low = rem_mask & -rem_mask  # <- [NEW] 強制將最低位未分配餅乾袋分給當前小孩，消除對稱狀態",
+    "            rest = rem_mask ^ low",
+    "            min_cost = sub_sum[rem_mask]",
+    "            sub = rest",
+    "            while True:  # <- [MOD] 改為枚舉剩餘餅乾袋的所有子集而非每次挑選單一元素",
+    "                chosen = sub ^ low",
+    "                if sub_sum[chosen] < min_cost:  # <- [NEW] 若當前小孩的餅乾總數已不小於目前最佳值則直接剪枝跳過",
+    "                    suffix_cost = dp(used_mask | chosen, curr_idx + 1)",
+    "                    min_cost = min(min_cost, max(sub_sum[chosen], suffix_cost))  # <- [MOD] 最小化當前小孩與剩餘小孩之間的最大不公平程度",
+    "                if sub == 0:",
+    "                    break",
+    "                sub = (sub - 1) & rest  # <- [NEW] 利用位元運算技巧前進至 rest 的下一個子集遮罩",
+    "            return min_cost",
+    "",
+    "        return dp(0, 0)  # <- [MOD] 從空已分配遮罩與第 0 位小孩索引開始求解"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def distributeCookies(self, cookies: List[int], k: int) -> int:\n        n = len(cookies)\n        full_mask = (1 << n) - 1\n\n        [[new|sub_sum = [0] * (1 << n)|Precompute total cookies for every bag subset bitmask using lowbit DP|預先以 lowbit 遞推計算每個餅乾袋子集遮罩的餅乾總數]]\n        for mask in range(1, 1 << n):\n            lowbit = mask & -mask\n            sub_sum[mask] = sub_sum[mask ^ lowbit] + cookies[lowbit.bit_length() - 1]\n\n        @lru_cache(None)\n        def dp(used_mask: int, curr_idx: int) -> int:\n            if used_mask == full_mask:\n                return 0\n            rem_mask = full_mask ^ used_mask\n            [[new|if curr_idx == k - 1:|Assign all remaining bags to the last child directly|輪到最後一位小孩時必須全數拿走剩餘餅乾袋，直接回傳子集總數]]\n                return sub_sum[rem_mask]\n\n            [[new|low = rem_mask & -rem_mask|Force the lowest unassigned bag onto the current child to eliminate symmetric states|強制將最低位未分配餅乾袋分給當前小孩，消除對稱狀態]]\n            rest = rem_mask ^ low\n            min_cost = sub_sum[rem_mask]\n            sub = rest\n            [[mod|while True:|Enumerate all subsets of remaining bags instead of picking one element at a time|改為枚舉剩餘餅乾袋的所有子集而非每次挑選單一元素]]\n                chosen = sub ^ low\n                [[new|if sub_sum[chosen] < min_cost:|Prune subsets whose cookie total already meets or exceeds the best known unfairness|若當前小孩的餅乾總數已不小於目前最佳值則直接剪枝跳過]]\n                    suffix_cost = dp(used_mask | chosen, curr_idx + 1)\n                    [[mod|min_cost = min(min_cost, max(sub_sum[chosen], suffix_cost))|Minimize the maximum unfairness between the current child and remaining children|最小化當前小孩與剩餘小孩之間的最大不公平程度]]\n                if sub == 0:\n                    break\n                [[new|sub = (sub - 1) & rest|Advance to the next submask of rest using bitwise submask iteration|利用位元運算技巧前進至 rest 的下一個子集遮罩]]\n            return min_cost\n\n        [[mod|return dp(0, 0)|Start from empty used mask and child index 0|從空已分配遮罩與第 0 位小孩索引開始求解]]\n",
+  "testCases": [
+    {
+      "input": {
+        "cookies": [8, 15, 10, 20, 8],
+        "k": 2
+      },
+      "expected": 31
+    },
+    {
+      "input": {
+        "cookies": [6, 1, 3, 2, 2, 4, 1, 2],
+        "k": 3
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "cookies": [10, 20, 30, 40],
+        "k": 4
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "cookies": [1, 100000],
+        "k": 2
+      },
+      "expected": 100000
+    },
+    {
+      "input": {
+        "cookies": [5, 5, 5, 5, 5, 5, 5],
+        "k": 3
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "cookies": [1, 2, 3, 4, 5, 6, 7, 100],
+        "k": 2
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "cookies": [13, 11, 7, 5, 3, 2, 17, 19],
+        "k": 4
+      },
+      "expected": 20
+    }
+  ]
+}
