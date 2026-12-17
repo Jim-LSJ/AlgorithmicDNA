@@ -1,0 +1,140 @@
+{
+  "problemId": 2272,
+  "titleSlug": "substring-with-largest-variance",
+  "title": "Substring With Largest Variance",
+  "titleZh": "最大波動的子字串",
+  "difficulty": "Hard",
+  "rating": 2515.8,
+  "contest": "Biweekly Contest 78",
+  "leetcodeUrl": "https://leetcode.com/problems/substring-with-largest-variance/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Dynamic Programming",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的小寫英文字母字串",
+    "chars": "字串中出現過的不重複字元編號清單",
+    "neg_inf": "代表尚未包含少數字元的極小初始值",
+    "diff": "各有序字元對以目前位置結尾的最大次數差（可不含少數字元）",
+    "diff_with_b": "各有序字元對以目前位置結尾且至少含一個少數字元的最大次數差",
+    "ans": "所有子字串中可達到的最大波動值",
+    "ch": "目前走訪到的字元",
+    "c": "目前字元對應的 0 至 25 編號",
+    "other": "與目前字元配對的另一個出現過之字元編號"
+  },
+  "complexity": {
+    "time": "O(26 * n)",
+    "space": "O(26^2)"
+  },
+  "summary": "將每個相異有序字元對 (a, b) 視為一個最大子陣列和問題：令字元 a 權重為 +1、字元 b 權重為 -1，其餘字元為 0，目標是找出至少包含一個 a 與一個 b 的子字串使次數差最大。透過雙狀態 Kadane 演算法，維護二維變數 diff[a][b]（以目前索引結尾的最大次數差，可不含 b）與 diff_with_b[a][b]（以目前索引結尾且至少包含一個 b 的最大次數差，初始化為極小負值 neg_inf）。在單次走訪字串 s 時，遇到字元 c 只更新與 c 有關的字元對：當 c 作為多數字元 a 時，diff[c][other] 與 diff_with_b[c][other] 同時加 1；當 c 作為少數字元 b 時，先將 diff[other][c] 減 1 並直接指派給 diff_with_b[other][c]（因目前位置本身即為 b，保證合法），若 diff[other][c] 小於 0 則歸零以重啟前綴。每次更新後皆以 diff_with_b 更新全域最大值 ans（只要大於 0 即隱含至少有一個 a 與一個 b），最終回傳 ans。時間複雜度 O(26 * n)，空間複雜度 O(26^2)。",
+  "entryPoint": "largestVariance",
+  "devPreview": [
+    "class Solution:",
+    "    def largestVariance(self, s: str) -> int:",
+    "        chars = sorted({ord(ch) - 97 for ch in s})",
+    "        if len(chars) < 2:",
+    "            return 0",
+    "        neg_inf = -len(s) - 1",
+    "        diff = [[0] * 26 for _ in range(26)]  # <- [NEW] 維護每個字元對以目前位置結尾的最大次數差",
+    "        diff_with_b = [[neg_inf] * 26 for _ in range(26)]  # <- [NEW] 維護每個字元對至少包含一個少數字元的最大次數差",
+    "        ans = 0",
+    "        for ch in s:",
+    "            c = ord(ch) - 97",
+    "            for other in chars:",
+    "                if other == c:",
+    "                    continue",
+    "                diff[c][other] += 1  # <- [NEW] 將目前字元視為多數字元並遞增次數差",
+    "                diff_with_b[c][other] += 1  # <- [NEW] 遇到多數字元時延伸已包含少數字元的子字串差值",
+    "                if diff_with_b[c][other] > ans:",
+    "                    ans = diff_with_b[c][other]",
+    "",
+    "                diff[other][c] -= 1",
+    "                diff_with_b[other][c] = diff[other][c]  # <- [NEW] 目前字元為少數字元，直接承接目前差值作為合法含少數字元狀態",
+    "                if diff[other][c] < 0:  # <- [NEW] 若次數差為負則歸零以重啟下一輪 Kadane 狀態",
+    "                    diff[other][c] = 0",
+    "                if diff_with_b[other][c] > ans:",
+    "                    ans = diff_with_b[other][c]",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def largestVariance(self, s: str) -> int:\n        chars = sorted({ord(ch) - 97 for ch in s})\n        if len(chars) < 2:\n            return 0\n        neg_inf = -len(s) - 1\n        [[new|diff = [[0] * 26 for _ in range(26)]|Track max count(a) - count(b) ending here for each pair|維護每個字元對以目前位置結尾的最大次數差]]\n        [[new|diff_with_b = [[neg_inf] * 26 for _ in range(26)]|Track max count(a) - count(b) ending here with at least one b|維護每個字元對至少包含一個少數字元的最大次數差]]\n        ans = 0\n        for ch in s:\n            c = ord(ch) - 97\n            for other in chars:\n                if other == c:\n                    continue\n                [[new|diff[c][other] += 1|Treat current char as majority char and increment diff|將目前字元視為多數字元並遞增次數差]]\n                [[new|diff_with_b[c][other] += 1|Extend subarray already containing minority char when seeing majority char|遇到多數字元時延伸已包含少數字元的子字串差值]]\n                if diff_with_b[c][other] > ans:\n                    ans = diff_with_b[c][other]\n\n                diff[other][c] -= 1\n                [[new|diff_with_b[other][c] = diff[other][c]|Current char is minority char so adopt current diff as valid state|目前字元為少數字元，直接承接目前差值作為合法含少數字元狀態]]\n                [[new|if diff[other][c] < 0:|Reset negative diff to zero for next Kadane step|若次數差為負則歸零以重啟下一輪 Kadane 狀態]]\n                    diff[other][c] = 0\n                if diff_with_b[other][c] > ans:\n                    ans = diff_with_b[other][c]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aababbb"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abcde"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aaaa"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "ab"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "baaaa"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "aaaab"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abbbbbba"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "aab"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "bba"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aabbbbbbaa"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "lripaa"
+      },
+      "expected": 1
+    }
+  ]
+}

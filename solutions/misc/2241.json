@@ -1,0 +1,169 @@
+{
+  "problemId": 2241,
+  "titleSlug": "design-an-atm-machine",
+  "title": "Design an ATM Machine",
+  "titleZh": "設計一個 ATM 機器",
+  "difficulty": "Medium",
+  "rating": 1616.2,
+  "contest": "Biweekly Contest 76",
+  "leetcodeUrl": "https://leetcode.com/problems/design-an-atm-machine/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "DENOMS": "依序對應 20、50、100、200、500 五種面額的常數元組",
+    "self.counts": "各面額紙鈔目前的庫存張數陣列",
+    "banknotesCount": "單次存款時各面額存入的紙鈔張數",
+    "amount": "欲提領的金額，過程中同步遞減為剩餘未湊齊金額",
+    "used": "本次提款預計從各面額取出的紙鈔張數",
+    "take": "目前面額最多可取出的紙鈔張數"
+  },
+  "complexity": {
+    "time": "O(1) per deposit and withdraw (fixed 5 denominations)",
+    "space": "O(1) to store counts for 5 denominations"
+  },
+  "summary": "以固定長度為 5 的陣列 self.counts 記錄 20、50、100、200、500 五種面額紙鈔的庫存張數。執行 deposit(banknotesCount) 時，直接將各面額存入張數累加至 self.counts。執行 withdraw(amount) 時，依題目貪心規則從最大面額（索引 4）往最小面額（索引 0）依序計算該面額可取張數 take = min(self.counts[i], amount // DENOMS[i])，並記錄於暫存陣列 used 同時扣除剩餘金額。若遍歷結束後剩餘 amount 不為 0，代表無法以貪心策略湊出目標金額，直接回傳 [-1] 且不更動 self.counts；唯有在 amount == 0 時才正式從 self.counts 扣除 used 並回傳。因面額種類固定為 5，每次操作時間與空間複雜度皆為 O(1)。",
+  "entryPoint": "ATM",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class ATM:",
+    "    DENOMS = (20, 50, 100, 200, 500)  # <- [NEW] 依序對應五種固定面額的紙鈔",
+    "",
+    "    def __init__(self) -> None:",
+    "        self.counts: List[int] = [0] * 5  # <- [NEW] 記錄各面額紙鈔目前的庫存張數",
+    "",
+    "    def deposit(self, banknotesCount: List[int]) -> None:",
+    "        for i, count in enumerate(banknotesCount):",
+    "            self.counts[i] += count",
+    "",
+    "    def withdraw(self, amount: int) -> List[int]:",
+    "        used = [0] * 5",
+    "        for i in range(4, -1, -1):  # <- [NEW] 由最大面額往最小面額貪心選取紙鈔",
+    "            take = min(self.counts[i], amount // self.DENOMS[i])  # <- [NEW] 在庫存與剩餘金額限制內盡可能多取該面額紙鈔",
+    "            used[i] = take",
+    "            amount -= take * self.DENOMS[i]",
+    "        if amount != 0:  # <- [NEW] 若無法湊滿金額則放棄且不更動庫存狀態",
+    "            return [-1]",
+    "        for i in range(5):",
+    "            self.counts[i] -= used[i]",
+    "        return used"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass ATM:\n    [[new|DENOMS = (20, 50, 100, 200, 500)|Five fixed banknote denominations in ascending order|依序對應五種固定面額的紙鈔]]\n\n    def __init__(self) -> None:\n        [[new|self.counts: List[int] = [0] * 5|Track available count for each denomination|記錄各面額紙鈔目前的庫存張數]]\n\n    def deposit(self, banknotesCount: List[int]) -> None:\n        for i, count in enumerate(banknotesCount):\n            self.counts[i] += count\n\n    def withdraw(self, amount: int) -> List[int]:\n        used = [0] * 5\n        [[new|for i in range(4, -1, -1):|Greedily pick banknotes from largest to smallest denomination|由最大面額往最小面額貪心選取紙鈔]]\n            [[new|take = min(self.counts[i], amount // self.DENOMS[i])|Take as many notes as available without exceeding remaining amount|在庫存與剩餘金額限制內盡可能多取該面額紙鈔]]\n            used[i] = take\n            amount -= take * self.DENOMS[i]\n        [[new|if amount != 0:|Reject without modifying ATM counts if exact amount cannot be formed|若無法湊滿金額則放棄且不更動庫存狀態]]\n            return [-1]\n        for i in range(5):\n            self.counts[i] -= used[i]\n        return used\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ATM",
+          "deposit",
+          "withdraw",
+          "deposit",
+          "withdraw",
+          "withdraw"
+        ],
+        "args": [
+          [],
+          [[0, 0, 1, 2, 1]],
+          [600],
+          [[0, 1, 0, 1, 1]],
+          [600],
+          [550]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        [0, 0, 1, 0, 1],
+        null,
+        [-1],
+        [0, 1, 0, 0, 1]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ATM",
+          "withdraw",
+          "deposit",
+          "withdraw",
+          "withdraw",
+          "withdraw"
+        ],
+        "args": [
+          [],
+          [20],
+          [[2, 1, 0, 0, 0]],
+          [30],
+          [70],
+          [20]
+        ]
+      },
+      "expected": [
+        null,
+        [-1],
+        null,
+        [-1],
+        [1, 1, 0, 0, 0],
+        [1, 0, 0, 0, 0]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ATM",
+          "deposit",
+          "withdraw",
+          "withdraw",
+          "withdraw"
+        ],
+        "args": [
+          [],
+          [[0, 0, 0, 3, 1]],
+          [600],
+          [400],
+          [500]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        [-1],
+        [0, 0, 0, 2, 0],
+        [0, 0, 0, 0, 1]
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "ATM",
+          "deposit",
+          "withdraw",
+          "withdraw"
+        ],
+        "args": [
+          [],
+          [[1000000000, 1000000000, 1000000000, 1000000000, 1000000000]],
+          [1000000000],
+          [870]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        [0, 0, 0, 0, 2000000],
+        [1, 1, 1, 1, 1]
+      ]
+    }
+  ]
+}

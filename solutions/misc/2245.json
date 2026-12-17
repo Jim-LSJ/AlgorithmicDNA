@@ -1,0 +1,180 @@
+{
+  "problemId": 2245,
+  "titleSlug": "maximum-trailing-zeros-in-a-cornered-path",
+  "title": "Maximum Trailing Zeros in a Cornered Path",
+  "titleZh": "轉角路徑的乘積中最多能有幾個尾隨零",
+  "difficulty": "Medium",
+  "rating": 2036.7,
+  "contest": "Weekly Contest 289",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-trailing-zeros-in-a-cornered-path/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的二維正整數矩陣",
+    "m": "矩陣的列數",
+    "n": "矩陣的欄數",
+    "val": "待分解質因數的正整數",
+    "factor": "要統計次方的質因數（2 或 5）",
+    "cnt": "目標質因數在該數中出現的次數",
+    "row2": "每列的質因數 2 橫向前綴和陣列",
+    "row5": "每列的質因數 5 橫向前綴和陣列",
+    "col2": "每欄的質因數 2 縱向前綴和陣列",
+    "col5": "每欄的質因數 5 縱向前綴和陣列",
+    "r": "目前處理或枚舉的列索引",
+    "c": "目前處理或枚舉的欄索引",
+    "c2": "當前格子數值的質因數 2 個數",
+    "c5": "當前格子數值的質因數 5 個數",
+    "ans": "轉角路徑乘積中可達成的最大尾隨零個數",
+    "left2": "當前位置向左（含轉角）的質因數 2 總數",
+    "left5": "當前位置向左（含轉角）的質因數 5 總數",
+    "right2": "當前位置向右（含轉角）的質因數 2 總數",
+    "right5": "當前位置向右（含轉角）的質因數 5 總數",
+    "up2": "當前位置向上（不含轉角）的質因數 2 總數",
+    "up5": "當前位置向上（不含轉角）的質因數 5 總數",
+    "down2": "當前位置向下（不含轉角）的質因數 2 總數",
+    "down5": "當前位置向下（不含轉角）的質因數 5 總數",
+    "h2": "所選橫向臂（左或右）的質因數 2 總數",
+    "h5": "所選橫向臂（左或右）的質因數 5 總數",
+    "v2": "所選縱向臂（上或下）的質因數 2 總數",
+    "v5": "所選縱向臂（上或下）的質因數 5 總數"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "採用橫向與縱向一維前綴和搭配轉角枚舉（Row/Column 1D Prefix Sum + Corner Enumeration）。乘積的尾隨零數量等於路徑上所有數值的質因數 2 總數與質因數 5 總數之較小值；由於矩陣中所有元素皆為正整數，將轉角路徑的橫向臂與縱向臂各自延伸至矩陣邊界必不會減少質因數個數，且無轉彎的直線路徑也被涵蓋於四種 L 形路徑中。演算法先預處理每格的質因數 2 與 5 個數，並建立每列的橫向前綴和與每欄的縱向前綴和；接著枚舉每個格子 (r, c) 作為轉角，取包含轉角的左、右橫向區間與不含轉角的上、下縱向區間，避免重複計算轉角本身，在 O(1) 時間內評估四種 L 形組合並更新答案。時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "maxTrailingZeros",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxTrailingZeros(self, grid: List[List[int]]) -> int:",
+    "        m = len(grid)",
+    "        n = len(grid[0])",
+    "",
+    "        def count_factor(val: int, factor: int) -> int:",
+    "            cnt = 0",
+    "            while val % factor == 0:",
+    "                val //= factor",
+    "                cnt += 1",
+    "            return cnt",
+    "",
+    "        row2 = [[0] * (n + 1) for _ in range(m)]",
+    "        row5 = [[0] * (n + 1) for _ in range(m)]",
+    "        col2 = [[0] * n for _ in range(m + 1)]",
+    "        col5 = [[0] * n for _ in range(m + 1)]",
+    "",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                c2 = count_factor(grid[r][c], 2)  # <- [NEW] 計算每格的質因數 2 個數，尾隨零數量由質因數 2 與 5 的較小總數決定",
+    "                c5 = count_factor(grid[r][c], 5)",
+    "                row2[r][c + 1] = row2[r][c] + c2  # <- [NEW] 建立每列的質因數 2 橫向一維前綴和",
+    "                row5[r][c + 1] = row5[r][c] + c5",
+    "                col2[r + 1][c] = col2[r][c] + c2  # <- [NEW] 建立每欄的質因數 2 縱向一維前綴和",
+    "                col5[r + 1][c] = col5[r][c] + c5",
+    "",
+    "        ans = 0",
+    "        for r in range(m):",
+    "            for c in range(n):",
+    "                left2 = row2[r][c + 1]  # <- [NEW] 左側區間包含轉角 (r, c)，與不含轉角的縱向區間互補避免重複計算",
+    "                left5 = row5[r][c + 1]",
+    "                right2 = row2[r][n] - row2[r][c]  # <- [NEW] 右側區間包含轉角 (r, c) 並延伸至右邊界",
+    "                right5 = row5[r][n] - row5[r][c]",
+    "                up2 = col2[r][c]  # <- [NEW] 上方區間不含轉角 (r, c)，避免重複計算轉角格子的質因數",
+    "                up5 = col5[r][c]",
+    "                down2 = col2[m][c] - col2[r + 1][c]  # <- [NEW] 下方區間不含轉角 (r, c) 並延伸至下邊界",
+    "                down5 = col5[m][c] - col5[r + 1][c]",
+    "                for h2, h5 in ((left2, left5), (right2, right5)):",
+    "                    for v2, v5 in ((up2, up5), (down2, down5)):",
+    "                        ans = max(ans, min(h2 + v2, h5 + v5))  # <- [NEW] 枚舉四種 L 形轉角組合並以質因數 2 與 5 總數的較小值更新最大尾隨零數",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxTrailingZeros(self, grid: List[List[int]]) -> int:\n        m = len(grid)\n        n = len(grid[0])\n\n        def count_factor(val: int, factor: int) -> int:\n            cnt = 0\n            while val % factor == 0:\n                val //= factor\n                cnt += 1\n            return cnt\n\n        row2 = [[0] * (n + 1) for _ in range(m)]\n        row5 = [[0] * (n + 1) for _ in range(m)]\n        col2 = [[0] * n for _ in range(m + 1)]\n        col5 = [[0] * n for _ in range(m + 1)]\n\n        for r in range(m):\n            for c in range(n):\n                [[new|c2 = count_factor(grid[r][c], 2)|Count prime factor 2 in each cell since trailing zeros equal min(twos, fives)|計算每格的質因數 2 個數，尾隨零數量由質因數 2 與 5 的較小總數決定]]\n                c5 = count_factor(grid[r][c], 5)\n                [[new|row2[r][c + 1] = row2[r][c] + c2|Build 1D horizontal prefix sums of factor 2 along each row|建立每列的質因數 2 橫向一維前綴和]]\n                row5[r][c + 1] = row5[r][c] + c5\n                [[new|col2[r + 1][c] = col2[r][c] + c2|Build 1D vertical prefix sums of factor 2 along each column|建立每欄的質因數 2 縱向一維前綴和]]\n                col5[r + 1][c] = col5[r][c] + c5\n\n        ans = 0\n        for r in range(m):\n            for c in range(n):\n                [[new|left2 = row2[r][c + 1]|Left arm includes corner (r, c) so vertical arms exclude it to avoid double-counting|左側區間包含轉角 (r, c)，與不含轉角的縱向區間互補避免重複計算]]\n                left5 = row5[r][c + 1]\n                [[new|right2 = row2[r][n] - row2[r][c]|Right arm includes corner (r, c) and extends to the right border|右側區間包含轉角 (r, c) 並延伸至右邊界]]\n                right5 = row5[r][n] - row5[r][c]\n                [[new|up2 = col2[r][c]|Upward arm excludes corner (r, c) to prevent double-counting its factors|上方區間不含轉角 (r, c)，避免重複計算轉角格子的質因數]]\n                up5 = col5[r][c]\n                [[new|down2 = col2[m][c] - col2[r + 1][c]|Downward arm excludes corner (r, c) and extends to the bottom border|下方區間不含轉角 (r, c) 並延伸至下邊界]]\n                down5 = col5[m][c] - col5[r + 1][c]\n                for h2, h5 in ((left2, left5), (right2, right5)):\n                    for v2, v5 in ((up2, up5), (down2, down5)):\n                        [[new|ans = max(ans, min(h2 + v2, h5 + v5))|Evaluate all 4 L-shaped turn combinations and update max trailing zeros|枚舉四種 L 形轉角組合並以質因數 2 與 5 總數的較小值更新最大尾隨零數]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [23, 17, 15, 3, 20],
+          [8, 1, 20, 27, 11],
+          [9, 4, 6, 2, 21],
+          [40, 9, 1, 10, 6],
+          [22, 7, 4, 5, 3]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [4, 3, 2],
+          [7, 6, 1],
+          [8, 8, 8]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [1000]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [2, 5, 10, 4, 25]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [5],
+          [2],
+          [10],
+          [50]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [10, 1],
+          [1, 1]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 5, 1],
+          [2, 10, 25],
+          [1, 4, 1]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

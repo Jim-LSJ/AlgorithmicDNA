@@ -1,0 +1,127 @@
+{
+  "problemId": 2249,
+  "titleSlug": "count-lattice-points-inside-a-circle",
+  "title": "Count Lattice Points Inside a Circle",
+  "titleZh": "統計圓內格點數目",
+  "difficulty": "Medium",
+  "rating": 1602.7,
+  "contest": "Weekly Contest 290",
+  "leetcodeUrl": "https://leetcode.com/problems/count-lattice-points-inside-a-circle/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Geometry",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "circles": "輸入的圓心座標與半徑二維整數陣列",
+    "min_x": "所有圓涵蓋範圍的最小 x 座標",
+    "max_x": "所有圓涵蓋範圍的最大 x 座標",
+    "min_y": "所有圓涵蓋範圍的最小 y 座標",
+    "max_y": "所有圓涵蓋範圍的最大 y 座標",
+    "ans": "位於至少一個圓內的格點總數",
+    "y": "當前水平掃描線的 y 座標",
+    "diff": "記錄當前掃描線上各 x 區間覆蓋變化的差分陣列",
+    "cx": "當前圓的圓心 x 座標",
+    "cy": "當前圓的圓心 y 座標",
+    "r": "當前圓的半徑",
+    "dy": "掃描線與當前圓心的垂直距離差",
+    "dx": "當前圓在掃描線上可覆蓋的最大水平距離",
+    "cover": "當前格點被多少個圓覆蓋的累計計數",
+    "x": "當前掃描的格點 x 座標"
+  },
+  "complexity": {
+    "time": "O(Y * (n + X))",
+    "space": "O(X)"
+  },
+  "summary": "由於所有圓心座標與半徑皆不超過 100，格點的值域相當有限。本演算法採用逐列水平掃描搭配一維差分陣列，避免對每個格點重複檢查所有圓或使用龐大的雜湊集合去重。先計算所有圓的外接矩形範圍 [min_x, max_x] 與 [min_y, max_y]，接著枚舉每條水平掃描線 y。對於每個與該掃描線相交的圓 (cx, cy, r)，垂直距離差 dy = y - cy 滿足 dy^2 <= r^2，透過整數平方根 isqrt(r^2 - dy^2) 即可求得最大水平偏移量 dx，代表該圓覆蓋整數區間 [cx - dx, cx + dx]，並在差分陣列 diff 的起點與終點後一位分別加減 1。最後從 min_x 到 max_x 累加前綴覆蓋數 cover，凡是 cover > 0 的格點即計入答案並回傳。設 n 為圓的數量、X 與 Y 分別為覆蓋範圍的寬度與高度，時間複雜度為 O(Y * (n + X))，空間複雜度為 O(X)。",
+  "entryPoint": "countLatticePoints",
+  "devPreview": [
+    "from math import isqrt",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countLatticePoints(self, circles: List[List[int]]) -> int:",
+    "        min_x = min(cx - r for cx, _, r in circles)",
+    "        max_x = max(cx + r for cx, _, r in circles)",
+    "        min_y = min(cy - r for _, cy, r in circles)",
+    "        max_y = max(cy + r for _, cy, r in circles)",
+    "        ans = 0",
+    "        for y in range(min_y, max_y + 1):",
+    "            diff = [0] * (max_x + 2)  # <- [NEW] 初始化當前水平掃描線的差分陣列",
+    "            for cx, cy, r in circles:",
+    "                dy = y - cy",
+    "                if dy * dy <= r * r:",
+    "                    dx = isqrt(r * r - dy * dy)  # <- [NEW] 以整數平方根計算該圓在掃描線 y 上的最大水平偏移量",
+    "                    diff[cx - dx] += 1  # <- [NEW] 在差分陣列標記該圓覆蓋的 x 區間起點",
+    "                    diff[cx + dx + 1] -= 1  # <- [NEW] 在差分陣列標記該圓覆蓋的 x 區間終點後一位",
+    "            cover = 0",
+    "            for x in range(min_x, max_x + 1):",
+    "                cover += diff[x]",
+    "                if cover > 0:  # <- [NEW] 若覆蓋計數大於零則代表該格點位於至少一個圓內",
+    "                    ans += 1",
+    "        return ans"
+  ],
+  "annotatedCode": "from math import isqrt\nfrom typing import List\n\n\nclass Solution:\n    def countLatticePoints(self, circles: List[List[int]]) -> int:\n        min_x = min(cx - r for cx, _, r in circles)\n        max_x = max(cx + r for cx, _, r in circles)\n        min_y = min(cy - r for _, cy, r in circles)\n        max_y = max(cy + r for _, cy, r in circles)\n        ans = 0\n        for y in range(min_y, max_y + 1):\n            [[new|diff = [0] * (max_x + 2)|Initialize a difference array for the current horizontal scanline|初始化當前水平掃描線的差分陣列]]\n            for cx, cy, r in circles:\n                dy = y - cy\n                if dy * dy <= r * r:\n                    [[new|dx = isqrt(r * r - dy * dy)|Compute maximum horizontal offset on scanline y via integer square root|以整數平方根計算該圓在掃描線 y 上的最大水平偏移量]]\n                    [[new|diff[cx - dx] += 1|Mark the start of the covered x-interval in the difference array|在差分陣列標記該圓覆蓋的 x 區間起點]]\n                    [[new|diff[cx + dx + 1] -= 1|Mark one past the end of the covered x-interval in the difference array|在差分陣列標記該圓覆蓋的 x 區間終點後一位]]\n            cover = 0\n            for x in range(min_x, max_x + 1):\n                cover += diff[x]\n                [[new|if cover > 0:|Count the lattice point if covered by at least one circle|若覆蓋計數大於零則代表該格點位於至少一個圓內]]\n                    ans += 1\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "circles": [
+          [2, 2, 1]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "circles": [
+          [2, 2, 2],
+          [3, 4, 1]
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "circles": [
+          [2, 2, 1],
+          [2, 2, 1]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "circles": [
+          [1, 1, 1],
+          [5, 5, 1]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "circles": [
+          [3, 3, 2],
+          [3, 3, 1]
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "circles": [
+          [1, 1, 1],
+          [3, 1, 1]
+        ]
+      },
+      "expected": 9
+    }
+  ]
+}

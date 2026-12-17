@@ -1,0 +1,146 @@
+{
+  "problemId": 2218,
+  "titleSlug": "maximum-value-of-k-coins-from-piles",
+  "title": "Maximum Value of K Coins From Piles",
+  "titleZh": "從堆疊中取出 K 個硬幣的最大面值和",
+  "difficulty": "Hard",
+  "rating": 2157.6,
+  "contest": "Weekly Contest 286",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-value-of-k-coins-from-piles/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_1.py",
+  "variableMapping": {
+    "piles": "各硬幣堆由上至下的面值列表，每堆對應分組背包的一個群組",
+    "k": "必須恰好取出的硬幣總數，對應背包的最大容量",
+    "dp": "一維動態規劃陣列，索引 j 處記錄取出 j 個硬幣可獲得的最大總面值",
+    "cur_max": "目前已處理硬幣堆最多可取出的硬幣數上限，用於剪枝無效容量",
+    "pile": "目前迭代處理的單一硬幣堆",
+    "limit": "目前硬幣堆最多可取的硬幣數量，為該堆長度與目標數的較小值",
+    "prefix": "目前硬幣堆的前綴和陣列，記錄由頂部連續取出若干硬幣的累計面值",
+    "i": "建立前綴和時走訪目前硬幣堆的索引",
+    "j": "當前更新的總硬幣數容量，反向遍歷以確保每堆至多選取一種前綴方案",
+    "take": "從目前硬幣堆頂部連續取出的硬幣數量"
+  },
+  "complexity": {
+    "time": "O(k * S)",
+    "space": "O(k)"
+  },
+  "summary": "本題為最大化價值的分組 0/1 背包（Grouped 0/1 Knapsack）動態規劃問題：共有 n 個硬幣堆（n 個分組），從每一堆只能由頂部連續取出 0 到 min(len(pile), k) 個硬幣（每組至多選取一種取法），求恰好取出 k 個硬幣的最大總面值。延續背包模板 knapsack_1.py 的一維陣列結構，令 dp[j] 表示從目前已處理的硬幣堆中取出 j 個硬幣所能獲得的最大總面值，初始化為 0。外層逐一處理每個硬幣堆，先計算前 min(len(pile), k) 個硬幣的前綴和陣列 prefix，以在 O(1) 時間取得連續取 take 個硬幣的面值和，並維護目前可達的最大硬幣數 cur_max 以剪枝無效狀態。接著將容量 j 由 cur_max 反向遍歷至 1（確保讀取的是上一堆的狀態，避免同一堆被重複選取），內層枚舉從該堆取出的數量 take ∈ [1, min(limit, j)]，以 dp[j] = max(dp[j], dp[j - take] + prefix[take]) 進行狀態轉移。最終回傳 dp[k]。設 S 為所有硬幣堆的硬幣總數，時間複雜度為 O(k * S)，空間複雜度為 O(k)。",
+  "entryPoint": "maxValueOfCoins",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxValueOfCoins(self, piles: List[List[int]], k: int) -> int:",
+    "        dp = [0] * (k + 1)",
+    "        cur_max = 0",
+    "",
+    "        for pile in piles:",
+    "            limit = min(len(pile), k)",
+    "            prefix = [0] * (limit + 1)",
+    "            for i in range(limit):",
+    "                prefix[i + 1] = prefix[i] + pile[i]  # <- [NEW] 預先計算目前硬幣堆的前綴和，快速取得連續取幣的面值和",
+    "",
+    "            cur_max = min(k, cur_max + limit)  # <- [NEW] 維護目前已處理硬幣堆可達的最大取幣數上限以剪枝",
+    "            for j in range(cur_max, 0, -1):  # <- [MOD] 反向遍歷容量，確保每個硬幣堆至多選取一種取法（分組 0/1 背包）",
+    "                for take in range(1, min(limit, j) + 1):  # <- [NEW] 枚舉從目前硬幣堆頂部連續取出的硬幣數量",
+    "                    dp[j] = max(dp[j], dp[j - take] + prefix[take])  # <- [MOD] 改為最大化總面值，加上前綴和進行分組背包狀態轉移",
+    "",
+    "        return dp[k]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxValueOfCoins(self, piles: List[List[int]], k: int) -> int:\n        dp = [0] * (k + 1)\n        cur_max = 0\n\n        for pile in piles:\n            limit = min(len(pile), k)\n            prefix = [0] * (limit + 1)\n            for i in range(limit):\n                [[new|prefix[i + 1] = prefix[i] + pile[i]|Precompute prefix sums for the current pile to query top coin values in O(1)|預先計算目前硬幣堆的前綴和，快速取得連續取幣的面值和]]\n\n            [[new|cur_max = min(k, cur_max + limit)|Cap reachable coin count across processed piles to prune unreachable states|維護目前已處理硬幣堆可達的最大取幣數上限以剪枝]]\n            [[mod|for j in range(cur_max, 0, -1):|Iterate capacity backward so each pile group is used at most once (grouped 0/1 knapsack)|反向遍歷容量，確保每個硬幣堆至多選取一種取法（分組 0/1 背包）]]\n                [[new|for take in range(1, min(limit, j) + 1):|Enumerate the number of top coins taken from the current pile|枚舉從目前硬幣堆頂部連續取出的硬幣數量]]\n                    [[mod|dp[j] = max(dp[j], dp[j - take] + prefix[take])|Maximize total coin value using the prefix sum of chosen coins|改為最大化總面值，加上前綴和進行分組背包狀態轉移]]\n\n        return dp[k]\n",
+  "testCases": [
+    {
+      "input": {
+        "piles": [
+          [1, 100, 3],
+          [7, 8, 9]
+        ],
+        "k": 2
+      },
+      "expected": 101
+    },
+    {
+      "input": {
+        "piles": [
+          [100],
+          [100],
+          [100],
+          [100],
+          [100],
+          [100],
+          [1, 1, 1, 1, 1, 1, 700]
+        ],
+        "k": 7
+      },
+      "expected": 706
+    },
+    {
+      "input": {
+        "piles": [
+          [10, 20, 30]
+        ],
+        "k": 3
+      },
+      "expected": 60
+    },
+    {
+      "input": {
+        "piles": [
+          [10, 20, 30]
+        ],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "piles": [
+          [5],
+          [10],
+          [3]
+        ],
+        "k": 2
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "piles": [
+          [1, 1, 100],
+          [50, 50]
+        ],
+        "k": 3
+      },
+      "expected": 102
+    },
+    {
+      "input": {
+        "piles": [
+          [1, 1, 100],
+          [50, 50]
+        ],
+        "k": 2
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "piles": [
+          [1, 1, 100],
+          [50, 50]
+        ],
+        "k": 5
+      },
+      "expected": 202
+    }
+  ]
+}

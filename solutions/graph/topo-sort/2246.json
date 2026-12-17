@@ -1,0 +1,120 @@
+{
+  "problemId": 2246,
+  "titleSlug": "longest-path-with-different-adjacent-characters",
+  "title": "Longest Path With Different Adjacent Characters",
+  "titleZh": "相鄰字元不同的最長路徑",
+  "difficulty": "Hard",
+  "rating": 2126.4,
+  "contest": "Weekly Contest 289",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-path-with-different-adjacent-characters/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Tree",
+    "Depth-First Search",
+    "Graph Theory",
+    "Topological Sort"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "parent": "父節點陣列，記錄每個節點的父節點索引（根節點 0 為 -1）",
+    "s": "節點字元字串，每個索引對應樹上節點的字元",
+    "n": "樹上的節點總數",
+    "in_degree": "入度陣列，記錄每個節點尚未處理的子節點數量",
+    "i": "走訪節點以統計入度或篩選葉節點的迴圈索引",
+    "longest1": "記錄各節點向下延伸的最長有效單鏈邊數",
+    "longest2": "記錄各節點向下延伸的次長有效單鏈邊數",
+    "ans": "全域最長相鄰字元不同路徑的節點數",
+    "queue": "雙端佇列，存放目前入度歸零且可由下往上處理的節點",
+    "curr_node": "當前從佇列取出的節點索引",
+    "next_node": "當前節點的父節點索引",
+    "cand": "當前節點向上延伸至父節點的候選單鏈邊數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py），將每個子節點指向父節點視為有向邊，由葉節點自底向上進行樹上動態規劃，避免深層偏斜樹觸發遞迴深度上限。先統計各節點的子節點數量作為入度 in_degree，並將所有入度為 0 的葉節點加入佇列 queue，同時維護每個節點向下延伸的最長與次長有效單鏈邊數 longest1 與 longest2。當節點 curr_node 出列時，其所有子樹皆已計算完成，立即以 longest1[curr_node] + longest2[curr_node] + 1 更新全域最長路徑節點數 ans；若父節點存在且相鄰字元不同，則以 longest1[curr_node] + 1 更新父節點的前兩長單鏈，並在父節點入度歸零時加入佇列。最終回傳 ans。",
+  "entryPoint": "longestPath",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def longestPath(self, parent: List[int], s: str) -> int:",
+    "        n = len(parent)",
+    "        in_degree = [0] * n",
+    "        for i in range(1, n):",
+    "            in_degree[parent[i]] += 1",
+    "",
+    "        longest1, longest2 = [0] * n, [0] * n  # <- [NEW] 記錄各節點向下延伸的最長與次長有效單鏈邊數",
+    "        ans = 1",
+    "        queue = deque(i for i in range(n) if in_degree[i] == 0)",
+    "",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            ans = max(ans, longest1[curr_node] + longest2[curr_node] + 1)  # <- [NEW] 以經過當前節點的兩條最長有效單鏈更新全域最長路徑",
+    "            next_node = parent[curr_node]  # <- [MOD] 直接透過父節點陣列沿唯一向上邊推進以取代鄰接表走訪",
+    "            if next_node != -1:",
+    "                if s[curr_node] != s[next_node]:  # <- [NEW] 僅在相鄰節點字元不同時才將當前單鏈向上延伸",
+    "                    cand = longest1[curr_node] + 1",
+    "                    if cand > longest1[next_node]:",
+    "                        longest1[next_node], longest2[next_node] = cand, longest1[next_node]  # <- [NEW] 維護父節點向下延伸的前兩長有效單鏈",
+    "                    elif cand > longest2[next_node]:",
+    "                        longest2[next_node] = cand",
+    "                in_degree[next_node] -= 1",
+    "                if in_degree[next_node] == 0:",
+    "                    queue.append(next_node)",
+    "",
+    "        return ans  # <- [MOD] 回傳最長有效路徑的節點數以取代拓撲排序結果"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def longestPath(self, parent: List[int], s: str) -> int:\n        n = len(parent)\n        in_degree = [0] * n\n        for i in range(1, n):\n            in_degree[parent[i]] += 1\n\n        [[new|longest1, longest2 = [0] * n, [0] * n|Track the top two valid downward chain lengths from each node|記錄各節點向下延伸的最長與次長有效單鏈邊數]]\n        ans = 1\n        queue = deque(i for i in range(n) if in_degree[i] == 0)\n\n        while queue:\n            curr_node = queue.popleft()\n            [[new|ans = max(ans, longest1[curr_node] + longest2[curr_node] + 1)|Update global longest path using the two longest valid chains through curr_node|以經過當前節點的兩條最長有效單鏈更新全域最長路徑]]\n            [[mod|next_node = parent[curr_node]|Follow the single upward parent edge directly instead of iterating an adjacency list|直接透過父節點陣列沿唯一向上邊推進以取代鄰接表走訪]]\n            if next_node != -1:\n                [[new|if s[curr_node] != s[next_node]:|Extend chain upward only when adjacent nodes have different characters|僅在相鄰節點字元不同時才將當前單鏈向上延伸]]\n                    cand = longest1[curr_node] + 1\n                    if cand > longest1[next_node]:\n                        [[new|longest1[next_node], longest2[next_node] = cand, longest1[next_node]|Maintain the top two valid downward chains for the parent node|維護父節點向下延伸的前兩長有效單鏈]]\n                    elif cand > longest2[next_node]:\n                        longest2[next_node] = cand\n                in_degree[next_node] -= 1\n                if in_degree[next_node] == 0:\n                    queue.append(next_node)\n\n        [[mod|return ans|Return the maximum valid path length instead of topological order|回傳最長有效路徑的節點數以取代拓撲排序結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "parent": [-1, 0, 0, 1, 1, 2],
+        "s": "abacbe"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 0, 0],
+        "s": "aabc"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "parent": [-1],
+        "s": "z"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 1, 2, 3],
+        "s": "aaaaa"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 1, 1, 2, 3],
+        "s": "aabccb"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "s": "ababababab"
+      },
+      "expected": 10
+    }
+  ]
+}

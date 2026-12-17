@@ -1,0 +1,177 @@
+{
+  "problemId": 2250,
+  "titleSlug": "count-number-of-rectangles-containing-each-point",
+  "title": "Count Number of Rectangles Containing Each Point",
+  "titleZh": "統計包含每個點的矩形數目",
+  "difficulty": "Medium",
+  "rating": 1997.7,
+  "contest": "Weekly Contest 290",
+  "leetcodeUrl": "https://leetcode.com/problems/count-number-of-rectangles-containing-each-point/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Binary Indexed Tree",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "rectangles": "輸入的矩形陣列，每項為 [length, height]",
+    "points": "輸入的查詢點陣列，每項為 [x, y]",
+    "buckets": "依高度 1 到 100 分桶存放各矩形長度的二維串列",
+    "length": "單一矩形的長度（右界 x 座標）",
+    "height": "單一矩形的高度（上界 y 座標）",
+    "lengths": "單一高度桶中已遞增排序的矩形長度串列，對應下界二分模板中的 nums",
+    "nums": "下界二分搜尋函式的已排序整數串列參數",
+    "target": "下界二分搜尋的目標下限值，即查詢點的 x 座標",
+    "left": "半開區間 [left, right) 的左邊界索引，迴圈結束後指向首個大於等於 target 的位置",
+    "right": "半開區間 [left, right) 的不含端點右邊界索引，初始為 len(nums)",
+    "mid": "二分搜尋的中點索引",
+    "result": "記錄每個查詢點對應包含矩形數量的回傳串列",
+    "x": "查詢點的橫座標",
+    "y": "查詢點的縱座標",
+    "count": "累計包含當前查詢點的矩形總數",
+    "h": "枚舉所有滿足 h >= y 的矩形高度",
+    "idx": "該高度桶中首個長度大於等於 x 的矩形索引"
+  },
+  "complexity": {
+    "time": "O(N log N + M * H log N)",
+    "space": "O(N + H)"
+  },
+  "summary": "關鍵觀察在於題目限制矩形高度與查詢點縱座標皆極小（1 <= h, y <= 100），而長度與橫座標可達 10^9。因此可採用「高度分桶（Bucket Grouping）」搭配「下界二分搜尋（Lower Bound）」：先建立長度為 101 的分桶串列 buckets，將每個矩形的長度放入對應高度的桶中，並對每個桶內的長度遞增排序。查詢每個點 (x, y) 時，只需枚舉所有滿足 h >= y 的高度桶，對桶內有序長度套用下界二分搜尋模板找出首個長度大於等於 x 的索引 idx，則 len(lengths) - idx 即為該高度桶中包含點 (x, y) 的矩形數量，將各高度桶的結果加總即可。設 N 為矩形數、M 為查詢點數、H = 100 為最大高度，時間複雜度為 O(N log N + M * H log N)，空間複雜度為 O(N + H)。",
+  "entryPoint": "countRectangles",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countRectangles(self, rectangles: List[List[int]], points: List[List[int]]) -> List[int]:",
+    "        buckets = [[] for _ in range(101)]  # <- [NEW] 利用高度範圍 1..100 極小的特性，依高度分桶存放矩形長度",
+    "        for length, height in rectangles:",
+    "            buckets[height].append(length)",
+    "",
+    "        for lengths in buckets:",
+    "            lengths.sort()  # <- [NEW] 將每個高度桶內的矩形長度遞增排序，以支援後續二分搜尋",
+    "",
+    "        def lower_bound(nums: List[int], target: int) -> int:",
+    "            left, right = 0, len(nums)",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if nums[mid] < target:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        result: List[int] = []",
+    "        for x, y in points:",
+    "            count = 0",
+    "            for h in range(y, 101):  # <- [NEW] 僅需枚舉高度不小於 y 的桶（最多 100 個）",
+    "                lengths = buckets[h]",
+    "                if lengths:",
+    "                    idx = lower_bound(lengths, x)  # <- [MOD] 呼叫下界二分搜尋找出首個長度大於等於 x 的位置",
+    "                    count += len(lengths) - idx  # <- [NEW] 累加該高度桶中所有滿足 length >= x 的矩形數量",
+    "            result.append(count)",
+    "",
+    "        return result"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countRectangles(self, rectangles: List[List[int]], points: List[List[int]]) -> List[int]:\n        [[new|buckets = [[] for _ in range(101)]|Group rectangle lengths by height 1..100 since max height is tiny|利用高度範圍 1..100 極小的特性，依高度分桶存放矩形長度]]\n        for length, height in rectangles:\n            buckets[height].append(length)\n\n        for lengths in buckets:\n            [[new|lengths.sort()|Sort rectangle lengths in each height bucket for binary search|將每個高度桶內的矩形長度遞增排序，以支援後續二分搜尋]]\n\n        def lower_bound(nums: List[int], target: int) -> int:\n            left, right = 0, len(nums)\n            while left < right:\n                mid = left + (right - left) // 2\n                if nums[mid] < target:\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        result: List[int] = []\n        for x, y in points:\n            count = 0\n            [[new|for h in range(y, 101):|Only inspect buckets whose height is at least y (at most 100 buckets)|僅需枚舉高度不小於 y 的桶（最多 100 個）]]\n                lengths = buckets[h]\n                if lengths:\n                    [[mod|idx = lower_bound(lengths, x)|Find the first index with rectangle length >= x via lower bound binary search|呼叫下界二分搜尋找出首個長度大於等於 x 的位置]]\n                    [[new|count += len(lengths) - idx|Accumulate the number of rectangles in this bucket with length >= x|累加該高度桶中所有滿足 length >= x 的矩形數量]]\n            result.append(count)\n\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "rectangles": [
+          [1, 2],
+          [2, 3],
+          [2, 5]
+        ],
+        "points": [
+          [2, 1],
+          [1, 4]
+        ]
+      },
+      "expected": [2, 1]
+    },
+    {
+      "input": {
+        "rectangles": [
+          [1, 1],
+          [2, 2],
+          [3, 3]
+        ],
+        "points": [
+          [1, 3],
+          [1, 1]
+        ]
+      },
+      "expected": [1, 3]
+    },
+    {
+      "input": {
+        "rectangles": [
+          [1, 1],
+          [2, 2]
+        ],
+        "points": [
+          [3, 1],
+          [1, 3],
+          [3, 3]
+        ]
+      },
+      "expected": [0, 0, 0]
+    },
+    {
+      "input": {
+        "rectangles": [
+          [1000000000, 100],
+          [1000000000, 1],
+          [1, 100]
+        ],
+        "points": [
+          [1000000000, 100],
+          [1000000000, 1],
+          [1, 100],
+          [1, 1]
+        ]
+      },
+      "expected": [1, 2, 2, 3]
+    },
+    {
+      "input": {
+        "rectangles": [
+          [5, 3],
+          [1, 3],
+          [3, 3],
+          [2, 3],
+          [4, 3]
+        ],
+        "points": [
+          [1, 3],
+          [3, 3],
+          [5, 3],
+          [6, 3],
+          [3, 4],
+          [3, 1]
+        ]
+      },
+      "expected": [5, 3, 1, 0, 0, 3]
+    },
+    {
+      "input": {
+        "rectangles": [
+          [4, 7]
+        ],
+        "points": [
+          [4, 7],
+          [4, 1],
+          [1, 7],
+          [5, 7],
+          [4, 8]
+        ]
+      },
+      "expected": [1, 1, 1, 0, 0]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "problemId": 2258,
+  "titleSlug": "escape-the-spreading-fire",
+  "title": "Escape the Spreading Fire",
+  "titleZh": "逃離火災",
+  "difficulty": "Hard",
+  "rating": 2346.6,
+  "contest": "Biweekly Contest 77",
+  "leetcodeUrl": "https://leetcode.com/problems/escape-the-spreading-fire/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "binary-search/solution-space",
+    "graph/bfs"
+  ],
+  "templateVariant": [
+    "patterns/binary-search/solution-space_2.py",
+    "patterns/graph/bfs_2.py"
+  ],
+  "variableMapping": {
+    "grid": "輸入的 m x n 網格，0 代表草地、1 代表火焰、2 代表牆壁",
+    "rows": "網格的列數 m",
+    "cols": "網格的行數 n",
+    "directions": "上下左右四個相鄰方向的座標偏移量",
+    "inf": "代表火焰永遠無法抵達的時間上限與安全逃脫常數 10^9",
+    "fire_time": "二維陣列，記錄火焰最早蔓延至每一格的分鐘數",
+    "level": "多源逐層 BFS 當前正在擴展的火焰格子清單（對應 bfs_2 的 level）",
+    "next_level": "下一分鐘將被火焰蔓延到的相鄰草地清單（對應 bfs_2 的 next_level）",
+    "time": "多源 BFS 模擬火焰蔓延的經過分鐘數",
+    "is_feasible": "單調可行性驗算函式，檢查在起點停留 wait 分鐘後能否安全抵達安全屋",
+    "wait": "候選的起點停留分鐘數",
+    "visited": "單次人員 BFS 的已走訪標記矩陣（對應 bfs_2 的 visited）",
+    "curr": "人員逐層 BFS 當前分鐘所在的位置清單",
+    "next_curr": "人員下一分鐘可安全移動到的相鄰位置清單",
+    "t": "人員移動的當前絕對時間（起始為 wait）",
+    "low": "二分搜尋的停留時間下界 0（對應 solution-space_2 的 low）",
+    "high": "二分搜尋的停留時間上界 m * n，用於偵測火焰永不阻擋的情況（對應 solution-space_2 的 high）",
+    "left": "半開區間 [left, right) 的左邊界（對應 solution-space_2 的 left）",
+    "right": "半開區間 [left, right) 的右邊界（對應 solution-space_2 的 right）",
+    "mid": "當前二分測試的候選停留分鐘數（對應 solution-space_2 的 mid）",
+    "ans": "二分搜尋收斂後求得的最大可行停留時間，-1 代表無法逃脫"
+  },
+  "complexity": {
+    "time": "O(m * n * log(m * n))",
+    "space": "O(m * n)"
+  },
+  "summary": "本題為組合模板題（binary-search/solution-space + graph/bfs）：要求在起點 (0, 0) 最多能停留幾分鐘，仍可安全抵達右下角安全屋 (m - 1, n - 1)。第一階段套用逐層廣度優先搜尋模板（bfs_2），將所有初始火焰格作為多源起點向外擴展，預先計算每個格子最早著火的時間 fire_time（無法蔓延處為 10^9）。由於停留時間越短越容易逃脫，可行性對停留分鐘數具有單調性，因此第二階段套用最大值解空間二分搜尋模板（solution-space_2），在 [0, m * n] 區間內二分搜尋最大可行停留時間。驗算函式 is_feasible(wait) 同樣以逐層 BFS 模擬人員於第 wait 分鐘出發：起點必須滿足 wait < fire_time[0][0]，移動至一般草地格需嚴格早於著火時間（t < fire_time[nr][nc]），唯獨抵達安全屋 (m - 1, n - 1) 時允許與火焰同分鐘到達（t <= fire_time[nr][nc]）。若連停留 m * n 分鐘仍可行，代表存在完全不受火焰波及的安全路徑，回傳 10^9；若停留 0 分鐘皆不可行，二分結果 left - 1 自然回傳 -1。",
+  "entryPoint": "maximumMinutes",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumMinutes(self, grid: List[List[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "        inf = 10**9",
+    "",
+    "        fire_time = [[inf] * cols for _ in range(rows)]  # <- [NEW] 記錄火焰最早蔓延至每一格的時間，預設為無法抵達的 10^9",
+    "        level = []",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if grid[r][c] == 1:  # <- [MOD] 收集所有初始火焰格作為多源逐層 BFS 的起始層",
+    "                    fire_time[r][c] = 0",
+    "                    level.append((r, c))",
+    "",
+    "        time = 0",
+    "        while level:",
+    "            next_level = []",
+    "            time += 1",
+    "            for r, c in level:",
+    "                for dr, dc in directions:",
+    "                    nr, nc = r + dr, c + dc",
+    "                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0 and fire_time[nr][nc] == inf:  # <- [MOD] 僅向未著火的四方向相鄰草地蔓延並寫入著火時間",
+    "                        fire_time[nr][nc] = time",
+    "                        next_level.append((nr, nc))",
+    "            level = next_level",
+    "",
+    "        def is_feasible(wait: int) -> bool:",
+    "            if wait >= fire_time[0][0]:  # <- [NEW] 若出發前或出發當下起點已著火，直接判定不可行",
+    "                return False",
+    "            visited = [[False] * cols for _ in range(rows)]",
+    "            visited[0][0] = True",
+    "            curr = [(0, 0)]",
+    "            t = wait",
+    "            while curr:",
+    "                next_curr = []",
+    "                t += 1",
+    "                for r, c in curr:",
+    "                    for dr, dc in directions:",
+    "                        nr, nc = r + dr, c + dc",
+    "                        if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0 and not visited[nr][nc]:",
+    "                            if nr == rows - 1 and nc == cols - 1:",
+    "                                if t <= fire_time[nr][nc]:  # <- [NEW] 抵達安全屋時允許與火焰在同一分鐘到達",
+    "                                    return True",
+    "                            elif t < fire_time[nr][nc]:  # <- [MOD] 經過一般草地格必須嚴格早於火焰抵達時間",
+    "                                visited[nr][nc] = True",
+    "                                next_curr.append((nr, nc))",
+    "                curr = next_curr",
+    "            return False",
+    "",
+    "        low, high = 0, rows * cols  # <- [MOD] 設定停留時間搜尋範圍 [0, m * n]，以上界 m * n 偵測永不著火路徑",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        ans = left - 1",
+    "        return inf if ans == high else ans  # <- [MOD] 若停留 m * n 分鐘仍可行則代表火焰無法阻擋，回傳 10^9"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumMinutes(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n        inf = 10**9\n\n        [[new|fire_time = [[inf] * cols for _ in range(rows)]|Track earliest fire arrival minute per cell, defaulting to unreachable 10^9|記錄火焰最早蔓延至每一格的時間，預設為無法抵達的 10^9]]\n        level = []\n        for r in range(rows):\n            for c in range(cols):\n                [[mod|if grid[r][c] == 1:|Collect all initial fire cells as the multi-source BFS starting layer|收集所有初始火焰格作為多源逐層 BFS 的起始層]]\n                    fire_time[r][c] = 0\n                    level.append((r, c))\n\n        time = 0\n        while level:\n            next_level = []\n            time += 1\n            for r, c in level:\n                for dr, dc in directions:\n                    nr, nc = r + dr, c + dc\n                    [[mod|if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0 and fire_time[nr][nc] == inf:|Spread fire 4-directionally only to unburned grass cells|僅向未著火的四方向相鄰草地蔓延並寫入著火時間]]\n                        fire_time[nr][nc] = time\n                        next_level.append((nr, nc))\n            level = next_level\n\n        def is_feasible(wait: int) -> bool:\n            [[new|if wait >= fire_time[0][0]:|Fail immediately if fire reaches the start cell before or upon leaving|若出發前或出發當下起點已著火，直接判定不可行]]\n                return False\n            visited = [[False] * cols for _ in range(rows)]\n            visited[0][0] = True\n            curr = [(0, 0)]\n            t = wait\n            while curr:\n                next_curr = []\n                t += 1\n                for r, c in curr:\n                    for dr, dc in directions:\n                        nr, nc = r + dr, c + dc\n                        if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 0 and not visited[nr][nc]:\n                            if nr == rows - 1 and nc == cols - 1:\n                                [[new|if t <= fire_time[nr][nc]:|Safehouse allows arriving at the exact same minute as fire|抵達安全屋時允許與火焰在同一分鐘到達]]\n                                    return True\n                            [[mod|elif t < fire_time[nr][nc]:|Intermediate grass cells require arriving strictly before fire|經過一般草地格必須嚴格早於火焰抵達時間]]\n                                visited[nr][nc] = True\n                                next_curr.append((nr, nc))\n                curr = next_curr\n            return False\n\n        [[mod|low, high = 0, rows * cols|Set wait search bounds to [0, m * n], using m * n as sentinel for fire-free paths|設定停留時間搜尋範圍 [0, m * n]，以上界 m * n 偵測永不著火路徑]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        ans = left - 1\n        [[mod|return inf if ans == high else ans|Return 10^9 when waiting m * n minutes is still feasible|若停留 m * n 分鐘仍可行則代表火焰無法阻擋，回傳 10^9]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [0, 2, 0, 0, 0, 0, 0],
+          [0, 0, 0, 2, 2, 1, 0],
+          [0, 2, 0, 0, 1, 2, 0],
+          [0, 0, 2, 2, 2, 0, 2],
+          [0, 0, 0, 0, 0, 0, 0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 0, 0],
+          [0, 1, 2, 0],
+          [0, 2, 0, 0]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 0],
+          [2, 2, 0],
+          [1, 2, 0]
+        ]
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 2, 0, 0, 0],
+          [0, 2, 0, 2, 0],
+          [0, 2, 1, 2, 0],
+          [0, 2, 2, 2, 0],
+          [0, 0, 0, 0, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 2],
+          [2, 0]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0],
+          [0, 0]
+        ]
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 1],
+          [0, 2, 2],
+          [0, 0, 0]
+        ]
+      },
+      "expected": 1
+    }
+  ]
+}

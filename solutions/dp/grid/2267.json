@@ -1,0 +1,175 @@
+{
+  "problemId": 2267,
+  "titleSlug": "check-if-there-is-a-valid-parentheses-string-path",
+  "title": "Check if There Is a Valid Parentheses String Path",
+  "titleZh": "檢查是否有合法括號字串路徑",
+  "difficulty": "Hard",
+  "rating": 2084.6,
+  "contest": "Weekly Contest 292",
+  "leetcodeUrl": "https://leetcode.com/problems/check-if-there-is-a-valid-parentheses-string-path/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix",
+    "Bracket Sequences"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m × n 括號矩陣，每個格子為 '(' 或 ')'",
+    "m": "矩陣的列數 len(grid)",
+    "n": "矩陣的欄數 len(grid[0])",
+    "dp": "大小為 m × n 的二維位元遮罩 DP 表，dp[i][j] 的第 k 位元為 1 表示走到 (i, j) 時可達成未配對左括號數 k",
+    "i": "目前遍歷的列索引",
+    "j": "目前遍歷的欄索引",
+    "prev": "前驅格子（上方、左方或兩者聯集）的可達餘額位元遮罩"
+  },
+  "complexity": {
+    "time": "O(m * n * (m + n))",
+    "space": "O(m * n * (m + n))"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）模板，並結合位元遮罩壓縮每一格所有可達的未配對左括號餘額。先進行快速剪枝：若路徑總長度 m + n - 1 為奇數，或起點為 ')'、終點為 '('，必不存在合法路徑而直接回傳 False。接著定義 dp[i][j] 為一個整數位元遮罩，第 k 位元為 1 代表存在從 (0, 0) 到 (i, j) 且途中餘額皆非負、最終未配對左括號數為 k 的路徑。起點 (0, 0) 的餘額為 1，故初始化為 1 << 1；轉移時將上方與左方的位元遮罩取位元 OR 合併，若目前格子為 '(' 則左移一位使所有可達餘額加一，若為 ')' 則右移一位使所有可達餘額減一並自動捨棄原本餘額為 0（會變為負數）的非法狀態。最後檢查終點 dp[m - 1][n - 1] 的第 0 位元是否為 1，即可判斷是否存在餘額歸零的合法括號路徑。演算法利用整數位元運算平行轉移所有餘額狀態，時間與空間複雜度皆為 O(m * n * (m + n))（實際以字組寬度加速）。",
+  "entryPoint": "hasValidPath",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def hasValidPath(self, grid: List[List[str]]) -> bool:",
+    "        m, n = len(grid), len(grid[0])",
+    "        if (m + n - 1) % 2 == 1 or grid[0][0] == \")\" or grid[m - 1][n - 1] == \"(\":  # <- [NEW] 提前剪枝：路徑長度為奇數，或起點為右括號、終點為左括號時必無合法路徑",
+    "            return False",
+    "",
+    "        dp = [[0] * n for _ in range(m)]",
+    "        dp[0][0] = 1 << 1  # <- [MOD] 以位元遮罩記錄所有可達的未配對左括號數，起點 (0, 0) 餘額為 1",
+    "",
+    "        for i in range(1, m):",
+    "            prev = dp[i - 1][0]",
+    "            dp[i][0] = prev << 1 if grid[i][0] == \"(\" else prev >> 1  # <- [MOD] 遇左括號左移一位使餘額加一，遇右括號右移一位使餘額減一並自動捨棄負餘額",
+    "        for j in range(1, n):",
+    "            prev = dp[0][j - 1]",
+    "            dp[0][j] = prev << 1 if grid[0][j] == \"(\" else prev >> 1",
+    "",
+    "        for i in range(1, m):",
+    "            for j in range(1, n):",
+    "                prev = dp[i - 1][j] | dp[i][j - 1]",
+    "                dp[i][j] = prev << 1 if grid[i][j] == \"(\" else prev >> 1  # <- [MOD] 合併上方與左方的可達餘額遮罩後，依目前格子的括號方向位移轉移",
+    "",
+    "        return bool(dp[m - 1][n - 1] & 1)  # <- [MOD] 檢查終點 (m - 1, n - 1) 的位元 0 是否為 1，即是否存在餘額歸零的合法路徑"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def hasValidPath(self, grid: List[List[str]]) -> bool:\n        m, n = len(grid), len(grid[0])\n        [[new|if (m + n - 1) % 2 == 1 or grid[0][0] == \")\" or grid[m - 1][n - 1] == \"(\":|Prune impossible grids where path length is odd or endpoints have invalid parentheses|提前剪枝：路徑長度為奇數，或起點為右括號、終點為左括號時必無合法路徑]]\n            return False\n\n        dp = [[0] * n for _ in range(m)]\n        [[mod|dp[0][0] = 1 << 1|Represent reachable open-parenthesis counts as a bitmask; start with balance 1 at (0, 0)|以位元遮罩記錄所有可達的未配對左括號數，起點 (0, 0) 餘額為 1]]\n\n        for i in range(1, m):\n            prev = dp[i - 1][0]\n            [[mod|dp[i][0] = prev << 1 if grid[i][0] == \"(\" else prev >> 1|Shift bitmask left on '(' to increment balances, or right on ')' to decrement and drop negative balances|遇左括號左移一位使餘額加一，遇右括號右移一位使餘額減一並自動捨棄負餘額]]\n        for j in range(1, n):\n            prev = dp[0][j - 1]\n            dp[0][j] = prev << 1 if grid[0][j] == \"(\" else prev >> 1\n\n        for i in range(1, m):\n            for j in range(1, n):\n                prev = dp[i - 1][j] | dp[i][j - 1]\n                [[mod|dp[i][j] = prev << 1 if grid[i][j] == \"(\" else prev >> 1|Transition merged bitmask from top and left by shifting according to the current parenthesis|合併上方與左方的可達餘額遮罩後，依目前格子的括號方向位移轉移]]\n\n        [[mod|return bool(dp[m - 1][n - 1] & 1)|Check whether balance 0 (bit 0) is reachable at the bottom-right cell|檢查終點 (m - 1, n - 1) 的位元 0 是否為 1，即是否存在餘額歸零的合法路徑]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [
+            "(",
+            "(",
+            "("
+          ],
+          [
+            ")",
+            "(",
+            ")"
+          ],
+          [
+            "(",
+            "(",
+            ")"
+          ],
+          [
+            "(",
+            "(",
+            ")"
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            ")",
+            ")"
+          ],
+          [
+            "(",
+            "("
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "("
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "(",
+            ")"
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "("
+          ],
+          [
+            ")"
+          ]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "(",
+            ")",
+            ")"
+          ],
+          [
+            ")",
+            ")",
+            ")"
+          ]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [
+            "(",
+            "(",
+            "("
+          ],
+          [
+            "(",
+            "(",
+            ")"
+          ]
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

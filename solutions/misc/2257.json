@@ -1,0 +1,168 @@
+{
+  "problemId": 2257,
+  "titleSlug": "count-unguarded-cells-in-the-grid",
+  "title": "Count Unguarded Cells in the Grid",
+  "titleZh": "統計網格圖中沒有被保衛的格子數",
+  "difficulty": "Medium",
+  "rating": 1708.7,
+  "contest": "Biweekly Contest 77",
+  "leetcodeUrl": "https://leetcode.com/problems/count-unguarded-cells-in-the-grid/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "m": "網格的總列數",
+    "n": "網格的總欄數",
+    "guards": "所有警衛所在座標的二維陣列",
+    "walls": "所有牆壁所在座標的二維陣列",
+    "grid": "記錄各格狀態的二維陣列（0 未受保護、1 受保護、2 警衛或牆壁）",
+    "r": "目前處理的列索引",
+    "c": "目前處理的欄索引",
+    "directions": "上下左右四個基本移動方向的偏移量元組",
+    "dr": "當前視線延伸的列方向增量",
+    "dc": "當前視線延伸的欄方向增量",
+    "nr": "視線延伸過程中的當前目標列索引",
+    "nc": "視線延伸過程中的當前目標欄索引",
+    "row": "最終統計時走訪的單一列",
+    "cell": "最終統計時走訪的單一格狀態值"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "採用網格狀態標記與四方向視線模擬演算法求解。先建立大小為 m x n 的二維陣列 grid，將所有格子初始化為 0（未佔用且未受保護），接著把所有警衛與牆壁的位置統一標記為 2，因為兩者皆為已被佔用的格子且都會阻擋視線。隨後針對每位警衛，分別向上、下、左、右四個方向延伸視線，只要目標索引仍在網格邊界內且不為 2，便將該格標記為 1（受保護）並繼續推進；即使遇到已標記為 1 的格子也不能提前停止，以免阻斷垂直方向的視線覆蓋。由於每個空位在水平與垂直方向上最多只會被來自四個方向的最近警衛各掃描一次，總走訪次數不超過 4 * m * n。最後統計網格中狀態仍為 0 的格子總數並回傳，時間與空間複雜度皆為 O(m * n)。",
+  "entryPoint": "countUnguarded",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countUnguarded(self, m: int, n: int, guards: List[List[int]], walls: List[List[int]]) -> int:",
+    "        grid = [[0] * n for _ in range(m)]  # <- [NEW] 初始化網格狀態：0 代表未受保護、1 代表受保護、2 代表障礙物",
+    "        for r, c in guards:",
+    "            grid[r][c] = 2  # <- [NEW] 將警衛標記為障礙物，因為警衛同樣會阻擋其他警衛的視線",
+    "        for r, c in walls:",
+    "            grid[r][c] = 2",
+    "",
+    "        directions = ((-1, 0), (1, 0), (0, -1), (0, 1))",
+    "        for r, c in guards:",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                while 0 <= nr < m and 0 <= nc < n and grid[nr][nc] != 2:  # <- [NEW] 沿該方向延伸視線，直到超出邊界或遇到牆壁與其他警衛為止",
+    "                    grid[nr][nc] = 1  # <- [NEW] 將視線可達的空位標記為受保護，且不阻斷垂直方向的視線延伸",
+    "                    nr += dr",
+    "                    nc += dc",
+    "",
+    "        return sum(cell == 0 for row in grid for cell in row)  # <- [NEW] 統計網格中仍維持狀態 0 的未佔用且未受保護格子總數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countUnguarded(self, m: int, n: int, guards: List[List[int]], walls: List[List[int]]) -> int:\n        [[new|grid = [[0] * n for _ in range(m)]|Initialize grid states: 0 unguarded, 1 guarded, 2 obstacle|初始化網格狀態：0 代表未受保護、1 代表受保護、2 代表障礙物]]\n        for r, c in guards:\n            [[new|grid[r][c] = 2|Mark guards as obstacles since they also block line of sight|將警衛標記為障礙物，因為警衛同樣會阻擋其他警衛的視線]]\n        for r, c in walls:\n            grid[r][c] = 2\n\n        directions = ((-1, 0), (1, 0), (0, -1), (0, 1))\n        for r, c in guards:\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                [[new|while 0 <= nr < m and 0 <= nc < n and grid[nr][nc] != 2:|Extend ray until hitting grid boundary, a wall, or another guard|沿該方向延伸視線，直到超出邊界或遇到牆壁與其他警衛為止]]\n                    [[new|grid[nr][nc] = 1|Mark visible empty cell as guarded without stopping perpendicular rays|將視線可達的空位標記為受保護，且不阻斷垂直方向的視線延伸]]\n                    nr += dr\n                    nc += dc\n\n        [[new|return sum(cell == 0 for row in grid for cell in row)|Count remaining unoccupied and unguarded cells|統計網格中仍維持狀態 0 的未佔用且未受保護格子總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "m": 4,
+        "n": 6,
+        "guards": [
+          [0, 0],
+          [1, 1],
+          [2, 3]
+        ],
+        "walls": [
+          [0, 1],
+          [2, 2],
+          [1, 4]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 3,
+        "guards": [
+          [1, 1]
+        ],
+        "walls": [
+          [0, 1],
+          [1, 0],
+          [2, 1],
+          [1, 2]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "m": 1,
+        "n": 5,
+        "guards": [
+          [0, 0]
+        ],
+        "walls": [
+          [0, 2]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "m": 5,
+        "n": 1,
+        "guards": [
+          [0, 0],
+          [4, 0]
+        ],
+        "walls": [
+          [2, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 2,
+        "guards": [
+          [0, 0]
+        ],
+        "walls": [
+          [1, 1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 3,
+        "guards": [
+          [0, 0],
+          [0, 1]
+        ],
+        "walls": [
+          [1, 0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 5,
+        "guards": [
+          [0, 0],
+          [0, 4]
+        ],
+        "walls": [
+          [0, 2]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

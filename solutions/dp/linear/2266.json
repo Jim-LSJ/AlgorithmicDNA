@@ -1,0 +1,111 @@
+{
+  "problemId": 2266,
+  "titleSlug": "count-number-of-texts",
+  "title": "Count Number of Texts",
+  "titleZh": "統計打字方案數",
+  "difficulty": "Medium",
+  "rating": 1856.9,
+  "contest": "Weekly Contest 292",
+  "leetcodeUrl": "https://leetcode.com/problems/count-number-of-texts/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "pressedKeys": "輸入的按鍵數字字串，僅包含 '2' 至 '9'",
+    "MOD": "題目要求的取餘常數 10**9 + 7",
+    "n": "按鍵字串長度",
+    "dp": "長度為 n + 1 的一維前綴 DP 陣列，dp[i] 表示前綴 pressedKeys[:i] 的合法打字方案數",
+    "i": "當前計算的前綴長度，範圍 1 至 n",
+    "ch": "當前前綴的最後一個按鍵字元 pressedKeys[i - 1]",
+    "max_press": "當前按鍵對應的字母數上限，'7' 與 '9' 為 4，其餘為 3",
+    "j": "往前檢查連續相同按鍵的切分起點索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維前綴動態規劃（dp/linear 的 linear_2 變體）計算所有可能的原始文字訊息總數。定義 dp[i] 為前綴 pressedKeys[:i] 可對應的合法打字方案數，並設基底 dp[0] = 1（空字串有 1 種對應方式）。遍歷前綴長度 i 從 1 至 n，令結尾按鍵為 ch = pressedKeys[i - 1]，根據手機九宮格鍵盤規則決定單一字母最多可連續按壓的次數 max_press：數字 '7' 與 '9' 對應 4 個字母，其餘按鍵對應 3 個字母。接著由索引 i - 1 往前最多回溯 max_press 步，只要 pressedKeys[j] 與 ch 相同，代表子字串 pressedKeys[j:i] 可合成單一字母，將 dp[j] 累加至 dp[i] 並對 10^9 + 7 取餘；一旦遇到不同按鍵便立即中斷迴圈。由於內層迴圈最多執行 4 次，整體時間複雜度為 O(n)，空間複雜度為 O(n)，最後回傳 dp[n]。",
+  "entryPoint": "countTexts",
+  "devPreview": [
+    "class Solution:",
+    "    def countTexts(self, pressedKeys: str) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(pressedKeys)",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改以整數陣列 dp[i] 記錄前綴 pressedKeys[:i] 的合法打字方案數，取代布林狀態",
+    "        dp[0] = 1",
+    "",
+    "        for i in range(1, n + 1):",
+    "            ch = pressedKeys[i - 1]",
+    "            max_press = 4 if ch in (\"7\", \"9\") else 3  # <- [NEW] 數字 '7' 與 '9' 對應 4 個字母，其餘按鍵對應 3 個字母，決定單字元最多連續按壓次數",
+    "            for j in range(i - 1, max(-1, i - max_press - 1), -1):  # <- [MOD] 改由 i - 1 往前最多回溯 max_press 步，檢查連續相同按鍵可切分出的結尾字母",
+    "                if pressedKeys[j] != ch:",
+    "                    break",
+    "                dp[i] = (dp[i] + dp[j]) % MOD  # <- [MOD] 累加每個合法切分點 j 對應的前綴方案數，並對 10^9 + 7 取餘",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "class Solution:\n    def countTexts(self, pressedKeys: str) -> int:\n        MOD = 10**9 + 7\n        n = len(pressedKeys)\n        [[mod|dp = [0] * (n + 1)|Store integer counts of valid texts for prefix pressedKeys[:i] instead of booleans|改以整數陣列 dp[i] 記錄前綴 pressedKeys[:i] 的合法打字方案數，取代布林狀態]]\n        dp[0] = 1\n\n        for i in range(1, n + 1):\n            ch = pressedKeys[i - 1]\n            [[new|max_press = 4 if ch in (\"7\", \"9\") else 3|Digits '7' and '9' map to 4 letters, while all other digits map to 3|數字 '7' 與 '9' 對應 4 個字母，其餘按鍵對應 3 個字母，決定單字元最多連續按壓次數]]\n            [[mod|for j in range(i - 1, max(-1, i - max_press - 1), -1):|Scan backward up to max_press positions to group consecutive identical digits|改由 i - 1 往前最多回溯 max_press 步，檢查連續相同按鍵可切分出的結尾字母]]\n                if pressedKeys[j] != ch:\n                    break\n                [[mod|dp[i] = (dp[i] + dp[j]) % MOD|Accumulate valid text counts from each valid split point modulo 10^9 + 7|累加每個合法切分點 j 對應的前綴方案數，並對 10^9 + 7 取餘]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "pressedKeys": "22233"
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "pressedKeys": "222222222222222222222222222222222222"
+      },
+      "expected": 82876089
+    },
+    {
+      "input": {
+        "pressedKeys": "2"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "pressedKeys": "2222"
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "pressedKeys": "7777"
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "pressedKeys": "77777"
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "pressedKeys": "2266622"
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "pressedKeys": "23456789"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "pressedKeys": "77779999"
+      },
+      "expected": 64
+    }
+  ]
+}
