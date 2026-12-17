@@ -1,0 +1,137 @@
+{
+  "problemId": 2242,
+  "titleSlug": "maximum-score-of-a-node-sequence",
+  "title": "Maximum Score of a Node Sequence",
+  "titleZh": "節點序列的最大得分",
+  "difficulty": "Hard",
+  "rating": 2304.3,
+  "contest": "Biweekly Contest 76",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-score-of-a-node-sequence/",
+  "officialTags": [
+    "Array",
+    "Graph Theory",
+    "Sorting",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "scores": "各節點的分數陣列",
+    "edges": "無向圖的邊清單",
+    "n": "圖中節點總數",
+    "top3": "各節點分數最高的前 3 個鄰居最小堆積清單，元素為 (分數, 節點編號)",
+    "node": "目前要更新鄰居紀錄的節點編號",
+    "neighbor": "與目標節點相鄰的鄰居節點編號",
+    "heap": "目標節點對應的容量上限 3 之最小堆積",
+    "item": "封裝鄰居分數與編號的二元組",
+    "u": "目前枚舉的中間邊左端點",
+    "v": "目前枚舉的中間邊右端點",
+    "ans": "目前求得的合法四節點序列最大總得分（無解時為 -1）",
+    "base": "中間邊兩端點的分數總和",
+    "score_a": "左端點候選鄰居的分數",
+    "a": "左端點候選鄰居的節點編號",
+    "score_b": "右端點候選鄰居的分數",
+    "b": "右端點候選鄰居的節點編號"
+  },
+  "complexity": {
+    "time": "O(V + E)",
+    "space": "O(V)"
+  },
+  "summary": "採用枚舉中間邊與每點保留前三大鄰居（Middle-Edge Enumeration + Top-3 Neighbors）。長度為 4 的合法簡單路徑可表示為 a - u - v - b；固定中間邊 (u, v) 後，端點 u 所需的鄰居 a 最多只會與 v 或 b 發生衝突，同理端點 v 所需的鄰居 b 最多只會與 u 或 a 衝突，因此在最佳解中，a 與 b 必然各自屬於 u 與 v 分數最高的前 3 個鄰居之中。建圖時為每個節點維護容量上限為 3 的最小堆積，僅保留分數最高的前 3 個鄰居；接著枚舉每條邊 (u, v) 作為中間邊，兩層迴圈組合 top3[u] 與 top3[v] 中兩兩互異的四個節點並更新最大得分，若不存在合法序列則回傳 -1。每條邊僅進行常數次堆積操作與最多 3 × 3 次配對檢查，時間複雜度為 O(V + E)，額外空間僅需儲存每個節點最多 3 筆鄰居資料，為 O(V)。",
+  "entryPoint": "maximumScore",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumScore(self, scores: List[int], edges: List[List[int]]) -> int:",
+    "        n = len(scores)",
+    "        top3 = [[] for _ in range(n)]  # <- [NEW] 每個節點僅保留分數最高的前 3 個鄰居，節省空間並確保足夠候選",
+    "",
+    "        def add_neighbor(node: int, neighbor: int) -> None:",
+    "            heap = top3[node]",
+    "            item = (scores[neighbor], neighbor)",
+    "            if len(heap) < 3:",
+    "                heapq.heappush(heap, item)",
+    "            elif item > heap[0]:  # <- [NEW] 當新鄰居分數高於目前第 3 名時，替換最小堆積頂端元素",
+    "                heapq.heapreplace(heap, item)",
+    "",
+    "        for u, v in edges:",
+    "            add_neighbor(u, v)",
+    "            add_neighbor(v, u)",
+    "",
+    "        ans = -1",
+    "        for u, v in edges:  # <- [NEW] 枚舉每條邊作為長度 4 節點序列的中間邊 u-v",
+    "            base = scores[u] + scores[v]",
+    "            for score_a, a in top3[u]:",
+    "                if a == v:  # <- [NEW] 略過與中間邊另一端點 v 重複的鄰居節點 a",
+    "                    continue",
+    "                for score_b, b in top3[v]:",
+    "                    if b != u and b != a:  # <- [NEW] 確保四個節點 a、u、v、b 兩兩互異以構成合法簡單路徑",
+    "                        ans = max(ans, base + score_a + score_b)  # <- [NEW] 更新合法四節點序列的最大總得分",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def maximumScore(self, scores: List[int], edges: List[List[int]]) -> int:\n        n = len(scores)\n        [[new|top3 = [[] for _ in range(n)]|Keep only the top 3 highest-scoring neighbors for each node|每個節點僅保留分數最高的前 3 個鄰居，節省空間並確保足夠候選]]\n\n        def add_neighbor(node: int, neighbor: int) -> None:\n            heap = top3[node]\n            item = (scores[neighbor], neighbor)\n            if len(heap) < 3:\n                heapq.heappush(heap, item)\n            [[new|elif item > heap[0]:|Evict the smallest of the top 3 when a higher-scoring neighbor arrives|當新鄰居分數高於目前第 3 名時，替換最小堆積頂端元素]]\n                heapq.heapreplace(heap, item)\n\n        for u, v in edges:\n            add_neighbor(u, v)\n            add_neighbor(v, u)\n\n        ans = -1\n        [[new|for u, v in edges:|Enumerate each edge as the middle edge u-v of a 4-node sequence|枚舉每條邊作為長度 4 節點序列的中間邊 u-v]]\n            base = scores[u] + scores[v]\n            for score_a, a in top3[u]:\n                [[new|if a == v:|Skip neighbor a if it coincides with the other middle endpoint v|略過與中間邊另一端點 v 重複的鄰居節點 a]]\n                    continue\n                for score_b, b in top3[v]:\n                    [[new|if b != u and b != a:|Ensure all four nodes a, u, v, b are pairwise distinct|確保四個節點 a、u、v、b 兩兩互異以構成合法簡單路徑]]\n                        [[new|ans = max(ans, base + score_a + score_b)|Update the maximum valid 4-node sequence score|更新合法四節點序列的最大總得分]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "scores": [5, 2, 9, 8, 4],
+        "edges": [[0, 1], [1, 2], [2, 3], [0, 2], [1, 3], [2, 4]]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "scores": [9, 20, 6, 4, 11, 12],
+        "edges": [[0, 3], [5, 3], [2, 4], [1, 3]]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "scores": [1, 2, 3, 4],
+        "edges": []
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "scores": [1, 2, 3, 4],
+        "edges": [[0, 1], [1, 2], [2, 3]]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "scores": [10, 10, 10, 10],
+        "edges": [[0, 1], [1, 2], [2, 0], [0, 3]]
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "scores": [100, 1, 1, 1, 100, 50],
+        "edges": [[0, 1], [1, 2], [2, 3], [1, 4], [2, 4], [1, 5], [2, 5]]
+      },
+      "expected": 202
+    },
+    {
+      "input": {
+        "scores": [100000000, 100000000, 100000000, 100000000],
+        "edges": [[0, 1], [1, 2], [2, 3]]
+      },
+      "expected": 400000000
+    },
+    {
+      "input": {
+        "scores": [1, 100, 2, 3, 99, 4],
+        "edges": [[0, 1], [0, 2], [2, 3], [3, 4], [1, 2], [2, 4]]
+      },
+      "expected": 204
+    }
+  ]
+}

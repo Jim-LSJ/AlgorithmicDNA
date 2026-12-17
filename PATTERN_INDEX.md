@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2236`
-- **Solved Problems**: `1715` (total solution entries: `1716`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `520`
+- **Next Problem ID**: `2243`
+- **Solved Problems**: `1720` (total solution entries: `1721`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `522`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -160,7 +160,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 825 | **Rating Avg (Min–Max)**: 1586 (1084–3018)
+- **Count**: 830 | **Rating Avg (Min–Max)**: 1587 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -987,3 +987,8 @@
 - [#2233 Maximum Product After K Increments](solutions/misc/2233.json) (Rating: 1685.5)
 - [#2234 Maximum Total Beauty of the Gardens](solutions/misc/2234.json) (Rating: 2561.5)
 - [#2235 Add Two Integers](solutions/misc/2235.json)
+- [#2236 Root Equals Sum of Children](solutions/misc/2236.json)
+- [#2239 Find Closest Number to Zero](solutions/misc/2239.json) (Rating: 1256.1)
+- [#2240 Number of Ways to Buy Pens and Pencils](solutions/misc/2240.json) (Rating: 1399.8)
+- [#2241 Design an ATM Machine](solutions/misc/2241.json) (Rating: 1616.2)
+- [#2242 Maximum Score of a Node Sequence](solutions/misc/2242.json) (Rating: 2304.3)
