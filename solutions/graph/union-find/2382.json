@@ -1,0 +1,144 @@
+{
+  "problemId": 2382,
+  "titleSlug": "maximum-segment-sum-after-removals",
+  "title": "Maximum Segment Sum After Removals",
+  "titleZh": "刪除操作後的最大區段和",
+  "difficulty": "Hard",
+  "rating": 2136.3,
+  "contest": "Biweekly Contest 85",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-segment-sum-after-removals/",
+  "officialTags": [
+    "Array",
+    "Union-Find",
+    "Prefix Sum",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "removeQueries": "依序指定每次要移除之元素索引的查詢陣列",
+    "n": "輸入陣列的長度，同時也是並查集的節點總數",
+    "parent": "並查集的父節點陣列，初始時每個節點各自指向自己",
+    "size": "每個連通分量的節點數陣列，用於按大小合併以維持樹高平衡",
+    "seg_sum": "每個連通分量的區段和陣列，0 代表該索引尚未還原，根節點處存放完整區段和",
+    "i": "並查集查詢或合併時的第一個節點索引，亦作為逆向遍歷查詢的迴圈索引",
+    "j": "並查集合併時的第二個節點索引",
+    "root_i": "第一個節點所屬連通分量的根節點索引",
+    "root_j": "第二個節點所屬連通分量的根節點索引",
+    "ans": "存放每次移除操作後最大區段和的結果陣列",
+    "max_sum": "逆向還原過程中目前出現過的最大區段和",
+    "idx": "當前逆向還原的元素索引",
+    "root": "當前還原元素合併鄰居後所屬連通分量的根節點索引"
+  },
+  "complexity": {
+    "time": "O(n * alpha(n))",
+    "space": "O(n)"
+  },
+  "summary": "直接模擬每次移除元素會不斷切分陣列，難以高效維護連通區段和；改用「時光倒流」思維，從最後一次移除狀態（全部元素皆為空，ans[n - 1] 必為 0）逆向處理 removeQueries，將移除操作轉換為逐步還原元素。利用搭配迭代路徑減半與按大小合併的並查集（Union-Find），以 seg_sum 記錄各連通分量的區段和（0 代表尚未還原）。每當逆向還原索引 idx 時，先將 seg_sum[idx] 設為 nums[idx]，再檢查左右相鄰索引 idx - 1 與 idx + 1 是否已還原並執行合併，同時於根節點累加區段和、更新全域最大區段和 max_sum，即可填入前一次移除後的答案 ans[i - 1]。由於每個元素僅還原一次且最多與左右相鄰區段各合併一次，整體時間複雜度為 O(n * alpha(n))，空間複雜度為 O(n)。",
+  "entryPoint": "maximumSegmentSum",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumSegmentSum(self, nums: List[int], removeQueries: List[int]) -> List[int]:",
+    "        n = len(nums)",
+    "        parent = [i for i in range(n)]",
+    "        size = [1] * n",
+    "        seg_sum = [0] * n  # <- [NEW] 記錄各連通分量的區段和（0 代表該索引仍處於移除狀態）",
+    "",
+    "        def find(i: int) -> int:",
+    "            while parent[i] != i:  # <- [MOD] 改用迭代路徑減半取代遞迴壓縮，避免 n = 10^5 長鏈觸發 RecursionError",
+    "                parent[i] = parent[parent[i]]",
+    "                i = parent[i]",
+    "            return i",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            root_i, root_j = find(i), find(j)",
+    "            if root_i == root_j:",
+    "                return",
+    "            if size[root_i] < size[root_j]:",
+    "                root_i, root_j = root_j, root_i",
+    "            parent[root_j] = root_i",
+    "            size[root_i] += size[root_j]",
+    "            seg_sum[root_i] += seg_sum[root_j]  # <- [MOD] 合併連通分量時，將子樹的區段和累加至新根節點",
+    "",
+    "        ans = [0] * n",
+    "        max_sum = 0",
+    "        for i in range(n - 1, 0, -1):  # <- [NEW] 逆向處理移除查詢改為逐步還原，因最後一次移除後的答案 ans[n - 1] 必為 0",
+    "            idx = removeQueries[i]",
+    "            seg_sum[idx] = nums[idx]  # <- [NEW] 啟用索引 idx 並以其自身數值初始化單一元素區段和",
+    "            if idx > 0 and seg_sum[idx - 1] > 0:  # <- [NEW] 若左側相鄰索引已還原，則將其與當前區段合併",
+    "                union(idx, idx - 1)",
+    "            if idx + 1 < n and seg_sum[idx + 1] > 0:  # <- [NEW] 若右側相鄰索引已還原，則將其與當前區段合併",
+    "                union(idx, idx + 1)",
+    "            root = find(idx)",
+    "            if seg_sum[root] > max_sum:",
+    "                max_sum = seg_sum[root]",
+    "            ans[i - 1] = max_sum  # <- [MOD] 記錄執行第 i - 1 次移除後當前的最大區段和",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumSegmentSum(self, nums: List[int], removeQueries: List[int]) -> List[int]:\n        n = len(nums)\n        parent = [i for i in range(n)]\n        size = [1] * n\n        [[new|seg_sum = [0] * n|Track each component's segment sum (0 means the index is still removed)|記錄各連通分量的區段和（0 代表該索引仍處於移除狀態）]]\n\n        def find(i: int) -> int:\n            [[mod|while parent[i] != i:|Use iterative path halving instead of recursion to prevent RecursionError when n = 10^5|改用迭代路徑減半取代遞迴壓縮，避免 n = 10^5 長鏈觸發 RecursionError]]\n                parent[i] = parent[parent[i]]\n                i = parent[i]\n            return i\n\n        def union(i: int, j: int) -> None:\n            root_i, root_j = find(i), find(j)\n            if root_i == root_j:\n                return\n            if size[root_i] < size[root_j]:\n                root_i, root_j = root_j, root_i\n            parent[root_j] = root_i\n            size[root_i] += size[root_j]\n            [[mod|seg_sum[root_i] += seg_sum[root_j]|Accumulate the merged component's segment sum onto the new root during union|合併連通分量時，將子樹的區段和累加至新根節點]]\n\n        ans = [0] * n\n        max_sum = 0\n        [[new|for i in range(n - 1, 0, -1):|Process removals in reverse as restorations since ans[n - 1] is always 0|逆向處理移除查詢改為逐步還原，因最後一次移除後的答案 ans[n - 1] 必為 0]]\n            idx = removeQueries[i]\n            [[new|seg_sum[idx] = nums[idx]|Activate index idx with its own value as a single-element segment|啟用索引 idx 並以其自身數值初始化單一元素區段和]]\n            [[new|if idx > 0 and seg_sum[idx - 1] > 0:|Merge with the left neighbor if it has already been restored|若左側相鄰索引已還原，則將其與當前區段合併]]\n                union(idx, idx - 1)\n            [[new|if idx + 1 < n and seg_sum[idx + 1] > 0:|Merge with the right neighbor if it has already been restored|若右側相鄰索引已還原，則將其與當前區段合併]]\n                union(idx, idx + 1)\n            root = find(idx)\n            if seg_sum[root] > max_sum:\n                max_sum = seg_sum[root]\n            [[mod|ans[i - 1] = max_sum|Record the maximum segment sum after the (i - 1)-th removal|記錄執行第 i - 1 次移除後當前的最大區段和]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 5, 6, 1],
+        "removeQueries": [0, 3, 2, 4, 1]
+      },
+      "expected": [14, 7, 2, 2, 0]
+    },
+    {
+      "input": {
+        "nums": [3, 2, 11, 1],
+        "removeQueries": [3, 2, 1, 0]
+      },
+      "expected": [16, 5, 3, 0]
+    },
+    {
+      "input": {
+        "nums": [7],
+        "removeQueries": [0]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "nums": [5, 5, 5, 5],
+        "removeQueries": [0, 1, 2, 3]
+      },
+      "expected": [15, 10, 5, 0]
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1000000000, 1000000000],
+        "removeQueries": [1, 0, 2]
+      },
+      "expected": [1000000000, 1000000000, 0]
+    },
+    {
+      "input": {
+        "nums": [4, 1, 9, 2, 8, 3],
+        "removeQueries": [2, 4, 0, 5, 1, 3]
+      },
+      "expected": [13, 5, 3, 2, 2, 0]
+    },
+    {
+      "input": {
+        "nums": [10, 20, 30, 40, 50],
+        "removeQueries": [2, 1, 3, 0, 4]
+      },
+      "expected": [90, 90, 50, 50, 0]
+    },
+    {
+      "input": {
+        "nums": [1, 100, 1, 100, 1],
+        "removeQueries": [1, 3, 2, 0, 4]
+      },
+      "expected": [102, 1, 1, 1, 0]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "problemId": 2381,
+  "titleSlug": "shifting-letters-ii",
+  "title": "Shifting Letters II",
+  "titleZh": "字母移位 II",
+  "difficulty": "Medium",
+  "rating": 1793.3,
+  "contest": "Biweekly Contest 85",
+  "leetcodeUrl": "https://leetcode.com/problems/shifting-letters-ii/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "由小寫英文字母組成的原始字串",
+    "shifts": "包含區間起點、終點與位移方向的二維陣列",
+    "n": "原始字串長度",
+    "diff": "記錄各區間位移變化的差分陣列",
+    "start": "當前移位區間的起始索引",
+    "end": "當前移位區間的結束索引",
+    "direction": "位移方向，1 表示正向移位，0 表示反向移位",
+    "delta": "單次操作對應的單位位移量（+1 或 -1）",
+    "res": "存放移位後字元的串列",
+    "curr_shift": "透過前綴和累計至當前索引的總淨位移量",
+    "idx": "遍歷原始字串的當前索引",
+    "ch": "原始字串於當前索引的字元",
+    "offset": "加上總淨位移量並對 26 取餘數後的字母位置"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n)"
+  },
+  "summary": "本題給定小寫英文字母字串 s 與多組區間移位操作 shifts，若直接逐一更新區間內每個字元，最壞時間複雜度將達 O(n * m) 而逾時。採用差分陣列與前綴和演算法即可優化至線性時間：先建立長度為 n + 1 的差分陣列 diff，逐一處理每組移位操作 [start, end, direction]，將正向移位（direction == 1）對應的變數 delta 設為 +1、反向移位（direction == 0）設為 -1，並僅在 diff[start] 加上 delta、於 diff[end + 1] 減去 delta，以 O(1) 時間標記整段區間的淨位移量。完成所有標記後，再由左至右掃描字串，利用變數 curr_shift 累加 diff[idx] 還原每個索引的總淨位移量，將字元轉換為 0 至 25 的數值後加上 curr_shift 並對 26 取餘數（Python 對負數取餘數會自動落於 0 至 25，能正確處理 'a' 反向繞回 'z' 與 'z' 正向繞回 'a' 的循環移位），最後將結果字元串接並回傳。設字串長度為 n、操作次數為 m，時間複雜度為 O(n + m)，空間複雜度為 O(n)。",
+  "entryPoint": "shiftingLetters",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def shiftingLetters(self, s: str, shifts: List[List[int]]) -> str:",
+    "        n = len(s)",
+    "        diff = [0] * (n + 1)  # <- [NEW] 初始化長度為 n + 1 的差分陣列以記錄各區間淨位移量",
+    "        for start, end, direction in shifts:",
+    "            delta = 1 if direction == 1 else -1",
+    "            diff[start] += delta  # <- [NEW] 於區間起點索引加上本次位移量",
+    "            diff[end + 1] -= delta  # <- [NEW] 於區間終點後一索引抵銷本次位移量",
+    "        res = []",
+    "        curr_shift = 0",
+    "        for idx, ch in enumerate(s):",
+    "            curr_shift += diff[idx]  # <- [NEW] 累加前綴和以取得索引 idx 的總淨位移量",
+    "            offset = (ord(ch) - ord(\"a\") + curr_shift) % 26  # <- [NEW] 計算移位並對 26 取餘數後的字母偏移位置",
+    "            res.append(chr(ord(\"a\") + offset))",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def shiftingLetters(self, s: str, shifts: List[List[int]]) -> str:\n        n = len(s)\n        [[new|diff = [0] * (n + 1)|Initialize a difference array of length n + 1 to record net range shifts|初始化長度為 n + 1 的差分陣列以記錄各區間淨位移量]]\n        for start, end, direction in shifts:\n            delta = 1 if direction == 1 else -1\n            [[new|diff[start] += delta|Add shift delta at the start index of the range|於區間起點索引加上本次位移量]]\n            [[new|diff[end + 1] -= delta|Cancel shift delta right after the end index of the range|於區間終點後一索引抵銷本次位移量]]\n        res = []\n        curr_shift = 0\n        for idx, ch in enumerate(s):\n            [[new|curr_shift += diff[idx]|Accumulate prefix sum to obtain the total net shift at idx|累加前綴和以取得索引 idx 的總淨位移量]]\n            [[new|offset = (ord(ch) - ord(\"a\") + curr_shift) % 26|Compute the wrapped 0-25 alphabet position after shifting|計算移位並對 26 取餘數後的字母偏移位置]]\n            res.append(chr(ord(\"a\") + offset))\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abc",
+        "shifts": [
+          [0, 1, 0],
+          [1, 2, 1],
+          [0, 2, 1]
+        ]
+      },
+      "expected": "ace"
+    },
+    {
+      "input": {
+        "s": "dztz",
+        "shifts": [
+          [0, 0, 0],
+          [1, 1, 1]
+        ]
+      },
+      "expected": "catz"
+    },
+    {
+      "input": {
+        "s": "a",
+        "shifts": [
+          [0, 0, 0]
+        ]
+      },
+      "expected": "z"
+    },
+    {
+      "input": {
+        "s": "z",
+        "shifts": [
+          [0, 0, 1]
+        ]
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s": "hello",
+        "shifts": [
+          [0, 4, 1],
+          [0, 4, 0],
+          [1, 3, 1],
+          [1, 3, 0]
+        ]
+      },
+      "expected": "hello"
+    },
+    {
+      "input": {
+        "s": "azby",
+        "shifts": [
+          [0, 3, 0],
+          [0, 1, 0],
+          [2, 3, 1],
+          [1, 2, 1]
+        ]
+      },
+      "expected": "yycy"
+    },
+    {
+      "input": {
+        "s": "aaa",
+        "shifts": [
+          [0, 2, 0],
+          [0, 2, 0],
+          [0, 2, 0]
+        ]
+      },
+      "expected": "xxx"
+    }
+  ]
+}
