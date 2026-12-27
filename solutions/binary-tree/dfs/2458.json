@@ -1,0 +1,140 @@
+{
+  "problemId": 2458,
+  "titleSlug": "height-of-binary-tree-after-subtree-removal-queries",
+  "title": "Height of Binary Tree After Subtree Removal Queries",
+  "titleZh": "移除子樹後的二元樹高度",
+  "difficulty": "Hard",
+  "rating": 2298.6,
+  "contest": "Weekly Contest 317",
+  "leetcodeUrl": "https://leetcode.com/problems/height-of-binary-tree-after-subtree-removal-queries/",
+  "officialTags": [
+    "Array",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/dfs"
+  ],
+  "templateVariant": "patterns/binary-tree/dfs_2.py",
+  "variableMapping": {
+    "root": "輸入的二元樹根節點",
+    "queries": "每次獨立查詢要移除的子樹根節點數值串列",
+    "ans": "記錄移除各節點子樹後剩餘樹高的雜湊表",
+    "preorder_sweep": "依序或逆序執行疊代前序走訪並更新剩餘樹高的輔助函式",
+    "reverse": "控制走訪方向為右優先（True）或左優先（False）的旗標",
+    "max_height": "當前走訪進度之前已見過的最大節點深度",
+    "stack": "執行疊代前序深度優先搜尋的顯式堆疊，儲存節點與深度",
+    "node": "當前從堆疊彈出並拜訪的二元樹節點",
+    "depth": "當前節點距離根節點的邊數深度"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n)"
+  },
+  "summary": "沿用二元樹前序疊代走訪模板（binary-tree/dfs_2 的 preorder_iterative），以顯式堆疊進行兩次方向相反的前序深度優先搜尋，徹底避免極端鏈狀樹觸發遞迴深度上限。對於任一節點 u，所有不在 u 子樹內的節點必定屬於以下三類之一：u 的祖先、位於根至 u 路徑左側的子樹、或位於該路徑右側的子樹。第一次執行左優先前序走訪（根→左→右）時，在拜訪 u 之前已走訪的所有節點恰好涵蓋 u 的祖先與左側子樹，且不包含 u 及其後代，因此當下維護的 max_height 即為左側與祖先區域的最大深度；第二次執行右優先前序走訪（根→右→左）則涵蓋 u 的祖先與右側子樹。將兩輪走訪於進入 u 前所見的 max_height 取最大值存入雜湊表 ans，即可於預處理後以 O(1) 回答每筆獨立查詢。整體時間複雜度為 O(n + m)，空間複雜度為 O(n)。",
+  "entryPoint": "treeQueries",
+  "devPreview": [
+    "from typing import Dict, List, Optional, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def treeQueries(",
+    "        self, root: Optional[TreeNode], queries: List[int]",
+    "    ) -> List[int]:",
+    "        ans: Dict[int, int] = {}",
+    "",
+    "        def preorder_sweep(reverse: bool) -> None:",
+    "            if not root:",
+    "                return",
+    "            max_height = 0  # <- [NEW] 追蹤拜訪當前節點前已見過的最大深度",
+    "            stack: List[Tuple[TreeNode, int]] = [(root, 0)]",
+    "            while stack:",
+    "                node, depth = stack.pop()  # <- [MOD] 同時彈出節點與其深度而非僅彈出節點",
+    "                ans[node.val] = max(ans.get(node.val, 0), max_height)  # <- [MOD] 記錄排除當前子樹後的剩餘最大深度以取代直接輸出節點值",
+    "                if depth > max_height:  # <- [NEW] 記錄當前節點答案後再更新走訪至此的最大深度",
+    "                    max_height = depth",
+    "                if reverse:  # <- [NEW] 依方向旗標切換右優先或左優先前序走訪以涵蓋節點兩側",
+    "                    if node.left:",
+    "                        stack.append((node.left, depth + 1))",
+    "                    if node.right:",
+    "                        stack.append((node.right, depth + 1))",
+    "                else:",
+    "                    if node.right:",
+    "                        stack.append((node.right, depth + 1))",
+    "                    if node.left:",
+    "                        stack.append((node.left, depth + 1))",
+    "",
+    "        preorder_sweep(False)  # <- [NEW] 第一輪左至右前序走訪涵蓋每個子樹左側與祖先節點",
+    "        preorder_sweep(True)  # <- [NEW] 第二輪右至左前序走訪涵蓋每個子樹右側與祖先節點",
+    "        return [ans[q] for q in queries]  # <- [NEW] 透過預先計算的雜湊表以 O(1) 回傳每次查詢結果"
+  ],
+  "annotatedCode": "from typing import Dict, List, Optional, Tuple\n\n\nclass Solution:\n    def treeQueries(\n        self, root: Optional[TreeNode], queries: List[int]\n    ) -> List[int]:\n        ans: Dict[int, int] = {}\n\n        def preorder_sweep(reverse: bool) -> None:\n            if not root:\n                return\n            [[new|max_height = 0|Track the maximum depth seen before visiting the current node|追蹤拜訪當前節點前已見過的最大深度]]\n            stack: List[Tuple[TreeNode, int]] = [(root, 0)]\n            while stack:\n                [[mod|node, depth = stack.pop()|Pop both the node and its depth instead of only the node|同時彈出節點與其深度而非僅彈出節點]]\n                [[mod|ans[node.val] = max(ans.get(node.val, 0), max_height)|Record remaining tree height excluding this subtree instead of printing node.val|記錄排除當前子樹後的剩餘最大深度以取代直接輸出節點值]]\n                [[new|if depth > max_height:|Update running maximum depth after recording the current node's answer|記錄當前節點答案後再更新走訪至此的最大深度]]\n                    max_height = depth\n                [[new|if reverse:|Switch between right-first and left-first preorder to cover both sides of every node|依方向旗標切換右優先或左優先前序走訪以涵蓋節點兩側]]\n                    if node.left:\n                        stack.append((node.left, depth + 1))\n                    if node.right:\n                        stack.append((node.right, depth + 1))\n                else:\n                    if node.right:\n                        stack.append((node.right, depth + 1))\n                    if node.left:\n                        stack.append((node.left, depth + 1))\n\n        [[new|preorder_sweep(False)|First pass: left-to-right preorder captures all nodes to the left of each subtree|第一輪左至右前序走訪涵蓋每個子樹左側與祖先節點]]\n        [[new|preorder_sweep(True)|Second pass: right-to-left preorder captures all nodes to the right of each subtree|第二輪右至左前序走訪涵蓋每個子樹右側與祖先節點]]\n        [[new|return [ans[q] for q in queries]|Answer each independent query in O(1) via precomputed heights|透過預先計算的雜湊表以 O(1) 回傳每次查詢結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [1, 3, 4, 2, null, 6, 5, null, null, null, null, null, 7],
+        "queries": [4]
+      },
+      "treeInputs": ["root"],
+      "expected": [2]
+    },
+    {
+      "input": {
+        "root": [5, 8, 9, 2, 1, 3, 7, 4, 6],
+        "queries": [3, 2, 4, 8]
+      },
+      "treeInputs": ["root"],
+      "expected": [3, 2, 3, 2]
+    },
+    {
+      "input": {
+        "root": [1, 2],
+        "queries": [2]
+      },
+      "treeInputs": ["root"],
+      "expected": [0]
+    },
+    {
+      "input": {
+        "root": [1, null, 2],
+        "queries": [2]
+      },
+      "treeInputs": ["root"],
+      "expected": [0]
+    },
+    {
+      "input": {
+        "root": [1, 2, null, 3, null, 4, null, 5],
+        "queries": [5, 4, 3, 2]
+      },
+      "treeInputs": ["root"],
+      "expected": [3, 2, 1, 0]
+    },
+    {
+      "input": {
+        "root": [1, null, 2, null, 3, null, 4, null, 5],
+        "queries": [2, 3, 4, 5]
+      },
+      "treeInputs": ["root"],
+      "expected": [0, 1, 2, 3]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7],
+        "queries": [4, 5, 2, 3, 6, 7]
+      },
+      "treeInputs": ["root"],
+      "expected": [2, 2, 2, 2, 2, 2]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, null, 5, 6, 7, null, null, null, null, null, 8],
+        "queries": [8, 7, 4, 2, 3, 5]
+      },
+      "treeInputs": ["root"],
+      "expected": [3, 2, 2, 2, 4, 4]
+    }
+  ]
+}

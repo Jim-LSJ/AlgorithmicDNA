@@ -1,0 +1,144 @@
+{
+  "problemId": 2456,
+  "titleSlug": "most-popular-video-creator",
+  "title": "Most Popular Video Creator",
+  "titleZh": "最流行的影片創作者",
+  "difficulty": "Medium",
+  "rating": 1548.2,
+  "contest": "Weekly Contest 317",
+  "leetcodeUrl": "https://leetcode.com/problems/most-popular-video-creator/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "creators": "每部影片對應的創作者名稱陣列",
+    "ids": "每部影片對應的編號字串陣列",
+    "views": "每部影片對應的觀看次數陣列",
+    "total_views": "記錄每位創作者累計總觀看次數的雜湊表",
+    "best_video": "記錄每位創作者最高觀看次數與對應最小字典序影片編號的雜湊表",
+    "max_popularity": "所有創作者之中的最高累計觀看次數",
+    "creator": "目前走訪的影片創作者名稱",
+    "video_id": "目前走訪的影片編號字串",
+    "view": "目前走訪的影片觀看次數",
+    "new_total": "加上目前影片後該創作者的新累計觀看次數",
+    "best_view": "目前記錄該創作者單部影片的最高觀看次數",
+    "best_id": "目前記錄該創作者最高觀看次數影片中字典序最小的編號",
+    "ans": "儲存所有最高流行度創作者及其代表影片編號的結果陣列",
+    "total": "該創作者的累計總觀看次數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "使用兩個雜湊表一次走訪所有影片：total_views 累加每位創作者的總觀看次數並同步維護全域最大值 max_popularity；best_video 記錄每位創作者目前單部最高觀看次數與對應的影片編號。首次遇到某位創作者時直接寫入初始值，確保即使所有影片觀看次數皆為 0 也能正確記錄；後續若遇到觀看次數更高，或觀看次數平手但編號字典序較小的影片，即更新代表影片（同名編號視為獨立影片，不合併單片觀看次數）。最後走訪 total_views，將總觀看次數等於 max_popularity 的所有創作者與其代表影片編號加入結果陣列回傳。由於名稱與編號長度上限為常數 5，時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "mostPopularCreator",
+  "devPreview": [
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def mostPopularCreator(self, creators: List[str], ids: List[str], views: List[int]) -> List[List[str]]:",
+    "        total_views: Dict[str, int] = {}",
+    "        best_video: Dict[str, Tuple[int, str]] = {}",
+    "        max_popularity = 0",
+    "        for creator, video_id, view in zip(creators, ids, views):",
+    "            new_total = total_views.get(creator, 0) + view  # <- [NEW] 累加目前創作者所有影片的總觀看次數",
+    "            total_views[creator] = new_total",
+    "            if new_total > max_popularity:",
+    "                max_popularity = new_total",
+    "            if creator not in best_video:  # <- [NEW] 首次遇到創作者時直接初始化代表影片，避免觀看次數為 0 時漏判",
+    "                best_video[creator] = (view, video_id)",
+    "            else:",
+    "                best_view, best_id = best_video[creator]",
+    "                if view > best_view or (view == best_view and video_id < best_id):  # <- [NEW] 觀看次數更高，或平手時編號字典序較小則更新代表影片",
+    "                    best_video[creator] = (view, video_id)",
+    "        ans: List[List[str]] = []",
+    "        for creator, total in total_views.items():",
+    "            if total == max_popularity:  # <- [NEW] 收集所有總觀看次數等於最高流行度的創作者",
+    "                ans.append([creator, best_video[creator][1]])",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List, Tuple\n\n\nclass Solution:\n    def mostPopularCreator(self, creators: List[str], ids: List[str], views: List[int]) -> List[List[str]]:\n        total_views: Dict[str, int] = {}\n        best_video: Dict[str, Tuple[int, str]] = {}\n        max_popularity = 0\n        for creator, video_id, view in zip(creators, ids, views):\n            [[new|new_total = total_views.get(creator, 0) + view|Accumulate the total view count for the current creator|累加目前創作者所有影片的總觀看次數]]\n            total_views[creator] = new_total\n            if new_total > max_popularity:\n                max_popularity = new_total\n            [[new|if creator not in best_video:|Initialize the best video on first encounter so zero-view videos are handled|首次遇到創作者時直接初始化代表影片，避免觀看次數為 0 時漏判]]\n                best_video[creator] = (view, video_id)\n            else:\n                best_view, best_id = best_video[creator]\n                [[new|if view > best_view or (view == best_view and video_id < best_id):|Update best video on higher views, or lexicographically smaller id on ties|觀看次數更高，或平手時編號字典序較小則更新代表影片]]\n                    best_video[creator] = (view, video_id)\n        ans: List[List[str]] = []\n        for creator, total in total_views.items():\n            [[new|if total == max_popularity:|Collect every creator whose total popularity ties for the maximum|收集所有總觀看次數等於最高流行度的創作者]]\n                ans.append([creator, best_video[creator][1]])\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "creators": ["alice", "bob", "alice", "chris"],
+        "ids": ["one", "two", "three", "four"],
+        "views": [5, 10, 5, 4]
+      },
+      "expected": [["alice", "one"], ["bob", "two"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "creators": ["alice", "alice", "alice"],
+        "ids": ["a", "b", "c"],
+        "views": [1, 2, 2]
+      },
+      "expected": [["alice", "b"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "creators": ["alice", "alice", "bob", "bob"],
+        "ids": ["z", "a", "y", "b"],
+        "views": [0, 0, 0, 0]
+      },
+      "expected": [["alice", "a"], ["bob", "b"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "creators": ["solo"],
+        "ids": ["only"],
+        "views": [0]
+      },
+      "expected": [["solo", "only"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "creators": ["c", "a", "b", "a", "c"],
+        "ids": ["m", "z", "k", "a", "b"],
+        "views": [6, 5, 10, 5, 4]
+      },
+      "expected": [["c", "m"], ["a", "a"], ["b", "k"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "creators": ["alice", "alice", "alice"],
+        "ids": ["x", "x", "y"],
+        "views": [3, 3, 5]
+      },
+      "expected": [["alice", "y"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "creators": ["bob", "bob", "bob"],
+        "ids": ["ab", "a", "aa"],
+        "views": [7, 7, 7]
+      },
+      "expected": [["bob", "a"]],
+      "unordered": true
+    },
+    {
+      "input": {
+        "creators": ["alice", "bob", "bob", "bob"],
+        "ids": ["hit", "v3", "v1", "v2"],
+        "views": [10, 4, 4, 4]
+      },
+      "expected": [["bob", "v1"]],
+      "unordered": true
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "problemId": 2461,
+  "titleSlug": "maximum-sum-of-distinct-subarrays-with-length-k",
+  "title": "Maximum Sum of Distinct Subarrays With Length K",
+  "titleZh": "長度為 K 子陣列中的最大和",
+  "difficulty": "Medium",
+  "rating": 1552.9,
+  "contest": "Weekly Contest 318",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "k": "目標子陣列的固定長度",
+    "left": "滑動視窗左邊界索引",
+    "right": "滑動視窗右邊界索引",
+    "num": "目前右邊界納入的元素值",
+    "window_count": "記錄視窗內各元素出現次數的雜湊表",
+    "window_sum": "目前視窗內所有元素的累計總和",
+    "max_sum": "長度為 k 且元素皆不重複的子陣列最大總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在正整數陣列 nums 中找出長度恰好為 k 且所有元素皆不重複的連續子陣列最大總和，對應可變長度滑動視窗模板（variable_2.py）。使用雙指標 [left, right] 搭配頻率雜湊表 window_count 與視窗總和 window_sum 維護合法視窗：每次右指標納入 num 時同步累加 window_count[num] 與 window_sum；若 num 在視窗內重複出現（window_count[num] > 1）或視窗長度超過 k，便持續自左邊界移除元素、扣除 window_sum 並遞增 left。收縮結束後視窗內必無重複元素且長度不超過 k，若長度恰好等於 k 則以 window_sum 更新 max_sum。每個元素最多進出視窗各一次，時間複雜度為 O(n)，雜湊表最多記錄 n 個不同元素，空間複雜度為 O(n)。",
+  "entryPoint": "maximumSubarraySum",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumSubarraySum(self, nums: List[int], k: int) -> int:",
+    "        left = 0",
+    "        window_count: Dict[int, int] = defaultdict(int)",
+    "        window_sum = 0  # <- [NEW] 維護目前滑動視窗內所有元素的累計總和",
+    "        max_sum = 0",
+    "",
+    "        for right, num in enumerate(nums):",
+    "            # expand",
+    "            window_count[num] += 1",
+    "            window_sum += num  # <- [NEW] 將右邊界新納入的元素累加至視窗總和",
+    "",
+    "            # shrink while invalid",
+    "            while window_count[num] > 1 or right - left + 1 > k:  # <- [MOD] 當元素重複或視窗長度超過 k 時收縮左邊界",
+    "                window_count[nums[left]] -= 1",
+    "                window_sum -= nums[left]  # <- [NEW] 從視窗總和中扣除移出的左邊界元素",
+    "                left += 1",
+    "",
+    "            # update",
+    "            if right - left + 1 == k:  # <- [MOD] 僅在無重複視窗長度恰好為 k 時才更新答案",
+    "                max_sum = max(max_sum, window_sum)  # <- [MOD] 以目前合法視窗的總和更新最大子陣列總和",
+    "",
+    "        return max_sum"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def maximumSubarraySum(self, nums: List[int], k: int) -> int:\n        left = 0\n        window_count: Dict[int, int] = defaultdict(int)\n        [[new|window_sum = 0|Track the running sum of elements inside the current window|維護目前滑動視窗內所有元素的累計總和]]\n        max_sum = 0\n\n        for right, num in enumerate(nums):\n            # expand\n            window_count[num] += 1\n            [[new|window_sum += num|Add the incoming right element to the running window sum|將右邊界新納入的元素累加至視窗總和]]\n\n            # shrink while invalid\n            [[mod|while window_count[num] > 1 or right - left + 1 > k:|Shrink from the left if the incoming value duplicates or window exceeds length k|當元素重複或視窗長度超過 k 時收縮左邊界]]\n                window_count[nums[left]] -= 1\n                [[new|window_sum -= nums[left]|Subtract the outgoing left element from the running window sum|從視窗總和中扣除移出的左邊界元素]]\n                left += 1\n\n            # update\n            [[mod|if right - left + 1 == k:|Only update the answer when the distinct window has exact length k|僅在無重複視窗長度恰好為 k 時才更新答案]]\n                [[mod|max_sum = max(max_sum, window_sum)|Update the maximum distinct subarray sum using the current window sum|以目前合法視窗的總和更新最大子陣列總和]]\n\n        return max_sum\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 5, 4, 2, 9, 9, 9],
+        "k": 3
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [4, 4, 4],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [3, 1, 7, 7, 2],
+        "k": 1
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [2, 4, 6, 8],
+        "k": 4
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums": [2, 4, 2, 8],
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [5, 5, 5, 5],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5],
+        "k": 3
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "nums": [3, 2, 3, 1],
+        "k": 3
+      },
+      "expected": 6
+    }
+  ]
+}
