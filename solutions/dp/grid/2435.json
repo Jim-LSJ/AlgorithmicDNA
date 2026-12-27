@@ -1,0 +1,154 @@
+{
+  "problemId": 2435,
+  "titleSlug": "paths-in-matrix-whose-sum-is-divisible-by-k",
+  "title": "Paths in Matrix Whose Sum Is Divisible by K",
+  "titleZh": "矩陣中和能被 K 整除的路徑",
+  "difficulty": "Hard",
+  "rating": 1951.6,
+  "contest": "Weekly Contest 314",
+  "leetcodeUrl": "https://leetcode.com/problems/paths-in-matrix-whose-sum-is-divisible-by-k/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m × n 非負整數二維矩陣",
+    "k": "路徑總和必須整除的目標除數",
+    "MOD": "路徑數取模常數 10^9 + 7",
+    "m": "矩陣的列數 len(grid)",
+    "n": "矩陣的欄數 len(grid[0])",
+    "dp": "大小為 m × n × k 的三維動態規劃表，dp[i][j][r] 記錄從 (0, 0) 走到 (i, j) 且路徑和模 k 餘 r 的路徑數",
+    "i": "目前列索引（0 至 m - 1）",
+    "j": "目前欄索引（0 至 n - 1）",
+    "val": "目前格子數值對 k 取模後的餘數",
+    "cur": "指向目前格子 (i, j) 長度為 k 的餘數計數陣列",
+    "top": "指向上方前驅格子 (i - 1, j) 的餘數計數陣列",
+    "left": "指向左方前驅格子 (i, j - 1) 的餘數計數陣列",
+    "r": "前驅格子的路徑和餘數狀態（0 至 k - 1）",
+    "nxt": "加上目前格值並對 k 取模後的新餘數狀態"
+  },
+  "complexity": {
+    "time": "O(m * n * k)",
+    "space": "O(m * n * k)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）模板，將每個格子的單一路徑計數擴充為長度 k 的餘數維度，同步追蹤各模數餘數對應的路徑總數。建立大小為 m × n × k 的三維表 dp，其中 dp[i][j][r] 表示從起點 (0, 0) 僅向右或向下移動至 (i, j) 且路徑總和對 k 取模餘 r 的路徑數，起點初始化為 dp[0][0][grid[0][0] % k] = 1。依列與欄由小到大遍歷矩陣中的其餘格子，先計算目前格值 val = grid[i][j] % k，再分別從上方前驅 dp[i - 1][j]（當 i > 0）與左方前驅 dp[i][j - 1]（當 j > 0）枚舉所有前驅餘數 r，將對應路徑數累加至新餘數 nxt = (r + val) % k 並對 10^9 + 7 取模。最後回傳 dp[m - 1][n - 1][0]，即抵達右下角且路徑總和可被 k 整除的路徑總數。時間與空間複雜度皆為 O(m * n * k)。",
+  "entryPoint": "numberOfPaths",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfPaths(self, grid: List[List[int]], k: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        m, n = len(grid), len(grid[0])",
+    "        dp = [[[0] * k for _ in range(n)] for _ in range(m)]  # <- [MOD] 將每個格子擴充為長度 k 的餘數計數陣列，記錄各餘數的路徑數",
+    "        dp[0][0][grid[0][0] % k] = 1  # <- [MOD] 起點 (0, 0) 僅在餘數 grid[0][0] % k 處初始化路徑數為 1",
+    "",
+    "        for i in range(m):",
+    "            for j in range(n):",
+    "                if i == 0 and j == 0:",
+    "                    continue",
+    "                val = grid[i][j] % k  # <- [NEW] 預先對目前格子的數值取模 k，用於計算轉移後的新餘數",
+    "                cur = dp[i][j]",
+    "                if i > 0:",
+    "                    top = dp[i - 1][j]",
+    "                    for r in range(k):",
+    "                        nxt = (r + val) % k  # <- [NEW] 由前驅餘數 r 加上目前格值並取模 k 得到新餘數",
+    "                        cur[nxt] = (cur[nxt] + top[r]) % MOD  # <- [MOD] 累加來自上方的路徑數並對 MOD 取模",
+    "                if j > 0:",
+    "                    left = dp[i][j - 1]",
+    "                    for r in range(k):",
+    "                        nxt = (r + val) % k",
+    "                        cur[nxt] = (cur[nxt] + left[r]) % MOD",
+    "",
+    "        return dp[m - 1][n - 1][0]  # <- [MOD] 回傳抵達右下角且路徑和餘數為 0（可被 k 整除）的路徑總數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def numberOfPaths(self, grid: List[List[int]], k: int) -> int:\n        MOD = 10**9 + 7\n        m, n = len(grid), len(grid[0])\n        dp = [[[[mod|[0] * k|Expand each cell into a length-k remainder count array|將每個格子擴充為長度 k 的餘數計數陣列，記錄各餘數的路徑數]] for _ in range(n)] for _ in range(m)]\n        [[mod|dp[0][0][grid[0][0] % k] = 1|Initialize start (0, 0) with 1 path at remainder grid[0][0] % k|起點 (0, 0) 僅在餘數 grid[0][0] % k 處初始化路徑數為 1]]\n\n        for i in range(m):\n            for j in range(n):\n                if i == 0 and j == 0:\n                    continue\n                [[new|val = grid[i][j] % k|Precompute current cell value modulo k for remainder transitions|預先對目前格子的數值取模 k，用於計算轉移後的新餘數]]\n                cur = dp[i][j]\n                if i > 0:\n                    top = dp[i - 1][j]\n                    for r in range(k):\n                        [[new|nxt = (r + val) % k|Shift predecessor remainder r by current cell value modulo k|由前驅餘數 r 加上目前格值並取模 k 得到新餘數]]\n                        [[mod|cur[nxt] = (cur[nxt] + top[r]) % MOD|Accumulate path count from top predecessor modulo 10^9 + 7|累加來自上方的路徑數並對 MOD 取模]]\n                if j > 0:\n                    left = dp[i][j - 1]\n                    for r in range(k):\n                        nxt = (r + val) % k\n                        cur[nxt] = (cur[nxt] + left[r]) % MOD\n\n        return [[mod|dp[m - 1][n - 1][0]|Return path count at bottom-right with remainder 0 (divisible by k)|回傳抵達右下角且路徑和餘數為 0（可被 k 整除）的路徑總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [5, 2, 4],
+          [3, 0, 5],
+          [0, 7, 2]
+        ],
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0]
+        ],
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [7, 3, 4, 9],
+          [2, 3, 6, 2],
+          [2, 3, 7, 0]
+        ],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "grid": [
+          [6]
+        ],
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [5]
+        ],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3, 4]
+        ],
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [2],
+          [4],
+          [6]
+        ],
+        "k": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1],
+          [1, 1, 1],
+          [1, 1, 1]
+        ],
+        "k": 5
+      },
+      "expected": 6
+    }
+  ]
+}
