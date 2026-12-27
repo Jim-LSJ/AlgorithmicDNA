@@ -1,0 +1,138 @@
+{
+  "problemId": 2478,
+  "titleSlug": "number-of-beautiful-partitions",
+  "title": "Number of Beautiful Partitions",
+  "titleZh": "完美分割的方案數",
+  "difficulty": "Hard",
+  "rating": 2344.4,
+  "contest": "Weekly Contest 320",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-beautiful-partitions/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "由字元 '1' 至 '9' 組成的輸入數字字串",
+    "k": "目標分割的非重疊子字串總段數",
+    "minLength": "每段子字串必須達到的最小長度",
+    "mod": "取餘數常數 10^9 + 7",
+    "n": "輸入字串的總長度",
+    "primes": "質數字元集合，包含 '2'、'3'、'5' 與 '7'",
+    "can_cut": "布林陣列，標記各索引是否可作為合法分割邊界",
+    "i": "當前枚舉的字串前綴結束索引",
+    "prev": "上一層動態規劃陣列，記錄分割成前一段數的合法方法數",
+    "part": "當前正在計算的目標分割段數",
+    "curr": "本層動態規劃陣列，記錄分割成當前段數的合法方法數",
+    "prefix": "累積前綴和，加總所有距離至少為最小長度的前一層狀態",
+    "start": "本層動態規劃可達成的最小前綴結束索引",
+    "end": "本層動態規劃可達成的最大前綴結束索引"
+  },
+  "complexity": {
+    "time": "O(k * n)",
+    "space": "O(n)"
+  },
+  "summary": "採用前綴和加速的分段動態規劃（Prefix-Sum-Accelerated Partition DP）。首先檢查邊界條件：若 k * minLength > n、首字元非質數或尾字元為質數，皆不可能形成合法分割，直接回傳 0。接著預先標記所有合法分割邊界 can_cut[i]：除了字串結尾 n 外，內部索引 i 必須滿足前一個字元 s[i - 1] 為非質數且 s[i] 為質數。定義滾動動態規劃陣列 prev[i] 為將前綴 s[:i] 分割成 part - 1 段的合法方法數，初始 prev[0] = 1。逐層枚舉目標段數 part（由 1 至 k），在可行前綴範圍 [part * minLength, n - (k - part) * minLength] 內，透過單一累積變數 prefix 即時加總 prev[i - minLength]，即可在 O(1) 時間內完成所有滿足 j <= i - minLength 的狀態轉移，並在 can_cut[i] 為真時寫入 curr[i]。整體時間複雜度為 O(k * n)，搭配雙層滾動陣列使額外空間複雜度降至 O(n)。",
+  "entryPoint": "beautifulPartitions",
+  "devPreview": [
+    "class Solution:",
+    "    def beautifulPartitions(self, s: str, k: int, minLength: int) -> int:",
+    "        mod = 10**9 + 7",
+    "        n = len(s)",
+    "        primes = {\"2\", \"3\", \"5\", \"7\"}",
+    "        if k * minLength > n or s[0] not in primes or s[-1] in primes:  # <- [NEW] 若總長度不足、首字元非質數或尾字元為質數，直接回傳 0",
+    "            return 0",
+    "",
+    "        can_cut = [False] * (n + 1)",
+    "        can_cut[n] = True",
+    "        for i in range(1, n):",
+    "            if s[i - 1] not in primes and s[i] in primes:  # <- [NEW] 標記前段結尾為非質數且下段開頭為質數的合法分割點",
+    "                can_cut[i] = True",
+    "",
+    "        prev = [0] * (n + 1)  # <- [NEW] 初始化一維滾動 DP 陣列，記錄分割成前一層段數的方法數",
+    "        prev[0] = 1",
+    "        for part in range(1, k + 1):",
+    "            curr = [0] * (n + 1)",
+    "            prefix = 0",
+    "            start = part * minLength  # <- [NEW] 依據已分段數與剩餘段數縮小合法前綴範圍",
+    "            end = n - (k - part) * minLength",
+    "            for i in range(start, end + 1):",
+    "                prefix = (prefix + prev[i - minLength]) % mod  # <- [NEW] 以前綴和即時累加所有滿足 j <= i - minLength 的前一層狀態",
+    "                if can_cut[i]:  # <- [NEW] 僅於合法分割邊界寫入本層 DP 方法數",
+    "                    curr[i] = prefix",
+    "            prev = curr  # <- [NEW] 滾動更新 DP 陣列至下一層段數以維持 O(n) 空間",
+    "",
+    "        return prev[n]"
+  ],
+  "annotatedCode": "class Solution:\n    def beautifulPartitions(self, s: str, k: int, minLength: int) -> int:\n        mod = 10**9 + 7\n        n = len(s)\n        primes = {\"2\", \"3\", \"5\", \"7\"}\n        [[new|if k * minLength > n or s[0] not in primes or s[-1] in primes:|Early exit if length is insufficient or endpoints violate prime rules|若總長度不足、首字元非質數或尾字元為質數，直接回傳 0]]\n            return 0\n\n        can_cut = [False] * (n + 1)\n        can_cut[n] = True\n        for i in range(1, n):\n            [[new|if s[i - 1] not in primes and s[i] in primes:|Mark valid cut point where previous char is non-prime and current is prime|標記前段結尾為非質數且下段開頭為質數的合法分割點]]\n                can_cut[i] = True\n\n        [[new|prev = [0] * (n + 1)|Initialize 1D rolling DP array for ways to form previous partition count|初始化一維滾動 DP 陣列，記錄分割成前一層段數的方法數]]\n        prev[0] = 1\n        for part in range(1, k + 1):\n            curr = [0] * (n + 1)\n            prefix = 0\n            [[new|start = part * minLength|Narrow feasible prefix bounds using current and remaining partition counts|依據已分段數與剩餘段數縮小合法前綴範圍]]\n            end = n - (k - part) * minLength\n            for i in range(start, end + 1):\n                [[new|prefix = (prefix + prev[i - minLength]) % mod|Maintain running prefix sum of prev[j] for all j <= i - minLength|以前綴和即時累加所有滿足 j <= i - minLength 的前一層狀態]]\n                [[new|if can_cut[i]:|Assign transition sum only at valid partition boundaries|僅於合法分割邊界寫入本層 DP 方法數]]\n                    curr[i] = prefix\n            [[new|prev = curr|Roll DP array forward to keep auxiliary space at O(n)|滾動更新 DP 陣列至下一層段數以維持 O(n) 空間]]\n\n        return prev[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "23542185131",
+        "k": 3,
+        "minLength": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "23542185131",
+        "k": 3,
+        "minLength": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "3312958",
+        "k": 3,
+        "minLength": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "24",
+        "k": 1,
+        "minLength": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "4214",
+        "k": 2,
+        "minLength": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "2423",
+        "k": 2,
+        "minLength": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "2424",
+        "k": 3,
+        "minLength": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "21212121212121212121212121212121212121212121212121212121212121212121212121212121",
+        "k": 20,
+        "minLength": 2
+      },
+      "expected": 923263934
+    }
+  ]
+}

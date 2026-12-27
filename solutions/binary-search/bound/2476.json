@@ -1,0 +1,146 @@
+{
+  "problemId": 2476,
+  "titleSlug": "closest-nodes-queries-in-a-binary-search-tree",
+  "title": "Closest Nodes Queries in a Binary Search Tree",
+  "titleZh": "二元搜尋樹最近節點查詢",
+  "difficulty": "Medium",
+  "rating": 1597.0,
+  "contest": "Weekly Contest 320",
+  "leetcodeUrl": "https://leetcode.com/problems/closest-nodes-queries-in-a-binary-search-tree/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Tree",
+    "Depth-First Search",
+    "Binary Search Tree",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "root": "二元搜尋樹的根節點",
+    "queries": "待查詢的正整數陣列",
+    "vals": "經迭代中序遍歷收集的遞增排序節點值陣列，對應下界二分模板中的 nums",
+    "stack": "輔助迭代中序遍歷的顯式堆疊",
+    "curr": "中序遍歷過程中的當前造訪節點指標",
+    "n": "節點值陣列的長度，即二元搜尋樹的節點總數",
+    "ans": "儲存各查詢結果 [mini, maxi] 的二維答案陣列",
+    "q": "當前處理的查詢目標值，對應下界二分模板中的 target",
+    "left": "半開區間 [left, right) 的左邊界，迴圈結束後指向首個大於等於 q 的索引",
+    "right": "半開區間 [left, right) 的不含端點右邊界，初始化為 n",
+    "mid": "二分搜尋的中點索引",
+    "mini": "樹中小於等於查詢值的最大節點值，若不存在則為 -1",
+    "maxi": "樹中大於等於查詢值的最小節點值，若不存在則為 -1"
+  },
+  "complexity": {
+    "time": "O(N + Q log N)",
+    "space": "O(N)"
+  },
+  "summary": "由於題目給予的二元搜尋樹可能極度歪斜（節點數高達 10^5），若直接對每個查詢在樹上搜尋最壞將退化為 O(Q * N)，且遞迴中序遍歷可能觸發呼叫堆疊上限。因此先以顯式堆疊執行迭代中序遍歷，於 O(N) 時間內將所有節點值由小到大收集至陣列 vals。接著對每個查詢值 q 套用下界二分搜尋（binary-search/bound_1）尋找首個滿足 vals[left] >= q 的索引：若 left < n 且 vals[left] == q，代表樹中存在精確匹配，直接回傳 [q, q]；否則小於等於 q 的最大值為 vals[left - 1]（若 left > 0，否則 -1），大於等於 q 的最小值為 vals[left]（若 left < n，否則 -1）。整體時間複雜度為 O(N + Q log N)，空間複雜度為 O(N)。",
+  "entryPoint": "closestNodes",
+  "devPreview": [
+    "from typing import List, Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def closestNodes(self, root: Optional[TreeNode], queries: List[int]) -> List[List[int]]:",
+    "        vals: List[int] = []",
+    "        stack: List[TreeNode] = []",
+    "        curr = root",
+    "        while curr or stack:",
+    "            while curr:",
+    "                stack.append(curr)",
+    "                curr = curr.left",
+    "            curr = stack.pop()",
+    "            vals.append(curr.val)  # <- [NEW] 迭代中序遍歷 BST 收集遞增排序的節點值，避免歪斜樹觸發遞迴深度限制",
+    "            curr = curr.right",
+    "",
+    "        n = len(vals)",
+    "        ans: List[List[int]] = []",
+    "        for q in queries:",
+    "            left, right = 0, n",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if vals[mid] < q:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "",
+    "            if left < n and vals[left] == q:  # <- [MOD] 若下界元素正好等於查詢值 q，則最接近的上下界皆為 q",
+    "                ans.append([q, q])",
+    "            else:",
+    "                mini = vals[left - 1] if left > 0 else -1  # <- [NEW] 未命中時，小於等於 q 的最大值為下界前一元素，若不存在則為 -1",
+    "                maxi = vals[left] if left < n else -1  # <- [NEW] 未命中時，大於等於 q 的最小值為下界元素，若不存在則為 -1",
+    "                ans.append([mini, maxi])",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List, Optional\n\n\nclass Solution:\n    def closestNodes(self, root: Optional[TreeNode], queries: List[int]) -> List[List[int]]:\n        vals: List[int] = []\n        stack: List[TreeNode] = []\n        curr = root\n        while curr or stack:\n            while curr:\n                stack.append(curr)\n                curr = curr.left\n            curr = stack.pop()\n            [[new|vals.append(curr.val)|Collect BST node values in sorted order via iterative inorder traversal to avoid recursion limit on skewed trees|迭代中序遍歷 BST 收集遞增排序的節點值，避免歪斜樹觸發遞迴深度限制]]\n            curr = curr.right\n\n        n = len(vals)\n        ans: List[List[int]] = []\n        for q in queries:\n            left, right = 0, n\n            while left < right:\n                mid = left + (right - left) // 2\n                if vals[mid] < q:\n                    left = mid + 1\n                else:\n                    right = mid\n\n            [[mod|if left < n and vals[left] == q:|Exact match at lower bound yields both floor and ceiling equal to q|若下界元素正好等於查詢值 q，則最接近的上下界皆為 q]]\n                ans.append([q, q])\n            else:\n                [[new|mini = vals[left - 1] if left > 0 else -1|Floor is the element before lower bound, or -1 if none exists|未命中時，小於等於 q 的最大值為下界前一元素，若不存在則為 -1]]\n                [[new|maxi = vals[left] if left < n else -1|Ceiling is the element at lower bound, or -1 if none exists|未命中時，大於等於 q 的最小值為下界元素，若不存在則為 -1]]\n                ans.append([mini, maxi])\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [6, 2, 13, 1, 4, 9, 15, null, null, null, null, null, null, 14],
+        "queries": [2, 5, 16]
+      },
+      "treeInputs": ["root"],
+      "expected": [[2, 2], [4, 6], [15, -1]]
+    },
+    {
+      "input": {
+        "root": [4, null, 9],
+        "queries": [3]
+      },
+      "treeInputs": ["root"],
+      "expected": [[-1, 4]]
+    },
+    {
+      "input": {
+        "root": [10, 5],
+        "queries": [1, 5, 7, 10, 15]
+      },
+      "treeInputs": ["root"],
+      "expected": [[-1, 5], [5, 5], [5, 10], [10, 10], [10, -1]]
+    },
+    {
+      "input": {
+        "root": [1, null, 3, null, 5, null, 7, null, 9],
+        "queries": [1, 2, 5, 8, 9, 10]
+      },
+      "treeInputs": ["root"],
+      "expected": [[1, 1], [1, 3], [5, 5], [7, 9], [9, 9], [9, -1]]
+    },
+    {
+      "input": {
+        "root": [10, 8, null, 6, null, 4, null, 2],
+        "queries": [1, 2, 5, 8, 10, 11]
+      },
+      "treeInputs": ["root"],
+      "expected": [[-1, 2], [2, 2], [4, 6], [8, 8], [10, 10], [10, -1]]
+    },
+    {
+      "input": {
+        "root": [500000, 1, 1000000],
+        "queries": [1, 1, 500000, 999999, 1000000]
+      },
+      "treeInputs": ["root"],
+      "expected": [[1, 1], [1, 1], [500000, 500000], [500000, 1000000], [1000000, 1000000]]
+    },
+    {
+      "input": {
+        "root": [8, 4, 12, 2, 6, 10, 14],
+        "queries": [1, 2, 3, 8, 13, 14, 15]
+      },
+      "treeInputs": ["root"],
+      "expected": [[-1, 2], [2, 2], [2, 4], [8, 8], [12, 14], [14, 14], [14, -1]]
+    },
+    {
+      "input": {
+        "root": [10, 2, 20, null, 8, 12, null, 5, null, null, 15],
+        "queries": [1, 5, 9, 12, 18, 25]
+      },
+      "treeInputs": ["root"],
+      "expected": [[-1, 2], [5, 5], [8, 10], [12, 12], [15, 20], [20, -1]]
+    }
+  ]
+}
