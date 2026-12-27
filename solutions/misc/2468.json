@@ -1,0 +1,185 @@
+{
+  "problemId": 2468,
+  "titleSlug": "split-message-based-on-limit",
+  "title": "Split Message Based on Limit",
+  "titleZh": "根據限制分割訊息",
+  "difficulty": "Hard",
+  "rating": 2381.6,
+  "contest": "Biweekly Contest 91",
+  "leetcodeUrl": "https://leetcode.com/problems/split-message-based-on-limit/",
+  "officialTags": [
+    "String",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "message": "待分割的原始訊息字串",
+    "limit": "每個分割片段包含後綴後的長度上限",
+    "n": "原始訊息的字元總長度",
+    "digit_sum": "分段編號 1 至當前總段數的累計十進位位數總和",
+    "total_parts": "最終求得的最小可行總段數",
+    "parts": "目前枚舉測試的總段數",
+    "b_len": "當前總段數的十進位位數長度",
+    "capacity": "當前總段數扣除全部後綴後可容納的訊息字元總量",
+    "result": "存放所有分割後含後綴片段的結果清單",
+    "idx": "目前於原始訊息中已擷取到的起始索引",
+    "b_str": "最終總段數轉成字串後的表示",
+    "part_idx": "建構結果時當前的分段編號（自 1 起算）",
+    "suffix": "當前分段的標記後綴字串",
+    "take": "當前分段扣除後綴後可容納的訊息字元數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n log n)"
+  },
+  "summary": "採用線性枚舉總段數搭配容量公式計算（Enumeration + Capacity Formula）。由於當總段數跨過 10 的冪次（如 9 至 10、99 至 100）時，所有分段的後綴長度會同步增加，導致總容量不具單調性，因此不適用二分搜尋，而改由 1 至 n 依序枚舉總段數 parts。維護前綴編號總位數 digit_sum，對每個 parts 檢查其最後一段後綴長度 3 + 2 * len(str(parts)) 是否已達或超過 limit；若成立則後續任意更大段數皆無法容納更多字元，直接提前回傳空陣列。否則計算總容量 parts * (limit - 3 - len(str(parts))) - digit_sum，首次達到大於等於 n 即為最少段數。最後依序以每段可用字元數 limit - len(suffix) 切分訊息並串接後綴。整體時間與空間複雜度皆為 O(n log n)。",
+  "entryPoint": "splitMessage",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def splitMessage(self, message: str, limit: int) -> List[str]:",
+    "        n = len(message)",
+    "        digit_sum = 0",
+    "        total_parts = 0",
+    "",
+    "        for parts in range(1, n + 1):  # <- [NEW] 由 1 開始枚舉總段數，以找出最少段數的可行分割",
+    "            b_len = len(str(parts))",
+    "            if limit <= 3 + 2 * b_len:  # <- [NEW] 若最後一段後綴長度已達或超過上限，後續段數皆不可能成立，提前回傳空陣列",
+    "                return []",
+    "            digit_sum += b_len  # <- [NEW] 累加編號 1 至當前段數的總位數長度",
+    "            capacity = parts * (limit - 3 - b_len) - digit_sum  # <- [NEW] 計算目前總段數扣除所有後綴後可容納的訊息字元總容量",
+    "            if capacity >= n:",
+    "                total_parts = parts",
+    "                break",
+    "",
+    "        if total_parts == 0:",
+    "            return []",
+    "",
+    "        result: List[str] = []",
+    "        idx = 0",
+    "        b_str = str(total_parts)",
+    "        for part_idx in range(1, total_parts + 1):",
+    "            suffix = f\"<{part_idx}/{b_str}>\"",
+    "            take = limit - len(suffix)  # <- [NEW] 計算當前分段扣除後綴後可填入的訊息字元數",
+    "            result.append(message[idx : idx + take] + suffix)  # <- [NEW] 擷取對應長度的訊息片段並串接格式化後綴加入結果清單",
+    "            idx += take",
+    "",
+    "        return result"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def splitMessage(self, message: str, limit: int) -> List[str]:\n        n = len(message)\n        digit_sum = 0\n        total_parts = 0\n\n        [[new|for parts in range(1, n + 1):|Enumerate total part count from 1 to find the minimal feasible split|由 1 開始枚舉總段數，以找出最少段數的可行分割]]\n            b_len = len(str(parts))\n            [[new|if limit <= 3 + 2 * b_len:|Terminate early when the last suffix already reaches or exceeds limit|若最後一段後綴長度已達或超過上限，後續段數皆不可能成立，提前回傳空陣列]]\n                return []\n            [[new|digit_sum += b_len|Accumulate total digit length of indices 1 through parts|累加編號 1 至當前段數的總位數長度]]\n            [[new|capacity = parts * (limit - 3 - b_len) - digit_sum|Compute total message character capacity across all parts|計算目前總段數扣除所有後綴後可容納的訊息字元總容量]]\n            if capacity >= n:\n                total_parts = parts\n                break\n\n        if total_parts == 0:\n            return []\n\n        result: List[str] = []\n        idx = 0\n        b_str = str(total_parts)\n        for part_idx in range(1, total_parts + 1):\n            suffix = f\"<{part_idx}/{b_str}>\"\n            [[new|take = limit - len(suffix)|Determine available character budget for the current part|計算當前分段扣除後綴後可填入的訊息字元數]]\n            [[new|result.append(message[idx : idx + take] + suffix)|Slice message segment and append formatted part suffix|擷取對應長度的訊息片段並串接格式化後綴加入結果清單]]\n            idx += take\n\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "message": "this is really a very awesome message",
+        "limit": 9
+      },
+      "expected": [
+        "thi<1/14>",
+        "s i<2/14>",
+        "s r<3/14>",
+        "eal<4/14>",
+        "ly <5/14>",
+        "a v<6/14>",
+        "ery<7/14>",
+        " aw<8/14>",
+        "eso<9/14>",
+        "me<10/14>",
+        " m<11/14>",
+        "es<12/14>",
+        "sa<13/14>",
+        "ge<14/14>"
+      ]
+    },
+    {
+      "input": {
+        "message": "short message",
+        "limit": 15
+      },
+      "expected": [
+        "short mess<1/2>",
+        "age<2/2>"
+      ]
+    },
+    {
+      "input": {
+        "message": "a",
+        "limit": 5
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "message": "a",
+        "limit": 6
+      },
+      "expected": [
+        "a<1/1>"
+      ]
+    },
+    {
+      "input": {
+        "message": "abcdefghi",
+        "limit": 6
+      },
+      "expected": [
+        "a<1/9>",
+        "b<2/9>",
+        "c<3/9>",
+        "d<4/9>",
+        "e<5/9>",
+        "f<6/9>",
+        "g<7/9>",
+        "h<8/9>",
+        "i<9/9>"
+      ]
+    },
+    {
+      "input": {
+        "message": "abcdefghij",
+        "limit": 6
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "message": "abcdefghijklmnopqrstuvwxyzab",
+        "limit": 8
+      },
+      "expected": [
+        "ab<1/19>",
+        "cd<2/19>",
+        "ef<3/19>",
+        "gh<4/19>",
+        "ij<5/19>",
+        "kl<6/19>",
+        "mn<7/19>",
+        "op<8/19>",
+        "qr<9/19>",
+        "s<10/19>",
+        "t<11/19>",
+        "u<12/19>",
+        "v<13/19>",
+        "w<14/19>",
+        "x<15/19>",
+        "y<16/19>",
+        "z<17/19>",
+        "a<18/19>",
+        "b<19/19>"
+      ]
+    },
+    {
+      "input": {
+        "message": "hello world",
+        "limit": 20
+      },
+      "expected": [
+        "hello world<1/1>"
+      ]
+    }
+  ]
+}
