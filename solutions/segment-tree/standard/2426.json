@@ -1,0 +1,181 @@
+{
+  "problemId": 2426,
+  "titleSlug": "number-of-pairs-satisfying-inequality",
+  "title": "Number of Pairs Satisfying Inequality",
+  "titleZh": "滿足不等式的數對數目",
+  "difficulty": "Hard",
+  "rating": 2030.1,
+  "contest": "Biweekly Contest 88",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-pairs-satisfying-inequality/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Divide and Conquer",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Merge Sort",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "diffs": "儲存每個索引處 nums1[k] - nums2[k] 差值的陣列",
+    "vals": "收集所有差值 d 與查詢上限 d + diff 的不重複數值集合",
+    "sorted_vals": "將不重複數值由小到大排序後的離散化值域陣列",
+    "rank": "將離散化數值映射至 0-based 排名的雜湊表",
+    "seg": "維護已走訪差值出現次數的頻率線段樹，支援區間加總查詢與單點累加更新",
+    "pairs": "累計滿足不等式條件的合法索引對 (i, j) 總數",
+    "d": "目前走訪到的差值 nums1[j] - nums2[j]"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "將原不等式 nums1[i] - nums1[j] <= nums2[i] - nums2[j] + diff 移項整理為 (nums1[i] - nums2[i]) <= (nums1[j] - nums2[j]) + diff（其中 i < j）。令 diffs[k] = nums1[k] - nums2[k]，問題即轉化為對每個索引 j 統計先前出現過且數值不超過 diffs[j] + diff 的元素個數。採用離散化（Coordinate Compression）搭配標準陣列線段樹（segment-tree/standard 模板），先收集所有 d 與 d + diff 排序並建立 0-based 排名雜湊表，再將模板 _update 的葉節點由覆寫改為累加出現次數。由左向右走訪 diffs 時，線段樹僅保存先前索引的頻率，查詢區間 [0, rank[d + diff]] 的總和即可累加所有以當前位置為右端點的合法數對，隨後將 rank[d] 的頻率加 1。離散化排序與線段樹操作總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "numberOfPairs",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class SegmentTree:",
+    "    def __init__(self, data: List[int]) -> None:",
+    "        self.n = len(data)",
+    "        self.tree = [0] * (4 * self.n)",
+    "        self._build(data, 1, 0, self.n - 1)",
+    "",
+    "    def _build(self, data: List[int], node: int, left: int, right: int) -> None:",
+    "        if left == right:",
+    "            self.tree[node] = data[left]",
+    "        else:",
+    "            mid = left + (right - left) // 2",
+    "            self._build(data, node * 2, left, mid)",
+    "            self._build(data, node * 2 + 1, mid + 1, right)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "",
+    "    def query(self, left: int, right: int) -> int:",
+    "        return self._query(1, 0, self.n - 1, left, right)",
+    "",
+    "    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:",
+    "        if right < l or left > r:",
+    "            return 0",
+    "        if left <= l and r <= right:",
+    "            return self.tree[node]",
+    "",
+    "        mid = (l + r) // 2",
+    "        return (",
+    "            self._query(node * 2, l, mid, left, right)",
+    "            + self._query(node * 2 + 1, mid + 1, r, left, right)",
+    "        )",
+    "",
+    "    def update(self, idx: int, value: int) -> None:",
+    "        self._update(1, 0, self.n - 1, idx, value)",
+    "",
+    "    def _update(self, node: int, l: int, r: int, idx: int, value: int) -> None:",
+    "        if l == r:",
+    "            self.tree[node] += value  # <- [MOD] 將葉節點改為累加出現次數而非直接覆寫數值",
+    "        else:",
+    "            mid = (l + r) // 2",
+    "            if idx <= mid:",
+    "                self._update(node * 2, l, mid, idx, value)",
+    "            else:",
+    "                self._update(node * 2 + 1, mid + 1, r, idx, value)",
+    "            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfPairs(self, nums1: List[int], nums2: List[int], diff: int) -> int:",
+    "        diffs = [a - b for a, b in zip(nums1, nums2)]  # <- [NEW] 計算每個索引的差值 nums1[k] - nums2[k] 以化簡不等式",
+    "        vals = set()  # <- [NEW] 收集所有差值與查詢上限以進行離散化",
+    "        for d in diffs:",
+    "            vals.add(d)",
+    "            vals.add(d + diff)",
+    "",
+    "        sorted_vals = sorted(vals)  # <- [NEW] 排序不重複數值以建立離散化值域",
+    "        rank = {val: idx for idx, val in enumerate(sorted_vals)}  # <- [NEW] 建立數值對應至 0-based 排名的雜湊表",
+    "        seg = SegmentTree([0] * len(sorted_vals))  # <- [NEW] 建立離散化排名區間的頻率線段樹",
+    "        pairs = 0",
+    "",
+    "        for d in diffs:  # <- [NEW] 由左向右走訪差值，確保線段樹僅包含索引較小的先前元素",
+    "            pairs += seg.query(0, rank[d + diff])  # <- [NEW] 查詢先前差值不大於 d + diff 的元素總數並累加至答案",
+    "            seg.update(rank[d], 1)  # <- [NEW] 將目前差值對應排名的出現次數加 1",
+    "",
+    "        return pairs"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass SegmentTree:\n    def __init__(self, data: List[int]) -> None:\n        self.n = len(data)\n        self.tree = [0] * (4 * self.n)\n        self._build(data, 1, 0, self.n - 1)\n\n    def _build(self, data: List[int], node: int, left: int, right: int) -> None:\n        if left == right:\n            self.tree[node] = data[left]\n        else:\n            mid = left + (right - left) // 2\n            self._build(data, node * 2, left, mid)\n            self._build(data, node * 2 + 1, mid + 1, right)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n\n    def query(self, left: int, right: int) -> int:\n        return self._query(1, 0, self.n - 1, left, right)\n\n    def _query(self, node: int, l: int, r: int, left: int, right: int) -> int:\n        if right < l or left > r:\n            return 0\n        if left <= l and r <= right:\n            return self.tree[node]\n\n        mid = (l + r) // 2\n        return (\n            self._query(node * 2, l, mid, left, right)\n            + self._query(node * 2 + 1, mid + 1, r, left, right)\n        )\n\n    def update(self, idx: int, value: int) -> None:\n        self._update(1, 0, self.n - 1, idx, value)\n\n    def _update(self, node: int, l: int, r: int, idx: int, value: int) -> None:\n        if l == r:\n            [[mod|self.tree[node] += value|Accumulate frequency delta instead of overwriting leaf value|將葉節點改為累加出現次數而非直接覆寫數值]]\n        else:\n            mid = (l + r) // 2\n            if idx <= mid:\n                self._update(node * 2, l, mid, idx, value)\n            else:\n                self._update(node * 2 + 1, mid + 1, r, idx, value)\n            self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n\n\nclass Solution:\n    def numberOfPairs(self, nums1: List[int], nums2: List[int], diff: int) -> int:\n        [[new|diffs = [a - b for a, b in zip(nums1, nums2)]|Compute per-index difference nums1[k] - nums2[k] to simplify inequality|計算每個索引的差值 nums1[k] - nums2[k] 以化簡不等式]]\n        [[new|vals = set()|Collect all differences and query upper bounds for coordinate compression|收集所有差值與查詢上限以進行離散化]]\n        for d in diffs:\n            vals.add(d)\n            vals.add(d + diff)\n\n        [[new|sorted_vals = sorted(vals)|Sort distinct values to build compressed value domain|排序不重複數值以建立離散化值域]]\n        [[new|rank = {val: idx for idx, val in enumerate(sorted_vals)}|Map each value to its 0-based compressed rank|建立數值對應至 0-based 排名的雜湊表]]\n        [[new|seg = SegmentTree([0] * len(sorted_vals))|Initialize frequency segment tree over compressed ranks|建立離散化排名區間的頻率線段樹]]\n        pairs = 0\n\n        [[new|for d in diffs:|Scan differences left-to-right so tree holds only earlier indices|由左向右走訪差值，確保線段樹僅包含索引較小的先前元素]]\n            [[new|pairs += seg.query(0, rank[d + diff])|Count prior elements with difference at most d + diff|查詢先前差值不大於 d + diff 的元素總數並累加至答案]]\n            [[new|seg.update(rank[d], 1)|Increment frequency of current difference rank in segment tree|將目前差值對應排名的出現次數加 1]]\n\n        return pairs\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [3, 2, 5],
+        "nums2": [2, 2, 1],
+        "diff": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums1": [3, -1],
+        "nums2": [-2, 2],
+        "diff": -1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [0, 0],
+        "nums2": [0, 0],
+        "diff": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [0, 0],
+        "nums2": [0, 0],
+        "diff": -1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [-10000, 10000],
+        "nums2": [10000, -10000],
+        "diff": 10000
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [10000, -10000],
+        "nums2": [-10000, 10000],
+        "diff": -10000
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [1, 2, 3, 4, 5],
+        "nums2": [0, 0, 0, 0, 0],
+        "diff": 0
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums1": [5, 4, 3, 2, 1],
+        "nums2": [0, 0, 0, 0, 0],
+        "diff": 2
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums1": [2, 2, 2, 2],
+        "nums2": [1, 1, 1, 1],
+        "diff": 0
+      },
+      "expected": 6
+    }
+  ]
+}
