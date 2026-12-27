@@ -1,0 +1,129 @@
+{
+  "problemId": 2463,
+  "titleSlug": "minimum-total-distance-traveled",
+  "title": "Minimum Total Distance Traveled",
+  "titleZh": "最小移動總距離",
+  "difficulty": "Hard",
+  "rating": 2453.9,
+  "contest": "Weekly Contest 318",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-total-distance-traveled/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "robot": "各機器人的初始座標陣列",
+    "factory": "各工廠的座標與維修上限二維陣列",
+    "robots": "依座標升冪排序後的機器人位置清單",
+    "factories": "依座標升冪排序後的工廠清單",
+    "n": "機器人總數",
+    "inf": "代表不可達狀態的極大距離常數",
+    "dp": "一維滾動動態規劃陣列，記錄維修前 i 台機器人的最小移動總距離",
+    "pos": "當前處理工廠的座標",
+    "limit": "當前處理工廠最多可維修的機器人數上限",
+    "i": "欲分配維修的前綴機器人數量",
+    "dist": "當前工廠維修連續 k 台機器人的累計移動距離",
+    "best": "考慮當前工廠後維修前 i 台機器人的最佳最小總距離",
+    "max_k": "當前工廠最多可承接的機器人數，受限於容量上限與目前前綴數量",
+    "k": "指派給當前工廠維修的機器人數量",
+    "cand": "由前序工廠維修前 i - k 台機器人轉移而來的候選總距離"
+  },
+  "complexity": {
+    "time": "O(n^2 * m)",
+    "space": "O(n + m)"
+  },
+  "summary": "採用排序結合分組動態規劃（Sorting + Grouped 1D Rolling DP）。依交換論證（Exchange Argument），將機器人與工廠皆依座標升冪排序後，必然存在一組最佳配對使各工廠維修的機器人區間呈單調遞增且互不交叉。定義 dp[i] 為使用目前已處理的工廠維修前 i 台機器人所需的最小總距離，初始化 dp[0] = 0、其餘為極大值 inf。逐一走訪排序後的工廠，若維修上限 limit 為 0 則直接略過；否則採類似分組背包的倒序更新策略，將 i 由 n 遞減至 1，枚舉當前工廠承接最後 k 台機器人（1 <= k <= min(limit, i)），即時累加移動距離 dist 並以 dp[i - k] + dist 更新 dp[i]。由於每個工廠僅掃描一次且倒序更新避免重複使用同一工廠，整體時間複雜度為 O(n^2 * m)（其中 n 為機器人數、m 為工廠數），額外空間複雜度為 O(n + m)。",
+  "entryPoint": "minimumTotalDistance",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumTotalDistance(self, robot: List[int], factory: List[List[int]]) -> int:",
+    "        robots = sorted(robot)  # <- [NEW] 將機器人依座標升冪排序，確保最佳配對具單調不交叉性質",
+    "        factories = sorted(factory)",
+    "        n = len(robots)",
+    "        inf = 10**18",
+    "        dp = [0] + [inf] * n  # <- [NEW] 初始化一維滾動 DP 陣列，記錄維修前 i 台機器人的最小總距離",
+    "",
+    "        for pos, limit in factories:",
+    "            if limit == 0:  # <- [NEW] 略過維修上限為 0 的工廠以避免無效轉移",
+    "                continue",
+    "            for i in range(n, 0, -1):  # <- [NEW] 倒序枚舉前綴機器人數量，確保每座工廠在滾動更新中僅使用一次",
+    "                dist = 0",
+    "                best = dp[i]",
+    "                max_k = min(limit, i)",
+    "                for k in range(1, max_k + 1):",
+    "                    dist += abs(robots[i - k] - pos)  # <- [NEW] 累加將最後 k 台機器人指派給當前工廠的移動距離",
+    "                    cand = dp[i - k] + dist  # <- [NEW] 由前序工廠維修前 i - k 台機器人的狀態進行轉移",
+    "                    if cand < best:",
+    "                        best = cand",
+    "                dp[i] = best",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumTotalDistance(self, robot: List[int], factory: List[List[int]]) -> int:\n        [[new|robots = sorted(robot)|Sort robots ascending so optimal assignments never cross|將機器人依座標升冪排序，確保最佳配對具單調不交叉性質]]\n        factories = sorted(factory)\n        n = len(robots)\n        inf = 10**18\n        [[new|dp = [0] + [inf] * n|Initialize 1D rolling DP for min distance of first i robots|初始化一維滾動 DP 陣列，記錄維修前 i 台機器人的最小總距離]]\n\n        for pos, limit in factories:\n            [[new|if limit == 0:|Skip zero-capacity factories cleanly|略過維修上限為 0 的工廠以避免無效轉移]]\n                continue\n            [[new|for i in range(n, 0, -1):|Iterate robot prefix count backward so each factory is used once|倒序枚舉前綴機器人數量，確保每座工廠在滾動更新中僅使用一次]]\n                dist = 0\n                best = dp[i]\n                max_k = min(limit, i)\n                for k in range(1, max_k + 1):\n                    [[new|dist += abs(robots[i - k] - pos)|Accumulate travel distance for assigning k suffix robots to this factory|累加將最後 k 台機器人指派給當前工廠的移動距離]]\n                    [[new|cand = dp[i - k] + dist|Transition from previous factories repairing the first i - k robots|由前序工廠維修前 i - k 台機器人的狀態進行轉移]]\n                    if cand < best:\n                        best = cand\n                dp[i] = best\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "robot": [0, 4, 6],
+        "factory": [[2, 2], [6, 2]]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "robot": [1, -1],
+        "factory": [[-2, 1], [2, 1]]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "robot": [5],
+        "factory": [[5, 0], [10, 1], [0, 0]]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "robot": [5, -10, 0, -5],
+        "factory": [[10, 1], [-8, 1], [3, 2], [-2, 0]]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "robot": [-3, 0, 7],
+        "factory": [[7, 1], [-3, 2], [0, 1]]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "robot": [-1000000000, 1000000000],
+        "factory": [[1000000000, 2], [-1000000000, 0]]
+      },
+      "expected": 2000000000
+    },
+    {
+      "input": {
+        "robot": [-100, -50, 0, 50],
+        "factory": [[-100, 0], [0, 0], [1000, 4]]
+      },
+      "expected": 4100
+    },
+    {
+      "input": {
+        "robot": [1, 5, 6],
+        "factory": [[4, 2], [0, 1]]
+      },
+      "expected": 4
+    }
+  ]
+}

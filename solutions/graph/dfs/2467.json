@@ -1,0 +1,198 @@
+{
+  "problemId": 2467,
+  "titleSlug": "most-profitable-path-in-a-tree",
+  "title": "Most Profitable Path in a Tree",
+  "titleZh": "樹上最大得分和路徑",
+  "difficulty": "Medium",
+  "rating": 2053.4,
+  "contest": "Biweekly Contest 91",
+  "leetcodeUrl": "https://leetcode.com/problems/most-profitable-path-in-a-tree/",
+  "officialTags": [
+    "Array",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "edges": "無向樹的邊列表，每筆 [u, v] 表示兩節點之間有一條無向邊",
+    "bob": "Bob 初始所在的節點編號",
+    "amount": "各節點開啟門檻所需花費（負值）或可獲得獎勵（正值）的偶數陣列",
+    "n": "樹的節點總數",
+    "graph": "無向樹的鄰接表，列出每個節點的所有相鄰節點，對應模板中的 graph",
+    "u": "建圖時無向邊的其中一個端點",
+    "v": "建圖時無向邊的另一個端點",
+    "parent": "以節點 0 為根時各節點的父節點編號，取代模板中的 visited 並供回溯 Bob 路徑",
+    "stack": "第一趟迭代式深度優先搜尋使用的顯式堆疊",
+    "node": "深度優先搜尋當前拜訪的節點編號，對應模板中的 node",
+    "neighbor": "當前節點在鄰接表中的相鄰節點，對應模板中的 neighbor",
+    "bob_time": "Bob 往節點 0 移動時到達各節點的時間（未經過的節點設為 n）",
+    "curr": "從 bob 沿父指標往節點 0 回溯時的當前節點",
+    "step": "Bob 從起點走到當前節點所經過的秒數",
+    "best": "Alice 走到任意葉節點所能獲得的最大淨收益",
+    "dfs_stack": "第二趟迭代式深度優先搜尋的堆疊，儲存 (節點, 到達時間, 累計淨收益)",
+    "time": "Alice 到達當前節點的秒數",
+    "income": "Alice 從根節點 0 走到當前節點的累計淨收益"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "由於輸入為以節點 0 為根的無向樹，Bob 從起點 bob 前往根節點 0 的簡單路徑唯一且不受 Alice 選擇影響。本解法透過兩趟迭代式深度優先搜尋（避免長鏈樹觸發遞迴深度上限）在線性時間內完成求解：先建立鄰接表 graph，第一趟從節點 0 出發記錄每個節點的父節點 parent，接著沿 parent 從 bob 一路回溯至 0，將 Bob 到達沿途各節點的秒數寫入 bob_time（其餘節點維持哨兵值 n）；第二趟從節點 0 出發遍歷所有根到葉路徑，於堆疊中維護 (node, time, income)，依 Alice 到達時間 time 與 bob_time[node] 的大小關係累加完整金額、平分金額 amount[node] // 2（因保證為偶數，負數整除亦精確）或 0。需特別注意根節點 0 即使度數為 1 也不屬於葉節點，僅在 node != 0 且度數為 1 時更新最大淨收益 best。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "mostProfitablePath",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def mostProfitablePath(self, edges: List[List[int]], bob: int, amount: List[int]) -> int:",
+    "        n = len(amount)",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 依據無向樹的邊列表建立鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        parent = [-1] * n  # <- [MOD] 記錄各節點父節點，取代 visited 陣列並供回溯 Bob 路徑",
+    "        stack = [0]",
+    "        while stack:  # <- [MOD] 改用迭代式堆疊 DFS，避免長鏈樹觸發遞迴深度上限",
+    "            node = stack.pop()",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent[node]:",
+    "                    parent[neighbor] = node",
+    "                    stack.append(neighbor)",
+    "",
+    "        bob_time = [n] * n  # <- [NEW] 記錄 Bob 從起點往根節點 0 移動時到達各節點的時間",
+    "        curr, step = bob, 0",
+    "        while curr != -1:",
+    "            bob_time[curr] = step",
+    "            curr = parent[curr]",
+    "            step += 1",
+    "",
+    "        best = -10**18",
+    "        dfs_stack = [(0, 0, 0)]  # <- [NEW] 第二趟迭代式 DFS，於堆疊中維護 Alice 的節點、到達時間與累計淨收益",
+    "        while dfs_stack:",
+    "            node, time, income = dfs_stack.pop()",
+    "            if time < bob_time[node]:  # <- [NEW] Alice 較早抵達時獨得完整門檻金額",
+    "                income += amount[node]",
+    "            elif time == bob_time[node]:  # <- [NEW] 兩人同時抵達時平分該節點金額（題目保證為偶數）",
+    "                income += amount[node] // 2",
+    "",
+    "            if node != 0 and len(graph[node]) == 1:  # <- [NEW] 根節點 0 即使度數為 1 也不算葉節點，僅非根度數 1 節點才結算",
+    "                if income > best:",
+    "                    best = income",
+    "            else:",
+    "                for neighbor in graph[node]:",
+    "                    if neighbor != parent[node]:",
+    "                        dfs_stack.append((neighbor, time + 1, income))",
+    "",
+    "        return best"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def mostProfitablePath(self, edges: List[List[int]], bob: int, amount: List[int]) -> int:\n        n = len(amount)\n        [[new|graph = [[] for _ in range(n)]|Build undirected adjacency list from tree edges|依據無向樹的邊列表建立鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[mod|parent = [-1] * n|Track parent of each node to avoid revisiting and reconstruct Bob's path|記錄各節點父節點，取代 visited 陣列並供回溯 Bob 路徑]]\n        stack = [0]\n        [[mod|while stack:|Iterative DFS to avoid recursion limit on deep chains|改用迭代式堆疊 DFS，避免長鏈樹觸發遞迴深度上限]]\n            node = stack.pop()\n            for neighbor in graph[node]:\n                if neighbor != parent[node]:\n                    parent[neighbor] = node\n                    stack.append(neighbor)\n\n        [[new|bob_time = [n] * n|Record Bob's arrival time at each node along his path to root|記錄 Bob 從起點往根節點 0 移動時到達各節點的時間]]\n        curr, step = bob, 0\n        while curr != -1:\n            bob_time[curr] = step\n            curr = parent[curr]\n            step += 1\n\n        best = -10**18\n        [[new|dfs_stack = [(0, 0, 0)]|Second iterative DFS tracking Alice's node, arrival time, and net income|第二趟迭代式 DFS，於堆疊中維護 Alice 的節點、到達時間與累計淨收益]]\n        while dfs_stack:\n            node, time, income = dfs_stack.pop()\n            [[new|if time < bob_time[node]:|Alice arrives strictly before Bob and takes full gate amount|Alice 較早抵達時獨得完整門檻金額]]\n                income += amount[node]\n            [[new|elif time == bob_time[node]:|Alice and Bob arrive simultaneously and split even amount equally|兩人同時抵達時平分該節點金額（題目保證為偶數）]]\n                income += amount[node] // 2\n\n            [[new|if node != 0 and len(graph[node]) == 1:|Root 0 is never a leaf even when its degree is 1|根節點 0 即使度數為 1 也不算葉節點，僅非根度數 1 節點才結算]]\n                if income > best:\n                    best = income\n            else:\n                for neighbor in graph[node]:\n                    if neighbor != parent[node]:\n                        dfs_stack.append((neighbor, time + 1, income))\n\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [3, 4]
+        ],
+        "bob": 3,
+        "amount": [-2, 4, 2, -4, 6]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1]
+        ],
+        "bob": 1,
+        "amount": [-7280, 2350]
+      },
+      "expected": -7280
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2]
+        ],
+        "bob": 2,
+        "amount": [2, -6, 10]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3]
+        ],
+        "bob": 1,
+        "amount": [4, 100, -2, 6]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [2, 4]
+        ],
+        "bob": 4,
+        "amount": [-10, -20, -100, -4, -50]
+      },
+      "expected": -30
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [2, 5],
+          [2, 6]
+        ],
+        "bob": 6,
+        "amount": [0, -4, 8, 20, -2, 6, 100]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "bob": 3,
+        "amount": [10, 20, 30, 40, 50]
+      },
+      "expected": 80
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [3, 4],
+          [3, 5]
+        ],
+        "bob": 1,
+        "amount": [6, -100, 4, -2, -8, 10]
+      },
+      "expected": 14
+    }
+  ]
+}
