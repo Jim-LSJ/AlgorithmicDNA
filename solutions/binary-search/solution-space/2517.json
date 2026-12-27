@@ -1,0 +1,126 @@
+{
+  "problemId": 2517,
+  "titleSlug": "maximum-tastiness-of-candy-basket",
+  "title": "Maximum Tastiness of Candy Basket",
+  "titleZh": "禮盒的最大甜蜜度",
+  "difficulty": "Medium",
+  "rating": 2020.7,
+  "contest": "Weekly Contest 325",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-tastiness-of-candy-basket/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "variableMapping": {
+    "price": "糖果價格陣列（經原地遞增排序）",
+    "k": "禮盒中需挑選的糖果數量",
+    "is_feasible": "貪心驗算函式，檢查是否能選出至少 k 顆相鄰價差不小於 gap 的糖果",
+    "gap": "當前驗算的最小甜蜜度門檻",
+    "count": "目前貪心選出的糖果數量",
+    "prev": "上一顆已選出糖果的價格",
+    "low": "答案搜尋下界 0（存在重複價格時的最小可能甜蜜度）",
+    "high": "答案搜尋上界 price[-1] - price[0]（排序後最大價差）",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於首個不可行甜蜜度",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分搜尋測試的候選甜蜜度"
+  },
+  "complexity": {
+    "time": "O(n log n + n log D)",
+    "space": "O(n)"
+  },
+  "summary": "先將價格陣列 price 遞增排序，使任意選取子集的最小兩兩價差等價於排序後相鄰已選糖果的最小價差。由於目標甜蜜度具備單調性（若 gap 可行，則所有小於 gap 的值皆可行），可在值域 [0, price[-1] - price[0]] 上套用最大化可行解二分搜尋（solution-space_2）。每次驗算 is_feasible(mid) 時以貪心策略固定選取最小價格 price[0]，再由左至右依序挑選與前一顆已選糖果價差至少為 mid 的糖果，檢查能否湊滿 k 顆；半開區間 [left, right) 收斂後回傳 left - 1 即為最大甜蜜度。時間複雜度為 O(n log n + n log D)（其中 D = max(price) - min(price)），空間複雜度為 O(n)（排序輔助空間）。",
+  "entryPoint": "maximumTastiness",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumTastiness(self, price: List[int], k: int) -> int:",
+    "        price.sort()  # <- [NEW] 先將糖果價格遞增排序，使最小兩兩價差等價於相鄰已選糖果價差",
+    "",
+    "        def is_feasible(gap: int) -> bool:  # <- [NEW] 貪心可行性驗算：檢查能否挑出 k 顆相鄰價差皆不小於 gap 的糖果",
+    "            count, prev = 1, price[0]",
+    "            for i in range(1, len(price)):",
+    "                if price[i] - prev >= gap:  # <- [NEW] 貪心選取首個與前顆糖果價差達標的元素",
+    "                    count += 1",
+    "                    prev = price[i]",
+    "                    if count >= k:",
+    "                        return True",
+    "            return False",
+    "",
+    "        low, high = 0, price[-1] - price[0]  # <- [MOD] 設定甜蜜度搜尋區間為 0 至最大價差",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left - 1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumTastiness(self, price: List[int], k: int) -> int:\n        [[new|price.sort()|Sort candy prices ascending so minimum pairwise gap equals minimum adjacent chosen gap|先將糖果價格遞增排序，使最小兩兩價差等價於相鄰已選糖果價差]]\n\n        [[new|def is_feasible(gap: int) -> bool:|Greedy feasibility check: whether k candies can be chosen with adjacent gap at least gap|貪心可行性驗算：檢查能否挑出 k 顆相鄰價差皆不小於 gap 的糖果]]\n            count, prev = 1, price[0]\n            for i in range(1, len(price)):\n                [[new|if price[i] - prev >= gap:|Greedily pick the earliest candy differing by at least gap from previous pick|貪心選取首個與前顆糖果價差達標的元素]]\n                    count += 1\n                    prev = price[i]\n                    if count >= k:\n                        return True\n            return False\n\n        [[mod|low, high = 0, price[-1] - price[0]|Set tastiness search bounds from 0 to max price gap|設定甜蜜度搜尋區間為 0 至最大價差]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        return left - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "price": [13, 5, 1, 8, 21, 2],
+        "k": 3
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "price": [1, 3, 1],
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "price": [7, 7, 7, 7],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "price": [7, 7, 7, 7],
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "price": [1, 1000000000],
+        "k": 2
+      },
+      "expected": 999999999
+    },
+    {
+      "input": {
+        "price": [1, 1, 1000000000],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "price": [1, 5, 1000000000],
+        "k": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "price": [1, 2, 3, 4, 5, 6],
+        "k": 6
+      },
+      "expected": 1
+    }
+  ]
+}

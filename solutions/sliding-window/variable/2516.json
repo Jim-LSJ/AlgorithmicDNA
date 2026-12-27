@@ -1,0 +1,145 @@
+{
+  "problemId": 2516,
+  "titleSlug": "take-k-of-each-character-from-left-and-right",
+  "title": "Take K of Each Character From Left and Right",
+  "titleZh": "每種字元至少取 K 個",
+  "difficulty": "Medium",
+  "rating": 1947.9,
+  "contest": "Weekly Contest 325",
+  "leetcodeUrl": "https://leetcode.com/problems/take-k-of-each-character-from-left-and-right/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "s": "輸入字串，僅包含字元 'a'、'b' 與 'c'",
+    "k": "每種字元從左右兩端至少須取得的數量",
+    "n": "字串 s 的總長度",
+    "total": "雜湊表，統計整個字串中字元 'a'、'b'、'c' 各自的總出現次數",
+    "limit": "雜湊表，記錄中間保留視窗內各字元允許出現的最大上限（total[c] - k）",
+    "window": "雜湊表，記錄目前滑動視窗 [left, right] 內各字元的出現次數",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "max_window": "合法中間保留視窗的最大長度",
+    "ch": "當前遍歷或右邊界新加入視窗的字元",
+    "left_ch": "收縮視窗時從左邊界移出的字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求從僅含 'a'、'b'、'c' 的字串 s 左右兩端共取走最少的字元數，使取出的 'a'、'b'、'c' 各自至少達到 k 個。由於從兩端取走字元等價於在字串中間保留一段連續子陣列不取，因此可將問題逆向轉換為：在確保剩餘兩端字元皆至少有 k 個的前提下，找出最長的合法中間連續視窗。先統計整個字串各字元總數 total，若任一字元總數小於 k 則無解並直接回傳 -1；否則中間保留視窗內每個字元 c 最多僅能出現 limit[c] = total[c] - k 次。套用可變長度滑動視窗模板（variable_1.py），右指標 right 逐步擴張並累加當前字元計數 window[ch]，由於每次僅有新加入的字元 ch 可能超標，當 window[ch] > limit[ch] 時持續右移左指標 left 收縮視窗，再更新最大合法視窗長度 max_window。最終回傳 n - max_window 即為最少所需分鐘數。左右指標各最多走訪字串一次，時間複雜度為 O(n)；雜湊表僅存 3 個字元，額外空間複雜度為 O(1)。",
+  "entryPoint": "takeCharacters",
+  "devPreview": [
+    "from typing import Dict",
+    "",
+    "",
+    "class Solution:",
+    "    def takeCharacters(self, s: str, k: int) -> int:",
+    "        n = len(s)",
+    "        total: Dict[str, int] = {\"a\": 0, \"b\": 0, \"c\": 0}",
+    "        for ch in s:",
+    "            total[ch] += 1",
+    "        if any(total[c] < k for c in \"abc\"):  # <- [NEW] 前置可行性檢查：若任一字元在整個字串的總數小於 k，則無解並提前回傳 -1",
+    "            return -1",
+    "",
+    "        limit: Dict[str, int] = {c: total[c] - k for c in \"abc\"}  # <- [NEW] 逆向轉換上限：中間保留視窗內各字元最多可出現 total[c] - k 次，以確保兩端剩餘至少 k 個",
+    "        window: Dict[str, int] = {\"a\": 0, \"b\": 0, \"c\": 0}",
+    "        left = 0",
+    "        max_window = 0",
+    "",
+    "        for right in range(n):",
+    "            # expand",
+    "            ch = s[right]",
+    "            window[ch] += 1",
+    "",
+    "            # shrink",
+    "            while window[ch] > limit[ch]:  # <- [MOD] 改為檢查新加入字元計數是否超過保留上限，超過時持續右移左邊界收縮視窗",
+    "                left_ch = s[left]",
+    "                window[left_ch] -= 1",
+    "                left += 1",
+    "",
+    "            # update",
+    "            max_window = max(max_window, right + 1 - left)  # <- [MOD] 改為維護合法中間視窗的最大長度，取代原模板的子陣列數量累加",
+    "",
+    "        return n - max_window  # <- [MOD] 以總長度 n 減去最長保留視窗長度，即為從左右兩端取字元的最少分鐘數"
+  ],
+  "annotatedCode": "from typing import Dict\n\n\nclass Solution:\n    def takeCharacters(self, s: str, k: int) -> int:\n        n = len(s)\n        total: Dict[str, int] = {\"a\": 0, \"b\": 0, \"c\": 0}\n        for ch in s:\n            total[ch] += 1\n        [[new|if any(total[c] < k for c in \"abc\"):|Early feasibility check: if any character appears fewer than k times in s, taking k of each is impossible|前置可行性檢查：若任一字元在整個字串的總數小於 k，則無解並提前回傳 -1]]\n            return -1\n\n        [[new|limit: Dict[str, int] = {c: total[c] - k for c in \"abc\"}|Invert problem: each character in the untouched middle window can appear at most total[c] - k times|逆向轉換上限：中間保留視窗內各字元最多可出現 total[c] - k 次，以確保兩端剩餘至少 k 個]]\n        window: Dict[str, int] = {\"a\": 0, \"b\": 0, \"c\": 0}\n        left = 0\n        max_window = 0\n\n        for right in range(n):\n            # expand\n            ch = s[right]\n            window[ch] += 1\n\n            # shrink\n            [[mod|while window[ch] > limit[ch]:|Shrink left boundary while the newly added character exceeds its allowed middle-window quota|改為檢查新加入字元計數是否超過保留上限，超過時持續右移左邊界收縮視窗]]\n                left_ch = s[left]\n                window[left_ch] -= 1\n                left += 1\n\n            # update\n            [[mod|max_window = max(max_window, right + 1 - left)|Track the maximum valid middle window length instead of accumulating subarray counts|改為維護合法中間視窗的最大長度，取代原模板的子陣列數量累加]]\n\n        [[mod|return n - max_window|Subtract the longest untouched middle subarray from n to obtain the minimum minutes needed from both ends|以總長度 n 減去最長保留視窗長度，即為從左右兩端取字元的最少分鐘數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aabaaaacaabc",
+        "k": 2
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 1
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s": "aabaaaacaabc",
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aabbcc",
+        "k": 3
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s": "abc",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "aabbcc",
+        "k": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "abcaaaaa",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "aaaaacba",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "baaaaac",
+        "k": 1
+      },
+      "expected": 3
+    }
+  ]
+}
