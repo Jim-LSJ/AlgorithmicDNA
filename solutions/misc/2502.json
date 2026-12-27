@@ -1,0 +1,315 @@
+{
+  "problemId": 2502,
+  "titleSlug": "design-memory-allocator",
+  "title": "Design Memory Allocator",
+  "titleZh": "設計記憶體配置器",
+  "difficulty": "Medium",
+  "rating": 1745.5,
+  "contest": "Weekly Contest 323",
+  "leetcodeUrl": "https://leetcode.com/problems/design-memory-allocator/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Design",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.memory": "記錄每個記憶體單位所屬識別碼的陣列，0 代表空閒",
+    "self.n": "記憶體陣列的總長度",
+    "consecutive": "目前掃描到的連續空閒記憶體單位計數",
+    "start": "找到的最左側可用連續區塊起始索引",
+    "freed": "本次釋放操作共釋出的記憶體單位總數"
+  },
+  "complexity": {
+    "time": "O(n) init, O(n) per allocate, O(n) per freeMemory",
+    "space": "O(n) for storing the memory array of size n"
+  },
+  "summary": "由於記憶體大小 n 與操作次數上限皆為 1000，直接使用長度為 n 的陣列 self.memory 模擬每個記憶體單位的狀態即可（0 表示空閒，正整數表示所屬的 mID）。執行 allocate(size, mID) 時，從索引 0 由左至右掃描並以 consecutive 累計連續空閒單位數；遇到非 0 單位便將計數歸零，一旦 consecutive 等於 size，代表找到最左側的合法連續區塊，將區間 [i - size + 1, i] 全部填入 mID 並回傳起始索引 start；若掃描完畢仍無足夠空間則回傳 -1。執行 freeMemory(mID) 時，遍歷整個陣列將所有值等於 mID 的位置重設為 0，並統計回傳總釋放單位數 freed。每次操作的時間複雜度皆為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "Allocator",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Allocator:",
+    "    def __init__(self, n: int) -> None:",
+    "        self.memory: List[int] = [0] * n  # <- [NEW] 初始化長度為 n 的記憶體陣列，以 0 代表空閒單位",
+    "        self.n: int = n",
+    "",
+    "    def allocate(self, size: int, mID: int) -> int:",
+    "        consecutive = 0",
+    "        for i in range(self.n):",
+    "            if self.memory[i] == 0:",
+    "                consecutive += 1  # <- [NEW] 累計目前連續空閒的記憶體單位數",
+    "                if consecutive == size:  # <- [NEW] 檢查是否已找到最左側且長度達標的連續空閒區塊",
+    "                    start = i - size + 1",
+    "                    for j in range(start, i + 1):",
+    "                        self.memory[j] = mID  # <- [NEW] 將配置區塊內的每個記憶體單位標記為 mID",
+    "                    return start",
+    "            else:",
+    "                consecutive = 0  # <- [NEW] 遇到已佔用的單位時歸零連續空閒計數",
+    "        return -1",
+    "",
+    "    def freeMemory(self, mID: int) -> int:",
+    "        freed = 0",
+    "        for i in range(self.n):",
+    "            if self.memory[i] == mID:  # <- [NEW] 找出所有屬於 mID 的記憶體單位並加以釋放",
+    "                self.memory[i] = 0",
+    "                freed += 1",
+    "        return freed"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Allocator:\n    def __init__(self, n: int) -> None:\n        [[new|self.memory: List[int] = [0] * n|Initialize memory array with 0 representing free units|初始化長度為 n 的記憶體陣列，以 0 代表空閒單位]]\n        self.n: int = n\n\n    def allocate(self, size: int, mID: int) -> int:\n        consecutive = 0\n        for i in range(self.n):\n            if self.memory[i] == 0:\n                [[new|consecutive += 1|Count consecutive free memory units|累計目前連續空閒的記憶體單位數]]\n                [[new|if consecutive == size:|Check whether a leftmost block of required size is found|檢查是否已找到最左側且長度達標的連續空閒區塊]]\n                    start = i - size + 1\n                    for j in range(start, i + 1):\n                        [[new|self.memory[j] = mID|Assign mID to every unit in the allocated block|將配置區塊內的每個記憶體單位標記為 mID]]\n                    return start\n            else:\n                [[new|consecutive = 0|Reset consecutive counter when hitting an occupied unit|遇到已佔用的單位時歸零連續空閒計數]]\n        return -1\n\n    def freeMemory(self, mID: int) -> int:\n        freed = 0\n        for i in range(self.n):\n            [[new|if self.memory[i] == mID:|Match and free every memory unit belonging to mID|找出所有屬於 mID 的記憶體單位並加以釋放]]\n                self.memory[i] = 0\n                freed += 1\n        return freed\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Allocator",
+          "allocate",
+          "allocate",
+          "allocate",
+          "freeMemory",
+          "allocate",
+          "allocate",
+          "allocate",
+          "freeMemory",
+          "allocate",
+          "freeMemory"
+        ],
+        "args": [
+          [10],
+          [1, 1],
+          [1, 2],
+          [1, 3],
+          [2],
+          [3, 4],
+          [1, 1],
+          [1, 1],
+          [1],
+          [10, 2],
+          [7]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        1,
+        2,
+        1,
+        3,
+        1,
+        6,
+        3,
+        -1,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Allocator",
+          "allocate",
+          "allocate",
+          "freeMemory",
+          "allocate",
+          "allocate"
+        ],
+        "args": [
+          [1],
+          [1, 5],
+          [1, 6],
+          [5],
+          [2, 7],
+          [1, 8]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        -1,
+        1,
+        -1,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Allocator",
+          "allocate",
+          "freeMemory",
+          "allocate",
+          "freeMemory"
+        ],
+        "args": [
+          [5],
+          [6, 1],
+          [1],
+          [5, 2],
+          [2]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        0,
+        0,
+        5
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Allocator",
+          "allocate",
+          "allocate",
+          "allocate",
+          "freeMemory",
+          "freeMemory",
+          "allocate",
+          "freeMemory",
+          "allocate"
+        ],
+        "args": [
+          [6],
+          [2, 1],
+          [2, 2],
+          [2, 3],
+          [1],
+          [3],
+          [3, 4],
+          [2],
+          [6, 5]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        2,
+        4,
+        2,
+        2,
+        -1,
+        2,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Allocator",
+          "allocate",
+          "allocate",
+          "allocate",
+          "allocate",
+          "freeMemory",
+          "freeMemory",
+          "allocate",
+          "allocate"
+        ],
+        "args": [
+          [8],
+          [2, 10],
+          [1, 20],
+          [2, 10],
+          [2, 10],
+          [10],
+          [10],
+          [3, 30],
+          [2, 40]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        2,
+        3,
+        5,
+        6,
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Allocator",
+          "allocate",
+          "allocate",
+          "allocate",
+          "allocate",
+          "freeMemory",
+          "freeMemory",
+          "allocate",
+          "allocate",
+          "allocate"
+        ],
+        "args": [
+          [7],
+          [2, 1],
+          [1, 2],
+          [2, 3],
+          [2, 4],
+          [1],
+          [3],
+          [2, 5],
+          [2, 6],
+          [1, 7]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        2,
+        3,
+        5,
+        2,
+        2,
+        0,
+        3,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Allocator",
+          "allocate",
+          "allocate",
+          "freeMemory",
+          "allocate",
+          "allocate",
+          "freeMemory"
+        ],
+        "args": [
+          [4],
+          [4, 1000],
+          [1, 1],
+          [1000],
+          [2, 1000],
+          [2, 1000],
+          [1000]
+        ]
+      },
+      "expected": [
+        null,
+        0,
+        -1,
+        4,
+        0,
+        2,
+        4
+      ]
+    }
+  ]
+}
