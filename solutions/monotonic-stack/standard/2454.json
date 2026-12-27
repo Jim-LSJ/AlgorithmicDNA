@@ -1,0 +1,107 @@
+{
+  "problemId": 2454,
+  "titleSlug": "next-greater-element-iv",
+  "title": "Next Greater Element IV",
+  "titleZh": "下一個更大元素 IV",
+  "difficulty": "Hard",
+  "rating": 2175.1,
+  "contest": "Biweekly Contest 90",
+  "leetcodeUrl": "https://leetcode.com/problems/next-greater-element-iv/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Stack",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列",
+    "answer": "儲存各位置第二個更大元素的結果陣列，預設值為 -1",
+    "stack": "尚未找到第一個更大元素的索引單調遞減堆疊",
+    "second_stack": "已找到第一個更大元素、等待第二個更大元素的索引單調遞減堆疊",
+    "idx": "當前走訪的元素索引",
+    "num": "當前走訪的元素數值",
+    "transferred": "暫存剛從第一堆疊彈出索引的串列，用於反轉後保持原順序移入第二堆疊"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "使用雙單調遞減堆疊演算法在線性時間內求解每個元素的第二個更大元素。維護兩個存放索引的單調遞減堆疊：第一堆疊 stack 記錄尚未遇見任何更大元素的索引，第二堆疊 second_stack 記錄恰好已遇見一個更大元素、正在等待第二個更大元素的索引。由左至右走訪陣列時，先將 second_stack 頂端對應數值小於當前數值的索引全數彈出並填入答案；接著將 stack 頂端對應數值小於當前數值的索引彈出至暫存串列 transferred，並將其反轉後移入 second_stack，以確保新移入元素的相對順序與原堆疊一致，進而維持 second_stack 始終單調遞減；最後將當前索引推入 stack。每個索引在兩個堆疊中至多各進出一次，時間複雜度 O(n)，空間複雜度 O(n)。",
+  "entryPoint": "secondGreaterElement",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def secondGreaterElement(self, nums: List[int]) -> List[int]:",
+    "        answer = [-1] * len(nums)",
+    "        stack = []",
+    "        second_stack = []  # <- [NEW] 新增第二個單調堆疊，存放已找到第一個更大元素、等待第二個更大元素的索引",
+    "        for idx, num in enumerate(nums):",
+    "            while second_stack and nums[second_stack[-1]] < num:",
+    "                answer[second_stack.pop()] = num  # <- [NEW] 將當前數值記錄為第二堆疊彈出索引的第二個更大元素",
+    "            transferred = []",
+    "            while stack and nums[stack[-1]] < num:",
+    "                transferred.append(stack.pop())  # <- [MOD] 改為將剛找到第一個更大元素的索引暫存至串列，而非直接丟棄",
+    "            second_stack.extend(reversed(transferred))  # <- [NEW] 將暫存索引反轉後批次移入第二堆疊，維持單調遞減順序",
+    "            stack.append(idx)",
+    "        return answer"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def secondGreaterElement(self, nums: List[int]) -> List[int]:\n        answer = [-1] * len(nums)\n        stack = []\n        [[new|second_stack = []|Maintain a second monotonic stack for indices awaiting their second greater element|新增第二個單調堆疊，存放已找到第一個更大元素、等待第二個更大元素的索引]]\n        for idx, num in enumerate(nums):\n            while second_stack and nums[second_stack[-1]] < num:\n                [[new|answer[second_stack.pop()] = num|Record current value as the second greater element for popped indices|將當前數值記錄為第二堆疊彈出索引的第二個更大元素]]\n            transferred = []\n            while stack and nums[stack[-1]] < num:\n                [[mod|transferred.append(stack.pop())|Collect indices that just found their first greater element into a temporary list|改為將剛找到第一個更大元素的索引暫存至串列，而非直接丟棄]]\n            [[new|second_stack.extend(reversed(transferred))|Transfer indices in original monotonic order into second_stack|將暫存索引反轉後批次移入第二堆疊，維持單調遞減順序]]\n            stack.append(idx)\n        return answer\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [2, 4, 0, 9, 6]
+      },
+      "expected": [9, 6, 6, -1, -1]
+    },
+    {
+      "input": {
+        "nums": [3, 3]
+      },
+      "expected": [-1, -1]
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 3]
+      },
+      "expected": [4, 3, -1, -1]
+    },
+    {
+      "input": {
+        "nums": [0]
+      },
+      "expected": [-1]
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5]
+      },
+      "expected": [3, 4, 5, -1, -1]
+    },
+    {
+      "input": {
+        "nums": [5, 4, 3, 2, 1]
+      },
+      "expected": [-1, -1, -1, -1, -1]
+    },
+    {
+      "input": {
+        "nums": [0, 0, 5, 5, 10]
+      },
+      "expected": [5, 5, -1, -1, -1]
+    },
+    {
+      "input": {
+        "nums": [1000000000, 0, 500000000, 999999999, 1000000000]
+      },
+      "expected": [-1, 999999999, 1000000000, -1, -1]
+    }
+  ]
+}
