@@ -1,0 +1,145 @@
+{
+  "problemId": 2523,
+  "titleSlug": "closest-prime-numbers-in-range",
+  "title": "Closest Prime Numbers in Range",
+  "titleZh": "範圍內最接近的兩個質數",
+  "difficulty": "Medium",
+  "rating": 1649.7,
+  "contest": "Weekly Contest 326",
+  "leetcodeUrl": "https://leetcode.com/problems/closest-prime-numbers-in-range/",
+  "officialTags": [
+    "Math",
+    "Number Theory",
+    "Primality Test",
+    "Sieve Theory",
+    "Prime Number Sieve"
+  ],
+  "patternIds": [
+    "math/prime-gcd"
+  ],
+  "templateVariant": "patterns/math/prime-gcd_1.py",
+  "variableMapping": {
+    "left": "查詢區間的左邊界（包含）",
+    "right": "查詢區間的右邊界（包含），同時作為質數篩表的上界",
+    "is_prime": "長度為 right + 1 的布林篩表，標記各整數是否為質數",
+    "i": "埃拉托斯特尼篩法的外層質因子候選值",
+    "j": "內層迴圈中由 i * i 起依步長 i 標記為合數的倍數",
+    "prev": "區間內掃描到的前一個質數，尚未遇到質數時為 -1",
+    "best_gap": "目前已找到的最小相鄰質數差值",
+    "ans": "目前記錄之最接近質數對 [num1, num2]，無解時維持 [-1, -1]",
+    "p": "在 [max(2, left), right] 區間內由小到大掃描的整數"
+  },
+  "complexity": {
+    "time": "O(right log log right)",
+    "space": "O(right)"
+  },
+  "summary": "本題套用埃拉托斯特尼篩法（Sieve of Eratosthenes，對應 math/prime-gcd_1 的 sieve 模板）找出閉區間 [left, right] 內差值最小的相鄰質數對。由於最小差值必定出現在區間內兩個相鄰的質數之間，先建立長度為 right + 1 的布林陣列 is_prime，篩出所有不大於 right 的質數。接著在 [max(2, left), right] 範圍內由小到大掃描每個質數 p，以 prev 記錄前一個質數並計算間距 p - prev；僅在 p - prev 嚴格小於 best_gap 時更新最佳答案 ans，即可在差值相同時自動保留 num1 最小的組合。若區間內質數少於兩個，則直接回傳預設值 [-1, -1]。整體時間複雜度為 O(right log log right)，空間複雜度為 O(right)。",
+  "entryPoint": "closestPrimes",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def closestPrimes(self, left: int, right: int) -> List[int]:",
+    "        is_prime = [True] * (right + 1)  # <- [MOD] 將篩表上界設為 right，一次篩出所有不大於 right 的質數",
+    "        is_prime[0:2] = [False, False]",
+    "        for i in range(2, int(right ** 0.5) + 1):",
+    "            if is_prime[i]:",
+    "                for j in range(i * i, right + 1, i):",
+    "                    is_prime[j] = False",
+    "",
+    "        prev = -1",
+    "        best_gap = right - left + 1  # <- [NEW] 初始化最小質數間距為大於區間長度的上界，確保首組相鄰質數必能更新",
+    "        ans = [-1, -1]",
+    "        for p in range(max(2, left), right + 1):  # <- [MOD] 改為在 [left, right] 區間內由小到大掃描質數，無須額外建立完整質數串列",
+    "            if is_prime[p]:",
+    "                if prev != -1 and p - prev < best_gap:  # <- [NEW] 以嚴格小於比較相鄰質數間距，距離相同時自動保留較小的 num1 組合",
+    "                    best_gap = p - prev",
+    "                    ans = [prev, p]",
+    "                prev = p",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def closestPrimes(self, left: int, right: int) -> List[int]:\n        [[mod|is_prime = [True] * (right + 1)|Sieve up to right instead of template parameter n|將篩表上界設為 right，一次篩出所有不大於 right 的質數]]\n        is_prime[0:2] = [False, False]\n        for i in range(2, int(right ** 0.5) + 1):\n            if is_prime[i]:\n                for j in range(i * i, right + 1, i):\n                    is_prime[j] = False\n\n        prev = -1\n        [[new|best_gap = right - left + 1|Initialize minimum prime gap above any possible distance in [left, right]|初始化最小質數間距為大於區間長度的上界，確保首組相鄰質數必能更新]]\n        ans = [-1, -1]\n        [[mod|for p in range(max(2, left), right + 1):|Scan primes within [left, right] in ascending order instead of collecting all primes|改為在 [left, right] 區間內由小到大掃描質數，無須額外建立完整質數串列]]\n            if is_prime[p]:\n                [[new|if prev != -1 and p - prev < best_gap:|Use strict less-than so ties keep the pair with the smallest num1|以嚴格小於比較相鄰質數間距，距離相同時自動保留較小的 num1 組合]]\n                    best_gap = p - prev\n                    ans = [prev, p]\n                prev = p\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "left": 10,
+        "right": 19
+      },
+      "expected": [
+        11,
+        13
+      ]
+    },
+    {
+      "input": {
+        "left": 4,
+        "right": 6
+      },
+      "expected": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "left": 1,
+        "right": 1
+      },
+      "expected": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "left": 1,
+        "right": 2
+      },
+      "expected": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "left": 2,
+        "right": 3
+      },
+      "expected": [
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "left": 14,
+        "right": 16
+      },
+      "expected": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "left": 19,
+        "right": 31
+      },
+      "expected": [
+        29,
+        31
+      ]
+    },
+    {
+      "input": {
+        "left": 100,
+        "right": 1000
+      },
+      "expected": [
+        101,
+        103
+      ]
+    }
+  ]
+}

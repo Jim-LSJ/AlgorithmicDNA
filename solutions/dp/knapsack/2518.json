@@ -1,0 +1,181 @@
+{
+  "problemId": 2518,
+  "titleSlug": "number-of-great-partitions",
+  "title": "Number of Great Partitions",
+  "titleZh": "好分區的數目",
+  "difficulty": "Hard",
+  "rating": 2414.6,
+  "contest": "Weekly Contest 325",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-great-partitions/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列，對應 0-1 背包中每個只能選取一次的物品清單",
+    "k": "每個分組須達到的最低總和門檻",
+    "MOD": "題目指定的取模常數 10^9 + 7",
+    "dp": "一維計數動態規劃表，記錄子集總和恰好為各索引值的方案數（範圍 0 至 k - 1）",
+    "num": "當前枚舉的陣列元素數值，對應背包中的物品重量",
+    "x": "當前更新的子集總和容量索引，反向遍歷以確保每個元素最多選取一次"
+  },
+  "complexity": {
+    "time": "O(n * k)",
+    "space": "O(k)"
+  },
+  "summary": "本題要求將陣列分割為兩個有序分組，使兩組總和皆至少為 k。由於 nums[i] 高達 10^9 而 k <= 1000，直接對大總和做動態規劃不可行，改採補集計數與 0-1 背包（0-1 Knapsack）：首先若總和小於 2k，兩組不可能同時達到 k，直接回傳 0。當總和至少為 2k 時，不可能出現兩組總和同時小於 k 的情況，因此「第一組總和小於 k」與「第二組總和小於 k」兩組無效事件完全互斥且對稱。利用一維計數型 0-1 背包計算總和小於 k（即 0 至 k - 1）的子集方案數 dp[x]，對每個元素 num 從 k - 1 反向遍歷至 num 累加轉移並對 10^9 + 7 取模。最終以總分割數 2^n 減去兩倍的無效子集總數 sum(dp) 並取模即為答案。時間複雜度為 O(n * k)，空間複雜度為 O(k)。",
+  "entryPoint": "countPartitions",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countPartitions(self, nums: List[int], k: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        if sum(nums) < 2 * k:  # <- [NEW] 若總和小於 2k，兩組不可能同時達到門檻 k，直接剪枝回傳 0",
+    "            return 0",
+    "",
+    "        dp = [0] * k  # <- [MOD] 將布林 DP 改為計數 DP，記錄子集總和小於 k 的方案數",
+    "        dp[0] = 1",
+    "",
+    "        for num in nums:",
+    "            for x in range(k - 1, num - 1, -1):",
+    "                dp[x] = (dp[x] + dp[x - num]) % MOD  # <- [MOD] 將布林或運算改為方案數累加並對 10^9 + 7 取模",
+    "",
+    "        return (pow(2, len(nums), MOD) - 2 * sum(dp)) % MOD  # <- [MOD] 以補集計數從總分割數 2^n 扣除任一組總和小於 k 的無效分割"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countPartitions(self, nums: List[int], k: int) -> int:\n        MOD = 10**9 + 7\n        [[new|if sum(nums) < 2 * k:|Early exit when total sum cannot yield two groups of at least k|若總和小於 2k，兩組不可能同時達到門檻 k，直接剪枝回傳 0]]\n            return 0\n\n        [[mod|dp = [0] * k|Switch boolean DP to counting DP for subset sums strictly less than k|將布林 DP 改為計數 DP，記錄子集總和小於 k 的方案數]]\n        dp[0] = 1\n\n        for num in nums:\n            for x in range(k - 1, num - 1, -1):\n                [[mod|dp[x] = (dp[x] + dp[x - num]) % MOD|Accumulate subset counts modulo 10^9 + 7 instead of boolean OR|將布林或運算改為方案數累加並對 10^9 + 7 取模]]\n\n        [[mod|return (pow(2, len(nums), MOD) - 2 * sum(dp)) % MOD|Subtract invalid partitions from both sides via complement counting|以補集計數從總分割數 2^n 扣除任一組總和小於 k 的無效分割]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 4
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          3
+        ],
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          6
+        ],
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2
+        ],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "k": 3
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1,
+          2,
+          1000000000
+        ],
+        "k": 3
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "k": 10
+      },
+      "expected": 764448882
+    }
+  ]
+}
