@@ -1,0 +1,193 @@
+{
+  "problemId": 2493,
+  "titleSlug": "divide-nodes-into-the-maximum-number-of-groups",
+  "title": "Divide Nodes Into the Maximum Number of Groups",
+  "titleZh": "將節點分成盡可能多的組",
+  "difficulty": "Hard",
+  "rating": 2415.3,
+  "contest": "Weekly Contest 322",
+  "leetcodeUrl": "https://leetcode.com/problems/divide-nodes-into-the-maximum-number-of-groups/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_2.py",
+  "variableMapping": {
+    "n": "圖中的節點總數（題目節點編號為 1 至 n）",
+    "edges": "無向邊列表，每條邊為 1-indexed 的節點對",
+    "graph": "轉為 0-indexed 後的無向圖鄰接表",
+    "u": "輸入邊的其中一個端點編號",
+    "v": "輸入邊的另一個端點編號",
+    "best": "記錄各連通分量最大分組數的陣列，以分量最小節點為索引",
+    "src": "本次分層廣度優先搜尋的起始節點（對應模板起點 src）",
+    "dist": "記錄各節點距離起點的層數，-1 表示尚未造訪（取代模板 visited）",
+    "level": "目前廣度優先搜尋所在層的節點列表",
+    "depth": "從目前起點展開的總層數，對應此連通分量可得的分組數",
+    "comp_min": "目前連通分量中最小的節點索引，用作分量代表鍵",
+    "next_level": "下一層待展開的相鄰節點列表",
+    "node": "目前層中正在向外展開的節點索引",
+    "neighbor": "與目前節點在無向圖中相鄰的節點索引"
+  },
+  "complexity": {
+    "time": "O(n * (n + m)) where n is the number of nodes and m is the number of edges (running layered BFS from each of the n nodes)",
+    "space": "O(n + m) (adjacency list stores O(n + m) entries; distance array, level lists, and component best array each use O(n) space)"
+  },
+  "summary": "套用分層式圖廣度優先搜尋模板（graph/bfs_2 的 bfs_level）。首先將 1-indexed 的無向邊列表建成 0-indexed 鄰接表 graph。由於每條邊兩端節點的組別編號差必須恰為 1，合法分組存在的充要條件為整張圖是二分圖（不含奇環）；對單一連通分量而言，若從起點 src 執行分層廣度優先搜尋並將第 d 層節點分到第 d + 1 組，必滿足相鄰組別差為 1，且該分量能分出的最大組數恰等於枚舉分量內所有節點作為起點時的最大搜尋總層數。因此對每個節點 src 執行一次分層廣度優先搜尋，改以距離陣列 dist 取代模板中的布林陣列 visited：若遇到同層相鄰節點（dist[neighbor] == dist[node]），代表存在奇環並立刻回傳 -1；同時追蹤該連通分量的最小節點編號 comp_min 作為代表鍵，以本次展開層數 depth 更新 best[comp_min]。由於不同連通分量可各自使用互不重疊的連續組別區間，最後回傳 sum(best) 即為最大總組數。時間複雜度為 O(n * (n + m))，空間複雜度為 O(n + m)。",
+  "entryPoint": "magnificentSets",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def magnificentSets(self, n: int, edges: List[List[int]]) -> int:",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 將 1-indexed 邊列表轉為 0-indexed 無向圖鄰接表",
+    "        for u, v in edges:",
+    "            graph[u - 1].append(v - 1)",
+    "            graph[v - 1].append(u - 1)",
+    "",
+    "        best = [0] * n  # <- [NEW] 以連通分量最小節點為索引，記錄該分量的最大分組數",
+    "        for src in range(n):  # <- [NEW] 枚舉每個節點作為起始層起點執行分層廣度優先搜尋",
+    "            dist = [-1] * n  # <- [MOD] 改以距離陣列取代布林陣列，同時記錄層數並偵測奇環",
+    "            dist[src] = 0",
+    "            level = [src]",
+    "            depth = 0",
+    "            comp_min = src  # <- [NEW] 追蹤目前連通分量的最小節點索引作為分量代表",
+    "",
+    "            while level:",
+    "                depth += 1",
+    "                next_level = []",
+    "                for node in level:",
+    "                    for neighbor in graph[node]:",
+    "                        if dist[neighbor] == -1:  # <- [MOD] 改以距離是否為 -1 判斷鄰居是否尚未造訪",
+    "                            dist[neighbor] = depth",
+    "                            if neighbor < comp_min:",
+    "                                comp_min = neighbor",
+    "                            next_level.append(neighbor)",
+    "                        elif dist[neighbor] == dist[node]:  # <- [NEW] 同層相鄰代表存在奇環，無法合法分組並回傳 -1",
+    "                            return -1",
+    "                level = next_level",
+    "",
+    "            if depth > best[comp_min]:  # <- [NEW] 以本次展開層數更新所屬連通分量的最大分組數",
+    "                best[comp_min] = depth",
+    "",
+    "        return sum(best)  # <- [NEW] 加總所有獨立連通分量的最大分組數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def magnificentSets(self, n: int, edges: List[List[int]]) -> int:\n        [[new|graph = [[] for _ in range(n)]|Build 0-indexed undirected adjacency list from edges|將 1-indexed 邊列表轉為 0-indexed 無向圖鄰接表]]\n        for u, v in edges:\n            graph[u - 1].append(v - 1)\n            graph[v - 1].append(u - 1)\n\n        [[new|best = [0] * n|Track max group count per component indexed by its smallest node|以連通分量最小節點為索引，記錄該分量的最大分組數]]\n        [[new|for src in range(n):|Run layered BFS from every node as a candidate starting group|枚舉每個節點作為起始層起點執行分層廣度優先搜尋]]\n            [[mod|dist = [-1] * n|Use layer distance array instead of boolean visited to detect odd cycles|改以距離陣列取代布林陣列，同時記錄層數並偵測奇環]]\n            dist[src] = 0\n            level = [src]\n            depth = 0\n            [[new|comp_min = src|Track smallest node in the current component as its canonical key|追蹤目前連通分量的最小節點索引作為分量代表]]\n\n            while level:\n                depth += 1\n                next_level = []\n                for node in level:\n                    for neighbor in graph[node]:\n                        [[mod|if dist[neighbor] == -1:|Check unvisited status via distance array instead of boolean visited|改以距離是否為 -1 判斷鄰居是否尚未造訪]]\n                            dist[neighbor] = depth\n                            if neighbor < comp_min:\n                                comp_min = neighbor\n                            next_level.append(neighbor)\n                        [[new|elif dist[neighbor] == dist[node]:|Same-level edge reveals an odd cycle so valid grouping is impossible|同層相鄰代表存在奇環，無法合法分組並回傳 -1]]\n                            return -1\n                level = next_level\n\n            [[new|if depth > best[comp_min]:|Update maximum group count achievable for this connected component|以本次展開層數更新所屬連通分量的最大分組數]]\n                best[comp_min] = depth\n\n        [[new|return sum(best)|Sum maximum group counts across all disconnected components|加總所有獨立連通分量的最大分組數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [1, 2],
+          [1, 4],
+          [1, 5],
+          [2, 6],
+          [2, 3],
+          [4, 6]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [1, 2],
+          [2, 3],
+          [3, 1]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": []
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": []
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5],
+          [5, 6],
+          [6, 1]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5],
+          [5, 1]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 8,
+        "edges": [
+          [1, 2],
+          [2, 3],
+          [4, 5],
+          [5, 6],
+          [6, 7],
+          [7, 4]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [1, 2],
+          [2, 3],
+          [4, 5],
+          [5, 6],
+          [6, 4]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [1, 4],
+          [1, 5],
+          [1, 6],
+          [2, 4],
+          [2, 5],
+          [2, 6],
+          [3, 4],
+          [3, 5],
+          [3, 6]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}
