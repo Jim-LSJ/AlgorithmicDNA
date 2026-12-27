@@ -1,0 +1,155 @@
+{
+  "problemId": 2447,
+  "titleSlug": "number-of-subarrays-with-gcd-equal-to-k",
+  "title": "Number of Subarrays With GCD Equal to K",
+  "titleZh": "最大公因數等於 K 的子陣列數目",
+  "difficulty": "Medium",
+  "rating": 1602.8,
+  "contest": "Weekly Contest 316",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-subarrays-with-gcd-equal-to-k/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Number Theory"
+  ],
+  "patternIds": [
+    "math/prime-gcd"
+  ],
+  "templateVariant": "patterns/math/prime-gcd_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "k": "目標最大公因數",
+    "gcd": "歐幾里得輾轉相除法函式，計算兩數的最大公因數",
+    "ans": "最大公因數等於目標值的子陣列總數",
+    "prev_gcds": "記錄以前一個索引結尾之各不同最大公因數與對應子陣列數量的雜湊表",
+    "x": "目前遍歷到的陣列元素",
+    "curr_gcds": "記錄以目前索引結尾之各不同最大公因數與對應子陣列數量的雜湊表",
+    "g": "前一個索引結尾之子陣列中的某個最大公因數",
+    "cnt": "該最大公因數所對應的子陣列數量",
+    "new_g": "合併目前元素後得到的新最大公因數"
+  },
+  "complexity": {
+    "time": "O(n log^2 U)",
+    "space": "O(log U)"
+  },
+  "summary": "本題為歐幾里得最大公因數（math/prime-gcd_2）結合「固定右端點之不同最大公因數個數上限」性質的數論應用。當固定子陣列右端點並向左延伸時，最大公因數呈單調遞減，且每次嚴格下降至少變為原來的一半，因此以任一索引結尾的所有子陣列中，最多只會產生 O(log U) 種不同的最大公因數（U = max(nums)）。實作上以雜湊表 prev_gcds 維護前一個位置結尾的「最大公因數 -> 子陣列個數」對應；掃描到元素 x 時，若 x 無法被 k 整除，則任何包含 x 的子陣列其最大公因數皆不可能為 k，可直接清空 prev_gcds 並跳過。否則以 {x: 1} 初始化 curr_gcds，並逐一以輾轉相除法 gcd(g, x) 將先前所有狀態轉移合併，最後將 curr_gcds 中鍵值為 k 的數量累加至 ans。每個位置最多轉移 O(log U) 個狀態且每次 gcd 耗時 O(log U)，總時間複雜度為 O(n log^2 U)，空間複雜度為 O(log U)。",
+  "entryPoint": "subarrayGCD",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def subarrayGCD(self, nums: List[int], k: int) -> int:",
+    "        def gcd(a: int, b: int) -> int:",
+    "            return a if b == 0 else gcd(b, a % b)",
+    "",
+    "        ans = 0",
+    "        prev_gcds: Dict[int, int] = {}",
+    "        for x in nums:",
+    "            if x % k != 0:  # <- [NEW] 若元素無法被 k 整除，包含它的子陣列最大公因數必不為 k，清空狀態並跳過",
+    "                prev_gcds = {}",
+    "                continue",
+    "            curr_gcds: Dict[int, int] = {x: 1}  # <- [NEW] 初始化以目前元素結尾的各最大公因數計數表，先納入單元素子陣列",
+    "            for g, cnt in prev_gcds.items():",
+    "                new_g = gcd(g, x)  # <- [NEW] 以輾轉相除法計算先前各最大公因數延伸納入目前元素後的新最大公因數",
+    "                curr_gcds[new_g] = curr_gcds.get(new_g, 0) + cnt  # <- [NEW] 將相同新最大公因數的子陣列數量合併累加",
+    "            ans += curr_gcds.get(k, 0)  # <- [NEW] 累加目前結尾位置最大公因數恰等於 k 的子陣列數目",
+    "            prev_gcds = curr_gcds",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass Solution:\n    def subarrayGCD(self, nums: List[int], k: int) -> int:\n        def gcd(a: int, b: int) -> int:\n            return a if b == 0 else gcd(b, a % b)\n\n        ans = 0\n        prev_gcds: Dict[int, int] = {}\n        for x in nums:\n            [[new|if x % k != 0:|Skip elements not divisible by k since no subarray containing x can have GCD k|若元素無法被 k 整除，包含它的子陣列最大公因數必不為 k，清空狀態並跳過]]\n                prev_gcds = {}\n                continue\n            [[new|curr_gcds: Dict[int, int] = {x: 1}|Initialize GCD frequency map ending at current element with single-element subarray|初始化以目前元素結尾的各最大公因數計數表，先納入單元素子陣列]]\n            for g, cnt in prev_gcds.items():\n                [[new|new_g = gcd(g, x)|Compute updated GCD by extending previous subarrays with current element x|以輾轉相除法計算先前各最大公因數延伸納入目前元素後的新最大公因數]]\n                [[new|curr_gcds[new_g] = curr_gcds.get(new_g, 0) + cnt|Merge counts of subarrays sharing the same updated GCD|將相同新最大公因數的子陣列數量合併累加]]\n            [[new|ans += curr_gcds.get(k, 0)|Accumulate count of subarrays ending here whose GCD equals k|累加目前結尾位置最大公因數恰等於 k 的子陣列數目]]\n            prev_gcds = curr_gcds\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          9,
+          3,
+          1,
+          2,
+          6,
+          3
+        ],
+        "k": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          4
+        ],
+        "k": 7
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "k": 3
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          10,
+          15
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          9,
+          12,
+          18
+        ],
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          9,
+          5,
+          12,
+          15,
+          3
+        ],
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          500000000,
+          750000000
+        ],
+        "k": 250000000
+      },
+      "expected": 2
+    }
+  ]
+}

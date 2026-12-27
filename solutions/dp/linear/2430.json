@@ -1,0 +1,120 @@
+{
+  "problemId": 2430,
+  "titleSlug": "maximum-deletions-on-a-string",
+  "title": "Maximum Deletions on a String",
+  "titleZh": "對字母串可執行的最大刪除數",
+  "difficulty": "Hard",
+  "rating": 2101.9,
+  "contest": "Weekly Contest 313",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-deletions-on-a-string/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Rolling Hash",
+    "String Matching",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "s": "僅含小寫英文字母的輸入字串",
+    "n": "輸入字串的總長度",
+    "dp": "一維後綴動態規劃陣列，記錄刪除 s[i:] 所需的最大操作次數",
+    "lcp": "滾動一維陣列，記錄 s[i:] 與 s[j:] 的最長共同前綴長度",
+    "i": "目前枚舉的後綴起始索引（由右向左遞減）",
+    "si": "目前起點 i 的字元快取",
+    "best": "從起點 i 出發可達成的最大刪除操作次數",
+    "j": "枚舉的第二段起始索引，代表嘗試刪除長度為 j - i 的前綴",
+    "common": "當前 s[i:] 與 s[j:] 的最長共同前綴長度",
+    "cand": "刪除前 j - i 個字元後銜接 dp[j] 所得的候選操作次數"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用由右向左的一維線性動態規劃（dp/linear 的 linear_2 變體），搭配滾動一維最長共同前綴（LCP）演算法。首先特判若字串所有字元皆相同，則每次皆可刪除首字元，直接回傳長度 n。一般情況下，定義 dp[i] 為刪除後綴 s[i:] 所需的最大操作次數，初始值皆為 1（代表一次刪除整個剩餘字串）。若要從索引 i 刪除前 j - i 個字元並轉移至 dp[j] + 1，充要條件為 s[i:j] 與緊接其後的 s[j : 2*j - i] 完全相等，等價於 s[i:] 與 s[j:] 的最長共同前綴長度 lcp[i][j] >= j - i（因 lcp[i][j] <= n - j，故此條件已自動保證不越界）。由於 lcp[i][j] 僅依賴下一列的 lcp[i + 1][j + 1]，由 i = n - 2 遞減至 0 計算時，內層由左至右枚舉 j = i + 1 .. n - 1 即可原地覆寫單一滾動陣列 lcp，在計算每個 lcp[j] 的同時即時更新 dp[i]。整體時間複雜度為 O(n^2)，僅佔用兩個長度為 O(n) 的一維陣列，空間複雜度為 O(n)。",
+  "entryPoint": "deleteString",
+  "devPreview": [
+    "class Solution:",
+    "    def deleteString(self, s: str) -> int:",
+    "        n = len(s)",
+    "        if len(set(s)) == 1:  # <- [NEW] 若所有字元皆相同，每次刪除首字元共需 n 次操作，直接提早回傳",
+    "            return n",
+    "        dp = [1] * n  # <- [MOD] 改以後綴陣列 dp 記錄刪除子字串 s[i:] 的最大操作數，初始值 1 代表一次刪完",
+    "        lcp = [0] * (n + 1)  # <- [NEW] 維護滾動一維陣列 lcp，記錄 s[i:] 與 s[j:] 的最長共同前綴長度",
+    "        for i in range(n - 2, -1, -1):",
+    "            si = s[i]",
+    "            best = 1",
+    "            for j in range(i + 1, n):",
+    "                if si == s[j]:",
+    "                    common = lcp[j + 1] + 1  # <- [NEW] 由左至右原地滾動更新，讀取上一列尚未覆寫的 lcp[j + 1] 加 1 延伸共同前綴",
+    "                    lcp[j] = common",
+    "                    if common >= j - i:  # <- [MOD] 當共同前綴長度不少於 j - i 時，代表前 j - i 個字元與緊接其後的等長子字串相同，可轉移至 dp[j] 加 1",
+    "                        cand = dp[j] + 1",
+    "                        if cand > best:",
+    "                            best = cand",
+    "                else:",
+    "                    lcp[j] = 0",
+    "            dp[i] = best",
+    "        return dp[0]  # <- [MOD] 回傳從索引 0 開始刪除整個字串的最大操作次數"
+  ],
+  "annotatedCode": "class Solution:\n    def deleteString(self, s: str) -> int:\n        n = len(s)\n        [[new|if len(set(s)) == 1:|Fast path when all characters are identical: delete one character per operation|若所有字元皆相同，每次刪除首字元共需 n 次操作，直接提早回傳]]\n            return n\n        [[mod|dp = [1] * n|Track max operations to delete suffix s[i:], initialized to 1 for full deletion|改以後綴陣列 dp 記錄刪除子字串 s[i:] 的最大操作數，初始值 1 代表一次刪完]]\n        [[new|lcp = [0] * (n + 1)|Maintain rolling 1D LCP array for common prefix length between s[i:] and s[j:]|維護滾動一維陣列 lcp，記錄 s[i:] 與 s[j:] 的最長共同前綴長度]]\n        for i in range(n - 2, -1, -1):\n            si = s[i]\n            best = 1\n            for j in range(i + 1, n):\n                if si == s[j]:\n                    [[new|common = lcp[j + 1] + 1|Extend LCP from the next row using left-to-right rolling update|由左至右原地滾動更新，讀取上一列尚未覆寫的 lcp[j + 1] 加 1 延伸共同前綴]]\n                    lcp[j] = common\n                    [[mod|if common >= j - i:|Valid prefix deletion when s[i:j] equals the immediately following substring of length j - i|當共同前綴長度不少於 j - i 時，代表前 j - i 個字元與緊接其後的等長子字串相同，可轉移至 dp[j] 加 1]]\n                        cand = dp[j] + 1\n                        if cand > best:\n                            best = cand\n                else:\n                    lcp[j] = 0\n            dp[i] = best\n        [[mod|return dp[0]|Return maximum deletion operations starting from index 0|回傳從索引 0 開始刪除整個字串的最大操作次數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcabcdabc"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aaabaab"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "aaaaa"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcdefg"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "ababab"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abcabcabc"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "aaabaaab"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "aabbaabb"
+      },
+      "expected": 3
+    }
+  ]
+}

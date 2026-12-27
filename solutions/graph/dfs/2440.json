@@ -1,0 +1,365 @@
+{
+  "problemId": 2440,
+  "titleSlug": "create-components-with-same-value",
+  "title": "Create Components With Same Value",
+  "titleZh": "建立價值相同的連通塊",
+  "difficulty": "Hard",
+  "rating": 2460.3,
+  "contest": "Biweekly Contest 89",
+  "leetcodeUrl": "https://leetcode.com/problems/create-components-with-same-value/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Tree",
+    "Depth-First Search",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "nums": "各節點對應的正整數權重陣列",
+    "edges": "無向樹的邊列表，每筆元素表示兩相鄰節點",
+    "n": "樹的節點總數",
+    "total": "整棵樹所有節點權重的總和",
+    "max_val": "所有節點權重的最大值，作為連通塊目標值的下界",
+    "graph": "無向樹的鄰接表，對應模板中的圖結構",
+    "u": "建圖時的邊端點編號",
+    "v": "建圖時的另一邊端點編號",
+    "parent": "各節點在以 0 為根的搜尋樹中的父節點編號，用於避免回走與向上累加",
+    "order": "深度優先搜尋的前序拜訪序列，反轉後即為自底向上的後序序列",
+    "stack": "顯式堆疊，用於迭代式深度優先搜尋以避免鏈狀樹觸發遞迴深度上限",
+    "node": "當前正在處理的節點編號",
+    "neighbor": "鄰接表中與當前節點相鄰的節點編號",
+    "can_split": "檢查能否將整棵樹切分為數個權重總和皆為目標值的連通塊之輔助函式",
+    "target": "當前枚舉的單一連通塊目標權重值",
+    "sub_sum": "各節點尚未切分出去的剩餘子樹權重總和",
+    "p": "當前節點的父節點編號",
+    "divisors": "所有滿足大於等於最大值且小於總和的總權重因數列表",
+    "d": "枚舉總權重因數時的試除變數",
+    "other": "與當前試除因數配對的另一個因數"
+  },
+  "complexity": {
+    "time": "O(n * d(S) + sqrt(S))",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在無向樹中刪除盡可能多的邊，使每個連通塊的節點權重總和皆相同。若將整棵樹切分為 k 個權重和皆為 target 的連通塊（刪除 k - 1 條邊），則 target 必為總權重 total 的因數，且因所有節點權重皆為正整數，target 必須不小於最大節點權重 max_val。演算法先建立鄰接表，並以顯式堆疊執行一次迭代式深度優先搜尋（避免節點數達 20000 的鏈狀樹觸發遞迴深度上限），記錄各節點的父節點 parent 與前序序列 order。接著收集 total 在 [max_val, total) 區間內的所有因數並由小到大排序；對每個候選目標值 target，透過反轉 order 執行自底向上的後序貪心檢查：若某子樹剩餘權重 sub_sum[node] 超過 target 則立即失敗；若小於 target 則無法切斷父邊，必須將其累加至父節點；若恰等於 target 則切斷父邊且不向上傳遞。由於所有節點權重皆大於 0，此貪心切分具唯一性。首個通過檢查的最小 target 即對應最大切分數，回傳 total // target - 1；若無因數可行則回傳 0。設 S 為節點權重總和、d(S) 為 S 的因數個數，時間複雜度為 O(n * d(S) + sqrt(S))，空間複雜度為 O(n)。",
+  "entryPoint": "componentValue",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def componentValue(self, nums: List[int], edges: List[List[int]]) -> int:",
+    "        n = len(nums)",
+    "        total = sum(nums)",
+    "        max_val = max(nums)",
+    "",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 依據無向樹的邊列表建立鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        parent = [-1] * n  # <- [MOD] 記錄各節點父節點以取代 visited 陣列並供自底向上累加",
+    "        order = []",
+    "        stack = [0]  # <- [MOD] 改用顯式堆疊實作迭代式 DFS，避免退化鏈狀樹超過遞迴深度上限",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            order.append(node)",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent[node]:",
+    "                    parent[neighbor] = node",
+    "                    stack.append(neighbor)",
+    "",
+    "        def can_split(target: int) -> bool:  # <- [NEW] 驗證是否能將樹切分為數個總和皆為目標值的連通塊",
+    "            sub_sum = nums[:]",
+    "            for node in reversed(order):  # <- [MOD] 反轉前序序列進行自底向上後序貪心切分",
+    "                if sub_sum[node] > target:  # <- [NEW] 若子樹剩餘總和超過目標值則此切分不可行",
+    "                    return False",
+    "                p = parent[node]",
+    "                if sub_sum[node] < target and p != -1:  # <- [NEW] 未達目標值時必須保留父邊並向上合併，等於目標值則直接切斷",
+    "                    sub_sum[p] += sub_sum[node]",
+    "            return True",
+    "",
+    "        divisors = []  # <- [NEW] 收集總權重所有不小於最大節點值且小於總和的因數",
+    "        d = 1",
+    "        while d * d <= total:",
+    "            if total % d == 0:",
+    "                if max_val <= d < total:",
+    "                    divisors.append(d)",
+    "                other = total // d",
+    "                if other != d and max_val <= other < total:",
+    "                    divisors.append(other)",
+    "            d += 1",
+    "",
+    "        divisors.sort()  # <- [NEW] 由小到大枚舉目標值，首個可行解即對應最多可刪除邊數",
+    "        for target in divisors:",
+    "            if can_split(target):",
+    "                return total // target - 1  # <- [NEW] 切分為 k 個連通塊需刪除 k - 1 條邊",
+    "",
+    "        return 0"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def componentValue(self, nums: List[int], edges: List[List[int]]) -> int:\n        n = len(nums)\n        total = sum(nums)\n        max_val = max(nums)\n\n        [[new|graph = [[] for _ in range(n)]|Build undirected adjacency list from tree edges|依據無向樹的邊列表建立鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[mod|parent = [-1] * n|Track parent of each node instead of visited array and support bottom-up aggregation|記錄各節點父節點以取代 visited 陣列並供自底向上累加]]\n        order = []\n        [[mod|stack = [0]|Use explicit stack for iterative DFS to avoid recursion limit on deep chain trees|改用顯式堆疊實作迭代式 DFS，避免退化鏈狀樹超過遞迴深度上限]]\n        while stack:\n            node = stack.pop()\n            order.append(node)\n            for neighbor in graph[node]:\n                if neighbor != parent[node]:\n                    parent[neighbor] = node\n                    stack.append(neighbor)\n\n        [[new|def can_split(target: int) -> bool:|Check whether the tree can be partitioned into components each summing to target|驗證是否能將樹切分為數個總和皆為目標值的連通塊]]\n            sub_sum = nums[:]\n            [[mod|for node in reversed(order):|Reverse preorder list to perform bottom-up greedy postorder splitting|反轉前序序列進行自底向上後序貪心切分]]\n                [[new|if sub_sum[node] > target:|Exceeding target means this target value is impossible|若子樹剩餘總和超過目標值則此切分不可行]]\n                    return False\n                p = parent[node]\n                [[new|if sub_sum[node] < target and p != -1:|Carry unfinished subtree sum to parent; exact match cuts the parent edge|未達目標值時必須保留父邊並向上合併，等於目標值則直接切斷]]\n                    sub_sum[p] += sub_sum[node]\n            return True\n\n        [[new|divisors = []|Collect all divisors of total in [max_val, total) as candidate component sums|收集總權重所有不小於最大節點值且小於總和的因數]]\n        d = 1\n        while d * d <= total:\n            if total % d == 0:\n                if max_val <= d < total:\n                    divisors.append(d)\n                other = total // d\n                if other != d and max_val <= other < total:\n                    divisors.append(other)\n            d += 1\n\n        [[new|divisors.sort()|Try candidate targets from smallest to largest so the first valid one maximizes deleted edges|由小到大枚舉目標值，首個可行解即對應最多可刪除邊數]]\n        for target in divisors:\n            if can_split(target):\n                [[new|return total // target - 1|Splitting into k components deletes k - 1 edges|切分為 k 個連通塊需刪除 k - 1 條邊]]\n\n        return 0\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          6,
+          2,
+          2,
+          2,
+          6
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          2
+        ],
+        "edges": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          5,
+          7
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          3,
+          2,
+          1,
+          1,
+          5
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          20,
+          30,
+          15,
+          15,
+          25,
+          5,
+          30,
+          30
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            8
+          ]
+        ]
+      },
+      "expected": 0
+    }
+  ]
+}

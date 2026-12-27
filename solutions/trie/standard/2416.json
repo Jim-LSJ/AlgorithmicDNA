@@ -1,0 +1,198 @@
+{
+  "problemId": 2416,
+  "titleSlug": "sum-of-prefix-scores-of-strings",
+  "title": "Sum of Prefix Scores of Strings",
+  "titleZh": "字串的前綴分數和",
+  "difficulty": "Hard",
+  "rating": 1725.2,
+  "contest": "Weekly Contest 311",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-prefix-scores-of-strings/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Trie",
+    "Counting"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含子節點雜湊表與經過此節點的前綴計數",
+    "children": "將字元映射至下一層子節點的雜湊表",
+    "prefix_count": "記錄有多少個輸入字串包含從根節點到此節點的前綴",
+    "words": "輸入的非空字串陣列",
+    "root": "字典樹的空根節點",
+    "word": "目前正在插入或查詢分數的單一字串",
+    "node": "在字典樹中向下走訪時的目前節點指標",
+    "ch": "目前正在處理的單一字元",
+    "result": "儲存每個字串所有非空前綴分數總和的結果陣列",
+    "score": "累加目前字串所有非空前綴分數的暫存變數"
+  },
+  "complexity": {
+    "time": "O(T), where T is the total number of characters across all strings in words",
+    "space": "O(T)"
+  },
+  "summary": "採用標準字典樹（trie/standard）統計所有前綴的出現次數。將每個節點原本的單字結尾標記改為前綴計數器 prefix_count；第一階段遍歷 words 並逐字元插入字典樹，每走訪一個節點便將其 prefix_count 加 1，插入完成後，每個節點的 prefix_count 即精確等於以該前綴開頭的字串總數（自然涵蓋重複字串與字串本身）。第二階段再次遍歷 words，從 root 出發沿每個字串的字元路徑向下走訪，將沿途所有節點的 prefix_count 累加至 score，即可得到該字串所有非空前綴的分數總和並存入 result。建樹與查詢階段皆僅遍歷所有字元各一次，時間與空間複雜度皆為 O(T)，其中 T 為 words 中所有字串的字元總數。",
+  "entryPoint": "sumPrefixScores",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: Dict[str, \"TrieNode\"] = {}",
+    "        self.prefix_count: int = 0  # <- [MOD] 以節點計數器記錄通過此節點的字串數量，取代原本僅標記單字結尾的布林旗標",
+    "",
+    "",
+    "class Solution:",
+    "    def sumPrefixScores(self, words: List[str]) -> List[int]:",
+    "        root = TrieNode()",
+    "",
+    "        for word in words:",
+    "            node = root",
+    "            for ch in word:",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "                node.prefix_count += 1  # <- [NEW] 插入時沿路徑將每個節點的前綴計數加 1，使節點值即為該前綴的分數",
+    "",
+    "        result: List[int] = []",
+    "        for word in words:",
+    "            node = root",
+    "            score = 0",
+    "            for ch in word:",
+    "                node = node.children[ch]",
+    "                score += node.prefix_count  # <- [NEW] 查詢時沿單字路徑累加每個前綴節點的計數，即得該字串的前綴分數總和",
+    "            result.append(score)",
+    "",
+    "        return result"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass TrieNode:\n    def __init__(self):\n        self.children: Dict[str, \"TrieNode\"] = {}\n        [[mod|self.prefix_count: int = 0|Track how many inserted words pass through this prefix node instead of only an end-of-word flag|以節點計數器記錄通過此節點的字串數量，取代原本僅標記單字結尾的布林旗標]]\n\n\nclass Solution:\n    def sumPrefixScores(self, words: List[str]) -> List[int]:\n        root = TrieNode()\n\n        for word in words:\n            node = root\n            for ch in word:\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n                [[new|node.prefix_count += 1|Increment the prefix counter at every node visited along the word so each node stores its exact prefix score|插入時沿路徑將每個節點的前綴計數加 1，使節點值即為該前綴的分數]]\n\n        result: List[int] = []\n        for word in words:\n            node = root\n            score = 0\n            for ch in word:\n                node = node.children[ch]\n                [[new|score += node.prefix_count|Accumulate the precomputed score of every non-empty prefix as we traverse the word in the Trie|查詢時沿單字路徑累加每個前綴節點的計數，即得該字串的前綴分數總和]]\n            result.append(score)\n\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "abc",
+          "ab",
+          "bc",
+          "b"
+        ]
+      },
+      "expected": [
+        5,
+        4,
+        3,
+        2
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "abcd"
+        ]
+      },
+      "expected": [
+        4
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "ab",
+          "ab"
+        ]
+      },
+      "expected": [
+        6,
+        6,
+        6
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "cat",
+          "dog",
+          "bird"
+        ]
+      },
+      "expected": [
+        3,
+        3,
+        4
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "aa",
+          "aaa",
+          "aaaa"
+        ]
+      },
+      "expected": [
+        4,
+        7,
+        9,
+        10
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "b",
+          "a",
+          "c",
+          "a"
+        ]
+      },
+      "expected": [
+        3,
+        1,
+        3,
+        1,
+        3
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "apple",
+          "app",
+          "apricot",
+          "app",
+          "bat"
+        ]
+      },
+      "expected": [
+        13,
+        11,
+        13,
+        11,
+        3
+      ]
+    },
+    {
+      "input": {
+        "words": [
+          "xyz",
+          "xy",
+          "x",
+          "xya",
+          "xyab"
+        ]
+      },
+      "expected": [
+        10,
+        9,
+        5,
+        11,
+        12
+      ]
+    }
+  ]
+}

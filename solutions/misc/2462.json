@@ -1,0 +1,145 @@
+{
+  "problemId": 2462,
+  "titleSlug": "total-cost-to-hire-k-workers",
+  "title": "Total Cost to Hire K Workers",
+  "titleZh": "僱用 K 位工人的總代價",
+  "difficulty": "Medium",
+  "rating": 1763.6,
+  "contest": "Weekly Contest 318",
+  "leetcodeUrl": "https://leetcode.com/problems/total-cost-to-hire-k-workers/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Heap (Priority Queue)",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "costs": "每位工人的僱用成本陣列",
+    "k": "需要僱用的工人總數",
+    "candidates": "每輪從前後兩端各自納入候選的工人數量",
+    "n": "工人總數",
+    "left_heap": "維護前段候選工人成本的最小堆積",
+    "right_start": "後段候選區間的起始索引",
+    "right_heap": "維護後段候選工人成本的最小堆積",
+    "left": "下一個可補入前段堆積的工人索引",
+    "right": "下一個可補入後段堆積的工人索引",
+    "total": "累計的總僱用成本"
+  },
+  "complexity": {
+    "time": "O(candidates + k log candidates)",
+    "space": "O(candidates)"
+  },
+  "summary": "使用兩個最小堆積 left_heap 與 right_heap 分別維護目前剩餘陣列前段與後段最多 candidates 位候選工人的成本，並搭配雙指標 left 與 right 記錄尚未進入任何堆積的中間區間邊界，以確保兩端候選集合互不重疊。初始化時將前 candidates 位工人放入 left_heap，並從 right_start = max(candidates, n - candidates) 起將後段工人放入 right_heap，再以 heapify 建堆。接著進行 k 輪僱用：每輪比較兩堆積頂端成本，若 right_heap 為空或 left_heap 頂端成本小於等於 right_heap 頂端成本（成本相同時優先選索引較小的前段），便從 left_heap 彈出最小值加入 total，且在 left <= right 時補入 costs[left] 並遞增 left；否則從 right_heap 彈出最小值加入 total，並在 left <= right 時補入 costs[right] 並遞減 right。建堆耗時 O(candidates)，k 輪彈出與補入各需 O(log candidates)，總時間複雜度為 O(candidates + k log candidates)，空間複雜度為 O(candidates)。",
+  "entryPoint": "totalCost",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def totalCost(self, costs: List[int], k: int, candidates: int) -> int:",
+    "        n = len(costs)",
+    "        left_heap = costs[:candidates]",
+    "        right_start = max(candidates, n - candidates)  # <- [NEW] 當兩端候選區間重疊時，以 max 避免同一工人重複入堆",
+    "        right_heap = costs[right_start:]",
+    "        heapq.heapify(left_heap)",
+    "        heapq.heapify(right_heap)",
+    "",
+    "        left = candidates",
+    "        right = right_start - 1",
+    "        total = 0",
+    "",
+    "        for _ in range(k):",
+    "            if not right_heap or (left_heap and left_heap[0] <= right_heap[0]):  # <- [NEW] 後段為空或前段最小成本較小（平手亦優先選索引較小的前段）時從前段僱用",
+    "                total += heapq.heappop(left_heap)",
+    "                if left <= right:  # <- [NEW] 若中間仍有未納入候選的工人，從左邊界補入前段堆積",
+    "                    heapq.heappush(left_heap, costs[left])",
+    "                    left += 1",
+    "            else:",
+    "                total += heapq.heappop(right_heap)  # <- [NEW] 從後段最小堆積彈出成本最低的工人並累加成本",
+    "                if left <= right:",
+    "                    heapq.heappush(right_heap, costs[right])  # <- [NEW] 從中間區間的右邊界補入新候選工人至後段堆積",
+    "                    right -= 1",
+    "",
+    "        return total"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def totalCost(self, costs: List[int], k: int, candidates: int) -> int:\n        n = len(costs)\n        left_heap = costs[:candidates]\n        [[new|right_start = max(candidates, n - candidates)|Prevent overlap when twice candidates exceeds length|當兩端候選區間重疊時，以 max 避免同一工人重複入堆]]\n        right_heap = costs[right_start:]\n        heapq.heapify(left_heap)\n        heapq.heapify(right_heap)\n\n        left = candidates\n        right = right_start - 1\n        total = 0\n\n        for _ in range(k):\n            [[new|if not right_heap or (left_heap and left_heap[0] <= right_heap[0]):|Pick front min-heap on lower cost or tie to prefer smaller index|後段為空或前段最小成本較小（平手亦優先選索引較小的前段）時從前段僱用]]\n                total += heapq.heappop(left_heap)\n                [[new|if left <= right:|Refill front min-heap from remaining middle pool if non-empty|若中間仍有未納入候選的工人，從左邊界補入前段堆積]]\n                    heapq.heappush(left_heap, costs[left])\n                    left += 1\n            else:\n                [[new|total += heapq.heappop(right_heap)|Hire cheapest worker from back min-heap|從後段最小堆積彈出成本最低的工人並累加成本]]\n                if left <= right:\n                    [[new|heapq.heappush(right_heap, costs[right])|Refill back min-heap from right boundary of middle pool|從中間區間的右邊界補入新候選工人至後段堆積]]\n                    right -= 1\n\n        return total\n",
+  "testCases": [
+    {
+      "input": {
+        "costs": [17, 12, 10, 2, 7, 2, 11, 20, 8],
+        "k": 3,
+        "candidates": 4
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "costs": [1, 2, 4, 1],
+        "k": 3,
+        "candidates": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "costs": [5],
+        "k": 1,
+        "candidates": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "costs": [10, 1, 10],
+        "k": 2,
+        "candidates": 1
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "costs": [4, 4, 4, 4, 4],
+        "k": 5,
+        "candidates": 2
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "costs": [3, 2, 7, 7, 1, 2],
+        "k": 4,
+        "candidates": 2
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "costs": [100, 1, 50, 2, 100],
+        "k": 5,
+        "candidates": 1
+      },
+      "expected": 253
+    },
+    {
+      "input": {
+        "costs": [5, 3, 3, 1, 3, 3, 5],
+        "k": 6,
+        "candidates": 2
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "costs": [9, 8, 7, 6, 5, 4, 3, 2, 1],
+        "k": 4,
+        "candidates": 4
+      },
+      "expected": 10
+    }
+  ]
+}

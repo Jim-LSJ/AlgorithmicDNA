@@ -1,0 +1,358 @@
+{
+  "problemId": 2421,
+  "titleSlug": "number-of-good-paths",
+  "title": "Number of Good Paths",
+  "titleZh": "好路徑的數目",
+  "difficulty": "Hard",
+  "rating": 2444.7,
+  "contest": "Weekly Contest 312",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-good-paths/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Tree",
+    "Union-Find",
+    "Graph Theory",
+    "Sorting"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "vals": "各節點的數值陣列",
+    "edges": "樹的無向邊陣列，每條邊為 [a, b]",
+    "n": "樹的節點總數",
+    "parent": "並查集的父節點陣列",
+    "rank": "並查集按秩合併用的樹高上界陣列",
+    "i": "並查集查詢或合併的第一個節點編號，亦用於遍歷節點索引",
+    "j": "並查集合併的第二個節點編號",
+    "ri": "節點 i 所屬連通分量的根節點",
+    "rj": "節點 j 所屬連通分量的根節點",
+    "adj": "樹的無向鄰接串列",
+    "a": "邊的端點或目前處理的節點編號",
+    "b": "邊的另一端點或相鄰節點編號",
+    "val_to_nodes": "依節點數值分組的節點編號雜湊表",
+    "v": "目前由小到大處理的節點數值",
+    "ans": "累計的合法好路徑總數",
+    "comp_count": "各連通分量根節點中數值為 v 的節點計數表",
+    "count": "單一連通分量內數值為 v 的節點數量"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "好路徑要求起點與終點數值相同，且路徑上所有節點數值皆不超過端點值。由於輸入為一棵樹，任意兩點之間僅存在唯一簡單路徑，因此可將所有節點依數值由小到大分組並逐步啟用。處理數值 v 時，僅將數值為 v 的節點與數值不超過 v 的相鄰節點以並查集合併，使目前每個連通分量內的節點值皆不超過 v；隨後統計同一連通分量內數值恰為 v 的節點數量 k，該分量可貢獻 k * (k + 1) // 2 條好路徑（包含 k 條單節點路徑與 C(k, 2) 條雙端點路徑），累加後即為答案。",
+  "entryPoint": "numberOfGoodPaths",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfGoodPaths(self, vals: List[int], edges: List[List[int]]) -> int:",
+    "        n = len(vals)",
+    "        parent = [i for i in range(n)]",
+    "        rank = [0] * n",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            ri, rj = find(i), find(j)",
+    "            if ri != rj:",
+    "                if rank[ri] < rank[rj]:",
+    "                    ri, rj = rj, ri",
+    "                parent[rj] = ri",
+    "                if rank[ri] == rank[rj]:",
+    "                    rank[ri] += 1",
+    "",
+    "        adj = [[] for _ in range(n)]  # <- [NEW] 建立樹的無向鄰接串列",
+    "        for a, b in edges:",
+    "            adj[a].append(b)",
+    "            adj[b].append(a)",
+    "",
+    "        val_to_nodes = defaultdict(list)  # <- [NEW] 依節點數值分組，供後續由小到大啟用",
+    "        for i, v in enumerate(vals):",
+    "            val_to_nodes[v].append(i)",
+    "",
+    "        ans = 0",
+    "        for v in sorted(val_to_nodes):  # <- [MOD] 依數值由小到大處理節點，確保目前連通分量內的節點值皆不超過 v",
+    "            for a in val_to_nodes[v]:",
+    "                for b in adj[a]:",
+    "                    if vals[b] <= v:  # <- [MOD] 僅與數值不超過 v 的相鄰節點合併，維持合法路徑條件",
+    "                        union(a, b)",
+    "",
+    "            comp_count = defaultdict(int)  # <- [NEW] 統計各連通分量內數值為 v 的節點數量",
+    "            for a in val_to_nodes[v]:",
+    "                comp_count[find(a)] += 1",
+    "            for count in comp_count.values():",
+    "                ans += count * (count + 1) // 2  # <- [MOD] 同連通分量內 k 個數值為 v 的節點可組成 k*(k+1)/2 條好路徑",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def numberOfGoodPaths(self, vals: List[int], edges: List[List[int]]) -> int:\n        n = len(vals)\n        parent = [i for i in range(n)]\n        rank = [0] * n\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        def union(i: int, j: int) -> None:\n            ri, rj = find(i), find(j)\n            if ri != rj:\n                if rank[ri] < rank[rj]:\n                    ri, rj = rj, ri\n                parent[rj] = ri\n                if rank[ri] == rank[rj]:\n                    rank[ri] += 1\n\n        [[new|adj = [[] for _ in range(n)]|Build undirected adjacency list of the tree|建立樹的無向鄰接串列]]\n        for a, b in edges:\n            adj[a].append(b)\n            adj[b].append(a)\n\n        [[new|val_to_nodes = defaultdict(list)|Group node indices by value for ascending activation|依節點數值分組，供後續由小到大啟用]]\n        for i, v in enumerate(vals):\n            val_to_nodes[v].append(i)\n\n        ans = 0\n        [[mod|for v in sorted(val_to_nodes):|Process nodes in ascending order of value so active components never exceed v|依數值由小到大處理節點，確保目前連通分量內的節點值皆不超過 v]]\n            for a in val_to_nodes[v]:\n                for b in adj[a]:\n                    [[mod|if vals[b] <= v:|Only union edges to neighbors with value <= v to keep paths valid|僅與數值不超過 v 的相鄰節點合併，維持合法路徑條件]]\n                        union(a, b)\n\n            [[new|comp_count = defaultdict(int)|Count how many nodes of value v fall into each connected component|統計各連通分量內數值為 v 的節點數量]]\n            for a in val_to_nodes[v]:\n                comp_count[find(a)] += 1\n            for count in comp_count.values():\n                [[mod|ans += count * (count + 1) // 2|Each component with k nodes of value v contributes k*(k+1)/2 good paths|同連通分量內 k 個數值為 v 的節點可組成 k*(k+1)/2 條好路徑]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "vals": [
+          1,
+          3,
+          2,
+          1,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "vals": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "vals": [
+          1
+        ],
+        "edges": []
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "vals": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "vals": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "vals": [
+          1,
+          3,
+          3,
+          3,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "vals": [
+          5,
+          3,
+          3,
+          3,
+          3
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "vals": [
+          2,
+          1,
+          2,
+          4,
+          2,
+          0,
+          2
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "vals": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 5
+    }
+  ]
+}
