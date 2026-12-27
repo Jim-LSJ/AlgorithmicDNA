@@ -1,0 +1,192 @@
+{
+  "problemId": 2508,
+  "titleSlug": "add-edges-to-make-degrees-of-all-nodes-even",
+  "title": "Add Edges to Make Degrees of All Nodes Even",
+  "titleZh": "添加邊使所有節點度數都為偶數",
+  "difficulty": "Hard",
+  "rating": 2060.1,
+  "contest": "Weekly Contest 324",
+  "leetcodeUrl": "https://leetcode.com/problems/add-edges-to-make-degrees-of-all-nodes-even/",
+  "officialTags": [
+    "Hash Table",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "無向圖的節點總數（編號 1 到 n）",
+    "edges": "無向邊陣列，每條邊為 [u, v]",
+    "adj": "鄰接集合陣列，記錄每個節點相鄰的所有節點",
+    "u": "當前無向邊的第一個端點",
+    "v": "當前無向邊的第二個端點",
+    "odds": "所有度數為奇數的節點清單",
+    "i": "檢查節點度數奇偶性時的節點編號",
+    "a": "第一個奇度數節點",
+    "b": "第二個奇度數節點",
+    "c": "作為中繼橋樑的第三個節點，或四個奇度數節點中的第三個節點",
+    "d": "四個奇度數節點中的第四個節點"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n + m)"
+  },
+  "summary": "根據握手定理，無向圖中度數為奇數的節點個數必為偶數。每新增一條不重複且非自環的邊會翻轉兩個端點的度數奇偶性，因此最多新增 2 條邊至多只能消除 4 個奇度數節點。建立鄰接集合陣列 adj 後收集所有奇度數節點 odds，分情況討論：(1) 若有 0 個奇度數節點，無需加邊直接回傳 True；(2) 若有 2 個奇度數節點 a、b，若兩者之間尚未連邊則直接新增 (a, b)，否則掃描所有節點尋找一個同時不與 a、b 相鄰的第三節點 c，藉由新增 (a, c) 與 (b, c) 保持 c 的偶度數並消除 a、b 的奇度數；(3) 若有 4 個奇度數節點 a、b、c、d，必須將它們兩兩配對新增 2 條邊，檢查三種配對 (a, b)+(c, d)、(a, c)+(b, d)、(a, d)+(b, c) 是否至少有一組的兩條邊皆尚未存在；(4) 若超過 4 個奇度數節點則必無解，回傳 False。設 m 為邊數，時間與空間複雜度皆為 O(n + m)。",
+  "entryPoint": "isPossible",
+  "devPreview": [
+    "from typing import List, Set",
+    "",
+    "",
+    "class Solution:",
+    "    def isPossible(self, n: int, edges: List[List[int]]) -> bool:",
+    "        adj: List[Set[int]] = [set() for _ in range(n + 1)]",
+    "        for u, v in edges:",
+    "            adj[u].add(v)",
+    "            adj[v].add(u)",
+    "",
+    "        odds = [i for i in range(1, n + 1) if len(adj[i]) % 2 == 1]  # <- [NEW] 收集所有度數為奇數的節點，依個數分情況討論",
+    "",
+    "        if len(odds) == 0:",
+    "            return True",
+    "        if len(odds) == 2:",
+    "            a, b = odds",
+    "            if b not in adj[a]:  # <- [NEW] 兩個奇度數節點尚未相鄰時，直接連一條邊即可",
+    "                return True",
+    "            for c in range(1, n + 1):",
+    "                if c != a and c != b and c not in adj[a] and c not in adj[b]:  # <- [NEW] 改找第三個同時不鄰接 a 與 b 的中繼節點 c，新增兩條邊消除奇度數",
+    "                    return True",
+    "            return False",
+    "        if len(odds) == 4:",
+    "            a, b, c, d = odds",
+    "            return (",
+    "                (b not in adj[a] and d not in adj[c])  # <- [NEW] 檢查配對一：(a, b) 與 (c, d) 兩條邊皆尚未存在",
+    "                or (c not in adj[a] and d not in adj[b])  # <- [NEW] 檢查配對二：(a, c) 與 (b, d) 兩條邊皆尚未存在",
+    "                or (d not in adj[a] and c not in adj[b])  # <- [NEW] 檢查配對三：(a, d) 與 (b, c) 兩條邊皆尚未存在",
+    "            )",
+    "        return False"
+  ],
+  "annotatedCode": "from typing import List, Set\n\n\nclass Solution:\n    def isPossible(self, n: int, edges: List[List[int]]) -> bool:\n        adj: List[Set[int]] = [set() for _ in range(n + 1)]\n        for u, v in edges:\n            adj[u].add(v)\n            adj[v].add(u)\n\n        [[new|odds = [i for i in range(1, n + 1) if len(adj[i]) % 2 == 1]|Collect all odd-degree nodes to perform case analysis by count|收集所有度數為奇數的節點，依個數分情況討論]]\n\n        if len(odds) == 0:\n            return True\n        if len(odds) == 2:\n            a, b = odds\n            [[new|if b not in adj[a]:|Connect the two odd-degree nodes directly with 1 edge if not adjacent|兩個奇度數節點尚未相鄰時，直接連一條邊即可]]\n                return True\n            for c in range(1, n + 1):\n                [[new|if c != a and c != b and c not in adj[a] and c not in adj[b]:|Bridge a and b via a third node c adjacent to neither using 2 edges|改找第三個同時不鄰接 a 與 b 的中繼節點 c，新增兩條邊消除奇度數]]\n                    return True\n            return False\n        if len(odds) == 4:\n            a, b, c, d = odds\n            return (\n                [[new|(b not in adj[a] and d not in adj[c])|Check pairing 1: both (a, b) and (c, d) are absent|檢查配對一：(a, b) 與 (c, d) 兩條邊皆尚未存在]]\n                [[new|or (c not in adj[a] and d not in adj[b])|Check pairing 2: both (a, c) and (b, d) are absent|檢查配對二：(a, c) 與 (b, d) 兩條邊皆尚未存在]]\n                [[new|or (d not in adj[a] and c not in adj[b])|Check pairing 3: both (a, d) and (b, c) are absent|檢查配對三：(a, d) 與 (b, c) 兩條邊皆尚未存在]]\n            )\n        return False\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 2],
+          [1, 4],
+          [2, 5]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [1, 2],
+          [3, 4]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [1, 2],
+          [1, 3],
+          [1, 4]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [1, 2],
+          [2, 3],
+          [1, 3]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [1, 2],
+          [2, 3],
+          [3, 1],
+          [1, 4]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [1, 2],
+          [3, 4],
+          [4, 5],
+          [5, 3]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [2, 4],
+          [3, 4]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [1, 2],
+          [1, 3],
+          [1, 5],
+          [4, 5]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [1, 2],
+          [3, 4],
+          [5, 6]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [2, 3],
+          [2, 4],
+          [3, 4]
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "problemId": 2512,
+  "titleSlug": "reward-top-k-students",
+  "title": "Reward Top K Students",
+  "titleZh": "獎勵最頂尖的 K 名學生",
+  "difficulty": "Medium",
+  "rating": 1636.7,
+  "contest": "Biweekly Contest 94",
+  "leetcodeUrl": "https://leetcode.com/problems/reward-top-k-students/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "positive_feedback": "正面評語單字清單",
+    "negative_feedback": "負面評語單字清單",
+    "report": "各學生的文字評語清單",
+    "student_id": "對應評語的學生編號清單",
+    "k": "要回傳的頂尖學生人數",
+    "pos_set": "正面評語單字的雜湊集合",
+    "neg_set": "負面評語單字的雜湊集合",
+    "ranked": "存放每位學生負分數與編號元組的排序清單",
+    "rep": "目前走訪的單一學生評語字串",
+    "sid": "目前走訪的學生編號",
+    "score": "目前學生的累計分數",
+    "word": "評語依空白切分出的單一英文單字"
+  },
+  "complexity": {
+    "time": "O(P + Q + L + n log n)",
+    "space": "O(P + Q + n)"
+  },
+  "summary": "先將 positive_feedback 與 negative_feedback 各自轉成雜湊集合 pos_set 與 neg_set，讓每次單字查詢都能在平均 O(1) 時間完成。接著同步走訪每位學生的評語 rep 與編號 sid，將 rep 以空白切分為單字 word，每出現一次正面單字加 3 分、每出現一次負面單字扣 1 分，並將 (-score, sid) 存入清單 ranked。將分數取負號後直接遞增排序，即可自然滿足「分數高者優先，同分則學生編號小者優先」的規則，最後取出前 k 筆學生編號回傳。設正面評語總字元數為 P、負面評語總字元數為 Q、所有評語總字元數為 L、學生人數為 n，建立集合與計分需 O(P + Q + L)，排序需 O(n log n)，總時間複雜度為 O(P + Q + L + n log n)；雜湊集合與排序清單共佔 O(P + Q + n) 空間。",
+  "entryPoint": "topStudents",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def topStudents(self, positive_feedback: List[str], negative_feedback: List[str], report: List[str], student_id: List[int], k: int) -> List[int]:",
+    "        pos_set = set(positive_feedback)  # <- [NEW] 將正面評語清單轉成雜湊集合以達 O(1) 查詢",
+    "        neg_set = set(negative_feedback)",
+    "        ranked = []",
+    "        for rep, sid in zip(report, student_id):",
+    "            score = 0",
+    "            for word in rep.split():",
+    "                if word in pos_set:",
+    "                    score += 3  # <- [NEW] 評語每出現一次正面單字便加 3 分",
+    "                elif word in neg_set:",
+    "                    score -= 1  # <- [NEW] 評語每出現一次負面單字便扣 1 分",
+    "            ranked.append((-score, sid))  # <- [NEW] 將負分數與學生編號成對存入，以便排序時依分數遞減、編號遞增",
+    "        ranked.sort()",
+    "        return [sid for _, sid in ranked[:k]]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def topStudents(self, positive_feedback: List[str], negative_feedback: List[str], report: List[str], student_id: List[int], k: int) -> List[int]:\n        [[new|pos_set = set(positive_feedback)|Convert positive feedback list to a hash set for O(1) lookup|將正面評語清單轉成雜湊集合以達 O(1) 查詢]]\n        neg_set = set(negative_feedback)\n        ranked = []\n        for rep, sid in zip(report, student_id):\n            score = 0\n            for word in rep.split():\n                if word in pos_set:\n                    [[new|score += 3|Award 3 points for each positive word in the report|評語每出現一次正面單字便加 3 分]]\n                elif word in neg_set:\n                    [[new|score -= 1|Deduct 1 point for each negative word in the report|評語每出現一次負面單字便扣 1 分]]\n            [[new|ranked.append((-score, sid))|Store negated score with student ID to sort by score descending then ID ascending|將負分數與學生編號成對存入，以便排序時依分數遞減、編號遞增]]\n        ranked.sort()\n        return [sid for _, sid in ranked[:k]]\n",
+  "testCases": [
+    {
+      "input": {
+        "positive_feedback": [
+          "smart",
+          "brilliant",
+          "studious"
+        ],
+        "negative_feedback": [
+          "not"
+        ],
+        "report": [
+          "this student is studious",
+          "the student is smart"
+        ],
+        "student_id": [
+          1,
+          2
+        ],
+        "k": 2
+      },
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "positive_feedback": [
+          "smart",
+          "brilliant",
+          "studious"
+        ],
+        "negative_feedback": [
+          "not"
+        ],
+        "report": [
+          "this student is not studious",
+          "the student is smart"
+        ],
+        "student_id": [
+          1,
+          2
+        ],
+        "k": 2
+      },
+      "expected": [
+        2,
+        1
+      ]
+    },
+    {
+      "input": {
+        "positive_feedback": [
+          "good"
+        ],
+        "negative_feedback": [
+          "bad"
+        ],
+        "report": [
+          "good",
+          "good",
+          "good"
+        ],
+        "student_id": [
+          10,
+          2,
+          5
+        ],
+        "k": 2
+      },
+      "expected": [
+        2,
+        5
+      ]
+    },
+    {
+      "input": {
+        "positive_feedback": [
+          "great"
+        ],
+        "negative_feedback": [
+          "lazy",
+          "late"
+        ],
+        "report": [
+          "lazy late",
+          "neutral",
+          "late"
+        ],
+        "student_id": [
+          3,
+          1,
+          2
+        ],
+        "k": 3
+      },
+      "expected": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "positive_feedback": [
+          "top"
+        ],
+        "negative_feedback": [
+          "bad"
+        ],
+        "report": [
+          "top top bad",
+          "top bad bad bad",
+          "bad bad"
+        ],
+        "student_id": [
+          7,
+          4,
+          9
+        ],
+        "k": 2
+      },
+      "expected": [
+        7,
+        4
+      ]
+    },
+    {
+      "input": {
+        "positive_feedback": [
+          "ace",
+          "hero"
+        ],
+        "negative_feedback": [
+          "fail"
+        ],
+        "report": [
+          "fail fail",
+          "ace hero",
+          "ace"
+        ],
+        "student_id": [
+          1000000000,
+          500000000,
+          1
+        ],
+        "k": 1
+      },
+      "expected": [
+        500000000
+      ]
+    },
+    {
+      "input": {
+        "positive_feedback": [
+          "smart"
+        ],
+        "negative_feedback": [
+          "not"
+        ],
+        "report": [
+          "hello world"
+        ],
+        "student_id": [
+          42
+        ],
+        "k": 1
+      },
+      "expected": [
+        42
+      ]
+    },
+    {
+      "input": {
+        "positive_feedback": [
+          "win"
+        ],
+        "negative_feedback": [
+          "lose",
+          "miss"
+        ],
+        "report": [
+          "lose miss",
+          "miss",
+          "lose miss"
+        ],
+        "student_id": [
+          30,
+          10,
+          20
+        ],
+        "k": 3
+      },
+      "expected": [
+        10,
+        20,
+        30
+      ]
+    }
+  ]
+}

@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2507`
-- **Solved Problems**: `1930` (total solution entries: `1931`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `576`
+- **Next Problem ID**: `2513`
+- **Solved Problems**: `1935` (total solution entries: `1936`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `577`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -161,7 +161,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 970 | **Rating Avg (Min–Max)**: 1584 (1084–3018)
+- **Count**: 975 | **Rating Avg (Min–Max)**: 1584 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1133,3 +1133,8 @@
 - [#2500 Delete Greatest Value in Each Row](solutions/misc/2500.json) (Rating: 1309.7)
 - [#2501 Longest Square Streak in an Array](solutions/misc/2501.json) (Rating: 1480.0)
 - [#2502 Design Memory Allocator](solutions/misc/2502.json) (Rating: 1745.5)
+- [#2507 Smallest Value After Replacing With Sum of Prime Factors](solutions/misc/2507.json) (Rating: 1499.6)
+- [#2508 Add Edges to Make Degrees of All Nodes Even](solutions/misc/2508.json) (Rating: 2060.1)
+- [#2509 Cycle Length Queries in a Tree](solutions/misc/2509.json) (Rating: 1948.5)
+- [#2511 Maximum Enemy Forts That Can Be Captured](solutions/misc/2511.json) (Rating: 1450.1)
+- [#2512 Reward Top K Students](solutions/misc/2512.json) (Rating: 1636.7)
