@@ -1,0 +1,156 @@
+{
+  "problemId": 2577,
+  "titleSlug": "minimum-time-to-visit-a-cell-in-a-grid",
+  "title": "Minimum Time to Visit a Cell In a Grid",
+  "titleZh": "在網格圖中訪問一個格子的最少時間",
+  "difficulty": "Hard",
+  "rating": 2381.6,
+  "contest": "Weekly Contest 334",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-time-to-visit-a-cell-in-a-grid/",
+  "officialTags": [
+    "Array",
+    "Breadth-First Search",
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Matrix",
+    "Shortest Path"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m x n 非負整數網格，記錄各格最早可進入的時間",
+    "m": "網格的列數",
+    "n": "網格的行數",
+    "dist": "二維陣列，記錄從起點 (0, 0) 抵達各格的最早時間，對應模板中的 min_dist",
+    "heap": "最小堆積，儲存 (抵達時間, 列座標, 行座標)，對應模板中的 heap",
+    "directions": "四個相鄰移動方向的位移元組（右、左、下、上）",
+    "curr_time": "從最小堆積彈出的當前格抵達時間，對應模板中的 prev_dist",
+    "r": "當前處理格的列座標",
+    "c": "當前處理格的行座標",
+    "dr": "列方向位移量",
+    "dc": "行方向位移量",
+    "nr": "相鄰格的列座標",
+    "nc": "相鄰格的行座標",
+    "wait": "因來回踱步奇偶性限制而需額外多等的秒數（0 或 1）",
+    "next_time": "經由當前格移動到相鄰格 (nr, nc) 的最早抵達時間"
+  },
+  "complexity": {
+    "time": "O(m * n * log(m * n))",
+    "space": "O(m * n)"
+  },
+  "summary": "本題要求在 m x n 網格中從 (0, 0) 於時間 0 出發，每秒必須移動至四方向相鄰格且抵達時間不可小於該格數值，求到達右下角 (m - 1, n - 1) 的最少時間。由於不能原地停留，若起點的兩個相鄰格 grid[0][1] 與 grid[1][0] 皆大於 1，第一步即無法踏出，可直接回傳 -1；反之只要其中一格不大於 1，即可在已解鎖的相鄰格之間反覆來回踱步，每次來回消耗 2 秒，藉此拖延任意偶數秒直到相鄰格解鎖。套用 Dijkstra 最短路徑模板：以二維陣列 dist 記錄抵達各格的最早時間，從最小堆積 heap 依序彈出時間最早的狀態 (curr_time, r, c)；當嘗試走入相鄰格 (nr, nc) 時，若 grid[nr][nc] 與 curr_time 同奇偶，來回踱步後還需額外多等 1 秒（wait = 1），故最早抵達時間為 next_time = max(curr_time + 1, grid[nr][nc] + wait)。當右下角終點首度彈出時即為全域最少時間並提前回傳。時間複雜度為 O(m * n * log(m * n))，空間複雜度為 O(m * n)。",
+  "entryPoint": "minimumTime",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumTime(self, grid: List[List[int]]) -> int:",
+    "        if grid[0][1] > 1 and grid[1][0] > 1:  # <- [NEW] 若起點右側與下方格皆大於 1，第一步即受阻無法移動，直接回傳 -1",
+    "            return -1",
+    "",
+    "        m, n = len(grid), len(grid[0])",
+    "        dist = [[math.inf] * n for _ in range(m)]  # <- [MOD] 以二維陣列 dist[r][c] 記錄抵達網格各格的最早時間",
+    "        dist[0][0] = 0",
+    "        heap = [(0, 0, 0)]",
+    "        directions = ((0, 1), (0, -1), (1, 0), (-1, 0))",
+    "",
+    "        while heap:",
+    "            curr_time, r, c = heapq.heappop(heap)",
+    "            if dist[r][c] < curr_time:",
+    "                continue",
+    "            if (r, c) == (m - 1, n - 1):  # <- [NEW] 當右下角終點首度從最小堆積彈出時即已確定最少時間，直接提前回傳",
+    "                return curr_time",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < m and 0 <= nc < n:",
+    "                    wait = 1 if (grid[nr][nc] - curr_time) % 2 == 0 else 0  # <- [NEW] 來回踱步每次耗時 2 秒，若時間差為偶數則需多等 1 秒對齊奇偶性",
+    "                    next_time = max(curr_time + 1, grid[nr][nc] + wait)  # <- [MOD] 鬆弛時間改為直接跨步 curr_time + 1 與等待解鎖 grid[nr][nc] + wait 之較大值",
+    "                    if dist[nr][nc] > next_time:",
+    "                        dist[nr][nc] = next_time",
+    "                        heapq.heappush(heap, (next_time, nr, nc))",
+    "",
+    "        return -1"
+  ],
+  "annotatedCode": "import heapq\nimport math\nfrom typing import List\n\n\nclass Solution:\n    def minimumTime(self, grid: List[List[int]]) -> int:\n        [[new|if grid[0][1] > 1 and grid[1][0] > 1:|Early impossibility check when both neighbors of start exceed time 1|若起點右側與下方格皆大於 1，第一步即受阻無法移動，直接回傳 -1]]\n            return -1\n\n        m, n = len(grid), len(grid[0])\n        [[mod|dist = [[math.inf] * n for _ in range(m)]|Use 2D matrix dist[r][c] to store earliest arrival time for each cell|以二維陣列 dist[r][c] 記錄抵達網格各格的最早時間]]\n        dist[0][0] = 0\n        heap = [(0, 0, 0)]\n        directions = ((0, 1), (0, -1), (1, 0), (-1, 0))\n\n        while heap:\n            curr_time, r, c = heapq.heappop(heap)\n            if dist[r][c] < curr_time:\n                continue\n            [[new|if (r, c) == (m - 1, n - 1):|Early return once the bottom-right target cell is popped with minimum time|當右下角終點首度從最小堆積彈出時即已確定最少時間，直接提前回傳]]\n                return curr_time\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < m and 0 <= nc < n:\n                    [[new|wait = 1 if (grid[nr][nc] - curr_time) % 2 == 0 else 0|Oscillating back and forth adds 2 seconds per cycle so even difference requires 1 extra wait second|來回踱步每次耗時 2 秒，若時間差為偶數則需多等 1 秒對齊奇偶性]]\n                    [[mod|next_time = max(curr_time + 1, grid[nr][nc] + wait)|Relaxation takes max of direct step and parity-adjusted unlock time instead of edge weight sum|鬆弛時間改為直接跨步 curr_time + 1 與等待解鎖 grid[nr][nc] + wait 之較大值]]\n                    if dist[nr][nc] > next_time:\n                        dist[nr][nc] = next_time\n                        heapq.heappush(heap, (next_time, nr, nc))\n\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [0, 1, 3, 2],
+          [5, 1, 2, 5],
+          [4, 3, 8, 6]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 2, 4],
+          [3, 2, 1],
+          [1, 0, 4]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1],
+          [1, 0]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 2],
+          [2, 0]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1],
+          [5, 4]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1],
+          [5, 5]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 10],
+          [10, 10, 10]
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 100000],
+          [100000, 100000, 100000]
+        ]
+      },
+      "expected": 100001
+    }
+  ]
+}
