@@ -1,0 +1,141 @@
+{
+  "problemId": 2641,
+  "titleSlug": "cousins-in-binary-tree-ii",
+  "title": "Cousins in Binary Tree II",
+  "titleZh": "二元樹的堂兄弟節點 II",
+  "difficulty": "Medium",
+  "rating": 1676.5,
+  "contest": "Biweekly Contest 102",
+  "leetcodeUrl": "https://leetcode.com/problems/cousins-in-binary-tree-ii/",
+  "officialTags": [
+    "Hash Table",
+    "Tree",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/bfs"
+  ],
+  "templateVariant": "patterns/binary-tree/bfs_1.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "queue": "用於層序走訪的雙端佇列",
+    "level": "暫存當前層所有節點的列表",
+    "next_level_sum": "下一層所有節點的數值總和",
+    "node": "當前層正在處理的節點",
+    "sibling_sum": "同一父節點下左右子節點的數值總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "沿用二元樹佇列 BFS 模板（binary-tree/bfs_1 的 tree_bfs_queue），保留 queue、node 與左右子節點入佇列的走訪架構。由於根節點沒有堂兄弟節點，先將 root.val 設為 0；在每一層的處理中分為兩個階段：第一階段逐層自 queue 取出當前層所有節點存入 level，並同時累計下一層所有節點的數值總和 next_level_sum；第二階段走訪 level 中每個父節點，計算其親兄弟總和 sibling_sum，將存在的左、右子節點數值更新為 next_level_sum - sibling_sum 後再推入 queue。每個節點僅進出佇列一次且最多被走訪兩次，時間複雜度為 O(n)，佇列與當前層列表最多容納一層節點，空間複雜度為 O(n)。",
+  "entryPoint": "replaceValueInTree",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def replaceValueInTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:",
+    "        root.val = 0  # <- [NEW] 根節點沒有堂兄弟節點，直接將其值設為 0",
+    "        queue = deque([root])",
+    "        while queue:",
+    "            level = []",
+    "            next_level_sum = 0  # <- [NEW] 累計下一層所有節點的數值總和",
+    "            for _ in range(len(queue)):  # <- [MOD] 改為逐層取出當前層所有節點，取代模板的單次取出",
+    "                node = queue.popleft()",
+    "                level.append(node)  # <- [MOD] 暫存當前層節點以供第二階段更新子節點，取代原本的輸出操作",
+    "                if node.left:",
+    "                    next_level_sum += node.left.val",
+    "                if node.right:",
+    "                    next_level_sum += node.right.val",
+    "",
+    "            for node in level:",
+    "                sibling_sum = (node.left.val if node.left else 0) + (node.right.val if node.right else 0)  # <- [NEW] 計算同一父節點的親兄弟總和，以便自下一層總和中扣除",
+    "                if node.left:",
+    "                    node.left.val = next_level_sum - sibling_sum  # <- [NEW] 將左子節點的值替換為下一層總和減去親兄弟總和",
+    "                    queue.append(node.left)",
+    "                if node.right:",
+    "                    node.right.val = next_level_sum - sibling_sum  # <- [NEW] 將右子節點的值替換為下一層總和減去親兄弟總和",
+    "                    queue.append(node.right)",
+    "",
+    "        return root  # <- [NEW] 回傳原地更新後的二元樹根節點"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import Optional\n\n\nclass Solution:\n    def replaceValueInTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        [[new|root.val = 0|Root has no cousins, so set its value to 0|根節點沒有堂兄弟節點，直接將其值設為 0]]\n        queue = deque([root])\n        while queue:\n            level = []\n            [[new|next_level_sum = 0|Accumulate the total value of all nodes in the next level|累計下一層所有節點的數值總和]]\n            [[mod|for _ in range(len(queue)):|Process nodes level by level instead of one at a time|改為逐層取出當前層所有節點，取代模板的單次取出]]\n                node = queue.popleft()\n                [[mod|level.append(node)|Store current level nodes for the second pass instead of printing|暫存當前層節點以供第二階段更新子節點，取代原本的輸出操作]]\n                if node.left:\n                    next_level_sum += node.left.val\n                if node.right:\n                    next_level_sum += node.right.val\n\n            for node in level:\n                [[new|sibling_sum = (node.left.val if node.left else 0) + (node.right.val if node.right else 0)|Compute the sum of a parent's direct children to exclude siblings|計算同一父節點的親兄弟總和，以便自下一層總和中扣除]]\n                if node.left:\n                    [[new|node.left.val = next_level_sum - sibling_sum|Replace left child value with the sum of its cousins|將左子節點的值替換為下一層總和減去親兄弟總和]]\n                    queue.append(node.left)\n                if node.right:\n                    [[new|node.right.val = next_level_sum - sibling_sum|Replace right child value with the sum of its cousins|將右子節點的值替換為下一層總和減去親兄弟總和]]\n                    queue.append(node.right)\n\n        [[new|return root|Return the modified root of the binary tree|回傳原地更新後的二元樹根節點]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [5, 4, 9, 1, 10, null, 7]
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [0, 0, 0, 7, 7, null, 11]
+    },
+    {
+      "input": {
+        "root": [3, 1, 2]
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [0, 0, 0]
+    },
+    {
+      "input": {
+        "root": [42]
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [0]
+    },
+    {
+      "input": {
+        "root": [1, 2, null, 3, null, 4]
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [0, 0, null, 0, null, 0]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [0, 0, 0, 13, 13, 9, 9, 75, 75, 71, 71, 67, 67, 63, 63]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, 4, null, null, 5, 6, null, null, 7]
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [0, 0, 0, 5, null, null, 4, 7, null, null, 6]
+    },
+    {
+      "input": {
+        "root": [10, 20, 30, 40, 50]
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [0, 0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "root": [10000, 10000, 10000, 10000, 10000, 10000, 10000]
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [0, 0, 0, 20000, 20000, 20000, 20000]
+    },
+    {
+      "input": {
+        "root": [1, 2, 3, null, 4, 5, 6, 7, 8, null, 9]
+      },
+      "treeInputs": ["root"],
+      "treeOutput": true,
+      "expected": [0, 0, 0, null, 11, 4, 4, 9, 9, null, 15]
+    }
+  ]
+}

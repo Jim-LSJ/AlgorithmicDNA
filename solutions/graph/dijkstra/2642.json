@@ -1,0 +1,632 @@
+{
+  "problemId": 2642,
+  "titleSlug": "design-graph-with-shortest-path-calculator",
+  "title": "Design Graph With Shortest Path Calculator",
+  "titleZh": "設計可以求最短路徑的圖類別",
+  "difficulty": "Hard",
+  "rating": 1810.6,
+  "contest": "Biweekly Contest 102",
+  "leetcodeUrl": "https://leetcode.com/problems/design-graph-with-shortest-path-calculator/",
+  "officialTags": [
+    "Graph Theory",
+    "Design",
+    "Heap (Priority Queue)",
+    "Shortest Path"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "self.n": "有向圖的節點總數（編號 0 到 n - 1），對應模板中的 n",
+    "self.graph": "有向加權鄰接表，self.graph[u] 儲存 (目標節點, 邊權重) 元組，對應模板中的 graph",
+    "n": "初始化傳入的圖節點總數",
+    "edges": "初始化傳入的有向加權邊清單，每條邊為 [u, v, w]",
+    "edge": "呼叫 addEdge 時欲動態加入的單一有向邊 [u, v, w]",
+    "u": "有向邊的起點節點編號",
+    "v": "有向邊的終點節點編號",
+    "w": "有向邊的權重（路徑成本）",
+    "node1": "查詢最短路徑的起點節點編號，對應模板中的 src",
+    "node2": "查詢最短路徑的目標節點編號",
+    "min_dist": "從起點 node1 到各節點的目前最短距離陣列，對應模板中的 min_dist",
+    "heap": "最小堆積，儲存 (累計距離, 節點編號)，對應模板中的 heap",
+    "prev_dist": "從最小堆積彈出的當前節點累計最短距離，對應模板中的 prev_dist",
+    "node": "從最小堆積彈出的當前處理節點編號，對應模板中的 node",
+    "next_node": "當前節點的有向相鄰節點編號，對應模板中的 next_node",
+    "dist": "從 node 指向 next_node 的有向邊權重，對應模板中的 dist"
+  },
+  "complexity": {
+    "time": "O(V + E) init, O(1) addEdge, O((V + E) log V) shortestPath",
+    "space": "O(V + E)"
+  },
+  "summary": "本題要求設計一個支援動態新增有向正權邊與查詢兩點最短路徑的 Graph 類別。初始化時以鄰接表 self.graph 儲存所有初始有向邊，呼叫 addEdge 時直接以 O(1) 時間將新邊 (v, w) 附加至 self.graph[u]。每次呼叫 shortestPath(node1, node2) 時，從起點 node1 執行標準 Dijkstra 演算法（搭配最小堆積 heap 與延遲刪除檢查 min_dist[node] < prev_dist）；由於所有邊權皆為正數，當目標節點 node2 首次從最小堆積彈出時，prev_dist 即為最終最短路徑成本，可直接提前回傳（亦自然涵蓋 node1 == node2 回傳 0 的情況）。若最小堆積清空後仍未抵達 node2，則回傳 -1。",
+  "entryPoint": "Graph",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Graph:",
+    "    def __init__(self, n: int, edges: List[List[int]]) -> None:",
+    "        self.n = n",
+    "        self.graph = [[] for _ in range(n)]  # <- [NEW] 建立有向加權鄰接表以支援動態新增邊",
+    "        for u, v, w in edges:",
+    "            self.graph[u].append((v, w))",
+    "",
+    "    def addEdge(self, edge: List[int]) -> None:",
+    "        u, v, w = edge",
+    "        self.graph[u].append((v, w))  # <- [NEW] 以 O(1) 時間將新有向邊加入鄰接表",
+    "",
+    "    def shortestPath(self, node1: int, node2: int) -> int:",
+    "        min_dist = [math.inf] * self.n",
+    "        min_dist[node1] = 0",
+    "        heap = [(0, node1)]",
+    "",
+    "        while heap:",
+    "            prev_dist, node = heapq.heappop(heap)",
+    "            if min_dist[node] < prev_dist:",
+    "                continue",
+    "            if node == node2:  # <- [NEW] 當目標節點 node2 從最小堆積彈出時即為最短距離，可提前回傳",
+    "                return prev_dist",
+    "            for next_node, dist in self.graph[node]:",
+    "                if min_dist[next_node] > prev_dist + dist:",
+    "                    min_dist[next_node] = prev_dist + dist",
+    "                    heapq.heappush(heap, (prev_dist + dist, next_node))",
+    "",
+    "        return -1  # <- [MOD] 若終點 node2 無法從 node1 抵達則回傳 -1（取代模板回傳完整距離陣列）"
+  ],
+  "annotatedCode": "import heapq\nimport math\nfrom typing import List\n\n\nclass Graph:\n    def __init__(self, n: int, edges: List[List[int]]) -> None:\n        self.n = n\n        [[new|self.graph = [[] for _ in range(n)]|Build directed weighted adjacency list to support dynamic edge insertion|建立有向加權鄰接表以支援動態新增邊]]\n        for u, v, w in edges:\n            self.graph[u].append((v, w))\n\n    def addEdge(self, edge: List[int]) -> None:\n        u, v, w = edge\n        [[new|self.graph[u].append((v, w))|Append the new directed edge to the adjacency list in O(1) time|以 O(1) 時間將新有向邊加入鄰接表]]\n\n    def shortestPath(self, node1: int, node2: int) -> int:\n        min_dist = [math.inf] * self.n\n        min_dist[node1] = 0\n        heap = [(0, node1)]\n\n        while heap:\n            prev_dist, node = heapq.heappop(heap)\n            if min_dist[node] < prev_dist:\n                continue\n            [[new|if node == node2:|Return immediately once target node2 is popped with its finalized shortest distance|當目標節點 node2 從最小堆積彈出時即為最短距離，可提前回傳]]\n                return prev_dist\n            for next_node, dist in self.graph[node]:\n                if min_dist[next_node] > prev_dist + dist:\n                    min_dist[next_node] = prev_dist + dist\n                    heapq.heappush(heap, (prev_dist + dist, next_node))\n\n        [[mod|return -1|Return -1 instead of full distance array when node2 is unreachable|若終點 node2 無法從 node1 抵達則回傳 -1（取代模板回傳完整距離陣列）]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Graph",
+          "shortestPath",
+          "shortestPath",
+          "addEdge",
+          "shortestPath"
+        ],
+        "args": [
+          [
+            4,
+            [
+              [
+                0,
+                2,
+                5
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                1,
+                2,
+                1
+              ],
+              [
+                3,
+                0,
+                3
+              ]
+            ]
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            [
+              1,
+              3,
+              4
+            ]
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        6,
+        -1,
+        null,
+        6
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Graph",
+          "shortestPath"
+        ],
+        "args": [
+          [
+            1,
+            []
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        0
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Graph",
+          "shortestPath",
+          "shortestPath",
+          "addEdge",
+          "shortestPath",
+          "addEdge",
+          "shortestPath",
+          "shortestPath"
+        ],
+        "args": [
+          [
+            5,
+            [
+              [
+                0,
+                1,
+                3
+              ],
+              [
+                1,
+                2,
+                4
+              ],
+              [
+                3,
+                4,
+                2
+              ]
+            ]
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            [
+              2,
+              3,
+              10
+            ]
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            [
+              1,
+              3,
+              5
+            ]
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        0,
+        null,
+        19,
+        null,
+        10,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Graph",
+          "shortestPath",
+          "shortestPath",
+          "shortestPath",
+          "addEdge",
+          "shortestPath",
+          "shortestPath"
+        ],
+        "args": [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                5
+              ],
+              [
+                1,
+                2,
+                6
+              ],
+              [
+                2,
+                3,
+                7
+              ],
+              [
+                3,
+                0,
+                8
+              ]
+            ]
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            [
+              0,
+              2,
+              3
+            ]
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        18,
+        13,
+        15,
+        null,
+        10,
+        11
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Graph",
+          "shortestPath",
+          "addEdge",
+          "shortestPath",
+          "addEdge",
+          "addEdge",
+          "shortestPath",
+          "addEdge",
+          "shortestPath"
+        ],
+        "args": [
+          [
+            4,
+            []
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            [
+              0,
+              3,
+              100
+            ]
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            [
+              0,
+              1,
+              10
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              20
+            ]
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            [
+              2,
+              3,
+              30
+            ]
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        -1,
+        null,
+        100,
+        null,
+        null,
+        100,
+        null,
+        60
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Graph",
+          "shortestPath",
+          "shortestPath",
+          "addEdge",
+          "shortestPath",
+          "shortestPath"
+        ],
+        "args": [
+          [
+            4,
+            [
+              [
+                0,
+                1,
+                1000000
+              ],
+              [
+                1,
+                2,
+                1000000
+              ],
+              [
+                2,
+                3,
+                1000000
+              ]
+            ]
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            [
+              0,
+              2,
+              1500000
+            ]
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        3000000,
+        -1,
+        null,
+        2500000,
+        -1
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Graph",
+          "shortestPath",
+          "addEdge",
+          "shortestPath",
+          "addEdge",
+          "shortestPath",
+          "addEdge",
+          "shortestPath"
+        ],
+        "args": [
+          [
+            6,
+            [
+              [
+                0,
+                1,
+                10
+              ],
+              [
+                1,
+                5,
+                10
+              ],
+              [
+                0,
+                2,
+                4
+              ],
+              [
+                2,
+                3,
+                4
+              ],
+              [
+                3,
+                4,
+                4
+              ],
+              [
+                4,
+                5,
+                4
+              ]
+            ]
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            [
+              2,
+              5,
+              10
+            ]
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            [
+              0,
+              3,
+              5
+            ]
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            [
+              3,
+              5,
+              3
+            ]
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        16,
+        null,
+        14,
+        null,
+        13,
+        null,
+        8
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "Graph",
+          "shortestPath",
+          "shortestPath",
+          "shortestPath",
+          "shortestPath",
+          "addEdge",
+          "shortestPath"
+        ],
+        "args": [
+          [
+            2,
+            [
+              [
+                0,
+                1,
+                7
+              ]
+            ]
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              9
+            ]
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        null,
+        7,
+        -1,
+        0,
+        0,
+        null,
+        9
+      ]
+    }
+  ]
+}
