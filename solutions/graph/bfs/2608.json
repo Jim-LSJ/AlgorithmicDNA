@@ -1,0 +1,222 @@
+{
+  "problemId": 2608,
+  "titleSlug": "shortest-cycle-in-a-graph",
+  "title": "Shortest Cycle in a Graph",
+  "titleZh": "圖中的最短環",
+  "difficulty": "Hard",
+  "rating": 1904.2,
+  "contest": "Biweekly Contest 101",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-cycle-in-a-graph/",
+  "officialTags": [
+    "Breadth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "n": "無向圖中的節點總數",
+    "edges": "無向邊列表，每條邊為兩個相連節點的編號對",
+    "graph": "無向圖的鄰接表，記錄各節點的所有相鄰節點",
+    "u": "輸入邊的其中一個端點編號",
+    "v": "輸入邊的另一個端點編號",
+    "shortest": "目前找到的最短環長度，初始為大於節點數的哨兵值",
+    "src": "本次廣度優先搜尋的起始節點編號",
+    "dist": "各節點距離起點的最短路徑步數，-1 表示尚未造訪",
+    "parent": "各節點在搜尋樹中的父節點編號，用於排除原路折返",
+    "queue": "儲存待展開節點編號的雙端佇列",
+    "node": "目前從佇列前端取出的節點編號",
+    "neighbor": "與目前節點相鄰的節點編號",
+    "cycle_len": "偵測到非父節點回邊時所計算出的候選環長度"
+  },
+  "complexity": {
+    "time": "O(n * (n + m)) where n is the number of vertices and m is the number of edges (running BFS from each of the n vertices)",
+    "space": "O(n + m) (adjacency list stores O(n + m) entries; distance, parent arrays and BFS queue each use O(n) space)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue）。先由無向邊列表 edges 建構鄰接表 graph，接著枚舉每個節點 src 作為起點執行一次廣度優先搜尋。為偵測環並計算環長，以距離陣列 dist 取代原本的布林造訪陣列 visited（-1 表示尚未造訪），並新增父節點陣列 parent 記錄各節點在廣度優先搜尋樹中的前驅節點，避免將無向邊的原路折返誤判為環。在展開節點 node 的相鄰節點 neighbor 時，若 neighbor 尚未造訪，則更新 dist[neighbor] = dist[node] + 1、parent[neighbor] = node 並加入雙端佇列 queue；若 neighbor 已經造訪且不等於 parent[node]，代表這條非樹邊與兩端點回到起點的樹路徑構成一個閉合迴路，以 dist[node] + dist[neighbor] + 1 更新最短環長度 shortest。由於最短環上的任一節點作為起點時，廣度優先搜尋必能在離起點最遠的邊上精確量測出該環的真實長度，且任意非樹邊所算出的數值皆不小於實際最短環長，故遍歷所有起點後即可求得全域最短環；若 shortest 仍維持哨兵值 n + 1，則代表圖中無環並回傳 -1。時間複雜度為 O(n * (n + m))，空間複雜度為 O(n + m)。",
+  "entryPoint": "findShortestCycle",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findShortestCycle(self, n: int, edges: List[List[int]]) -> int:",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        shortest = n + 1  # <- [NEW] 初始化最短環長度為大於節點數的哨兵值",
+    "        for src in range(n):  # <- [NEW] 枚舉每個節點作為起點執行廣度優先搜尋，確保能涵蓋最短環",
+    "            dist = [-1] * n  # <- [MOD] 改以距離陣列取代布林造訪陣列，以計算環的長度",
+    "            parent = [-1] * n  # <- [NEW] 記錄每個節點在搜尋樹中的父節點，避免將原路折返誤判為環",
+    "            dist[src] = 0",
+    "            queue = deque([src])",
+    "",
+    "            while queue:",
+    "                node = queue.popleft()",
+    "                for neighbor in graph[node]:",
+    "                    if dist[neighbor] == -1:  # <- [MOD] 改以距離為 -1 判斷相鄰節點是否尚未造訪",
+    "                        dist[neighbor] = dist[node] + 1",
+    "                        parent[neighbor] = node",
+    "                        queue.append(neighbor)",
+    "                    elif neighbor != parent[node]:  # <- [NEW] 遇到已造訪且非父節點的鄰居即代表形成環",
+    "                        cycle_len = dist[node] + dist[neighbor] + 1  # <- [NEW] 將兩端點到起點的距離相加並加上目前這條邊，求得環長",
+    "                        if cycle_len < shortest:",
+    "                            shortest = cycle_len",
+    "",
+    "        return -1 if shortest == n + 1 else shortest  # <- [NEW] 若未找到任何環則回傳 -1，否則回傳最短環長度"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def findShortestCycle(self, n: int, edges: List[List[int]]) -> int:\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[new|shortest = n + 1|Initialize shortest cycle length to an unreachable sentinel above n|初始化最短環長度為大於節點數的哨兵值]]\n        [[new|for src in range(n):|Run BFS from every node as source to guarantee hitting the shortest cycle|枚舉每個節點作為起點執行廣度優先搜尋，確保能涵蓋最短環]]\n            [[mod|dist = [-1] * n|Replace boolean visited array with distance array to measure cycle lengths|改以距離陣列取代布林造訪陣列，以計算環的長度]]\n            [[new|parent = [-1] * n|Track BFS tree parent of each node to ignore immediate backtrack edges|記錄每個節點在搜尋樹中的父節點，避免將原路折返誤判為環]]\n            dist[src] = 0\n            queue = deque([src])\n\n            while queue:\n                node = queue.popleft()\n                for neighbor in graph[node]:\n                    [[mod|if dist[neighbor] == -1:|Check unvisited status via distance sentinel instead of boolean visited|改以距離為 -1 判斷相鄰節點是否尚未造訪]]\n                        dist[neighbor] = dist[node] + 1\n                        parent[neighbor] = node\n                        queue.append(neighbor)\n                    [[new|elif neighbor != parent[node]:|Encountering a visited non-parent neighbor closes a cycle|遇到已造訪且非父節點的鄰居即代表形成環]]\n                        [[new|cycle_len = dist[node] + dist[neighbor] + 1|Combine both branch distances plus the closing edge to get cycle length|將兩端點到起點的距離相加並加上目前這條邊，求得環長]]\n                        if cycle_len < shortest:\n                            shortest = cycle_len\n\n        [[new|return -1 if shortest == n + 1 else shortest|Return -1 when no cycle exists, otherwise return the minimum cycle length|若未找到任何環則回傳 -1，否則回傳最短環長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 0],
+          [3, 4],
+          [4, 5],
+          [5, 6],
+          [6, 3]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [0, 2]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [0, 1]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 0]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 0]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5],
+          [5, 0],
+          [0, 3]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 8,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5],
+          [5, 6],
+          [6, 7],
+          [7, 3]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 0],
+          [1, 5],
+          [5, 6],
+          [6, 2]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [1, 2],
+          [1, 3],
+          [2, 3]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 10,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [3, 4],
+          [4, 5],
+          [5, 6],
+          [6, 7],
+          [7, 8],
+          [8, 3]
+        ]
+      },
+      "expected": 6
+    }
+  ]
+}
