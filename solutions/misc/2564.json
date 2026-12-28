@@ -1,0 +1,170 @@
+{
+  "problemId": 2564,
+  "titleSlug": "substring-xor-queries",
+  "title": "Substring XOR Queries",
+  "titleZh": "子字串互斥或查詢",
+  "difficulty": "Medium",
+  "rating": 1959.3,
+  "contest": "Weekly Contest 332",
+  "leetcodeUrl": "https://leetcode.com/problems/substring-xor-queries/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "由字元 0 與 1 組成的二進位字串",
+    "queries": "查詢列表，每筆查詢為 [first, second] 整數對",
+    "n": "輸入字串的長度",
+    "first_pos": "雜湊表，將二進位子字串數值映射至最短且最左側的 [left, right] 區間",
+    "left": "目前枚舉子字串的起始索引",
+    "val": "目前子字串所對應的十進位整數值",
+    "right": "目前枚舉子字串的結束索引",
+    "first": "單筆查詢中的第一個整數",
+    "second": "單筆查詢中的目標互斥或結果"
+  },
+  "complexity": {
+    "time": "O(n log U + q)",
+    "space": "O(n log U)"
+  },
+  "summary": "題目要求對每筆查詢 [first, second] 找出滿足 val XOR first == second 的最短且最左側子字串。利用互斥或的自反性，條件等價於 val == first XOR second。由於 first 與 second 皆不超過 U = 10^9 < 2^30，目標數值 val 嚴格小於 2^30，對應的無前導零二進位表示長度至多為 30 位元。此外，任何含前導零且長度大於 1 的子字串都必定比去掉前導零後的同值子字串更長，因此絕不可能是最短答案。我們由左至右枚舉起始索引 left：若 s[left] 為 '0'，僅需在 0 尚未記錄時將 [left, left] 寫入雜湊表 first_pos 並跳過後續延伸；若 s[left] 為 '1'，則向右最多枚舉 30 個位元，以 val = val * 2 + int(s[right]) 遞推子字串數值，並在 val 首次出現時記錄 [left, right]（因無前導零時同一數值的長度唯一，首次出現即保證最短且最靠左）。預處理完成後，對每筆查詢直接以 O(1) 查詢 first_pos.get(first ^ second, [-1, -1]) 即可回傳答案。設 n 為字串長度、q 為查詢數，時間複雜度為 O(n log U + q)（其中 log U <= 30），空間複雜度為 O(n log U)。",
+  "entryPoint": "substringXorQueries",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def substringXorQueries(self, s: str, queries: List[List[int]]) -> List[List[int]]:",
+    "        n = len(s)",
+    "        first_pos = {}  # <- [NEW] 預先記錄每個可表示二進位數值對應的最短且最左側索引區間",
+    "        for left in range(n):",
+    "            if s[left] == \"0\":  # <- [NEW] 以字元 0 開頭的最短有效子字串必為單一 0，直接記錄數值 0 並跳過延伸",
+    "                if 0 not in first_pos:",
+    "                    first_pos[0] = [left, left]",
+    "                continue",
+    "            val = 0",
+    "            for right in range(left, min(n, left + 30)):  # <- [NEW] 因 first XOR second 嚴格小於 2^30，最多僅需向後枚舉 30 個位元",
+    "                val = val * 2 + int(s[right])",
+    "                if val not in first_pos:",
+    "                    first_pos[val] = [left, right]",
+    "        return [first_pos.get(first ^ second, [-1, -1]) for first, second in queries]  # <- [NEW] 利用 val == first XOR second 的等價性質，以 O(1) 查表回傳各查詢結果"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def substringXorQueries(self, s: str, queries: List[List[int]]) -> List[List[int]]:\n        n = len(s)\n        [[new|first_pos = {}|Map each representable binary value to its shortest leftmost interval|預先記錄每個可表示二進位數值對應的最短且最左側索引區間]]\n        for left in range(n):\n            [[new|if s[left] == \"0\":|Substrings starting with 0 only need length 1 for value 0 to stay shortest|以字元 0 開頭的最短有效子字串必為單一 0，直接記錄數值 0 並跳過延伸]]\n                if 0 not in first_pos:\n                    first_pos[0] = [left, left]\n                continue\n            val = 0\n            [[new|for right in range(left, min(n, left + 30)):|Enumerate up to 30 bits since first ^ second is strictly less than 2^30|因 first XOR second 嚴格小於 2^30，最多僅需向後枚舉 30 個位元]]\n                val = val * 2 + int(s[right])\n                if val not in first_pos:\n                    first_pos[val] = [left, right]\n        [[new|return [first_pos.get(first ^ second, [-1, -1]) for first, second in queries]|Answer each query in O(1) using val == first ^ second|利用 val == first XOR second 的等價性質，以 O(1) 查表回傳各查詢結果]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "101101",
+        "queries": [
+          [0, 5],
+          [1, 2]
+        ]
+      },
+      "expected": [
+        [0, 2],
+        [2, 3]
+      ]
+    },
+    {
+      "input": {
+        "s": "0101",
+        "queries": [
+          [12, 8]
+        ]
+      },
+      "expected": [
+        [-1, -1]
+      ]
+    },
+    {
+      "input": {
+        "s": "1",
+        "queries": [
+          [4, 5]
+        ]
+      },
+      "expected": [
+        [0, 0]
+      ]
+    },
+    {
+      "input": {
+        "s": "00010",
+        "queries": [
+          [7, 7],
+          [0, 2],
+          [3, 3]
+        ]
+      },
+      "expected": [
+        [0, 0],
+        [3, 4],
+        [0, 0]
+      ]
+    },
+    {
+      "input": {
+        "s": "1111",
+        "queries": [
+          [5, 5],
+          [0, 7],
+          [0, 15],
+          [0, 31]
+        ]
+      },
+      "expected": [
+        [-1, -1],
+        [0, 2],
+        [0, 3],
+        [-1, -1]
+      ]
+    },
+    {
+      "input": {
+        "s": "010101",
+        "queries": [
+          [0, 1],
+          [0, 2],
+          [0, 5]
+        ]
+      },
+      "expected": [
+        [1, 1],
+        [1, 2],
+        [1, 3]
+      ]
+    },
+    {
+      "input": {
+        "s": "0111111111111111111111111111111",
+        "queries": [
+          [1000000000, 73741823],
+          [0, 0]
+        ]
+      },
+      "expected": [
+        [1, 30],
+        [0, 0]
+      ]
+    },
+    {
+      "input": {
+        "s": "0",
+        "queries": [
+          [0, 0],
+          [0, 1],
+          [1000000000, 1000000000]
+        ]
+      },
+      "expected": [
+        [0, 0],
+        [-1, -1],
+        [0, 0]
+      ]
+    }
+  ]
+}

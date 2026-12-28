@@ -1,0 +1,185 @@
+{
+  "problemId": 2560,
+  "titleSlug": "house-robber-iv",
+  "title": "House Robber IV",
+  "titleZh": "打家劫舍 IV",
+  "difficulty": "Medium",
+  "rating": 2081.2,
+  "contest": "Weekly Contest 331",
+  "leetcodeUrl": "https://leetcode.com/problems/house-robber-iv/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Dynamic Programming",
+    "Greedy"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "low": "搜尋下界 min(nums)，即竊取能力最小可能值",
+    "high": "搜尋上界 max(nums)，即竊取能力最大可能值",
+    "is_feasible": "單調驗算函式，以貪婪線性掃描判斷能力上限 cap 下能否竊取至少 k 間不相鄰房屋",
+    "cap": "傳入可行性檢查的候選竊取能力上限",
+    "count": "在能力上限 cap 下已貪婪竊取的不相鄰房屋數",
+    "i": "線性掃描房屋陣列的當前索引",
+    "n": "房屋陣列 nums 的長度",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於最小可行竊取能力",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分搜尋測試的候選竊取能力"
+  },
+  "complexity": {
+    "time": "O(n log max(nums))",
+    "space": "O(1)"
+  },
+  "summary": "在竊取能力值域 [min(nums), max(nums)] 上套用最小可行解二分搜尋（solution-space_1）。由於可竊取的不相鄰房屋數量上限隨能力門檻 cap 單調遞增，驗算函式 is_feasible(cap) 可由左至右貪婪掃描：凡遇 nums[i] <= cap 即立即竊取並跳過相鄰下一間（i += 2），否則前進一格（i += 1），在 O(n) 時間內判定能否竊取至少 k 間房屋；透過半開區間二分收斂至最小可行能力，整體時間複雜度為 O(n log max(nums))，額外空間複雜度為 O(1)。",
+  "entryPoint": "minCapability",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minCapability(self, nums: List[int], k: int) -> int:",
+    "        def is_feasible(cap: int) -> bool:  # <- [NEW] 可行性檢查：以能力上限 cap 能否貪婪竊取至少 k 間不相鄰房屋",
+    "            count, i, n = 0, 0, len(nums)",
+    "            while i < n:",
+    "                if nums[i] <= cap:  # <- [NEW] 金額不超過 cap 即貪婪竊取，保留最多後續可選空間",
+    "                    count += 1",
+    "                    i += 2  # <- [NEW] 跳過相鄰房屋，確保任意兩間被竊房屋不相鄰",
+    "                else:",
+    "                    i += 1",
+    "            return count >= k  # <- [NEW] 確認可竊取的不相鄰房屋數是否達到至少 k 間",
+    "",
+    "        low, high = min(nums), max(nums)  # <- [MOD] 設定答案值域上下界 [min(nums), max(nums)]，涵蓋所有可能竊取能力",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minCapability(self, nums: List[int], k: int) -> int:\n        [[new|def is_feasible(cap: int) -> bool:|Feasibility check: greedily check if at least k non-adjacent houses have value at most cap|可行性檢查：以能力上限 cap 能否貪婪竊取至少 k 間不相鄰房屋]]\n            count, i, n = 0, 0, len(nums)\n            while i < n:\n                [[new|if nums[i] <= cap:|Greedily rob the earliest eligible house to leave maximum remaining suffix|金額不超過 cap 即貪婪竊取，保留最多後續可選空間]]\n                    count += 1\n                    [[new|i += 2|Skip the adjacent house to maintain the non-adjacency constraint|跳過相鄰房屋，確保任意兩間被竊房屋不相鄰]]\n                else:\n                    i += 1\n            [[new|return count >= k|Check whether at least k non-adjacent houses were robbed|確認可竊取的不相鄰房屋數是否達到至少 k 間]]\n\n        [[mod|low, high = min(nums), max(nums)|Set search bounds [min(nums), max(nums)] for the robber capability|設定答案值域上下界 [min(nums), max(nums)]，涵蓋所有可能竊取能力]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          5,
+          9
+        ],
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          7,
+          9,
+          3,
+          1
+        ],
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "k": 3
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "k": 4
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "k": 4
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4
+        ],
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          1,
+          10,
+          1,
+          10,
+          1
+        ],
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1,
+          1000000000,
+          1,
+          1000000000
+        ],
+        "k": 3
+      },
+      "expected": 1000000000
+    }
+  ]
+}

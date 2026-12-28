@@ -1,0 +1,124 @@
+{
+  "problemId": 2561,
+  "titleSlug": "rearranging-fruits",
+  "title": "Rearranging Fruits",
+  "titleZh": "重排水果",
+  "difficulty": "Hard",
+  "rating": 2221.8,
+  "contest": "Weekly Contest 331",
+  "leetcodeUrl": "https://leetcode.com/problems/rearranging-fruits/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Sort"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "basket1": "第一個水果籃的成本陣列",
+    "basket2": "第二個水果籃的成本陣列",
+    "diff": "兩籃各水果成本的淨出現次數差",
+    "fruit": "第二個籃子中的單一水果成本",
+    "min_val": "兩籃所有水果中的全域最小成本",
+    "extra": "所有需要跨籃交換的水果成本清單",
+    "val": "水果成本數值",
+    "cnt": "該水果在兩籃中的淨次數差",
+    "half": "實際需執行的交換配對總數",
+    "x": "排序後前一半較小的待交換水果成本"
+  },
+  "complexity": {
+    "time": "O(N log N)",
+    "space": "O(N)"
+  },
+  "summary": "先以雜湊表統計每個水果成本在 basket1 與 basket2 中的淨出現次數差 diff。若有任何水果的淨次數差為奇數，代表總出現次數為奇數，無法使兩籃相等，直接回傳 -1。否則每種水果需跨籃移動 abs(cnt) // 2 份，將這些待交換水果全部收集至 extra 並由小到大排序。由於每次交換會從兩籃各移出一份多餘水果，將較小者與較大者貪婪配對時，每次直接交換的代價恰好對應 extra 前一半的最小元素 x；此外，也能借道全域最小水果 min_val 執行兩次交換以達成相同效果，代價為 2 * min_val。因此累加前一半元素的 min(x, 2 * min_val) 即為最小總成本。時間複雜度為 O(N log N)，空間複雜度為 O(N)。",
+  "entryPoint": "minCost",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minCost(self, basket1: List[int], basket2: List[int]) -> int:",
+    "        diff = Counter(basket1)",
+    "        for fruit in basket2:",
+    "            diff[fruit] -= 1",
+    "        min_val = min(diff)  # <- [NEW] 取得全域最小水果成本作為二次交換的跳板",
+    "        extra: List[int] = []",
+    "        for val, cnt in diff.items():",
+    "            if cnt % 2 != 0:  # <- [NEW] 淨出現次數為奇數代表無法平分至兩籃",
+    "                return -1",
+    "            extra.extend([val] * (abs(cnt) // 2))  # <- [NEW] 收集每種需移動至另一籃的水果份數",
+    "        extra.sort()",
+    "        half = len(extra) // 2",
+    "        return sum(min(x, 2 * min_val) for x in extra[:half])  # <- [NEW] 在直接交換與透過全域最小值二次交換間取較小成本加總"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def minCost(self, basket1: List[int], basket2: List[int]) -> int:\n        diff = Counter(basket1)\n        for fruit in basket2:\n            diff[fruit] -= 1\n        [[new|min_val = min(diff)|Global minimum fruit cost for double-swap intermediary|取得全域最小水果成本作為二次交換的跳板]]\n        extra: List[int] = []\n        for val, cnt in diff.items():\n            [[new|if cnt % 2 != 0:|Odd net frequency means equal split is impossible|淨出現次數為奇數代表無法平分至兩籃]]\n                return -1\n            [[new|extra.extend([val] * (abs(cnt) // 2))|Collect half of each excess count needing relocation|收集每種需移動至另一籃的水果份數]]\n        extra.sort()\n        half = len(extra) // 2\n        [[new|return sum(min(x, 2 * min_val) for x in extra[:half])|Pay direct swap or indirect double-swap via global minimum|在直接交換與透過全域最小值二次交換間取較小成本加總]]",
+  "testCases": [
+    {
+      "input": {
+        "basket1": [4, 2, 2, 2],
+        "basket2": [1, 4, 1, 2]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "basket1": [2, 3, 4, 1],
+        "basket2": [3, 2, 5, 1]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "basket1": [1, 10, 10],
+        "basket2": [1, 20, 20]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "basket1": [1, 1, 10, 10],
+        "basket2": [20, 20, 30, 30]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "basket1": [5],
+        "basket2": [5]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "basket1": [5],
+        "basket2": [6]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "basket1": [3, 3, 3, 3],
+        "basket2": [3, 3, 3, 3]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "basket1": [84, 80, 43, 8, 80, 88, 43, 14, 100, 88],
+        "basket2": [32, 32, 42, 68, 68, 100, 42, 84, 14, 8]
+      },
+      "expected": 48
+    },
+    {
+      "input": {
+        "basket1": [1000000000, 1000000000, 1],
+        "basket2": [999999999, 999999999, 1]
+      },
+      "expected": 2
+    }
+  ]
+}
