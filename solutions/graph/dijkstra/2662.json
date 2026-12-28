@@ -1,0 +1,196 @@
+{
+  "problemId": 2662,
+  "titleSlug": "minimum-cost-of-a-path-with-special-roads",
+  "title": "Minimum Cost of a Path With Special Roads",
+  "titleZh": "前往目標的最小代價",
+  "difficulty": "Medium",
+  "rating": 2153.9,
+  "contest": "Weekly Contest 343",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-of-a-path-with-special-roads/",
+  "officialTags": [
+    "Array",
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Shortest Path"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "start": "輸入的起點座標清單",
+    "target": "輸入的終點座標清單",
+    "specialRoads": "輸入的特殊單向道路清單，每筆包含起終點座標與代價",
+    "sx": "起點的橫座標",
+    "sy": "起點的縱座標",
+    "tx": "終點的橫座標",
+    "ty": "終點的縱座標",
+    "roads": "代價嚴格小於曼哈頓距離的有效特殊道路清單",
+    "min_dist": "字典，記錄從起點抵達各座標的已知最小代價",
+    "heap": "最小堆積，儲存 (累積代價, 橫座標, 縱座標)",
+    "ans": "目前找到從起點抵達終點的最小總代價",
+    "prev_dist": "從最小堆積彈出的當前座標累積代價",
+    "x": "當前處理點的橫座標",
+    "y": "當前處理點的縱座標",
+    "x1": "特殊道路起點的橫座標",
+    "y1": "特殊道路起點的縱座標",
+    "x2": "特殊道路終點的橫座標",
+    "y2": "特殊道路終點的縱座標",
+    "cost": "該條特殊道路的通行代價",
+    "new_dist": "先步行至特殊道路起點再通過該道路後的累積代價"
+  },
+  "complexity": {
+    "time": "O(n^2 log n)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題要求在二維平面上從起點移動至終點，任意兩點可直接依曼哈頓距離移動，另有多條單向特殊道路可重複使用，求最小總代價。首先過濾特殊道路，僅保留通行代價嚴格小於其起終點曼哈頓距離的有效道路，因為不划算的道路永遠無需採用。接著將起點與所有有效特殊道路的終點視為圖中頂點，套用 Dijkstra 最短路徑模板：以字典 min_dist 記錄抵達各座標的最小代價，並將 ans 初始化為起點直達終點的曼哈頓距離。每次從最小堆積 heap 彈出當前代價最小的座標 (x, y) 時，先以該點直走至終點的代價更新 ans，再枚舉每條有效特殊道路，計算先步行至道路起點再搭乘該道路抵達終點 (x2, y2) 的累積代價 new_dist 並進行鬆弛。令 n 為特殊道路數量，圖中至多有 O(n) 個頂點與 O(n^2) 條隱式轉移邊，時間複雜度為 O(n^2 log n)，空間複雜度為 O(n^2)。",
+  "entryPoint": "minimumCost",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumCost(self, start: List[int], target: List[int], specialRoads: List[List[int]]) -> int:",
+    "        sx, sy = start",
+    "        tx, ty = target",
+    "        roads = [(x1, y1, x2, y2, cost) for x1, y1, x2, y2, cost in specialRoads if cost < abs(x1 - x2) + abs(y1 - y2)]  # <- [NEW] 僅保留代價嚴格小於曼哈頓距離的特殊道路",
+    "",
+    "        min_dist = {(sx, sy): 0}  # <- [MOD] 改以座標字典記錄抵達各點的最短距離",
+    "        heap = [(0, sx, sy)]",
+    "        ans = abs(sx - tx) + abs(sy - ty)  # <- [NEW] 初始化答案為從起點直達終點的曼哈頓距離",
+    "",
+    "        while heap:",
+    "            prev_dist, x, y = heapq.heappop(heap)",
+    "            if min_dist[(x, y)] < prev_dist:",
+    "                continue",
+    "            ans = min(ans, prev_dist + abs(x - tx) + abs(y - ty))  # <- [NEW] 嘗試從當前座標直接步行至終點以更新最小代價",
+    "            for x1, y1, x2, y2, cost in roads:",
+    "                new_dist = prev_dist + abs(x - x1) + abs(y - y1) + cost  # <- [MOD] 經由曼哈頓步行抵達道路起點再搭乘特殊道路計算新代價",
+    "                if min_dist.get((x2, y2), math.inf) > new_dist:",
+    "                    min_dist[(x2, y2)] = new_dist",
+    "                    heapq.heappush(heap, (new_dist, x2, y2))",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\nimport math\nfrom typing import List\n\n\nclass Solution:\n    def minimumCost(self, start: List[int], target: List[int], specialRoads: List[List[int]]) -> int:\n        sx, sy = start\n        tx, ty = target\n        [[new|roads = [(x1, y1, x2, y2, cost) for x1, y1, x2, y2, cost in specialRoads if cost < abs(x1 - x2) + abs(y1 - y2)]|Keep only special roads strictly cheaper than Manhattan distance|僅保留代價嚴格小於曼哈頓距離的特殊道路]]\n\n        [[mod|min_dist = {(sx, sy): 0}|Use coordinate dictionary instead of fixed array for shortest distances|改以座標字典記錄抵達各點的最短距離]]\n        heap = [(0, sx, sy)]\n        [[new|ans = abs(sx - tx) + abs(sy - ty)|Initialize answer with direct Manhattan distance from start to target|初始化答案為從起點直達終點的曼哈頓距離]]\n\n        while heap:\n            prev_dist, x, y = heapq.heappop(heap)\n            if min_dist[(x, y)] < prev_dist:\n                continue\n            [[new|ans = min(ans, prev_dist + abs(x - tx) + abs(y - ty))|Update answer by walking directly from current point to target|嘗試從當前座標直接步行至終點以更新最小代價]]\n            for x1, y1, x2, y2, cost in roads:\n                [[mod|new_dist = prev_dist + abs(x - x1) + abs(y - y1) + cost|Walk via Manhattan distance to road start and take the special road|經由曼哈頓步行抵達道路起點再搭乘特殊道路計算新代價]]\n                if min_dist.get((x2, y2), math.inf) > new_dist:\n                    min_dist[(x2, y2)] = new_dist\n                    heapq.heappush(heap, (new_dist, x2, y2))\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "start": [1, 1],
+        "target": [4, 5],
+        "specialRoads": [
+          [1, 2, 3, 3, 2],
+          [3, 4, 4, 5, 1]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "start": [3, 2],
+        "target": [5, 7],
+        "specialRoads": [
+          [5, 7, 3, 2, 1],
+          [3, 2, 3, 4, 4],
+          [3, 3, 5, 5, 5],
+          [3, 4, 5, 6, 6]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "start": [1, 1],
+        "target": [10, 4],
+        "specialRoads": [
+          [4, 2, 1, 1, 3],
+          [1, 2, 7, 4, 4],
+          [10, 3, 6, 1, 2],
+          [6, 1, 1, 2, 3]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "start": [5, 5],
+        "target": [5, 5],
+        "specialRoads": [
+          [5, 5, 5, 5, 1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "start": [1, 1],
+        "target": [6, 6],
+        "specialRoads": [
+          [1, 1, 6, 6, 10],
+          [1, 1, 3, 3, 5],
+          [3, 3, 6, 6, 7]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "start": [1, 1],
+        "target": [10, 10],
+        "specialRoads": [
+          [1, 1, 4, 4, 1],
+          [4, 4, 7, 7, 1],
+          [7, 7, 10, 10, 1]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "start": [1, 1],
+        "target": [8, 8],
+        "specialRoads": [
+          [1, 1, 8, 8, 12],
+          [1, 1, 8, 8, 3],
+          [1, 1, 8, 8, 7]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "start": [1, 1],
+        "target": [20, 1],
+        "specialRoads": [
+          [1, 1, 10, 1, 1],
+          [9, 1, 20, 1, 1]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "start": [1, 1],
+        "target": [100, 100],
+        "specialRoads": [
+          [1, 1, 50, 50, 1],
+          [50, 50, 40, 40, 1],
+          [40, 40, 100, 100, 1]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "start": [1, 1],
+        "target": [100000, 100000],
+        "specialRoads": [
+          [1, 2, 99999, 100000, 5]
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}

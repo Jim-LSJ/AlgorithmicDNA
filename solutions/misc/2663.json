@@ -1,0 +1,144 @@
+{
+  "problemId": 2663,
+  "titleSlug": "lexicographically-smallest-beautiful-string",
+  "title": "Lexicographically Smallest Beautiful String",
+  "titleZh": "字典序最小的美麗字串",
+  "difficulty": "Hard",
+  "rating": 2415.7,
+  "contest": "Weekly Contest 343",
+  "leetcodeUrl": "https://leetcode.com/problems/lexicographically-smallest-beautiful-string/",
+  "officialTags": [
+    "String",
+    "Greedy"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的美麗字串",
+    "k": "允許使用的前幾個小寫英文字母上限",
+    "n": "輸入字串的總長度",
+    "chars": "可原地修改的字元陣列",
+    "limit": "合法字元編碼的上限（不含此值）",
+    "i": "由右向左嘗試遞增字元的索引位置",
+    "code": "目前嘗試替換的字元編碼",
+    "ch": "由編碼轉回的候選替換字元",
+    "j": "遞增位置右側由左向右補齊最小字元的索引",
+    "cand": "補齊後綴時依序嘗試的最小候選字元"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "利用無迴文子字串的充要條件搭配由右向左的貪心構造策略。任意長度不小於 2 的迴文必包含長度為 2 或 3 的中心迴文，因此字串為美麗字串若且唯若每個位置皆不等於前一位與前兩位字元。欲求嚴格大於原字串且字典序最小的美麗字串，應使前綴盡可能與原字串保持一致：由右向左掃描索引 i，依序嘗試將當前字元遞增為尚未超過前 k 個字母範圍且不與前兩位衝突的最小字元。一旦找到合法字元並完成替換，再對右側所有位置 j 由左向右貪心填入 'a'、'b'、'c' 中不與前兩位相同的最小字元（因前兩位最多禁用兩個字元且 k 至少為 4，必然存在合法選擇）即可直接回傳結果；若所有位置皆無法遞增則回傳空字串。由於每個位置最多嘗試三個候選字元便會成功或觸及上限，總時間複雜度為 O(n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "smallestBeautifulString",
+  "devPreview": [
+    "class Solution:",
+    "    def smallestBeautifulString(self, s: str, k: int) -> str:",
+    "        n = len(s)",
+    "        chars = list(s)",
+    "        limit = ord(\"a\") + k",
+    "        for i in range(n - 1, -1, -1):  # <- [NEW] 由右向左尋找最右側可遞增字元的位置以最大化共同前綴",
+    "            for code in range(ord(chars[i]) + 1, limit):",
+    "                ch = chr(code)",
+    "                if (i >= 1 and ch == chars[i - 1]) or (i >= 2 and ch == chars[i - 2]):  # <- [NEW] 檢查是否與前一位或前兩位形成長度 2 或 3 的迴文",
+    "                    continue",
+    "                chars[i] = ch",
+    "                for j in range(i + 1, n):  # <- [NEW] 由左向右貪心補齊遞增位置右側的最小合法後綴",
+    "                    for cand in (\"a\", \"b\", \"c\"):  # <- [NEW] 前兩位最多禁用兩字元，必能在前三字母找到最小合法值",
+    "                        if cand == chars[j - 1] or (j >= 2 and cand == chars[j - 2]):",
+    "                            continue",
+    "                        chars[j] = cand",
+    "                        break",
+    "                return \"\".join(chars)",
+    "        return \"\""
+  ],
+  "annotatedCode": "class Solution:\n    def smallestBeautifulString(self, s: str, k: int) -> str:\n        n = len(s)\n        chars = list(s)\n        limit = ord(\"a\") + k\n        [[new|for i in range(n - 1, -1, -1):|Scan from right to left to keep the longest common prefix|由右向左尋找最右側可遞增字元的位置以最大化共同前綴]]\n            for code in range(ord(chars[i]) + 1, limit):\n                ch = chr(code)\n                [[new|if (i >= 1 and ch == chars[i - 1]) or (i >= 2 and ch == chars[i - 2]):|Reject candidates forming length-2 or length-3 palindromes|檢查是否與前一位或前兩位形成長度 2 或 3 的迴文]]\n                    continue\n                chars[i] = ch\n                [[new|for j in range(i + 1, n):|Greedily fill the suffix from left to right with smallest valid chars|由左向右貪心補齊遞增位置右側的最小合法後綴]]\n                    [[new|for cand in (\"a\", \"b\", \"c\"):|At most two previous chars are forbidden so one of a, b, c always works|前兩位最多禁用兩字元，必能在前三字母找到最小合法值]]\n                        if cand == chars[j - 1] or (j >= 2 and cand == chars[j - 2]):\n                            continue\n                        chars[j] = cand\n                        break\n                return \"\".join(chars)\n        return \"\"\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcz",
+        "k": 26
+      },
+      "expected": "abda"
+    },
+    {
+      "input": {
+        "s": "dc",
+        "k": 4
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 4
+      },
+      "expected": "b"
+    },
+    {
+      "input": {
+        "s": "d",
+        "k": 4
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "s": "z",
+        "k": 26
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "s": "dcbd",
+        "k": 4
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "s": "abcd",
+        "k": 4
+      },
+      "expected": "abda"
+    },
+    {
+      "input": {
+        "s": "cdab",
+        "k": 4
+      },
+      "expected": "cdac"
+    },
+    {
+      "input": {
+        "s": "ced",
+        "k": 5
+      },
+      "expected": "dab"
+    },
+    {
+      "input": {
+        "s": "abdcba",
+        "k": 4
+      },
+      "expected": "abdcbd"
+    },
+    {
+      "input": {
+        "s": "xyz",
+        "k": 26
+      },
+      "expected": "xza"
+    },
+    {
+      "input": {
+        "s": "zyxwv",
+        "k": 26
+      },
+      "expected": "zyxwy"
+    }
+  ]
+}
