@@ -1,0 +1,128 @@
+{
+  "problemId": 2615,
+  "titleSlug": "sum-of-distances",
+  "title": "Sum of Distances",
+  "titleZh": "等值距離和",
+  "difficulty": "Medium",
+  "rating": 1793.3,
+  "contest": "Weekly Contest 340",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-distances/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "groups": "依元素數值分組的雜湊表，將相同數值對應至遞增排列的索引串列",
+    "idx": "掃描輸入陣列時的目前元素索引",
+    "val": "掃描輸入陣列時的目前元素數值",
+    "ans": "儲存各位置與所有同值元素距離總和的結果陣列",
+    "idxs": "同一數值在輸入陣列中由小到大排列的所有索引串列",
+    "m": "目前同值索引串列的長度",
+    "prefix": "同值索引串列的一維前綴和陣列，記錄前 k 個索引的總和",
+    "i": "在同值索引串列中的位置編號",
+    "num": "建構前綴和時所累加的單一索引值",
+    "pos": "目前計算距離和的目標元素在原陣列中的索引",
+    "left_sum": "目標索引左側所有同值元素與其距離的總和",
+    "right_sum": "目標索引右側所有同值元素與其距離的總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "先掃描輸入陣列，以雜湊表將相同數值的元素索引依序分組為遞增串列 idxs。針對每一組同值索引串列，套用一維前綴和模板建立前綴和陣列 prefix，其中 prefix[k] 代表前 k 個索引的總和。由於 idxs 已自然遞增排序，對於第 i 個位置 pos = idxs[i]，其左側共有 i 個較小索引，左側距離總和為 i * pos - prefix[i]；其右側共有 m - 1 - i 個較大索引，右側距離總和為 (prefix[m] - prefix[i + 1]) - (m - 1 - i) * pos。將左右兩側距離總和相加即可在 O(1) 時間求得 ans[pos]。每個索引只會被分組、累計前綴和與計算答案各一次，整體時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "distance",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def distance(self, nums: List[int]) -> List[int]:",
+    "        groups = defaultdict(list)  # <- [NEW] 以雜湊表依元素數值分組收集遞增索引串列",
+    "        for idx, val in enumerate(nums):",
+    "            groups[val].append(idx)",
+    "",
+    "        ans = [0] * len(nums)",
+    "        for idxs in groups.values():",
+    "            m = len(idxs)",
+    "            prefix = [0] * (m + 1)  # <- [MOD] 改對每組同值索引串列建立一維前綴和陣列",
+    "            for i, num in enumerate(idxs):",
+    "                prefix[i + 1] = prefix[i] + num",
+    "",
+    "            for i, pos in enumerate(idxs):",
+    "                left_sum = i * pos - prefix[i]  # <- [MOD] 利用前綴和 O(1) 計算左側所有同值元素的距離總和",
+    "                right_sum = (prefix[m] - prefix[i + 1]) - (m - 1 - i) * pos  # <- [MOD] 利用區間和 O(1) 計算右側所有同值元素的距離總和",
+    "                ans[pos] = left_sum + right_sum  # <- [NEW] 合併左右兩側距離總和並寫入對應原始索引位置",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def distance(self, nums: List[int]) -> List[int]:\n        [[new|groups = defaultdict(list)|Group ascending indices by element value in a hash map|以雜湊表依元素數值分組收集遞增索引串列]]\n        for idx, val in enumerate(nums):\n            groups[val].append(idx)\n\n        ans = [0] * len(nums)\n        for idxs in groups.values():\n            m = len(idxs)\n            [[mod|prefix = [0] * (m + 1)|Build 1D prefix sums over each value group index list|改對每組同值索引串列建立一維前綴和陣列]]\n            for i, num in enumerate(idxs):\n                prefix[i + 1] = prefix[i] + num\n\n            for i, pos in enumerate(idxs):\n                [[mod|left_sum = i * pos - prefix[i]|Compute left-side distance sum in O(1) using prefix sum|利用前綴和 O(1) 計算左側所有同值元素的距離總和]]\n                [[mod|right_sum = (prefix[m] - prefix[i + 1]) - (m - 1 - i) * pos|Compute right-side distance sum in O(1) using range sum|利用區間和 O(1) 計算右側所有同值元素的距離總和]]\n                [[new|ans[pos] = left_sum + right_sum|Combine left and right sums and store at the original index|合併左右兩側距離總和並寫入對應原始索引位置]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 3, 1, 1, 2]
+      },
+      "expected": [5, 0, 3, 4, 0]
+    },
+    {
+      "input": {
+        "nums": [0, 5, 3]
+      },
+      "expected": [0, 0, 0]
+    },
+    {
+      "input": {
+        "nums": [42]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7]
+      },
+      "expected": [6, 4, 4, 6]
+    },
+    {
+      "input": {
+        "nums": [0, 0]
+      },
+      "expected": [1, 1]
+    },
+    {
+      "input": {
+        "nums": [1000000000, 0, 1000000000, 0, 1000000000]
+      },
+      "expected": [6, 2, 4, 2, 6]
+    },
+    {
+      "input": {
+        "nums": [2, 1, 2, 1, 2, 1]
+      },
+      "expected": [6, 6, 4, 4, 6, 6]
+    },
+    {
+      "input": {
+        "nums": [5, 5, 5, 1, 2, 5, 1, 5]
+      },
+      "expected": [15, 12, 11, 3, 0, 14, 3, 20]
+    },
+    {
+      "input": {
+        "nums": [9, 8, 7, 8, 9]
+      },
+      "expected": [4, 2, 0, 2, 4]
+    },
+    {
+      "input": {
+        "nums": [3, 3, 4, 4, 4, 3]
+      },
+      "expected": [6, 5, 3, 2, 3, 9]
+    }
+  ]
+}
