@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2530`
-- **Solved Problems**: `1950` (total solution entries: `1951`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `579`
+- **Next Problem ID**: `2537`
+- **Solved Problems**: `1955` (total solution entries: `1956`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `581`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -161,7 +161,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 983 | **Rating Avg (Min–Max)**: 1584 (1084–3018)
+- **Count**: 988 | **Rating Avg (Min–Max)**: 1584 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1146,3 +1146,8 @@
 - [#2525 Categorize Box According to Criteria](solutions/misc/2525.json) (Rating: 1301.4)
 - [#2526 Find Consecutive Integers from a Data Stream](solutions/misc/2526.json) (Rating: 1444.3)
 - [#2527 Find Xor-Beauty of Array](solutions/misc/2527.json) (Rating: 1549.9)
+- [#2530 Maximal Score After Applying K Operations](solutions/misc/2530.json) (Rating: 1386.1)
+- [#2531 Make Number of Distinct Characters Equal](solutions/misc/2531.json) (Rating: 1775.9)
+- [#2532 Time to Cross a Bridge](solutions/misc/2532.json) (Rating: 2588.9)
+- [#2535 Difference Between Element Sum and Digit Sum of an Array](solutions/misc/2535.json) (Rating: 1222.2)
+- [#2536 Increment Submatrices by One](solutions/misc/2536.json) (Rating: 1583.3)
