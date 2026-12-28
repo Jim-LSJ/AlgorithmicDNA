@@ -1,0 +1,174 @@
+{
+  "problemId": 2603,
+  "titleSlug": "collect-coins-in-a-tree",
+  "title": "Collect Coins in a Tree",
+  "titleZh": "收集樹中金幣",
+  "difficulty": "Hard",
+  "rating": 2711.9,
+  "contest": "Weekly Contest 338",
+  "leetcodeUrl": "https://leetcode.com/problems/collect-coins-in-a-tree/",
+  "officialTags": [
+    "Array",
+    "Tree",
+    "Graph Theory",
+    "Topological Sort"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "coins": "各節點是否含有金幣的二元陣列",
+    "edges": "無向樹的邊陣列，每組為相鄰兩節點編號",
+    "n": "樹的節點總數",
+    "graph": "無向樹的鄰接表",
+    "degree": "各節點當前的無向度數",
+    "u": "無向邊的第一個端點編號",
+    "v": "無向邊的第二個端點編號",
+    "remaining": "尚未被剝除的剩餘節點數",
+    "queue": "存放待剝除葉節點的雙端佇列",
+    "i": "掃描所有節點編號時的迴圈索引",
+    "curr_node": "當前從佇列取出並剝除的葉節點",
+    "next_node": "與當前葉節點相鄰的節點"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py），改寫為無向樹的兩階段剝葉法（Leaf Peeling）。由於收集範圍可達距離 2，且往返起點的最短路徑即為所訪連通子樹的歐拉巡迴（每條邊走兩次），問題等價於求最小連通子樹使所有金幣節點皆在距離 2 以內。第一階段反覆將度數為 1 且無金幣的葉節點入隊並剝除，同時遞減自身與鄰居度數，使剩下的極小樹之每個葉節點必含金幣；第二階段將剩餘樹中所有度數為 1 的葉節點入隊，固定層數往內剝除 2 層葉節點，因為距離最外層金幣不超過 2 步的節點皆可就地收集該葉節點金幣。最終若剩餘節點數為 remaining，其連通子樹共有 max(0, remaining - 1) 條邊，往返總步數即為 max(0, remaining - 1) * 2。",
+  "entryPoint": "collectTheCoins",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def collectTheCoins(self, coins: List[int], edges: List[List[int]]) -> int:",
+    "        n = len(coins)",
+    "        graph = [[] for _ in range(n)]",
+    "        degree = [0] * n  # <- [MOD] 改為統計無向樹各節點的度數而非有向入度",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)  # <- [NEW] 無向樹需補建反向邊並累計兩端點度數",
+    "            degree[u] += 1",
+    "            degree[v] += 1",
+    "",
+    "        remaining = n  # <- [NEW] 追蹤尚未剝除的剩餘節點數以計算最終子樹邊數",
+    "        queue = deque(i for i in range(n) if degree[i] == 1 and coins[i] == 0)  # <- [MOD] 第一階段先將度數為 1 且無金幣的葉節點加入佇列",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            degree[curr_node] -= 1  # <- [NEW] 遞減自身度數避免已剝除節點在第二階段重複入隊",
+    "            remaining -= 1",
+    "            for next_node in graph[curr_node]:",
+    "                degree[next_node] -= 1",
+    "                if degree[next_node] == 1 and coins[next_node] == 0:  # <- [MOD] 鄰居退化為無金幣新葉節點時繼續剝除",
+    "                    queue.append(next_node)",
+    "",
+    "        queue = deque(i for i in range(n) if degree[i] == 1)  # <- [NEW] 第二階段收集所有殘留的含金幣葉節點",
+    "        for _ in range(2):  # <- [NEW] 因收集半徑為 2，逐層往內剝除兩層葉節點",
+    "            for _ in range(len(queue)):",
+    "                curr_node = queue.popleft()",
+    "                degree[curr_node] -= 1",
+    "                remaining -= 1",
+    "                for next_node in graph[curr_node]:",
+    "                    degree[next_node] -= 1",
+    "                    if degree[next_node] == 1:",
+    "                        queue.append(next_node)",
+    "",
+    "        return max(0, remaining - 1) * 2  # <- [MOD] 剩餘連通子樹每條邊往返各走一次即為最少移動步數"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def collectTheCoins(self, coins: List[int], edges: List[List[int]]) -> int:\n        n = len(coins)\n        graph = [[] for _ in range(n)]\n        [[mod|degree = [0] * n|Track undirected degree of each tree node instead of directed in-degree|改為統計無向樹各節點的度數而非有向入度]]\n        for u, v in edges:\n            graph[u].append(v)\n            [[new|graph[v].append(u)|Add reverse edge for the undirected tree and count both endpoints|無向樹需補建反向邊並累計兩端點度數]]\n            degree[u] += 1\n            degree[v] += 1\n\n        [[new|remaining = n|Track unpeeled nodes to compute remaining subtree edges at the end|追蹤尚未剝除的剩餘節點數以計算最終子樹邊數]]\n        [[mod|queue = deque(i for i in range(n) if degree[i] == 1 and coins[i] == 0)|Phase 1 seeds the queue with zero-coin leaves of degree 1|第一階段先將度數為 1 且無金幣的葉節點加入佇列]]\n        while queue:\n            curr_node = queue.popleft()\n            [[new|degree[curr_node] -= 1|Decrement own degree so peeled nodes are not re-enqueued in Phase 2|遞減自身度數避免已剝除節點在第二階段重複入隊]]\n            remaining -= 1\n            for next_node in graph[curr_node]:\n                degree[next_node] -= 1\n                [[mod|if degree[next_node] == 1 and coins[next_node] == 0:|Continue peeling neighbors that become new zero-coin leaves|鄰居退化為無金幣新葉節點時繼續剝除]]\n                    queue.append(next_node)\n\n        [[new|queue = deque(i for i in range(n) if degree[i] == 1)|Phase 2 collects all remaining coin-bearing leaves|第二階段收集所有殘留的含金幣葉節點]]\n        [[new|for _ in range(2):|Peel two outer leaf layers since coins within distance 2 are collected|因收集半徑為 2，逐層往內剝除兩層葉節點]]\n            for _ in range(len(queue)):\n                curr_node = queue.popleft()\n                degree[curr_node] -= 1\n                remaining -= 1\n                for next_node in graph[curr_node]:\n                    degree[next_node] -= 1\n                    if degree[next_node] == 1:\n                        queue.append(next_node)\n\n        [[mod|return max(0, remaining - 1) * 2|Each edge of the remaining connected subtree is traversed twice|剩餘連通子樹每條邊往返各走一次即為最少移動步數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "coins": [1, 0, 0, 0, 0, 1],
+        "edges": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "coins": [0, 0, 0, 1, 1, 0, 0, 1],
+        "edges": [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [5, 6], [5, 7]]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "coins": [0],
+        "edges": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coins": [1],
+        "edges": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coins": [0, 0],
+        "edges": [[0, 1]]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coins": [1, 0],
+        "edges": [[0, 1]]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coins": [1, 1],
+        "edges": [[0, 1]]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coins": [1, 0, 1],
+        "edges": [[0, 1], [1, 2]]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coins": [1, 0, 0, 0, 1],
+        "edges": [[0, 1], [1, 2], [2, 3], [3, 4]]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coins": [0, 1, 1, 1, 1, 1],
+        "edges": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coins": [1, 0, 0, 0, 0, 0, 0, 1],
+        "edges": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "coins": [0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0],
+        "edges": [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6], [0, 7], [7, 8], [8, 9], [3, 10]]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "coins": [0, 0, 0, 0, 0],
+        "edges": [[0, 1], [1, 2], [1, 3], [3, 4]]
+      },
+      "expected": 0
+    }
+  ]
+}

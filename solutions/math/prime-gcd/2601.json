@@ -1,0 +1,130 @@
+{
+  "problemId": 2601,
+  "titleSlug": "prime-subtraction-operation",
+  "title": "Prime Subtraction Operation",
+  "titleZh": "質數減法運算",
+  "difficulty": "Medium",
+  "rating": 1779.1,
+  "contest": "Weekly Contest 338",
+  "leetcodeUrl": "https://leetcode.com/problems/prime-subtraction-operation/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Binary Search",
+    "Greedy",
+    "Number Theory"
+  ],
+  "patternIds": [
+    "math/prime-gcd"
+  ],
+  "templateVariant": "patterns/math/prime-gcd_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "n": "篩法計算質數的上限值",
+    "is_prime": "布林陣列，標記各整數是否為質數",
+    "i": "篩法外層迴圈的候選質數與列舉索引",
+    "j": "篩法內層迴圈標記合數的倍數索引",
+    "val": "布林陣列中代表該索引是否為質數的旗標",
+    "primes": "預先篩出的遞增質數串列",
+    "prev": "前一個元素經貪婪縮減後的最終數值",
+    "num": "目前遍歷到的陣列元素數值",
+    "idx": "二分搜尋找到第一個大於等於 num - prev 的質數索引"
+  },
+  "complexity": {
+    "time": "O(M log log M + n log M)",
+    "space": "O(M)"
+  },
+  "summary": "本題結合埃拉托斯特尼篩法（對應 math/prime-gcd_1 的 sieve 模板）、二分搜尋與貪婪策略，判斷能否透過對每個位置至多減去一個嚴格小於該元素的質數，使陣列成為嚴格遞增序列。為了讓後續元素保有最大的調整空間，我們由左至右貪婪地將每個元素縮減到「嚴格大於前一個最終值 prev」的最小可能數值。先以 sieve(max(nums)) 預先求出所有不超過陣列最大值 M 的質數串列 primes，並令 prev = 0。遍歷每個元素 num 時，若 num <= prev，即使不減去任何質數也無法嚴格大於 prev，直接回傳 False；否則需找出嚴格小於 num - prev 的最大質數 p（因 prev >= 0，p < num - prev 自動滿足題目要求 p < num）。利用 bisect_left(primes, num - prev) 定位該質數：若存在則令 prev = num - primes[idx - 1]，否則不操作並令 prev = num。掃描完畢皆合法則回傳 True。時間複雜度為 O(M log log M + n log M)，空間複雜度為 O(M)。",
+  "entryPoint": "primeSubOperation",
+  "devPreview": [
+    "from bisect import bisect_left",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def primeSubOperation(self, nums: List[int]) -> bool:",
+    "        def sieve(n: int) -> List[int]:",
+    "            is_prime = [True] * (n + 1)",
+    "            is_prime[0:2] = [False, False]",
+    "            for i in range(2, int(n ** 0.5) + 1):",
+    "                if is_prime[i]:",
+    "                    for j in range(i * i, n + 1, i):",
+    "                        is_prime[j] = False",
+    "            return [i for i, val in enumerate(is_prime) if val]",
+    "",
+    "        primes = sieve(max(nums))  # <- [NEW] 使用埃拉托斯特尼篩法預先計算所有不超過陣列最大值的質數",
+    "        prev = 0  # <- [NEW] 記錄嚴格遞增序列中前一個元素經貪婪縮減後的數值",
+    "        for num in nums:",
+    "            if num <= prev:  # <- [NEW] 若目前元素未減去任何質數即已不大於前值，則無法構成嚴格遞增序列",
+    "                return False",
+    "            idx = bisect_left(primes, num - prev)  # <- [NEW] 以二分搜尋找出第一個大於等於 num - prev 的質數索引，其前一項即為可減去的最大質數",
+    "            if idx > 0:",
+    "                prev = num - primes[idx - 1]  # <- [NEW] 貪婪減去最大的合法質數，使目前元素縮到最小以利後續元素遞增",
+    "            else:",
+    "                prev = num",
+    "        return True"
+  ],
+  "annotatedCode": "from bisect import bisect_left\nfrom typing import List\n\n\nclass Solution:\n    def primeSubOperation(self, nums: List[int]) -> bool:\n        def sieve(n: int) -> List[int]:\n            is_prime = [True] * (n + 1)\n            is_prime[0:2] = [False, False]\n            for i in range(2, int(n ** 0.5) + 1):\n                if is_prime[i]:\n                    for j in range(i * i, n + 1, i):\n                        is_prime[j] = False\n            return [i for i, val in enumerate(is_prime) if val]\n\n        [[new|primes = sieve(max(nums))|Precompute all primes up to max(nums) using the sieve|使用埃拉托斯特尼篩法預先計算所有不超過陣列最大值的質數]]\n        [[new|prev = 0|Track the minimized value of the previous element in the strictly increasing sequence|記錄嚴格遞增序列中前一個元素經貪婪縮減後的數值]]\n        for num in nums:\n            [[new|if num <= prev:|If current element cannot exceed prev even without subtraction, strictly increasing order is impossible|若目前元素未減去任何質數即已不大於前值，則無法構成嚴格遞增序列]]\n                return False\n            [[new|idx = bisect_left(primes, num - prev)|Binary search the first prime >= num - prev so primes[idx - 1] is the largest valid prime to subtract|以二分搜尋找出第一個大於等於 num - prev 的質數索引，其前一項即為可減去的最大質數]]\n            if idx > 0:\n                [[new|prev = num - primes[idx - 1]|Greedily subtract the largest valid prime to minimize the current element for future elements|貪婪減去最大的合法質數，使目前元素縮到最小以利後續元素遞增]]\n            else:\n                prev = num\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [4, 9, 6, 10]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [6, 8, 11, 12]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [5, 8, 3]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [1, 1]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [2, 2]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [3, 3]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [998, 2]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [4, 3, 4]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+      },
+      "expected": false
+    }
+  ]
+}

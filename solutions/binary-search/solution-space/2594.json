@@ -1,0 +1,151 @@
+{
+  "problemId": 2594,
+  "titleSlug": "minimum-time-to-repair-cars",
+  "title": "Minimum Time to Repair Cars",
+  "titleZh": "修車的最少時間",
+  "difficulty": "Medium",
+  "rating": 1915.3,
+  "contest": "Biweekly Contest 100",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-time-to-repair-cars/",
+  "officialTags": [
+    "Array",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "ranks": "每位技師的能力值陣列，數值越小修車越快",
+    "cars": "等待維修的車輛總數",
+    "is_feasible": "單調可行性驗算函式，判斷在給定時間內所有技師可修車輛總數是否達標",
+    "elapsed": "可行性檢查中的候選總維修時間",
+    "r": "單一技師的能力值",
+    "low": "二分搜尋下界 1，代表最小可能的正整數時間",
+    "high": "二分搜尋上界，由能力值最小的技師獨自修完全部車輛所需時間",
+    "left": "半開區間的左邊界，最終收斂於修完全部車輛的最少時間",
+    "right": "半開區間的右邊界（不含），初始為搜尋上界加一",
+    "mid": "當前二分搜尋測試的候選維修時間"
+  },
+  "complexity": {
+    "time": "O(n log(min(ranks) * cars^2))",
+    "space": "O(1)"
+  },
+  "summary": "在時間值域 [1, min(ranks) * cars^2] 上套用最小可行解二分搜尋（solution-space_1）。由於所有技師同時獨立修車，在時間 elapsed 內能力值為 r 的技師最多能修好滿足 r * n^2 <= elapsed 的車輛數，即精確整數平方根 isqrt(elapsed // r) 輛，所有技師可修車輛總數隨時間單調遞增。上界由能力值最小的技師獨自修完全部車輛的時間 min(ranks) * cars^2 保證可行，且使用 math.isqrt 可避免超大數值下浮點開根號的精度流失。每次呼叫 is_feasible(mid) 耗時 O(n)，透過半開區間二分收斂至最小可行時間，整體時間複雜度為 O(n log(min(ranks) * cars^2))，額外空間複雜度為 O(1)。",
+  "entryPoint": "repairCars",
+  "devPreview": [
+    "from math import isqrt",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def repairCars(self, ranks: List[int], cars: int) -> int:",
+    "        def is_feasible(elapsed: int) -> bool:  # <- [NEW] 可行性檢查：判斷所有技師在 elapsed 分鐘內能否修好至少 cars 輛車",
+    "            return sum(isqrt(elapsed // r) for r in ranks) >= cars  # <- [NEW] 以精確整數平方根 isqrt(elapsed // r) 累加每位技師可修車輛數，避免浮點誤差",
+    "",
+    "        low, high = 1, min(ranks) * cars * cars  # <- [MOD] 設定時間搜尋上下界 [1, min(ranks) * cars^2]，上界由最快技師獨自完成保證可行",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "from math import isqrt\nfrom typing import List\n\n\nclass Solution:\n    def repairCars(self, ranks: List[int], cars: int) -> int:\n        [[new|def is_feasible(elapsed: int) -> bool:|Feasibility check: whether all mechanics can repair at least cars within elapsed minutes|可行性檢查：判斷所有技師在 elapsed 分鐘內能否修好至少 cars 輛車]]\n            [[new|return sum(isqrt(elapsed // r) for r in ranks) >= cars|Use exact integer square root isqrt(elapsed // r) per mechanic to avoid float precision loss|以精確整數平方根 isqrt(elapsed // r) 累加每位技師可修車輛數，避免浮點誤差]]\n\n        [[mod|low, high = 1, min(ranks) * cars * cars|Set search bounds [1, min(ranks) * cars^2] where the fastest mechanic alone guarantees feasibility|設定時間搜尋上下界 [1, min(ranks) * cars^2]，上界由最快技師獨自完成保證可行]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "ranks": [
+          4,
+          2,
+          3,
+          1
+        ],
+        "cars": 10
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "ranks": [
+          5,
+          1,
+          8
+        ],
+        "cars": 6
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "ranks": [
+          7
+        ],
+        "cars": 1
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "ranks": [
+          3
+        ],
+        "cars": 5
+      },
+      "expected": 75
+    },
+    {
+      "input": {
+        "ranks": [
+          10,
+          5,
+          2,
+          8
+        ],
+        "cars": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "ranks": [
+          2,
+          2,
+          2
+        ],
+        "cars": 7
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "ranks": [
+          1,
+          100
+        ],
+        "cars": 10
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "ranks": [
+          100
+        ],
+        "cars": 1000000
+      },
+      "expected": 100000000000000
+    },
+    {
+      "input": {
+        "ranks": [
+          1
+        ],
+        "cars": 100000000
+      },
+      "expected": 10000000000000000
+    }
+  ]
+}

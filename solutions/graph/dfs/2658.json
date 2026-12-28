@@ -1,0 +1,168 @@
+{
+  "problemId": 2658,
+  "titleSlug": "maximum-number-of-fish-in-a-grid",
+  "title": "Maximum Number of Fish in a Grid",
+  "titleZh": "網格圖中魚的最大數目",
+  "difficulty": "Medium",
+  "rating": 1489.7,
+  "contest": "Biweekly Contest 103",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-fish-in-a-grid/",
+  "officialTags": [
+    "Array",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_3.py",
+  "variableMapping": {
+    "grid": "代表陸地與水域的 m x n 二維矩陣（0 為陸地，正整數為該格魚數）",
+    "rows": "網格的列數 m",
+    "cols": "網格的行數 n",
+    "directions": "上下左右四個相鄰方向的座標偏移量",
+    "visited": "記錄已造訪水域座標的集合，避免重複計算魚數",
+    "r": "目前處理格子的列索引",
+    "c": "目前處理格子的行索引",
+    "fish": "目前連通水域累計捕獲的魚總數",
+    "dr": "四方向偏移量的列位移",
+    "dc": "四方向偏移量的行位移",
+    "nr": "相鄰格子的列索引",
+    "nc": "相鄰格子的行索引",
+    "max_fish": "所有連通水域中目前找到的最大捕魚數"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "掃描整個 m x n 二維網格，每當遇到尚未造訪的水域格子（魚數大於 0）時，便啟動四方向網格 DFS 洪水填充，以集合避免重複造訪並透過遞迴回傳值累加該連通水域的總魚數，最後持續更新並回傳所有連通水域中的最大捕魚數。",
+  "entryPoint": "findMaxFish",
+  "devPreview": [
+    "from typing import List, Set, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def findMaxFish(self, grid: List[List[int]]) -> int:",
+    "        rows, cols = len(grid), len(grid[0])",
+    "        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+    "        visited: Set[Tuple[int, int]] = set()",
+    "",
+    "        def dfs(r: int, c: int) -> int:",
+    "            visited.add((r, c))",
+    "            fish = grid[r][c]  # <- [NEW] 以目前水域格子的魚數初始化累計漁獲量",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited and grid[nr][nc] > 0:  # <- [MOD] 改為擴展至魚數大於 0 的相鄰水域格子",
+    "                    fish += dfs(nr, nc)  # <- [MOD] 累加相鄰連通水域所捕獲的魚總數",
+    "            return fish",
+    "",
+    "        max_fish = 0  # <- [NEW] 記錄所有連通水域中的最大捕魚數",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                if grid[r][c] > 0 and (r, c) not in visited:  # <- [NEW] 僅從尚未造訪的水域格子啟動 DFS",
+    "                    max_fish = max(max_fish, dfs(r, c))  # <- [MOD] 以目前水域連通塊的總魚數更新最大值",
+    "        return max_fish"
+  ],
+  "annotatedCode": "from typing import List, Set, Tuple\n\n\nclass Solution:\n    def findMaxFish(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n        visited: Set[Tuple[int, int]] = set()\n\n        def dfs(r: int, c: int) -> int:\n            visited.add((r, c))\n            [[new|fish = grid[r][c]|Initialize caught fish count with the current water cell|以目前水域格子的魚數初始化累計漁獲量]]\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited and [[mod|grid[nr][nc] > 0|Traverse into adjacent water cells with positive fish|改為擴展至魚數大於 0 的相鄰水域格子]]:\n                    [[mod|fish += dfs(nr, nc)|Accumulate total fish from adjacent connected water cells|累加相鄰連通水域所捕獲的魚總數]]\n            return fish\n\n        [[new|max_fish = 0|Track the maximum fish caught from any connected pond|記錄所有連通水域中的最大捕魚數]]\n        for r in range(rows):\n            for c in range(cols):\n                [[new|if grid[r][c] > 0 and (r, c) not in visited:|Launch DFS only from unvisited water cells|僅從尚未造訪的水域格子啟動 DFS]]\n                    [[mod|max_fish = max(max_fish, dfs(r, c))|Update the global maximum with the current pond total|以目前水域連通塊的總魚數更新最大值]]\n        return max_fish\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [0, 2, 1, 0],
+          [4, 0, 0, 3],
+          [1, 0, 0, 4],
+          [0, 3, 2, 0]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 0, 1]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 0],
+          [0, 0, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [10]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "grid": [
+          [0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [3, 4, 0, 2, 8, 0, 9]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "grid": [
+          [1],
+          [2],
+          [3],
+          [4]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "grid": [
+          [5, 0, 6],
+          [0, 9, 0],
+          [7, 0, 8]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3],
+          [0, 0, 4],
+          [7, 6, 5]
+        ]
+      },
+      "expected": 28
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 5, 5, 0, 1],
+          [0, 0, 0, 0, 2],
+          [3, 4, 0, 6, 3],
+          [3, 0, 0, 0, 0]
+        ]
+      },
+      "expected": 12
+    }
+  ]
+}

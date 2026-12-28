@@ -1,0 +1,200 @@
+{
+  "problemId": 2597,
+  "titleSlug": "the-number-of-beautiful-subsets",
+  "title": "The Number of Beautiful Subsets",
+  "titleZh": "美麗子集的數目",
+  "difficulty": "Medium",
+  "rating": 2023.4,
+  "contest": "Weekly Contest 337",
+  "leetcodeUrl": "https://leetcode.com/problems/the-number-of-beautiful-subsets/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Dynamic Programming",
+    "Backtracking",
+    "Sorting",
+    "Combinatorics"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "k": "不可出現在同一子集內的絕對差值",
+    "groups": "依餘數分組的雜湊表，內層記錄各數值的出現次數",
+    "num": "遍歷輸入陣列時的當前整數元素",
+    "total": "各同餘分組獨立組合數相乘後的總合法子集數（含空子集）",
+    "freq_map": "單一同餘分組內各數值與其出現次數的對應表",
+    "prev2": "前兩個相異數值為止的合法子集數",
+    "prev1": "前一個相異數值為止的合法子集數",
+    "prev_val": "同分組中上一個處理的數值，初始設為負的目標差值以避免首項衝突",
+    "val": "當前在排序後的同餘分組中處理的相異數值",
+    "ways": "至少選取一個當前數值的非空選法數",
+    "curr": "考慮至當前數值為止的合法子集數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "兩數的絕對差值等於 k 的必要條件是兩數除以 k 的餘數相同，因此可先依 num % k 將所有元素分組，各同餘分組彼此完全獨立，總合法子集數（含空子集）即為各分組方案數的乘積，最後減去 1 排除空子集。針對每個分組，將其中的相異數值由小到大排序並套用滾動一維線性動態規劃（dp/linear 的 linear_1 變體，同打家劫舍概念）：若當前數值出現 freq 次，至少選取一個該數值的方法數為 ways = (1 << freq) - 1。若當前數值與前一個數值相差恰好為 k，兩者不可共存，轉移式為 curr = prev1 + prev2 * ways；若差值大於 k（或為該組首個數值），則不受前項限制，轉移式為 curr = prev1 + prev1 * ways。每步滾動更新 prev2、prev1 與 prev_val，最終回傳 total - 1。排序決定整體時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "beautifulSubsets",
+  "devPreview": [
+    "from collections import Counter, defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def beautifulSubsets(self, nums: List[int], k: int) -> int:",
+    "        groups = defaultdict(Counter)  # <- [NEW] 依除以 k 的餘數分組並統計各數值出現次數，僅同組內數值可能相差 k",
+    "        for num in nums:",
+    "            groups[num % k][num] += 1",
+    "",
+    "        total = 1",
+    "        for freq_map in groups.values():",
+    "            prev2, prev1 = 1, 1  # <- [MOD] 各同餘分組獨立初始化滾動狀態為 1（代表空子集）",
+    "            prev_val = -k",
+    "            for val in sorted(freq_map):",
+    "                ways = (1 << freq_map[val]) - 1  # <- [NEW] 計算至少選取一個當前數值的非空組合數 2^freq - 1",
+    "                if val - prev_val == k:  # <- [MOD] 若與前一數值相差 k 則不可共存，改由 prev2 轉移；否則可自由搭配 prev1",
+    "                    curr = prev1 + prev2 * ways",
+    "                else:",
+    "                    curr = prev1 + prev1 * ways",
+    "                prev2, prev1 = prev1, curr",
+    "                prev_val = val",
+    "            total *= prev1  # <- [NEW] 各同餘分組互不干擾，依乘法原理累乘各組方案數",
+    "",
+    "        return total - 1  # <- [MOD] 扣除空子集後回傳非空美麗子集總數"
+  ],
+  "annotatedCode": "from collections import Counter, defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def beautifulSubsets(self, nums: List[int], k: int) -> int:\n        [[new|groups = defaultdict(Counter)|Group numbers by remainder mod k and count frequencies, since only same-remainder values can differ by k|依除以 k 的餘數分組並統計各數值出現次數，僅同組內數值可能相差 k]]\n        for num in nums:\n            groups[num % k][num] += 1\n\n        total = 1\n        for freq_map in groups.values():\n            [[mod|prev2, prev1 = 1, 1|Initialize rolling DP states to 1 for the empty subset in each residue group|各同餘分組獨立初始化滾動狀態為 1（代表空子集）]]\n            prev_val = -k\n            for val in sorted(freq_map):\n                [[new|ways = (1 << freq_map[val]) - 1|Count non-empty ways to pick at least one copy of the current value|計算至少選取一個當前數值的非空組合數 2^freq - 1]]\n                [[mod|if val - prev_val == k:|If adjacent by k, picking val must transition from prev2 instead of prev1; otherwise combine freely with prev1|若與前一數值相差 k 則不可共存，改由 prev2 轉移；否則可自由搭配 prev1]]\n                    curr = prev1 + prev2 * ways\n                else:\n                    curr = prev1 + prev1 * ways\n                prev2, prev1 = prev1, curr\n                prev_val = val\n            [[new|total *= prev1|Multiply valid subset counts across independent residue groups|各同餘分組互不干擾，依乘法原理累乘各組方案數]]\n\n        [[mod|return total - 1|Subtract 1 to exclude the empty subset from the final count|扣除空子集後回傳非空美麗子集總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          6
+        ],
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          2,
+          5,
+          9,
+          10,
+          3
+        ],
+        "k": 1
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          4,
+          4,
+          6
+        ],
+        "k": 2
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "k": 1
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          9,
+          13
+        ],
+        "k": 2
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "k": 1
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          4,
+          5,
+          7,
+          2,
+          1
+        ],
+        "k": 3
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "nums": [
+          1000,
+          1,
+          500,
+          999,
+          2
+        ],
+        "k": 999
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          6,
+          9,
+          12,
+          12,
+          18
+        ],
+        "k": 3
+      },
+      "expected": 47
+    }
+  ]
+}

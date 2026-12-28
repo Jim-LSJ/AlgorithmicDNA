@@ -1,0 +1,221 @@
+{
+  "problemId": 2617,
+  "titleSlug": "minimum-number-of-visited-cells-in-a-grid",
+  "title": "Minimum Number of Visited Cells in a Grid",
+  "titleZh": "網格圖中最少造訪的格子數",
+  "difficulty": "Hard",
+  "rating": 2582.0,
+  "contest": "Weekly Contest 340",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-visited-cells-in-a-grid/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Stack",
+    "Breadth-First Search",
+    "Union-Find",
+    "Heap (Priority Queue)",
+    "Matrix",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "graph/bfs",
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "grid": "二維整數網格，各格數值代表可向右或向下的最大跳躍跨度",
+    "m": "網格的總列數",
+    "n": "網格的總欄數",
+    "row_next": "每列各自的並查集跳躍指標陣列，指向同列下一個尚未造訪的欄索引",
+    "col_next": "每欄各自的並查集跳躍指標陣列，指向同欄下一個尚未造訪的列索引",
+    "find": "採用迭代路徑減半的並查集搜尋函式，用以取得下一個未造訪索引",
+    "parent": "傳入並查集搜尋函式的單列或單欄跳躍指標陣列",
+    "x": "查詢未造訪位置時的起始索引",
+    "queue": "儲存待展開狀態三元組（列、欄、已造訪格數）的雙端佇列",
+    "r": "目前從佇列取出格子的列索引",
+    "c": "目前從佇列取出格子的欄索引",
+    "steps": "從起點到達目前格子所累計造訪的格子數",
+    "step": "目前格子允許向右或向下移動的最大跨度",
+    "max_c": "從目前格子向右跳躍可到達的最遠合法欄索引",
+    "nc": "向右掃描時透過並查集找到的下一個未造訪欄索引",
+    "max_r": "從目前格子向下跳躍可到達的最遠合法列索引",
+    "nr": "向下掃描時透過並查集找到的下一個未造訪列索引"
+  },
+  "complexity": {
+    "time": "O(m * n * alpha(m + n)) where m and n are the grid dimensions (each cell is enqueued once and removed from its row and column DSU structures once, with amortized O(alpha(m + n)) per path-halving find)",
+    "space": "O(m * n) (per-row and per-column DSU jump pointer arrays and the BFS queue each use O(m * n) space)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），並結合每列與每欄獨立的並查集跳躍指標以消除重複掃描。由於從格子 (r, c) 可跳往同列右側最多 grid[r][c] 格或同欄下方最多 grid[r][c] 格，若直接逐格檢查所有相鄰格子，在最壞情況下時間複雜度會退化為 O(m * n * (m + n))。為此，我們以每列長度 n + 1 的 row_next 與每欄長度 m + 1 的 col_next 取代原本的布林造訪陣列 visited，並搭配迭代路徑減半的 find 函式，讓每個已造訪的格子直接指向同列或同欄下一個尚未造訪的索引（尾端索引 n 與 m 作為哨兵）。廣度優先搜尋從 (0, 0) 開始，佇列儲存 (列, 欄, 已造訪格數)，並先將起點於 row_next[0] 與 col_next[0] 中標記跳過；單格網格則直接回傳 1。每次從佇列取出 (r, c, steps) 後，若 grid[r][c] 為 0 則略過；否則分別在 [c + 1, min(n - 1, c + step)] 與 [r + 1, min(m - 1, r + step)] 區間內，透過並查集直接跳到下一個未造訪的格子。每發現一個新格子，立即同步在所屬列的 row_next 與所屬欄的 col_next 中將其跳過並加入佇列；首次抵達右下角 (m - 1, n - 1) 時即回傳 steps + 1，若佇列清空仍無法到達則回傳 -1。每個格子最多只會被入佇列一次並在水平與垂直並查集中各刪除一次，總時間複雜度為 O(m * n * alpha(m + n))，空間複雜度為 O(m * n)。",
+  "entryPoint": "minimumVisitedCells",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumVisitedCells(self, grid: List[List[int]]) -> int:",
+    "        m = len(grid)",
+    "        n = len(grid[0])",
+    "        if m == 1 and n == 1:  # <- [NEW] 單一格子網格起點即為終點，直接回傳 1",
+    "            return 1",
+    "",
+    "        row_next = [list(range(n + 1)) for _ in range(m)]  # <- [MOD] 以每列的並查集跳躍指標取代布林造訪陣列，跳過已造訪的欄",
+    "        col_next = [list(range(m + 1)) for _ in range(n)]  # <- [NEW] 建立每欄的並查集跳躍指標，向下移動時跳過已造訪的列",
+    "",
+    "        def find(parent: List[int], x: int) -> int:  # <- [NEW] 迭代路徑減半的並查集搜尋函式，均攤近常數時間取得下一個未造訪索引",
+    "            while parent[x] != x:",
+    "                parent[x] = parent[parent[x]]",
+    "                x = parent[x]",
+    "            return x",
+    "",
+    "        row_next[0][0] = 1",
+    "        col_next[0][0] = 1",
+    "        queue = deque([(0, 0, 1)])  # <- [MOD] 佇列改為儲存列索引、欄索引與已造訪格數，而非單一節點編號",
+    "",
+    "        while queue:",
+    "            r, c, steps = queue.popleft()",
+    "            step = grid[r][c]",
+    "            if step == 0:",
+    "                continue",
+    "",
+    "            max_c = min(n - 1, c + step)",
+    "            nc = find(row_next[r], c + 1)  # <- [MOD] 直接跳到右側第一個尚未造訪的欄，而非逐一掃描所有相鄰格子",
+    "            while nc <= max_c:",
+    "                if r == m - 1 and nc == n - 1:  # <- [NEW] 廣度優先搜尋首次抵達右下角即為最少造訪格數，立即回傳",
+    "                    return steps + 1",
+    "                row_next[r][nc] = find(row_next[r], nc + 1)  # <- [MOD] 在該列並查集中將新發現的格子標記跳過，取代布林造訪標記",
+    "                col_next[nc][r] = find(col_next[nc], r + 1)  # <- [NEW] 同步在該欄並查集中標記跳過，確保同一格子不會重複入佇列",
+    "                queue.append((r, nc, steps + 1))",
+    "                nc = row_next[r][nc]",
+    "",
+    "            max_r = min(m - 1, r + step)",
+    "            nr = find(col_next[c], r + 1)  # <- [NEW] 直接跳到下方第一個尚未造訪的列，掃描向下可達範圍",
+    "            while nr <= max_r:",
+    "                if nr == m - 1 and c == n - 1:",
+    "                    return steps + 1",
+    "                row_next[nr][c] = find(row_next[nr], c + 1)",
+    "                col_next[c][nr] = find(col_next[c], nr + 1)",
+    "                queue.append((nr, c, steps + 1))",
+    "                nr = col_next[c][nr]",
+    "",
+    "        return -1  # <- [NEW] 佇列清空仍未抵達右下角，代表無合法路徑而回傳 -1"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def minimumVisitedCells(self, grid: List[List[int]]) -> int:\n        m = len(grid)\n        n = len(grid[0])\n        [[new|if m == 1 and n == 1:|Single-cell grid already starts at the destination and needs 1 visited cell|單一格子網格起點即為終點，直接回傳 1]]\n            return 1\n\n        [[mod|row_next = [list(range(n + 1)) for _ in range(m)]|Replace boolean visited array with per-row DSU jump pointers to skip visited columns|以每列的並查集跳躍指標取代布林造訪陣列，跳過已造訪的欄]]\n        [[new|col_next = [list(range(m + 1)) for _ in range(n)]|Maintain per-column DSU jump pointers to skip visited rows during downward moves|建立每欄的並查集跳躍指標，向下移動時跳過已造訪的列]]\n\n        [[new|def find(parent: List[int], x: int) -> int:|Iterative path-halving DSU find to locate the next unvisited index in amortized near-constant time|迭代路徑減半的並查集搜尋函式，均攤近常數時間取得下一個未造訪索引]]\n            while parent[x] != x:\n                parent[x] = parent[parent[x]]\n                x = parent[x]\n            return x\n\n        row_next[0][0] = 1\n        col_next[0][0] = 1\n        [[mod|queue = deque([(0, 0, 1)])|Store row, column, and visited cell count in the BFS queue instead of a single node ID|佇列改為儲存列索引、欄索引與已造訪格數，而非單一節點編號]]\n\n        while queue:\n            r, c, steps = queue.popleft()\n            step = grid[r][c]\n            if step == 0:\n                continue\n\n            max_c = min(n - 1, c + step)\n            [[mod|nc = find(row_next[r], c + 1)|Jump directly to the first unvisited column on the right instead of scanning all neighbors|直接跳到右側第一個尚未造訪的欄，而非逐一掃描所有相鄰格子]]\n            while nc <= max_c:\n                [[new|if r == m - 1 and nc == n - 1:|Return immediately on first arrival at the bottom-right cell since BFS guarantees optimality|廣度優先搜尋首次抵達右下角即為最少造訪格數，立即回傳]]\n                    return steps + 1\n                [[mod|row_next[r][nc] = find(row_next[r], nc + 1)|Mark the discovered cell skipped in its row DSU instead of setting a boolean visited flag|在該列並查集中將新發現的格子標記跳過，取代布林造訪標記]]\n                [[new|col_next[nc][r] = find(col_next[nc], r + 1)|Synchronously mark the same cell skipped in its column DSU so it is never enqueued twice|同步在該欄並查集中標記跳過，確保同一格子不會重複入佇列]]\n                queue.append((r, nc, steps + 1))\n                nc = row_next[r][nc]\n\n            max_r = min(m - 1, r + step)\n            [[new|nr = find(col_next[c], r + 1)|Jump directly to the first unvisited row below within the downward jump range|直接跳到下方第一個尚未造訪的列，掃描向下可達範圍]]\n            while nr <= max_r:\n                if nr == m - 1 and c == n - 1:\n                    return steps + 1\n                row_next[nr][c] = find(row_next[nr], c + 1)\n                col_next[c][nr] = find(col_next[c], nr + 1)\n                queue.append((nr, c, steps + 1))\n                nr = col_next[c][nr]\n\n        [[new|return -1|Return -1 when the BFS queue empties without reaching the bottom-right cell|佇列清空仍未抵達右下角，代表無合法路徑而回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [3, 4, 2, 1],
+          [4, 2, 3, 1],
+          [2, 1, 0, 0],
+          [2, 4, 0, 0]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [3, 4, 2, 1],
+          [4, 2, 1, 1],
+          [2, 1, 1, 0],
+          [3, 4, 1, 0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [2, 1, 0],
+          [1, 0, 0]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [0]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1, 0]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1, 0]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [10, 0, 0, 0, 0]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [2],
+          [0],
+          [1],
+          [0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [1],
+          [0],
+          [1],
+          [0]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "grid": [
+          [2, 0, 0],
+          [0, 0, 0],
+          [2, 0, 0]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 0, 0],
+          [0, 1, 1, 0],
+          [0, 0, 1, 0]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "grid": [
+          [2, 0, 2],
+          [0, 0, 0],
+          [0, 0, 0]
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

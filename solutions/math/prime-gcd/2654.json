@@ -1,0 +1,172 @@
+{
+  "problemId": 2654,
+  "titleSlug": "minimum-number-of-operations-to-make-all-array-elements-equal-to-1",
+  "title": "Minimum Number of Operations to Make All Array Elements Equal to 1",
+  "titleZh": "使陣列所有元素變成 1 的最少操作次數",
+  "difficulty": "Medium",
+  "rating": 1928.8,
+  "contest": "Weekly Contest 342",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Number Theory",
+    "Euclidean Algorithm",
+    "Greatest Common Divisor"
+  ],
+  "patternIds": [
+    "math/prime-gcd"
+  ],
+  "templateVariant": "patterns/math/prime-gcd_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "gcd": "歐幾里得輾轉相除法函式，計算兩正整數的最大公因數",
+    "n": "輸入陣列的長度",
+    "ones": "陣列中原本即為 1 的元素個數",
+    "min_len": "最大公因數等於 1 的最短連續子陣列長度",
+    "i": "枚舉連續子陣列的起始索引",
+    "j": "枚舉連續子陣列的結束索引",
+    "g": "當前連續子陣列區間的累積最大公因數"
+  },
+  "complexity": {
+    "time": "O(n^2 log M)",
+    "space": "O(log M)"
+  },
+  "summary": "本題為歐幾里得最大公因數（math/prime-gcd_2）結合最短互質子陣列枚舉的應用。若陣列中已存在 ones 個 1，每次對相鄰元素取最大公因數即可將 1 向左右擴散一步，因此最少只需 n - ones 次操作即可將所有元素化為 1。若陣列中原本不含 1，則必須先透過相鄰合併構造出第一個 1；由於一段長度為 L 的連續子陣列需恰好 L - 1 次相鄰操作才能將整段的最大公因數匯聚到單一位置，我們枚舉所有連續子陣列並以 gcd 累求區間最大公因數，找出使區間最大公因數等於 1 的最短長度 min_len。若不存在此類子陣列（代表整個陣列的最大公因數大於 1），則無解並回傳 -1；否則先花費 min_len - 1 次操作得到第一個 1，再花費 n - 1 次操作擴散至其餘元素，總計 (min_len - 1) + (n - 1) 次操作。設 M 為陣列元素最大值，時間複雜度為 O(n^2 log M)，遞迴呼叫堆疊空間複雜度為 O(log M)。",
+  "entryPoint": "minOperations",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperations(self, nums: List[int]) -> int:",
+    "        def gcd(a: int, b: int) -> int:",
+    "            return a if b == 0 else gcd(b, a % b)",
+    "",
+    "        n = len(nums)",
+    "        ones = nums.count(1)",
+    "        if ones > 0:",
+    "            return n - ones  # <- [NEW] 若陣列中已存在 1，直接向外擴散即可在 n - ones 次操作內將其餘元素變為 1",
+    "",
+    "        min_len = n + 1",
+    "        for i in range(n):",
+    "            g = nums[i]",
+    "            for j in range(i + 1, n):",
+    "                g = gcd(g, nums[j])  # <- [NEW] 向右擴展子陣列並以歐幾里得輾轉相除法更新區間最大公因數",
+    "                if g == 1:",
+    "                    min_len = min(min_len, j - i + 1)  # <- [NEW] 記錄最大公因數降至 1 的最短子陣列長度",
+    "                    break",
+    "",
+    "        if min_len == n + 1:",
+    "            return -1  # <- [NEW] 不存在最大公因數為 1 的子陣列，無法產生任何 1",
+    "        return (min_len - 1) + (n - 1)  # <- [NEW] 先花費 min_len - 1 次操作構造出第一個 1，再以 n - 1 次操作將其餘元素化為 1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minOperations(self, nums: List[int]) -> int:\n        def gcd(a: int, b: int) -> int:\n            return a if b == 0 else gcd(b, a % b)\n\n        n = len(nums)\n        ones = nums.count(1)\n        if ones > 0:\n            [[new|return n - ones|If at least one 1 already exists, spread it to the remaining n - ones elements|若陣列中已存在 1，直接向外擴散即可在 n - ones 次操作內將其餘元素變為 1]]\n\n        min_len = n + 1\n        for i in range(n):\n            g = nums[i]\n            for j in range(i + 1, n):\n                [[new|g = gcd(g, nums[j])|Extend subarray [i..j] and update its cumulative greatest common divisor|向右擴展子陣列並以歐幾里得輾轉相除法更新區間最大公因數]]\n                if g == 1:\n                    [[new|min_len = min(min_len, j - i + 1)|Record the shortest subarray length whose GCD reaches 1|記錄最大公因數降至 1 的最短子陣列長度]]\n                    break\n\n        if min_len == n + 1:\n            [[new|return -1|No subarray has GCD 1, so it is impossible to produce any 1|不存在最大公因數為 1 的子陣列，無法產生任何 1]]\n        [[new|return (min_len - 1) + (n - 1)|Use min_len - 1 ops to create the first 1, then n - 1 ops to convert the rest|先花費 min_len - 1 次操作構造出第一個 1，再以 n - 1 次操作將其餘元素化為 1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          6,
+          3,
+          4
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          10,
+          6,
+          14
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          4,
+          1,
+          6
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          10,
+          15
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          12,
+          6,
+          10,
+          15,
+          30
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          30,
+          42,
+          70,
+          105
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          8,
+          16,
+          3
+        ]
+      },
+      "expected": 5
+    }
+  ]
+}
