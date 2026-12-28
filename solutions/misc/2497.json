@@ -1,0 +1,127 @@
+{
+  "problemId": 2497,
+  "titleSlug": "maximum-star-sum-of-a-graph",
+  "title": "Maximum Star Sum of a Graph",
+  "titleZh": "圖中最大星和",
+  "difficulty": "Medium",
+  "rating": 1682.2,
+  "contest": "Biweekly Contest 93",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-star-sum-of-a-graph/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Graph Theory",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "vals": "各節點對應的整數權重陣列",
+    "edges": "無向圖的邊集合，每條邊由兩個相鄰節點編號組成",
+    "k": "星狀圖最多可包含的邊數上限",
+    "n": "圖中的節點總數",
+    "pos_neighbors": "鄰接正值列表，記錄各節點所有正權重鄰居的數值",
+    "u": "無向邊的端點或目前枚舉的星狀圖中心節點",
+    "v": "無向邊的另一端點節點",
+    "best": "目前找到的最大星和",
+    "star_sum": "以目前節點為中心所構成的最大可能星和"
+  },
+  "complexity": {
+    "time": "O(n + m log m)",
+    "space": "O(n + m)"
+  },
+  "summary": "本題採用貪婪策略搭配排序求解無向圖的最大星和。由於星狀圖必須包含一個中心節點與 0 到 k 條相鄰邊，若鄰居節點的權重小於或等於 0，將其納入星狀圖只會降低或維持總和，因此建圖時僅需在各節點的鄰接列表 pos_neighbors 中保留權重嚴格大於 0 的鄰居數值。接著枚舉每個節點 u 作為星狀圖中心，將 pos_neighbors[u] 由大到小排序後，貪婪選取前 k 個最大正值鄰居並加上 vals[u]，即可得到以 u 為中心的最大星和 star_sum（當 k 為 0、無邊或所有節點權重皆為負數時，切片結果為空，仍會正確保留中心節點自身權重 vals[u]）。最後取所有節點的最大值回傳即可。設節點數為 n、邊數為 m，時間複雜度為 O(n + m log m)，空間複雜度為 O(n + m)。",
+  "entryPoint": "maxStarSum",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxStarSum(self, vals: List[int], edges: List[List[int]], k: int) -> int:",
+    "        n = len(vals)",
+    "        pos_neighbors = [[] for _ in range(n)]  # <- [NEW] 為每個節點建立鄰接正權重列表，僅保留正值鄰居以最大化星和",
+    "        for u, v in edges:",
+    "            if vals[v] > 0:  # <- [NEW] 過濾非正值鄰居，因加入負數或零不會增加星和",
+    "                pos_neighbors[u].append(vals[v])",
+    "            if vals[u] > 0:",
+    "                pos_neighbors[v].append(vals[u])",
+    "",
+    "        best = vals[0]",
+    "        for u in range(n):",
+    "            pos_neighbors[u].sort(reverse=True)  # <- [NEW] 將正值鄰居由大到小排序，以便貪婪挑選前 k 大",
+    "            star_sum = vals[u] + sum(pos_neighbors[u][:k])  # <- [NEW] 以中心節點權重加上最多 k 個最大正值鄰居計算星和",
+    "            if star_sum > best:",
+    "                best = star_sum",
+    "        return best"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxStarSum(self, vals: List[int], edges: List[List[int]], k: int) -> int:\n        n = len(vals)\n        [[new|pos_neighbors = [[] for _ in range(n)]|Store only positive neighbor values per node|為每個節點建立鄰接正權重列表，僅保留正值鄰居以最大化星和]]\n        for u, v in edges:\n            [[new|if vals[v] > 0:|Filter out non-positive neighbors since adding them never improves the sum|過濾非正值鄰居，因加入負數或零不會增加星和]]\n                pos_neighbors[u].append(vals[v])\n            if vals[u] > 0:\n                pos_neighbors[v].append(vals[u])\n\n        best = vals[0]\n        for u in range(n):\n            [[new|pos_neighbors[u].sort(reverse=True)|Sort positive neighbor values descending for greedy top-k selection|將正值鄰居由大到小排序，以便貪婪挑選前 k 大]]\n            [[new|star_sum = vals[u] + sum(pos_neighbors[u][:k])|Sum center value with up to k largest positive neighbors|以中心節點權重加上最多 k 個最大正值鄰居計算星和]]\n            if star_sum > best:\n                best = star_sum\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "vals": [1, 2, 3, 4, 10, -10, -20],
+        "edges": [[0, 1], [1, 2], [1, 3], [3, 4], [3, 5], [3, 6]],
+        "k": 2
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "vals": [-5],
+        "edges": [],
+        "k": 0
+      },
+      "expected": -5
+    },
+    {
+      "input": {
+        "vals": [1, 5, 3],
+        "edges": [[0, 1], [1, 2], [0, 2]],
+        "k": 0
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "vals": [-10, -3, -7, -2],
+        "edges": [[0, 1], [1, 2], [2, 3], [0, 3]],
+        "k": 3
+      },
+      "expected": -2
+    },
+    {
+      "input": {
+        "vals": [-1, 10, 10, 10],
+        "edges": [[0, 1], [0, 2], [0, 3]],
+        "k": 3
+      },
+      "expected": 29
+    },
+    {
+      "input": {
+        "vals": [2, 3, -5, 4, 6, 1],
+        "edges": [[0, 1], [3, 4], [4, 5]],
+        "k": 2
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "vals": [5, 0, -3, 4, 0],
+        "edges": [[0, 1], [0, 2], [0, 3], [0, 4]],
+        "k": 4
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "vals": [1, 2, 3, 4, 5, 6],
+        "edges": [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]],
+        "k": 2
+      },
+      "expected": 12
+    }
+  ]
+}

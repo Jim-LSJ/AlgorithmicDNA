@@ -1,0 +1,113 @@
+{
+  "problemId": 2514,
+  "titleSlug": "count-anagrams",
+  "title": "Count Anagrams",
+  "titleZh": "統計同位異構字串數目",
+  "difficulty": "Hard",
+  "rating": 2069.8,
+  "contest": "Biweekly Contest 94",
+  "leetcodeUrl": "https://leetcode.com/problems/count-anagrams/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "String",
+    "Combinatorics",
+    "Counting",
+    "Fermat's Little Theorem"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "由單一空白分隔多個單字的輸入字串",
+    "MOD": "題目指定的質數模數 10^9 + 7",
+    "words": "依空白切分出的所有單字清單",
+    "max_len": "所有單字中的最大長度",
+    "fact": "預先計算的階乘取餘表",
+    "i": "建立階乘表時的迴圈計數變數",
+    "numer": "累計所有單字長度階乘的分子乘積",
+    "denom": "累計所有重複字元次數階乘的分母乘積",
+    "word": "目前走訪的單一英文單字",
+    "cnt": "目前單字中某個字元的出現次數"
+  },
+  "complexity": {
+    "time": "O(n + log MOD)",
+    "space": "O(n)"
+  },
+  "summary": "每個單字彼此獨立排列，長度為 L 的單字之相異排列數為 L! 除以各字元出現次數階乘的乘積。先將 s 依空白切分為單字清單 words，求出最長單字長度 max_len 後預先建立模 10^9 + 7 的階乘表 fact。接著走訪每個單字，將 fact[len(word)] 累乘至分子 numer，並利用 Counter 統計各字元出現次數 cnt，將 fact[cnt] 累乘至分母 denom（全程對 MOD 取餘）。由於 10^9 + 7 為質數且所有階乘因子皆小於 MOD，最後只需對 denom 執行一次費馬小定理快速冪 pow(denom, MOD - 2, MOD) 求模反元素並與 numer 相乘取餘，即可回傳總同位異構字串數。設字串長度為 n，切分、建表與字元計數皆為 O(n)，最後單次快速冪為 O(log MOD)，總時間複雜度為 O(n + log MOD)；儲存單字清單與階乘表共佔 O(n) 空間。",
+  "entryPoint": "countAnagrams",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "",
+    "class Solution:",
+    "    def countAnagrams(self, s: str) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        words = s.split()",
+    "        max_len = max(len(word) for word in words)",
+    "        fact = [1] * (max_len + 1)",
+    "        for i in range(1, max_len + 1):",
+    "            fact[i] = (fact[i - 1] * i) % MOD  # <- [NEW] 預先計算至最長單字長度的階乘並對 MOD 取餘",
+    "",
+    "        numer = 1",
+    "        denom = 1",
+    "        for word in words:",
+    "            numer = (numer * fact[len(word)]) % MOD  # <- [NEW] 將目前單字長度的階乘累乘至分子並取餘",
+    "            for cnt in Counter(word).values():",
+    "                denom = (denom * fact[cnt]) % MOD  # <- [NEW] 將重複字元出現次數的階乘累乘至分母並取餘",
+    "",
+    "        return (numer * pow(denom, MOD - 2, MOD)) % MOD  # <- [NEW] 最後僅以一次費馬小定理求分母模反元素並完成模除法"
+  ],
+  "annotatedCode": "from collections import Counter\n\n\nclass Solution:\n    def countAnagrams(self, s: str) -> int:\n        MOD = 10 ** 9 + 7\n        words = s.split()\n        max_len = max(len(word) for word in words)\n        fact = [1] * (max_len + 1)\n        for i in range(1, max_len + 1):\n            [[new|fact[i] = (fact[i - 1] * i) % MOD|Precompute factorials modulo 10^9 + 7 up to the longest word length|預先計算至最長單字長度的階乘並對 MOD 取餘]]\n\n        numer = 1\n        denom = 1\n        for word in words:\n            [[new|numer = (numer * fact[len(word)]) % MOD|Multiply the factorial of each word length into the numerator|將目前單字長度的階乘累乘至分子並取餘]]\n            for cnt in Counter(word).values():\n                [[new|denom = (denom * fact[cnt]) % MOD|Multiply the factorial of each character frequency into the denominator|將重複字元出現次數的階乘累乘至分母並取餘]]\n\n        [[new|return (numer * pow(denom, MOD - 2, MOD)) % MOD|Apply Fermat's Little Theorem once for modular division|最後僅以一次費馬小定理求分母模反元素並完成模除法]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "too hot"
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "s": "aa"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcde"
+      },
+      "expected": 120
+    },
+    {
+      "input": {
+        "s": "aabb aabb"
+      },
+      "expected": 36
+    },
+    {
+      "input": {
+        "s": "a b c d e"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyz"
+      },
+      "expected": 459042011
+    },
+    {
+      "input": {
+        "s": "mississippi aabbccddeeffgg algorithm"
+      },
+      "expected": 930457432
+    }
+  ]
+}

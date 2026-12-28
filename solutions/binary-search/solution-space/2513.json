@@ -1,0 +1,147 @@
+{
+  "problemId": 2513,
+  "titleSlug": "minimize-the-maximum-of-two-arrays",
+  "title": "Minimize the Maximum of Two Arrays",
+  "titleZh": "最小化兩個陣列中的最大值",
+  "difficulty": "Medium",
+  "rating": 2302.4,
+  "contest": "Biweekly Contest 94",
+  "leetcodeUrl": "https://leetcode.com/problems/minimize-the-maximum-of-two-arrays/",
+  "officialTags": [
+    "Math",
+    "Binary Search",
+    "Number Theory",
+    "Least Common Multiple",
+    "Inclusion-Exclusion Principle"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "lcm_val": "兩除數的最小公倍數，用於計算同時不可被兩陣列使用的共同倍數個數",
+    "total": "兩陣列所需相異正整數的總個數 uniqueCnt1 + uniqueCnt2",
+    "is_feasible": "單調驗算函式，以排容原理檢查區間 [1, mid] 是否能選出互不相交的兩陣列",
+    "low": "搜尋下界，兩陣列互不相交至少需要 total 個正整數",
+    "high": "搜尋上界 2 * total，因兩除數皆至少為 2，此值保證可行",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於最小可行最大值",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分測試的候選最大值"
+  },
+  "complexity": {
+    "time": "O(log(uniqueCnt1 + uniqueCnt2) + log(min(divisor1, divisor2)))",
+    "space": "O(1)"
+  },
+  "summary": "對於候選最大值 mid，在 [1, mid] 中不被 divisor1 整除的數有 mid - mid // divisor1 個，不被 divisor2 整除的數有 mid - mid // divisor2 個；由排容原理，至少能放入其中一個陣列的聯集大小為 mid - mid // lcm(divisor1, divisor2)。只要三者分別不少於 uniqueCnt1、uniqueCnt2 與 total = uniqueCnt1 + uniqueCnt2，即可構造出互不相交的兩陣列。由於上述三個計數皆隨 mid 單調非遞減，且因除數至少為 2 使上界 2 * total 必定可行，因此套用最小可行解二分搜尋模板（solution-space_1）於 [total, 2 * total] 內收斂出最小可行值。",
+  "entryPoint": "minimizeSet",
+  "devPreview": [
+    "import math",
+    "",
+    "",
+    "class Solution:",
+    "    def minimizeSet(self, divisor1: int, divisor2: int, uniqueCnt1: int, uniqueCnt2: int) -> int:",
+    "        lcm_val = divisor1 * divisor2 // math.gcd(divisor1, divisor2)  # <- [NEW] 計算兩除數的最小公倍數，用於排容原理扣除共同倍數",
+    "        total = uniqueCnt1 + uniqueCnt2",
+    "",
+    "        def is_feasible(mid: int) -> bool:  # <- [NEW] 可行性檢查：驗證 [1, mid] 各自可用數與聯集可用數皆足夠",
+    "            return (",
+    "                mid - mid // divisor1 >= uniqueCnt1",
+    "                and mid - mid // divisor2 >= uniqueCnt2",
+    "                and mid - mid // lcm_val >= total",
+    "            )",
+    "",
+    "        low, high = total, 2 * total  # <- [MOD] 設定搜尋上下界 [total, 2 * total]，必涵蓋最小可行最大值",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "import math\n\n\nclass Solution:\n    def minimizeSet(self, divisor1: int, divisor2: int, uniqueCnt1: int, uniqueCnt2: int) -> int:\n        [[new|lcm_val = divisor1 * divisor2 // math.gcd(divisor1, divisor2)|Compute LCM of divisor1 and divisor2 to exclude shared multiples|計算兩除數的最小公倍數，用於排容原理扣除共同倍數]]\n        total = uniqueCnt1 + uniqueCnt2\n\n        [[new|def is_feasible(mid: int) -> bool:|Feasibility check: verify individual and union counts in [1, mid]|可行性檢查：驗證 [1, mid] 各自可用數與聯集可用數皆足夠]]\n            return (\n                mid - mid // divisor1 >= uniqueCnt1\n                and mid - mid // divisor2 >= uniqueCnt2\n                and mid - mid // lcm_val >= total\n            )\n\n        [[mod|low, high = total, 2 * total|Set search bounds [total, 2 * total] guaranteed to cover the optimal answer|設定搜尋上下界 [total, 2 * total]，必涵蓋最小可行最大值]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "divisor1": 2,
+        "divisor2": 7,
+        "uniqueCnt1": 1,
+        "uniqueCnt2": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "divisor1": 3,
+        "divisor2": 5,
+        "uniqueCnt1": 2,
+        "uniqueCnt2": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "divisor1": 2,
+        "divisor2": 4,
+        "uniqueCnt1": 8,
+        "uniqueCnt2": 2
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "divisor1": 2,
+        "divisor2": 2,
+        "uniqueCnt1": 1,
+        "uniqueCnt2": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "divisor1": 2,
+        "divisor2": 2,
+        "uniqueCnt1": 5,
+        "uniqueCnt2": 7
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "divisor1": 4,
+        "divisor2": 6,
+        "uniqueCnt1": 10,
+        "uniqueCnt2": 10
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "divisor1": 2,
+        "divisor2": 2,
+        "uniqueCnt1": 500000000,
+        "uniqueCnt2": 500000000
+      },
+      "expected": 1999999999
+    },
+    {
+      "input": {
+        "divisor1": 2,
+        "divisor2": 3,
+        "uniqueCnt1": 500000000,
+        "uniqueCnt2": 500000000
+      },
+      "expected": 1199999999
+    },
+    {
+      "input": {
+        "divisor1": 100000,
+        "divisor2": 99999,
+        "uniqueCnt1": 500000000,
+        "uniqueCnt2": 500000000
+      },
+      "expected": 1000000000
+    }
+  ]
+}

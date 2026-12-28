@@ -1,0 +1,122 @@
+{
+  "problemId": 2484,
+  "titleSlug": "count-palindromic-subsequences",
+  "title": "Count Palindromic Subsequences",
+  "titleZh": "統計迴文子序列數目",
+  "difficulty": "Hard",
+  "rating": 2223.2,
+  "contest": "Biweekly Contest 92",
+  "leetcodeUrl": "https://leetcode.com/problems/count-palindromic-subsequences/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的數字字元字串",
+    "mod": "取餘數常數 10^9 + 7",
+    "right_digits": "右側剩餘子字串中各數字出現次數陣列",
+    "right_pairs": "右側剩餘子字串中鏡像二位子序列計數陣列",
+    "ch": "當前遍歷的數字字元",
+    "d": "當前字元對應的整數數值（0 至 9）",
+    "a": "枚舉的外側數字（0 至 9）",
+    "left_digits": "左側已處理前綴中各數字出現次數陣列",
+    "left_pairs": "左側已處理前綴中二位子序列計數陣列",
+    "ans": "長度為 5 的迴文子序列總數",
+    "p": "枚舉的二位數字組合編號（0 至 99）"
+  },
+  "complexity": {
+    "time": "O(100 * n)",
+    "space": "O(100)"
+  },
+  "summary": "採用前後綴二位子序列動態規劃（Prefix/Suffix 2-Digit Subsequence DP）。長度為 5 的迴文子序列必具有 ab c ba 的對稱結構，其中 c 為中心字元，左側為二位子序列 ab，右側為鏡像二位子序列 ba。演算法先由右至左掃描整條字串，維護各數字計數 right_digits 與鏡像二位子序列計數 right_pairs，將右側出現的 (d, a) 記錄於索引 a * 10 + d，使其編號與左側的 (a, d) 直接對齊。接著由左至右枚舉每個位置作為中心字元 c：先將該字元移出右側計數並扣除以其為首的所有右側二位子序列，再將所有 100 種組合 p 的 left_pairs[p] * right_pairs[p] 相乘累加至答案並對 10^9 + 7 取模，最後將當前字元併入左側計數與 left_pairs。整體時間複雜度為 O(100 * n)，僅使用固定長度 10 與 100 的陣列，額外空間複雜度為 O(100)（即常數空間）。",
+  "entryPoint": "countPalindromes",
+  "devPreview": [
+    "class Solution:",
+    "    def countPalindromes(self, s: str) -> int:",
+    "        mod = 10**9 + 7",
+    "        if len(s) < 5:  # <- [NEW] 長度小於 5 時無法構成長度 5 的迴文子序列，直接回傳 0",
+    "            return 0",
+    "",
+    "        right_digits = [0] * 10",
+    "        right_pairs = [0] * 100  # <- [NEW] 記錄右側子字串中鏡像排列（b 在 a 前）的二位子序列個數",
+    "        for ch in reversed(s):",
+    "            d = ord(ch) - 48",
+    "            for a in range(10):",
+    "                right_pairs[a * 10 + d] += right_digits[a]  # <- [NEW] 由右至左累加右側二位子序列 (d, a)，以鏡像編號 a * 10 + d 對應左側 (a, b)",
+    "            right_digits[d] += 1",
+    "",
+    "        left_digits = [0] * 10",
+    "        left_pairs = [0] * 100",
+    "        ans = 0",
+    "        for ch in s:",
+    "            d = ord(ch) - 48",
+    "            right_digits[d] -= 1  # <- [NEW] 枚舉中心字元時先將其移出右側計數，避免與自身配對",
+    "            for a in range(10):",
+    "                right_pairs[a * 10 + d] -= right_digits[a]  # <- [NEW] 扣除以當前中心字元為首的所有右側二位子序列，使右側狀態對應嚴格右半部",
+    "",
+    "            for p in range(100):",
+    "                ans += left_pairs[p] * right_pairs[p]  # <- [NEW] 將左側 (a, b) 與右側鏡像 (b, a) 的二位子序列個數相乘累加至總數",
+    "            ans %= mod",
+    "",
+    "            for a in range(10):",
+    "                left_pairs[a * 10 + d] += left_digits[a]  # <- [NEW] 將當前字元併入左側前綴，以 (a, d) 形式更新左側二位子序列計數",
+    "            left_digits[d] += 1",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def countPalindromes(self, s: str) -> int:\n        mod = 10**9 + 7\n        [[new|if len(s) < 5:|Early exit when string length is below 5|長度小於 5 時無法構成長度 5 的迴文子序列，直接回傳 0]]\n            return 0\n\n        right_digits = [0] * 10\n        [[new|right_pairs = [0] * 100|Track mirrored 2-digit subsequence counts in the suffix|記錄右側子字串中鏡像排列（b 在 a 前）的二位子序列個數]]\n        for ch in reversed(s):\n            d = ord(ch) - 48\n            for a in range(10):\n                [[new|right_pairs[a * 10 + d] += right_digits[a]|Accumulate suffix pairs (d, a) indexed by mirrored key a * 10 + d|由右至左累加右側二位子序列 (d, a)，以鏡像編號 a * 10 + d 對應左側 (a, b)]]\n            right_digits[d] += 1\n\n        left_digits = [0] * 10\n        left_pairs = [0] * 100\n        ans = 0\n        for ch in s:\n            d = ord(ch) - 48\n            [[new|right_digits[d] -= 1|Remove current center digit from suffix counts before updating pairs|枚舉中心字元時先將其移出右側計數，避免與自身配對]]\n            for a in range(10):\n                [[new|right_pairs[a * 10 + d] -= right_digits[a]|Subtract suffix pairs starting with current center digit d|扣除以當前中心字元為首的所有右側二位子序列，使右側狀態對應嚴格右半部]]\n\n            for p in range(100):\n                [[new|ans += left_pairs[p] * right_pairs[p]|Multiply matching left (a, b) and mirrored right (b, a) pair counts|將左側 (a, b) 與右側鏡像 (b, a) 的二位子序列個數相乘累加至總數]]\n            ans %= mod\n\n            for a in range(10):\n                [[new|left_pairs[a * 10 + d] += left_digits[a]|Extend prefix pair counts with current digit as second element|將當前字元併入左側前綴，以 (a, d) 形式更新左側二位子序列計數]]\n            left_digits[d] += 1\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "103301"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "0000000"
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "s": "9999900000"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "1234"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "01210"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "01201"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "0123456789"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "88888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888"
+      },
+      "expected": 535650026
+    }
+  ]
+}

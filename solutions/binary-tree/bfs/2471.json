@@ -1,0 +1,212 @@
+{
+  "problemId": 2471,
+  "titleSlug": "minimum-number-of-operations-to-sort-a-binary-tree-by-level",
+  "title": "Minimum Number of Operations to Sort a Binary Tree by Level",
+  "titleZh": "逐層排序二元樹所需的最少操作次數",
+  "difficulty": "Medium",
+  "rating": 1635.2,
+  "contest": "Weekly Contest 319",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/",
+  "officialTags": [
+    "Tree",
+    "Breadth-First Search",
+    "Binary Tree"
+  ],
+  "patternIds": [
+    "binary-tree/bfs"
+  ],
+  "templateVariant": "patterns/binary-tree/bfs_2.py",
+  "variableMapping": {
+    "root": "二元樹的根節點",
+    "ops": "所有層排序所需的累計最少交換次數",
+    "level": "當前層的所有節點列表",
+    "order": "依節點值排序後的當前層索引置換列表",
+    "visited": "標記當前層各索引是否已歸入置換環的布林列表",
+    "i": "枚舉置換環起點的當前層索引",
+    "cycle_len": "當前追蹤中置換環的節點數量",
+    "cur": "沿著置換環前進的目前索引",
+    "next_level": "下一層的子節點列表",
+    "node": "當前層正在展開子節點的節點"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "沿用二元樹層序 BFS 模板（binary-tree/bfs_2 的 tree_bfs_levels），保留 level、next_level 與 node 的逐層展開結構。由於各層之間的交換彼此獨立且所有節點值互異，對每一層將索引依節點值排序取得目標置換 order，再透過置換環分解計算每個環的長度 cycle_len；長度為 k 的置換環最少需要 k - 1 次交換即可歸位，將各層所有環的 cycle_len - 1 累加至 ops 後回傳。每層排序總耗時不超過 O(n log n)，置換環分解與層序走訪皆為 O(n)，故時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "minimumOperations",
+  "devPreview": [
+    "from typing import Optional",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumOperations(self, root: Optional[TreeNode]) -> int:",
+    "        ops = 0  # <- [MOD] 以累計最少交換次數的計數器取代原本收集所有層的 levels 列表",
+    "        level = [root]",
+    "        while level:",
+    "            order = sorted(range(len(level)), key=lambda idx: level[idx].val)  # <- [MOD] 依節點值排序當前層索引以取得目標置換，取代原本將整層存入 levels 的操作",
+    "            visited = [False] * len(level)",
+    "            for i in range(len(level)):",
+    "                if visited[i] or order[i] == i:",
+    "                    continue",
+    "                cycle_len = 0",
+    "                cur = i",
+    "                while not visited[cur]:  # <- [NEW] 沿著置換環追蹤尚未走訪的索引以計算環長度",
+    "                    visited[cur] = True",
+    "                    cur = order[cur]",
+    "                    cycle_len += 1",
+    "                ops += cycle_len - 1  # <- [NEW] 長度為 k 的置換環最少需要 k - 1 次交換即可歸位",
+    "            next_level = []",
+    "            for node in level:",
+    "                if node.left:",
+    "                    next_level.append(node.left)",
+    "                if node.right:",
+    "                    next_level.append(node.right)",
+    "            level = next_level",
+    "",
+    "        return ops  # <- [MOD] 回傳所有層排序所需的累計最少交換次數"
+  ],
+  "annotatedCode": "from typing import Optional\n\n\nclass Solution:\n    def minimumOperations(self, root: Optional[TreeNode]) -> int:\n        [[mod|ops = 0|Track total minimum swap operations instead of collecting all levels|以累計最少交換次數的計數器取代原本收集所有層的 levels 列表]]\n        level = [root]\n        while level:\n            [[mod|order = sorted(range(len(level)), key=lambda idx: level[idx].val)|Sort level indices by node value to form the target permutation instead of storing levels|依節點值排序當前層索引以取得目標置換，取代原本將整層存入 levels 的操作]]\n            visited = [False] * len(level)\n            for i in range(len(level)):\n                if visited[i] or order[i] == i:\n                    continue\n                cycle_len = 0\n                cur = i\n                [[new|while not visited[cur]:|Traverse each disjoint permutation cycle to count its length|沿著置換環追蹤尚未走訪的索引以計算環長度]]\n                    visited[cur] = True\n                    cur = order[cur]\n                    cycle_len += 1\n                [[new|ops += cycle_len - 1|A cycle of length k requires k - 1 swaps to sort|長度為 k 的置換環最少需要 k - 1 次交換即可歸位]]\n            next_level = []\n            for node in level:\n                if node.left:\n                    next_level.append(node.left)\n                if node.right:\n                    next_level.append(node.right)\n            level = next_level\n\n        [[mod|return ops|Return the accumulated minimum swap operations across all levels|回傳所有層排序所需的累計最少交換次數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "root": [
+          1,
+          4,
+          3,
+          7,
+          6,
+          8,
+          5,
+          null,
+          null,
+          null,
+          null,
+          9,
+          null,
+          10
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 3
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          3,
+          2,
+          7,
+          6,
+          5,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 3
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          42
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          5,
+          4,
+          null,
+          3,
+          null,
+          2,
+          null,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 0
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          4
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 3
+    },
+    {
+      "input": {
+        "root": [
+          10,
+          20,
+          15,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 3
+    },
+    {
+      "input": {
+        "root": [
+          1,
+          5,
+          2,
+          10,
+          null,
+          8,
+          3,
+          9,
+          4,
+          7,
+          6
+        ]
+      },
+      "treeInputs": [
+        "root"
+      ],
+      "expected": 4
+    }
+  ]
+}

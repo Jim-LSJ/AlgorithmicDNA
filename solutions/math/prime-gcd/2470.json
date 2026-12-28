@@ -1,0 +1,160 @@
+{
+  "problemId": 2470,
+  "titleSlug": "number-of-subarrays-with-lcm-equal-to-k",
+  "title": "Number of Subarrays With LCM Equal to K",
+  "titleZh": "最小公倍數等於 K 的子陣列數目",
+  "difficulty": "Medium",
+  "rating": 1560.0,
+  "contest": "Weekly Contest 319",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-subarrays-with-lcm-equal-to-k/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Number Theory"
+  ],
+  "patternIds": [
+    "math/prime-gcd"
+  ],
+  "templateVariant": "patterns/math/prime-gcd_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "k": "目標最小公倍數",
+    "gcd": "歐幾里得輾轉相除法函式，計算兩數的最大公因數",
+    "lcm": "透過最大公因數計算兩數最小公倍數的函式",
+    "n": "輸入陣列的長度",
+    "ans": "最小公倍數等於目標值的子陣列總數",
+    "i": "子陣列左端點的起始索引",
+    "curr_lcm": "目前子陣列所有元素的最小公倍數",
+    "j": "子陣列右端點的延伸索引",
+    "x": "目前延伸納入的陣列元素"
+  },
+  "complexity": {
+    "time": "O(n^2 log k)",
+    "space": "O(log k)"
+  },
+  "summary": "本題為歐幾里得最大公因數與最小公倍數（math/prime-gcd_2）結合單調性剪枝的數論枚舉應用。子陣列向右延伸時，區間最小公倍數具有單調不減的性質，且若某個元素無法整除目標值 k，則任何包含該元素的子陣列其最小公倍數皆不可能等於 k。實作上固定左端點 i 並將目前最小公倍數 curr_lcm 初始化為 1，接著向右延伸右端點 j；一旦遇到無法整除 k 的元素便立即中斷內層迴圈進行剪枝，否則透過 lcm(curr_lcm, x) = curr_lcm * x // gcd(curr_lcm, x) 更新目前最小公倍數。當 curr_lcm 恰等於 k 時將答案加一，若大於 k 則提前結束延伸。最壞情況下枚舉 O(n^2) 個子陣列，每次輾轉相除法耗時 O(log k)，總時間複雜度為 O(n^2 log k)，遞迴呼叫堆疊空間複雜度為 O(log k)。",
+  "entryPoint": "subarrayLCM",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def subarrayLCM(self, nums: List[int], k: int) -> int:",
+    "        def gcd(a: int, b: int) -> int:",
+    "            return a if b == 0 else gcd(b, a % b)",
+    "",
+    "        def lcm(a: int, b: int) -> int:",
+    "            return a * b // gcd(a, b)",
+    "",
+    "        n = len(nums)",
+    "        ans = 0",
+    "        for i in range(n):",
+    "            curr_lcm = 1",
+    "            for j in range(i, n):",
+    "                x = nums[j]",
+    "                if k % x != 0:  # <- [NEW] 若元素無法整除 k，包含它的子陣列最小公倍數必不為 k，提前終止延伸",
+    "                    break",
+    "                curr_lcm = lcm(curr_lcm, x)  # <- [NEW] 以最小公倍數公式將目前元素納入區間最小公倍數",
+    "                if curr_lcm == k:  # <- [NEW] 區間最小公倍數恰等於 k 時累加合法子陣列數目",
+    "                    ans += 1",
+    "                elif curr_lcm > k:  # <- [NEW] 最小公倍數單調遞增，超過 k 後不可能再回到 k，提前剪枝",
+    "                    break",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def subarrayLCM(self, nums: List[int], k: int) -> int:\n        def gcd(a: int, b: int) -> int:\n            return a if b == 0 else gcd(b, a % b)\n\n        def lcm(a: int, b: int) -> int:\n            return a * b // gcd(a, b)\n\n        n = len(nums)\n        ans = 0\n        for i in range(n):\n            curr_lcm = 1\n            for j in range(i, n):\n                x = nums[j]\n                [[new|if k % x != 0:|Break early if current element does not divide k since LCM cannot equal k|若元素無法整除 k，包含它的子陣列最小公倍數必不為 k，提前終止延伸]]\n                    break\n                [[new|curr_lcm = lcm(curr_lcm, x)|Update running subarray LCM with current element|以最小公倍數公式將目前元素納入區間最小公倍數]]\n                [[new|if curr_lcm == k:|Count subarray when running LCM equals target k|區間最小公倍數恰等於 k 時累加合法子陣列數目]]\n                    ans += 1\n                [[new|elif curr_lcm > k:|Prune further extension once running LCM exceeds k|最小公倍數單調遞增，超過 k 後不可能再回到 k，提前剪枝]]\n                    break\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          6,
+          2,
+          7,
+          1
+        ],
+        "k": 6
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          3
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          6
+        ],
+        "k": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ],
+        "k": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          5,
+          6
+        ],
+        "k": 6
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          2,
+          3
+        ],
+        "k": 6
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          6,
+          5,
+          3,
+          4,
+          12
+        ],
+        "k": 12
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          8,
+          125,
+          25,
+          40,
+          1000
+        ],
+        "k": 1000
+      },
+      "expected": 9
+    }
+  ]
+}

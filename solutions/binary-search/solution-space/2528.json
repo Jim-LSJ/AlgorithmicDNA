@@ -1,0 +1,153 @@
+{
+  "problemId": 2528,
+  "titleSlug": "maximize-the-minimum-powered-city",
+  "title": "Maximize the Minimum Powered City",
+  "titleZh": "最大化城市的最小供電站數目",
+  "difficulty": "Hard",
+  "rating": 2235.6,
+  "contest": "Biweekly Contest 95",
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-the-minimum-powered-city/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Greedy",
+    "Queue",
+    "Sliding Window",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "variableMapping": {
+    "stations": "各城市初始擁有的供電站數量陣列",
+    "r": "每座供電站的覆蓋半徑",
+    "k": "最多可額外興建的供電站總數",
+    "n": "城市總數",
+    "prefix": "供電站數量的前綴和陣列，用於 O(1) 計算各城市初始供電量",
+    "init_power": "各城市在半徑 r 內的初始供電量陣列",
+    "is_feasible": "貪心可行性驗算函式，檢查能否在 k 座預算內使所有城市供電量至少達到 target",
+    "target": "當前驗算的最小供電量門檻",
+    "diff": "差分陣列，記錄貪心補建供電站後在覆蓋終點失效的增量",
+    "added": "當前城市累積獲得的新增供電量",
+    "rem": "剩餘可興建的供電站預算",
+    "curr": "當前城市加計補建後的實際供電量",
+    "need": "當前城市為達到 target 所需補建的供電站數",
+    "low": "答案搜尋下界 min(init_power)",
+    "high": "答案搜尋上界 max(init_power) + k",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於首個不可行供電量",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分搜尋測試的候選最小供電量"
+  },
+  "complexity": {
+    "time": "O(n log(sum(stations) + k))",
+    "space": "O(n)"
+  },
+  "summary": "先利用前綴和陣列 prefix 預計算每個城市在覆蓋半徑 r 內的初始供電量 init_power。由於目標最小供電量具備單調性（若 target 可行，則所有小於 target 的值皆可行），可在值域 [min(init_power), max(init_power) + k] 上套用最大化可行解二分搜尋（solution-space_2）。每次驗算 is_feasible(mid) 時，由左至右掃描各城市並搭配差分陣列 diff 維護目前累積的新增供電量 added；當城市 i 供電量不足 target 時，貪心將所需補建的 need 座供電站全部建於最遠仍能覆蓋城市 i 的位置 min(n - 1, i + r)，使覆蓋區間延伸至 min(n - 1, i + 2 * r) 並於差分終點 min(n, i + 2 * r + 1) 扣除 need。半開區間 [left, right) 收斂後回傳 left - 1 即為最大化的最小供電量。時間複雜度為 O(n log(sum(stations) + k))，空間複雜度為 O(n)。",
+  "entryPoint": "maxPower",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxPower(self, stations: List[int], r: int, k: int) -> int:",
+    "        n = len(stations)",
+    "        prefix = [0] * (n + 1)",
+    "        for i, s in enumerate(stations):",
+    "            prefix[i + 1] = prefix[i] + s",
+    "        init_power = [prefix[min(n, i + r + 1)] - prefix[max(0, i - r)] for i in range(n)]  # <- [NEW] 利用前綴和預計算各城市在半徑 r 內的初始供電量",
+    "",
+    "        def is_feasible(target: int) -> bool:  # <- [NEW] 以差分陣列由左至右貪心驗算所有城市能否達到最小供電量 target",
+    "            diff = [0] * (n + 1)",
+    "            added = 0",
+    "            rem = k",
+    "            for i in range(n):",
+    "                added += diff[i]  # <- [NEW] 套用差分陣列中於城市 i 生效的供電量變化",
+    "                curr = init_power[i] + added",
+    "                if curr < target:",
+    "                    need = target - curr",
+    "                    if need > rem:",
+    "                        return False",
+    "                    rem -= need",
+    "                    added += need",
+    "                    diff[min(n, i + 2 * r + 1)] -= need  # <- [NEW] 將補建供電站置於 min(n - 1, i + r) 以覆蓋至 min(n - 1, i + 2 * r)，並於終點後一格扣除增量",
+    "            return True",
+    "",
+    "        low, high = min(init_power), max(init_power) + k  # <- [MOD] 設定最小供電量的搜尋區間為初始最小值至初始最大值加 k",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left - 1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxPower(self, stations: List[int], r: int, k: int) -> int:\n        n = len(stations)\n        prefix = [0] * (n + 1)\n        for i, s in enumerate(stations):\n            prefix[i + 1] = prefix[i] + s\n        [[new|init_power = [prefix[min(n, i + r + 1)] - prefix[max(0, i - r)] for i in range(n)]|Precompute each city's initial power within radius r using prefix sums|利用前綴和預計算各城市在半徑 r 內的初始供電量]]\n\n        [[new|def is_feasible(target: int) -> bool:|Greedy left-to-right sweep with a difference array to verify minimum power target|以差分陣列由左至右貪心驗算所有城市能否達到最小供電量 target]]\n            diff = [0] * (n + 1)\n            added = 0\n            rem = k\n            for i in range(n):\n                [[new|added += diff[i]|Apply scheduled difference updates expiring at city i|套用差分陣列中於城市 i 生效的供電量變化]]\n                curr = init_power[i] + added\n                if curr < target:\n                    need = target - curr\n                    if need > rem:\n                        return False\n                    rem -= need\n                    added += need\n                    [[new|diff[min(n, i + 2 * r + 1)] -= need|Place needed stations at min(n - 1, i + r) so coverage ends after min(n - 1, i + 2 * r)|將補建供電站置於 min(n - 1, i + r) 以覆蓋至 min(n - 1, i + 2 * r)，並於終點後一格扣除增量]]\n            return True\n\n        [[mod|low, high = min(init_power), max(init_power) + k|Set answer search bounds from minimum initial power to maximum initial power plus k|設定最小供電量的搜尋區間為初始最小值至初始最大值加 k]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        return left - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "stations": [1, 2, 4, 5, 0],
+        "r": 1,
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "stations": [4, 4, 4, 4],
+        "r": 0,
+        "k": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "stations": [0],
+        "r": 0,
+        "k": 1000000000
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "stations": [0, 0, 0, 0, 0],
+        "r": 1,
+        "k": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "stations": [10, 0, 0, 0, 10],
+        "r": 1,
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "stations": [1, 2, 3, 4, 5],
+        "r": 4,
+        "k": 10
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "stations": [5, 1, 1, 1, 5],
+        "r": 0,
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "stations": [0, 5, 0, 0, 5, 0],
+        "r": 1,
+        "k": 6
+      },
+      "expected": 8
+    }
+  ]
+}

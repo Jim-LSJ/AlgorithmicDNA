@@ -1,0 +1,154 @@
+{
+  "problemId": 2499,
+  "titleSlug": "minimum-total-cost-to-make-arrays-unequal",
+  "title": "Minimum Total Cost to Make Arrays Unequal",
+  "titleZh": "讓陣列不相等的最小總代價",
+  "difficulty": "Hard",
+  "rating": 2633.0,
+  "contest": "Biweekly Contest 93",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-total-cost-to-make-arrays-unequal/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums1": "待執行元素交換的第一個整數陣列",
+    "nums2": "作為不等比對基準的第二個整數陣列",
+    "freq": "各衝突數值在衝突集合中的出現次數雜湊表",
+    "total_conflicts": "滿足兩陣列元素相等的衝突索引總數",
+    "cost": "累計的最小交換總代價",
+    "mode_val": "衝突集合中出現頻率最高的眾數數值",
+    "mode_cnt": "衝突眾數在衝突集合中的出現次數",
+    "i": "目前走訪的陣列索引",
+    "a": "目前索引對應的第一個陣列元素",
+    "b": "目前索引對應的第二個陣列元素",
+    "extra": "仍需額外借用的安全非衝突索引數量"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用衝突集合分析與貪心補位演算法（Greedy Conflict Pairing）。將所有滿足 nums1[i] == nums2[i] 的索引歸入衝突集合，每個衝突位置至少須參與一次交換，因此所有衝突索引總和構成基礎交換代價下界。若衝突集合中出現最多次的眾數 mode_val 未超過總衝突數 total_conflicts 的一半（即 mode_cnt * 2 <= total_conflicts），則所有衝突必可透過兩兩配對或藉助索引 0 進行輪換而完全消去，且不產生額外代價（當衝突數為奇數時，透過索引 0 中轉僅額外增加 0）。反之，若 mode_cnt * 2 > total_conflicts，根據鴿籠原理，衝突集合內部消去後仍會剩下 extra = mode_cnt * 2 - total_conflicts 個 mode_val 無法配對；此時須由小到大貪心挑選不屬於衝突集合、且 nums1[i] 與 nums2[i] 皆不等於 mode_val 的安全索引併入交換集合，並將其索引值加入總代價。若掃描完畢仍無法湊齊 extra 個安全索引則無解回傳 -1。演算法僅進行最多兩次線性掃描，時間複雜度為 O(n)，雜湊表計數空間複雜度為 O(n)。",
+  "entryPoint": "minimumTotalCost",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumTotalCost(self, nums1: List[int], nums2: List[int]) -> int:",
+    "        freq = defaultdict(int)",
+    "        total_conflicts = 0",
+    "        cost = 0",
+    "        mode_val = 0",
+    "        mode_cnt = 0",
+    "",
+    "        for i, (a, b) in enumerate(zip(nums1, nums2)):",
+    "            if a == b:  # <- [NEW] 找出 nums1 與 nums2 數值相等的衝突索引",
+    "                total_conflicts += 1",
+    "                cost += i  # <- [NEW] 將衝突索引值累加至基礎交換代價",
+    "                freq[a] += 1",
+    "                if freq[a] > mode_cnt:  # <- [NEW] 追蹤衝突集合中出現次數最多的眾數與其頻率",
+    "                    mode_cnt = freq[a]",
+    "                    mode_val = a",
+    "",
+    "        if mode_cnt * 2 > total_conflicts:  # <- [NEW] 檢查衝突眾數是否超過總衝突數的一半而無法內部消去",
+    "            extra = mode_cnt * 2 - total_conflicts  # <- [NEW] 計算仍需借用的額外非衝突索引數量",
+    "            for i, (a, b) in enumerate(zip(nums1, nums2)):",
+    "                if a != b and a != mode_val and b != mode_val:  # <- [NEW] 由小到大貪心挑選與眾數無衝突的非衝突索引作為交換對象",
+    "                    cost += i",
+    "                    extra -= 1",
+    "                    if extra == 0:",
+    "                        break",
+    "            if extra > 0:  # <- [NEW] 若可借用的安全索引不足則無解並回傳 -1",
+    "                return -1",
+    "",
+    "        return cost"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def minimumTotalCost(self, nums1: List[int], nums2: List[int]) -> int:\n        freq = defaultdict(int)\n        total_conflicts = 0\n        cost = 0\n        mode_val = 0\n        mode_cnt = 0\n\n        for i, (a, b) in enumerate(zip(nums1, nums2)):\n            [[new|if a == b:|Identify conflict index where nums1 and nums2 match|找出 nums1 與 nums2 數值相等的衝突索引]]\n                total_conflicts += 1\n                [[new|cost += i|Accumulate conflict index into base swap cost|將衝突索引值累加至基礎交換代價]]\n                freq[a] += 1\n                [[new|if freq[a] > mode_cnt:|Track dominant value and its frequency among conflicts|追蹤衝突集合中出現次數最多的眾數與其頻率]]\n                    mode_cnt = freq[a]\n                    mode_val = a\n\n        [[new|if mode_cnt * 2 > total_conflicts:|Check if dominant conflict value exceeds half of all conflicts|檢查衝突眾數是否超過總衝突數的一半而無法內部消去]]\n            [[new|extra = mode_cnt * 2 - total_conflicts|Compute minimum external indices needed to pair remaining mode elements|計算仍需借用的額外非衝突索引數量]]\n            for i, (a, b) in enumerate(zip(nums1, nums2)):\n                [[new|if a != b and a != mode_val and b != mode_val:|Greedily pick smallest safe non-conflict index disjoint from mode_val|由小到大貪心挑選與眾數無衝突的非衝突索引作為交換對象]]\n                    cost += i\n                    extra -= 1\n                    if extra == 0:\n                        break\n            [[new|if extra > 0:|Return -1 if insufficient external indices exist|若可借用的安全索引不足則無解並回傳 -1]]\n                return -1\n\n        return cost\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [1, 2, 3, 4, 5],
+        "nums2": [1, 2, 3, 4, 5]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums1": [2, 2, 2, 1, 3],
+        "nums2": [1, 2, 2, 3, 3]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums1": [1, 2, 2],
+        "nums2": [1, 2, 2]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [1, 2, 3, 4],
+        "nums2": [4, 3, 2, 1]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [1],
+        "nums2": [1]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [1, 2, 3],
+        "nums2": [1, 3, 2]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [4, 1, 2, 3],
+        "nums2": [1, 1, 2, 3]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums1": [1, 2, 3, 1, 1, 1],
+        "nums2": [4, 5, 6, 1, 1, 1]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [2, 3, 4, 1, 1, 1],
+        "nums2": [5, 6, 2, 1, 1, 1]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums1": [2, 2, 2, 2, 2, 2],
+        "nums2": [2, 2, 2, 2, 2, 2]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [3, 1, 1, 2, 4, 5],
+        "nums2": [2, 1, 1, 1, 4, 6]
+      },
+      "expected": 7
+    }
+  ]
+}

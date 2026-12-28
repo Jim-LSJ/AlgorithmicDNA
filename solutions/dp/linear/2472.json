@@ -1,0 +1,119 @@
+{
+  "problemId": 2472,
+  "titleSlug": "maximum-number-of-non-overlapping-palindrome-substrings",
+  "title": "Maximum Number of Non-overlapping Palindrome Substrings",
+  "titleZh": "不重疊迴文子字串的最大數目",
+  "difficulty": "Hard",
+  "rating": 2013.4,
+  "contest": "Weekly Contest 319",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-non-overlapping-palindrome-substrings/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Dynamic Programming",
+    "Greedy"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "s": "輸入字串",
+    "k": "每個迴文子字串允許的最小長度",
+    "n": "輸入字串的總長度",
+    "dp": "一維前綴動態規劃陣列，記錄前綴 s[:i] 最多可選出的不重疊迴文子字串數目",
+    "i": "目前枚舉的前綴結束位置（不包含索引 i）",
+    "length": "候選迴文子字串的檢查長度，僅需枚舉 k 與 k + 1",
+    "j": "候選迴文子字串的起始索引（i - length）",
+    "sub": "目前擷取檢查的候選子字串 s[j:i]"
+  },
+  "complexity": {
+    "time": "O(n * k)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用前綴型一維線性動態規劃（dp/linear 的 linear_2 變體），結合貪婪長度剪枝性質。定義 dp[i] 為前綴 s[:i] 中最多能選出的不重疊、長度至少為 k 之迴文子字串數目，初始值 dp[0] = 0。關鍵觀察在於：任何長度大於 k + 1 的迴文子字串，將左右兩端字元成對剝除後，必定在內部包含一個長度恰好為 k 或 k + 1 的迴文子字串；將較長的迴文替換為其內部的較短迴文只會縮小所佔區間，絕不會減少可選出的總數目。因此，枚舉每個前綴結尾位置 i 時，除了不選字元 s[i - 1]（直接繼承 dp[i - 1]）之外，內層僅需檢查長度為 k 與 k + 1 的兩個候選起點 j = i - length；若 j >= 0 且 dp[j] + 1 > dp[i]，再驗證 s[j:i] 是否為迴文並更新 dp[i]。每次迴文比對耗時 O(k)，每個位置最多比對兩次，整體時間複雜度為 O(n * k)，空間複雜度為 O(n)。",
+  "entryPoint": "maxPalindromes",
+  "devPreview": [
+    "class Solution:",
+    "    def maxPalindromes(self, s: str, k: int) -> int:",
+    "        n = len(s)",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改以整數陣列記錄前綴 s[:i] 最多可選出的不重疊迴文子字串數目",
+    "",
+    "        for i in range(1, n + 1):",
+    "            dp[i] = dp[i - 1]  # <- [NEW] 預設不以 s[i - 1] 結尾，直接繼承前綴 s[:i - 1] 的最佳解",
+    "            for length in (k, k + 1):  # <- [MOD] 任何長度大於 k + 1 的迴文皆包含長度為 k 或 k + 1 的子迴文，故內層僅需檢查這兩種長度",
+    "                j = i - length",
+    "                if j >= 0 and dp[j] + 1 > dp[i]:",
+    "                    sub = s[j:i]",
+    "                    if sub == sub[::-1]:  # <- [MOD] 檢查候選子字串 s[j:i] 是否為迴文，成立時更新 dp[i] 為 dp[j] + 1",
+    "                        dp[i] = dp[j] + 1",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "class Solution:\n    def maxPalindromes(self, s: str, k: int) -> int:\n        n = len(s)\n        [[mod|dp = [0] * (n + 1)|Track max count of non-overlapping palindromes in prefix s[:i] instead of boolean reachability|改以整數陣列記錄前綴 s[:i] 最多可選出的不重疊迴文子字串數目]]\n\n        for i in range(1, n + 1):\n            [[new|dp[i] = dp[i - 1]|Inherit prefix count when skipping character s[i - 1]|預設不以 s[i - 1] 結尾，直接繼承前綴 s[:i - 1] 的最佳解]]\n            [[mod|for length in (k, k + 1):|Prune candidate lengths to k and k + 1 since any longer palindrome contains one of length k or k + 1|任何長度大於 k + 1 的迴文皆包含長度為 k 或 k + 1 的子迴文，故內層僅需檢查這兩種長度]]\n                j = i - length\n                if j >= 0 and dp[j] + 1 > dp[i]:\n                    sub = s[j:i]\n                    [[mod|if sub == sub[::-1]:|Verify candidate slice s[j:i] is a palindrome before updating dp[i]|檢查候選子字串 s[j:i] 是否為迴文，成立時更新 dp[i] 為 dp[j] + 1]]\n                        dp[i] = dp[j] + 1\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abaccdbbd",
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "adbcda",
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aaaaa",
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abacaba",
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abbaabba",
+        "k": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "racecar",
+        "k": 7
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abccbaabccba",
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "xyzzyxabcba",
+        "k": 4
+      },
+      "expected": 2
+    }
+  ]
+}
