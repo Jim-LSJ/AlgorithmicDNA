@@ -1,0 +1,158 @@
+{
+  "problemId": 2589,
+  "titleSlug": "minimum-time-to-complete-all-tasks",
+  "title": "Minimum Time to Complete All Tasks",
+  "titleZh": "完成所有任務的最少時間",
+  "difficulty": "Hard",
+  "rating": 2380.6,
+  "contest": "Weekly Contest 336",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-time-to-complete-all-tasks/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Stack",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "interval/max-non-overlapping"
+  ],
+  "templateVariant": "patterns/interval/max-non-overlapping_1.py",
+  "variableMapping": {
+    "tasks": "輸入的任務區間陣列，每個元素為 [開始時間, 結束時間, 所需執行秒數]",
+    "active": "記錄各時間點電腦是否處於開機狀態的布林陣列",
+    "total": "累計所有任務完成所需的總開機秒數",
+    "start": "當前任務允許執行的起始時間點",
+    "end": "當前任務允許執行的結束時間點",
+    "duration": "當前任務總共需要的執行秒數",
+    "need": "扣除已開機秒數後，當前任務尚須額外補足的秒數",
+    "t": "由結束時間往回掃描閒置時段的游標時間點"
+  },
+  "complexity": {
+    "time": "O(N log N + N * M)",
+    "space": "O(N + M)"
+  },
+  "summary": "套用最大不重疊區間（Max Non-overlapping Intervals）的右端點貪心排序模板，並將單點覆蓋推廣至每個區間各自需要 duration 個時間點的廣義區間穿刺問題。首先將所有任務依結束時間升序排列，並以布林陣列記錄每個時間點是否已開機。依序處理每個任務時，先統計區間 [start, end] 內已開機的秒數以計算尚缺的執行時間；若仍不足，則從右端點 end 由後往前挑選尚未開機的時間點補齊。由於後續任務的結束時間皆不早於當前任務，優先使用最靠右的時段能最大化與後續任務的重疊機會，確保總開機時間最少。令 N 為任務數、M 為最大結束時間（M <= 2000），時間複雜度為 O(N log N + N * M)，空間複雜度為 O(N + M)；若時間座標範圍極大，亦可改以單調堆疊結合二分搜尋將時間複雜度降至 O(N log N)。",
+  "entryPoint": "findMinimumTime",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findMinimumTime(self, tasks: List[List[int]]) -> int:",
+    "        tasks.sort(key=lambda x: x[1])",
+    "        active = [False] * (tasks[-1][1] + 1)  # <- [MOD] 改用布林陣列記錄各時間點是否開機，取代單一右端點變數",
+    "        total = 0",
+    "        for start, end, duration in tasks:",
+    "            need = duration - sum(active[start:end + 1])  # <- [NEW] 扣除區間內已開機的秒數，求得此任務尚須補足的執行時間",
+    "            t = end  # <- [MOD] 從右端點由後往前貪心補齊開機時間，最大化與後續任務的重疊機會",
+    "            while need > 0:",
+    "                if not active[t]:",
+    "                    active[t] = True  # <- [NEW] 在最晚的閒置時間點啟動電腦，並更新剩餘需求與總開機時數",
+    "                    need -= 1",
+    "                    total += 1",
+    "                t -= 1",
+    "        return total"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def findMinimumTime(self, tasks: List[List[int]]) -> int:\n        tasks.sort(key=lambda x: x[1])\n        [[mod|active = [False] * (tasks[-1][1] + 1)|Track active timestamps in a boolean array instead of a single interval end|改用布林陣列記錄各時間點是否開機，取代單一右端點變數]]\n        total = 0\n        for start, end, duration in tasks:\n            [[new|need = duration - sum(active[start:end + 1])|Subtract already-active seconds within the task range to get remaining required time|扣除區間內已開機的秒數，求得此任務尚須補足的執行時間]]\n            [[mod|t = end|Greedily scan backwards from the right endpoint to maximize overlap with later tasks|從右端點由後往前貪心補齊開機時間，最大化與後續任務的重疊機會]]\n            while need > 0:\n                if not active[t]:\n                    [[new|active[t] = True|Turn on the computer at the latest idle timestamp and update remaining need|在最晚的閒置時間點啟動電腦，並更新剩餘需求與總開機時數]]\n                    need -= 1\n                    total += 1\n                t -= 1\n        return total\n",
+  "testCases": [
+    {
+      "input": {
+        "tasks": [
+          [2, 3, 1],
+          [4, 5, 1],
+          [1, 5, 2]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "tasks": [
+          [1, 3, 2],
+          [2, 5, 3],
+          [5, 6, 2]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "tasks": [
+          [1, 1, 1]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "tasks": [
+          [1, 10, 10]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "tasks": [
+          [1, 2, 1],
+          [3, 4, 1],
+          [5, 6, 1]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "tasks": [
+          [1, 6, 2],
+          [2, 5, 2],
+          [3, 4, 2]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "tasks": [
+          [1, 5, 1],
+          [1, 5, 3],
+          [1, 5, 2]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "tasks": [
+          [1, 4, 2],
+          [2, 4, 2],
+          [3, 4, 1],
+          [4, 7, 3]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "tasks": [
+          [5, 10, 4],
+          [1, 6, 3],
+          [3, 8, 2],
+          [7, 12, 3]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "tasks": [
+          [1, 3, 3],
+          [2, 4, 2],
+          [3, 5, 3]
+        ]
+      },
+      "expected": 5
+    }
+  ]
+}
