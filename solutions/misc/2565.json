@@ -1,0 +1,114 @@
+{
+  "problemId": 2565,
+  "titleSlug": "subsequence-with-the-minimum-score",
+  "title": "Subsequence With the Minimum Score",
+  "titleZh": "最少得分子序列",
+  "difficulty": "Hard",
+  "rating": 2432.4,
+  "contest": "Weekly Contest 332",
+  "leetcodeUrl": "https://leetcode.com/problems/subsequence-with-the-minimum-score/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "目標母字串，需從中尋找子序列",
+    "t": "待刪除部分字元以成為母字串子序列的字串",
+    "n": "母字串的長度",
+    "m": "待匹配字串的長度",
+    "suffix": "後綴匹配陣列，記錄母字串各起始索引往後所能匹配的最左後綴起點",
+    "j": "指向待匹配字串的雙指標索引，先用於後綴匹配再用於前綴匹配",
+    "i": "遍歷母字串的當前索引",
+    "ans": "目前找到的最小刪除區間長度"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n)"
+  },
+  "summary": "由於得分定義為 right - left + 1，刪除區間 [left, right] 內所有字元與僅刪除端點加上部分內部字元的得分完全相同，且刪除整個連續區間更有利於剩餘部分成為 s 的子序列，因此本題等價於：從 t 中移除最短的連續子字串（可為空），使剩下的前綴與後綴串接後為 s 的子序列。我們採用前後綴分解搭配雙指標求解：先由右至左掃描 s，預處理陣列 suffix，使 suffix[i] 表示讓 t[j:] 成為 s[i:] 子序列的最小索引 j（初始 suffix[n] = m）。此時若不匹配任何前綴，最小刪除長度為 suffix[0]，故初始化 ans = suffix[0]。接著由左至右遍歷 s，維護目前已在 s[:i + 1] 中匹配到的最長前綴長度 j：每當 s[i] == t[j] 便推進 j，若 j == m 代表完整 t 已是 s 的子序列，直接回傳 0；否則將分割點設於 i + 1，使前綴 t[:j] 對應 s[:i + 1]、後綴 t[suffix[i + 1]:] 對應 s[i + 1:]，需要刪除的區間長度即為 max(0, suffix[i + 1] - j)，即時更新最小值 ans。設 n 與 m 分別為 s 與 t 的長度，兩次線性掃描的時間複雜度為 O(n + m)，suffix 陣列佔用 O(n) 空間。",
+  "entryPoint": "minimumScore",
+  "devPreview": [
+    "class Solution:",
+    "    def minimumScore(self, s: str, t: str) -> int:",
+    "        n, m = len(s), len(t)",
+    "        suffix = [m] * (n + 1)  # <- [NEW] 預處理各後綴可匹配的最左起點索引，預設為 m 表示空後綴",
+    "        j = m",
+    "        for i in range(n - 1, -1, -1):",
+    "            if j > 0 and s[i] == t[j - 1]:  # <- [NEW] 由右至左貪心匹配待匹配字串的字元，儘量向左延伸後綴",
+    "                j -= 1",
+    "            suffix[i] = j",
+    "        ans = suffix[0]  # <- [NEW] 初始化答案為不取前綴、僅保留最長後綴時需刪除的前綴長度",
+    "        j = 0",
+    "        for i in range(n):",
+    "            if s[i] == t[j]:",
+    "                j += 1",
+    "                if j == m:  # <- [NEW] 若完整待匹配字串皆已匹配為子序列，不需刪除任何字元直接回傳 0",
+    "                    return 0",
+    "            ans = min(ans, max(0, suffix[i + 1] - j))  # <- [NEW] 枚舉分割點，以目前前綴長度與右側最短後綴起點計算刪除長度並更新最小值",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def minimumScore(self, s: str, t: str) -> int:\n        n, m = len(s), len(t)\n        [[new|suffix = [m] * (n + 1)|Precompute smallest suffix start index in t matchable by each suffix of s|預處理各後綴可匹配的最左起點索引，預設為 m 表示空後綴]]\n        j = m\n        for i in range(n - 1, -1, -1):\n            [[new|if j > 0 and s[i] == t[j - 1]:|Greedily match characters of t from right to left to extend the suffix|由右至左貪心匹配待匹配字串的字元，儘量向左延伸後綴]]\n                j -= 1\n            suffix[i] = j\n        [[new|ans = suffix[0]|Initialize answer with deleting prefix before the longest matched suffix|初始化答案為不取前綴、僅保留最長後綴時需刪除的前綴長度]]\n        j = 0\n        for i in range(n):\n            if s[i] == t[j]:\n                j += 1\n                [[new|if j == m:|Return 0 immediately once all of t is matched as a subsequence|若完整待匹配字串皆已匹配為子序列，不需刪除任何字元直接回傳 0]]\n                    return 0\n            [[new|ans = min(ans, max(0, suffix[i + 1] - j))|Combine prefix length j with suffix[i + 1] at split point i + 1|枚舉分割點，以目前前綴長度與右側最短後綴起點計算刪除長度並更新最小值]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abacaba",
+        "t": "bzaa"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "cde",
+        "t": "xyz"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abacaba",
+        "t": "baa"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "t": "a"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "t": "b"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abxyzcd",
+        "t": "abqqqcd"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abxyzcd",
+        "t": "qqqcd"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abxyzcd",
+        "t": "abqqq"
+      },
+      "expected": 3
+    }
+  ]
+}

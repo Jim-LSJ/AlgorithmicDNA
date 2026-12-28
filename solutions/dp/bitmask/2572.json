@@ -1,0 +1,215 @@
+{
+  "problemId": 2572,
+  "titleSlug": "count-the-number-of-square-free-subsets",
+  "title": "Count the Number of Square-Free Subsets",
+  "titleZh": "無平方子集計數",
+  "difficulty": "Medium",
+  "rating": 2419.6,
+  "contest": "Weekly Contest 333",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-square-free-subsets/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Number Theory",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列，元素值介於 1 至 30",
+    "MOD": "題目指定的取模常數 10^9 + 7",
+    "primes": "30 以內的 10 個質數陣列，對應位元遮罩的 10 個位元",
+    "freq": "紀錄每個數值在輸入陣列中出現次數的計數器",
+    "dp": "一維動態規劃陣列，記錄各質因數集合對應的無平方子集方案數",
+    "num": "目前枚舉的候選數值（範圍 2 至 30）",
+    "cnt": "目前候選數值在輸入陣列中的出現次數",
+    "num_mask": "目前候選數值所含質因數對應的位元遮罩",
+    "is_square_free": "布林旗標，標記目前數值本身是否為無平方數",
+    "i": "質數陣列的索引，同時代表對應的位元位置",
+    "p": "目前檢查的質因數",
+    "mask": "目前已選取質因數集合的位元遮罩狀態"
+  },
+  "complexity": {
+    "time": "O(n + U * 2^P)",
+    "space": "O(U + 2^P)"
+  },
+  "summary": "由於陣列元素值不超過 30，所有可能出現的質因數僅有 10 個（2, 3, 5, 7, 11, 13, 17, 19, 23, 29），因此可將子集乘積所包含的質因數集合壓縮為長度 10 的位元遮罩（狀態數 2^10 = 1024），並以位元遮罩動態規劃（Bitmask DP）求解。首先統計各數值的出現次數 freq；對於數值 1，選取任意個 1 都不會引入任何質因數，因此將空遮罩狀態初始化為 dp[0] = 2^freq[1] mod (10^9 + 7)。接著枚舉數值 num = 2..30：若 num 可被任一質數平方整除，則不可能出現在任何無平方子集中而直接略過；否則計算其質因數遮罩 num_mask。由於每個大於 1 的數值在同一個無平方子集中最多只能選取一次，我們對 mask 由 1023 倒序遍歷至 0 進行 0-1 背包計數轉移：當 (mask & num_mask) == 0 時，表示兩者質因數無交集，將 dp[mask] * freq[num] 累加至 dp[mask + num_mask] 並取模。最終將所有狀態加總並減去 1（扣除空子集）即為答案。令 U = 30 為值域上限、P = 10 為質數個數，時間複雜度為 O(n + U * 2^P)，空間複雜度為 O(U + 2^P)。",
+  "entryPoint": "squareFreeSubsets",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def squareFreeSubsets(self, nums: List[int]) -> int:",
+    "        MOD = 10**9 + 7",
+    "        primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]  # <- [NEW] 列出 30 以內的 10 個質數作為位元遮罩的 10 個維度",
+    "        freq = Counter(nums)  # <- [NEW] 統計各數值出現次數，以便在狀態轉移時批次計算相同數值的選法",
+    "        dp = [0] * (1 << len(primes))  # <- [MOD] 改用由下而上的一維位元遮罩動態規劃陣列統計各質因數集合的子集數",
+    "        dp[0] = pow(2, freq[1], MOD)  # <- [NEW] 以 2 的 freq[1] 次方初始化空遮罩，因任意數量的 1 皆不影響無平方性質",
+    "",
+    "        for num in range(2, 31):",
+    "            cnt = freq[num]",
+    "            if cnt == 0:",
+    "                continue",
+    "            num_mask = 0",
+    "            is_square_free = True",
+    "            for i, p in enumerate(primes):",
+    "                if num % (p * p) == 0:  # <- [NEW] 若數值可被某質數平方整除則直接略過，因其無法出現在無平方子集中",
+    "                    is_square_free = False",
+    "                    break",
+    "                if num % p == 0:",
+    "                    num_mask += 1 << i",
+    "            if not is_square_free:",
+    "                continue",
+    "            for mask in range((1 << len(primes)) - 1, -1, -1):  # <- [MOD] 由大到小倒序遍歷位元遮罩以執行 0-1 背包轉移，確保每個大於 1 的數值最多選取一次",
+    "                if (mask & num_mask) == 0:",
+    "                    dp[mask + num_mask] = (dp[mask + num_mask] + dp[mask] * cnt) % MOD  # <- [MOD] 當質因數遮罩無交集時，將當前方案數乘以該數值出現次數並累加至合併狀態",
+    "",
+    "        return (sum(dp) - 1) % MOD  # <- [MOD] 加總所有質因數遮罩狀態的方案數，並扣除 1 以排除空子集"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def squareFreeSubsets(self, nums: List[int]) -> int:\n        MOD = 10**9 + 7\n        [[new|primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]|List the 10 primes up to 30 as the 10 bitmask dimensions|列出 30 以內的 10 個質數作為位元遮罩的 10 個維度]]\n        [[new|freq = Counter(nums)|Count occurrences of each value to batch identical elements during DP transitions|統計各數值出現次數，以便在狀態轉移時批次計算相同數值的選法]]\n        [[mod|dp = [0] * (1 << len(primes))|Use bottom-up 1D bitmask DP table to count subsets per used-prime mask instead of top-down min-cost recursion|改用由下而上的一維位元遮罩動態規劃陣列統計各質因數集合的子集數]]\n        [[new|dp[0] = pow(2, freq[1], MOD)|Initialize empty prime mask with 2^freq[1] ways since any subset of 1s is square-free|以 2 的 freq[1] 次方初始化空遮罩，因任意數量的 1 皆不影響無平方性質]]\n\n        for num in range(2, 31):\n            cnt = freq[num]\n            if cnt == 0:\n                continue\n            num_mask = 0\n            is_square_free = True\n            for i, p in enumerate(primes):\n                [[new|if num % (p * p) == 0:|Skip numbers divisible by a prime square since they can never belong to a square-free subset|若數值可被某質數平方整除則直接略過，因其無法出現在無平方子集中]]\n                    is_square_free = False\n                    break\n                if num % p == 0:\n                    num_mask += 1 << i\n            if not is_square_free:\n                continue\n            [[mod|for mask in range((1 << len(primes)) - 1, -1, -1):|Iterate masks in descending order for 0-1 knapsack counting so each value >= 2 is used at most once|由大到小倒序遍歷位元遮罩以執行 0-1 背包轉移，確保每個大於 1 的數值最多選取一次]]\n                if (mask & num_mask) == 0:\n                    [[mod|dp[mask + num_mask] = (dp[mask + num_mask] + dp[mask] * cnt) % MOD|Accumulate valid subset counts weighted by element frequency whenever prime masks are disjoint|當質因數遮罩無交集時，將當前方案數乘以該數值出現次數並累加至合併狀態]]\n\n        [[mod|return (sum(dp) - 1) % MOD|Sum counts across all prime-factor bitmasks and subtract 1 to exclude the empty subset|加總所有質因數遮罩狀態的方案數，並扣除 1 以排除空子集]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          4,
+          4,
+          5
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 31
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          8,
+          9,
+          12,
+          25
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          5,
+          6
+        ]
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          3,
+          3,
+          6
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29
+        ]
+      },
+      "expected": 1023
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          10,
+          15,
+          30,
+          1,
+          1
+        ]
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          5
+        ]
+      },
+      "expected": 589934535
+    }
+  ]
+}

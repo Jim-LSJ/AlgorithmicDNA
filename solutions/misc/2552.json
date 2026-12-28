@@ -1,0 +1,114 @@
+{
+  "problemId": 2552,
+  "titleSlug": "count-increasing-quadruplets",
+  "title": "Count Increasing Quadruplets",
+  "titleZh": "統計上升四元組",
+  "difficulty": "Hard",
+  "rating": 2432.7,
+  "contest": "Weekly Contest 330",
+  "leetcodeUrl": "https://leetcode.com/problems/count-increasing-quadruplets/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Binary Indexed Tree",
+    "Enumeration",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的 1 到 n 排列陣列",
+    "n": "陣列長度",
+    "cnt3": "記錄以索引 j 為中間高點且符合 132 模式的三元組數量",
+    "ans": "符合 1324 模式的上升四元組總數",
+    "idx": "外層掃描的右側元素索引，同時充當 l 或 k",
+    "cur": "當前右側索引對應的數值",
+    "less_cnt": "在索引 j 左側且數值小於 cur 的元素個數",
+    "j": "內層枚舉的中間元素索引"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "題目要求統計所有滿足 i < j < k < l 且 nums[i] < nums[k] < nums[j] < nums[l] 的 1324 模式四元組數量。透過一維動態規劃維護陣列 cnt3，其中 cnt3[j] 表示在當前已掃描範圍內，以索引 j 為高點且滿足 i < j < k 與 nums[i] < nums[k] < nums[j] 的 132 三元組個數。外層由左至右枚舉右側索引 idx（數值為 cur），並在內層維護變數 less_cnt 記錄 j 左側小於 cur 的元素數量。掃描每個 j < idx 時：若 nums[j] < cur，則 idx 可作為 l 與所有已累計於 cnt3[j] 的 132 三元組配對成合法的 1324 四元組，將 cnt3[j] 累加至 ans 並遞增 less_cnt；反之由於輸入為排列必有 nums[j] > cur，此時 idx 可作為 k 與 j 及左側 less_cnt 個較小元素組成新的 132 三元組，將 less_cnt 累加至 cnt3[j]。最終回傳 ans，時間複雜度為 O(n^2)，額外空間複雜度為 O(n)。",
+  "entryPoint": "countQuadruplets",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countQuadruplets(self, nums: List[int]) -> int:",
+    "        n = len(nums)",
+    "        cnt3 = [0] * n  # <- [NEW] 以 cnt3[j] 記錄在 idx 之前且以 j 為高點的 132 三元組數量",
+    "        ans = 0",
+    "        for idx in range(n):",
+    "            less_cnt = 0",
+    "            cur = nums[idx]",
+    "            for j in range(idx):",
+    "                if nums[j] < cur:",
+    "                    ans += cnt3[j]  # <- [NEW] 當 nums[j] < cur 時，idx 作為 l 與 j 的 132 三元組組成 1324 四元組",
+    "                    less_cnt += 1",
+    "                else:",
+    "                    cnt3[j] += less_cnt  # <- [NEW] 當 nums[j] > cur 時，idx 作為 k 與 j 及左側 less_cnt 個較小元素組成新 132 三元組",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countQuadruplets(self, nums: List[int]) -> int:\n        n = len(nums)\n        [[new|cnt3 = [0] * n|cnt3[j] tracks count of 132 triples (i, j, k) ending before idx|以 cnt3[j] 記錄在 idx 之前且以 j 為高點的 132 三元組數量]]\n        ans = 0\n        for idx in range(n):\n            less_cnt = 0\n            cur = nums[idx]\n            for j in range(idx):\n                if nums[j] < cur:\n                    [[new|ans += cnt3[j]|When nums[j] < cur, idx completes 132 triples at j into 1324 quadruplets|當 nums[j] < cur 時，idx 作為 l 與 j 的 132 三元組組成 1324 四元組]]\n                    less_cnt += 1\n                else:\n                    [[new|cnt3[j] += less_cnt|When nums[j] > cur, idx acts as k forming new 132 triples with j and less_cnt smaller elements on the left|當 nums[j] > cur 時，idx 作為 k 與 j 及左側 less_cnt 個較小元素組成新 132 三元組]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 3, 2, 4, 5]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [4, 3, 2, 1]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 3, 2, 4]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [2, 5, 3, 1, 4]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 4, 3, 2, 5, 6]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [1, 5, 2, 6, 3, 7, 4, 8]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [3, 1, 5, 2, 6, 4, 8, 7]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "nums": [2, 1, 4, 3, 6, 5, 8, 7]
+      },
+      "expected": 16
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "problemId": 2532,
+  "titleSlug": "time-to-cross-a-bridge",
+  "title": "Time to Cross a Bridge",
+  "titleZh": "過橋的時間",
+  "difficulty": "Hard",
+  "rating": 2588.9,
+  "contest": "Weekly Contest 327",
+  "leetcodeUrl": "https://leetcode.com/problems/time-to-cross-a-bridge/",
+  "officialTags": [
+    "Array",
+    "Heap (Priority Queue)",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "待搬運的箱子總數",
+    "k": "參與搬運的工人總數",
+    "time": "每位工人四階段耗時的二維陣列",
+    "wait_left": "左岸等待過橋工人的最小堆積（以負效率排序）",
+    "wait_right": "右岸等待過橋工人的最小堆積（以負效率排序）",
+    "work_left": "左岸放置箱子中工人的最小堆積（依完成時間排序）",
+    "work_right": "右岸搬取箱子中工人的最小堆積（依完成時間排序）",
+    "curr_time": "目前模擬經過的分鐘數",
+    "remaining": "尚未指派左岸工人前往搬運的剩餘箱數",
+    "idx": "目前處理的工人索引",
+    "next_time": "橋樑閒置時下一位可過橋工人的最早就緒時間"
+  },
+  "complexity": {
+    "time": "O((n + k) log k)",
+    "space": "O(k)"
+  },
+  "summary": "採用四個最小堆積進行事件驅動模擬：wait_left 與 wait_right 儲存兩岸等待過橋的工人，鍵值為 (-(leftToRight + rightToLeft), -idx)，確保效率最低者（往返耗時總和較大，相同時索引較大）優先彈出；work_left 與 work_right 儲存正在放箱與取箱的工人，鍵值為 (完成時間, idx)。每輪先將完成時間不超過 curr_time 的工人移入對應等待堆積。橋樑空閒時一律優先讓右岸等待工人過橋回左岸，並將其加入 work_left；若右岸無人且仍有未指派箱數（remaining > 0），才讓左岸等待工人過橋往右岸，遞減 remaining 並加入 work_right。若兩側皆無可通行工人，則直接將 curr_time 快轉至 work_right 與（當 remaining > 0 時）work_left 中最早的完成時間。當 remaining 歸零且右岸已無取箱中或等待中的工人時結束迴圈，此時 curr_time 即為最後一個箱子抵達左岸的時間（不需等待放箱完成）。時間複雜度為 O((n + k) log k)，空間複雜度為 O(k)。",
+  "entryPoint": "findCrossingTime",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findCrossingTime(self, n: int, k: int, time: List[List[int]]) -> int:",
+    "        wait_left = [(-(time[i][0] + time[i][2]), -i) for i in range(k)]  # <- [NEW] 以負的往返耗時總和與負索引建構左岸等待堆積，使效率最低者優先",
+    "        heapq.heapify(wait_left)",
+    "        wait_right = []",
+    "        work_left = []",
+    "        work_right = []",
+    "",
+    "        curr_time = 0",
+    "        remaining = n",
+    "",
+    "        while remaining > 0 or work_right or wait_right:  # <- [NEW] 持續模擬直到所有箱子均已指派且右岸工人全數帶箱回到左岸，不等待左岸放箱",
+    "            while work_left and work_left[0][0] <= curr_time:  # <- [NEW] 將左岸已完成放箱的工人移回左岸等待堆積",
+    "                _, idx = heapq.heappop(work_left)",
+    "                heapq.heappush(wait_left, (-(time[idx][0] + time[idx][2]), -idx))",
+    "            while work_right and work_right[0][0] <= curr_time:  # <- [NEW] 將右岸已完成取箱的工人移入右岸等待堆積",
+    "                _, idx = heapq.heappop(work_right)",
+    "                heapq.heappush(wait_right, (-(time[idx][0] + time[idx][2]), -idx))",
+    "",
+    "            if wait_right:  # <- [NEW] 橋樑空閒時一律優先讓右岸效率最低的等待工人過橋返回左岸",
+    "                _, neg_idx = heapq.heappop(wait_right)",
+    "                idx = -neg_idx",
+    "                curr_time += time[idx][2]",
+    "                heapq.heappush(work_left, (curr_time + time[idx][3], idx))",
+    "            elif remaining > 0 and wait_left:  # <- [NEW] 僅在右岸無人且仍有未指派箱數時，才派遣左岸效率最低的工人前往右岸",
+    "                _, neg_idx = heapq.heappop(wait_left)",
+    "                idx = -neg_idx",
+    "                curr_time += time[idx][0]",
+    "                heapq.heappush(work_right, (curr_time + time[idx][1], idx))",
+    "                remaining -= 1",
+    "            else:",
+    "                next_time = float(\"inf\")",
+    "                if work_right:",
+    "                    next_time = min(next_time, work_right[0][0])",
+    "                if remaining > 0 and work_left:",
+    "                    next_time = min(next_time, work_left[0][0])",
+    "                curr_time = int(next_time)  # <- [NEW] 橋樑閒置且無可通行工人時，將時間快轉至最早就緒事件",
+    "",
+    "        return curr_time"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def findCrossingTime(self, n: int, k: int, time: List[List[int]]) -> int:\n        [[new|wait_left = [(-(time[i][0] + time[i][2]), -i) for i in range(k)]|Initialize left waiting heap with negated crossing sum and index so least efficient worker pops first|以負的往返耗時總和與負索引建構左岸等待堆積，使效率最低者優先]]\n        heapq.heapify(wait_left)\n        wait_right = []\n        work_left = []\n        work_right = []\n\n        curr_time = 0\n        remaining = n\n\n        [[new|while remaining > 0 or work_right or wait_right:|Continue until all boxes are dispatched and all right-side workers return to left bank without waiting for putNew|持續模擬直到所有箱子均已指派且右岸工人全數帶箱回到左岸，不等待左岸放箱]]\n            [[new|while work_left and work_left[0][0] <= curr_time:|Move workers who finished putting boxes on the left bank into wait_left|將左岸已完成放箱的工人移回左岸等待堆積]]\n                _, idx = heapq.heappop(work_left)\n                heapq.heappush(wait_left, (-(time[idx][0] + time[idx][2]), -idx))\n            [[new|while work_right and work_right[0][0] <= curr_time:|Move workers who finished picking boxes on the right bank into wait_right|將右岸已完成取箱的工人移入右岸等待堆積]]\n                _, idx = heapq.heappop(work_right)\n                heapq.heappush(wait_right, (-(time[idx][0] + time[idx][2]), -idx))\n\n            [[new|if wait_right:|Prioritize least efficient waiting worker on the right bank to cross left|橋樑空閒時一律優先讓右岸效率最低的等待工人過橋返回左岸]]\n                _, neg_idx = heapq.heappop(wait_right)\n                idx = -neg_idx\n                curr_time += time[idx][2]\n                heapq.heappush(work_left, (curr_time + time[idx][3], idx))\n            [[new|elif remaining > 0 and wait_left:|Dispatch least efficient left-bank worker only when right bank is empty and boxes remain|僅在右岸無人且仍有未指派箱數時，才派遣左岸效率最低的工人前往右岸]]\n                _, neg_idx = heapq.heappop(wait_left)\n                idx = -neg_idx\n                curr_time += time[idx][0]\n                heapq.heappush(work_right, (curr_time + time[idx][1], idx))\n                remaining -= 1\n            else:\n                next_time = float(\"inf\")\n                if work_right:\n                    next_time = min(next_time, work_right[0][0])\n                if remaining > 0 and work_left:\n                    next_time = min(next_time, work_left[0][0])\n                [[new|curr_time = int(next_time)|Advance clock to earliest eligible worker finish time when bridge is idle|橋樑閒置且無可通行工人時，將時間快轉至最早就緒事件]]\n\n        return curr_time\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1,
+        "k": 3,
+        "time": [
+          [1, 1, 2, 1],
+          [1, 1, 3, 1],
+          [1, 1, 4, 1]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 2,
+        "time": [
+          [1, 5, 1, 8],
+          [10, 10, 10, 10]
+        ]
+      },
+      "expected": 37
+    },
+    {
+      "input": {
+        "n": 3,
+        "k": 2,
+        "time": [
+          [1, 9, 1, 8],
+          [10, 10, 10, 10]
+        ]
+      },
+      "expected": 50
+    },
+    {
+      "input": {
+        "n": 1,
+        "k": 1,
+        "time": [
+          [1, 1, 1, 1]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 5,
+        "k": 1,
+        "time": [
+          [2, 3, 4, 5]
+        ]
+      },
+      "expected": 65
+    },
+    {
+      "input": {
+        "n": 2,
+        "k": 4,
+        "time": [
+          [2, 1, 2, 1],
+          [2, 1, 2, 1],
+          [2, 1, 2, 1],
+          [2, 1, 2, 1]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 4,
+        "k": 3,
+        "time": [
+          [1, 10, 1, 1],
+          [1, 10, 1, 1],
+          [1, 10, 1, 1]
+        ]
+      },
+      "expected": 26
+    },
+    {
+      "input": {
+        "n": 6,
+        "k": 2,
+        "time": [
+          [1, 1, 1, 10],
+          [1, 1, 1, 10]
+        ]
+      },
+      "expected": 30
+    }
+  ]
+}

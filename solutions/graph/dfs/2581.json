@@ -1,0 +1,230 @@
+{
+  "problemId": 2581,
+  "titleSlug": "count-number-of-possible-root-nodes",
+  "title": "Count Number of Possible Root Nodes",
+  "titleZh": "統計可能的樹根數目",
+  "difficulty": "Hard",
+  "rating": 2228.3,
+  "contest": "Biweekly Contest 99",
+  "leetcodeUrl": "https://leetcode.com/problems/count-number-of-possible-root-nodes/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "edges": "無向樹的邊清單，每筆 [u, v] 表示兩節點間的無向邊",
+    "guesses": "猜測父子關係的清單，每筆 [u, v] 表示猜測 u 為 v 的父節點",
+    "k": "合法樹根所需命中的最少猜測次數",
+    "n": "樹的節點總數，編號為 0 至 n - 1，對應模板中的 n",
+    "graph": "無向樹的鄰接表，記錄每個節點的所有相鄰節點，對應模板中的 graph",
+    "u": "建圖與建立集合時遍歷的邊或猜測起點",
+    "v": "建圖與建立集合時遍歷的邊或猜測終點",
+    "guess_set": "儲存所有有向猜測 (u, v) 的雜湊集合，提供 O(1) 查詢",
+    "base_correct": "以節點 0 為樹根時命中的猜測總數",
+    "stack": "第一趟迭代式深度優先搜尋使用的堆疊，元素為 (節點, 父節點)",
+    "node": "目前走訪的節點編號，對應模板中的 node",
+    "parent": "目前節點在有根樹中的父節點編號，因樹無環而用以取代模板中的 visited 陣列",
+    "neighbor": "目前節點在鄰接表中的相鄰節點編號，對應模板中的 neighbor",
+    "possible_roots": "命中猜測數至少為 k 的可能樹根總數",
+    "reroot_stack": "第二趟換根迭代式深度優先搜尋使用的堆疊，元素為 (節點, 父節點, 該節點為根時的命中數)",
+    "curr_correct": "目前節點作為樹根時命中的猜測總數",
+    "next_correct": "將樹根從目前節點切換至相鄰子節點後的新命中猜測總數"
+  },
+  "complexity": {
+    "time": "O(n + g)",
+    "space": "O(n + g)"
+  },
+  "summary": "本題採用兩趟迭代式深度優先搜尋（DFS）搭配換根動態規劃（Rerooting DP）。先將所有無向邊建構為鄰接表 graph，並將全部有向猜測 (u, v) 存入雜湊集合 guess_set 以支援 O(1) 查詢。由於樹無環，走訪時以父節點 parent 取代模板中的 visited 陣列防止回走，並改用顯式堆疊實作迭代式 DFS，避免 n 高達 10^5 的鏈狀樹觸發遞迴深度上限。第一趟 DFS 從節點 0 出發，統計以 0 為樹根時所有 (node, neighbor) 命中 guess_set 的次數 base_correct。第二趟換根 DFS 自節點 0 攜帶當前命中數 curr_correct 向下推導：當樹根從 node 移至相鄰節點 neighbor 時，全樹只有 (node, neighbor) 這條邊的父子方向反轉為 (neighbor, node)，因此新命中數 next_correct 僅需減去 (node, neighbor) 是否在 guess_set 中，再加上 (neighbor, node) 是否在 guess_set 中，即可於 O(1) 完成轉移。過程中累計所有滿足 curr_correct >= k 的節點數並回傳。令 g 為猜測筆數，兩趟 DFS 各走訪每個節點與每條邊常數次，時間與空間複雜度皆為 O(n + g)。",
+  "entryPoint": "rootCount",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def rootCount(self, edges: List[List[int]], guesses: List[List[int]], k: int) -> int:",
+    "        n = len(edges) + 1",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        guess_set = {(u, v) for u, v in guesses}  # <- [NEW] 將所有有向猜測存入雜湊集合，支援 O(1) 查詢",
+    "",
+    "        base_correct = 0",
+    "        stack = [(0, -1)]  # <- [MOD] 改用顯式堆疊執行第一趟迭代式 DFS，避免大型鏈狀樹超過遞迴深度上限",
+    "        while stack:",
+    "            node, parent = stack.pop()",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent:  # <- [MOD] 樹無環故以父節點 parent 取代 visited 陣列防止回走",
+    "                    if (node, neighbor) in guess_set:  # <- [NEW] 累計以節點 0 為樹根時命中的父子猜測數",
+    "                        base_correct += 1",
+    "                    stack.append((neighbor, node))",
+    "",
+    "        possible_roots = 0",
+    "        reroot_stack = [(0, -1, base_correct)]  # <- [NEW] 啟動第二趟換根迭代式 DFS，於堆疊中攜帶各節點為根時的命中數",
+    "        while reroot_stack:",
+    "            node, parent, curr_correct = reroot_stack.pop()",
+    "            if curr_correct >= k:  # <- [NEW] 若目前節點作為樹根的命中數達門檻 k，計入可能樹根",
+    "                possible_roots += 1",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent:",
+    "                    next_correct = curr_correct - ((node, neighbor) in guess_set) + ((neighbor, node) in guess_set)  # <- [NEW] 換根轉移：僅反轉 (node, neighbor) 單條邊的方向並以 O(1) 更新命中數",
+    "                    reroot_stack.append((neighbor, node, next_correct))",
+    "",
+    "        return possible_roots"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def rootCount(self, edges: List[List[int]], guesses: List[List[int]], k: int) -> int:\n        n = len(edges) + 1\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[new|guess_set = {(u, v) for u, v in guesses}|Store directed guesses in a hash set for O(1) lookup|將所有有向猜測存入雜湊集合，支援 O(1) 查詢]]\n\n        base_correct = 0\n        [[mod|stack = [(0, -1)]|Use an explicit stack for Pass 1 iterative DFS to avoid recursion limit on deep chains|改用顯式堆疊執行第一趟迭代式 DFS，避免大型鏈狀樹超過遞迴深度上限]]\n        while stack:\n            node, parent = stack.pop()\n            for neighbor in graph[node]:\n                [[mod|if neighbor != parent:|Skip parent instead of tracking a visited array on a tree|樹無環故以父節點 parent 取代 visited 陣列防止回走]]\n                    [[new|if (node, neighbor) in guess_set:|Count directed guesses satisfied when node 0 is the root|累計以節點 0 為樹根時命中的父子猜測數]]\n                        base_correct += 1\n                    stack.append((neighbor, node))\n\n        possible_roots = 0\n        [[new|reroot_stack = [(0, -1, base_correct)]|Start Pass 2 iterative rerooting DFS carrying current correct guess count|啟動第二趟換根迭代式 DFS，於堆疊中攜帶各節點為根時的命中數]]\n        while reroot_stack:\n            node, parent, curr_correct = reroot_stack.pop()\n            [[new|if curr_correct >= k:|Count node as a valid root when at least k guesses hold|若目前節點作為樹根的命中數達門檻 k，計入可能樹根]]\n                possible_roots += 1\n            for neighbor in graph[node]:\n                if neighbor != parent:\n                    [[new|next_correct = curr_correct - ((node, neighbor) in guess_set) + ((neighbor, node) in guess_set)|Reroot transition flipping only edge (node, neighbor) in O(1)|換根轉移：僅反轉 (node, neighbor) 單條邊的方向並以 O(1) 更新命中數]]\n                    reroot_stack.append((neighbor, node, next_correct))\n\n        return possible_roots\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [4, 2]
+        ],
+        "guesses": [
+          [1, 3],
+          [0, 1],
+          [1, 0],
+          [2, 4]
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "guesses": [
+          [1, 0],
+          [3, 4],
+          [2, 1],
+          [3, 2]
+        ],
+        "k": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1]
+        ],
+        "guesses": [
+          [0, 1]
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1]
+        ],
+        "guesses": [
+          [0, 1],
+          [1, 0]
+        ],
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1]
+        ],
+        "guesses": [
+          [0, 1],
+          [1, 0]
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "guesses": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "k": 4
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "guesses": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "guesses": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "k": 0
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "guesses": [
+          [0, 1],
+          [1, 2]
+        ],
+        "k": 3
+      },
+      "expected": 0
+    }
+  ]
+}

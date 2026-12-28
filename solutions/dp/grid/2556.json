@@ -1,0 +1,174 @@
+{
+  "problemId": 2556,
+  "titleSlug": "disconnect-path-in-a-binary-matrix-by-at-most-one-flip",
+  "title": "Disconnect Path in a Binary Matrix by at Most One Flip",
+  "titleZh": "二進位矩陣中翻轉最多一次使路徑不連通",
+  "difficulty": "Medium",
+  "rating": 2368.7,
+  "contest": "Biweekly Contest 97",
+  "leetcodeUrl": "https://leetcode.com/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "patternIds": [
+    "dp/grid"
+  ],
+  "templateVariant": "patterns/dp/grid_1.py",
+  "variableMapping": {
+    "grid": "輸入的 m × n 二進位矩陣，1 代表可通行，0 代表障礙",
+    "m": "矩陣列數",
+    "n": "矩陣欄數",
+    "fwd": "正向網格 DP 表格，記錄是否能由 (0, 0) 僅向右或向下到達 (i, j)",
+    "bwd": "反向網格 DP 表格，記錄是否能由 (i, j) 僅向右或向下到達 (m - 1, n - 1)",
+    "diag_cnt": "各反對角線 i + j 上同時滿足正向與反向可達之有效路徑格數",
+    "i": "目前處理的列索引",
+    "j": "目前處理的欄索引",
+    "d": "中間反對角線編號（範圍 1 至 m + n - 3）"
+  },
+  "complexity": {
+    "time": "O(M * N)",
+    "space": "O(M * N)"
+  },
+  "summary": "套用二維網格動態規劃（2D Grid DP）模板，結合正反向可達性與反對角線計數判斷是否能透過最多翻轉一格使起點與終點不連通。由於每次移動只能向右或向下，任一條由 (0, 0) 至 (m - 1, n - 1) 的路徑必會依序經過每一條反對角線 i + j = d（0 <= d <= m + n - 2）恰好一次。先特判 m + n <= 3（即 1 × 1、1 × 2 或 2 × 1），因起終點不可翻轉且沒有任何中間格，必無法切斷而回傳 False。接著以正向 Grid DP 計算 fwd[i][j]（能否由 (0, 0) 抵達），若終點已不可達則無需翻轉直接回傳 True；再以反向 Grid DP 計算 bwd[i][j]（能否抵達 (m - 1, n - 1)），並統計同時滿足 fwd[i][j] 與 bwd[i][j] 的格子在每條反對角線上的數量 diag_cnt[i + j]。若存在任一中間反對角線 d（1 <= d <= m + n - 3）滿足 diag_cnt[d] <= 1，代表所有合法路徑皆必經該唯一瓶頸格，翻轉它即可切斷連通性；反之若每條中間反對角線皆至少有 2 個有效格，則任翻一格後仍可經由同對角線另一有效格繞道連通。時間與空間複雜度皆為 O(M * N)。",
+  "entryPoint": "isPossibleToCutPath",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def isPossibleToCutPath(self, grid: List[List[int]]) -> bool:",
+    "        m, n = len(grid), len(grid[0])",
+    "        if m + n <= 3:  # <- [NEW] 1x1、1x2、2x1 沒有可翻轉的中間格，起終點永遠連通",
+    "            return False",
+    "        fwd = [[False] * n for _ in range(m)]",
+    "        fwd[0][0] = True",
+    "        for i in range(m):",
+    "            for j in range(n):",
+    "                if grid[i][j] == 1 and (i > 0 and fwd[i - 1][j] or j > 0 and fwd[i][j - 1]):  # <- [MOD] 狀態轉移改為檢查上方或左方正向可達且目前格為 1",
+    "                    fwd[i][j] = True",
+    "        if not fwd[m - 1][n - 1]:  # <- [NEW] 若終點原本即不可達，無需翻轉直接回傳 True",
+    "            return True",
+    "        bwd = [[False] * n for _ in range(m)]",
+    "        bwd[m - 1][n - 1] = True",
+    "        diag_cnt = [0] * (m + n - 1)  # <- [NEW] 統計各反對角線 i + j 上位於合法路徑的格數",
+    "        for i in range(m - 1, -1, -1):",
+    "            for j in range(n - 1, -1, -1):",
+    "                if grid[i][j] == 1 and (i + 1 < m and bwd[i + 1][j] or j + 1 < n and bwd[i][j + 1]):  # <- [MOD] 反向網格 DP 檢查下方或右方能否抵達終點",
+    "                    bwd[i][j] = True",
+    "                if fwd[i][j] and bwd[i][j]:  # <- [NEW] 僅計入同時滿足正向與反向可達的有效路徑格",
+    "                    diag_cnt[i + j] += 1",
+    "        return any(diag_cnt[d] <= 1 for d in range(1, m + n - 2))  # <- [MOD] 任一中間反對角線有效格數不超過 1 時即可靠單次翻轉切斷"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def isPossibleToCutPath(self, grid: List[List[int]]) -> bool:\n        m, n = len(grid), len(grid[0])\n        [[new|if m + n <= 3:|Grids of size 1x1, 1x2, or 2x1 have no flippable intermediate cell|1x1、1x2、2x1 沒有可翻轉的中間格，起終點永遠連通]]\n            return False\n        fwd = [[False] * n for _ in range(m)]\n        fwd[0][0] = True\n        for i in range(m):\n            for j in range(n):\n                [[mod|if grid[i][j] == 1 and (i > 0 and fwd[i - 1][j] or j > 0 and fwd[i][j - 1]):|Transition checks reachability from top or left on passable cells|狀態轉移改為檢查上方或左方正向可達且目前格為 1]]\n                    fwd[i][j] = True\n        [[new|if not fwd[m - 1][n - 1]:|Already disconnected with zero flips if target is unreachable|若終點原本即不可達，無需翻轉直接回傳 True]]\n            return True\n        bwd = [[False] * n for _ in range(m)]\n        bwd[m - 1][n - 1] = True\n        [[new|diag_cnt = [0] * (m + n - 1)|Count valid path cells on each anti-diagonal i + j|統計各反對角線 i + j 上位於合法路徑的格數]]\n        for i in range(m - 1, -1, -1):\n            for j in range(n - 1, -1, -1):\n                [[mod|if grid[i][j] == 1 and (i + 1 < m and bwd[i + 1][j] or j + 1 < n and bwd[i][j + 1]):|Reverse grid DP checks reachability to target from bottom or right|反向網格 DP 檢查下方或右方能否抵達終點]]\n                    bwd[i][j] = True\n                [[new|if fwd[i][j] and bwd[i][j]:|Count only cells lying on at least one valid start-to-end path|僅計入同時滿足正向與反向可達的有效路徑格]]\n                    diag_cnt[i + j] += 1\n        [[mod|return any(diag_cnt[d] <= 1 for d in range(1, m + n - 2))|Can disconnect with at most one flip iff some intermediate anti-diagonal has at most one valid cell|任一中間反對角線有效格數不超過 1 時即可靠單次翻轉切斷]]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1],
+          [1, 0, 0],
+          [1, 1, 1]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1],
+          [1, 0, 1],
+          [1, 1, 1]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [1]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [1],
+          [1]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1, 1, 1]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [1],
+          [1],
+          [1],
+          [1],
+          [1]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1],
+          [1, 1]
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 0],
+          [0, 1]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1, 0],
+          [1, 0, 1, 0],
+          [1, 1, 1, 1],
+          [0, 0, 1, 1]
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1, 1, 1],
+          [1, 0, 0, 1],
+          [1, 0, 0, 1],
+          [1, 1, 1, 1]
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

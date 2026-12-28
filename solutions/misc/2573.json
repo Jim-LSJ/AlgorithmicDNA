@@ -1,0 +1,171 @@
+{
+  "problemId": 2573,
+  "titleSlug": "find-the-string-with-lcp",
+  "title": "Find the String with LCP",
+  "titleZh": "找出對應 LCP 矩陣的字串",
+  "difficulty": "Hard",
+  "rating": 2681.7,
+  "contest": "Weekly Contest 333",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-string-with-lcp/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Dynamic Programming",
+    "Greedy",
+    "Union-Find",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "lcp": "輸入的 n × n 最長共同前綴長度矩陣",
+    "n": "目標字串的長度",
+    "chars": "貪婪建構的字元陣列",
+    "next_char": "下一個可指派的小寫英文字母 ASCII 編碼",
+    "ch": "目前分配給同組字元的小寫英文字母",
+    "expected": "由建構字串推算出的預期 LCP 長度"
+  },
+  "complexity": {
+    "time": "O(N^2)",
+    "space": "O(N)"
+  },
+  "summary": "若存在合法字串對應輸入的 LCP 矩陣，任意兩索引 i 與 j 滿足 lcp[i][j] > 0 的充要條件為兩位置字元相同。為了使字串字典序最小，演算法由左至右掃描索引 i，每當遇見尚未指派字元的位置時，若已用完 'a' 到 'z' 共 26 個小寫字母則直接回傳空字串；否則貪婪指派下一個最小的未用字母，並將所有滿足 lcp[i][j] > 0（j >= i）的位置一併設為該字母。建構完候選字串後，由於輸入矩陣可能違反對稱性、遞移性或邊界長度限制，再以動態規劃遞推式由右下往左上逐格驗證每一對 (i, j)：字元相同時預期 LCP 為 1 加上對角線下一格的值，不同時為 0。若全部相符即串接並回傳結果，否則回傳空字串。時間複雜度為 O(N^2)，空間複雜度為 O(N)。",
+  "entryPoint": "findTheString",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findTheString(self, lcp: List[List[int]]) -> str:",
+    "        n = len(lcp)",
+    "        chars = [\"\"] * n",
+    "        next_char = ord(\"a\")",
+    "        for i in range(n):",
+    "            if chars[i]:",
+    "                continue",
+    "            if next_char > ord(\"z\"):  # <- [NEW] 若需要超過 26 種不同字母則無解",
+    "                return \"\"",
+    "            ch = chr(next_char)  # <- [NEW] 貪婪指派最小的未用字母以確保字典序最小",
+    "            next_char += 1",
+    "            for j in range(i, n):",
+    "                if lcp[i][j] > 0:  # <- [NEW] LCP 大於 0 的位置必須具有相同的起始字元",
+    "                    chars[j] = ch",
+    "        for i in range(n - 1, -1, -1):  # <- [NEW] 由右下往左上逐格驗證建構字串是否完全符合 LCP 矩陣",
+    "            for j in range(n - 1, -1, -1):",
+    "                if chars[i] == chars[j]:",
+    "                    expected = 1 + (lcp[i + 1][j + 1] if i + 1 < n and j + 1 < n else 0)  # <- [NEW] 字元相同時預期 LCP 為對角線下一格加 1",
+    "                else:",
+    "                    expected = 0",
+    "                if lcp[i][j] != expected:  # <- [NEW] 任一格與預期不符即表示輸入矩陣無對應合法字串",
+    "                    return \"\"",
+    "        return \"\".join(chars)"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def findTheString(self, lcp: List[List[int]]) -> str:\n        n = len(lcp)\n        chars = [\"\"] * n\n        next_char = ord(\"a\")\n        for i in range(n):\n            if chars[i]:\n                continue\n            [[new|if next_char > ord(\"z\"):|Return empty string if more than 26 distinct letters are needed|若需要超過 26 種不同字母則無解]]\n                return \"\"\n            [[new|ch = chr(next_char)|Greedily assign the smallest unused letter to minimize lexicographical order|貪婪指派最小的未用字母以確保字典序最小]]\n            next_char += 1\n            for j in range(i, n):\n                [[new|if lcp[i][j] > 0:|Positions with positive LCP must share the same starting character|LCP 大於 0 的位置必須具有相同的起始字元]]\n                    chars[j] = ch\n        [[new|for i in range(n - 1, -1, -1):|Verify the entire LCP matrix bottom-up against the constructed string|由右下往左上逐格驗證建構字串是否完全符合 LCP 矩陣]]\n            for j in range(n - 1, -1, -1):\n                if chars[i] == chars[j]:\n                    [[new|expected = 1 + (lcp[i + 1][j + 1] if i + 1 < n and j + 1 < n else 0)|Matching characters extend the diagonal LCP value by one|字元相同時預期 LCP 為對角線下一格加 1]]\n                else:\n                    expected = 0\n                [[new|if lcp[i][j] != expected:|Any mismatch means no valid string corresponds to the input matrix|任一格與預期不符即表示輸入矩陣無對應合法字串]]\n                    return \"\"\n        return \"\".join(chars)",
+  "testCases": [
+    {
+      "input": {
+        "lcp": [
+          [4, 0, 2, 0],
+          [0, 3, 0, 1],
+          [2, 0, 2, 0],
+          [0, 1, 0, 1]
+        ]
+      },
+      "expected": "abab"
+    },
+    {
+      "input": {
+        "lcp": [
+          [4, 3, 2, 1],
+          [3, 3, 2, 1],
+          [2, 2, 2, 1],
+          [1, 1, 1, 1]
+        ]
+      },
+      "expected": "aaaa"
+    },
+    {
+      "input": {
+        "lcp": [
+          [4, 3, 2, 1],
+          [3, 3, 2, 1],
+          [2, 2, 2, 1],
+          [1, 1, 1, 3]
+        ]
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "lcp": [
+          [1]
+        ]
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "lcp": [
+          [0]
+        ]
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "lcp": [
+          [3, 0, 0],
+          [0, 2, 0],
+          [0, 0, 1]
+        ]
+      },
+      "expected": "abc"
+    },
+    {
+      "input": {
+        "lcp": [
+          [2, 1],
+          [0, 1]
+        ]
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "lcp": [
+          [3, 1, 0],
+          [1, 2, 1],
+          [0, 1, 1]
+        ]
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "lcp": [
+          [4, 0, 2, 0],
+          [0, 3, 0, 0],
+          [2, 0, 2, 0],
+          [0, 0, 0, 1]
+        ]
+      },
+      "expected": ""
+    },
+    {
+      "input": {
+        "lcp": [
+          [7, 0, 1, 0, 3, 0, 1],
+          [0, 6, 0, 0, 0, 2, 0],
+          [1, 0, 5, 0, 1, 0, 1],
+          [0, 0, 0, 4, 0, 0, 0],
+          [3, 0, 1, 0, 3, 0, 1],
+          [0, 2, 0, 0, 0, 2, 0],
+          [1, 0, 1, 0, 1, 0, 1]
+        ]
+      },
+      "expected": "abacaba"
+    }
+  ]
+}

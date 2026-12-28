@@ -1,0 +1,185 @@
+{
+  "problemId": 2538,
+  "titleSlug": "difference-between-maximum-and-minimum-price-sum",
+  "title": "Difference Between Maximum and Minimum Price Sum",
+  "titleZh": "最大價值和與最小價值和的差值",
+  "difficulty": "Hard",
+  "rating": 2398.0,
+  "contest": "Weekly Contest 328",
+  "leetcodeUrl": "https://leetcode.com/problems/difference-between-maximum-and-minimum-price-sum/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "n": "樹的節點總數",
+    "edges": "無向樹的邊列表，每筆元素表示兩相鄰節點",
+    "price": "各節點對應的正整數價值陣列",
+    "graph": "無向樹的鄰接表，對應模板中的圖結構",
+    "u": "建圖時遍歷邊的其中一個端點編號",
+    "v": "建圖時遍歷邊的另一個端點編號",
+    "visited": "記錄各節點是否已拜訪過，對應模板中的拜訪陣列",
+    "parent": "記錄各節點在以節點 0 為根的搜尋樹中之父節點編號",
+    "order": "迭代式深度優先搜尋產生的前序拜訪序列，反轉後即為自底向上後序",
+    "stack": "用於執行迭代式深度優先搜尋的顯式堆疊",
+    "node": "當前正在處理的節點編號",
+    "neighbor": "鄰接表中與當前節點相鄰的節點編號",
+    "max_with_leaf": "各節點向下延伸且保留端點的最大路徑價值和",
+    "max_without_leaf": "各節點向下延伸且移除端點的最大路徑價值和",
+    "ans": "所有根節點選擇中最大與最小路徑價值和差值的全域最大值",
+    "p": "當前節點在搜尋樹中的父節點編號"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "由於所有節點價值 price[i] 皆為正整數，選定任意根節點 root 後，從 root 出發的最小路徑價值和必然是只包含 root 本身的單點路徑（價值和為 price[root]）。因此題目所求的最大成本，等價於在無向樹中找出一條簡單路徑，使其「扣除其中一個端點後的路徑價值總和」達到最大（若 n == 1 則僅有單點路徑，差值為 0）。本解法任選節點 0 為根，先以顯式堆疊執行迭代式深度優先搜尋（避免 n 達 10^5 的鏈狀樹觸發 Python 遞迴深度上限），記錄各節點的父節點 parent 與前序序列 order。接著沿著 reversed(order) 進行自底向上的樹狀動態規劃：對每個節點維護 max_with_leaf[u]（從 u 向下延伸且保留端點的最大路徑和，初值為 price[u]）與 max_without_leaf[u]（從 u 向下延伸且移除端點的最大路徑和，初值為 0）。當子節點 node 向上彙整至父節點 p 時，可將 p 先前已處理分支與當前子樹 node 組合出「保留一端、移除另一端」的候選路徑，以 max_with_leaf[p] + max_without_leaf[node] 與 max_without_leaf[p] + max_with_leaf[node] 更新全域答案 ans，再分別更新 max_with_leaf[p] 與 max_without_leaf[p]。每個節點與每條邊皆僅處理常數次，時間與空間複雜度均為 O(n)。",
+  "entryPoint": "maxOutput",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxOutput(self, n: int, edges: List[List[int]], price: List[int]) -> int:",
+    "        if n == 1:",
+    "            return 0",
+    "",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 依據無向樹的邊列表建立鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        visited = [False] * n",
+    "        parent = [-1] * n  # <- [NEW] 記錄以節點 0 為根的搜尋樹中各節點的父節點",
+    "        order: List[int] = []",
+    "        stack = [0]  # <- [MOD] 改用顯式堆疊實作迭代式 DFS，避免深層鏈狀樹觸發遞迴深度上限",
+    "        visited[0] = True",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            order.append(node)",
+    "            for neighbor in graph[node]:",
+    "                if not visited[neighbor]:",
+    "                    visited[neighbor] = True",
+    "                    parent[neighbor] = node",
+    "                    stack.append(neighbor)",
+    "",
+    "        max_with_leaf = list(price)  # <- [NEW] 初始化各節點向下含端點的最大路徑價值和為自身價值",
+    "        max_without_leaf = [0] * n  # <- [NEW] 初始化各節點向下不含端點的最大路徑價值和為 0",
+    "        ans = 0",
+    "        for node in reversed(order):  # <- [NEW] 反轉前序序列以進行自底向上的樹狀動態規劃",
+    "            p = parent[node]",
+    "            if p == -1:",
+    "                continue",
+    "            ans = max(ans, max_with_leaf[p] + max_without_leaf[node], max_without_leaf[p] + max_with_leaf[node])  # <- [NEW] 結合父節點既有分支與當前子樹，以恰好移除一個端點的路徑和更新答案",
+    "            max_with_leaf[p] = max(max_with_leaf[p], price[p] + max_with_leaf[node])  # <- [NEW] 更新父節點向下含端點的最大路徑價值和",
+    "            max_without_leaf[p] = max(max_without_leaf[p], price[p] + max_without_leaf[node])  # <- [NEW] 更新父節點向下不含端點的最大路徑價值和",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxOutput(self, n: int, edges: List[List[int]], price: List[int]) -> int:\n        if n == 1:\n            return 0\n\n        [[new|graph = [[] for _ in range(n)]|Build undirected adjacency list from tree edges|依據無向樹的邊列表建立鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        visited = [False] * n\n        [[new|parent = [-1] * n|Record each node's parent in the DFS tree rooted at 0|記錄以節點 0 為根的搜尋樹中各節點的父節點]]\n        order: List[int] = []\n        [[mod|stack = [0]|Use explicit stack for iterative DFS to avoid recursion limit on deep chains|改用顯式堆疊實作迭代式 DFS，避免深層鏈狀樹觸發遞迴深度上限]]\n        visited[0] = True\n        while stack:\n            node = stack.pop()\n            order.append(node)\n            for neighbor in graph[node]:\n                if not visited[neighbor]:\n                    visited[neighbor] = True\n                    parent[neighbor] = node\n                    stack.append(neighbor)\n\n        [[new|max_with_leaf = list(price)|Initialize max downward path sum including endpoint to each node's price|初始化各節點向下含端點的最大路徑價值和為自身價值]]\n        [[new|max_without_leaf = [0] * n|Initialize max downward path sum excluding endpoint to 0|初始化各節點向下不含端點的最大路徑價值和為 0]]\n        ans = 0\n        [[new|for node in reversed(order):|Traverse reverse preorder for bottom-up postorder Tree DP|反轉前序序列以進行自底向上的樹狀動態規劃]]\n            p = parent[node]\n            if p == -1:\n                continue\n            [[new|ans = max(ans, max_with_leaf[p] + max_without_leaf[node], max_without_leaf[p] + max_with_leaf[node])|Combine parent's processed branches with child subtree keeping one endpoint excluded|結合父節點既有分支與當前子樹，以恰好移除一個端點的路徑和更新答案]]\n            [[new|max_with_leaf[p] = max(max_with_leaf[p], price[p] + max_with_leaf[node])|Update parent's best downward path sum including endpoint|更新父節點向下含端點的最大路徑價值和]]\n            [[new|max_without_leaf[p] = max(max_without_leaf[p], price[p] + max_without_leaf[node])|Update parent's best downward path sum excluding endpoint|更新父節點向下不含端點的最大路徑價值和]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [3, 4],
+          [3, 5]
+        ],
+        "price": [9, 8, 7, 6, 10, 5]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1],
+          [1, 2]
+        ],
+        "price": [1, 1, 1]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": [],
+        "price": [100000]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [0, 1]
+        ],
+        "price": [10, 3]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "price": [100, 1, 2, 3, 4]
+      },
+      "expected": 104
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3]
+        ],
+        "price": [1, 100000, 99999, 50000]
+      },
+      "expected": 100001
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "price": [5, 1, 10, 2, 8]
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [2, 4],
+          [2, 5],
+          [3, 6]
+        ],
+        "price": [1, 5, 10, 2, 20, 15, 3]
+      },
+      "expected": 37
+    }
+  ]
+}

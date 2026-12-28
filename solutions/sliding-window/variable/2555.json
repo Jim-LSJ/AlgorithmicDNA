@@ -1,0 +1,176 @@
+{
+  "problemId": 2555,
+  "titleSlug": "maximize-win-from-two-segments",
+  "title": "Maximize Win From Two Segments",
+  "titleZh": "兩個線段獲得的最多獎品",
+  "difficulty": "Medium",
+  "rating": 2080.8,
+  "contest": "Biweekly Contest 97",
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-win-from-two-segments/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "prizePositions": "已依非遞減排序的獎品座標陣列",
+    "k": "每條線段允許覆蓋的長度上限",
+    "n": "獎品總數",
+    "dp": "前綴最大值陣列，記錄前 i 個獎品中單一線段最多能覆蓋的數量",
+    "left": "滑動視窗的左邊界索引",
+    "ans": "兩條線段合計最多能獲得的獎品數",
+    "right": "滑動視窗的右邊界索引",
+    "curr": "目前滑動視窗覆蓋的獎品數量"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題給定非遞減排序的獎品座標陣列 prizePositions 與線段長度 k，要求選出兩條長度為 k 的線段以覆蓋最多獎品。雖然兩條線段允許重疊，但在最佳解中，若兩條線段有交集，總可將左側線段所涵蓋的索引區間截斷在右側線段的左邊界之前，轉換為兩個在索引上互不重疊的合法區間而不減少總獎品數。因此可套用可變長度滑動視窗模板（variable_1.py），隨右指標 right 推進並維持 prizePositions[right] - prizePositions[left] <= k，求得每個 right 結尾的最長合法視窗大小 curr = right - left + 1；同時維護前綴最大值陣列 dp，其中 dp[i] 表示索引 0 至 i - 1 範圍內單一線段最多可覆蓋的獎品數。每步以 curr + dp[left] 更新全域答案 ans，並以 max(dp[right], curr) 更新 dp[right + 1]。左右指標各最多遍歷一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "maximizeWin",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximizeWin(self, prizePositions: List[int], k: int) -> int:",
+    "        n = len(prizePositions)",
+    "        dp = [0] * (n + 1)  # <- [NEW] 新增前綴 DP 陣列，記錄索引 i 之前單一線段最多可覆蓋的獎品數",
+    "        left = 0",
+    "        ans = 0",
+    "",
+    "        for right in range(n):",
+    "            # shrink",
+    "            while prizePositions[right] - prizePositions[left] > k:  # <- [MOD] 當視窗左右端點距離超過 k 時收縮左邊界",
+    "                left += 1",
+    "",
+    "            # update",
+    "            curr = right - left + 1",
+    "            ans = max(ans, curr + dp[left])  # <- [MOD] 將目前視窗獎品數與左方不重疊最佳線段相加並更新最大值",
+    "            dp[right + 1] = max(dp[right], curr)  # <- [NEW] 更新截至右邊界為止單一線段可覆蓋的最大獎品數",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximizeWin(self, prizePositions: List[int], k: int) -> int:\n        n = len(prizePositions)\n        [[new|dp = [0] * (n + 1)|Prefix DP array storing the maximum prizes covered by one segment in indices before i|新增前綴 DP 陣列，記錄索引 i 之前單一線段最多可覆蓋的獎品數]]\n        left = 0\n        ans = 0\n\n        for right in range(n):\n            # shrink\n            [[mod|while prizePositions[right] - prizePositions[left] > k:|Shrink window while segment span exceeds length k|當視窗左右端點距離超過 k 時收縮左邊界]]\n                left += 1\n\n            # update\n            curr = right - left + 1\n            [[mod|ans = max(ans, curr + dp[left])|Combine current window size with best non-overlapping segment ending before left|將目前視窗獎品數與左方不重疊最佳線段相加並更新最大值]]\n            [[new|dp[right + 1] = max(dp[right], curr)|Update prefix maximum for single-segment coverage up to right|更新截至右邊界為止單一線段可覆蓋的最大獎品數]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "prizePositions": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          5
+        ],
+        "k": 2
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "prizePositions": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 0
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "prizePositions": [
+          5
+        ],
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "prizePositions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "k": 0
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "prizePositions": [
+          1,
+          2,
+          3,
+          10,
+          11,
+          12,
+          100
+        ],
+        "k": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "prizePositions": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          6
+        ],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "prizePositions": [
+          1,
+          5,
+          10,
+          15,
+          20
+        ],
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "prizePositions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "k": 100
+      },
+      "expected": 10
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "problemId": 2563,
+  "titleSlug": "count-the-number-of-fair-pairs",
+  "title": "Count the Number of Fair Pairs",
+  "titleZh": "統計公平數對的數目",
+  "difficulty": "Medium",
+  "rating": 1720.7,
+  "contest": "Weekly Contest 332",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-fair-pairs/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search",
+    "Sorting"
+  ],
+  "patternIds": [
+    "two-pointers/converging"
+  ],
+  "templateVariant": "patterns/two-pointers/converging_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列，原地排序後順序不影響無序數對之和",
+    "lower": "公平數對兩數之和的下界（含）",
+    "upper": "公平數對兩數之和的上界（含）",
+    "count_le": "輔助函式，計算兩數之和不超過指定上限的數對總數",
+    "limit": "輔助函式接收的數對和上限門檻",
+    "left": "左端對向指標，指向當前配對中較小元素的索引",
+    "right": "右端對向指標，指向當前配對中較大元素的索引",
+    "ans": "累計符合兩數之和不超過上限條件的數對個數"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(1)"
+  },
+  "summary": "採用排序搭配對向收斂雙指標（Converging Two Pointers）與前綴差值技巧求解。由於加法滿足交換律，任意一對相異索引 (i, j) 的兩數之和與陣列原始順序無關，因此可先將 nums 由小到大原地排序。接著將區間計數問題 lower <= nums[i] + nums[j] <= upper 拆解為 count_le(upper) - count_le(lower - 1)，其中輔助函式 count_le(limit) 統計兩數之和不超過 limit 的數對個數：初始化左右對向指標 left = 0 與 right = len(nums) - 1，當 nums[left] + nums[right] <= limit 時，因陣列已排序，nums[left] 與索引區間 [left + 1, right] 內的所有元素之和皆不超過 limit，故直接將 ans 加上 right - left 並右移 left；否則代表目前總和過大，需左移 right 縮小數值。排序耗時 O(n log n)，兩次雙指標掃描各耗時 O(n)，整體時間複雜度為 O(n log n)；除排序內部緩衝外僅使用常數額外變數，額外空間複雜度為 O(1)。",
+  "entryPoint": "countFairPairs",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def countFairPairs(self, nums: List[int], lower: int, upper: int) -> int:",
+    "        nums.sort()  # <- [NEW] 由小到大原地排序，利用單調性進行雙指標計數",
+    "        def count_le(limit: int) -> int:",
+    "            left, right = 0, len(nums) - 1",
+    "            ans = 0",
+    "            while left < right:",
+    "                if nums[left] + nums[right] <= limit:  # <- [MOD] 檢查兩端元素之和是否不超過上限門檻",
+    "                    ans += right - left  # <- [MOD] 累加左端點與區間 [left + 1, right] 構成的所有合法數對",
+    "                    left += 1",
+    "                else:",
+    "                    right -= 1",
+    "            return ans",
+    "        return count_le(upper) - count_le(lower - 1)  # <- [NEW] 以不超過上界減去小於下界的數對數求得區間答案"
+  ],
+  "annotatedCode": "from typing import List\n\nclass Solution:\n    def countFairPairs(self, nums: List[int], lower: int, upper: int) -> int:\n        [[new|nums.sort()|Sort nums ascending to enable monotonic two-pointer counting|由小到大原地排序，利用單調性進行雙指標計數]]\n        def count_le(limit: int) -> int:\n            left, right = 0, len(nums) - 1\n            ans = 0\n            while left < right:\n                [[mod|if nums[left] + nums[right] <= limit:|Check whether the outermost pair sum is within the upper limit|檢查兩端元素之和是否不超過上限門檻]]\n                    [[mod|ans += right - left|Count all valid pairs formed by left with indices in [left + 1, right]|累加左端點與區間 [left + 1, right] 構成的所有合法數對]]\n                    left += 1\n                else:\n                    right -= 1\n            return ans\n        [[new|return count_le(upper) - count_le(lower - 1)|Use prefix-difference counting to isolate pairs within [lower, upper]|以不超過上界減去小於下界的數對數求得區間答案]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          7,
+          4,
+          4,
+          5
+        ],
+        "lower": 3,
+        "upper": 6
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          7,
+          9,
+          2,
+          5
+        ],
+        "lower": 11,
+        "upper": 11
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -7,
+          -5,
+          -7,
+          -5
+        ],
+        "lower": -12,
+        "upper": -12
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "lower": 0,
+        "upper": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "lower": 0,
+        "upper": 10
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "lower": 10,
+        "upper": 20
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          -3,
+          -1,
+          0,
+          2,
+          4
+        ],
+        "lower": -1,
+        "upper": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "lower": 0,
+        "upper": 0
+      },
+      "expected": 6
+    }
+  ]
+}

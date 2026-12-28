@@ -1,0 +1,144 @@
+{
+  "problemId": 2584,
+  "titleSlug": "split-the-array-to-make-coprime-products",
+  "title": "Split the Array to Make Coprime Products",
+  "titleZh": "分割陣列使乘積互質",
+  "difficulty": "Hard",
+  "rating": 2159.5,
+  "contest": "Weekly Contest 335",
+  "leetcodeUrl": "https://leetcode.com/problems/split-the-array-to-make-coprime-products/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Number Theory",
+    "Prime Factorization"
+  ],
+  "patternIds": [
+    "math/prime-gcd"
+  ],
+  "templateVariant": "patterns/math/prime-gcd_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "x": "待進行質因數分解的整數",
+    "factors": "儲存單一元素相異質因數的串列",
+    "d": "試除法枚舉的候選因數",
+    "n": "輸入陣列的長度",
+    "first_pos": "雜湊表，記錄每個質因數首次出現的索引",
+    "right_bound": "陣列，記錄以各索引為起點時必須涵蓋的最遠右邊界",
+    "idx": "目前遍歷到的陣列元素索引",
+    "val": "目前遍歷到的陣列元素數值",
+    "p": "目前元素分解出的相異質因數",
+    "left": "質因數首次出現的左端索引",
+    "max_reach": "貪婪掃描過程中目前前綴必須涵蓋的最遠索引",
+    "i": "由左至右檢查的候選切分索引"
+  },
+  "complexity": {
+    "time": "O(n * sqrt(M))",
+    "space": "O(n)"
+  },
+  "summary": "本題結合質因數分解（對應 math/prime-gcd_1 的 prime_factors 模板）與區間右邊界貪婪掃描，求最小的合法切分索引使前綴與後綴乘積互質。兩個乘積互質等價於前後兩段不共享任何質因數，因此若某個質因數 p 首次出現於索引 left、最後出現於索引 right，則切分點絕不能落在 [left, right - 1] 之間。我們對每個元素進行試除法質因數分解，以 first_pos 記錄各相異質因數首次出現的位置，並將 right_bound[first_pos[p]] 更新為該質因數目前出現的最大索引；數值 1 不含任何質因數，故不會向外延伸右邊界。接著由 0 至 n - 2 掃描候選切分點 i，持續維護前綴必涵蓋的最遠索引 max_reach；一旦 max_reach == i，即表示前綴內所有質因數最晚皆止於 i，立即回傳 i，若掃描結束仍無解則回傳 -1。設 M 為陣列最大值，時間複雜度為 O(n * sqrt(M))，空間複雜度為 O(n)。",
+  "entryPoint": "findValidSplit",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def findValidSplit(self, nums: List[int]) -> int:",
+    "        def prime_factors(x: int) -> List[int]:",
+    "            factors: List[int] = []",
+    "            d = 2",
+    "            while d * d <= x:",
+    "                if x % d == 0:  # <- [MOD] 改為僅記錄相異質因數，避免重複次方造成多餘查表",
+    "                    factors.append(d)",
+    "                    while x % d == 0:",
+    "                        x //= d",
+    "                d += 1",
+    "            if x > 1:",
+    "                factors.append(x)",
+    "            return factors",
+    "",
+    "        n = len(nums)",
+    "        first_pos: Dict[int, int] = {}  # <- [NEW] 記錄每個質因數首次出現的索引位置",
+    "        right_bound = [0] * n  # <- [NEW] 記錄每個起點索引必須連帶涵蓋的最遠右邊界",
+    "        for idx, val in enumerate(nums):",
+    "            for p in prime_factors(val):",
+    "                if p in first_pos:",
+    "                    left = first_pos[p]",
+    "                    if idx > right_bound[left]:",
+    "                        right_bound[left] = idx  # <- [NEW] 將質因數 p 首次出現位置的必涵蓋右邊界延伸至目前索引",
+    "                else:",
+    "                    first_pos[p] = idx",
+    "",
+    "        max_reach = 0",
+    "        for i in range(n - 1):  # <- [NEW] 由左至右掃描 0 到 n - 2 的切分點並維護貪婪最遠覆蓋邊界",
+    "            if right_bound[i] > max_reach:",
+    "                max_reach = right_bound[i]",
+    "            if max_reach == i:  # <- [NEW] 前綴內所有質因數最晚皆止於 i，代表前後綴乘積互質，直接回傳最小切分索引",
+    "                return i",
+    "        return -1"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass Solution:\n    def findValidSplit(self, nums: List[int]) -> int:\n        def prime_factors(x: int) -> List[int]:\n            factors: List[int] = []\n            d = 2\n            while d * d <= x:\n                [[mod|if x % d == 0:|Deduplicate prime factors instead of appending repeated multiplicity|改為僅記錄相異質因數，避免重複次方造成多餘查表]]\n                    factors.append(d)\n                    while x % d == 0:\n                        x //= d\n                d += 1\n            if x > 1:\n                factors.append(x)\n            return factors\n\n        n = len(nums)\n        [[new|first_pos: Dict[int, int] = {}|Record the first index where each prime factor appears|記錄每個質因數首次出現的索引位置]]\n        [[new|right_bound = [0] * n|Track the furthest index that shares a prime factor with index i|記錄每個起點索引必須連帶涵蓋的最遠右邊界]]\n        for idx, val in enumerate(nums):\n            for p in prime_factors(val):\n                if p in first_pos:\n                    left = first_pos[p]\n                    if idx > right_bound[left]:\n                        [[new|right_bound[left] = idx|Extend the interval right bound of prime p from its first occurrence to idx|將質因數 p 首次出現位置的必涵蓋右邊界延伸至目前索引]]\n                else:\n                    first_pos[p] = idx\n\n        max_reach = 0\n        [[new|for i in range(n - 1):|Sweep candidate split points from 0 to n - 2 using greedy interval reach|由左至右掃描 0 到 n - 2 的切分點並維護貪婪最遠覆蓋邊界]]\n            if right_bound[i] > max_reach:\n                max_reach = right_bound[i]\n            [[new|if max_reach == i:|All prime factors in nums[0..i] end at or before i, so prefix and suffix are coprime|前綴內所有質因數最晚皆止於 i，代表前後綴乘積互質，直接回傳最小切分索引]]\n                return i\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [4, 7, 8, 15, 3, 5]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [4, 7, 15, 8, 3, 5]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [1, 1]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 4, 6, 9]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [2, 3, 5, 7, 11]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [999983, 2, 3, 5, 999983]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [2, 4, 8, 16, 32]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [6, 10, 15, 7, 11]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [2, 3, 3]
+      },
+      "expected": 0
+    }
+  ]
+}

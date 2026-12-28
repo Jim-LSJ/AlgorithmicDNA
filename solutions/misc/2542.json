@@ -1,0 +1,124 @@
+{
+  "problemId": 2542,
+  "titleSlug": "maximum-subsequence-score",
+  "title": "Maximum Subsequence Score",
+  "titleZh": "最大子序列的分數",
+  "difficulty": "Medium",
+  "rating": 2056.3,
+  "contest": "Biweekly Contest 96",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-subsequence-score/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums1": "提供加總數值的第一組整數陣列",
+    "nums2": "決定最小值乘數的第二組整數陣列",
+    "k": "必須選取的子序列長度",
+    "pairs": "依第二組數值由大到小排序後的配對清單",
+    "heap": "維護最多 k 個最大第一組數值的最小堆積",
+    "curr_sum": "目前堆積中已選取第一組數值的總和",
+    "ans": "目前找到的最大子序列分數",
+    "n2": "目前走訪元素對應的第二組數值，作為當下最小值乘數",
+    "n1": "目前走訪元素對應的第一組數值"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序搭配最小堆積（Min-Heap）的貪婪演算法。由於分數由已選元素的 nums1 總和與 nums2 最小值相乘決定，我們將 (nums2[i], nums1[i]) 配對後依 nums2 由大到小排序，確保每當走訪到配對 (n2, n1) 時，所有已處理元素的 nums2 值皆大於等於 n2。接著維護一個大小不超過 k 的最小堆積 heap 與目前總和 curr_sum，將 n1 推入堆積並累加至 curr_sum；若堆積元素個數超過 k，便彈出並扣除其中最小的 nums1 值，以保留目前可選集合中最大的 k 個數值。當堆積大小恰好為 k 時，以 curr_sum * n2 更新最大分數 ans。排序耗時 O(n log n)，每個元素最多進出堆積一次共 O(n log k)，總時間複雜度為 O(n log n)，排序配對與堆積的空間複雜度為 O(n)。",
+  "entryPoint": "maxScore",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxScore(self, nums1: List[int], nums2: List[int], k: int) -> int:",
+    "        pairs = sorted(zip(nums2, nums1), reverse=True)  # <- [NEW] 依第二組數值由大到小排序，使每個 n2 成為目前候選集合的最小值下界",
+    "        heap: List[int] = []",
+    "        curr_sum = 0",
+    "        ans = 0",
+    "        for n2, n1 in pairs:",
+    "            heapq.heappush(heap, n1)",
+    "            curr_sum += n1",
+    "            if len(heap) > k:",
+    "                curr_sum -= heapq.heappop(heap)  # <- [NEW] 堆積超過 k 個元素時彈出最小的 n1，保留前 k 大的加總",
+    "            if len(heap) == k:",
+    "                ans = max(ans, curr_sum * n2)  # <- [NEW] 以目前前 k 大總和乘上當下最小乘數 n2 更新最大分數",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def maxScore(self, nums1: List[int], nums2: List[int], k: int) -> int:\n        [[new|pairs = sorted(zip(nums2, nums1), reverse=True)|Sort pairs descending by nums2 so each n2 bounds the current minimum multiplier|依第二組數值由大到小排序，使每個 n2 成為目前候選集合的最小值下界]]\n        heap: List[int] = []\n        curr_sum = 0\n        ans = 0\n        for n2, n1 in pairs:\n            heapq.heappush(heap, n1)\n            curr_sum += n1\n            if len(heap) > k:\n                [[new|curr_sum -= heapq.heappop(heap)|Evict the smallest n1 when heap size exceeds k to keep the top-k sum|堆積超過 k 個元素時彈出最小的 n1，保留前 k 大的加總]]\n            if len(heap) == k:\n                [[new|ans = max(ans, curr_sum * n2)|Update the maximum score with current top-k sum times multiplier n2|以目前前 k 大總和乘上當下最小乘數 n2 更新最大分數]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [1, 3, 3, 2],
+        "nums2": [2, 1, 3, 4],
+        "k": 3
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "nums1": [4, 2, 3, 1, 1],
+        "nums2": [7, 5, 10, 9, 6],
+        "k": 1
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "nums1": [5],
+        "nums2": [8],
+        "k": 1
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "nums1": [2, 1, 14, 12],
+        "nums2": [11, 7, 13, 6],
+        "k": 3
+      },
+      "expected": 168
+    },
+    {
+      "input": {
+        "nums1": [0, 0, 5, 4],
+        "nums2": [10, 9, 0, 0],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [10, 20, 30, 40],
+        "nums2": [5, 5, 5, 5],
+        "k": 2
+      },
+      "expected": 350
+    },
+    {
+      "input": {
+        "nums1": [1, 2, 3, 4],
+        "nums2": [4, 3, 2, 1],
+        "k": 4
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums1": [100000, 100000],
+        "nums2": [100000, 100000],
+        "k": 2
+      },
+      "expected": 20000000000
+    }
+  ]
+}
