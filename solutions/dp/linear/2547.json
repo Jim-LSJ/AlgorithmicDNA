@@ -1,0 +1,193 @@
+{
+  "problemId": 2547,
+  "titleSlug": "minimum-cost-to-split-an-array",
+  "title": "Minimum Cost to Split an Array",
+  "titleZh": "拆分陣列的最小代價",
+  "difficulty": "Hard",
+  "rating": 2020.0,
+  "contest": "Weekly Contest 329",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-split-an-array/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Dynamic Programming",
+    "Counting"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "nums": "輸入整數陣列（元素值介於 0 至 n - 1）",
+    "k": "每個切分子陣列的固定基礎代價",
+    "n": "輸入陣列長度",
+    "dp": "長度為 n + 1 的一維 DP 陣列，dp[i] 表示切分前綴 nums[:i] 的最小總代價",
+    "i": "當前計算的前綴長度（範圍 1 至 n）",
+    "counts": "長度為 n 的頻率陣列，統計子陣列 nums[j:i] 中各數值的出現次數",
+    "trimmed": "目前子陣列 nums[j:i] 移除只出現一次的元素後剩餘的長度",
+    "j": "倒序枚舉的最後一段子陣列起始索引（從 i - 1 遞減至 0）",
+    "val": "當前向左擴展納入子陣列的元素 nums[j]"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維前綴切分動態規劃（dp/linear 的 linear_2 變體），計算將陣列 nums 切分為若干非空子陣列的最小總代價。定義 dp[i] 為切分前綴 nums[:i] 的最小總代價，初始值設為極大值並令基底 dp[0] = 0。枚舉前綴終點 i = 1..n 時，倒序枚舉最後一段子陣列的起點 j = i - 1..0，並利用題目保證 0 <= nums[idx] < n 的性質，以長度為 n 的頻率陣列 counts 與整數變數 trimmed 增量維護子陣列 nums[j:i] 的修剪長度：當元素 val 的計數由 1 增至 2 時，原本唯一與此次新增的兩個元素皆需計入，故 trimmed += 2；當計數大於 2 時，僅新增這一個重複元素，故 trimmed += 1。每次擴展皆以 dp[j] + k + trimmed 嘗試更新 dp[i] 的最小值。最終回傳 dp[n]，時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "minCost",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minCost(self, nums: List[int], k: int) -> int:",
+    "        n = len(nums)",
+    "        dp = [10**18] * (n + 1)  # <- [MOD] 改以極大整數陣列 dp[i] 記錄切分前綴 nums[:i] 的最小總代價，取代布林可達性狀態",
+    "        dp[0] = 0",
+    "",
+    "        for i in range(1, n + 1):",
+    "            counts = [0] * n  # <- [NEW] 以長度為 n 的計數陣列追蹤子陣列 nums[j:i] 中各元素出現次數",
+    "            trimmed = 0",
+    "            for j in range(i - 1, -1, -1):  # <- [MOD] 改由 i - 1 倒序枚舉切分起點 j 至 0，以便 O(1) 增量維護修剪長度 trimmed",
+    "                val = nums[j]",
+    "                counts[val] += 1",
+    "                if counts[val] == 2:  # <- [NEW] 元素首次變成重複時一次補計 2 個長度，超過 2 次後每次僅加 1",
+    "                    trimmed += 2",
+    "                elif counts[val] > 2:",
+    "                    trimmed += 1",
+    "                dp[i] = min(dp[i], dp[j] + k + trimmed)  # <- [MOD] 以 dp[j] 加上最後一段重要性代價 k + trimmed 轉移更新 dp[i] 最小值",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minCost(self, nums: List[int], k: int) -> int:\n        n = len(nums)\n        [[mod|dp = [10**18] * (n + 1)|Store minimum split cost for prefix nums[:i] as integers instead of boolean reachability|改以極大整數陣列 dp[i] 記錄切分前綴 nums[:i] 的最小總代價，取代布林可達性狀態]]\n        dp[0] = 0\n\n        for i in range(1, n + 1):\n            [[new|counts = [0] * n|Track element frequencies in suffix subarray nums[j:i] using a length-n array|以長度為 n 的計數陣列追蹤子陣列 nums[j:i] 中各元素出現次數]]\n            trimmed = 0\n            [[mod|for j in range(i - 1, -1, -1):|Scan split point j backward from i - 1 down to 0 to update trimmed incrementally in O(1)|改由 i - 1 倒序枚舉切分起點 j 至 0，以便 O(1) 增量維護修剪長度 trimmed]]\n                val = nums[j]\n                counts[val] += 1\n                [[new|if counts[val] == 2:|Add 2 to trimmed when a value first becomes duplicated, and 1 for each subsequent occurrence|元素首次變成重複時一次補計 2 個長度，超過 2 次後每次僅加 1]]\n                    trimmed += 2\n                elif counts[val] > 2:\n                    trimmed += 1\n                [[mod|dp[i] = min(dp[i], dp[j] + k + trimmed)|Transition dp[i] by minimizing dp[j] plus the subarray importance cost k + trimmed|以 dp[j] 加上最後一段重要性代價 k + trimmed 轉移更新 dp[i] 最小值]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          3,
+          3
+        ],
+        "k": 2
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          2,
+          1
+        ],
+        "k": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1,
+          2,
+          1
+        ],
+        "k": 5
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "k": 1000000000
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "k": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "k": 1000000000
+      },
+      "expected": 1000000005
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ],
+        "k": 2
+      },
+      "expected": 8
+    }
+  ]
+}
