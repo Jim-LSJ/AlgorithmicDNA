@@ -1,0 +1,132 @@
+{
+  "problemId": 2607,
+  "titleSlug": "make-k-subarray-sums-equal",
+  "title": "Make K-Subarray Sums Equal",
+  "titleZh": "使子陣列元素和相等",
+  "difficulty": "Medium",
+  "rating": 2071.3,
+  "contest": "Biweekly Contest 101",
+  "leetcodeUrl": "https://leetcode.com/problems/make-k-subarray-sums-equal/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Greedy",
+    "Sorting",
+    "Number Theory"
+  ],
+  "patternIds": [
+    "math/prime-gcd"
+  ],
+  "templateVariant": "patterns/math/prime-gcd_2.py",
+  "variableMapping": {
+    "arr": "輸入的環狀正整數陣列",
+    "k": "固定子陣列的長度",
+    "gcd": "歐幾里得輾轉相除法函式，計算兩正整數的最大公因數",
+    "a": "輾轉相除法的第一個整數參數",
+    "b": "輾轉相除法的第二個整數參數",
+    "n": "輸入陣列的長度",
+    "g": "陣列長度與子陣列長度的最大公因數，即獨立等價類的數量",
+    "ans": "使所有長度為 k 的子陣列和相等所需的最少總操作次數",
+    "r": "等價類的餘數起點索引",
+    "group": "屬於同一等價類並完成排序的元素串列",
+    "median": "排序後等價類的中位數，即最小化絕對差總和的目標值",
+    "x": "等價類中目前計算操作次數的單一元素"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題結合歐幾里得最大公因數（math/prime-gcd_2）與中位數貪婪策略。在長度為 n 的環狀陣列中，任意相鄰的兩個長度為 k 的子陣列（起始索引分別為 i 與 (i + 1) % n）重疊了中間 k - 1 個元素，因此所有長度為 k 的子陣列元素和相等的充要條件，即對每個索引 i 皆滿足 arr[i] == arr[(i + k) % n]。依數論性質，從任意索引出發每次前進 k 步並對 n 取餘數所形成的所有環，會將 0 至 n - 1 的索引精確劃分為 g = gcd(n, k) 個彼此獨立的等價類，其中第 r 個等價類對應所有模 g 同餘 r 的位置 arr[r::g]。同一等價類內的所有元素最終必須調整為相同數值，而使一組數值與目標值的絕對差總和（L1 距離）最小的最佳目標值即為該組數值的中位數。演算法以輾轉相除法求出 g 後，依序取出並排序每個等價類 group，取其中位數 median 並累加絕對差總和。排序所有等價類的總時間複雜度為 O(n log(n / g))，上界為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "makeSubKSumEqual",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def makeSubKSumEqual(self, arr: List[int], k: int) -> int:",
+    "        def gcd(a: int, b: int) -> int:",
+    "            return a if b == 0 else gcd(b, a % b)",
+    "",
+    "        n = len(arr)",
+    "        g = gcd(n, k)  # <- [NEW] 以最大公因數將環狀索引劃分為 g 個獨立的等價類",
+    "        ans = 0",
+    "        for r in range(g):",
+    "            group = sorted(arr[r::g])  # <- [NEW] 取出並排序同一等價類 r 中所有必須相等的元素",
+    "            median = group[len(group) // 2]  # <- [NEW] 選取中位數作為最小化絕對差總和的最佳目標值",
+    "            ans += sum(abs(x - median) for x in group)  # <- [NEW] 累加將此等價類所有元素調整至中位數所需的最少操作次數",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def makeSubKSumEqual(self, arr: List[int], k: int) -> int:\n        def gcd(a: int, b: int) -> int:\n            return a if b == 0 else gcd(b, a % b)\n\n        n = len(arr)\n        [[new|g = gcd(n, k)|Partition circular indices into gcd(n, k) independent equivalence classes|以最大公因數將環狀索引劃分為 g 個獨立的等價類]]\n        ans = 0\n        for r in range(g):\n            [[new|group = sorted(arr[r::g])|Extract and sort all elements in equivalence class r that must become equal|取出並排序同一等價類 r 中所有必須相等的元素]]\n            [[new|median = group[len(group) // 2]|Choose the median as the optimal target minimizing L1 distance|選取中位數作為最小化絕對差總和的最佳目標值]]\n            [[new|ans += sum(abs(x - median) for x in group)|Accumulate minimum operations needed to equalize this equivalence class|累加將此等價類所有元素調整至中位數所需的最少操作次數]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [1, 4, 1, 3],
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr": [2, 5, 5, 7],
+        "k": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "arr": [1, 100, 50, 999],
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [1, 2, 10],
+        "k": 1
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "arr": [42],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [1, 10, 2, 20, 3, 30],
+        "k": 4
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "arr": [5, 1, 9, 5, 8, 2],
+        "k": 3
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "arr": [7, 7, 7, 7, 7],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr": [1, 1000000000, 1, 1000000000, 1],
+        "k": 2
+      },
+      "expected": 1999999998
+    },
+    {
+      "input": {
+        "arr": [10, 1, 4, 8, 2],
+        "k": 3
+      },
+      "expected": 15
+    }
+  ]
+}

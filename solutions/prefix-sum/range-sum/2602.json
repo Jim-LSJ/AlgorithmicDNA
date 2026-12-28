@@ -1,0 +1,133 @@
+{
+  "problemId": 2602,
+  "titleSlug": "minimum-operations-to-make-all-array-elements-equal",
+  "title": "Minimum Operations to Make All Array Elements Equal",
+  "titleZh": "使陣列元素全部相等的最少操作次數",
+  "difficulty": "Medium",
+  "rating": 1903.2,
+  "contest": "Weekly Contest 338",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-operations-to-make-all-array-elements-equal/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sorting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列（原地遞增排序後供二分搜尋與前綴和查詢）",
+    "queries": "查詢陣列，每個元素代表欲將整個陣列調整為相同的目標值",
+    "n": "輸入陣列的長度",
+    "prefix": "1-indexed 前綴和陣列，記錄排序後前若干個元素的總和",
+    "i": "建立前綴和時遍歷排序後陣列的 0-indexed 索引",
+    "num": "當前遍歷到的排序後元素值",
+    "res": "儲存每筆查詢最少操作次數的結果陣列",
+    "q": "當前查詢的目標數值",
+    "idx": "排序後第一個大於等於目標值的索引切分點",
+    "left_ops": "左側所有小於目標值的元素遞增至目標值的總操作次數",
+    "right_ops": "右側所有大於等於目標值的元素遞減至目標值的總操作次數"
+  },
+  "complexity": {
+    "time": "O((n + m) log n)",
+    "space": "O(n)"
+  },
+  "summary": "每次查詢目標值 q 時，將所有元素調整為 q 的最少操作次數即為總絕對距離 sum(|nums[i] - q|)。為了去除絕對值並避免逐筆查詢都以 O(n) 掃描整個陣列，先將 nums 原地遞增排序，再依 1D 前綴和範本建立長度為 n + 1 的前綴和陣列 prefix。處理查詢 q 時，透過 bisect_left(nums, q) 在 O(log n) 時間找到切分索引 idx，將陣列分為兩段：左側 idx 個元素皆小於 q，區間和為 prefix[idx]，需增加的總次數為 q * idx - prefix[idx]；右側 n - idx 個元素皆大於等於 q，區間和為 prefix[n] - prefix[idx]，需減少的總次數為 (prefix[n] - prefix[idx]) - q * (n - idx)。兩者相加即為該筆查詢的答案。整體時間複雜度為 O((n + m) log n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "minOperations",
+  "devPreview": [
+    "from bisect import bisect_left",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperations(self, nums: List[int], queries: List[int]) -> List[int]:",
+    "        nums.sort()  # <- [NEW] 先排序陣列，使小於與大於等於查詢值的元素各自形成連續區間",
+    "        n = len(nums)",
+    "        prefix = [0] * (n + 1)",
+    "        for i, num in enumerate(nums):",
+    "            prefix[i + 1] = prefix[i] + num",
+    "",
+    "        res = []",
+    "        for q in queries:",
+    "            idx = bisect_left(nums, q)  # <- [NEW] 二分搜尋切分點，將小於 q 與大於等於 q 的元素分成左右兩段",
+    "            left_ops = q * idx - prefix[idx]  # <- [MOD] 利用前綴和在 O(1) 計算所有小於 q 的元素需增加的總次數",
+    "            right_ops = (prefix[n] - prefix[idx]) - q * (n - idx)  # <- [MOD] 利用區間和 prefix[n] - prefix[idx] 計算大於等於 q 的元素需減少的總次數",
+    "            res.append(left_ops + right_ops)",
+    "        return res"
+  ],
+  "annotatedCode": "from bisect import bisect_left\nfrom typing import List\n\n\nclass Solution:\n    def minOperations(self, nums: List[int], queries: List[int]) -> List[int]:\n        [[new|nums.sort()|Sort nums so elements below and above each query form contiguous ranges|先排序陣列，使小於與大於等於查詢值的元素各自形成連續區間]]\n        n = len(nums)\n        prefix = [0] * (n + 1)\n        for i, num in enumerate(nums):\n            prefix[i + 1] = prefix[i] + num\n\n        res = []\n        for q in queries:\n            [[new|idx = bisect_left(nums, q)|Binary search the split index separating elements < q from >= q|二分搜尋切分點，將小於 q 與大於等於 q 的元素分成左右兩段]]\n            [[mod|left_ops = q * idx - prefix[idx]|Use prefix sum to compute total increments for all elements < q in O(1)|利用前綴和在 O(1) 計算所有小於 q 的元素需增加的總次數]]\n            [[mod|right_ops = (prefix[n] - prefix[idx]) - q * (n - idx)|Use range sum prefix[n] - prefix[idx] for total decrements of elements >= q|利用區間和 prefix[n] - prefix[idx] 計算大於等於 q 的元素需減少的總次數]]\n            res.append(left_ops + right_ops)\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [3, 1, 6, 8],
+        "queries": [1, 5]
+      },
+      "expected": [14, 10]
+    },
+    {
+      "input": {
+        "nums": [2, 9, 6, 3],
+        "queries": [10]
+      },
+      "expected": [20]
+    },
+    {
+      "input": {
+        "nums": [5],
+        "queries": [1, 5, 10]
+      },
+      "expected": [4, 0, 5]
+    },
+    {
+      "input": {
+        "nums": [4, 4, 4, 4],
+        "queries": [1, 4, 7]
+      },
+      "expected": [12, 0, 12]
+    },
+    {
+      "input": {
+        "nums": [2, 2, 5, 5, 5, 9],
+        "queries": [1, 2, 3, 5, 9, 10]
+      },
+      "expected": [22, 16, 14, 10, 26, 32]
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5],
+        "queries": [3, 1, 5]
+      },
+      "expected": [6, 10, 10]
+    },
+    {
+      "input": {
+        "nums": [10, 8, 6, 4, 2],
+        "queries": [6, 1, 12]
+      },
+      "expected": [12, 25, 30]
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1, 1000000000, 1],
+        "queries": [1, 500000000, 1000000000]
+      },
+      "expected": [1999999998, 1999999998, 1999999998]
+    },
+    {
+      "input": {
+        "nums": [7, 1, 4],
+        "queries": [4, 4, 1, 7, 4]
+      },
+      "expected": [6, 6, 9, 9, 6]
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 1, 100],
+        "queries": [1, 2, 50, 100]
+      },
+      "expected": [99, 102, 246, 396]
+    }
+  ]
+}
