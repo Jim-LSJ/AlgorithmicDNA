@@ -1,0 +1,113 @@
+{
+  "problemId": 2559,
+  "titleSlug": "count-vowel-strings-in-ranges",
+  "title": "Count Vowel Strings in Ranges",
+  "titleZh": "統計範圍內的母音字串數",
+  "difficulty": "Medium",
+  "rating": 1435.0,
+  "contest": "Weekly Contest 331",
+  "leetcodeUrl": "https://leetcode.com/problems/count-vowel-strings-in-ranges/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "words": "輸入的小寫英文字串陣列",
+    "queries": "查詢區間清單，每筆包含左右邊界索引",
+    "vowels": "五個小寫母音字元組成的集合",
+    "prefix": "長度為 len(words) + 1 的母音字串數量前綴和陣列",
+    "i": "遍歷字串陣列時的 0-indexed 索引",
+    "word": "當前檢查的字串元素",
+    "is_vowel": "當前字串是否同時以母音開頭與結尾的布林值",
+    "ans": "儲存各筆區間查詢結果的回傳陣列",
+    "left": "當前查詢閉區間的左邊界索引",
+    "right": "當前查詢閉區間的右邊界索引"
+  },
+  "complexity": {
+    "time": "O(n + q)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求針對多筆區間查詢 [left, right]，統計陣列 words 中索引介於 left 與 right 之間（含兩端點）、且同時以母音開頭與結尾的字串數量。我們先建立包含 a、e、i、o、u 的集合 vowels，將每個字串依首尾字元是否皆在 vowels 中映射為 1 或 0，並依序建構長度為 len(words) + 1 的一維前綴和陣列 prefix，其中 prefix[i + 1] 代表前 i + 1 個字串中符合條件的總數。預處理完成後，對於每筆查詢 [left, right]，直接以 prefix[right + 1] - prefix[left] 在 O(1) 時間求得區間內符合條件的字串數量並加入結果陣列。整體演算法建立前綴和需 O(n) 時間，處理 q 筆查詢需 O(q) 時間，總時間複雜度為 O(n + q)，額外空間複雜度為 O(n)。",
+  "entryPoint": "vowelStrings",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def vowelStrings(self, words: List[str], queries: List[List[int]]) -> List[int]:",
+    "        vowels = set(\"aeiou\")  # <- [NEW] 建立五個小寫母音集合以供 O(1) 判斷字首與字尾",
+    "        prefix = [0] * (len(words) + 1)",
+    "        for i, word in enumerate(words):",
+    "            is_vowel = word[0] in vowels and word[-1] in vowels  # <- [NEW] 判斷當前字串是否同時以母音開頭與結尾",
+    "            prefix[i + 1] = prefix[i] + (1 if is_vowel else 0)  # <- [MOD] 將前綴和改為累計符合條件的母音字串數量",
+    "",
+    "        ans: List[int] = []",
+    "        for left, right in queries:",
+    "            ans.append(prefix[right + 1] - prefix[left])",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def vowelStrings(self, words: List[str], queries: List[List[int]]) -> List[int]:\n        [[new|vowels = set(\"aeiou\")|Build a set of the five lowercase vowels for O(1) boundary checks|建立五個小寫母音集合以供 O(1) 判斷字首與字尾]]\n        prefix = [0] * (len(words) + 1)\n        for i, word in enumerate(words):\n            [[new|is_vowel = word[0] in vowels and word[-1] in vowels|Check whether the current word both starts and ends with a vowel|判斷當前字串是否同時以母音開頭與結尾]]\n            [[mod|prefix[i + 1] = prefix[i] + (1 if is_vowel else 0)|Accumulate the count of qualifying vowel strings instead of numeric values|將前綴和改為累計符合條件的母音字串數量]]\n\n        ans: List[int] = []\n        for left, right in queries:\n            ans.append(prefix[right + 1] - prefix[left])\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "words": ["aba", "bcb", "ece", "aa", "e"],
+        "queries": [[0, 2], [1, 4], [1, 1]]
+      },
+      "expected": [2, 3, 0]
+    },
+    {
+      "input": {
+        "words": ["a", "e", "i"],
+        "queries": [[0, 2], [0, 1], [2, 2]]
+      },
+      "expected": [3, 2, 1]
+    },
+    {
+      "input": {
+        "words": ["b"],
+        "queries": [[0, 0]]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "words": ["u"],
+        "queries": [[0, 0], [0, 0]]
+      },
+      "expected": [1, 1]
+    },
+    {
+      "input": {
+        "words": ["ab", "ba", "uo", "oi", "x", "aeioux", "xaeiou"],
+        "queries": [[0, 6], [0, 1], [2, 3], [4, 6], [2, 4]]
+      },
+      "expected": [2, 0, 2, 0, 2]
+    },
+    {
+      "input": {
+        "words": ["bcd", "fgh", "jkl", "mnop"],
+        "queries": [[0, 3], [1, 2], [3, 3]]
+      },
+      "expected": [0, 0, 0]
+    },
+    {
+      "input": {
+        "words": ["a", "e", "i", "o", "u", "apple", "orange", "umbrella", "idea", "echo"],
+        "queries": [[0, 4], [5, 9], [0, 9], [5, 6], [7, 8], [8, 9]]
+      },
+      "expected": [5, 5, 10, 2, 2, 2]
+    },
+    {
+      "input": {
+        "words": ["abca", "xyz", "efge", "ijklm", "opqro", "uvwxu"],
+        "queries": [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [0, 5]]
+      },
+      "expected": [1, 0, 1, 0, 1, 1, 4]
+    }
+  ]
+}
