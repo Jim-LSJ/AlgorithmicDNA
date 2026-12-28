@@ -1,0 +1,125 @@
+{
+  "problemId": 2537,
+  "titleSlug": "count-the-number-of-good-subarrays",
+  "title": "Count the Number of Good Subarrays",
+  "titleZh": "統計好子陣列的數目",
+  "difficulty": "Medium",
+  "rating": 1891.8,
+  "contest": "Weekly Contest 328",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-good-subarrays/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "nums": "輸入整數陣列",
+    "k": "好子陣列所需的最少相等數對數量",
+    "left": "滑動視窗左邊界索引",
+    "right": "滑動視窗右邊界索引",
+    "counts": "目前視窗內各數值的出現次數雜湊表",
+    "pairs": "目前視窗內相等數對的總數",
+    "count": "累計的好子陣列總數",
+    "val": "右指標目前加入視窗的元素值",
+    "out": "左指標目前移出視窗的元素值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用可變長度滑動視窗演算法搭配雜湊表統計視窗內各數值的出現次數。由於子陣列擴張時相等數對數 pairs 單調不減，右指標 right 每加入一個元素 val，會與視窗內既有同值元素新增 counts[val] 組數對；當 pairs >= k 時，持續移出左端元素 out、扣除減少的數對數並遞增 left，直到視窗不再滿足條件。此時對於任意起點小於 left 的區間 [l, right]，都保證至少包含 k 組相等數對，因此將 left 累加至 count。左右指標各最多遍歷陣列一次，時間複雜度為 O(n)，雜湊表空間複雜度為 O(n)。",
+  "entryPoint": "countGood",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def countGood(self, nums: List[int], k: int) -> int:",
+    "        left = 0",
+    "        counts: Dict[int, int] = defaultdict(int)  # <- [NEW] 以雜湊表統計視窗內各數值出現次數，以便即時計算相等數對數",
+    "        pairs = 0",
+    "        count = 0",
+    "",
+    "        for right in range(len(nums)):",
+    "            # expand",
+    "            val = nums[right]",
+    "            pairs += counts[val]  # <- [MOD] 擴張右界時，新元素可與視窗內既有同值元素組成數對，將次數累加至 pairs",
+    "            counts[val] += 1",
+    "",
+    "            # shrink",
+    "            while pairs >= k:  # <- [MOD] 當視窗內相等數對數達到至少 k 組時持續收縮左界",
+    "                out = nums[left]",
+    "                counts[out] -= 1",
+    "                pairs -= counts[out]  # <- [MOD] 移出左端元素後，從 pairs 扣除減少的相等數對數",
+    "                left += 1",
+    "",
+    "            # update",
+    "            count += left  # <- [MOD] 所有起點小於 left 且結束於 right 的子陣列皆至少有 k 組數對，累加 left 至答案",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def countGood(self, nums: List[int], k: int) -> int:\n        left = 0\n        [[new|counts: Dict[int, int] = defaultdict(int)|Track element frequencies in the current window to count equal pairs|以雜湊表統計視窗內各數值出現次數，以便即時計算相等數對數]]\n        pairs = 0\n        count = 0\n\n        for right in range(len(nums)):\n            # expand\n            val = nums[right]\n            [[mod|pairs += counts[val]|Add existing occurrences of val as new equal pairs when expanding|擴張右界時，新元素可與視窗內既有同值元素組成數對，將次數累加至 pairs]]\n            counts[val] += 1\n\n            # shrink\n            [[mod|while pairs >= k:|Shrink window while equal pair count is at least k|當視窗內相等數對數達到至少 k 組時持續收縮左界]]\n                out = nums[left]\n                counts[out] -= 1\n                [[mod|pairs -= counts[out]|Subtract lost equal pairs after removing left element from window|移出左端元素後，從 pairs 扣除減少的相等數對數]]\n                left += 1\n\n            # update\n            [[mod|count += left|Every subarray starting before left and ending at right has at least k pairs|所有起點小於 left 且結束於 right 的子陣列皆至少有 k 組數對，累加 left 至答案]]\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 1, 1, 1, 1],
+        "k": 10
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [3, 1, 4, 3, 2, 2, 4],
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [7],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [5, 5],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [2, 2, 2, 2],
+        "k": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [1, 1, 2, 2, 3, 3],
+        "k": 100
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 2, 1, 2, 1],
+        "k": 2
+      },
+      "expected": 3
+    }
+  ]
+}
