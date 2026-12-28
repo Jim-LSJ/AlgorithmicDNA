@@ -1,0 +1,396 @@
+{
+  "problemId": 2671,
+  "titleSlug": "frequency-tracker",
+  "title": "Frequency Tracker",
+  "titleZh": "頻率追蹤器",
+  "difficulty": "Medium",
+  "rating": 1509.6,
+  "contest": "Weekly Contest 344",
+  "leetcodeUrl": "https://leetcode.com/problems/frequency-tracker/",
+  "officialTags": [
+    "Hash Table",
+    "Design"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "self.num_freq": "雜湊表，記錄每個數字目前在資料結構中的出現次數",
+    "self.freq_count": "雜湊表，記錄每個出現次數目前對應到多少個不同的數字",
+    "number": "欲新增或刪除一次的目標整數",
+    "old_freq": "操作前目標數字原本的出現次數",
+    "new_freq": "新增或刪除一次後目標數字的新出現次數",
+    "frequency": "呼叫 hasFrequency 時欲查詢的目標出現次數"
+  },
+  "complexity": {
+    "time": "O(1) init, O(1) add, O(1) deleteOne, O(1) hasFrequency",
+    "space": "O(N)"
+  },
+  "summary": "本題要求設計 FrequencyTracker 類別，支援動態新增數字、刪除單次數字出現與查詢是否存在指定出現次數的數字。為了讓三種操作皆達到 O(1) 時間複雜度，使用兩個雜湊表同步維護狀態：self.num_freq 記錄每個數字目前的出現次數，self.freq_count 記錄每個出現次數目前對應到多少個不同數字。執行 add(number) 時，若原本出現次數 old_freq 大於 0 則先將 self.freq_count[old_freq] 減一，再將該數字次數遞增為 new_freq 並將 self.freq_count[new_freq] 加一；執行 deleteOne(number) 時，若 old_freq 為 0 則直接結束，否則將舊頻率計數減一、遞減該數字次數，並在 new_freq 大於 0 時將新頻率計數加一。由於頻率 0 永遠不會被計入 self.freq_count，呼叫 hasFrequency(frequency) 時只需以 O(1) 時間回傳 self.freq_count.get(frequency, 0) > 0 即可。",
+  "entryPoint": "FrequencyTracker",
+  "devPreview": [
+    "from collections import defaultdict",
+    "",
+    "",
+    "class FrequencyTracker:",
+    "    def __init__(self) -> None:",
+    "        self.num_freq = defaultdict(int)",
+    "        self.freq_count = defaultdict(int)  # <- [NEW] 維護各出現次數對應的數字個數以支援 O(1) 頻率查詢",
+    "",
+    "    def add(self, number: int) -> None:",
+    "        old_freq = self.num_freq[number]",
+    "        if old_freq > 0:",
+    "            self.freq_count[old_freq] -= 1  # <- [NEW] 將舊頻率的對應數字個數減一再更新為新頻率",
+    "        new_freq = old_freq + 1",
+    "        self.num_freq[number] = new_freq",
+    "        self.freq_count[new_freq] += 1  # <- [NEW] 將新頻率的對應數字個數加一",
+    "",
+    "    def deleteOne(self, number: int) -> None:",
+    "        old_freq = self.num_freq.get(number, 0)",
+    "        if old_freq == 0:  # <- [NEW] 若目標數字目前不在資料結構中則直接忽略刪除",
+    "            return",
+    "        self.freq_count[old_freq] -= 1",
+    "        new_freq = old_freq - 1",
+    "        self.num_freq[number] = new_freq",
+    "        if new_freq > 0:",
+    "            self.freq_count[new_freq] += 1",
+    "",
+    "    def hasFrequency(self, frequency: int) -> bool:",
+    "        return self.freq_count.get(frequency, 0) > 0  # <- [NEW] 以 O(1) 時間檢查是否至少有一個數字符合目標頻率"
+  ],
+  "annotatedCode": "from collections import defaultdict\n\n\nclass FrequencyTracker:\n    def __init__(self) -> None:\n        self.num_freq = defaultdict(int)\n        [[new|self.freq_count = defaultdict(int)|Track how many numbers currently have each frequency for O(1) queries|維護各出現次數對應的數字個數以支援 O(1) 頻率查詢]]\n\n    def add(self, number: int) -> None:\n        old_freq = self.num_freq[number]\n        if old_freq > 0:\n            [[new|self.freq_count[old_freq] -= 1|Decrement the count of the previous frequency before incrementing|將舊頻率的對應數字個數減一再更新為新頻率]]\n        new_freq = old_freq + 1\n        self.num_freq[number] = new_freq\n        [[new|self.freq_count[new_freq] += 1|Increment the count of the updated frequency|將新頻率的對應數字個數加一]]\n\n    def deleteOne(self, number: int) -> None:\n        old_freq = self.num_freq.get(number, 0)\n        [[new|if old_freq == 0:|Ignore deletion when the number is not currently present|若目標數字目前不在資料結構中則直接忽略刪除]]\n            return\n        self.freq_count[old_freq] -= 1\n        new_freq = old_freq - 1\n        self.num_freq[number] = new_freq\n        if new_freq > 0:\n            self.freq_count[new_freq] += 1\n\n    def hasFrequency(self, frequency: int) -> bool:\n        [[new|return self.freq_count.get(frequency, 0) > 0|Check in O(1) whether at least one number matches the target frequency|以 O(1) 時間檢查是否至少有一個數字符合目標頻率]]\n",
+  "testCases": [
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrequencyTracker",
+          "add",
+          "add",
+          "hasFrequency"
+        ],
+        "args": [
+          [],
+          [3],
+          [3],
+          [2]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrequencyTracker",
+          "add",
+          "deleteOne",
+          "hasFrequency"
+        ],
+        "args": [
+          [],
+          [1],
+          [1],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrequencyTracker",
+          "hasFrequency",
+          "add",
+          "hasFrequency"
+        ],
+        "args": [
+          [],
+          [2],
+          [3],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        null,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrequencyTracker",
+          "deleteOne",
+          "hasFrequency",
+          "hasFrequency",
+          "add",
+          "deleteOne",
+          "deleteOne",
+          "hasFrequency",
+          "hasFrequency",
+          "add",
+          "hasFrequency"
+        ],
+        "args": [
+          [],
+          [5],
+          [1],
+          [0],
+          [5],
+          [5],
+          [5],
+          [1],
+          [0],
+          [5],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        false,
+        false,
+        null,
+        null,
+        null,
+        false,
+        false,
+        null,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrequencyTracker",
+          "add",
+          "add",
+          "hasFrequency",
+          "deleteOne",
+          "hasFrequency",
+          "deleteOne",
+          "hasFrequency"
+        ],
+        "args": [
+          [],
+          [1],
+          [2],
+          [1],
+          [1],
+          [1],
+          [2],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        true,
+        null,
+        true,
+        null,
+        false
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrequencyTracker",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add",
+          "hasFrequency",
+          "hasFrequency",
+          "hasFrequency",
+          "deleteOne",
+          "hasFrequency",
+          "hasFrequency",
+          "deleteOne",
+          "hasFrequency",
+          "hasFrequency",
+          "deleteOne",
+          "hasFrequency",
+          "hasFrequency"
+        ],
+        "args": [
+          [],
+          [4],
+          [4],
+          [4],
+          [7],
+          [7],
+          [3],
+          [2],
+          [1],
+          [4],
+          [3],
+          [2],
+          [4],
+          [2],
+          [1],
+          [7],
+          [2],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true,
+        true,
+        false,
+        null,
+        false,
+        true,
+        null,
+        true,
+        true,
+        null,
+        false,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrequencyTracker",
+          "hasFrequency",
+          "add",
+          "add",
+          "hasFrequency",
+          "hasFrequency",
+          "deleteOne",
+          "deleteOne",
+          "hasFrequency",
+          "hasFrequency",
+          "add",
+          "hasFrequency"
+        ],
+        "args": [
+          [],
+          [0],
+          [100000],
+          [100000],
+          [2],
+          [1],
+          [100000],
+          [100000],
+          [0],
+          [1],
+          [100000],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        false,
+        null,
+        null,
+        true,
+        false,
+        null,
+        null,
+        false,
+        false,
+        null,
+        true
+      ]
+    },
+    {
+      "classCommands": true,
+      "input": {
+        "commands": [
+          "FrequencyTracker",
+          "add",
+          "add",
+          "add",
+          "add",
+          "add",
+          "hasFrequency",
+          "hasFrequency",
+          "add",
+          "hasFrequency",
+          "hasFrequency",
+          "add",
+          "hasFrequency",
+          "hasFrequency",
+          "deleteOne",
+          "hasFrequency",
+          "hasFrequency",
+          "deleteOne",
+          "hasFrequency",
+          "hasFrequency"
+        ],
+        "args": [
+          [],
+          [1],
+          [1],
+          [2],
+          [2],
+          [3],
+          [2],
+          [1],
+          [3],
+          [1],
+          [2],
+          [1],
+          [3],
+          [2],
+          [2],
+          [1],
+          [2],
+          [3],
+          [2],
+          [1]
+        ]
+      },
+      "expected": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        true,
+        true,
+        null,
+        false,
+        true,
+        null,
+        true,
+        true,
+        null,
+        true,
+        true,
+        null,
+        false,
+        true
+      ]
+    }
+  ]
+}

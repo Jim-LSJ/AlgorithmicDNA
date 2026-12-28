@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2671`
-- **Solved Problems**: `2050` (total solution entries: `2051`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `620`
+- **Next Problem ID**: `2680`
+- **Solved Problems**: `2055` (total solution entries: `2056`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `624`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -162,7 +162,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1041 | **Rating Avg (Min–Max)**: 1581 (1084–3018)
+- **Count**: 1046 | **Rating Avg (Min–Max)**: 1581 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1205,3 +1205,8 @@
 - [#2661 First Completely Painted Row or Column](solutions/misc/2661.json) (Rating: 1502.7)
 - [#2663 Lexicographically Smallest Beautiful String](solutions/misc/2663.json) (Rating: 2415.7)
 - [#2670 Find the Distinct Difference Array](solutions/misc/2670.json) (Rating: 1266.5)
+- [#2671 Frequency Tracker](solutions/misc/2671.json) (Rating: 1509.6)
+- [#2672 Number of Adjacent Elements With the Same Color](solutions/misc/2672.json) (Rating: 1705.3)
+- [#2673 Make Costs of Paths Equal in a Binary Tree](solutions/misc/2673.json) (Rating: 1917.1)
+- [#2678 Number of Senior Citizens](solutions/misc/2678.json) (Rating: 1198.8)
+- [#2679 Sum in a Matrix](solutions/misc/2679.json) (Rating: 1333.0)
