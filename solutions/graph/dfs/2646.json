@@ -1,0 +1,259 @@
+{
+  "problemId": 2646,
+  "titleSlug": "minimize-the-total-price-of-the-trips",
+  "title": "Minimize the Total Price of the Trips",
+  "titleZh": "最小化旅行的價格總和",
+  "difficulty": "Hard",
+  "rating": 2238.3,
+  "contest": "Weekly Contest 341",
+  "leetcodeUrl": "https://leetcode.com/problems/minimize-the-total-price-of-the-trips/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "n": "樹的節點總數",
+    "edges": "無向樹的邊列表，每筆包含兩個相鄰節點編號",
+    "price": "各節點的初始旅行價格",
+    "trips": "所有待執行的旅程清單，每筆包含起點與終點",
+    "graph": "無向樹的鄰接表，記錄每個節點的所有相鄰節點",
+    "u": "建圖時無向邊的其中一個端點",
+    "v": "建圖時無向邊的另一個端點",
+    "freq": "各節點在所有旅程唯一路徑上被經過的總次數",
+    "dfs": "計算單趟旅程唯一路徑並累加節點經過次數的深度優先搜尋函式",
+    "node": "深度優先搜尋目前拜訪的節點編號",
+    "parent": "目前節點在搜尋樹中的父節點，用於防止往回走",
+    "target": "單趟旅程的終點節點編號",
+    "neighbor": "目前節點在鄰接表中的相鄰節點",
+    "start": "單趟旅程的起始節點編號",
+    "end": "單趟旅程的結束節點編號",
+    "dp_dfs": "執行樹狀動態規劃以計算子樹最小總花費的後序搜尋函式",
+    "full_cost": "目前節點維持原價時，整個子樹的最小總花費",
+    "half_cost": "目前節點價格減半時，整個子樹的最小總花費",
+    "child_full": "子節點維持原價時的子樹最小總花費",
+    "child_half": "子節點價格減半時的子樹最小總花費"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(n)"
+  },
+  "summary": "由於所有節點價格皆為正數且圖為無環連通樹，每趟旅程的最短路徑即為起點與終點之間的唯一簡單路徑。先依據邊列表建立無向鄰接表，並對每趟旅程執行深度優先搜尋（因樹無環，以父節點參數取代已拜訪陣列防止回走），統計每個節點在所有旅程中被經過的總次數 freq。接著將問題轉化為經典的樹上最大權獨立集（House Robber III 類型樹狀動態規劃）：以節點 0 為根執行後序搜尋 dp_dfs，對每個節點分別計算維持原價的最小子樹花費 full_cost 與價格減半的最小子樹花費 half_cost。若目前節點維持原價，子節點可自由選擇原價或減半中的較小值；若目前節點減半，因相鄰節點不可同時減半，子節點只能選擇維持原價。最後取根節點兩種狀態的較小值即為答案。設 m 為旅程總數，時間複雜度為 O(m * n)，空間複雜度為 O(n)。",
+  "entryPoint": "minimumTotalPrice",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumTotalPrice(self, n: int, edges: List[List[int]], price: List[int], trips: List[List[int]]) -> int:",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 依據無向樹的邊列表建立鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        freq = [0] * n  # <- [NEW] 記錄各節點在所有旅程中被經過的總次數",
+    "",
+    "        def dfs(node: int, parent: int, target: int) -> bool:  # <- [MOD] 樹無環故以父節點取代已拜訪陣列，並回傳是否抵達終點",
+    "            if node == target:",
+    "                freq[node] += 1",
+    "                return True",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent and dfs(neighbor, node, target):  # <- [MOD] 若子樹分支能抵達終點，將目前節點納入路徑並累計次數",
+    "                    freq[node] += 1",
+    "                    return True",
+    "            return False",
+    "",
+    "        for start, end in trips:",
+    "            dfs(start, -1, end)",
+    "",
+    "        def dp_dfs(node: int, parent: int) -> Tuple[int, int]:  # <- [NEW] 樹狀動態規劃後序搜尋，回傳目前節點原價與減半的子樹最小花費",
+    "            full_cost = price[node] * freq[node]",
+    "            half_cost = (price[node] // 2) * freq[node]  # <- [NEW] 計算目前節點減半後在所有旅程中的總花費",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent:",
+    "                    child_full, child_half = dp_dfs(neighbor, node)",
+    "                    full_cost += min(child_full, child_half)  # <- [NEW] 目前節點維持原價時，子節點可自由選擇原價或減半",
+    "                    half_cost += child_full  # <- [NEW] 目前節點減半時，相鄰子節點必須維持原價",
+    "            return full_cost, half_cost",
+    "",
+    "        return min(dp_dfs(0, -1))"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def minimumTotalPrice(self, n: int, edges: List[List[int]], price: List[int], trips: List[List[int]]) -> int:\n        [[new|graph = [[] for _ in range(n)]|Build undirected adjacency list from tree edges|依據無向樹的邊列表建立鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[new|freq = [0] * n|Track how many trips pass through each node|記錄各節點在所有旅程中被經過的總次數]]\n\n        [[mod|def dfs(node: int, parent: int, target: int) -> bool:|Use parent instead of visited array on a tree and return whether target is reached|樹無環故以父節點取代已拜訪陣列，並回傳是否抵達終點]]\n            if node == target:\n                freq[node] += 1\n                return True\n            for neighbor in graph[node]:\n                [[mod|if neighbor != parent and dfs(neighbor, node, target):|If a child branch reaches target, count current node on the unique path|若子樹分支能抵達終點，將目前節點納入路徑並累計次數]]\n                    freq[node] += 1\n                    return True\n            return False\n\n        for start, end in trips:\n            dfs(start, -1, end)\n\n        [[new|def dp_dfs(node: int, parent: int) -> Tuple[int, int]:|Postorder tree DP returning min subtree cost with current node full or halved|樹狀動態規劃後序搜尋，回傳目前節點原價與減半的子樹最小花費]]\n            full_cost = price[node] * freq[node]\n            [[new|half_cost = (price[node] // 2) * freq[node]|Compute total cost across all trips if current node price is halved|計算目前節點減半後在所有旅程中的總花費]]\n            for neighbor in graph[node]:\n                if neighbor != parent:\n                    child_full, child_half = dp_dfs(neighbor, node)\n                    [[new|full_cost += min(child_full, child_half)|When current node stays full price, child may be either full or halved|目前節點維持原價時，子節點可自由選擇原價或減半]]\n                    [[new|half_cost += child_full|When current node is halved, adjacent child must stay full price|目前節點減半時，相鄰子節點必須維持原價]]\n            return full_cost, half_cost\n\n        return min(dp_dfs(0, -1))\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [1, 3]
+        ],
+        "price": [2, 2, 10, 6],
+        "trips": [
+          [0, 3],
+          [2, 1],
+          [2, 3]
+        ]
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [0, 1]
+        ],
+        "price": [2, 2],
+        "trips": [
+          [0, 0]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": [],
+        "price": [100],
+        "trips": [
+          [0, 0],
+          [0, 0]
+        ]
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "price": [100, 2, 2, 2, 2],
+        "trips": [
+          [1, 2],
+          [3, 4],
+          [1, 4]
+        ]
+      },
+      "expected": 162
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "price": [4, 20, 20, 20, 20],
+        "trips": [
+          [1, 2],
+          [3, 4],
+          [1, 3],
+          [2, 4]
+        ]
+      },
+      "expected": 96
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "price": [20, 2, 2, 20],
+        "trips": [
+          [0, 3]
+        ]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1],
+          [1, 2]
+        ],
+        "price": [10, 30, 10],
+        "trips": [
+          [0, 2],
+          [0, 2],
+          [0, 2],
+          [0, 2]
+        ]
+      },
+      "expected": 140
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5]
+        ],
+        "price": [1000, 1000, 4, 6, 1000, 1000],
+        "trips": [
+          [2, 3],
+          [3, 2]
+        ]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [2, 5],
+          [2, 6]
+        ],
+        "price": [6, 10, 8, 14, 4, 12, 16],
+        "trips": [
+          [3, 6],
+          [4, 5],
+          [3, 4],
+          [0, 6],
+          [5, 5]
+        ]
+      },
+      "expected": 109
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "price": [10, 20, 20, 10],
+        "trips": [
+          [0, 0],
+          [1, 1],
+          [2, 2],
+          [3, 3]
+        ]
+      },
+      "expected": 45
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "problemId": 2653,
+  "titleSlug": "sliding-subarray-beauty",
+  "title": "Sliding Subarray Beauty",
+  "titleZh": "滑動子陣列的美麗值",
+  "difficulty": "Medium",
+  "rating": 1785.6,
+  "contest": "Weekly Contest 342",
+  "leetcodeUrl": "https://leetcode.com/problems/sliding-subarray-beauty/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列，元素值介於 -50 與 50 之間",
+    "k": "滑動視窗的固定子陣列長度",
+    "x": "欲求取的第幾小負整數名次",
+    "left": "滑動視窗的左邊界索引",
+    "counts": "長度為 101 的頻率桶陣列，記錄視窗內各位移數值的出現次數",
+    "res": "依序存放每個子陣列美麗值的結果陣列",
+    "right": "滑動視窗的右邊界索引",
+    "acc": "由小到大掃描負數桶時累計的負整數個數",
+    "beauty": "目前子陣列的美麗值，負數數量不足時維持 0",
+    "val": "目前掃描的負數桶索引，減去 50 即為對應的負整數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求對陣列 nums 中每個長度為 k 的連續子陣列，找出其中第 x 小的負整數作為美麗值，若負整數個數不足 x 則為 0。由於元素值域嚴格限制在 [-50, 50] 內，套用滑動視窗頻率計數模板（variable_2.py）時，可將雜湊表改為長度 101 的固定陣列 counts，以位移 +50 記錄目前視窗內各整數的出現次數。右指標 right 每次納入一個元素並累加 counts[nums[right] + 50]；當視窗長度超過 k 時移出左邊界元素並遞增 left。每當視窗長度恰好等於 k，只需由小到大掃描對應負數 -50 至 -1 的前 50 個桶（索引 0 至 49），累計負數個數 acc，一旦 acc >= x 即記錄 val - 50 並提早結束掃描；若掃描完畢仍不足 x 個負數，則美麗值維持 0。每個視窗最多掃描 50 個桶，整體時間複雜度為 O(50n) = O(n)；頻率桶僅佔 O(1) 額外空間，計入輸出陣列 res 後空間複雜度為 O(n)。",
+  "entryPoint": "getSubarrayBeauty",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def getSubarrayBeauty(self, nums: List[int], k: int, x: int) -> List[int]:",
+    "        left = 0",
+    "        counts = [0] * 101  # <- [MOD] 改用長度 101 的頻率桶陣列，將 -50 至 50 的數值位移 +50 後計數",
+    "        res: List[int] = []",
+    "",
+    "        for right in range(len(nums)):",
+    "            # expand",
+    "            counts[nums[right] + 50] += 1  # <- [MOD] 將右邊界納入的元素位移 +50 後遞增對應桶計數",
+    "",
+    "            # shrink",
+    "            if right - left + 1 > k:  # <- [MOD] 當視窗長度超過固定大小 k 時移出左邊界元素",
+    "                counts[nums[left] + 50] -= 1",
+    "                left += 1",
+    "",
+    "            # update",
+    "            if right - left + 1 == k:  # <- [MOD] 僅在視窗長度恰好等於 k 時計算該子陣列的美麗值",
+    "                acc = 0",
+    "                beauty = 0",
+    "                for val in range(50):  # <- [NEW] 由小到大掃描對應負數 -50 至 -1 的桶索引 0 至 49",
+    "                    acc += counts[val]",
+    "                    if acc >= x:",
+    "                        beauty = val - 50  # <- [NEW] 當累計負數個數達到 x 時記錄該第 x 小的負整數",
+    "                        break",
+    "                res.append(beauty)",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def getSubarrayBeauty(self, nums: List[int], k: int, x: int) -> List[int]:\n        left = 0\n        [[mod|counts = [0] * 101|Use a fixed-size frequency bucket for values -50 to 50 with +50 offset|改用長度 101 的頻率桶陣列，將 -50 至 50 的數值位移 +50 後計數]]\n        res: List[int] = []\n\n        for right in range(len(nums)):\n            # expand\n            [[mod|counts[nums[right] + 50] += 1|Increment shifted bucket count for the incoming right element|將右邊界納入的元素位移 +50 後遞增對應桶計數]]\n\n            # shrink\n            [[mod|if right - left + 1 > k:|Shrink left boundary once window exceeds fixed size k|當視窗長度超過固定大小 k 時移出左邊界元素]]\n                counts[nums[left] + 50] -= 1\n                left += 1\n\n            # update\n            [[mod|if right - left + 1 == k:|Compute beauty only when the window reaches exact length k|僅在視窗長度恰好等於 k 時計算該子陣列的美麗值]]\n                acc = 0\n                beauty = 0\n                [[new|for val in range(50):|Scan negative buckets 0..49 representing values -50..-1 in ascending order|由小到大掃描對應負數 -50 至 -1 的桶索引 0 至 49]]\n                    acc += counts[val]\n                    if acc >= x:\n                        [[new|beauty = val - 50|Record the x-th smallest negative integer once cumulative count reaches x|當累計負數個數達到 x 時記錄該第 x 小的負整數]]\n                        break\n                res.append(beauty)\n\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, -1, -3, -2, 3],
+        "k": 3,
+        "x": 2
+      },
+      "expected": [-1, -2, -2]
+    },
+    {
+      "input": {
+        "nums": [-1, -2, -3, -4, -5],
+        "k": 2,
+        "x": 2
+      },
+      "expected": [-1, -2, -3, -4]
+    },
+    {
+      "input": {
+        "nums": [-3, 1, 2, -3, 0, -3],
+        "k": 2,
+        "x": 1
+      },
+      "expected": [-3, 0, -3, -3, -3]
+    },
+    {
+      "input": {
+        "nums": [-50],
+        "k": 1,
+        "x": 1
+      },
+      "expected": [-50]
+    },
+    {
+      "input": {
+        "nums": [0],
+        "k": 1,
+        "x": 1
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "nums": [0, 5, 50, 12, 0],
+        "k": 3,
+        "x": 1
+      },
+      "expected": [0, 0, 0]
+    },
+    {
+      "input": {
+        "nums": [-50, 50, -50, -1, 0, -50],
+        "k": 4,
+        "x": 3
+      },
+      "expected": [-1, 0, -1]
+    },
+    {
+      "input": {
+        "nums": [-5, -10, -1, -20],
+        "k": 4,
+        "x": 4
+      },
+      "expected": [-1]
+    },
+    {
+      "input": {
+        "nums": [-5, 0, -10, 3],
+        "k": 4,
+        "x": 3
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "nums": [-2, -2, -2, -1, -1, 5],
+        "k": 4,
+        "x": 2
+      },
+      "expected": [-2, -2, -1]
+    }
+  ]
+}
