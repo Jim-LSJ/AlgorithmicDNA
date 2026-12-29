@@ -1,0 +1,147 @@
+{
+  "problemId": 2751,
+  "titleSlug": "robot-collisions",
+  "title": "Robot Collisions",
+  "titleZh": "機器人碰撞",
+  "difficulty": "Hard",
+  "rating": 2091.6,
+  "contest": "Weekly Contest 351",
+  "leetcodeUrl": "https://leetcode.com/problems/robot-collisions/",
+  "officialTags": [
+    "Array",
+    "Stack",
+    "Sorting",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "positions": "各機器人在直線上的初始位置陣列",
+    "healths": "各機器人的初始血量陣列",
+    "directions": "各機器人的移動方向字串（'L' 向左、'R' 向右）",
+    "order": "依位置由左至右排序後的機器人索引列表",
+    "hp": "血量陣列的複本，即時記錄各機器人剩餘血量（歸零表示淘汰）",
+    "stack": "存放存活且向右移動機器人索引的堆疊",
+    "idx": "目前依位置順序走訪的機器人索引",
+    "top": "堆疊頂端最近一個向右移動機器人的索引",
+    "h": "篩選存活機器人時逐一檢查的剩餘血量"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序結合堆疊模擬（Sorting + Stack Simulation）。由於所有機器人等速移動，唯有相鄰的「向右（'R'）」與「向左（'L'）」機器人會相向碰撞。先依位置遞增排序索引 order，並複製血量陣列為 hp 以避免修改原始輸入。由左至右走訪時，遇見向右機器人即推入堆疊；遇見向左機器人則持續與堆疊頂端的向右機器人結算碰撞：血量較高者扣減 1 點並淘汰對手，血量相同則雙雙歸零並彈出堆疊，直到堆疊為空或當前向左機器人被淘汰。每個機器人至多推入與彈出堆疊各一次，最後依原始輸入順序篩選剩餘血量大於 0 者回傳。時間複雜度由排序主導為 O(n log n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "survivedRobotsHealths",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def survivedRobotsHealths(self, positions: List[int], healths: List[int], directions: str) -> List[int]:",
+    "        order = sorted(range(len(positions)), key=positions.__getitem__)  # <- [NEW] 依直線上的位置由左至右排序機器人索引",
+    "        hp = list(healths)",
+    "        stack: List[int] = []  # <- [NEW] 以堆疊記錄目前存活且向右移動的機器人索引",
+    "        for idx in order:",
+    "            if directions[idx] == \"R\":",
+    "                stack.append(idx)  # <- [NEW] 將向右移動的機器人索引推入堆疊",
+    "            else:",
+    "                while stack and hp[idx] > 0:  # <- [NEW] 讓向左移動的機器人持續與堆疊頂端向右機器人碰撞",
+    "                    top = stack[-1]",
+    "                    if hp[top] < hp[idx]:",
+    "                        stack.pop()",
+    "                        hp[top] = 0",
+    "                        hp[idx] -= 1",
+    "                    elif hp[top] > hp[idx]:",
+    "                        hp[top] -= 1",
+    "                        hp[idx] = 0",
+    "                    else:",
+    "                        stack.pop()",
+    "                        hp[top] = 0",
+    "                        hp[idx] = 0",
+    "        return [h for h in hp if h > 0]  # <- [NEW] 依原始輸入順序回傳所有存活機器人的剩餘血量"
+  ],
+  "annotatedCode": "from typing import List\n\nclass Solution:\n    def survivedRobotsHealths(self, positions: List[int], healths: List[int], directions: str) -> List[int]:\n        [[new|order = sorted(range(len(positions)), key=positions.__getitem__)|Sort robot indices by ascending position on the line|依直線上的位置由左至右排序機器人索引]]\n        hp = list(healths)\n        [[new|stack: List[int] = []|Track indices of surviving right-moving robots in a stack|以堆疊記錄目前存活且向右移動的機器人索引]]\n        for idx in order:\n            if directions[idx] == \"R\":\n                [[new|stack.append(idx)|Push right-moving robot index onto the stack|將向右移動的機器人索引推入堆疊]]\n            else:\n                [[new|while stack and hp[idx] > 0:|Collide left-moving robot against right-moving robots on stack|讓向左移動的機器人持續與堆疊頂端向右機器人碰撞]]\n                    top = stack[-1]\n                    if hp[top] < hp[idx]:\n                        stack.pop()\n                        hp[top] = 0\n                        hp[idx] -= 1\n                    elif hp[top] > hp[idx]:\n                        hp[top] -= 1\n                        hp[idx] = 0\n                    else:\n                        stack.pop()\n                        hp[top] = 0\n                        hp[idx] = 0\n        [[new|return [h for h in hp if h > 0]|Collect remaining healths in original input order|依原始輸入順序回傳所有存活機器人的剩餘血量]]\n",
+  "testCases": [
+    {
+      "input": {
+        "positions": [5, 4, 3, 2, 1],
+        "healths": [2, 17, 9, 15, 10],
+        "directions": "RRRRR"
+      },
+      "expected": [2, 17, 9, 15, 10]
+    },
+    {
+      "input": {
+        "positions": [3, 5, 2, 6],
+        "healths": [10, 10, 15, 12],
+        "directions": "RLRL"
+      },
+      "expected": [14]
+    },
+    {
+      "input": {
+        "positions": [1, 2, 5, 6],
+        "healths": [10, 10, 11, 11],
+        "directions": "RLRL"
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "positions": [10, 2, 8, 1],
+        "healths": [5, 7, 3, 9],
+        "directions": "RLRL"
+      },
+      "expected": [5, 7, 3, 9]
+    },
+    {
+      "input": {
+        "positions": [1, 2, 3, 4],
+        "healths": [2, 3, 4, 10],
+        "directions": "RRRL"
+      },
+      "expected": [7]
+    },
+    {
+      "input": {
+        "positions": [10, 20, 30, 40],
+        "healths": [10, 4, 3, 2],
+        "directions": "RLLL"
+      },
+      "expected": [7]
+    },
+    {
+      "input": {
+        "positions": [1, 2, 3],
+        "healths": [5, 3, 6],
+        "directions": "RRL"
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "positions": [1000000000],
+        "healths": [1000000000],
+        "directions": "L"
+      },
+      "expected": [1000000000]
+    },
+    {
+      "input": {
+        "positions": [50, 10, 30, 20, 40, 60],
+        "healths": [8, 12, 5, 6, 15, 4],
+        "directions": "LRRLLL"
+      },
+      "expected": [8, 13, 4]
+    },
+    {
+      "input": {
+        "positions": [9, 3, 7],
+        "healths": [1, 100, 50],
+        "directions": "LLL"
+      },
+      "expected": [1, 100, 50]
+    }
+  ]
+}
