@@ -1,0 +1,164 @@
+{
+  "problemId": 2719,
+  "titleSlug": "count-of-integers",
+  "title": "Count of Integers",
+  "titleZh": "統計整數數目",
+  "difficulty": "Hard",
+  "rating": 2354.5,
+  "contest": "Weekly Contest 348",
+  "leetcodeUrl": "https://leetcode.com/problems/count-of-integers/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/digit"
+  ],
+  "templateVariant": "patterns/dp/digit_1.py",
+  "variableMapping": {
+    "num1": "區間下界的十進位數字字串",
+    "num2": "區間上界的十進位數字字串",
+    "min_sum": "合法整數的數位總和最小值",
+    "max_sum": "合法整數的數位總和最大值",
+    "MOD": "結果取模常數 10^9 + 7",
+    "s": "傳入前綴計數輔助函式的上界數字字串",
+    "n": "目前處理數字字串的總位數長度",
+    "idx": "目前正在決策的數位索引，由最高位往最低位遞增",
+    "digit_sum": "目前前綴已累加的各位數字總和",
+    "is_tight": "布林旗標，表示目前前綴是否貼齊上界字串的前綴",
+    "limit": "本位允許填入的最大數字，受限時為對應位數否則為 9",
+    "total": "從目前狀態出發可構成的合法整數總數（已取模）",
+    "num1_sum": "區間下界本身的各位數字總和",
+    "num1_valid": "標記區間下界本身是否滿足數位總和條件（1 或 0）"
+  },
+  "complexity": {
+    "time": "O(10 * n * max_sum)",
+    "space": "O(n * max_sum)"
+  },
+  "summary": "採用數位動態規劃（Digit DP）搭配由上而下記憶化遞迴（@lru_cache），定義前綴計數函式 count_up_to(s) 計算區間 [0, s] 內數位總和落在 [min_sum, max_sum] 的整數個數。遞迴狀態為 dfs(idx, digit_sum, is_tight)，分別記錄目前數位索引、已累加的數位總和，以及是否貼齊上界前綴；當累計總和超過 max_sum 時直接剪枝回傳 0，填完所有位數後則檢查數位總和是否不小於 min_sum。由於區間 [num1, num2] 的答案可拆解為 count_up_to(num2) - count_up_to(num1) 再加上 num1 本身是否合法的校正項，最後對 10^9 + 7 取模即可。設上界位數為 n = len(num2)，狀態總數至多為 n * max_sum * 2，每個狀態枚舉至多 10 個數字，故時間複雜度為 O(10 * n * max_sum)，空間複雜度為 O(n * max_sum)。",
+  "entryPoint": "count",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def count(self, num1: str, num2: str, min_sum: int, max_sum: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "",
+    "        def count_up_to(s: str) -> int:",
+    "            n = len(s)",
+    "",
+    "            @lru_cache(None)",
+    "            def dfs(idx: int, digit_sum: int, is_tight: bool) -> int:  # <- [MOD] 狀態參數改以累計數位總和取代原本的特定數字計數",
+    "                if digit_sum > max_sum:  # <- [NEW] 剪枝：目前數位總和已超過上限時直接回傳 0",
+    "                    return 0",
+    "                if idx == n:",
+    "                    return 1 if digit_sum >= min_sum else 0  # <- [MOD] 終止條件：所有位數填畢且數位總和不小於下界時回傳 1",
+    "",
+    "                limit = int(s[idx]) if is_tight else 9",
+    "                total = 0",
+    "                for d in range(limit + 1):",
+    "                    total = (total + dfs(idx + 1, digit_sum + d, is_tight and d == limit)) % MOD  # <- [MOD] 狀態轉移：將所選數字累加至數位總和並對 10^9 + 7 取模",
+    "                return total",
+    "",
+    "            return dfs(0, 0, True)",
+    "",
+    "        num1_sum = sum(int(ch) for ch in num1)  # <- [NEW] 計算下界字串的數位總和以判斷是否符合條件",
+    "        num1_valid = 1 if min_sum <= num1_sum <= max_sum else 0",
+    "        return (count_up_to(num2) - count_up_to(num1) + num1_valid) % MOD  # <- [NEW] 利用前綴差加上下界校正並取模，求出區間內合法整數總數"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def count(self, num1: str, num2: str, min_sum: int, max_sum: int) -> int:\n        MOD = 10**9 + 7\n\n        def count_up_to(s: str) -> int:\n            n = len(s)\n\n            @lru_cache(None)\n            [[mod|def dfs(idx: int, digit_sum: int, is_tight: bool) -> int:|Track running digit sum instead of digit-one count in the DP state|狀態參數改以累計數位總和取代原本的特定數字計數]]\n                [[new|if digit_sum > max_sum:|Prune branches whose digit sum already exceeds the upper bound|剪枝：目前數位總和已超過上限時直接回傳 0]]\n                    return 0\n                if idx == n:\n                    [[mod|return 1 if digit_sum >= min_sum else 0|Base case: count as 1 only when the final digit sum reaches the lower bound|終止條件：所有位數填畢且數位總和不小於下界時回傳 1]]\n\n                limit = int(s[idx]) if is_tight else 9\n                total = 0\n                for d in range(limit + 1):\n                    [[mod|total = (total + dfs(idx + 1, digit_sum + d, is_tight and d == limit)) % MOD|Accumulate digit d into digit_sum and take modulo 10^9 + 7|狀態轉移：將所選數字累加至數位總和並對 10^9 + 7 取模]]\n                return total\n\n            return dfs(0, 0, True)\n\n        [[new|num1_sum = sum(int(ch) for ch in num1)|Compute the digit sum of the lower bound num1 to check inclusion|計算下界字串的數位總和以判斷是否符合條件]]\n        num1_valid = 1 if min_sum <= num1_sum <= max_sum else 0\n        [[new|return (count_up_to(num2) - count_up_to(num1) + num1_valid) % MOD|Apply prefix subtraction with inclusion of num1 modulo 10^9 + 7|利用前綴差加上下界校正並取模，求出區間內合法整數總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "num1": "1",
+        "num2": "12",
+        "min_sum": 1,
+        "max_sum": 8
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "num1": "1",
+        "num2": "5",
+        "min_sum": 1,
+        "max_sum": 5
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "num1": "4179205230",
+        "num2": "7748704426",
+        "min_sum": 8,
+        "max_sum": 46
+      },
+      "expected": 883045899
+    },
+    {
+      "input": {
+        "num1": "100",
+        "num2": "100",
+        "min_sum": 1,
+        "max_sum": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "num1": "100",
+        "num2": "100",
+        "min_sum": 2,
+        "max_sum": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "num1": "1",
+        "num2": "999",
+        "min_sum": 28,
+        "max_sum": 400
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "num1": "1",
+        "num2": "10000000000000000000000",
+        "min_sum": 1,
+        "max_sum": 400
+      },
+      "expected": 490000
+    },
+    {
+      "input": {
+        "num1": "123456789012345678901",
+        "num2": "9999999999999999999999",
+        "min_sum": 50,
+        "max_sum": 120
+      },
+      "expected": 493499618
+    },
+    {
+      "input": {
+        "num1": "9",
+        "num2": "10",
+        "min_sum": 1,
+        "max_sum": 9
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "num1": "1000",
+        "num2": "9999",
+        "min_sum": 1,
+        "max_sum": 36
+      },
+      "expected": 9000
+    }
+  ]
+}

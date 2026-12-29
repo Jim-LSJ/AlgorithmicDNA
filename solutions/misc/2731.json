@@ -1,0 +1,138 @@
+{
+  "problemId": 2731,
+  "titleSlug": "movement-of-robots",
+  "title": "Movement of Robots",
+  "titleZh": "移動機器人",
+  "difficulty": "Medium",
+  "rating": 1923.0,
+  "contest": "Biweekly Contest 106",
+  "leetcodeUrl": "https://leetcode.com/problems/movement-of-robots/",
+  "officialTags": [
+    "Array",
+    "Brainteaser",
+    "Sorting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "各機器人的初始座標陣列",
+    "s": "各機器人的初始移動方向字串（'L' 或 'R'）",
+    "d": "總移動秒數",
+    "MOD": "題目指定的取模常數 10^9 + 7",
+    "n": "機器人總數量",
+    "pos": "經過指定秒數後各機器人的最終座標陣列",
+    "ans": "所有機器人配對距離總和取模後的結果",
+    "prefix": "已遍歷排序座標的前綴總和",
+    "i": "目前排序座標的索引，同時代表左側機器人數量",
+    "x": "目前遍歷到的機器人最終座標"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "利用彈性碰撞等價性質（Elastic Collision Equivalence）與排序前綴和解題。當兩台機器人相撞並各自反向移動時，由於題目僅求所有配對的距離總和而不區分機器人編號，碰撞後交換方向與兩者直接穿透彼此在座標集合上完全等價。因此可直接忽略碰撞，計算每台機器人經過 d 秒後的最終座標 pos[i] = nums[i] ± d 並進行遞增排序。排序後遍歷至第 i 台機器人（座標為 x）時，其與左側 i 台機器人的距離總和為 i * x - prefix，其中 prefix 為前 i 個座標的總和。逐項累加並對 10^9 + 7 取模即得答案。排序主導時間複雜度為 O(n log n)，儲存最終座標陣列的額外空間複雜度為 O(n)。",
+  "entryPoint": "sumDistance",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def sumDistance(self, nums: List[int], s: str, d: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(nums)",
+    "        pos = [nums[i] + (d if s[i] == \"R\" else -d) for i in range(n)]  # <- [NEW] 彈性碰撞等價於彼此穿透，直接計算每台機器人移動 d 秒後的最終座標",
+    "        pos.sort()  # <- [NEW] 將最終座標遞增排序，以便用前綴和線性計算所有配對距離",
+    "        ans = 0",
+    "        prefix = 0",
+    "        for i, x in enumerate(pos):",
+    "            ans = (ans + i * x - prefix) % MOD  # <- [NEW] 累加目前座標與所有左側座標的距離總和並取模",
+    "            prefix += x",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def sumDistance(self, nums: List[int], s: str, d: int) -> int:\n        MOD = 10**9 + 7\n        n = len(nums)\n        [[new|pos = [nums[i] + (d if s[i] == \"R\" else -d) for i in range(n)]|Treat elastic collisions as pass-throughs to compute final coordinates after d seconds|彈性碰撞等價於彼此穿透，直接計算每台機器人移動 d 秒後的最終座標]]\n        [[new|pos.sort()|Sort final coordinates ascending to compute pairwise distances via prefix sums|將最終座標遞增排序，以便用前綴和線性計算所有配對距離]]\n        ans = 0\n        prefix = 0\n        for i, x in enumerate(pos):\n            [[new|ans = (ans + i * x - prefix) % MOD|Accumulate distance sum from current coordinate to all preceding coordinates modulo MOD|累加目前座標與所有左側座標的距離總和並取模]]\n            prefix += x\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [-2, 0, 2],
+        "s": "RLL",
+        "d": 3
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [1, 0],
+        "s": "RL",
+        "d": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [-5, 0, 5, 10],
+        "s": "RLRL",
+        "d": 0
+      },
+      "expected": 50
+    },
+    {
+      "input": {
+        "nums": [1, 3, 6],
+        "s": "RRR",
+        "d": 10
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [-10, -2, 4],
+        "s": "LLL",
+        "d": 7
+      },
+      "expected": 28
+    },
+    {
+      "input": {
+        "nums": [0, 2, 4, 6],
+        "s": "RRLL",
+        "d": 3
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "nums": [0, 1],
+        "s": "RL",
+        "d": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [-1000000000, 1000000000],
+        "s": "LR",
+        "d": 1000000000
+      },
+      "expected": 999999979
+    },
+    {
+      "input": {
+        "nums": [-2000000000, -1000000000, 0, 1000000000, 2000000000],
+        "s": "LLRRR",
+        "d": 1000000000
+      },
+      "expected": 999999783
+    },
+    {
+      "input": {
+        "nums": [10, -3, 7, -8, 0, 4],
+        "s": "LRLRLR",
+        "d": 5
+      },
+      "expected": 94
+    }
+  ]
+}
