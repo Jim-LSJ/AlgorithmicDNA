@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2711`
-- **Solved Problems**: `2070` (total solution entries: `2071`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `640`
+- **Next Problem ID**: `2718`
+- **Solved Problems**: `2075` (total solution entries: `2076`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `642`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -163,7 +163,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1054 | **Rating Avg (Min–Max)**: 1580 (1084–3018)
+- **Count**: 1059 | **Rating Avg (Min–Max)**: 1581 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1219,3 +1219,8 @@
 - [#2706 Buy Two Chocolates](solutions/misc/2706.json) (Rating: 1207.7)
 - [#2708 Maximum Strength of a Group](solutions/misc/2708.json) (Rating: 1502.3)
 - [#2710 Remove Trailing Zeros From a String](solutions/misc/2710.json) (Rating: 1164.6)
+- [#2711 Difference of Number of Distinct Values on Diagonals](solutions/misc/2711.json) (Rating: 1428.7)
+- [#2712 Minimum Cost to Make All Characters Equal](solutions/misc/2712.json) (Rating: 1791.0)
+- [#2713 Maximum Strictly Increasing Cells in a Matrix](solutions/misc/2713.json) (Rating: 2387.4)
+- [#2716 Minimize String Length](solutions/misc/2716.json) (Rating: 1242.9)
+- [#2717 Semi-Ordered Permutation](solutions/misc/2717.json) (Rating: 1295.8)

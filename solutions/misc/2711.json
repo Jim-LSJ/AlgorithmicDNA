@@ -1,0 +1,201 @@
+{
+  "problemId": 2711,
+  "titleSlug": "difference-of-number-of-distinct-values-on-diagonals",
+  "title": "Difference of Number of Distinct Values on Diagonals",
+  "titleZh": "對角線上不同值的數量差",
+  "difficulty": "Medium",
+  "rating": 1428.7,
+  "contest": "Weekly Contest 347",
+  "leetcodeUrl": "https://leetcode.com/problems/difference-of-number-of-distinct-values-on-diagonals/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的二維整數矩陣",
+    "m": "矩陣的列數",
+    "n": "矩陣的行數",
+    "ans": "儲存每格對角線不同值數量差的結果矩陣",
+    "k": "區分各條主對角線的平移編號",
+    "min_c": "當前對角線在矩陣內的最小行索引",
+    "max_c": "當前對角線在矩陣內的最大行索引",
+    "seen": "記錄掃描過程中已出現元素的集合",
+    "c": "沿對角線走訪時的當前行索引",
+    "r": "由對角線編號推算出的當前列索引"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "利用主對角線雙向掃描（Diagonal Two-Pass Scan）於線性時間內計算每格的對角線不同值數量差。同一條由左上至右下的主對角線滿足列索引與行索引之差固定，因此可透過平移編號 k = r - c + n（範圍 1 至 m + n - 1）依序枚舉所有 m + n - 1 條主對角線，並由邊界條件直接推得該對角線的行索引區間 [min_c, max_c]。針對每條對角線執行兩次掃描：第一次從左上往右下推進，以集合 seen 維護目前為止出現過的不同數值，將 len(seen) 先寫入 ans[r][c] 作為左上方的不同值個數；清空 seen 後，第二次從右下往左上反向推進，將當前 ans[r][c] 減去右下方不同值個數 len(seen) 並取絕對值。矩陣中每個元素僅於兩次掃描中各被存取一次，總時間複雜度為 O(m * n)，包含結果矩陣在內的空間複雜度為 O(m * n)。",
+  "entryPoint": "differenceOfDistinctValues",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def differenceOfDistinctValues(self, grid: List[List[int]]) -> List[List[int]]:",
+    "        m, n = len(grid), len(grid[0])",
+    "        ans = [[0] * n for _ in range(m)]",
+    "        for k in range(1, m + n):  # <- [NEW] 依平移編號枚舉全部 m + n - 1 條主對角線",
+    "            min_c = max(0, n - k)",
+    "            max_c = min(n - 1, m + n - 1 - k)",
+    "            seen = set()",
+    "            for c in range(min_c, max_c + 1):  # <- [NEW] 第一趟由左上往右下掃描當前對角線",
+    "                r = k + c - n",
+    "                ans[r][c] = len(seen)  # <- [NEW] 暫存嚴格位於左上方的不同值數量",
+    "                seen.add(grid[r][c])",
+    "            seen.clear()",
+    "            for c in range(max_c, min_c - 1, -1):  # <- [NEW] 第二趟由右下往左上反向掃描當前對角線",
+    "                r = k + c - n",
+    "                ans[r][c] = abs(ans[r][c] - len(seen))  # <- [NEW] 減去嚴格位於右下方的不同值數量並取絕對值",
+    "                seen.add(grid[r][c])",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def differenceOfDistinctValues(self, grid: List[List[int]]) -> List[List[int]]:\n        m, n = len(grid), len(grid[0])\n        ans = [[0] * n for _ in range(m)]\n        [[new|for k in range(1, m + n):|Enumerate all m + n - 1 diagonals parameterized by k = r - c + n|依平移編號枚舉全部 m + n - 1 條主對角線]]\n            min_c = max(0, n - k)\n            max_c = min(n - 1, m + n - 1 - k)\n            seen = set()\n            [[new|for c in range(min_c, max_c + 1):|First pass: scan diagonal top-left to bottom-right|第一趟由左上往右下掃描當前對角線]]\n                r = k + c - n\n                [[new|ans[r][c] = len(seen)|Record distinct count strictly to the top-left|暫存嚴格位於左上方的不同值數量]]\n                seen.add(grid[r][c])\n            seen.clear()\n            [[new|for c in range(max_c, min_c - 1, -1):|Second pass: scan diagonal bottom-right to top-left|第二趟由右下往左上反向掃描當前對角線]]\n                r = k + c - n\n                [[new|ans[r][c] = abs(ans[r][c] - len(seen))|Subtract bottom-right distinct count and take absolute difference|減去嚴格位於右下方的不同值數量並取絕對值]]\n                seen.add(grid[r][c])\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3],
+          [3, 1, 5],
+          [3, 2, 1]
+        ]
+      },
+      "expected": [
+        [1, 1, 0],
+        [1, 0, 1],
+        [0, 1, 1]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1]
+        ]
+      },
+      "expected": [
+        [0]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [5, 5, 5, 5]
+        ]
+      },
+      "expected": [
+        [0, 0, 0, 0]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1],
+          [2],
+          [3],
+          [4]
+        ]
+      },
+      "expected": [
+        [0],
+        [0],
+        [0],
+        [0]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [7, 7, 7],
+          [7, 7, 7],
+          [7, 7, 7]
+        ]
+      },
+      "expected": [
+        [1, 1, 0],
+        [1, 0, 1],
+        [0, 1, 1]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3, 4],
+          [5, 6, 7, 8],
+          [9, 10, 11, 12],
+          [13, 14, 15, 16]
+        ]
+      },
+      "expected": [
+        [3, 2, 1, 0],
+        [2, 1, 0, 1],
+        [1, 0, 1, 2],
+        [0, 1, 2, 3]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3, 4],
+          [5, 2, 3, 8]
+        ]
+      },
+      "expected": [
+        [1, 1, 1, 0],
+        [0, 1, 1, 1]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2],
+          [3, 4],
+          [5, 6],
+          [7, 8]
+        ]
+      },
+      "expected": [
+        [1, 0],
+        [1, 1],
+        [1, 1],
+        [0, 1]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 2, 3, 4],
+          [5, 1, 2, 3],
+          [6, 7, 8, 9],
+          [10, 11, 12, 8]
+        ]
+      },
+      "expected": [
+        [2, 2, 1, 0],
+        [2, 0, 0, 1],
+        [1, 0, 0, 1],
+        [0, 1, 2, 2]
+      ]
+    },
+    {
+      "input": {
+        "grid": [
+          [50, 1, 50, 1, 50],
+          [1, 50, 1, 50, 1],
+          [50, 1, 50, 1, 50]
+        ]
+      },
+      "expected": [
+        [1, 1, 1, 1, 0],
+        [1, 0, 0, 0, 1],
+        [0, 1, 1, 1, 1]
+      ]
+    }
+  ]
+}
