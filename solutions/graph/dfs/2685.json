@@ -1,0 +1,203 @@
+{
+  "problemId": 2685,
+  "titleSlug": "count-the-number-of-complete-components",
+  "title": "Count the Number of Complete Components",
+  "titleZh": "統計完全連通分量的數量",
+  "difficulty": "Medium",
+  "rating": 1769.4,
+  "contest": "Weekly Contest 345",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-complete-components/",
+  "officialTags": [
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "n": "無向圖的節點總數",
+    "edges": "無向邊列表，每筆元素表示相連的兩個節點",
+    "graph": "無向圖的鄰接表，記錄各節點的所有相鄰節點",
+    "u": "建圖時無向邊的其中一個端點",
+    "v": "建圖時無向邊的另一個端點",
+    "visited": "標記各節點是否已被走訪的布林陣列",
+    "complete": "完全連通分量的累計數量",
+    "dfs": "遞迴走訪單一連通分量的內部函式",
+    "node": "深度優先搜尋目前拜訪的節點編號",
+    "nodes": "當前連通分量所包含的節點數量",
+    "deg_sum": "當前連通分量內所有節點的度數總和",
+    "neighbor": "目前節點在鄰接表中的相鄰節點",
+    "start": "外層迴圈枚舉作為連通分量起點的節點編號"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n + m)"
+  },
+  "summary": "給定不含自環與重複邊的無向圖，一個包含 k 個節點的連通分量為完全圖，若且唯若該分量內恰有 k * (k - 1) / 2 條無向邊。由於每條無向邊在兩個端點的鄰接表各出現一次，因此分量內所有節點的度數總和 deg_sum 必為邊數的兩倍，完全圖條件可等價簡化為 deg_sum == nodes * (nodes - 1)（孤立單節點時 0 == 1 * 0 亦自然成立）。本解法先由 edges 建立無向鄰接表 graph，再對每個尚未拜訪的節點啟動深度優先搜尋，同時累計該連通分量的節點數 nodes 與度數總和 deg_sum，走訪完畢後依公式判定並累計完全連通分量數。設 m = len(edges)，每個節點與每條邊皆僅走訪常數次，時間與空間複雜度皆為 O(n + m)。",
+  "entryPoint": "countCompleteComponents",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countCompleteComponents(self, n: int, edges: List[List[int]]) -> int:",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 依據邊列表建立無向圖的鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        visited = [False] * n",
+    "        complete = 0  # <- [MOD] 改為統計完全連通分量的數量，取代模板的走訪順序陣列",
+    "",
+    "        def dfs(node: int) -> None:",
+    "            nonlocal nodes, deg_sum",
+    "            visited[node] = True",
+    "            nodes += 1  # <- [MOD] 累計當前連通分量的節點數，取代原本記錄走訪順序的做法",
+    "            deg_sum += len(graph[node])  # <- [NEW] 累加節點度數，總和即為該分量邊數的兩倍",
+    "            for neighbor in graph[node]:",
+    "                if not visited[neighbor]:",
+    "                    dfs(neighbor)",
+    "",
+    "        for start in range(n):  # <- [MOD] 逐一巡訪所有節點以探索圖中每個連通分量",
+    "            if not visited[start]:",
+    "                nodes = 0",
+    "                deg_sum = 0",
+    "                dfs(start)",
+    "                if deg_sum == nodes * (nodes - 1):  # <- [NEW] 無重複邊與自環時，度數總和等於節點數乘以節點數減一即為完全圖",
+    "                    complete += 1",
+    "",
+    "        return complete"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countCompleteComponents(self, n: int, edges: List[List[int]]) -> int:\n        [[new|graph = [[] for _ in range(n)]|Build undirected adjacency list from edge list|依據邊列表建立無向圖的鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        visited = [False] * n\n        [[mod|complete = 0|Count complete connected components instead of recording traversal order|改為統計完全連通分量的數量，取代模板的走訪順序陣列]]\n\n        def dfs(node: int) -> None:\n            nonlocal nodes, deg_sum\n            visited[node] = True\n            [[mod|nodes += 1|Count vertices in the current component instead of recording traversal order|累計當前連通分量的節點數，取代原本記錄走訪順序的做法]]\n            [[new|deg_sum += len(graph[node])|Accumulate vertex degrees to sum twice the edge count in this component|累加節點度數，總和即為該分量邊數的兩倍]]\n            for neighbor in graph[node]:\n                if not visited[neighbor]:\n                    dfs(neighbor)\n\n        [[mod|for start in range(n):|Iterate over all vertices to explore every disconnected component|逐一巡訪所有節點以探索圖中每個連通分量]]\n            if not visited[start]:\n                nodes = 0\n                deg_sum = 0\n                dfs(start)\n                [[new|if deg_sum == nodes * (nodes - 1):|A component is complete iff total degree equals k * (k - 1)|無重複邊與自環時，度數總和等於節點數乘以節點數減一即為完全圖]]\n                    complete += 1\n\n        return complete\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 2],
+          [3, 4]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 2],
+          [3, 4],
+          [3, 5]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": []
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": []
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [1, 2],
+          [1, 3],
+          [2, 3]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 0]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4],
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [2, 3],
+          [2, 4]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 10,
+        "edges": [
+          [0, 1],
+          [2, 3],
+          [2, 4],
+          [3, 4],
+          [5, 6],
+          [6, 7],
+          [7, 8],
+          [8, 5]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 8,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [1, 2],
+          [1, 3],
+          [2, 3],
+          [4, 5],
+          [5, 6]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}
