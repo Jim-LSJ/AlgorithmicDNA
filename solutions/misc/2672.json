@@ -1,0 +1,123 @@
+{
+  "problemId": 2672,
+  "titleSlug": "number-of-adjacent-elements-with-the-same-color",
+  "title": "Number of Adjacent Elements With the Same Color",
+  "titleZh": "有相同顏色的相鄰元素數目",
+  "difficulty": "Medium",
+  "rating": 1705.3,
+  "contest": "Weekly Contest 344",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-adjacent-elements-with-the-same-color/",
+  "officialTags": [
+    "Array"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "顏色陣列的長度",
+    "queries": "染色查詢列表，每筆包含目標索引與新顏色",
+    "colors": "記錄各位置當前顏色的陣列，0 代表未上色",
+    "same_pairs": "目前相鄰且顏色相同的配對總數",
+    "answer": "結果陣列，儲存每次查詢後的相鄰同色配對數",
+    "idx": "當前查詢要染色的索引位置",
+    "color": "當前查詢要塗上的新顏色",
+    "old_color": "染色前目標索引原本的顏色"
+  },
+  "complexity": {
+    "time": "O(n + q)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在每次將指定索引染成新顏色後，即時統計陣列中相鄰且顏色相同的非零配對數量。若每次查詢都重新掃描整個陣列會導致 O(n * q) 超時，觀察可知修改索引 idx 的顏色只會影響它與左鄰居 idx - 1 及右鄰居 idx + 1 之間的配對狀態。因此在更新顏色前，若原顏色不為 0，先檢查並扣除原本與左右鄰居相同顏色的配對數；接著將 colors[idx] 更新為新顏色，再檢查左右鄰居是否與新顏色相同並累加配對數。每次查詢僅需 O(1) 時間增量維護，整體時間複雜度為 O(n + q)，額外空間複雜度為 O(n)。",
+  "entryPoint": "colorTheArray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def colorTheArray(self, n: int, queries: List[List[int]]) -> List[int]:",
+    "        colors = [0] * n",
+    "        same_pairs = 0",
+    "        answer = []",
+    "        for idx, color in queries:",
+    "            old_color = colors[idx]",
+    "            if old_color != 0:  # <- [NEW] 若原位置已上色，先扣除與左右相鄰元素原有的相同顏色配對數",
+    "                if idx > 0 and colors[idx - 1] == old_color:",
+    "                    same_pairs -= 1",
+    "                if idx + 1 < n and colors[idx + 1] == old_color:",
+    "                    same_pairs -= 1",
+    "            colors[idx] = color  # <- [NEW] 將目標索引更新為新顏色",
+    "            if idx > 0 and colors[idx - 1] == color:  # <- [NEW] 檢查左鄰居是否與新顏色相同，若是則累加相鄰同色配對數",
+    "                same_pairs += 1",
+    "            if idx + 1 < n and colors[idx + 1] == color:  # <- [NEW] 檢查右鄰居是否與新顏色相同，若是則累加相鄰同色配對數",
+    "                same_pairs += 1",
+    "            answer.append(same_pairs)",
+    "        return answer"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def colorTheArray(self, n: int, queries: List[List[int]]) -> List[int]:\n        colors = [0] * n\n        same_pairs = 0\n        answer = []\n        for idx, color in queries:\n            old_color = colors[idx]\n            [[new|if old_color != 0:|If previously colored, subtract existing matching pairs with left and right neighbors|若原位置已上色，先扣除與左右相鄰元素原有的相同顏色配對數]]\n                if idx > 0 and colors[idx - 1] == old_color:\n                    same_pairs -= 1\n                if idx + 1 < n and colors[idx + 1] == old_color:\n                    same_pairs -= 1\n            [[new|colors[idx] = color|Update the target index with the new color|將目標索引更新為新顏色]]\n            [[new|if idx > 0 and colors[idx - 1] == color:|Check if the left neighbor matches the new color and increment pair count|檢查左鄰居是否與新顏色相同，若是則累加相鄰同色配對數]]\n                same_pairs += 1\n            [[new|if idx + 1 < n and colors[idx + 1] == color:|Check if the right neighbor matches the new color and increment pair count|檢查右鄰居是否與新顏色相同，若是則累加相鄰同色配對數]]\n                same_pairs += 1\n            answer.append(same_pairs)\n        return answer\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "queries": [[0, 2], [1, 2], [3, 1], [1, 1], [2, 1]]
+      },
+      "expected": [0, 1, 1, 0, 2]
+    },
+    {
+      "input": {
+        "n": 1,
+        "queries": [[0, 100000]]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "n": 1,
+        "queries": [[0, 1], [0, 1], [0, 2]]
+      },
+      "expected": [0, 0, 0]
+    },
+    {
+      "input": {
+        "n": 2,
+        "queries": [[0, 5], [1, 5], [1, 5], [0, 3], [1, 3]]
+      },
+      "expected": [0, 1, 1, 0, 1]
+    },
+    {
+      "input": {
+        "n": 3,
+        "queries": [[0, 7], [2, 7], [1, 7], [1, 8], [1, 7]]
+      },
+      "expected": [0, 0, 2, 0, 2]
+    },
+    {
+      "input": {
+        "n": 5,
+        "queries": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [2, 2], [1, 2], [3, 2]]
+      },
+      "expected": [0, 1, 2, 3, 4, 2, 2, 2]
+    },
+    {
+      "input": {
+        "n": 5,
+        "queries": [[0, 1], [1, 2], [2, 1], [3, 2], [4, 1]]
+      },
+      "expected": [0, 0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "n": 6,
+        "queries": [[0, 100000], [5, 100000], [1, 100000], [4, 100000], [0, 99999], [5, 99999]]
+      },
+      "expected": [0, 0, 1, 2, 1, 0]
+    },
+    {
+      "input": {
+        "n": 4,
+        "queries": [[0, 3], [2, 3], [1, 3], [1, 3], [3, 3], [2, 4], [2, 3]]
+      },
+      "expected": [0, 0, 2, 2, 3, 1, 3]
+    }
+  ]
+}

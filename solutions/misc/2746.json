@@ -1,0 +1,172 @@
+{
+  "problemId": 2746,
+  "titleSlug": "decremental-string-concatenation",
+  "title": "Decremental String Concatenation",
+  "titleZh": "字串串接刪減字母",
+  "difficulty": "Medium",
+  "rating": 2102.2,
+  "contest": "Biweekly Contest 107",
+  "leetcodeUrl": "https://leetcode.com/problems/decremental-string-concatenation/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "words": "輸入的字串陣列",
+    "dp": "記錄各首尾字元對可達最短串接長度的動態規劃字典",
+    "word": "目前待串接的字串",
+    "word_first": "目前字串的首字元",
+    "word_last": "目前字串的尾字元",
+    "word_len": "目前字串的長度",
+    "next_dp": "加入目前字串後的新一輪狀態字典",
+    "first_ch": "既有串接結果的首字元",
+    "last_ch": "既有串接結果的尾字元",
+    "cur_len": "既有首尾字元狀態的最短長度",
+    "append_len": "將目前字串接於尾端後的新長度",
+    "append_key": "將目前字串接於尾端後的新首尾字元對",
+    "prepend_len": "將目前字串接於開頭後的新長度",
+    "prepend_key": "將目前字串接於開頭後的新首尾字元對"
+  },
+  "complexity": {
+    "time": "O(26 * n)",
+    "space": "O(26^2)"
+  },
+  "summary": "每次串接操作只會檢視兩個字串的交界字元，因此目前已串接字串的中間內容不會影響後續決策，只需記錄其首字元與尾字元即可完整表示狀態。定義動態規劃狀態 dp[(first_ch, last_ch)] 為處理完前綴字串後，首字元為 first_ch 且尾字元為 last_ch 時可達到的最短長度。初始狀態為 dp[(words[0][0], words[0][-1])] = len(words[0])；接著依序處理後續每個字串 word，對既有狀態分別嘗試接於尾端 join(str, word) 與接於開頭 join(word, str)，若交界字元相同則長度減一，並更新至 next_dp。由於每步處理完 word 後，所有可達狀態的首字元必為 word[0] 或尾字元必為 word[-1]，可達狀態數至多為 O(26) 個，整體時間複雜度為 O(26 * n)，空間複雜度為 O(26^2)。",
+  "entryPoint": "minimizeConcatenatedLength",
+  "devPreview": [
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minimizeConcatenatedLength(self, words: List[str]) -> int:",
+    "        dp: Dict[Tuple[str, str], int] = {(words[0][0], words[0][-1]): len(words[0])}  # <- [NEW] 以首尾字元對為狀態初始化動態規劃字典，記錄最短串接長度",
+    "        for word in words[1:]:",
+    "            word_first = word[0]",
+    "            word_last = word[-1]",
+    "            word_len = len(word)",
+    "            next_dp: Dict[Tuple[str, str], int] = {}",
+    "            for (first_ch, last_ch), cur_len in dp.items():",
+    "                append_len = cur_len + word_len - (1 if last_ch == word_first else 0)  # <- [NEW] 將目前字串串接於尾端，若尾首字元相同則長度減一",
+    "                append_key = (first_ch, word_last)",
+    "                if append_key not in next_dp or append_len < next_dp[append_key]:",
+    "                    next_dp[append_key] = append_len",
+    "                prepend_len = cur_len + word_len - (1 if word_last == first_ch else 0)  # <- [NEW] 將目前字串串接於開頭，若尾首字元相同則長度減一",
+    "                prepend_key = (word_first, last_ch)",
+    "                if prepend_key not in next_dp or prepend_len < next_dp[prepend_key]:",
+    "                    next_dp[prepend_key] = prepend_len",
+    "            dp = next_dp",
+    "        return min(dp.values())  # <- [NEW] 回傳所有可達首尾字元狀態中的最短串接長度"
+  ],
+  "annotatedCode": "from typing import Dict, List, Tuple\n\n\nclass Solution:\n    def minimizeConcatenatedLength(self, words: List[str]) -> int:\n        [[new|dp: Dict[Tuple[str, str], int] = {(words[0][0], words[0][-1]): len(words[0])}|Initialize DP state mapping (first_ch, last_ch) to minimum concatenated length|以首尾字元對為狀態初始化動態規劃字典，記錄最短串接長度]]\n        for word in words[1:]:\n            word_first = word[0]\n            word_last = word[-1]\n            word_len = len(word)\n            next_dp: Dict[Tuple[str, str], int] = {}\n            for (first_ch, last_ch), cur_len in dp.items():\n                [[new|append_len = cur_len + word_len - (1 if last_ch == word_first else 0)|Compute length when appending current word to the back, saving 1 if boundary matches|將目前字串串接於尾端，若尾首字元相同則長度減一]]\n                append_key = (first_ch, word_last)\n                if append_key not in next_dp or append_len < next_dp[append_key]:\n                    next_dp[append_key] = append_len\n                [[new|prepend_len = cur_len + word_len - (1 if word_last == first_ch else 0)|Compute length when prepending current word to the front, saving 1 if boundary matches|將目前字串串接於開頭，若尾首字元相同則長度減一]]\n                prepend_key = (word_first, last_ch)\n                if prepend_key not in next_dp or prepend_len < next_dp[prepend_key]:\n                    next_dp[prepend_key] = prepend_len\n            dp = next_dp\n        [[new|return min(dp.values())|Return the minimum length across all reachable (first_ch, last_ch) states|回傳所有可達首尾字元狀態中的最短串接長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "aa",
+          "ab",
+          "bc"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "b"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "words": [
+          "aaa",
+          "c",
+          "aba"
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "words": [
+          "z"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "words": [
+          "hello"
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "cd",
+          "ef",
+          "gh"
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "ca",
+          "bc",
+          "da",
+          "cd"
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "words": [
+          "abcde",
+          "efgha",
+          "axyzb",
+          "bmnop"
+        ]
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "ba",
+          "bc",
+          "ca",
+          "ac",
+          "cb"
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}

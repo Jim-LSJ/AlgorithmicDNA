@@ -1,0 +1,118 @@
+{
+  "problemId": 2681,
+  "titleSlug": "power-of-heroes",
+  "title": "Power of Heroes",
+  "titleZh": "英雄的力量",
+  "difficulty": "Hard",
+  "rating": 2060.1,
+  "contest": "Biweekly Contest 104",
+  "leetcodeUrl": "https://leetcode.com/problems/power-of-heroes/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Dynamic Programming",
+    "Sorting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "代表各英雄能力值的整數陣列",
+    "MOD": "題目要求的取模常數 10^9 + 7",
+    "ans": "所有非空英雄群組力量總和的取模結果",
+    "prev_min_sum": "先前各元素作為子集合最小值時的加權貢獻總和",
+    "x": "排序後目前固定為群組最大值的英雄能力值"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "由於子集合的力量僅取決於最大值與最小值，與元素在原陣列中的順序無關，因此先將 nums 由小到大排序。排序後，當枚舉到第 i 個元素 x 並將其固定為子集合的最大值時，所有以索引 i 結尾的非空子集合可分為兩類：僅含 x 本身的單元素集合（最小值為 x），以及由先前元素組成的非空子集合再加上 x。設 prev_min_sum 維護所有索引 j < i 的元素作為最小值時，對應子集合數量的加權總和（即對 j < i 累計 nums[j] * 2^(i - 1 - j)）。以 x 為最大值的所有子集合力量總和即為 x^2 * (x + prev_min_sum) (mod 10^9 + 7)。接著推進至下一個索引時，原有的每個最小值選項都可自由決定是否納入 x（貢獻加倍），同時 x 本身也成為新的最小值候選（權重為 1），因此遞推更新 prev_min_sum = (prev_min_sum * 2 + x) % MOD。排序需 O(n log n) 時間，單次線性掃描需 O(n) 時間，整體時間複雜度為 O(n log n)；Python Timsort 原地排序最多使用 O(n) 輔助空間，空間複雜度為 O(n)。",
+  "entryPoint": "sumOfPower",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def sumOfPower(self, nums: List[int]) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        nums.sort()  # <- [NEW] 將英雄能力值由小到大排序，因群組力量僅取決於最小值與最大值而與原順序無關",
+    "        ans = 0",
+    "        prev_min_sum = 0",
+    "        for x in nums:",
+    "            ans = (ans + x * x % MOD * (x + prev_min_sum)) % MOD  # <- [NEW] 累加所有以目前元素作為最大值的子集合力量（含單元素集合與先前最小值貢獻）",
+    "            prev_min_sum = (prev_min_sum * 2 + x) % MOD  # <- [NEW] 將先前各最小值的組合權重加倍，並加入目前元素作為新的最小值候選",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def sumOfPower(self, nums: List[int]) -> int:\n        MOD = 10 ** 9 + 7\n        [[new|nums.sort()|Sort hero strengths ascending since group power depends only on min and max|將英雄能力值由小到大排序，因群組力量僅取決於最小值與最大值而與原順序無關]]\n        ans = 0\n        prev_min_sum = 0\n        for x in nums:\n            [[new|ans = (ans + x * x % MOD * (x + prev_min_sum)) % MOD|Accumulate power of all subsets ending at x as the maximum|累加所有以目前元素作為最大值的子集合力量（含單元素集合與先前最小值貢獻）]]\n            [[new|prev_min_sum = (prev_min_sum * 2 + x) % MOD|Double prior minimum contributions and include x as a new minimum candidate|將先前各最小值的組合權重加倍，並加入目前元素作為新的最小值候選]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [2, 1, 4]
+      },
+      "expected": 141
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1000000000]
+      },
+      "expected": 999999664
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1000000000]
+      },
+      "expected": 999998978
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1000000000, 1000000000]
+      },
+      "expected": 999997606
+    },
+    {
+      "input": {
+        "nums": [5, 4, 3, 2, 1]
+      },
+      "expected": 1091
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5]
+      },
+      "expected": 1091
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1, 999999999, 2, 500000000]
+      },
+      "expected": 124999502
+    },
+    {
+      "input": {
+        "nums": [7, 7, 2, 2, 9, 9]
+      },
+      "expected": 15057
+    },
+    {
+      "input": {
+        "nums": [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+      },
+      "expected": 169593000
+    }
+  ]
+}

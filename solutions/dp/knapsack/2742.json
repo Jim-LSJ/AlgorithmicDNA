@@ -1,0 +1,229 @@
+{
+  "problemId": 2742,
+  "titleSlug": "painting-the-walls",
+  "title": "Painting the Walls",
+  "titleZh": "給牆壁刷油漆",
+  "difficulty": "Hard",
+  "rating": 2424.7,
+  "contest": "Weekly Contest 350",
+  "leetcodeUrl": "https://leetcode.com/problems/painting-the-walls/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_2.py",
+  "variableMapping": {
+    "cost": "每面牆由付費油漆工粉刷所需的花費陣列",
+    "time": "每面牆由付費油漆工粉刷所需的時間陣列，期間免費油漆工可同步粉刷相同數量的牆",
+    "n": "牆壁總數，亦作為 0-1 背包需至少覆蓋的目標容量",
+    "dp": "一維動態規劃陣列，索引處記錄至少粉刷該數量牆壁所需的最小花費",
+    "c": "當前枚舉牆壁的付費粉刷花費",
+    "t": "當前枚舉牆壁的付費粉刷耗時，連同自身可覆蓋的額外牆面數",
+    "j": "當前反向枚舉的目標已粉刷牆面數，確保每面牆最多僅選取一次",
+    "prev": "選擇當前牆壁前仍需覆蓋的前置牆面數，超出需求時夾限至 0"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題可轉化為「容量至少為 n」的最小花費 0-1 背包（0-1 Knapsack）問題。若指派付費油漆工粉刷第 i 面牆，需花費 cost[i] 並耗時 time[i]，在此期間免費油漆工可同步以 0 花費粉刷另外 time[i] 面牆，因此僱用付費油漆工刷第 i 面牆實際上共能覆蓋 time[i] + 1 面牆。只要選出的付費牆面集合滿足總覆蓋數至少為 n，即可完成所有牆壁的粉刷。定義一維動態規劃陣列 dp[j] 表示至少粉刷 j 面牆所需的最小花費，初始化 dp[0] = 0、其餘為無限大。外層逐一枚舉每面牆的 (c, t)，內層反向遍歷目標牆面數 j 從 n 遞減至 1，以避免同一面牆被重複選取；計算前置狀態 prev = max(0, j - t - 1)（覆蓋數超過 j 時直接夾限至 0），執行轉移 dp[j] = min(dp[j], dp[prev] + c)。最終回傳 dp[n] 即為答案，時間複雜度為 O(n^2)，空間複雜度為 O(n)。",
+  "entryPoint": "paintWalls",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def paintWalls(self, cost: List[int], time: List[int]) -> int:",
+    "        n = len(cost)",
+    "        dp = [0] + [float(\"inf\")] * n  # <- [MOD] 初始化至少粉刷 j 面牆所需的最小花費動態規劃表",
+    "",
+    "        for c, t in zip(cost, time):",
+    "            for j in range(n, 0, -1):",
+    "                prev = max(0, j - t - 1)  # <- [NEW] 付費刷一面牆可讓免費油漆工順帶刷 t 面，超出需求時夾限至 0",
+    "                dp[j] = min(dp[j], dp[prev] + c)  # <- [MOD] 在略過或僱用付費油漆工刷此牆之間取最小花費進行狀態轉移",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def paintWalls(self, cost: List[int], time: List[int]) -> int:\n        n = len(cost)\n        [[mod|dp = [0] + [float(\"inf\")] * n|Initialize minimum-cost DP table for covering at least j walls|初始化至少粉刷 j 面牆所需的最小花費動態規劃表]]\n\n        for c, t in zip(cost, time):\n            for j in range(n, 0, -1):\n                [[new|prev = max(0, j - t - 1)|Clamp covered walls to zero since paying for one wall covers t + 1 walls|付費刷一面牆可讓免費油漆工順帶刷 t 面，超出需求時夾限至 0]]\n                [[mod|dp[j] = min(dp[j], dp[prev] + c)|Transition by minimizing cost between skipping or hiring paid painter for this wall|在略過或僱用付費油漆工刷此牆之間取最小花費進行狀態轉移]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "cost": [
+          1,
+          2,
+          3,
+          2
+        ],
+        "time": [
+          1,
+          2,
+          3,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "cost": [
+          2,
+          3,
+          4,
+          2
+        ],
+        "time": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "cost": [
+          42
+        ],
+        "time": [
+          1
+        ]
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "cost": [
+          10,
+          100,
+          100,
+          100
+        ],
+        "time": [
+          3,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "cost": [
+          100,
+          100,
+          100,
+          10
+        ],
+        "time": [
+          1,
+          1,
+          1,
+          500
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "cost": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "time": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "cost": [
+          1000000,
+          1000000,
+          1000000
+        ],
+        "time": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 2000000
+    },
+    {
+      "input": {
+        "cost": [
+          8,
+          7,
+          5,
+          15
+        ],
+        "time": [
+          1,
+          1,
+          2,
+          1
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "cost": [
+          26,
+          53,
+          10,
+          24,
+          25,
+          20,
+          63,
+          51
+        ],
+        "time": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1
+        ]
+      },
+      "expected": 55
+    },
+    {
+      "input": {
+        "cost": [
+          1,
+          100,
+          1,
+          100,
+          1,
+          100
+        ],
+        "time": [
+          1,
+          5,
+          1,
+          5,
+          1,
+          5
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

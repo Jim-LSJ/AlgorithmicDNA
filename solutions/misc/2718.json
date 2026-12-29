@@ -1,0 +1,120 @@
+{
+  "problemId": 2718,
+  "titleSlug": "sum-of-matrix-after-queries",
+  "title": "Sum of Matrix After Queries",
+  "titleZh": "查詢後矩陣的和",
+  "difficulty": "Medium",
+  "rating": 1768.9,
+  "contest": "Weekly Contest 348",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-matrix-after-queries/",
+  "officialTags": [
+    "Array",
+    "Hash Table"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "方陣的邊長大小",
+    "queries": "依序執行的列與行賦值查詢清單",
+    "seen_rows": "已被較晚查詢定案的列索引集合",
+    "seen_cols": "已被較晚查詢定案的行索引集合",
+    "total": "所有查詢完成後的矩陣元素總和",
+    "q_type": "查詢類型（0 代表列、1 代表行）",
+    "idx": "本次查詢指定的列或行索引",
+    "val": "本次查詢寫入的數值"
+  },
+  "complexity": {
+    "time": "O(q)",
+    "space": "O(n)"
+  },
+  "summary": "採用反向查詢處理策略（Reverse-Order Query Processing）。由於較晚執行的列或行賦值會直接覆蓋先前的數值，從最後一筆查詢往前掃描即可確定每個格子的最終值。使用兩個集合分別記錄已定案的列索引與行索引：當遇到尚未定案的列查詢時，該列中仍有 n - len(seen_cols) 個格子不會被更晚的行查詢覆蓋，直接將 val 乘以此格數累加進總和並標記該列；行查詢亦對稱處理，乘以 n - len(seen_rows) 並標記該行。若同一列或同一行再次出現於更早的查詢則直接略過。令 q 為查詢總數，每筆查詢僅執行常數時間的集合操作，時間複雜度為 O(q)，兩個集合最多各存 n 個索引，空間複雜度為 O(n)。",
+  "entryPoint": "matrixSumQueries",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def matrixSumQueries(self, n: int, queries: List[List[int]]) -> int:",
+    "        seen_rows = set()",
+    "        seen_cols = set()",
+    "        total = 0",
+    "        for q_type, idx, val in reversed(queries):  # <- [NEW] 反向遍歷查詢，因較晚的寫入會覆蓋先前的數值",
+    "            if q_type == 0:",
+    "                if idx not in seen_rows:  # <- [NEW] 每列僅套用最後一次出現的查詢",
+    "                    seen_rows.add(idx)",
+    "                    total += val * (n - len(seen_cols))  # <- [NEW] 將數值乘以該列尚未被較晚行查詢覆蓋的格數",
+    "            else:",
+    "                if idx not in seen_cols:",
+    "                    seen_cols.add(idx)",
+    "                    total += val * (n - len(seen_rows))  # <- [NEW] 將數值乘以該行尚未被較晚列查詢覆蓋的格數",
+    "        return total"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def matrixSumQueries(self, n: int, queries: List[List[int]]) -> int:\n        seen_rows = set()\n        seen_cols = set()\n        total = 0\n        [[new|for q_type, idx, val in reversed(queries):|Process queries in reverse since later writes overwrite earlier ones|反向遍歷查詢，因較晚的寫入會覆蓋先前的數值]]\n            if q_type == 0:\n                [[new|if idx not in seen_rows:|Apply only the last query for each row|每列僅套用最後一次出現的查詢]]\n                    seen_rows.add(idx)\n                    [[new|total += val * (n - len(seen_cols))|Multiply val by remaining unfinalized columns in this row|將數值乘以該列尚未被較晚行查詢覆蓋的格數]]\n            else:\n                if idx not in seen_cols:\n                    seen_cols.add(idx)\n                    [[new|total += val * (n - len(seen_rows))|Multiply val by remaining unfinalized rows in this column|將數值乘以該行尚未被較晚列查詢覆蓋的格數]]\n        return total",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "queries": [[0, 0, 1], [1, 2, 2], [0, 2, 3], [1, 0, 4]]
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "n": 3,
+        "queries": [[0, 0, 4], [0, 1, 2], [1, 0, 1], [0, 2, 3], [1, 2, 1]]
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "n": 1,
+        "queries": [[0, 0, 5], [1, 0, 9], [0, 0, 2]]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4,
+        "queries": [[0, 0, 10], [0, 1, 20], [0, 0, 30], [0, 3, 5]]
+      },
+      "expected": 220
+    },
+    {
+      "input": {
+        "n": 4,
+        "queries": [[1, 2, 7], [1, 0, 3], [1, 2, 11], [1, 1, 2]]
+      },
+      "expected": 64
+    },
+    {
+      "input": {
+        "n": 3,
+        "queries": [[0, 0, 10], [0, 1, 10], [0, 2, 10], [1, 0, 0], [1, 1, 0], [1, 2, 0]]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 4,
+        "queries": [[0, 0, 5], [1, 1, 6], [0, 2, 7], [1, 3, 8], [0, 1, 9], [1, 0, 10]]
+      },
+      "expected": 122
+    },
+    {
+      "input": {
+        "n": 2,
+        "queries": [[0, 0, 100], [1, 0, 50], [0, 1, 25], [1, 1, 10], [0, 0, 0], [1, 1, 0]]
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "n": 10000,
+        "queries": [[0, 0, 100000], [1, 9999, 100000], [0, 5000, 50000]]
+      },
+      "expected": 2499800000
+    }
+  ]
+}

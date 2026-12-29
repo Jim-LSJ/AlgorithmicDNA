@@ -1,0 +1,129 @@
+{
+  "problemId": 2680,
+  "titleSlug": "maximum-or",
+  "title": "Maximum OR",
+  "titleZh": "最大或值",
+  "difficulty": "Medium",
+  "rating": 1912.2,
+  "contest": "Biweekly Contest 104",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-or/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Bit Manipulation",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "k": "最多可執行的乘以 2 操作次數",
+    "n": "陣列的長度",
+    "suffix_or": "後綴位元 OR 陣列，記錄從各位置到尾端的位元 OR 結果",
+    "i": "目前走訪的陣列索引",
+    "prefix_or": "當前位置之前所有元素的前綴位元 OR 累積值",
+    "best": "目前找到的最大位元 OR 結果",
+    "shifted": "將當前元素左移全部操作次數後的數值",
+    "candidate": "將當前元素左移後與前後綴合併的位元 OR 候選值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用貪婪策略搭配前後綴位元 OR。將某個正整數乘以 2 等價於二進位左移 1 位；由於較高位的單一 1 恆大於所有較低位皆為 1 的總和，若將 k 次左移分散到多個元素，最高有效位元必定低於將全部 k 次左移集中在單一元素，因此最佳解一定會把所有 k 次操作都套用在同一個元素上。但具有相同最高有效位元的多個元素，其較低位與其餘元素合併後的結果可能不同，故須枚舉每個索引 i 作為左移目標。先由右往左預先計算後綴位元 OR 陣列 suffix_or，再由左往右掃描並維護前綴位元 OR，即可在 O(1) 時間內算出每個候選結果並取最大值。整體時間與額外空間複雜度皆為 O(n)。",
+  "entryPoint": "maximumOr",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumOr(self, nums: List[int], k: int) -> int:",
+    "        n = len(nums)",
+    "        suffix_or = [0] * (n + 1)  # <- [NEW] 預先建立後綴位元 OR 陣列，以在 O(1) 時間排除任意單一元素",
+    "        for i in range(n - 1, -1, -1):",
+    "            suffix_or[i] = suffix_or[i + 1] | nums[i]",
+    "        prefix_or = 0",
+    "        best = 0",
+    "        for i in range(n):",
+    "            shifted = nums[i] << k  # <- [NEW] 貪婪將全部 k 次左移集中於單一元素，以最大化最高有效位元",
+    "            candidate = prefix_or | shifted | suffix_or[i + 1]",
+    "            best = max(best, candidate)  # <- [NEW] 枚舉每個元素的左移結果並更新全局最大位元 OR 值",
+    "            prefix_or |= nums[i]",
+    "        return best"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumOr(self, nums: List[int], k: int) -> int:\n        n = len(nums)\n        [[new|suffix_or = [0] * (n + 1)|Precompute suffix bitwise OR values to exclude any single element in O(1) time|預先建立後綴位元 OR 陣列，以在 O(1) 時間排除任意單一元素]]\n        for i in range(n - 1, -1, -1):\n            suffix_or[i] = suffix_or[i + 1] | nums[i]\n        prefix_or = 0\n        best = 0\n        for i in range(n):\n            [[new|shifted = nums[i] << k|Greedily apply all k left shifts to a single element to maximize the highest bit|貪婪將全部 k 次左移集中於單一元素，以最大化最高有效位元]]\n            candidate = prefix_or | shifted | suffix_or[i + 1]\n            [[new|best = max(best, candidate)|Update the global maximum bitwise OR across all single-element shift choices|枚舉每個元素的左移結果並更新全局最大位元 OR 值]]\n            prefix_or |= nums[i]\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [12, 9],
+        "k": 1
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "nums": [8, 1, 2],
+        "k": 2
+      },
+      "expected": 35
+    },
+    {
+      "input": {
+        "nums": [1],
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [1],
+        "k": 15
+      },
+      "expected": 32768
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7],
+        "k": 3
+      },
+      "expected": 63
+    },
+    {
+      "input": {
+        "nums": [10, 12, 5],
+        "k": 1
+      },
+      "expected": 31
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 8],
+        "k": 4
+      },
+      "expected": 135
+    },
+    {
+      "input": {
+        "nums": [15, 8, 7],
+        "k": 2
+      },
+      "expected": 63
+    },
+    {
+      "input": {
+        "nums": [1000000000, 999999999],
+        "k": 15
+      },
+      "expected": 32768452971008
+    },
+    {
+      "input": {
+        "nums": [16, 17, 30, 31],
+        "k": 3
+      },
+      "expected": 255
+    }
+  ]
+}

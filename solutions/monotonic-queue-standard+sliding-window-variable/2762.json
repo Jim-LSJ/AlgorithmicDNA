@@ -1,0 +1,189 @@
+{
+  "problemId": 2762,
+  "titleSlug": "continuous-subarrays",
+  "title": "Continuous Subarrays",
+  "titleZh": "不間斷子陣列",
+  "difficulty": "Medium",
+  "rating": 1940.2,
+  "contest": "Weekly Contest 352",
+  "leetcodeUrl": "https://leetcode.com/problems/continuous-subarrays/",
+  "officialTags": [
+    "Array",
+    "Queue",
+    "Sliding Window",
+    "Heap (Priority Queue)",
+    "Ordered Set",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "monotonic-queue/standard",
+    "sliding-window/variable"
+  ],
+  "templateVariant": [
+    "patterns/monotonic-queue/standard_1.py",
+    "patterns/sliding-window/variable_1.py"
+  ],
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "left": "可變滑動視窗的左邊界索引",
+    "right": "可變滑動視窗的右邊界索引",
+    "num": "當前右邊界指向的元素數值",
+    "max_dq": "單調遞減雙端佇列（儲存索引），前端為當前視窗最大值索引",
+    "min_dq": "單調遞增雙端佇列（儲存索引），前端為當前視窗最小值索引",
+    "ans": "所有滿足任意兩元素絕對差不超過 2 的不間斷子陣列總數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為組合模板題（monotonic-queue/standard + sliding-window/variable）：目標是計算陣列中任意兩元素絕對差皆不超過 2 的不間斷子陣列總數。子陣列內的最大絕對差等價於視窗最大值減去視窗最小值，且視窗向右擴展時極差單調不減、向左收縮時極差單調不增，因此可用可變滑動視窗搭配兩個儲存索引的單調雙端佇列即時維護極值。右指標每次擴展時，先從 max_dq 尾端彈出數值小於等於當前元素的索引以維持單調遞減，再從 min_dq 尾端彈出數值大於等於當前元素的索引以維持單調遞增，並分別推入右邊界索引。當視窗極差大於 2 時，持續向右移動左指標收縮視窗，若佇列前端索引等於左指標則同步自前端彈出。視窗合法後，以右指標結尾的所有合法子陣列數量為 right - left + 1，累加進總數即可。每個索引至多進出兩個佇列各一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "continuousSubarrays",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def continuousSubarrays(self, nums: List[int]) -> int:",
+    "        left = 0",
+    "        max_dq = deque()",
+    "        min_dq = deque()  # <- [NEW] 額外維護單調遞增雙端佇列以追蹤視窗最小值",
+    "        ans = 0",
+    "",
+    "        for right, num in enumerate(nums):",
+    "            while max_dq and nums[max_dq[-1]] <= num:",
+    "                max_dq.pop()",
+    "            max_dq.append(right)",
+    "            while min_dq and nums[min_dq[-1]] >= num:",
+    "                min_dq.pop()  # <- [NEW] 彈出尾端大於等於當前值的索引以維持單調遞增佇列",
+    "            min_dq.append(right)",
+    "",
+    "            while nums[max_dq[0]] - nums[min_dq[0]] > 2:",
+    "                if max_dq[0] == left:  # <- [MOD] 當左指標到達最大佇列前端索引時將其彈出",
+    "                    max_dq.popleft()",
+    "                if min_dq[0] == left:  # <- [NEW] 當左指標到達最小佇列前端索引時將其彈出",
+    "                    min_dq.popleft()",
+    "                left += 1",
+    "",
+    "            ans += right - left + 1  # <- [MOD] 累加所有以右邊界結尾且極差不超過 2 的子陣列數量",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def continuousSubarrays(self, nums: List[int]) -> int:\n        left = 0\n        max_dq = deque()\n        [[new|min_dq = deque()|Maintain a second monotonic increasing deque for the window minimum|額外維護單調遞增雙端佇列以追蹤視窗最小值]]\n        ans = 0\n\n        for right, num in enumerate(nums):\n            while max_dq and nums[max_dq[-1]] <= num:\n                max_dq.pop()\n            max_dq.append(right)\n            while min_dq and nums[min_dq[-1]] >= num:\n                [[new|min_dq.pop()|Pop back indices with values >= current value to keep min_dq monotonic increasing|彈出尾端大於等於當前值的索引以維持單調遞增佇列]]\n            min_dq.append(right)\n\n            while nums[max_dq[0]] - nums[min_dq[0]] > 2:\n                if [[mod|max_dq[0] == left|Evict front index from max deque when left pointer reaches it|當左指標到達最大佇列前端索引時將其彈出]]:\n                    max_dq.popleft()\n                if [[new|min_dq[0] == left|Evict front index from min deque when left pointer reaches it|當左指標到達最小佇列前端索引時將其彈出]]:\n                    min_dq.popleft()\n                left += 1\n\n            [[mod|ans += right - left + 1|Accumulate all valid continuous subarrays ending at right|累加所有以右邊界結尾且極差不超過 2 的子陣列數量]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          2,
+          4
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          7
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          10,
+          15
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          4,
+          2
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          999999998,
+          999999999,
+          1000000000
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          65,
+          66,
+          67,
+          66,
+          66,
+          65,
+          64,
+          65,
+          65,
+          64
+        ]
+      },
+      "expected": 43
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          8,
+          6,
+          4,
+          2
+        ]
+      },
+      "expected": 9
+    }
+  ]
+}

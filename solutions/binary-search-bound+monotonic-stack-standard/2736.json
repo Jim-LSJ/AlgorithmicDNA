@@ -1,0 +1,487 @@
+{
+  "problemId": 2736,
+  "titleSlug": "maximum-sum-queries",
+  "title": "Maximum Sum Queries",
+  "titleZh": "最大和查詢",
+  "difficulty": "Hard",
+  "rating": 2533.3,
+  "contest": "Weekly Contest 349",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-sum-queries/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Stack",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Sorting",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "binary-search/bound",
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": [
+    "patterns/binary-search/bound_1.py",
+    "patterns/monotonic-stack/standard_1.py"
+  ],
+  "variableMapping": {
+    "nums1": "第一組輸入整數陣列",
+    "nums2": "第二組輸入整數陣列",
+    "queries": "二維查詢陣列，每筆包含兩組數值的下界條件",
+    "pairs": "將兩組陣列配對並依首元素降冪排序後的數對串列",
+    "sorted_queries": "附帶原始索引並依首個下界降冪排序後的離線查詢串列",
+    "ans": "對應原始查詢順序的最大和結果陣列，預設值為 -1",
+    "stack": "維護第二維度嚴格遞增且兩數和嚴格遞減的單調堆疊",
+    "p": "指向排序後數對串列的單向掃描指標",
+    "n": "輸入數對的總數量",
+    "x": "當前離線查詢對第一組數值的下界要求",
+    "y": "當前離線查詢對第二組數值的下界要求",
+    "idx": "當前查詢在原始查詢陣列中的索引位置",
+    "a": "當前納入候選的數對第一維度數值",
+    "b": "當前納入候選的數對第二維度數值",
+    "pos": "在單調堆疊中以二分搜尋求得首個滿足第二維度下界的位置"
+  },
+  "complexity": {
+    "time": "O((n + q) log n + q log q)",
+    "space": "O(n + q)"
+  },
+  "summary": "採用離線排序搭配單調堆疊（Monotonic Stack）與下界二分搜尋（Lower Bound Binary Search）解決二維偏序最大和查詢問題。先將所有數對 (nums1[j], nums2[j]) 依第一維度降冪排序為 pairs，並將附帶原始索引的查詢 (x, y, idx) 同樣依 x 降冪排序為 sorted_queries。依序處理每筆查詢時，以單向指標 p 將所有滿足 a >= x 的數對納入候選，藉此消去第一維度限制。對於已滿足第一維度條件的候選數對，使用單調堆疊 stack 存放 (b, a + b)，並維持 b 嚴格遞增且 a + b 嚴格遞減的單調性質：由於先處理的數對必有較大或相等的 a，若堆疊頂端的第二維度已不小於當前 b，代表當前數對在兩維度與總和上皆被支配，直接跳過；否則將堆疊中總和不大於 a + b 的頂端元素全數彈出後再推入當前數對。接著對單調堆疊以 bisect_left 搜尋第一個第二維度不小於 y 的位置 pos，因總和隨位置嚴格遞減，若 pos 未越界，stack[pos][1] 即為該查詢的最大合法總和。每個數對至多推入與彈出堆疊各一次，整體時間複雜度為 O((n + q) log n + q log q)，空間複雜度為 O(n + q)。",
+  "entryPoint": "maximumSumQueries",
+  "devPreview": [
+    "from bisect import bisect_left",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumSumQueries(self, nums1: List[int], nums2: List[int], queries: List[List[int]]) -> List[int]:",
+    "        pairs = sorted(zip(nums1, nums2), reverse=True)  # <- [NEW] 將數對依第一維度降冪排序，方便離線掃描消去第一個限制條件",
+    "        sorted_queries = sorted(((x, y, idx) for idx, (x, y) in enumerate(queries)), reverse=True)  # <- [NEW] 保留原始索引並將查詢依 x 降冪排序進行離線處理",
+    "        ans = [-1] * len(queries)",
+    "        stack = []",
+    "        p = 0",
+    "        n = len(pairs)",
+    "        for x, y, idx in sorted_queries:",
+    "            while p < n and pairs[p][0] >= x:  # <- [MOD] 改以單向指標批次納入所有滿足第一維度下界的候選數對",
+    "                a, b = pairs[p]",
+    "                p += 1",
+    "                if stack and stack[-1][0] >= b:  # <- [NEW] 若堆疊頂端第二維度已不小於當前 b，代表當前數對完全被支配而略過",
+    "                    continue",
+    "                while stack and stack[-1][1] <= a + b:  # <- [MOD] 彈出總和不大於當前和的堆疊頂端，維持第二維度遞增且總和遞減",
+    "                    stack.pop()",
+    "                stack.append((b, a + b))",
+    "            pos = bisect_left(stack, (y, -1))  # <- [NEW] 以二分搜尋找出堆疊中首個第二維度不小於 y 的最大總和位置",
+    "            if pos < len(stack):",
+    "                ans[idx] = stack[pos][1]",
+    "        return ans"
+  ],
+  "annotatedCode": "from bisect import bisect_left\nfrom typing import List\n\n\nclass Solution:\n    def maximumSumQueries(self, nums1: List[int], nums2: List[int], queries: List[List[int]]) -> List[int]:\n        [[new|pairs = sorted(zip(nums1, nums2), reverse=True)|Sort value pairs in descending order by first coordinate to process offline|將數對依第一維度降冪排序，方便離線掃描消去第一個限制條件]]\n        [[new|sorted_queries = sorted(((x, y, idx) for idx, (x, y) in enumerate(queries)), reverse=True)|Sort indexed queries in descending order by x threshold for offline sweep|保留原始索引並將查詢依 x 降冪排序進行離線處理]]\n        ans = [-1] * len(queries)\n        stack = []\n        p = 0\n        n = len(pairs)\n        for x, y, idx in sorted_queries:\n            [[mod|while p < n and pairs[p][0] >= x:|Advance single pointer to ingest all pairs satisfying the x threshold|改以單向指標批次納入所有滿足第一維度下界的候選數對]]\n                a, b = pairs[p]\n                p += 1\n                [[new|if stack and stack[-1][0] >= b:|Skip pair dominated in both coordinates and sum by the current stack top|若堆疊頂端第二維度已不小於當前 b，代表當前數對完全被支配而略過]]\n                    continue\n                [[mod|while stack and stack[-1][1] <= a + b:|Pop tops with smaller or equal sum to keep b increasing and sum decreasing|彈出總和不大於當前和的堆疊頂端，維持第二維度遞增且總和遞減]]\n                    stack.pop()\n                stack.append((b, a + b))\n            [[new|pos = bisect_left(stack, (y, -1))|Binary search the first stack entry whose second coordinate is at least y|以二分搜尋找出堆疊中首個第二維度不小於 y 的最大總和位置]]\n            if pos < len(stack):\n                ans[idx] = stack[pos][1]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [
+          4,
+          3,
+          1,
+          2
+        ],
+        "nums2": [
+          2,
+          4,
+          9,
+          5
+        ],
+        "queries": [
+          [
+            4,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        6,
+        10,
+        7
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          3,
+          2,
+          5
+        ],
+        "nums2": [
+          2,
+          3,
+          4
+        ],
+        "queries": [
+          [
+            4,
+            4
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        9,
+        9,
+        9
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          2,
+          1
+        ],
+        "nums2": [
+          2,
+          3
+        ],
+        "queries": [
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        -1
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          5
+        ],
+        "nums2": [
+          7
+        ],
+        "queries": [
+          [
+            5,
+            7
+          ],
+          [
+            5,
+            8
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        12,
+        -1,
+        -1,
+        12
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "nums2": [
+          1,
+          4,
+          2,
+          4
+        ],
+        "queries": [
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        9,
+        9,
+        9,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "nums2": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "queries": [
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        9,
+        9,
+        9,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          10,
+          8,
+          6,
+          4,
+          2
+        ],
+        "nums2": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "queries": [
+          [
+            10,
+            2
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            7,
+            7
+          ]
+        ]
+      },
+      "expected": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          1,
+          10,
+          5,
+          5,
+          8
+        ],
+        "nums2": [
+          10,
+          1,
+          5,
+          8,
+          3
+        ],
+        "queries": [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            8
+          ],
+          [
+            8,
+            3
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            10,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        13,
+        13,
+        11,
+        -1,
+        11,
+        11
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          1000000000,
+          999999999,
+          1
+        ],
+        "nums2": [
+          1,
+          1000000000,
+          1000000000
+        ],
+        "queries": [
+          [
+            1000000000,
+            1
+          ],
+          [
+            999999999,
+            1000000000
+          ],
+          [
+            1000000000,
+            2
+          ],
+          [
+            1,
+            1000000000
+          ]
+        ]
+      },
+      "expected": [
+        1000000001,
+        1999999999,
+        -1,
+        1999999999
+      ]
+    },
+    {
+      "input": {
+        "nums1": [
+          7,
+          7,
+          3,
+          9,
+          6
+        ],
+        "nums2": [
+          3,
+          8,
+          9,
+          2,
+          6
+        ],
+        "queries": [
+          [
+            7,
+            3
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            9,
+            2
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            8,
+            5
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        15,
+        15,
+        12,
+        11,
+        15,
+        -1,
+        15
+      ]
+    }
+  ]
+}

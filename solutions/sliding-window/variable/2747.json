@@ -1,0 +1,173 @@
+{
+  "problemId": 2747,
+  "titleSlug": "count-zero-request-servers",
+  "title": "Count Zero Request Servers",
+  "titleZh": "統計沒有收到請求的伺服器數目",
+  "difficulty": "Medium",
+  "rating": 2294.6,
+  "contest": "Biweekly Contest 107",
+  "leetcodeUrl": "https://leetcode.com/problems/count-zero-request-servers/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sliding Window",
+    "Sorting"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "n": "伺服器的總數量，編號從 1 開始連續遞增",
+    "logs": "請求紀錄二維陣列，每筆為 [伺服器編號, 時間戳]",
+    "x": "查詢時間區間的寬度",
+    "queries": "各筆查詢的結束時間戳陣列",
+    "sorted_queries": "依查詢時間遞增排序後的 (原始索引, 查詢時間) 列表",
+    "freq": "各編號伺服器在目前視窗內收到的請求次數陣列",
+    "active": "目前視窗內至少收到一次請求的伺服器數量",
+    "ans": "依原始查詢順序存放無請求伺服器數量的結果陣列",
+    "left": "滑動視窗左邊界指標，指向最早仍可能落在區間內的紀錄",
+    "right": "滑動視窗右邊界指標，指向下一筆待納入視窗的紀錄",
+    "m": "請求紀錄的總筆數",
+    "idx": "目前處理查詢在原始陣列中的索引",
+    "q": "目前處理查詢的結束時間戳",
+    "sid": "目前移入或移出視窗的伺服器編號"
+  },
+  "complexity": {
+    "time": "O(m log m + q log q)",
+    "space": "O(n + q)"
+  },
+  "summary": "本題給定 n 台伺服器與多筆請求紀錄 logs，要求對每筆查詢 q 計算時間區間 [q - x, q] 內完全沒有收到請求的伺服器數量。由於查詢順序不影響結果，可採離線處理：先將 logs 依時間戳遞增排序，並保留原始索引將 queries 依查詢時間排序。隨著查詢時間單調遞增，區間左端點 q - x 與右端點 q 皆同步右移，正好套用可變長度滑動視窗搭配頻率計數的模板（variable_2.py）。實作上以固定長度陣列 freq 記錄編號 1 至 n 的伺服器在目前視窗內的請求次數，並以 active 維護頻率大於 0 的活躍伺服器數。處理每筆查詢 (idx, q) 時，右指標 right 持續納入時間戳 <= q 的紀錄，若伺服器頻率由 0 變為 1 則遞增 active；左指標 left 持續移出時間戳 < q - x 的紀錄，若頻率降回 0 則遞減 active；最後以 n - active 寫回 ans[idx]。設 m 為紀錄數、q 為查詢數，排序耗時 O(m log m + q log q)，雙指標各掃描 logs 一次為 O(m)，整體時間複雜度為 O(m log m + q log q)，空間複雜度為 O(n + q)。",
+  "entryPoint": "countServers",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countServers(self, n: int, logs: List[List[int]], x: int, queries: List[int]) -> List[int]:",
+    "        logs.sort(key=lambda item: item[1])  # <- [NEW] 依時間戳由小到大排序請求紀錄，以利單調滑動視窗掃描",
+    "        sorted_queries = sorted(enumerate(queries), key=lambda item: item[1])  # <- [NEW] 保留原始索引並依查詢時間排序，以離線方式依序處理區間",
+    "",
+    "        freq = [0] * (n + 1)  # <- [MOD] 改用固定長度陣列記錄編號 1 至 n 伺服器的請求次數",
+    "        active = 0",
+    "        ans = [0] * len(queries)",
+    "        left = 0",
+    "        right = 0",
+    "        m = len(logs)",
+    "",
+    "        for idx, q in sorted_queries:  # <- [MOD] 改為遍歷排序後的查詢，依每個查詢時間調整視窗邊界",
+    "            # expand",
+    "            while right < m and logs[right][1] <= q:  # <- [MOD] 向右擴張視窗，納入所有時間戳不超過 q 的請求紀錄",
+    "                sid = logs[right][0]",
+    "                if freq[sid] == 0:  # <- [NEW] 當伺服器首次進入目前視窗時，遞增活躍伺服器計數",
+    "                    active += 1",
+    "                freq[sid] += 1",
+    "                right += 1",
+    "",
+    "            # shrink while invalid",
+    "            while left < right and logs[left][1] < q - x:  # <- [MOD] 向左收縮視窗，移除時間戳早於 q - x 的過期請求",
+    "                sid = logs[left][0]",
+    "                freq[sid] -= 1",
+    "                if freq[sid] == 0:",
+    "                    active -= 1",
+    "                left += 1",
+    "",
+    "            # update",
+    "            ans[idx] = n - active  # <- [MOD] 以總數扣除活躍伺服器數，將無請求伺服器數量寫回原查詢位置",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countServers(self, n: int, logs: List[List[int]], x: int, queries: List[int]) -> List[int]:\n        [[new|logs.sort(key=lambda item: item[1])|Sort logs by timestamp ascending for monotonic sliding window|依時間戳由小到大排序請求紀錄，以利單調滑動視窗掃描]]\n        [[new|sorted_queries = sorted(enumerate(queries), key=lambda item: item[1])|Sort queries with original indices to process time windows offline|保留原始索引並依查詢時間排序，以離線方式依序處理區間]]\n\n        [[mod|freq = [0] * (n + 1)|Use a fixed-size frequency array for server IDs 1..n instead of defaultdict|改用固定長度陣列記錄編號 1 至 n 伺服器的請求次數]]\n        active = 0\n        ans = [0] * len(queries)\n        left = 0\n        right = 0\n        m = len(logs)\n\n        [[mod|for idx, q in sorted_queries:|Iterate over sorted queries instead of advancing right one step per loop|改為遍歷排序後的查詢，依每個查詢時間調整視窗邊界]]\n            # expand\n            [[mod|while right < m and logs[right][1] <= q:|Expand right boundary to include all logs with timestamp at most q|向右擴張視窗，納入所有時間戳不超過 q 的請求紀錄]]\n                sid = logs[right][0]\n                [[new|if freq[sid] == 0:|Increment active server count when a server enters the window for the first time|當伺服器首次進入目前視窗時，遞增活躍伺服器計數]]\n                    active += 1\n                freq[sid] += 1\n                right += 1\n\n            # shrink while invalid\n            [[mod|while left < right and logs[left][1] < q - x:|Shrink left boundary to evict logs strictly earlier than q - x|向左收縮視窗，移除時間戳早於 q - x 的過期請求]]\n                sid = logs[left][0]\n                freq[sid] -= 1\n                if freq[sid] == 0:\n                    active -= 1\n                left += 1\n\n            # update\n            [[mod|ans[idx] = n - active|Record count of zero-request servers at the query's original index|以總數扣除活躍伺服器數，將無請求伺服器數量寫回原查詢位置]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "logs": [[1, 3], [2, 6], [1, 5]],
+        "x": 5,
+        "queries": [10, 11]
+      },
+      "expected": [1, 2]
+    },
+    {
+      "input": {
+        "n": 3,
+        "logs": [[2, 4], [2, 1], [1, 2], [3, 1]],
+        "x": 2,
+        "queries": [3, 4]
+      },
+      "expected": [0, 1]
+    },
+    {
+      "input": {
+        "n": 4,
+        "logs": [[1, 2], [2, 5], [3, 5], [1, 8]],
+        "x": 3,
+        "queries": [10, 5, 5, 4]
+      },
+      "expected": [3, 1, 1, 3]
+    },
+    {
+      "input": {
+        "n": 1,
+        "logs": [[1, 5]],
+        "x": 2,
+        "queries": [4, 5, 7, 8]
+      },
+      "expected": [1, 0, 0, 1]
+    },
+    {
+      "input": {
+        "n": 5,
+        "logs": [[1, 20], [3, 25], [5, 30]],
+        "x": 4,
+        "queries": [5, 10, 19]
+      },
+      "expected": [5, 5, 5]
+    },
+    {
+      "input": {
+        "n": 4,
+        "logs": [[1, 1], [2, 2], [3, 3], [4, 4]],
+        "x": 3,
+        "queries": [8, 12, 20]
+      },
+      "expected": [4, 4, 4]
+    },
+    {
+      "input": {
+        "n": 3,
+        "logs": [[2, 5], [2, 5], [2, 5], [1, 6]],
+        "x": 2,
+        "queries": [7, 8, 9]
+      },
+      "expected": [1, 2, 3]
+    },
+    {
+      "input": {
+        "n": 2,
+        "logs": [[1, 2], [1, 4], [1, 6], [2, 5]],
+        "x": 2,
+        "queries": [4, 6, 7, 9]
+      },
+      "expected": [1, 0, 0, 2]
+    },
+    {
+      "input": {
+        "n": 5,
+        "logs": [[5, 10], [2, 1], [4, 7], [1, 3], [3, 9]],
+        "x": 100,
+        "queries": [101, 105, 110]
+      },
+      "expected": [0, 2, 4]
+    },
+    {
+      "input": {
+        "n": 6,
+        "logs": [[6, 15], [1, 3], [3, 7], [1, 7], [4, 12], [2, 7], [5, 20]],
+        "x": 4,
+        "queries": [15, 7, 11, 20, 6]
+      },
+      "expected": [4, 3, 3, 5, 5]
+    }
+  ]
+}

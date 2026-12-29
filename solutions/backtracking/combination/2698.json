@@ -1,0 +1,123 @@
+{
+  "problemId": 2698,
+  "titleSlug": "find-the-punishment-number-of-an-integer",
+  "title": "Find the Punishment Number of an Integer",
+  "titleZh": "求一個整數的懲罰數",
+  "difficulty": "Medium",
+  "rating": 1678.6,
+  "contest": "Weekly Contest 346",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-punishment-number-of-an-integer/",
+  "officialTags": [
+    "Math",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "backtracking/combination"
+  ],
+  "templateVariant": "patterns/backtracking/combination_1.py",
+  "variableMapping": {
+    "n": "題目給定的正整數上限",
+    "can_partition": "回溯遞迴函式，判斷字串自起始索引能否切分為總和等於目標值的子字串",
+    "s": "平方數轉換而成的十進位數字字串",
+    "start": "目前尚未切分之剩餘字串的起始索引",
+    "target": "剩餘字串需要湊出的目標總和",
+    "curr_val": "逐位累加而成的目前候選子字串整數值",
+    "j": "枚舉目前切分子字串結尾位置的字元索引",
+    "total": "所有符合條件整數之平方數的累計總和",
+    "i": "依序枚舉的候選正整數，範圍為 1 至上限",
+    "sq": "目前候選整數的平方值"
+  },
+  "complexity": {
+    "time": "O(n * 2^(2 log10 n))",
+    "space": "O(log n)"
+  },
+  "summary": "本題要求計算 1 至 n 之間所有滿足條件的正整數 i 之平方和：i^2 的十進位字串可以切分為若干連續非空子字串，且這些子字串對應的整數總和恰等於 i。解法套用組合回溯（Combination）模板枚舉字串的切分點，改以剩餘目標值 target 取代模板中的路徑串列。在回溯函式 can_partition(s, start, target) 中，從索引 start 往後逐位累加構成候選子字串整數值 curr_val；由於所有數字皆非負，一旦 curr_val > target 即可立即提前剪枝中斷，否則遞迴檢查 can_partition(s, j + 1, target - curr_val)，當 start == len(s) 且 target == 0 時回傳 True。此外，由於將十進位數切分相加不改變其模 9 的餘數，合法的 i 必滿足 i^2 ≡ i (mod 9)，亦即 i % 9 為 0 或 1，藉此可在進入回溯前以 O(1) 過濾掉九分之七的候選數。設 n^2 的位數為 d ≈ 2 log10 n，每個候選數最多有 2^(d - 1) 種切分方式，總時間複雜度為 O(n * 2^(2 log10 n))，遞迴堆疊與字串空間複雜度為 O(log n)。",
+  "entryPoint": "punishmentNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def punishmentNumber(self, n: int) -> int:",
+    "        def can_partition(s: str, start: int, target: int) -> bool:",
+    "            if start == len(s):  # <- [MOD] 抵達字串尾端時檢查剩餘目標是否歸零，取代模板收集固定長度 k 的組合",
+    "                return target == 0",
+    "            curr_val = 0",
+    "            for j in range(start, len(s)):",
+    "                curr_val = curr_val * 10 + int(s[j])  # <- [NEW] 逐位累加目前連續子字串對應的整數值",
+    "                if curr_val > target:  # <- [NEW] 提前剪枝：目前數值已超過剩餘目標，繼續延伸位數只會更大",
+    "                    break",
+    "                if can_partition(s, j + 1, target - curr_val):  # <- [MOD] 改以遞減後的剩餘目標遞迴切分剩餘字串，取代模板維護路徑串列",
+    "                    return True",
+    "            return False",
+    "",
+    "        total = 0",
+    "        for i in range(1, n + 1):",
+    "            if i % 9 not in (0, 1):  # <- [NEW] 數學剪枝：十進位切分不改變模 9 餘數，僅 i 模 9 餘 0 或 1 才可能合法",
+    "                continue",
+    "            sq = i * i",
+    "            if can_partition(str(sq), 0, i):  # <- [NEW] 驗證平方數的十進位字串能否切分為總和等於 i 的連續子字串",
+    "                total += sq",
+    "        return total"
+  ],
+  "annotatedCode": "class Solution:\n    def punishmentNumber(self, n: int) -> int:\n        def can_partition(s: str, start: int, target: int) -> bool:\n            [[mod|if start == len(s):|Return whether remaining target reaches zero at string end instead of collecting k-sized combinations|抵達字串尾端時檢查剩餘目標是否歸零，取代模板收集固定長度 k 的組合]]\n                return target == 0\n            curr_val = 0\n            for j in range(start, len(s)):\n                [[new|curr_val = curr_val * 10 + int(s[j])|Accumulate the integer value of the current contiguous substring digit by digit|逐位累加目前連續子字串對應的整數值]]\n                [[new|if curr_val > target:|Prune early since appending more digits cannot reduce the substring value|提前剪枝：目前數值已超過剩餘目標，繼續延伸位數只會更大]]\n                    break\n                [[mod|if can_partition(s, j + 1, target - curr_val):|Recurse on remaining suffix with reduced target instead of pushing to prefix list|改以遞減後的剩餘目標遞迴切分剩餘字串，取代模板維護路徑串列]]\n                    return True\n            return False\n\n        total = 0\n        for i in range(1, n + 1):\n            [[new|if i % 9 not in (0, 1):|Math pruning: digit-partition sum preserves value mod 9, so i^2 ≡ i (mod 9)|數學剪枝：十進位切分不改變模 9 餘數，僅 i 模 9 餘 0 或 1 才可能合法]]\n                continue\n            sq = i * i\n            [[new|if can_partition(str(sq), 0, i):|Check whether the decimal string of i^2 can be partitioned to sum to i|驗證平方數的十進位字串能否切分為總和等於 i 的連續子字串]]\n                total += sq\n        return total\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 8
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 9
+      },
+      "expected": 82
+    },
+    {
+      "input": {
+        "n": 10
+      },
+      "expected": 182
+    },
+    {
+      "input": {
+        "n": 36
+      },
+      "expected": 1478
+    },
+    {
+      "input": {
+        "n": 37
+      },
+      "expected": 1478
+    },
+    {
+      "input": {
+        "n": 45
+      },
+      "expected": 3503
+    },
+    {
+      "input": {
+        "n": 100
+      },
+      "expected": 41334
+    },
+    {
+      "input": {
+        "n": 500
+      },
+      "expected": 772866
+    },
+    {
+      "input": {
+        "n": 1000
+      },
+      "expected": 10804657
+    }
+  ]
+}

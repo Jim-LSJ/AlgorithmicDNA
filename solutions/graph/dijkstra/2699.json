@@ -1,0 +1,270 @@
+{
+  "problemId": 2699,
+  "titleSlug": "modify-graph-edge-weights",
+  "title": "Modify Graph Edge Weights",
+  "titleZh": "修改圖中的邊權",
+  "difficulty": "Hard",
+  "rating": 2874.0,
+  "contest": "Weekly Contest 346",
+  "leetcodeUrl": "https://leetcode.com/problems/modify-graph-edge-weights/",
+  "officialTags": [
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Shortest Path"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "n": "圖中的節點總數",
+    "edges": "無向加權邊清單，每筆為 [端點甲, 端點乙, 權重]",
+    "source": "最短路徑的起點節點編號",
+    "destination": "最短路徑的終點節點編號",
+    "target": "期望達成的起點至終點最短距離目標值",
+    "graph": "無向鄰接表，儲存相鄰節點與對應邊索引的元組",
+    "modifiable": "布林陣列，標記各條邊原始權重是否為 -1（可修改）",
+    "edge_idx": "當前處理的邊在邊清單中的索引位置",
+    "u": "無向邊的其中一個端點編號",
+    "v": "無向邊的另一個端點編號",
+    "w": "無向邊的原始權重值",
+    "delta": "目標距離與首次最短距離之間的差值",
+    "first_dist": "所有可修改邊設為 1 後，起點至各節點的最短距離陣列",
+    "min_dist": "單次執行中，起點至各節點的當前最短距離陣列",
+    "heap": "最小堆，儲存 (累計距離, 節點編號) 元組",
+    "prev_dist": "從最小堆彈出的當前節點累計距離",
+    "node": "從最小堆彈出的當前展開節點編號",
+    "next_node": "當前節點的相鄰目標節點編號",
+    "needed": "為補齊差值，該可修改邊所需提升至的最小權重",
+    "dist": "當前相鄰邊所採用的即時權重",
+    "second_dist": "第二次執行並動態調整邊權後，起點至各節點的最短距離陣列"
+  },
+  "complexity": {
+    "time": "O((V + E) log V)",
+    "space": "O(V + E)"
+  },
+  "summary": "本題採用兩次 Dijkstra 演算法求解：先以布林陣列 modifiable 標記所有權重為 -1 的可修改邊並將其初始權重設為最小值 1，同時在鄰接表 graph 儲存 (相鄰節點, 邊索引) 以便即時更新邊權。第一次從 source 執行 Dijkstra 求得最短距離 first_dist，若 first_dist[destination] > target，表示即使所有可修改邊取最小值仍超過目標，直接回傳空陣列。接著令差值 delta = target - first_dist[destination]，並執行第二次 Dijkstra：每當由 node 經可修改邊鬆弛至 next_node 時，計算 needed = first_dist[next_node] + delta - prev_dist 並將該邊權重提升至 max(現有權重, needed)，確保所有經過可修改邊的路徑長度至少被拉高至 target，同時沿首次最短路徑可精準達到 target。第二次結束後，若 second_dist[destination] < target，代表存在純固定邊構成且比 target 更短的路徑，無解回傳空陣列；否則回傳修改後的 edges。",
+  "entryPoint": "modifiedGraphEdges",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def modifiedGraphEdges(self, n: int, edges: List[List[int]], source: int, destination: int, target: int) -> List[List[int]]:",
+    "        graph = [[] for _ in range(n)]",
+    "        modifiable = [False] * len(edges)  # <- [NEW] 記錄哪些邊的原始權重為 -1，供第二次 Dijkstra 動態調權",
+    "        for edge_idx, (u, v, w) in enumerate(edges):",
+    "            if w == -1:",
+    "                modifiable[edge_idx] = True",
+    "                edges[edge_idx][2] = 1  # <- [NEW] 先將可修改邊設為最小正權重 1 以求最短距離下界",
+    "            graph[u].append((v, edge_idx))  # <- [MOD] 鄰接表改存邊索引而非固定權重，以便原地更新邊權",
+    "            graph[v].append((u, edge_idx))",
+    "",
+    "        def dijkstra(delta: int, first_dist: List[float]) -> List[float]:",
+    "            min_dist = [math.inf] * n",
+    "            min_dist[source] = 0",
+    "            heap = [(0, source)]",
+    "",
+    "            while heap:",
+    "                prev_dist, node = heapq.heappop(heap)",
+    "                if min_dist[node] < prev_dist:",
+    "                    continue",
+    "                for next_node, edge_idx in graph[node]:  # <- [MOD] 依邊索引讀取權重，並在第二次遍歷時動態拉高可修改邊",
+    "                    if first_dist and modifiable[edge_idx]:",
+    "                        needed = first_dist[next_node] + delta - prev_dist  # <- [NEW] 計算將此路徑補齊至目標距離所需的最小邊權",
+    "                        if needed > edges[edge_idx][2]:",
+    "                            edges[edge_idx][2] = needed",
+    "                    dist = edges[edge_idx][2]",
+    "                    if min_dist[next_node] > prev_dist + dist:",
+    "                        min_dist[next_node] = prev_dist + dist",
+    "                        heapq.heappush(heap, (prev_dist + dist, next_node))",
+    "",
+    "            return min_dist",
+    "",
+    "        first_dist = dijkstra(0, [])  # <- [NEW] 第一次 Dijkstra 計算所有可修改邊為 1 時的最短距離",
+    "        if first_dist[destination] > target:  # <- [NEW] 若最小可能距離仍大於目標值則無解",
+    "            return []",
+    "",
+    "        delta = target - first_dist[destination]  # <- [NEW] 計算目標距離與首次最短距離需補足的差值",
+    "        second_dist = dijkstra(delta, first_dist)  # <- [NEW] 第二次 Dijkstra 邊鬆弛邊動態提升可修改邊權重",
+    "        if second_dist[destination] < target:  # <- [NEW] 若仍小於目標值，代表固定邊已形成更短路徑而無解",
+    "            return []",
+    "",
+    "        return edges"
+  ],
+  "annotatedCode": "import heapq\nimport math\nfrom typing import List\n\n\nclass Solution:\n    def modifiedGraphEdges(self, n: int, edges: List[List[int]], source: int, destination: int, target: int) -> List[List[int]]:\n        graph = [[] for _ in range(n)]\n        [[new|modifiable = [False] * len(edges)|Track which edges initially have weight -1 for dynamic adjustment in pass 2|記錄哪些邊的原始權重為 -1，供第二次 Dijkstra 動態調權]]\n        for edge_idx, (u, v, w) in enumerate(edges):\n            if w == -1:\n                modifiable[edge_idx] = True\n                [[new|edges[edge_idx][2] = 1|Initialize modifiable edges to minimum positive weight 1 for lower-bound shortest paths|先將可修改邊設為最小正權重 1 以求最短距離下界]]\n            [[mod|graph[u].append((v, edge_idx))|Store edge index instead of fixed weight so updates apply in place|鄰接表改存邊索引而非固定權重，以便原地更新邊權]]\n            graph[v].append((u, edge_idx))\n\n        def dijkstra(delta: int, first_dist: List[float]) -> List[float]:\n            min_dist = [math.inf] * n\n            min_dist[source] = 0\n            heap = [(0, source)]\n\n            while heap:\n                prev_dist, node = heapq.heappop(heap)\n                if min_dist[node] < prev_dist:\n                    continue\n                [[mod|for next_node, edge_idx in graph[node]:|Look up live edge weight by index and raise modifiable edges during pass 2|依邊索引讀取權重，並在第二次遍歷時動態拉高可修改邊]]\n                    if first_dist and modifiable[edge_idx]:\n                        [[new|needed = first_dist[next_node] + delta - prev_dist|Compute minimum edge weight needed to bridge delta to target|計算將此路徑補齊至目標距離所需的最小邊權]]\n                        if needed > edges[edge_idx][2]:\n                            edges[edge_idx][2] = needed\n                    dist = edges[edge_idx][2]\n                    if min_dist[next_node] > prev_dist + dist:\n                        min_dist[next_node] = prev_dist + dist\n                        heapq.heappush(heap, (prev_dist + dist, next_node))\n\n            return min_dist\n\n        [[new|first_dist = dijkstra(0, [])|Pass 1 Dijkstra computes shortest distances with all modifiable edges set to 1|第一次 Dijkstra 計算所有可修改邊為 1 時的最短距離]]\n        [[new|if first_dist[destination] > target:|Impossible if even the minimum-weight shortest path exceeds target|若最小可能距離仍大於目標值則無解]]\n            return []\n\n        [[new|delta = target - first_dist[destination]|Compute total distance gap to bridge during pass 2|計算目標距離與首次最短距離需補足的差值]]\n        [[new|second_dist = dijkstra(delta, first_dist)|Pass 2 Dijkstra raises modifiable edge weights while relaxing paths|第二次 Dijkstra 邊鬆弛邊動態提升可修改邊權重]]\n        [[new|if second_dist[destination] < target:|Impossible if a fixed-edge path is already strictly shorter than target|若仍小於目標值，代表固定邊已形成更短路徑而無解]]\n            return []\n\n        return edges\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [4, 1, -1],
+          [2, 0, -1],
+          [0, 3, -1],
+          [4, 3, -1]
+        ],
+        "source": 0,
+        "destination": 1,
+        "target": 5
+      },
+      "expected": [
+        [4, 1, 1],
+        [2, 0, 3],
+        [0, 3, 3],
+        [4, 3, 1]
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1, -1],
+          [0, 2, 5]
+        ],
+        "source": 0,
+        "destination": 2,
+        "target": 6
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [1, 0, 4],
+          [1, 2, 3],
+          [2, 3, 5],
+          [0, 3, -1]
+        ],
+        "source": 0,
+        "destination": 2,
+        "target": 6
+      },
+      "expected": [
+        [1, 0, 4],
+        [1, 2, 3],
+        [2, 3, 5],
+        [0, 3, 1]
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1, 3],
+          [1, 2, -1],
+          [2, 3, 3]
+        ],
+        "source": 0,
+        "destination": 3,
+        "target": 6
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1, 2],
+          [1, 2, 3],
+          [0, 2, 6]
+        ],
+        "source": 0,
+        "destination": 2,
+        "target": 5
+      },
+      "expected": [
+        [0, 1, 2],
+        [1, 2, 3],
+        [0, 2, 6]
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1, 2],
+          [1, 2, 3]
+        ],
+        "source": 0,
+        "destination": 2,
+        "target": 10
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1, -1],
+          [1, 3, -1],
+          [0, 2, -1],
+          [2, 3, -1]
+        ],
+        "source": 0,
+        "destination": 3,
+        "target": 10
+      },
+      "expected": [
+        [0, 1, 9],
+        [1, 3, 1],
+        [0, 2, 9],
+        [2, 3, 1]
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1, 5],
+          [1, 3, 5],
+          [0, 2, -1],
+          [2, 3, 2]
+        ],
+        "source": 0,
+        "destination": 3,
+        "target": 10
+      },
+      "expected": [
+        [0, 1, 5],
+        [1, 3, 5],
+        [0, 2, 8],
+        [2, 3, 2]
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [0, 1, -1],
+          [1, 2, 1],
+          [0, 2, 1000000000]
+        ],
+        "source": 0,
+        "destination": 2,
+        "target": 1000000000
+      },
+      "expected": [
+        [0, 1, 999999999],
+        [1, 2, 1],
+        [0, 2, 1000000000]
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [0, 1, -1]
+        ],
+        "source": 0,
+        "destination": 1,
+        "target": 7
+      },
+      "expected": [
+        [0, 1, 7]
+      ]
+    }
+  ]
+}

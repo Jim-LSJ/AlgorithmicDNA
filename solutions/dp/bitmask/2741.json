@@ -1,0 +1,132 @@
+{
+  "problemId": 2741,
+  "titleSlug": "special-permutations",
+  "title": "Special Permutations",
+  "titleZh": "特別的排列",
+  "difficulty": "Medium",
+  "rating": 2020.7,
+  "contest": "Weekly Contest 350",
+  "leetcodeUrl": "https://leetcode.com/problems/special-permutations/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "nums": "輸入的相異正整數陣列",
+    "MOD": "題目要求的取餘常數（10^9 + 7）",
+    "n": "輸入陣列的長度，亦為位元遮罩的位元數",
+    "full_mask": "所有元素皆已選取時的目標全 1 位元遮罩",
+    "adj": "預先建立的相容鄰接串列，記錄每個索引可相鄰接續的合法索引",
+    "dp": "帶記憶化的位元遮罩動態規劃遞迴函式，計算合法排列總數",
+    "used_mask": "記錄目前已放入排列之元素集合的位元遮罩",
+    "curr_idx": "當前排列最末位元素在輸入陣列中的索引",
+    "total": "從當前狀態出發所能構成的特別排列累計數目",
+    "nxt": "下一個嘗試接在最末位元素之後的相容元素索引"
+  },
+  "complexity": {
+    "time": "O(n^2 * 2^n)",
+    "space": "O(n * 2^n)"
+  },
+  "summary": "本題採用由上而下記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）計算所有特別排列的總數。首先預先建立相容鄰接串列 adj，對任意兩相異索引 i 與 j，若 nums[i] 與 nums[j] 互為整除關係，便在彼此的鄰接串列中加入對方。接著定義遞迴狀態 dp(used_mask, curr_idx)，代表目前已選取的元素集合為 used_mask 且排列最末位元素為索引 curr_idx 時，能將剩餘元素排完的合法方法數。當 used_mask 等於 full_mask 時表示全部元素皆已放置完畢，回傳 1；否則遍歷 adj[curr_idx] 中尚未使用的相容索引 nxt，累加 dp(used_mask + (1 << nxt), nxt) 並對 10^9 + 7 取餘數。最終枚舉每個索引 i 作為排列起點並加總 dp(1 << i, i) 取餘數即可。共有 O(n * 2^n) 個狀態，每個狀態至多轉移 O(n) 次，總時間複雜度為 O(n^2 * 2^n)，空間複雜度為 O(n * 2^n)。",
+  "entryPoint": "specialPerm",
+  "devPreview": [
+    "from functools import lru_cache",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def specialPerm(self, nums: List[int]) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        n = len(nums)",
+    "        full_mask = (1 << n) - 1",
+    "",
+    "        adj = [[] for _ in range(n)]  # <- [NEW] 預先建立相容鄰接串列，記錄每個索引可相鄰接續的合法索引",
+    "        for i in range(n):",
+    "            for j in range(i + 1, n):",
+    "                if nums[i] % nums[j] == 0 or nums[j] % nums[i] == 0:  # <- [NEW] 檢查兩數是否互為整除關係，若成立則建立雙向相容邊",
+    "                    adj[i].append(j)",
+    "                    adj[j].append(i)",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int, curr_idx: int) -> int:",
+    "            if used_mask == full_mask:",
+    "                return 1  # <- [MOD] 當所有元素皆已放入排列時，代表完成一種合法特別排列並回傳 1",
+    "",
+    "            total = 0  # <- [MOD] 將原本模板的最小成本改為累計合法特別排列總數",
+    "            for nxt in adj[curr_idx]:  # <- [MOD] 僅遍歷與當前最末位元素相容的鄰接索引，跳過不合法轉移",
+    "                if used_mask & (1 << nxt) == 0:",
+    "                    total += dp(used_mask + (1 << nxt), nxt)  # <- [MOD] 將下一個相容索引加入已使用遮罩並累加後續排列數目",
+    "            return total % MOD",
+    "",
+    "        return sum(dp(1 << i, i) for i in range(n)) % MOD  # <- [MOD] 枚舉每個元素作為排列起點，加總所有合法特別排列數並取餘數"
+  ],
+  "annotatedCode": "from functools import lru_cache\nfrom typing import List\n\n\nclass Solution:\n    def specialPerm(self, nums: List[int]) -> int:\n        MOD = 10 ** 9 + 7\n        n = len(nums)\n        full_mask = (1 << n) - 1\n\n        [[new|adj = [[] for _ in range(n)]|Precompute compatibility adjacency list of mutually divisible element indices|預先建立相容鄰接串列，記錄每個索引可相鄰接續的合法索引]]\n        for i in range(n):\n            for j in range(i + 1, n):\n                [[new|if nums[i] % nums[j] == 0 or nums[j] % nums[i] == 0:|Check divisibility in either direction before linking two compatible indices|檢查兩數是否互為整除關係，若成立則建立雙向相容邊]]\n                    adj[i].append(j)\n                    adj[j].append(i)\n\n        @lru_cache(None)\n        def dp(used_mask: int, curr_idx: int) -> int:\n            if used_mask == full_mask:\n                [[mod|return 1|Return 1 valid permutation once all elements have been placed|當所有元素皆已放入排列時，代表完成一種合法特別排列並回傳 1]]\n\n            [[mod|total = 0|Accumulate the count of valid special permutations instead of tracking minimum cost|將原本模板的最小成本改為累計合法特別排列總數]]\n            [[mod|for nxt in adj[curr_idx]:|Iterate only over precomputed divisible neighbors of the last placed element|僅遍歷與當前最末位元素相容的鄰接索引，跳過不合法轉移]]\n                if used_mask & (1 << nxt) == 0:\n                    [[mod|total += dp(used_mask + (1 << nxt), nxt)|Mark next index as used and accumulate permutations continuing from it|將下一個相容索引加入已使用遮罩並累加後續排列數目]]\n            return total % MOD\n\n        [[mod|return sum(dp(1 << i, i) for i in range(n)) % MOD|Sum valid permutations starting from every index modulo 10^9 + 7|枚舉每個元素作為排列起點，加總所有合法特別排列數並取餘數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [2, 3, 6]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [1, 4, 3]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [2, 4]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [2, 3]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [2, 3, 5, 7]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 8]
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "nums": [2, 4, 6, 12, 3]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums": [1000000000, 500000000, 250000000, 125000000, 1]
+      },
+      "expected": 120
+    },
+    {
+      "input": {
+        "nums": [2, 6, 3, 9, 18, 36, 12, 4]
+      },
+      "expected": 1464
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]
+      },
+      "expected": 178290591
+    }
+  ]
+}
