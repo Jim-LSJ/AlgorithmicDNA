@@ -1,0 +1,213 @@
+{
+  "problemId": 2709,
+  "titleSlug": "greatest-common-divisor-traversal",
+  "title": "Greatest Common Divisor Traversal",
+  "titleZh": "最大公因數遍歷",
+  "difficulty": "Hard",
+  "rating": 2172.0,
+  "contest": "Biweekly Contest 105",
+  "leetcodeUrl": "https://leetcode.com/problems/greatest-common-divisor-traversal/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Union-Find",
+    "Number Theory",
+    "Prime Factorization",
+    "Euclidean Algorithm",
+    "Greatest Common Divisor"
+  ],
+  "patternIds": [
+    "graph/union-find",
+    "math/prime-gcd"
+  ],
+  "templateVariant": [
+    "patterns/graph/union-find_1.py",
+    "patterns/math/prime-gcd_1.py"
+  ],
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "n": "輸入陣列的長度",
+    "parent": "並查集的父節點陣列",
+    "components": "目前剩餘的連通分量數量",
+    "i": "並查集查詢或合併的第一個節點索引",
+    "j": "並查集合併的第二個節點索引",
+    "root_i": "第一個節點所屬集合的根節點",
+    "root_j": "第二個節點所屬集合的根節點",
+    "first_seen": "各質因數對應首次出現的陣列索引表",
+    "idx": "目前走訪的陣列索引",
+    "num": "目前處理的陣列元素數值",
+    "x": "質因數分解過程中不斷除盡後的剩餘商數",
+    "d": "試除法枚舉的候選質因數"
+  },
+  "complexity": {
+    "time": "O(n * sqrt(M) * alpha(n))",
+    "space": "O(n + pi(M))"
+  },
+  "summary": "兩數的最大公因數大於 1，等價於兩數共享至少一個質因數。先處理邊界條件：陣列長度為 1 時必為 True；長度大於 1 但包含 1 時，因 1 與任何數的最大公因數皆為 1 而無法連通，直接回傳 False。接著以並查集（Union-Find）管理各索引的連通性，對每個元素以試除法分解質因數，並用雜湊表記錄每個質因數首次出現的索引，將所有共享同一質因數的索引合併。最後檢查剩餘連通分量數是否為 1 即可判斷所有索引對是否皆可互相抵達。",
+  "entryPoint": "canTraverseAllPairs",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def canTraverseAllPairs(self, nums: List[int]) -> bool:",
+    "        n = len(nums)",
+    "        if n == 1:  # <- [NEW] 單一元素時不存在相異索引對，直接回傳 True",
+    "            return True",
+    "        if 1 in nums:  # <- [NEW] 長度大於 1 且含 1 時必有孤立節點，直接回傳 False",
+    "            return False",
+    "",
+    "        parent = [i for i in range(n)]",
+    "        components = n",
+    "",
+    "        def find(i: int) -> int:",
+    "            while parent[i] != i:  # <- [MOD] 改用迭代式路徑減半，避免深鏈觸發遞迴深度上限",
+    "                parent[i] = parent[parent[i]]",
+    "                i = parent[i]",
+    "            return i",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            nonlocal components",
+    "            root_i = find(i)",
+    "            root_j = find(j)",
+    "            if root_i != root_j:  # <- [MOD] 僅在兩節點屬不同集合時合併並遞減連通分量數",
+    "                parent[root_j] = root_i",
+    "                components -= 1",
+    "",
+    "        first_seen: Dict[int, int] = {}  # <- [NEW] 記錄每個質因數首次出現的陣列索引，作為合併橋樑",
+    "        for idx, num in enumerate(nums):",
+    "            x = num",
+    "            d = 2",
+    "            while d * d <= x:",
+    "                if x % d == 0:",
+    "                    if d in first_seen:  # <- [NEW] 若質因數 d 已出現過，將當前索引與其首次出現索引合併",
+    "                        union(first_seen[d], idx)",
+    "                    else:",
+    "                        first_seen[d] = idx",
+    "                    while x % d == 0:",
+    "                        x //= d",
+    "                d += 1",
+    "            if x > 1:",
+    "                if x in first_seen:",
+    "                    union(first_seen[x], idx)",
+    "                else:",
+    "                    first_seen[x] = idx",
+    "",
+    "        return components == 1  # <- [MOD] 改為檢查所有索引是否合併為單一連通分量"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass Solution:\n    def canTraverseAllPairs(self, nums: List[int]) -> bool:\n        n = len(nums)\n        [[new|if n == 1:|Single element vacuously satisfies all-pairs traversal|單一元素時不存在相異索引對，直接回傳 True]]\n            return True\n        [[new|if 1 in nums:|Any 1 in a multi-element array is isolated since gcd(1, x) == 1|長度大於 1 且含 1 時必有孤立節點，直接回傳 False]]\n            return False\n\n        parent = [i for i in range(n)]\n        components = n\n\n        def find(i: int) -> int:\n            [[mod|while parent[i] != i:|Use iterative path halving to prevent recursion overflow on long chains|改用迭代式路徑減半，避免深鏈觸發遞迴深度上限]]\n                parent[i] = parent[parent[i]]\n                i = parent[i]\n            return i\n\n        def union(i: int, j: int) -> None:\n            nonlocal components\n            root_i = find(i)\n            root_j = find(j)\n            [[mod|if root_i != root_j:|Decrement connected component count only when merging two distinct sets|僅在兩節點屬不同集合時合併並遞減連通分量數]]\n                parent[root_j] = root_i\n                components -= 1\n\n        [[new|first_seen: Dict[int, int] = {}|Map each prime factor to the first array index containing it|記錄每個質因數首次出現的陣列索引，作為合併橋樑]]\n        for idx, num in enumerate(nums):\n            x = num\n            d = 2\n            while d * d <= x:\n                if x % d == 0:\n                    [[new|if d in first_seen:|Union current index with the first index sharing prime factor d|若質因數 d 已出現過，將當前索引與其首次出現索引合併]]\n                        union(first_seen[d], idx)\n                    else:\n                        first_seen[d] = idx\n                    while x % d == 0:\n                        x //= d\n                d += 1\n            if x > 1:\n                if x in first_seen:\n                    union(first_seen[x], idx)\n                else:\n                    first_seen[x] = idx\n\n        [[mod|return components == 1|Check whether all indices form a single connected component|改為檢查所有索引是否合併為單一連通分量]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          6
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          9,
+          5
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          3,
+          12,
+          8
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          99991,
+          99989
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          49999,
+          2,
+          99998
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          30,
+          35,
+          77,
+          143,
+          221,
+          323
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          10,
+          15,
+          77,
+          143
+        ]
+      },
+      "expected": false
+    }
+  ]
+}
