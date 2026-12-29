@@ -1,0 +1,139 @@
+{
+  "problemId": 2768,
+  "titleSlug": "number-of-black-blocks",
+  "title": "Number of Black Blocks",
+  "titleZh": "黑格子的數目",
+  "difficulty": "Medium",
+  "rating": 1988.7,
+  "contest": "Biweekly Contest 108",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-black-blocks/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "m": "網格的列數",
+    "n": "網格的欄數",
+    "coordinates": "所有黑色格子的座標陣列",
+    "block_cnt": "以 2x2 區塊左上角為鍵、黑格數量為值的雜湊表",
+    "x": "目前黑色格子的列索引",
+    "y": "目前黑色格子的欄索引",
+    "r": "候選 2x2 區塊左上角的列索引",
+    "c": "候選 2x2 區塊左上角的欄索引",
+    "ans": "長度為 5 的結果陣列，記錄含 0 至 4 個黑格的區塊數",
+    "cnt": "單一非空 2x2 區塊內的黑色格子數量"
+  },
+  "complexity": {
+    "time": "O(k)",
+    "space": "O(k)"
+  },
+  "summary": "由於網格尺寸 m、n 最高可達 10^5，直接枚舉所有 (m - 1) * (n - 1) 個 2x2 區塊會逾時，但題目給定的黑色格子數量 k 最多僅 10^4。每個黑色格子 (x, y) 最多只會歸屬於 4 個 2x2 區塊，其左上角座標 (r, c) 必落在 {(x - 1, y - 1), (x - 1, y), (x, y - 1), (x, y)} 之中。遍歷所有黑格座標，對每個合法範圍內（0 <= r < m - 1 且 0 <= c < n - 1）的區塊左上角在雜湊表 block_cnt 中累加計數；接著統計各黑格數（1 至 4）對應的區塊數量，最後以總區塊數 (m - 1) * (n - 1) 扣除 len(block_cnt) 即得不含任何黑格的區塊數 ans[0]。時間與空間複雜度皆為 O(k)，其中 k 為 coordinates 的長度。",
+  "entryPoint": "countBlackBlocks",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countBlackBlocks(self, m: int, n: int, coordinates: List[List[int]]) -> List[int]:",
+    "        block_cnt = defaultdict(int)  # <- [NEW] 以雜湊表記錄每個 2x2 區塊左上角座標對應的黑格數量",
+    "        for x, y in coordinates:",
+    "            for r in (x - 1, x):",
+    "                for c in (y - 1, y):",
+    "                    if 0 <= r < m - 1 and 0 <= c < n - 1:  # <- [NEW] 僅統計左上角座標落在網格合法範圍內的 2x2 區塊",
+    "                        block_cnt[(r, c)] += 1",
+    "        ans = [0] * 5",
+    "        for cnt in block_cnt.values():",
+    "            ans[cnt] += 1  # <- [NEW] 依各區塊的黑格數累加對應的區塊計數",
+    "        ans[0] = (m - 1) * (n - 1) - len(block_cnt)  # <- [NEW] 以總區塊數扣除含黑格區塊數求得零黑格區塊數量",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def countBlackBlocks(self, m: int, n: int, coordinates: List[List[int]]) -> List[int]:\n        [[new|block_cnt = defaultdict(int)|Map each 2x2 block top-left corner to its black cell count|以雜湊表記錄每個 2x2 區塊左上角座標對應的黑格數量]]\n        for x, y in coordinates:\n            for r in (x - 1, x):\n                for c in (y - 1, y):\n                    [[new|if 0 <= r < m - 1 and 0 <= c < n - 1:|Keep only valid 2x2 block top-left corners within grid bounds|僅統計左上角座標落在網格合法範圍內的 2x2 區塊]]\n                        block_cnt[(r, c)] += 1\n        ans = [0] * 5\n        for cnt in block_cnt.values():\n            [[new|ans[cnt] += 1|Tally how many blocks contain exactly cnt black cells|依各區塊的黑格數累加對應的區塊計數]]\n        [[new|ans[0] = (m - 1) * (n - 1) - len(block_cnt)|Derive zero-black-cell blocks by subtracting touched blocks from total|以總區塊數扣除含黑格區塊數求得零黑格區塊數量]]\n        return ans",
+  "testCases": [
+    {
+      "input": {
+        "m": 3,
+        "n": 3,
+        "coordinates": [[0, 0]]
+      },
+      "expected": [3, 1, 0, 0, 0]
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 3,
+        "coordinates": [[0, 0], [1, 1], [0, 2]]
+      },
+      "expected": [0, 2, 2, 0, 0]
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 4,
+        "coordinates": []
+      },
+      "expected": [6, 0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 2,
+        "coordinates": [[0, 0], [0, 1], [1, 0], [1, 1]]
+      },
+      "expected": [0, 0, 0, 0, 1]
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 2,
+        "coordinates": [[1, 1]]
+      },
+      "expected": [0, 1, 0, 0, 0]
+    },
+    {
+      "input": {
+        "m": 2,
+        "n": 2,
+        "coordinates": []
+      },
+      "expected": [1, 0, 0, 0, 0]
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 3,
+        "coordinates": [[1, 1]]
+      },
+      "expected": [0, 4, 0, 0, 0]
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 3,
+        "coordinates": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]]
+      },
+      "expected": [0, 0, 0, 0, 4]
+    },
+    {
+      "input": {
+        "m": 4,
+        "n": 4,
+        "coordinates": [[0, 0], [0, 1], [1, 0], [1, 1], [0, 2]]
+      },
+      "expected": [4, 2, 1, 1, 1]
+    },
+    {
+      "input": {
+        "m": 100000,
+        "n": 100000,
+        "coordinates": [[0, 0], [0, 1], [1, 0], [1, 1], [99999, 99999], [50000, 50000]]
+      },
+      "expected": [9999799992, 6, 2, 0, 1]
+    }
+  ]
+}
