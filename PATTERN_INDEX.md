@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2732`
-- **Solved Problems**: `2080` (total solution entries: `2081`)
+- **Next Problem ID**: `2737`
+- **Solved Problems**: `2085` (total solution entries: `2086`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `651`
 - **Registered Patterns**: `61`
 
@@ -151,6 +151,7 @@
 | `backtracking-combination+graph-bfs` | 1 | - | [#126](solutions/backtracking-combination+graph-bfs/126.json) |
 | `backtracking-combination+palindrome-standard` | 1 | - | [#131](solutions/backtracking-combination+palindrome-standard/131.json) |
 | `backtracking-grid+trie-standard` | 1 | - | [#212](solutions/backtracking-grid+trie-standard/212.json) |
+| `binary-search-bound+monotonic-stack-standard` | 1 | 2533 (2533–2533) | [#2736](solutions/binary-search-bound+monotonic-stack-standard/2736.json) |
 | `binary-search-solution-space+graph-bfs` | 1 | 2347 (2347–2347) | [#2258](solutions/binary-search-solution-space+graph-bfs/2258.json) |
 | `binary-tree-construct+linked-list-slow-fast` | 1 | - | [#109](solutions/binary-tree-construct+linked-list-slow-fast/109.json) |
 | `graph-bfs+graph-dfs` | 1 | 1826 (1826–1826) | [#934](solutions/graph-bfs+graph-dfs/934.json) |
@@ -163,7 +164,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1062 | **Rating Avg (Min–Max)**: 1581 (1084–3018)
+- **Count**: 1066 | **Rating Avg (Min–Max)**: 1582 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1227,3 +1228,7 @@
 - [#2718 Sum of Matrix After Queries](solutions/misc/2718.json) (Rating: 1768.9)
 - [#2729 Check if The Number is Fascinating](solutions/misc/2729.json) (Rating: 1227.9)
 - [#2731 Movement of Robots](solutions/misc/2731.json) (Rating: 1923.0)
+- [#2732 Find a Good Subset of the Matrix](solutions/misc/2732.json) (Rating: 2239.7)
+- [#2733 Neither Minimum nor Maximum](solutions/misc/2733.json) (Rating: 1147.8)
+- [#2734 Lexicographically Smallest String After Substring Operation](solutions/misc/2734.json) (Rating: 1405.1)
+- [#2735 Collecting Chocolates](solutions/misc/2735.json) (Rating: 2043.1)
