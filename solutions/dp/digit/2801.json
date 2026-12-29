@@ -1,0 +1,149 @@
+{
+  "problemId": 2801,
+  "titleSlug": "count-stepping-numbers-in-range",
+  "title": "Count Stepping Numbers in Range",
+  "titleZh": "統計範圍內的步進數字數目",
+  "difficulty": "Hard",
+  "rating": 2367.5,
+  "contest": "Weekly Contest 356",
+  "leetcodeUrl": "https://leetcode.com/problems/count-stepping-numbers-in-range/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/digit"
+  ],
+  "templateVariant": "patterns/dp/digit_1.py",
+  "variableMapping": {
+    "low": "區間下界正整數的十進位字串",
+    "high": "區間上界正整數的十進位字串",
+    "MOD": "結果取模常數 10^9 + 7",
+    "count_up_to": "計算 1 至給定上界字串內步進數字總數的輔助函式",
+    "s": "待統計或檢驗的十進位正整數字串",
+    "idx": "目前正在決策的數位索引（由最高位 0 往最低位遞增）",
+    "prev_digit": "前一個已填入的數位值（尚未開始填數時為 -1）",
+    "is_tight": "布林旗標，表示目前前綴是否貼齊上界字串前綴",
+    "is_started": "布林旗標，表示是否已填入第一個非零數字以區分前導零",
+    "limit": "目前數位可填入的最大數字上限（貼齊時受限於原字元，否則為 9）",
+    "total": "從目前狀態出發能構成的合法步進數字累計總數（取模後）",
+    "next_tight": "轉移至下一位時的上界貼齊旗標",
+    "is_stepping": "檢驗單一字串是否為步進數字的輔助函式，成立時回傳 1，否則回傳 0"
+  },
+  "complexity": {
+    "time": "O(n * 10)",
+    "space": "O(n * 10)"
+  },
+  "summary": "採用數位動態規劃（Digit DP）搭配由上而下記憶化遞迴（@lru_cache），設計輔助函式 count_up_to(s) 統計區間 [1, int(s)] 內的步進數字總數。狀態定義為 dfs(idx, prev_digit, is_tight, is_started)，分別記錄目前數位索引、前一位數字、是否貼齊上界前綴，以及是否已填入第一個非零數字。當尚未開始填數（not is_started）時，填入 0 維持前導零狀態（is_started 保持 False），填入 1 至 limit 則正式啟動計數；一旦開始填數，僅允許填入不超過 limit 且滿足 abs(d - prev_digit) == 1 的數字 d。所有數位決策完畢時，僅在 is_started 為 True 時回傳 1 以排除數值 0。最後利用前綴相減並補回下界檢驗 is_stepping(low)，計算 (count_up_to(high) - count_up_to(low) + is_stepping(low)) % MOD 即為閉區間 [low, high] 的答案。設字串長度為 n，狀態數為 O(n * 10)，每個狀態轉移至多檢查常數個相鄰數字，時間與空間複雜度皆為 O(n * 10)。",
+  "entryPoint": "countSteppingNumbers",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def countSteppingNumbers(self, low: str, high: str) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "",
+    "        def count_up_to(s: str) -> int:",
+    "            @lru_cache(None)",
+    "            def dfs(idx: int, prev_digit: int, is_tight: bool, is_started: bool) -> int:  # <- [MOD] 狀態改以 prev_digit 記錄前一位數字，並加入 is_started 旗標區分前導零",
+    "                if idx == len(s):",
+    "                    return 1 if is_started else 0  # <- [MOD] 終止條件：僅當至少填入一個非零數字時回傳 1，排除全零情形",
+    "",
+    "                limit = int(s[idx]) if is_tight else 9",
+    "                total = 0",
+    "                for d in range(limit + 1):",
+    "                    next_tight = is_tight and (d == limit)",
+    "                    if not is_started:  # <- [NEW] 尚未開始填數時，填 0 維持前導零狀態，填非零數字則啟動正式計數",
+    "                        if d == 0:",
+    "                            total = (total + dfs(idx + 1, -1, next_tight, False)) % MOD",
+    "                        else:",
+    "                            total = (total + dfs(idx + 1, d, next_tight, True)) % MOD",
+    "                    elif abs(d - prev_digit) == 1:  # <- [NEW] 已開始填數後，僅允許與前一位相差恰好為 1 的數字",
+    "                        total = (total + dfs(idx + 1, d, next_tight, True)) % MOD  # <- [MOD] 狀態轉移：更新前一位為目前數字並對總數取模",
+    "                return total",
+    "",
+    "            return dfs(0, -1, True, False)",
+    "",
+    "        def is_stepping(s: str) -> int:  # <- [NEW] 輔助函式：檢驗下界本身是否為步進數字，以補回閉區間邊界",
+    "            for i in range(1, len(s)):",
+    "                if abs(int(s[i]) - int(s[i - 1])) != 1:",
+    "                    return 0",
+    "            return 1",
+    "",
+    "        return (count_up_to(high) - count_up_to(low) + is_stepping(low)) % MOD  # <- [MOD] 透過前綴相減並補回下界檢驗結果，計算閉區間步進數字總數"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def countSteppingNumbers(self, low: str, high: str) -> int:\n        MOD = 10 ** 9 + 7\n\n        def count_up_to(s: str) -> int:\n            @lru_cache(None)\n            [[mod|def dfs(idx: int, prev_digit: int, is_tight: bool, is_started: bool) -> int:|Track previous digit and started flag instead of count to enforce adjacent-difference constraints|狀態改以 prev_digit 記錄前一位數字，並加入 is_started 旗標區分前導零]]\n                if idx == len(s):\n                    [[mod|return 1 if is_started else 0|Base case: count as 1 only when at least one non-zero digit was placed|終止條件：僅當至少填入一個非零數字時回傳 1，排除全零情形]]\n\n                limit = int(s[idx]) if is_tight else 9\n                total = 0\n                for d in range(limit + 1):\n                    next_tight = is_tight and (d == limit)\n                    [[new|if not is_started:|Branch for leading zeros or choosing the first non-zero digit without adjacency constraint|尚未開始填數時，填 0 維持前導零狀態，填非零數字則啟動正式計數]]\n                        if d == 0:\n                            total = (total + dfs(idx + 1, -1, next_tight, False)) % MOD\n                        else:\n                            total = (total + dfs(idx + 1, d, next_tight, True)) % MOD\n                    [[new|elif abs(d - prev_digit) == 1:|Enforce the stepping-number rule that adjacent digits differ by exactly 1|已開始填數後，僅允許與前一位相差恰好為 1 的數字]]\n                        [[mod|total = (total + dfs(idx + 1, d, next_tight, True)) % MOD|Transition with current digit as prev_digit and apply modulo arithmetic|狀態轉移：更新前一位為目前數字並對總數取模]]\n                return total\n\n            return dfs(0, -1, True, False)\n\n        [[new|def is_stepping(s: str) -> int:|Helper to check whether the lower bound itself is a stepping number for inclusive range subtraction|輔助函式：檢驗下界本身是否為步進數字，以補回閉區間邊界]]\n            for i in range(1, len(s)):\n                if abs(int(s[i]) - int(s[i - 1])) != 1:\n                    return 0\n            return 1\n\n        [[mod|return (count_up_to(high) - count_up_to(low) + is_stepping(low)) % MOD|Compute inclusive range count via prefix subtraction plus boundary check under modulo|透過前綴相減並補回下界檢驗結果，計算閉區間步進數字總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "low": "1",
+        "high": "11"
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "low": "90",
+        "high": "101"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "low": "1",
+        "high": "9"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "low": "12345",
+        "high": "12345"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "low": "12346",
+        "high": "12346"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "low": "10",
+        "high": "100"
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "low": "1",
+        "high": "1000"
+      },
+      "expected": 58
+    },
+    {
+      "input": {
+        "low": "123456789",
+        "high": "987654321"
+      },
+      "expected": 1362
+    },
+    {
+      "input": {
+        "low": "1",
+        "high": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "expected": 125046265
+    },
+    {
+      "input": {
+        "low": "10101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010",
+        "high": "98989898989898989898989898989898989898989898989898989898989898989898989898989898989898989898989898"
+      },
+      "expected": 648644109
+    }
+  ]
+}

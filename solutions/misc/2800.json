@@ -1,0 +1,158 @@
+{
+  "problemId": 2800,
+  "titleSlug": "shortest-string-that-contains-three-strings",
+  "title": "Shortest String That Contains Three Strings",
+  "titleZh": "包含三個字串的最短字串",
+  "difficulty": "Medium",
+  "rating": 1855.6,
+  "contest": "Weekly Contest 356",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-string-that-contains-three-strings/",
+  "officialTags": [
+    "String",
+    "Greedy",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "a": "第一個輸入字串",
+    "b": "第二個輸入字串",
+    "c": "第三個輸入字串",
+    "x": "串接時位於左側的字串",
+    "y": "串接時位於右側的字串",
+    "k": "嘗試配對的前後綴重疊長度",
+    "best": "目前找到的最短且字典序最小的候選字串",
+    "p": "當前排列中的第一個字串",
+    "q": "當前排列中的第二個字串",
+    "r": "當前排列中的第三個字串",
+    "cand": "依照當前排列依序串接所得的候選字串"
+  },
+  "complexity": {
+    "time": "O(L^2)",
+    "space": "O(L)"
+  },
+  "summary": "由於只有三個字串，可先實作輔助函式 merge(x, y) 計算將 y 接在 x 之後的最短結果：若 y 已為 x 的子字串則直接沿用 x；否則由 min(len(x), len(y)) 遞減至 1 尋找 x 的後綴與 y 的前綴之最長重疊長度 k，並回傳 x + y[k:]。接著枚舉 (a, b, c) 的全部 6 種排列 (p, q, r)，依序計算 merge(merge(p, q), r) 作為候選字串，並以 (len(cand), cand) 比較取長度最短且字典序最小者。設 L 為三字串之最大長度，單次重疊比對需 O(L^2) 時間，總時間複雜度為 O(L^2)，空間複雜度為 O(L)。",
+  "entryPoint": "minimumString",
+  "devPreview": [
+    "from itertools import permutations",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumString(self, a: str, b: str, c: str) -> str:",
+    "        def merge(x: str, y: str) -> str:",
+    "            if y in x:  # <- [NEW] 若 y 已完整包含於 x 內，直接沿用 x 以避免多餘字元",
+    "                return x",
+    "            for k in range(min(len(x), len(y)), 0, -1):  # <- [NEW] 由大到小枚舉重疊長度，尋找 x 後綴與 y 前綴的最長重疊",
+    "                if x.endswith(y[:k]):",
+    "                    return x + y[k:]",
+    "            return x + y",
+    "",
+    "        best = \"\"",
+    "        for p, q, r in permutations((a, b, c)):  # <- [NEW] 枚舉三個字串的全部 6 種排列順序",
+    "            cand = merge(merge(p, q), r)",
+    "            if not best or (len(cand), cand) < (len(best), best):  # <- [NEW] 以長度優先、字典序次之的規則更新最佳答案",
+    "                best = cand",
+    "        return best"
+  ],
+  "annotatedCode": "from itertools import permutations\n\n\nclass Solution:\n    def minimumString(self, a: str, b: str, c: str) -> str:\n        def merge(x: str, y: str) -> str:\n            [[new|if y in x:|Check if y is already a substring of x to avoid redundant characters|若 y 已完整包含於 x 內，直接沿用 x 以避免多餘字元]]\n                return x\n            [[new|for k in range(min(len(x), len(y)), 0, -1):|Search from longest to shortest overlap between suffix of x and prefix of y|由大到小枚舉重疊長度，尋找 x 後綴與 y 前綴的最長重疊]]\n                if x.endswith(y[:k]):\n                    return x + y[k:]\n            return x + y\n\n        best = \"\"\n        [[new|for p, q, r in permutations((a, b, c)):|Enumerate all 6 permutations of the three strings|枚舉三個字串的全部 6 種排列順序]]\n            cand = merge(merge(p, q), r)\n            [[new|if not best or (len(cand), cand) < (len(best), best):|Update best candidate by shortest length first, then lexicographical order|以長度優先、字典序次之的規則更新最佳答案]]\n                best = cand\n        return best\n",
+  "testCases": [
+    {
+      "input": {
+        "a": "abc",
+        "b": "bca",
+        "c": "aaa"
+      },
+      "expected": "aaabca"
+    },
+    {
+      "input": {
+        "a": "ab",
+        "b": "ba",
+        "c": "aba"
+      },
+      "expected": "aba"
+    },
+    {
+      "input": {
+        "a": "abcdef",
+        "b": "bcd",
+        "c": "ef"
+      },
+      "expected": "abcdef"
+    },
+    {
+      "input": {
+        "a": "c",
+        "b": "b",
+        "c": "a"
+      },
+      "expected": "abc"
+    },
+    {
+      "input": {
+        "a": "ab",
+        "b": "bc",
+        "c": "ca"
+      },
+      "expected": "abca"
+    },
+    {
+      "input": {
+        "a": "xyz",
+        "b": "xyz",
+        "c": "xyz"
+      },
+      "expected": "xyz"
+    },
+    {
+      "input": {
+        "a": "a",
+        "b": "a",
+        "c": "a"
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "a": "cde",
+        "b": "bcd",
+        "c": "abc"
+      },
+      "expected": "abcde"
+    },
+    {
+      "input": {
+        "a": "cab",
+        "b": "a",
+        "c": "b"
+      },
+      "expected": "cab"
+    },
+    {
+      "input": {
+        "a": "aba",
+        "b": "bab",
+        "c": "aba"
+      },
+      "expected": "abab"
+    },
+    {
+      "input": {
+        "a": "zz",
+        "b": "aa",
+        "c": "mm"
+      },
+      "expected": "aammzz"
+    },
+    {
+      "input": {
+        "a": "ab",
+        "b": "cd",
+        "c": "bc"
+      },
+      "expected": "abcd"
+    }
+  ]
+}

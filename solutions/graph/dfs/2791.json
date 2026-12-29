@@ -1,0 +1,141 @@
+{
+  "problemId": 2791,
+  "titleSlug": "count-paths-that-can-form-a-palindrome-in-a-tree",
+  "title": "Count Paths That Can Form a Palindrome in a Tree",
+  "titleZh": "樹中可以形成迴文的路徑數",
+  "difficulty": "Hard",
+  "rating": 2677.2,
+  "contest": "Weekly Contest 355",
+  "leetcodeUrl": "https://leetcode.com/problems/count-paths-that-can-form-a-palindrome-in-a-tree/",
+  "officialTags": [
+    "Hash Table",
+    "Bit Manipulation",
+    "Tree",
+    "Depth-First Search"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "parent": "各節點的父節點索引陣列，根節點為 -1",
+    "s": "長度與節點數相同的字串，記錄各節點連往父節點邊上的字元",
+    "n": "樹的節點總數",
+    "graph": "有根樹的子節點鄰接表，儲存每個節點的所有直接子節點",
+    "i": "建構子節點鄰接表時枚舉的節點編號",
+    "ans": "路徑字元可重排為迴文的無序節點對總數",
+    "mask_cnt": "記錄已走訪節點中各字元奇偶性遮罩出現次數的雜湊表",
+    "stack": "迭代式深度優先搜尋使用的顯式堆疊，元素為節點編號與對應遮罩",
+    "node": "目前從堆疊彈出並處理的節點編號",
+    "mask": "從根節點至目前節點路徑上 26 個字母出現次數奇偶性的位元遮罩",
+    "bit": "枚舉翻轉單一字母奇偶性時的位元偏移量",
+    "neighbor": "目前節點在鄰接表中的直接子節點編號",
+    "next_mask": "向下走訪子節點並以互斥或翻轉邊字元位元後的新遮罩"
+  },
+  "complexity": {
+    "time": "O(26 * n)",
+    "space": "O(n)"
+  },
+  "summary": "一條路徑上的字元能重排為迴文，若且唯若出現次數為奇數的字母至多一個。本解法為每個節點維護從根節點 0 出發至該節點的 26 位元字元奇偶性互斥或遮罩 mask：由於任意兩節點 u 與 v 的共同前綴（根至最近共同祖先）在互斥或運算下會互相抵銷，路徑 (u, v) 的字元奇偶性遮罩即為 mask(u) ^ mask(v)。先由 parent 建立有根樹的子節點鄰接表 graph，再以顯式堆疊執行迭代式深度優先搜尋，避免 n 高達 10^5 的鏈狀樹觸發遞迴深度上限，同時有根樹無環故無須 visited 陣列。走訪每個節點時，利用雜湊表 mask_cnt 累加與目前遮罩相同（0 個奇數字元）以及恰有一位不同（1 個奇數字元，枚舉 26 個位元）的歷史節點數，隨後將目前遮罩計數加一。每個節點僅處理一次並進行 26 次雜湊查詢，時間複雜度為 O(26 * n)，空間複雜度為 O(n)。",
+  "entryPoint": "countPalindromePaths",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def countPalindromePaths(self, parent: List[int], s: str) -> int:",
+    "        n = len(parent)",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for i in range(1, n):",
+    "            graph[parent[i]].append(i)",
+    "",
+    "        ans = 0",
+    "        mask_cnt: Dict[int, int] = defaultdict(int)  # <- [NEW] 記錄先前已走訪節點的根至節點字元奇偶性遮罩出現次數",
+    "        stack = [(0, 0)]  # <- [MOD] 改用顯式堆疊執行迭代式 DFS 並攜帶字元奇偶性遮罩，避免深樹超過遞迴深度上限",
+    "        while stack:",
+    "            node, mask = stack.pop()",
+    "            ans += mask_cnt[mask]  # <- [NEW] 累計與當前遮罩相同的歷史節點數，對應路徑上所有字元皆為偶數次",
+    "            for bit in range(26):",
+    "                ans += mask_cnt.get(mask ^ (1 << bit), 0)  # <- [NEW] 枚舉翻轉單一位元後的遮罩，累計路徑上恰有一個字元為奇數次的配對數",
+    "            mask_cnt[mask] += 1  # <- [NEW] 將目前節點的遮罩計數加一，供後續走訪的節點配對",
+    "            for neighbor in graph[node]:",
+    "                next_mask = mask ^ (1 << (ord(s[neighbor]) - 97))  # <- [MOD] 向下走訪子節點時以互斥或翻轉邊字元對應位元，有根樹無環故無須 visited 陣列",
+    "                stack.append((neighbor, next_mask))",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def countPalindromePaths(self, parent: List[int], s: str) -> int:\n        n = len(parent)\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for i in range(1, n):\n            graph[parent[i]].append(i)\n\n        ans = 0\n        [[new|mask_cnt: Dict[int, int] = defaultdict(int)|Count previously visited root-to-node parity masks|記錄先前已走訪節點的根至節點字元奇偶性遮罩出現次數]]\n        [[mod|stack = [(0, 0)]|Use iterative stack DFS carrying (node, parity mask) to avoid recursion limit on deep trees|改用顯式堆疊執行迭代式 DFS 並攜帶字元奇偶性遮罩，避免深樹超過遞迴深度上限]]\n        while stack:\n            node, mask = stack.pop()\n            [[new|ans += mask_cnt[mask]|Count paths with identical root masks where all characters have even frequency|累計與當前遮罩相同的歷史節點數，對應路徑上所有字元皆為偶數次]]\n            for bit in range(26):\n                [[new|ans += mask_cnt.get(mask ^ (1 << bit), 0)|Count paths differing by one bit where exactly one character has odd frequency|枚舉翻轉單一位元後的遮罩，累計路徑上恰有一個字元為奇數次的配對數]]\n            [[new|mask_cnt[mask] += 1|Record current node mask for pairing with subsequent nodes|將目前節點的遮罩計數加一，供後續走訪的節點配對]]\n            for neighbor in graph[node]:\n                [[mod|next_mask = mask ^ (1 << (ord(s[neighbor]) - 97))|Toggle edge character parity bit via XOR when descending to child without needing visited|向下走訪子節點時以互斥或翻轉邊字元對應位元，有根樹無環故無須 visited 陣列]]\n                stack.append((neighbor, next_mask))\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "parent": [-1, 0, 0, 1, 1, 2],
+        "s": "acaabc"
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 0, 0, 0],
+        "s": "aaaaa"
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "parent": [-1],
+        "s": "z"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "parent": [-1, 0],
+        "s": "ab"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 1, 2, 3],
+        "s": "abcba"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 1, 2, 3, 4],
+        "s": "xababa"
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 0, 0, 0, 0],
+        "s": "zabcde"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "parent": [-1, 2, 0, 1, 2],
+        "s": "xabca"
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 0, 1, 1, 2, 2],
+        "s": "xabcabc"
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "parent": [-1, 0, 1, 2, 0, 4, 5, 6],
+        "s": "zaabbcca"
+      },
+      "expected": 19
+    }
+  ]
+}
