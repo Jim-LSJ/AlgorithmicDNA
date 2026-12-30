@@ -1,0 +1,170 @@
+{
+  "problemId": 2830,
+  "titleSlug": "maximize-the-profit-as-the-salesman",
+  "title": "Maximize the Profit as the Salesman",
+  "titleZh": "銷售利潤最大化",
+  "difficulty": "Medium",
+  "rating": 1851.3,
+  "contest": "Weekly Contest 359",
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-the-profit-as-the-salesman/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Search",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "n": "房屋總數，編號從 0 開始連續排列",
+    "offers": "買家報價清單，每筆包含起始房屋、結束房屋與金幣數額",
+    "by_end": "依結束房屋索引分組的報價清單，存放各筆起始索引與金幣",
+    "start": "單筆報價的起始房屋索引",
+    "end": "單筆報價的結束房屋索引",
+    "gold": "單筆報價提供的金幣數額",
+    "dp": "一維前綴動態規劃陣列，記錄考量前綴房屋時的最大金幣收益",
+    "i": "目前枚舉的房屋索引，用於更新對應的前綴最佳收益"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(n + m)"
+  },
+  "summary": "本題採用前綴型一維線性動態規劃（dp/linear 的 linear_2 變體），將區間選取問題轉化為依結尾位置推進的線性轉移。先建立長度為 n 的分組清單 by_end，將每筆報價 [start, end, gold] 依結束房屋索引 end 歸類存放。定義 dp[i + 1] 為僅考量編號 0 至 i 房屋時可獲得的最大金幣總額，初始值 dp[0] = 0。依序枚舉每棟房屋 i（0 <= i < n）時，先設 dp[i + 1] = dp[i] 表示不出售第 i 棟房屋；接著遍歷所有結束於第 i 棟的報價 (start, gold)，由於選取該報價會佔用區間 [start, i]，先前僅能使用編號 0 至 start - 1 的房屋，故以 dp[start] + gold 嘗試更新 dp[i + 1]。每筆報價僅分組與遍歷各一次，時間複雜度為 O(n + m)（m 為報價筆數），空間複雜度為 O(n + m)。",
+  "entryPoint": "maximizeTheProfit",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximizeTheProfit(self, n: int, offers: List[List[int]]) -> int:",
+    "        by_end = [[] for _ in range(n)]  # <- [NEW] 依結束房屋索引將所有購買報價分組，方便動態規劃時直接查表轉移",
+    "        for start, end, gold in offers:",
+    "            by_end[end].append((start, gold))",
+    "",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改以整數陣列記錄前 i 棟房屋（0 至 i - 1）可獲得的最大金幣總額",
+    "        for i in range(n):",
+    "            dp[i + 1] = dp[i]  # <- [NEW] 預設不出售第 i 棟房屋，直接繼承前 i 棟房屋的最佳收益",
+    "            for start, gold in by_end[i]:",
+    "                dp[i + 1] = max(dp[i + 1], dp[start] + gold)  # <- [MOD] 嘗試接受結束於第 i 棟的報價，從 dp[start] 加上金幣額度取最大值更新",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximizeTheProfit(self, n: int, offers: List[List[int]]) -> int:\n        [[new|by_end = [[] for _ in range(n)]|Group purchase offers by their ending house index for direct lookup during DP|依結束房屋索引將所有購買報價分組，方便動態規劃時直接查表轉移]]\n        for start, end, gold in offers:\n            by_end[end].append((start, gold))\n\n        [[mod|dp = [0] * (n + 1)|Track maximum gold earned from houses 0..i-1 instead of boolean reachability|改以整數陣列記錄前 i 棟房屋（0 至 i - 1）可獲得的最大金幣總額]]\n        for i in range(n):\n            [[new|dp[i + 1] = dp[i]|Default to skipping house i by carrying forward the previous prefix optimum|預設不出售第 i 棟房屋，直接繼承前 i 棟房屋的最佳收益]]\n            for start, gold in by_end[i]:\n                [[mod|dp[i + 1] = max(dp[i + 1], dp[start] + gold)|Transition from dp[start] plus gold for each offer ending at house i|嘗試接受結束於第 i 棟的報價，從 dp[start] 加上金幣額度取最大值更新]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "offers": [
+          [0, 0, 1],
+          [0, 2, 2],
+          [1, 3, 2]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 5,
+        "offers": [
+          [0, 0, 1],
+          [0, 2, 10],
+          [1, 3, 2]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 1,
+        "offers": [
+          [0, 0, 7]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 1,
+        "offers": [
+          [0, 0, 3],
+          [0, 0, 9],
+          [0, 0, 5]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 4,
+        "offers": [
+          [0, 1, 4],
+          [2, 3, 5],
+          [0, 3, 8]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 4,
+        "offers": [
+          [0, 1, 4],
+          [2, 3, 5],
+          [0, 3, 10]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 6,
+        "offers": [
+          [0, 0, 2],
+          [1, 2, 4],
+          [3, 4, 6],
+          [5, 5, 8]
+        ]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "n": 6,
+        "offers": [
+          [0, 2, 5],
+          [1, 3, 7],
+          [2, 4, 6],
+          [3, 5, 8]
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "n": 10,
+        "offers": [
+          [1, 2, 3],
+          [4, 6, 10],
+          [8, 9, 4]
+        ]
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "n": 5,
+        "offers": [
+          [0, 4, 10],
+          [0, 1, 6],
+          [2, 2, 5],
+          [3, 4, 6],
+          [1, 3, 15]
+        ]
+      },
+      "expected": 17
+    }
+  ]
+}
