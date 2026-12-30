@@ -1,0 +1,127 @@
+{
+  "problemId": 2767,
+  "titleSlug": "partition-string-into-minimum-beautiful-substrings",
+  "title": "Partition String Into Minimum Beautiful Substrings",
+  "titleZh": "將字串分割為最少的美麗子字串",
+  "difficulty": "Medium",
+  "rating": 1768.9,
+  "contest": "Biweekly Contest 108",
+  "leetcodeUrl": "https://leetcode.com/problems/partition-string-into-minimum-beautiful-substrings/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Dynamic Programming",
+    "Backtracking"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_2.py",
+  "variableMapping": {
+    "s": "輸入的二進位字串",
+    "powers": "預先建置的 5 之冪次二進位字串集合（5^0 至 5^6）",
+    "k": "產生 5 之冪次時的指數（0 至 6）",
+    "n": "輸入字串的長度",
+    "inf": "代表無法分割狀態的哨兵上限值（n + 1）",
+    "dp": "一維前綴動態規劃陣列，記錄前綴 s[:i] 最少可分割的美麗子字串數量",
+    "i": "目前計算的前綴右端點索引（1 至 n）",
+    "j": "枚舉的上一個分割點索引（0 至 i - 1）"
+  },
+  "complexity": {
+    "time": "O(n^3)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用前綴型一維線性動態規劃（dp/linear 的 linear_2 變體）。由於字串長度 n 最多為 15，最大 15 位元無號整數為 32767，因此所有可能出現的 5 之冪次僅包含 5^0 = 1 到 5^6 = 15625 共 7 個值。先預先計算這 7 個數值不含前導零的二進位字串並存入雜湊集合 powers，以便快速比對。定義 dp[i] 為將前綴 s[:i] 分割為若干美麗子字串所需的最少段數，初始狀態 dp[0] = 0，其餘設為哨兵值 inf = n + 1 表示尚無法分割。外層依序枚舉前綴右端點 i（1 至 n），內層枚舉上一個分割點 j（0 至 i - 1）；若 dp[j] < inf 且子字串 s[j:i] 屬於 powers，則以 dp[j] + 1 嘗試更新 dp[i] 的最小值。最後若 dp[n] < inf 則回傳 dp[n]，否則回傳 -1。內外兩層迴圈搭配 O(n) 的字串切片與雜湊比對，整體時間複雜度為 O(n^3)，空間複雜度為 O(n)。",
+  "entryPoint": "minimumBeautifulSubstrings",
+  "devPreview": [
+    "class Solution:",
+    "    def minimumBeautifulSubstrings(self, s: str) -> int:",
+    "        powers = {bin(5 ** k)[2:] for k in range(7)}  # <- [NEW] 預先建立所有不超過 15 位元的 5 之冪次二進位字串集合",
+    "        n = len(s)",
+    "        inf = n + 1",
+    "        dp = [0] + [inf] * n  # <- [MOD] 改以整數陣列記錄前綴 s[:i] 所需的最少美麗子字串數，無法分割則以 inf 表示",
+    "",
+    "        for i in range(1, n + 1):",
+    "            for j in range(i):",
+    "                if dp[j] < inf and s[j:i] in powers:  # <- [MOD] 檢查前綴 dp[j] 是否可達且子字串 s[j:i] 為合法的 5 之冪次",
+    "                    if dp[j] + 1 < dp[i]:",
+    "                        dp[i] = dp[j] + 1",
+    "",
+    "        return dp[n] if dp[n] < inf else -1  # <- [MOD] 若整段字串可分割則回傳最少段數，否則回傳 -1"
+  ],
+  "annotatedCode": "class Solution:\n    def minimumBeautifulSubstrings(self, s: str) -> int:\n        [[new|powers = {bin(5 ** k)[2:] for k in range(7)}|Precompute binary strings for all powers of 5 up to 15 bits|預先建立所有不超過 15 位元的 5 之冪次二進位字串集合]]\n        n = len(s)\n        inf = n + 1\n        [[mod|dp = [0] + [inf] * n|Track minimum beautiful substring count for prefix s[:i] instead of boolean reachability|改以整數陣列記錄前綴 s[:i] 所需的最少美麗子字串數，無法分割則以 inf 表示]]\n\n        for i in range(1, n + 1):\n            for j in range(i):\n                [[mod|if dp[j] < inf and s[j:i] in powers:|Check reachable prefix dp[j] and whether slice s[j:i] is a valid power of 5|檢查前綴 dp[j] 是否可達且子字串 s[j:i] 為合法的 5 之冪次]]\n                    if dp[j] + 1 < dp[i]:\n                        dp[i] = dp[j] + 1\n\n        [[mod|return dp[n] if dp[n] < inf else -1|Return minimum partition count or -1 when s cannot be partitioned|若整段字串可分割則回傳最少段數，否則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "1011"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "111"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "0"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s": "1"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "101"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "11001"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "11110100001001"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "111101000010011"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "101110011111101"
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "1001110001101"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "10000"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s": "1010"
+      },
+      "expected": -1
+    }
+  ]
+}

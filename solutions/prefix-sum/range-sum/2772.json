@@ -1,0 +1,135 @@
+{
+  "problemId": 2772,
+  "titleSlug": "apply-operations-to-make-all-array-elements-equal-to-zero",
+  "title": "Apply Operations to Make All Array Elements Equal to Zero",
+  "titleZh": "使陣列中的所有元素都等於零",
+  "difficulty": "Medium",
+  "rating": 2029.4,
+  "contest": "Weekly Contest 353",
+  "leetcodeUrl": "https://leetcode.com/problems/apply-operations-to-make-all-array-elements-equal-to-zero/",
+  "officialTags": [
+    "Array",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/range-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/range-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列",
+    "k": "每次操作必須選取的固定子陣列長度",
+    "n": "輸入陣列的長度",
+    "diff": "記錄各位置區間扣減量到期變化的差分陣列",
+    "curr_dec": "目前套用於當前位置的有效累計扣減量",
+    "i": "由左至右掃描陣列的當前索引",
+    "num": "當前索引位置的原始元素值",
+    "rem": "套用既有扣減後，當前位置仍需額外歸零的剩餘數值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用由左至右的貪婪策略搭配差分陣列維護區間扣減。對於最左側尚未歸零的位置，唯一能消除該位置剩餘數值的操作就是以它為起點、對長度為 k 的子陣列連續扣減。若直接對每個子陣列逐一扣減，時間複雜度為 O(n * k)；改用長度為 n + 1 的差分陣列搭配線上前綴和 curr_dec 後，即可在 O(1) 時間更新並查詢當前位置的累計扣減量。掃描至索引 i 時，先累加 diff[i] 取得有效扣減量並計算剩餘值 rem = num - curr_dec：若 rem < 0 代表先前操作已過度扣減，無法歸零；若 rem > 0 且 i + k > n 代表剩餘長度不足 k，同樣無法歸零；否則將 curr_dec 增加 rem，並在 diff[i + k] 減去 rem 標記該區間扣減於視窗結束後失效。若所有位置皆通過檢查即回傳 True。時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "checkArray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def checkArray(self, nums: List[int], k: int) -> bool:",
+    "        n = len(nums)",
+    "        diff = [0] * (n + 1)  # <- [MOD] 配置長度為 n + 1 的差分陣列，記錄各位置到期的區間扣減量",
+    "        curr_dec = 0",
+    "        for i, num in enumerate(nums):",
+    "            curr_dec += diff[i]  # <- [MOD] 累加差分前綴和，維護目前套用於索引 i 的總扣減量",
+    "            rem = num - curr_dec",
+    "            if rem < 0:  # <- [NEW] 若累計扣減量已超過目前元素值，代表過度扣減而無法歸零",
+    "                return False",
+    "            if rem > 0:",
+    "                if i + k > n:  # <- [NEW] 剩餘正值無法從索引 i 開始選取長度為 k 的子陣列",
+    "                    return False",
+    "                curr_dec += rem",
+    "                diff[i + k] -= rem  # <- [NEW] 於長度為 k 的視窗結束後一個位置抵銷本次新增的扣減量",
+    "        return True"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def checkArray(self, nums: List[int], k: int) -> bool:\n        n = len(nums)\n        [[mod|diff = [0] * (n + 1)|Allocate difference array of length n + 1 to track expiring decrements|配置長度為 n + 1 的差分陣列，記錄各位置到期的區間扣減量]]\n        curr_dec = 0\n        for i, num in enumerate(nums):\n            [[mod|curr_dec += diff[i]|Prefix-sum the difference array to maintain active cumulative decrement|累加差分前綴和，維護目前套用於索引 i 的總扣減量]]\n            rem = num - curr_dec\n            [[new|if rem < 0:|If cumulative decrement exceeds current element, zeroing is impossible|若累計扣減量已超過目前元素值，代表過度扣減而無法歸零]]\n                return False\n            if rem > 0:\n                [[new|if i + k > n:|Remaining positive value cannot start a length-k subarray within bounds|剩餘正值無法從索引 i 開始選取長度為 k 的子陣列]]\n                    return False\n                curr_dec += rem\n                [[new|diff[i + k] -= rem|Schedule decrement expiry right after the length-k window ends|於長度為 k 的視窗結束後一個位置抵銷本次新增的扣減量]]\n        return True\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [2, 2, 3, 1, 1, 0],
+        "k": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [1, 3, 1, 1],
+        "k": 2
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [5, 0, 3, 2],
+        "k": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [4, 4, 4, 4],
+        "k": 4
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [4, 4, 5, 4],
+        "k": 4
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [0, 0, 0, 0, 0],
+        "k": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 2],
+        "k": 3
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [3, 2, 2, 1],
+        "k": 2
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [0],
+        "k": 1
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 2, 1],
+        "k": 3
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [1000000, 1000000, 0, 500000, 500000],
+        "k": 2
+      },
+      "expected": true
+    }
+  ]
+}

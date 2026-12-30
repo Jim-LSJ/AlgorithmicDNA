@@ -1,0 +1,173 @@
+{
+  "problemId": 2836,
+  "titleSlug": "maximize-value-of-function-in-a-ball-passing-game",
+  "title": "Maximize Value of Function in a Ball Passing Game",
+  "titleZh": "在傳球遊戲中最大化函式值",
+  "difficulty": "Hard",
+  "rating": 2768.8,
+  "contest": "Weekly Contest 360",
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-value-of-function-in-a-ball-passing-game/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "receiver": "每位玩家的傳球目標編號陣列",
+    "k": "總共需要進行的傳球次數",
+    "n": "參與傳球遊戲的玩家總數",
+    "curr_pos": "每位起點玩家目前已抵達的位置編號",
+    "curr_sum": "每位起點玩家目前已累計的編號總和",
+    "jump_to": "從各節點連續傳球當前二的冪次步後的落點",
+    "jump_sum": "從各節點連續傳球當前二的冪次步的沿途編號和",
+    "rem": "尚未處理的剩餘傳球次數",
+    "u": "目前處理的起點或節點編號",
+    "pos": "起點玩家在套用跳躍前所在的目前節點",
+    "next_to": "倍增至下一個二的冪次步後的落點陣列",
+    "next_sum": "倍增至下一個二的冪次步後的沿途編號和陣列",
+    "mid": "倍增跳躍時前半段抵達的中繼節點"
+  },
+  "complexity": {
+    "time": "O(n log k)",
+    "space": "O(n)"
+  },
+  "summary": "採用倍增法（Binary Lifting）處理函式圖上的超長步數路徑總和。將傳球次數 k 依二進位拆解，並以滾動陣列維護從各節點連續傳球 2^p 步後的落點 jump_to 與沿途編號總和 jump_sum（不含起點本身）。當剩餘步數 rem 的最低位元為 1 時，同步將所有起點玩家推進 2^p 步並累加對應總和；接著透過中繼節點 mid = jump_to[u] 將跳躍表倍增至 2^(p+1) 步。此滾動作法無須建立完整 O(n log k) 的二維倍增表，時間複雜度為 O(n log k)，空間複雜度最佳化至 O(n)。",
+  "entryPoint": "getMaxFunctionValue",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def getMaxFunctionValue(self, receiver: List[int], k: int) -> int:",
+    "        n = len(receiver)",
+    "        curr_pos = list(range(n))",
+    "        curr_sum = list(range(n))  # <- [NEW] 以起點玩家自身的編號初始化累計分數",
+    "        jump_to = list(receiver)  # <- [NEW] 以滾動陣列維護二的冪次步跳躍落點與路徑和，初始為一步傳球",
+    "        jump_sum = list(receiver)",
+    "        rem = k",
+    "",
+    "        while rem > 0:",
+    "            if rem & 1:  # <- [NEW] 當剩餘次數的最低位元為 1 時，套用當前二的冪次步跳躍",
+    "                for u in range(n):",
+    "                    pos = curr_pos[u]",
+    "                    curr_sum[u] += jump_sum[pos]  # <- [NEW] 累加該段跳躍的沿途編號總和並推進玩家目前位置",
+    "                    curr_pos[u] = jump_to[pos]",
+    "            rem >>= 1",
+    "            if rem > 0:",
+    "                next_to = [0] * n",
+    "                next_sum = [0] * n",
+    "                for u in range(n):",
+    "                    mid = jump_to[u]",
+    "                    next_to[u] = jump_to[mid]",
+    "                    next_sum[u] = jump_sum[u] + jump_sum[mid]  # <- [NEW] 透過中繼節點合併兩段二的冪次步轉移，將跳躍步長倍增",
+    "                jump_to = next_to",
+    "                jump_sum = next_sum",
+    "",
+    "        return max(curr_sum)"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def getMaxFunctionValue(self, receiver: List[int], k: int) -> int:\n        n = len(receiver)\n        curr_pos = list(range(n))\n        [[new|curr_sum = list(range(n))|Initialize each starting player's score with their own index|以起點玩家自身的編號初始化累計分數]]\n        [[new|jump_to = list(receiver)|Maintain rolling 2^p-step jump target and path sum starting at 2^0 = 1 pass|以滾動陣列維護二的冪次步跳躍落點與路徑和，初始為一步傳球]]\n        jump_sum = list(receiver)\n        rem = k\n\n        while rem > 0:\n            [[new|if rem & 1:|Apply the current 2^p-step jump whenever the lowest bit of rem is set|當剩餘次數的最低位元為 1 時，套用當前二的冪次步跳躍]]\n                for u in range(n):\n                    pos = curr_pos[u]\n                    [[new|curr_sum[u] += jump_sum[pos]|Accumulate the 2^p-step path sum and advance each player's position|累加該段跳躍的沿途編號總和並推進玩家目前位置]]\n                    curr_pos[u] = jump_to[pos]\n            rem >>= 1\n            if rem > 0:\n                next_to = [0] * n\n                next_sum = [0] * n\n                for u in range(n):\n                    mid = jump_to[u]\n                    next_to[u] = jump_to[mid]\n                    [[new|next_sum[u] = jump_sum[u] + jump_sum[mid]|Double jump distance by combining two 2^p-step transitions via midpoint|透過中繼節點合併兩段二的冪次步轉移，將跳躍步長倍增]]\n                jump_to = next_to\n                jump_sum = next_sum\n\n        return max(curr_sum)\n",
+  "testCases": [
+    {
+      "input": {
+        "receiver": [2, 0, 1],
+        "k": 4
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "receiver": [1, 1, 1, 2, 3],
+        "k": 3
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "receiver": [0],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "receiver": [0],
+        "k": 10000000000
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "receiver": [0, 1, 2, 3, 4],
+        "k": 10000000000
+      },
+      "expected": 40000000004
+    },
+    {
+      "input": {
+        "receiver": [1, 2, 3, 4, 0],
+        "k": 1
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "receiver": [1, 2, 3, 4, 0],
+        "k": 10
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "receiver": [1, 2, 3, 4, 0],
+        "k": 10000000000
+      },
+      "expected": 20000000004
+    },
+    {
+      "input": {
+        "receiver": [1, 2, 3, 4, 2],
+        "k": 5
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "receiver": [1, 2, 3, 4, 2],
+        "k": 10000000000
+      },
+      "expected": 30000000004
+    },
+    {
+      "input": {
+        "receiver": [4, 4, 4, 4, 4],
+        "k": 1
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "receiver": [4, 4, 4, 4, 4],
+        "k": 10000000000
+      },
+      "expected": 40000000004
+    },
+    {
+      "input": {
+        "receiver": [3, 0, 1, 2, 5, 6, 4],
+        "k": 7
+      },
+      "expected": 41
+    },
+    {
+      "input": {
+        "receiver": [0, 0, 1, 2, 3, 4],
+        "k": 2
+      },
+      "expected": 12
+    }
+  ]
+}

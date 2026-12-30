@@ -1,0 +1,205 @@
+{
+  "problemId": 2813,
+  "titleSlug": "maximum-elegance-of-a-k-length-subsequence",
+  "title": "Maximum Elegance of a K-Length Subsequence",
+  "titleZh": "子序列最大優雅度",
+  "difficulty": "Hard",
+  "rating": 2582.1,
+  "contest": "Weekly Contest 357",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-elegance-of-a-k-length-subsequence/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Stack",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "items": "輸入的項目串列，每個元素為利潤與類別的配對",
+    "k": "欲選取的子序列長度",
+    "item": "排序時作為鍵值的單一項目元素",
+    "total_profit": "目前所選子序列的總利潤",
+    "seen_cats": "目前子序列已涵蓋的不重複類別集合",
+    "dup_profits": "依非遞增順序儲存重複類別項目利潤的堆疊",
+    "profit": "當前走訪項目的利潤值",
+    "cat": "當前走訪項目的類別編號",
+    "ans": "目前記錄到的最大優雅度",
+    "elegance": "替換為新類別後重新計算的優雅度"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "先將所有項目依利潤由大到小排序，並取前 k 個項目以取得最大總利潤；同時以集合記錄已出現的類別，並將重複類別的項目利潤依序推入堆疊。由於已依利潤遞減排序，堆疊頂端必然是目前已選項目中利潤最小的重複類別項目。接著走訪其餘項目：若要讓優雅度有機會再提升，只能加入尚未出現過的新類別（使不重複類別數的平方增加），並從堆疊彈出最小的重複類別利潤進行替換（若移除唯一出現的類別會抵銷類別數增量，絕非更優）。每次替換後更新最大優雅度，最後回傳最大值，時間複雜度 O(n log n)，空間複雜度 O(n)。",
+  "entryPoint": "findMaximumElegance",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findMaximumElegance(self, items: List[List[int]], k: int) -> int:",
+    "        items.sort(key=lambda item: item[0], reverse=True)  # <- [NEW] 依利潤由大到小排序，使前 k 個項目先取得最大總利潤",
+    "        total_profit = 0",
+    "        seen_cats = set()",
+    "        dup_profits = []",
+    "",
+    "        for profit, cat in items[:k]:",
+    "            total_profit += profit",
+    "            if cat in seen_cats:",
+    "                dup_profits.append(profit)  # <- [NEW] 將重複類別的利潤依非遞增順序推入堆疊，供後續替換",
+    "            else:",
+    "                seen_cats.add(cat)",
+    "",
+    "        ans = total_profit + len(seen_cats) ** 2  # <- [NEW] 以利潤最高的前 k 個項目之優雅度初始化答案",
+    "",
+    "        for profit, cat in items[k:]:",
+    "            if cat not in seen_cats and dup_profits:  # <- [NEW] 僅當遇到全新類別且堆疊內仍有可替換的重複類別項目時才進行替換",
+    "                total_profit += profit - dup_profits.pop()  # <- [NEW] 從堆疊彈出最小的重複類別利潤，並換入新類別的利潤",
+    "                seen_cats.add(cat)",
+    "                elegance = total_profit + len(seen_cats) ** 2",
+    "                if elegance > ans:",
+    "                    ans = elegance",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def findMaximumElegance(self, items: List[List[int]], k: int) -> int:\n        [[new|items.sort(key=lambda item: item[0], reverse=True)|Sort items by profit descending so the first k maximize profit|依利潤由大到小排序，使前 k 個項目先取得最大總利潤]]\n        total_profit = 0\n        seen_cats = set()\n        dup_profits = []\n\n        for profit, cat in items[:k]:\n            total_profit += profit\n            if cat in seen_cats:\n                [[new|dup_profits.append(profit)|Push duplicate-category profit onto stack in non-increasing order|將重複類別的利潤依非遞增順序推入堆疊，供後續替換]]\n            else:\n                seen_cats.add(cat)\n\n        [[new|ans = total_profit + len(seen_cats) ** 2|Initialize answer with elegance of the top-k highest-profit items|以利潤最高的前 k 個項目之優雅度初始化答案]]\n\n        for profit, cat in items[k:]:\n            [[new|if cat not in seen_cats and dup_profits:|Only an unseen category can increase distinct count by replacing a duplicate|僅當遇到全新類別且堆疊內仍有可替換的重複類別項目時才進行替換]]\n                [[new|total_profit += profit - dup_profits.pop()|Pop the smallest duplicate profit from stack and swap in the new category|從堆疊彈出最小的重複類別利潤，並換入新類別的利潤]]\n                seen_cats.add(cat)\n                elegance = total_profit + len(seen_cats) ** 2\n                if elegance > ans:\n                    ans = elegance\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "items": [
+          [3, 2],
+          [5, 1],
+          [10, 1]
+        ],
+        "k": 2
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "items": [
+          [3, 1],
+          [3, 1],
+          [2, 2],
+          [5, 3]
+        ],
+        "k": 3
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "items": [
+          [1, 1],
+          [2, 1],
+          [3, 1]
+        ],
+        "k": 3
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "items": [
+          [7, 1]
+        ],
+        "k": 1
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "items": [
+          [2, 1],
+          [10, 2],
+          [5, 3]
+        ],
+        "k": 1
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "items": [
+          [1, 1],
+          [2, 2],
+          [3, 3],
+          [4, 4]
+        ],
+        "k": 4
+      },
+      "expected": 26
+    },
+    {
+      "input": {
+        "items": [
+          [100, 1],
+          [100, 1],
+          [1, 2]
+        ],
+        "k": 2
+      },
+      "expected": 201
+    },
+    {
+      "input": {
+        "items": [
+          [10, 1],
+          [10, 1],
+          [10, 1],
+          [10, 1],
+          [8, 2],
+          [7, 3],
+          [1, 4]
+        ],
+        "k": 4
+      },
+      "expected": 44
+    },
+    {
+      "input": {
+        "items": [
+          [1000000000, 1],
+          [1000000000, 1],
+          [999999999, 2]
+        ],
+        "k": 2
+      },
+      "expected": 2000000003
+    },
+    {
+      "input": {
+        "items": [
+          [20, 1],
+          [15, 1],
+          [12, 1],
+          [10, 1],
+          [9, 2],
+          [8, 2],
+          [7, 3]
+        ],
+        "k": 3
+      },
+      "expected": 48
+    },
+    {
+      "input": {
+        "items": [
+          [5, 2],
+          [5, 1],
+          [5, 1],
+          [5, 3],
+          [4, 4],
+          [4, 5]
+        ],
+        "k": 3
+      },
+      "expected": 24
+    }
+  ]
+}

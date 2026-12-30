@@ -1,0 +1,215 @@
+{
+  "problemId": 2812,
+  "titleSlug": "find-the-safest-path-in-a-grid",
+  "title": "Find the Safest Path in a Grid",
+  "titleZh": "找出最安全路徑",
+  "difficulty": "Medium",
+  "rating": 2153.6,
+  "contest": "Weekly Contest 357",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-safest-path-in-a-grid/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Breadth-First Search",
+    "Union-Find",
+    "Heap (Priority Queue)",
+    "Matrix"
+  ],
+  "patternIds": [
+    "graph/bfs",
+    "graph/dijkstra"
+  ],
+  "templateVariant": [
+    "patterns/graph/bfs_1.py",
+    "patterns/graph/dijkstra_1.py"
+  ],
+  "variableMapping": {
+    "grid": "輸入的二維網格，1 代表小偷位置、0 代表空格",
+    "n": "網格的邊長（列數與行數）",
+    "safeness": "二維陣列，記錄各格到最近小偷的曼哈頓距離",
+    "queue": "雙端佇列，供多源廣度優先搜尋逐層擴展距離",
+    "directions": "四個相鄰移動方向的位移元組（右、左、下、上）",
+    "r": "當前處理格的列座標",
+    "c": "當前處理格的行座標",
+    "dr": "列方向位移量",
+    "dc": "行方向位移量",
+    "nr": "相鄰格的列座標",
+    "nc": "相鄰格的行座標",
+    "best": "二維陣列，記錄從起點抵達各格的最大瓶頸安全係數",
+    "heap": "以負值模擬的最大堆，儲存 (-瓶頸安全係數, 列座標, 行座標)",
+    "neg_s": "從堆積彈出的負安全係數值",
+    "cur_s": "還原後的當前路徑瓶頸安全係數",
+    "cand": "經由當前格移動至相鄰格後的新瓶頸安全係數"
+  },
+  "complexity": {
+    "time": "O(n^2 log n)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題要求在 n x n 網格中從 (0, 0) 走到 (n - 1, n - 1)，使路徑上所有格子到最近小偷的最小曼哈頓距離（安全係數）最大化，屬於結合多源廣度優先搜尋與極大極小（Maximin）瓶頸路徑的經典雙階段問題。第一階段以所有小偷格作為起點同步啟動多源 BFS，在 O(n^2) 時間內求得每個格子到最近小偷的最短曼哈頓距離 safeness[r][c]。第二階段改寫 Dijkstra 演算法：以負安全係數建構最大堆 heap，並以 best[r][c] 維護抵達各格的最佳瓶頸安全係數；每次彈出目前瓶頸最大的狀態，透過延遲刪除過濾過期紀錄，首次彈出終點 (n - 1, n - 1) 時即保證為全域最大安全係數，可直接提前回傳；否則向四方向相鄰格以 cand = min(cur_s, safeness[nr][nc]) 執行瓶頸鬆弛。整體時間複雜度為 O(n^2 log n)，空間複雜度為 O(n^2)。",
+  "entryPoint": "maximumSafenessFactor",
+  "devPreview": [
+    "from collections import deque",
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumSafenessFactor(self, grid: List[List[int]]) -> int:",
+    "        n = len(grid)",
+    "        safeness = [[-1] * n for _ in range(n)]",
+    "        queue = deque()",
+    "        for r in range(n):",
+    "            for c in range(n):",
+    "                if grid[r][c] == 1:  # <- [NEW] 多源 BFS 初始化：將所有小偷格設為距離 0 並同步加入佇列",
+    "                    safeness[r][c] = 0",
+    "                    queue.append((r, c))",
+    "",
+    "        directions = ((0, 1), (0, -1), (1, 0), (-1, 0))",
+    "        while queue:",
+    "            r, c = queue.popleft()",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < n and 0 <= nc < n and safeness[nr][nc] == -1:",
+    "                    safeness[nr][nc] = safeness[r][c] + 1  # <- [MOD] 以逐層擴展距離取代布林走訪陣列，計算每格到最近小偷的曼哈頓距離",
+    "                    queue.append((nr, nc))",
+    "",
+    "        best = [[-1] * n for _ in range(n)]  # <- [MOD] 以二維陣列記錄抵達各格的最大瓶頸安全係數，取代最小距離陣列",
+    "        best[0][0] = safeness[0][0]",
+    "        heap = [(-safeness[0][0], 0, 0)]  # <- [MOD] 存入負安全係數以 Python 最小堆模擬最大堆",
+    "",
+    "        while heap:",
+    "            neg_s, r, c = heapq.heappop(heap)",
+    "            cur_s = -neg_s",
+    "            if cur_s < best[r][c]:  # <- [MOD] 最大化問題的延遲刪除：略過小於已知最佳瓶頸的過期狀態",
+    "                continue",
+    "            if (r, c) == (n - 1, n - 1):  # <- [NEW] 右下角終點首度彈出時即確定最大安全係數，直接提前回傳",
+    "                return cur_s",
+    "            for dr, dc in directions:",
+    "                nr, nc = r + dr, c + dc",
+    "                if 0 <= nr < n and 0 <= nc < n:",
+    "                    cand = min(cur_s, safeness[nr][nc])  # <- [MOD] 極大極小瓶頸鬆弛：路徑安全係數取沿途最小值而非邊權總和",
+    "                    if cand > best[nr][nc]:",
+    "                        best[nr][nc] = cand",
+    "                        heapq.heappush(heap, (-cand, nr, nc))",
+    "",
+    "        return best[n - 1][n - 1]"
+  ],
+  "annotatedCode": "from collections import deque\nimport heapq\nfrom typing import List\n\n\nclass Solution:\n    def maximumSafenessFactor(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        safeness = [[-1] * n for _ in range(n)]\n        queue = deque()\n        for r in range(n):\n            for c in range(n):\n                [[new|if grid[r][c] == 1:|Multi-source BFS initialization: enqueue all thief cells at distance 0|多源 BFS 初始化：將所有小偷格設為距離 0 並同步加入佇列]]\n                    safeness[r][c] = 0\n                    queue.append((r, c))\n\n        directions = ((0, 1), (0, -1), (1, 0), (-1, 0))\n        while queue:\n            r, c = queue.popleft()\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < n and 0 <= nc < n and safeness[nr][nc] == -1:\n                    [[mod|safeness[nr][nc] = safeness[r][c] + 1|Track Manhattan distance to nearest thief instead of a boolean visited array|以逐層擴展距離取代布林走訪陣列，計算每格到最近小偷的曼哈頓距離]]\n                    queue.append((nr, nc))\n\n        [[mod|best = [[-1] * n for _ in range(n)]|Track 2D maximum bottleneck safeness per cell instead of minimum distance|以二維陣列記錄抵達各格的最大瓶頸安全係數，取代最小距離陣列]]\n        best[0][0] = safeness[0][0]\n        [[mod|heap = [(-safeness[0][0], 0, 0)]|Negate safeness values to emulate a max-heap using Python min-heap|存入負安全係數以 Python 最小堆模擬最大堆]]\n\n        while heap:\n            neg_s, r, c = heapq.heappop(heap)\n            cur_s = -neg_s\n            [[mod|if cur_s < best[r][c]:|Lazy deletion for maximization: skip stale states worse than recorded best|最大化問題的延遲刪除：略過小於已知最佳瓶頸的過期狀態]]\n                continue\n            [[new|if (r, c) == (n - 1, n - 1):|Early return once bottom-right target is popped with optimal safeness|右下角終點首度彈出時即確定最大安全係數，直接提前回傳]]\n                return cur_s\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < n and 0 <= nc < n:\n                    [[mod|cand = min(cur_s, safeness[nr][nc])|Maximin bottleneck relaxation: path safeness is minimum along path rather than sum|極大極小瓶頸鬆弛：路徑安全係數取沿途最小值而非邊權總和]]\n                    if cand > best[nr][nc]:\n                        best[nr][nc] = cand\n                        heapq.heappush(heap, (-cand, nr, nc))\n\n        return best[n - 1][n - 1]\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [
+          [1, 0, 0],
+          [0, 0, 0],
+          [0, 0, 1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 1],
+          [0, 0, 0],
+          [0, 0, 0]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 0, 1],
+          [0, 0, 0, 0],
+          [0, 0, 0, 0],
+          [1, 0, 0, 0]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "grid": [
+          [1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 1],
+          [0, 0]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0],
+          [1, 0]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [1, 1],
+          [1, 1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 0, 0, 1],
+          [0, 0, 0, 0, 0],
+          [0, 0, 1, 0, 0],
+          [0, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 1]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 0, 0, 1],
+          [0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [
+          [0, 0, 0, 0, 0, 1],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 1, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [1, 0, 0, 0, 0, 0]
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "problemId": 2781,
+  "titleSlug": "length-of-the-longest-valid-substring",
+  "title": "Length of the Longest Valid Substring",
+  "titleZh": "最長合法子字串的長度",
+  "difficulty": "Hard",
+  "rating": 2203.6,
+  "contest": "Weekly Contest 354",
+  "leetcodeUrl": "https://leetcode.com/problems/length-of-the-longest-valid-substring/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "word": "輸入的目標字串",
+    "forbidden": "禁止出現的子字串陣列",
+    "fb_set": "存放禁止子字串的雜湊集合",
+    "left": "滑動視窗左邊界索引",
+    "right": "滑動視窗右邊界索引",
+    "j": "從右端往回枚舉後綴起點的索引",
+    "max_len": "最長合法子字串的長度"
+  },
+  "complexity": {
+    "time": "O(n * L^2 + M)",
+    "space": "O(M)"
+  },
+  "summary": "本題要求在字串 word 中找出不包含任何 forbidden 禁止子字串的最長連續子字串長度，對應可變長度滑動視窗模板（variable_1.py）。關鍵觀察在於題目保證每個禁止字串長度最多為 10，因此當滑動視窗右指標 right 往右擴張一格時，只需將所有禁止字串存入雜湊集合 fb_set，並以索引 j 從 right 往回掃描至多 10 格（下界為 max(left, right - 9)），檢查以 right 結尾的後綴 word[j : right + 1] 是否落在 fb_set 中。一旦命中禁止子字串，為確保視窗 [left, right] 內不再包含該禁止子字串，直接將左邊界 left 跳移至 j + 1 並中斷內層迴圈（因更左邊的後綴必然已越過新的 left），隨後以 right - left + 1 更新最長長度 max_len。設 n 為 word 長度、L <= 10 為禁止字串最大長度、M 為 forbidden 總字元數，建表耗時 O(M)，每個右端點最多切出 L 個長度不超過 L 的子字串查詢雜湊集合，整體時間複雜度為 O(n * L^2 + M)，空間複雜度為 O(M)。",
+  "entryPoint": "longestValidSubstring",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def longestValidSubstring(self, word: str, forbidden: List[str]) -> int:",
+    "        fb_set = set(forbidden)  # <- [NEW] 將禁止字串存入雜湊集合以支援常數時間查詢",
+    "        left = 0",
+    "        max_len = 0",
+    "",
+    "        for right in range(len(word)):",
+    "            # expand & shrink",
+    "            for j in range(right, max(left, right - 9) - 1, -1):  # <- [MOD] 因禁止字串最長為 10，從右端往回最多檢查 10 個字元的後綴",
+    "                if word[j : right + 1] in fb_set:",
+    "                    left = j + 1  # <- [MOD] 遇見禁止子字串時直接將左邊界跳移至其起點後一格",
+    "                    break",
+    "",
+    "            # update",
+    "            max_len = max(max_len, right - left + 1)  # <- [MOD] 以目前合法視窗的長度更新最長合法子字串長度",
+    "",
+    "        return max_len"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def longestValidSubstring(self, word: str, forbidden: List[str]) -> int:\n        [[new|fb_set = set(forbidden)|Store forbidden strings in a hash set for O(1) lookup|將禁止字串存入雜湊集合以支援常數時間查詢]]\n        left = 0\n        max_len = 0\n\n        for right in range(len(word)):\n            # expand & shrink\n            [[mod|for j in range(right, max(left, right - 9) - 1, -1):|Scan backwards up to 10 characters to check suffixes ending at right|因禁止字串最長為 10，從右端往回最多檢查 10 個字元的後綴]]\n                if word[j : right + 1] in fb_set:\n                    [[mod|left = j + 1|Jump left boundary past the start of the matched forbidden substring|遇見禁止子字串時直接將左邊界跳移至其起點後一格]]\n                    break\n\n            # update\n            [[mod|max_len = max(max_len, right - left + 1)|Update the maximum valid substring length using the current window|以目前合法視窗的長度更新最長合法子字串長度]]\n\n        return max_len\n",
+  "testCases": [
+    {
+      "input": {
+        "word": "cbaaaabc",
+        "forbidden": ["aaa", "cb"]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "word": "leetcode",
+        "forbidden": ["de", "le", "e"]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "word": "aaaa",
+        "forbidden": ["a"]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "abcdef",
+        "forbidden": ["xyz"]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "word": "abcdefghijk",
+        "forbidden": ["abcdefghij"]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "word": "abababab",
+        "forbidden": ["aba", "bab"]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "abcde",
+        "forbidden": ["abc", "bcd", "cde"]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "a",
+        "forbidden": ["a"]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "a",
+        "forbidden": ["b"]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "zzabcdefghijzz",
+        "forbidden": ["abcdefghij", "zz"]
+      },
+      "expected": 10
+    }
+  ]
+}

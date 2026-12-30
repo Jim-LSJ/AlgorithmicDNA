@@ -1,0 +1,231 @@
+{
+  "problemId": 2818,
+  "titleSlug": "apply-operations-to-maximize-score",
+  "title": "Apply Operations to Maximize Score",
+  "titleZh": "操作使得分最大",
+  "difficulty": "Hard",
+  "rating": 2396.7,
+  "contest": "Weekly Contest 358",
+  "leetcodeUrl": "https://leetcode.com/problems/apply-operations-to-maximize-score/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Stack",
+    "Greedy",
+    "Sorting",
+    "Monotonic Stack",
+    "Number Theory"
+  ],
+  "patternIds": [
+    "math/prime-gcd",
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": [
+    "patterns/math/prime-gcd_1.py",
+    "patterns/monotonic-stack/standard_1.py"
+  ],
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "k": "最多可執行的操作次數上限",
+    "MOD": "題目要求的取餘常數",
+    "n": "輸入陣列的長度",
+    "max_val": "陣列中的最大元素數值",
+    "prime_score": "各正整數對應的相異質因數個數表",
+    "p": "篩法走訪的候選質數",
+    "multiple": "目前質數的各個倍數",
+    "scores": "陣列各位置元素的質數分數",
+    "left": "各位置左側最近且質數分數不小於自身之索引",
+    "right": "各位置右側最近且質數分數嚴格大於自身之索引",
+    "stack": "維護質數分數單調遞減的索引堆疊",
+    "i": "目前走訪或處理的陣列索引",
+    "order": "依元素數值由大到小排序後的索引清單",
+    "ans": "累計的最大得分取餘結果",
+    "remaining": "尚未用完的剩餘操作次數",
+    "count": "目前元素作為子陣列最高分代表的子陣列總數",
+    "take": "本次貪心實際選取的子陣列次數"
+  },
+  "complexity": {
+    "time": "O(M log log M + n log n)",
+    "space": "O(n + M)"
+  },
+  "summary": "先以篩法計算至陣列最大值 M 的每個數之相異質因數個數（質數分數）。接著利用單調遞減堆疊一次掃描求出每個索引 i 的有效主導範圍：左側最近且質數分數大於等於自身的索引 left[i]，以及右側最近且質數分數嚴格大於自身的索引 right[i]，藉此滿足同分時優先選取最小索引的規則；於是索引 i 可作為 (i - left[i]) * (right[i] - i) 個子陣列的代表。最後將所有索引依數值由大到小排序，貪心地以模快速冪累乘最多 k 次即得最大得分。",
+  "entryPoint": "maximumScore",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumScore(self, nums: List[int], k: int) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        n = len(nums)",
+    "        max_val = max(nums)",
+    "",
+    "        prime_score = [0] * (max_val + 1)",
+    "        for p in range(2, max_val + 1):",
+    "            if prime_score[p] == 0:  # <- [MOD] 改用篩法累計各數相異質因數個數，取代單純質數布林標記",
+    "                for multiple in range(p, max_val + 1, p):  # <- [MOD] 從質數本身起跳累加，使質數自己的質數分數計為 1",
+    "                    prime_score[multiple] += 1",
+    "",
+    "        scores = [prime_score[x] for x in nums]",
+    "        left = [-1] * n",
+    "        right = [n] * n",
+    "        stack: List[int] = []",
+    "        for i in range(n):",
+    "            while stack and scores[stack[-1]] < scores[i]:",
+    "                right[stack.pop()] = i  # <- [NEW] 將目前索引記為被彈出元素的右開區間邊界",
+    "            if stack:",
+    "                left[i] = stack[-1]  # <- [NEW] 堆疊頂端即左側最近且質數分數不小於目前元素的索引",
+    "            stack.append(i)",
+    "",
+    "        order = sorted(range(n), key=lambda i: nums[i], reverse=True)  # <- [NEW] 依元素數值由大到小排序索引，貪心優先選取較大底數",
+    "        ans = 1",
+    "        remaining = k",
+    "        for i in order:",
+    "            if remaining == 0:",
+    "                break",
+    "            count = (i - left[i]) * (right[i] - i)",
+    "            take = min(remaining, count)",
+    "            ans = ans * pow(nums[i], take, MOD) % MOD  # <- [NEW] 以模快速冪一次乘入該元素可貢獻的次方數並取餘",
+    "            remaining -= take",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumScore(self, nums: List[int], k: int) -> int:\n        MOD = 10 ** 9 + 7\n        n = len(nums)\n        max_val = max(nums)\n\n        prime_score = [0] * (max_val + 1)\n        for p in range(2, max_val + 1):\n            [[mod|if prime_score[p] == 0:|Use sieve to count distinct prime factors instead of boolean primality|改用篩法累計各數相異質因數個數，取代單純質數布林標記]]\n                [[mod|for multiple in range(p, max_val + 1, p):|Start from p itself so prime p also counts itself as a factor|從質數本身起跳累加，使質數自己的質數分數計為 1]]\n                    prime_score[multiple] += 1\n\n        scores = [prime_score[x] for x in nums]\n        left = [-1] * n\n        right = [n] * n\n        stack: List[int] = []\n        for i in range(n):\n            while stack and scores[stack[-1]] < scores[i]:\n                [[new|right[stack.pop()] = i|Record current index as the right exclusive boundary of the popped element|將目前索引記為被彈出元素的右開區間邊界]]\n            if stack:\n                [[new|left[i] = stack[-1]|Stack top is the nearest left index with prime score at least current|堆疊頂端即左側最近且質數分數不小於目前元素的索引]]\n            stack.append(i)\n\n        [[new|order = sorted(range(n), key=lambda i: nums[i], reverse=True)|Greedily prioritize indices with larger values to maximize the product|依元素數值由大到小排序索引，貪心優先選取較大底數]]\n        ans = 1\n        remaining = k\n        for i in order:\n            if remaining == 0:\n                break\n            count = (i - left[i]) * (right[i] - i)\n            take = min(remaining, count)\n            [[new|ans = ans * pow(nums[i], take, MOD) % MOD|Apply modular exponentiation for up to count chosen subarrays at once|以模快速冪一次乘入該元素可貢獻的次方數並取餘]]\n            remaining -= take\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          8,
+          3,
+          9,
+          3,
+          8
+        ],
+        "k": 2
+      },
+      "expected": 81
+    },
+    {
+      "input": {
+        "nums": [
+          19,
+          12,
+          14,
+          6,
+          10,
+          18
+        ],
+        "k": 3
+      },
+      "expected": 4788
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "k": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          6,
+          1,
+          30,
+          1
+        ],
+        "k": 10
+      },
+      "expected": 599834667
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "k": 10
+      },
+      "expected": 282475249
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          5,
+          7,
+          11
+        ],
+        "k": 7
+      },
+      "expected": 202125
+    },
+    {
+      "input": {
+        "nums": [
+          30,
+          6,
+          2,
+          1
+        ],
+        "k": 10
+      },
+      "expected": 699840000
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          6,
+          30,
+          210
+        ],
+        "k": 15
+      },
+      "expected": 247943319
+    },
+    {
+      "input": {
+        "nums": [
+          100000,
+          99991,
+          99989,
+          30030,
+          99971
+        ],
+        "k": 15
+      },
+      "expected": 501751219
+    },
+    {
+      "input": {
+        "nums": [
+          3289,
+          2832,
+          14858,
+          22011
+        ],
+        "k": 6
+      },
+      "expected": 256720975
+    }
+  ]
+}

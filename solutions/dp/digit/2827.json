@@ -1,0 +1,173 @@
+{
+  "problemId": 2827,
+  "titleSlug": "number-of-beautiful-integers-in-the-range",
+  "title": "Number of Beautiful Integers in the Range",
+  "titleZh": "範圍中美麗整數的數目",
+  "difficulty": "Hard",
+  "rating": 2324.1,
+  "contest": "Biweekly Contest 111",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-beautiful-integers-in-the-range/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/digit"
+  ],
+  "templateVariant": "patterns/dp/digit_1.py",
+  "variableMapping": {
+    "low": "查詢閉區間的下界正整數",
+    "high": "查詢閉區間的上界正整數",
+    "k": "美麗整數必須能被其整除的正整數除數",
+    "count_up_to": "統計 1 至指定上界內美麗整數總數的輔助函式",
+    "bound": "目前統計範圍的十進位整數上界",
+    "digits": "上界轉為十進位後的字元序列",
+    "n": "上界十進位表示的總位數",
+    "idx": "目前正在決策的數位索引，由最高位 0 往最低位遞增",
+    "rem": "已填入前綴數值除以除數後的餘數",
+    "diff": "已填入數位中偶數位個數減去奇數位個數的差值",
+    "is_tight": "目前前綴是否貼齊上界前綴的布林旗標",
+    "is_started": "是否已填入第一個非零數字以區分前導零的布林旗標",
+    "limit": "目前數位可填入的最大數字上限",
+    "total": "從目前狀態出發能構成的美麗整數累計總數",
+    "next_tight": "轉移至下一位時的上界貼齊布林旗標",
+    "next_rem": "填入目前數字後更新的模除餘數",
+    "next_diff": "填入目前數字後更新的偶奇數位個數差值"
+  },
+  "complexity": {
+    "time": "O(L^2 * k * 10)",
+    "space": "O(L^2 * k)"
+  },
+  "summary": "採用數位動態規劃（Digit DP）搭配由上而下記憶化遞迴（@lru_cache），實作輔助函式 count_up_to(bound) 統計區間 [1, bound] 內的美麗整數總數。狀態定義為 dfs(idx, rem, diff, is_tight, is_started)，依序追蹤目前數位索引、前綴數值對 k 取餘的結果、偶數位與奇數位個數的差值、是否貼齊上界前綴，以及是否已填入首個非零數字。當尚未開始填數且選擇 0 時，維持前導零狀態且不計入偶數位個數；否則依序更新餘數 (rem * 10 + d) % k 與奇偶差值 diff（偶數加 1、奇數減 1）並標記已開始填數。當所有數位決策完成（idx == n）時，僅在 is_started 為真且 rem == 0、diff == 0 時回傳 1。最後利用前綴相減 count_up_to(high) - count_up_to(low - 1) 即得閉區間 [low, high] 的答案。設上界位數為 L，狀態數為 O(L^2 * k)，每狀態枚舉至多 10 種數字，時間複雜度為 O(L^2 * k * 10)，空間複雜度為 O(L^2 * k)。",
+  "entryPoint": "numberOfBeautifulIntegers",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfBeautifulIntegers(self, low: int, high: int, k: int) -> int:",
+    "        def count_up_to(bound: int) -> int:",
+    "            digits = str(bound)",
+    "            n = len(digits)",
+    "",
+    "            @lru_cache(None)",
+    "            def dfs(idx: int, rem: int, diff: int, is_tight: bool, is_started: bool) -> int:  # <- [MOD] 狀態擴充為餘數、偶奇數位差值與啟動旗標，以同時追蹤整除性與奇偶平衡",
+    "                if idx == n:",
+    "                    return 1 if is_started and rem == 0 and diff == 0 else 0  # <- [MOD] 終止條件：已填非零數字、餘數為 0 且偶奇數位個數相等時回傳 1",
+    "",
+    "                limit = int(digits[idx]) if is_tight else 9",
+    "                total = 0",
+    "                for d in range(limit + 1):",
+    "                    next_tight = is_tight and (d == limit)",
+    "                    if not is_started and d == 0:  # <- [NEW] 尚未開始填數且填入 0 時維持前導零狀態，不計入偶數位個數",
+    "                        total += dfs(idx + 1, 0, 0, next_tight, False)",
+    "                    else:",
+    "                        next_rem = (rem * 10 + d) % k  # <- [NEW] 累進更新前綴數值對除數取餘的結果",
+    "                        next_diff = diff + (1 if d % 2 == 0 else -1)  # <- [NEW] 依目前數字奇偶性更新偶數位減奇數位差值",
+    "                        total += dfs(idx + 1, next_rem, next_diff, next_tight, True)  # <- [MOD] 狀態轉移：帶入新餘數、奇偶差值並標記已開始填數",
+    "                return total",
+    "",
+    "            return dfs(0, 0, 0, True, False)",
+    "",
+    "        return count_up_to(high) - count_up_to(low - 1)  # <- [MOD] 透過前綴相減計算閉區間內的美麗整數總數"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def numberOfBeautifulIntegers(self, low: int, high: int, k: int) -> int:\n        def count_up_to(bound: int) -> int:\n            digits = str(bound)\n            n = len(digits)\n\n            @lru_cache(None)\n            [[mod|def dfs(idx: int, rem: int, diff: int, is_tight: bool, is_started: bool) -> int:|Expand state with modulo remainder, even-odd digit diff, and started flag|狀態擴充為餘數、偶奇數位差值與啟動旗標，以同時追蹤整除性與奇偶平衡]]\n                if idx == n:\n                    [[mod|return 1 if is_started and rem == 0 and diff == 0 else 0|Base case: count as 1 only when started, divisible by k, and even/odd counts match|終止條件：已填非零數字、餘數為 0 且偶奇數位個數相等時回傳 1]]\n\n                limit = int(digits[idx]) if is_tight else 9\n                total = 0\n                for d in range(limit + 1):\n                    next_tight = is_tight and (d == limit)\n                    [[new|if not is_started and d == 0:|Skip leading zeros without counting them as even digits|尚未開始填數且填入 0 時維持前導零狀態，不計入偶數位個數]]\n                        total += dfs(idx + 1, 0, 0, next_tight, False)\n                    else:\n                        [[new|next_rem = (rem * 10 + d) % k|Update prefix value modulo k with the chosen digit|累進更新前綴數值對除數取餘的結果]]\n                        [[new|next_diff = diff + (1 if d % 2 == 0 else -1)|Adjust even-minus-odd digit count based on digit parity|依目前數字奇偶性更新偶數位減奇數位差值]]\n                        [[mod|total += dfs(idx + 1, next_rem, next_diff, next_tight, True)|Transition with updated remainder, parity diff, and started flag|狀態轉移：帶入新餘數、奇偶差值並標記已開始填數]]\n                return total\n\n            return dfs(0, 0, 0, True, False)\n\n        [[mod|return count_up_to(high) - count_up_to(low - 1)|Compute inclusive range count via prefix subtraction|透過前綴相減計算閉區間內的美麗整數總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "low": 10,
+        "high": 20,
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "low": 1,
+        "high": 10,
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "low": 5,
+        "high": 5,
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "low": 1,
+        "high": 9,
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "low": 12,
+        "high": 12,
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "low": 10,
+        "high": 10,
+        "k": 10
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "low": 100,
+        "high": 999,
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "low": 1,
+        "high": 1000,
+        "k": 7
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "low": 1234,
+        "high": 56789,
+        "k": 13
+      },
+      "expected": 257
+    },
+    {
+      "input": {
+        "low": 12345678,
+        "high": 98765432,
+        "k": 17
+      },
+      "expected": 1390986
+    },
+    {
+      "input": {
+        "low": 1,
+        "high": 1000000000,
+        "k": 1
+      },
+      "expected": 24894045
+    },
+    {
+      "input": {
+        "low": 1,
+        "high": 1000000000,
+        "k": 20
+      },
+      "expected": 1105750
+    }
+  ]
+}

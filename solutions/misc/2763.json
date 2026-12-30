@@ -1,0 +1,124 @@
+{
+  "problemId": 2763,
+  "titleSlug": "sum-of-imbalance-numbers-of-all-subarrays",
+  "title": "Sum of Imbalance Numbers of All Subarrays",
+  "titleZh": "所有子陣列中不平衡數字之和",
+  "difficulty": "Hard",
+  "rating": 2277.8,
+  "contest": "Weekly Contest 352",
+  "leetcodeUrl": "https://leetcode.com/problems/sum-of-imbalance-numbers-of-all-subarrays/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "n": "輸入陣列的長度",
+    "left": "各位置左側最近一次出現相同值或加一值的索引陣列",
+    "last": "由左至右掃描時記錄各數值最近出現索引的陣列",
+    "right": "各位置右側最近一次出現加一值的索引陣列",
+    "nxt": "由右至左掃描時記錄各數值最近出現索引的陣列",
+    "i": "目前掃描到的陣列索引",
+    "x": "目前位置對應的整數數值",
+    "total": "所有元素作為最左出現且不含加一值的子陣列貢獻總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "採用貢獻度計數法將時間複雜度降至線性。對於任意非空子陣列，排序後相鄰元素差大於 1 的對數，等價於「子陣列中滿足 x + 1 不在子陣列內的不同數值 x 的個數」減 1（因每個子陣列的最大值必定不存在 x + 1，卻不構成不平衡）。為避免重複計算相同數值，規定僅由該數值在子陣列中的最左出現位置 i 貢獻 +1。因此元素 x = nums[i] 對子陣列 [L, R] 產生貢獻的充要條件為：L 嚴格大於左側最近一次出現 x 或 x + 1 的索引 left[i]，且 R 嚴格小於右側最近一次出現 x + 1 的索引 right[i]。透過由左至右與由右至左各一次線性掃描求得所有 left[i] 與 right[i]，累加各位置的合法子陣列數 (i - left[i]) * (right[i] - i) 後，再扣除所有非空子陣列總數 n * (n + 1) // 2 以移除各子陣列最大值的多餘貢獻，即得答案。時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "sumImbalanceNumbers",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def sumImbalanceNumbers(self, nums: List[int]) -> int:",
+    "        n = len(nums)",
+    "        left = [0] * n",
+    "        last = [-1] * (n + 2)",
+    "        for i, x in enumerate(nums):",
+    "            left[i] = max(last[x], last[x + 1])  # <- [NEW] 左邊界須排除先前出現的 x（確保為最左出現）與 x + 1",
+    "            last[x] = i",
+    "",
+    "        right = [n] * n",
+    "        nxt = [n] * (n + 2)",
+    "        for i in range(n - 1, -1, -1):",
+    "            x = nums[i]",
+    "            right[i] = nxt[x + 1]  # <- [NEW] 右邊界須排除右側最近出現的 x + 1",
+    "            nxt[x] = i",
+    "",
+    "        total = 0",
+    "        for i in range(n):",
+    "            total += (i - left[i]) * (right[i] - i)  # <- [NEW] 累加此位置對所有合法子陣列產生的不平衡貢獻次數",
+    "        return total - n * (n + 1) // 2  # <- [NEW] 扣除每個子陣列各自最大值的多餘計數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def sumImbalanceNumbers(self, nums: List[int]) -> int:\n        n = len(nums)\n        left = [0] * n\n        last = [-1] * (n + 2)\n        for i, x in enumerate(nums):\n            [[new|left[i] = max(last[x], last[x + 1])|Bound left side by last occurrence of x or x + 1|左邊界須排除先前出現的 x（確保為最左出現）與 x + 1]]\n            last[x] = i\n\n        right = [n] * n\n        nxt = [n] * (n + 2)\n        for i in range(n - 1, -1, -1):\n            x = nums[i]\n            [[new|right[i] = nxt[x + 1]|Bound right side by next occurrence of x + 1|右邊界須排除右側最近出現的 x + 1]]\n            nxt[x] = i\n\n        total = 0\n        for i in range(n):\n            [[new|total += (i - left[i]) * (right[i] - i)|Add number of valid subarrays where this element contributes|累加此位置對所有合法子陣列產生的不平衡貢獻次數]]\n        [[new|return total - n * (n + 1) // 2|Subtract one per subarray to exclude each subarray maximum|扣除每個子陣列各自最大值的多餘計數]]",
+  "testCases": [
+    {
+      "input": {
+        "nums": [2, 3, 1, 4]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [1, 3, 3, 3, 5]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [2, 2, 2, 2]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [5, 4, 3, 2, 1]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 5, 1, 5, 1]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [3, 1, 4, 1, 5, 2]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "nums": [1, 4, 2, 5, 3, 6]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "nums": [4, 1, 4, 2, 5, 5, 1, 3]
+      },
+      "expected": 26
+    }
+  ]
+}
