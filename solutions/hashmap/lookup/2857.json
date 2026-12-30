@@ -1,0 +1,218 @@
+{
+  "problemId": 2857,
+  "titleSlug": "count-pairs-of-points-with-distance-k",
+  "title": "Count Pairs of Points With Distance k",
+  "titleZh": "統計距離為 k 的點對",
+  "difficulty": "Medium",
+  "rating": 2081.7,
+  "contest": "Biweekly Contest 113",
+  "leetcodeUrl": "https://leetcode.com/problems/count-pairs-of-points-with-distance-k/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "hashmap/lookup"
+  ],
+  "templateVariant": "patterns/hashmap/lookup_1.py",
+  "variableMapping": {
+    "coordinates": "輸入的二維平面座標點陣列",
+    "k": "目標互斥或距離",
+    "seen": "頻率雜湊表，記錄先前已遍歷各座標點元組的出現次數",
+    "ans": "累計距離恰為 k 的點對總數",
+    "x": "當前座標點的 x 座標",
+    "y": "當前座標點的 y 座標",
+    "dx": "枚舉的 x 座標互斥或值（範圍 0 至 k）",
+    "complement": "與當前點距離為 k 所需配對的目標座標點元組"
+  },
+  "complexity": {
+    "time": "O(n * k)",
+    "space": "O(n)"
+  },
+  "summary": "題目要求統計二維平面上滿足 i < j 且 (x1 ^ x2) + (y1 ^ y2) == k 的點對數量。由於互斥或運算結果皆為非負整數且目標距離上限僅為 k <= 100，可將距離拆分為 x 軸互斥或值 dx（0 <= dx <= k）與 y 軸互斥或值 k - dx。依據互斥或的自反性質，若固定當前點 (x, y) 與枚舉的 dx，則符合條件的先前配對點唯一決定為 complement = (x ^ dx, y ^ (k - dx))。本演算法套用雜湊表補數查詢模板，於單次遍歷座標陣列時維護頻率雜湊表 seen，先針對每個 dx 查詢 complement 在 seen 中的出現次數並累加至答案變數 ans，最後再將當前點 (x, y) 的計數加 1。先查詢再更新可自然保證 i < j 並避免重複計數；時間複雜度為 O(n * k)，空間複雜度為 O(n)。",
+  "entryPoint": "countPairs",
+  "devPreview": [
+    "from typing import Dict, List, Tuple",
+    "",
+    "class Solution:",
+    "    def countPairs(self, coordinates: List[List[int]], k: int) -> int:",
+    "        seen: Dict[Tuple[int, int], int] = {}",
+    "        ans = 0",
+    "        for x, y in coordinates:",
+    "            for dx in range(k + 1):  # <- [NEW] 枚舉 k 拆分為 x 互斥或值 dx 與 y 互斥或值 k - dx 的所有可能",
+    "                complement = (x ^ dx, y ^ (k - dx))  # <- [MOD] 利用互斥或自反性質反推目標配對點座標，取代加減法補數",
+    "                if complement in seen:",
+    "                    ans += seen[complement]  # <- [MOD] 累加先前符合距離條件的點出現次數，而非找到一組即提前回傳",
+    "            seen[(x, y)] = seen.get((x, y), 0) + 1  # <- [MOD] 改以雜湊表記錄各座標點元組的出現次數，而非僅存單一索引",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List, Tuple\n\nclass Solution:\n    def countPairs(self, coordinates: List[List[int]], k: int) -> int:\n        seen: Dict[Tuple[int, int], int] = {}\n        ans = 0\n        for x, y in coordinates:\n            [[new|for dx in range(k + 1):|Enumerate all valid splits dx of k into x-XOR and y-XOR components|枚舉 k 拆分為 x 互斥或值 dx 與 y 互斥或值 k - dx 的所有可能]]\n                [[mod|complement = (x ^ dx, y ^ (k - dx))|Compute required partner point via XOR inverse property instead of subtraction|利用互斥或自反性質反推目標配對點座標，取代加減法補數]]\n                if complement in seen:\n                    [[mod|ans += seen[complement]|Accumulate count of prior matching points instead of returning early|累加先前符合距離條件的點出現次數，而非找到一組即提前回傳]]\n            [[mod|seen[(x, y)] = seen.get((x, y), 0) + 1|Track frequency of each coordinate tuple instead of storing a single index|改以雜湊表記錄各座標點元組的出現次數，而非僅存單一索引]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "coordinates": [
+          [1, 2],
+          [4, 2],
+          [1, 3],
+          [5, 2]
+        ],
+        "k": 5
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "coordinates": [
+          [1, 3],
+          [1, 3],
+          [1, 3],
+          [1, 3],
+          [1, 3]
+        ],
+        "k": 0
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "coordinates": [
+          [0, 0],
+          [1, 1],
+          [0, 0],
+          [2, 2],
+          [1, 1],
+          [0, 0]
+        ],
+        "k": 0
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "coordinates": [
+          [0, 0],
+          [0, 1],
+          [1, 0],
+          [1, 1]
+        ],
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coordinates": [
+          [0, 0],
+          [100, 0],
+          [0, 100],
+          [50, 50],
+          [100, 100]
+        ],
+        "k": 100
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "coordinates": [
+          [42, 99]
+        ],
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coordinates": [
+          [0, 0],
+          [3, 4]
+        ],
+        "k": 7
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "coordinates": [
+          [0, 0],
+          [3, 4]
+        ],
+        "k": 6
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coordinates": [
+          [7, 7],
+          [7, 7],
+          [7, 7],
+          [7, 7]
+        ],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "coordinates": [
+          [1000000, 1000000],
+          [1000000, 1000000],
+          [1000000, 999999]
+        ],
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "coordinates": [
+          [1000000, 1000000],
+          [999972, 1000000],
+          [1000000, 999972],
+          [999936, 999964]
+        ],
+        "k": 100
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "coordinates": [
+          [2, 3],
+          [2, 3],
+          [3, 2],
+          [3, 2],
+          [2, 2]
+        ],
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "coordinates": [
+          [0, 0],
+          [0, 1],
+          [1, 0],
+          [1, 1]
+        ],
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "coordinates": [
+          [524288, 524288],
+          [524387, 524288],
+          [524288, 524387],
+          [524323, 524352]
+        ],
+        "k": 99
+      },
+      "expected": 3
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "problemId": 2856,
+  "titleSlug": "minimum-array-length-after-pair-removals",
+  "title": "Minimum Array Length After Pair Removals",
+  "titleZh": "刪除數對後的最小陣列長度",
+  "difficulty": "Medium",
+  "rating": 1750.0,
+  "contest": "Biweekly Contest 113",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-array-length-after-pair-removals/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Two Pointers",
+    "Binary Search",
+    "Greedy",
+    "Counting"
+  ],
+  "patternIds": [
+    "binary-search/bound"
+  ],
+  "templateVariant": "patterns/binary-search/bound_1.py",
+  "variableMapping": {
+    "nums": "已按非遞減順序排列的輸入整數陣列",
+    "target": "二分搜尋要尋找邊界的目標值",
+    "left": "半開區間 [left, right) 的左界索引，收斂後即為目標邊界位置",
+    "right": "半開區間 [left, right) 的不含端點右界索引，初始化為 len(nums)",
+    "mid": "二分搜尋的中點索引",
+    "n": "輸入陣列 nums 的長度",
+    "mid_val": "排序陣列中位數位置 nums[n // 2] 的數值，為唯一可能過半的候選元素",
+    "max_freq": "中位數元素 mid_val 在陣列中出現的次數"
+  },
+  "complexity": {
+    "time": "O(log n)",
+    "space": "O(1)"
+  },
+  "summary": "任意兩個數值不同的元素皆可配對消除，因此最終剩餘長度完全取決於陣列中出現次數最多的元素頻率 max_freq。若 max_freq > n // 2，過半眾數最多只能與其餘 n - max_freq 個元素配對，最終必定剩餘 2 * max_freq - n 個元素；若無過半眾數，則可兩兩配對消除至最多剩餘 n % 2 個元素。由於 nums 已依非遞減排序，若存在出現次數超過 n // 2 的元素，該元素必然佔據中位數索引 n // 2。因此直接取 mid_val = nums[n // 2]，並套用下界與上界二分搜尋（Lower / Upper Bound）於半開區間 [0, n) 計算其出現次數 upper_bound(mid_val) - lower_bound(mid_val)，最後回傳 max(2 * max_freq - n, n % 2)。時間複雜度 O(log n)，額外空間複雜度 O(1)。",
+  "entryPoint": "minLengthAfterRemovals",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minLengthAfterRemovals(self, nums: List[int]) -> int:",
+    "        def lower_bound(target: int) -> int:",
+    "            left, right = 0, len(nums)",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if nums[mid] < target:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        def upper_bound(target: int) -> int:",
+    "            left, right = 0, len(nums)",
+    "            while left < right:",
+    "                mid = left + (right - left) // 2",
+    "                if nums[mid] <= target:",
+    "                    left = mid + 1",
+    "                else:",
+    "                    right = mid",
+    "            return left",
+    "",
+    "        n = len(nums)",
+    "        mid_val = nums[n // 2]  # <- [NEW] 已排序陣列中唯有中位數元素可能出現超過 n // 2 次",
+    "        max_freq = upper_bound(mid_val) - lower_bound(mid_val)  # <- [NEW] 透過上界減去下界，以 O(log n) 計算 mid_val 的出現次數",
+    "        return max(2 * max_freq - n, n % 2)  # <- [NEW] 若存在過半眾數則剩餘 2 * max_freq - n 個，否則最多剩餘 n % 2 個"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minLengthAfterRemovals(self, nums: List[int]) -> int:\n        def lower_bound(target: int) -> int:\n            left, right = 0, len(nums)\n            while left < right:\n                mid = left + (right - left) // 2\n                if nums[mid] < target:\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        def upper_bound(target: int) -> int:\n            left, right = 0, len(nums)\n            while left < right:\n                mid = left + (right - left) // 2\n                if nums[mid] <= target:\n                    left = mid + 1\n                else:\n                    right = mid\n            return left\n\n        n = len(nums)\n        [[new|mid_val = nums[n // 2]|Only the middle element can appear more than n // 2 times in a sorted array|已排序陣列中唯有中位數元素可能出現超過 n // 2 次]]\n        [[new|max_freq = upper_bound(mid_val) - lower_bound(mid_val)|Count occurrences of mid_val in O(log n) using upper and lower bounds|透過上界減去下界，以 O(log n) 計算 mid_val 的出現次數]]\n        [[new|return max(2 * max_freq - n, n % 2)|Majority leaves 2 * max_freq - n elements; otherwise at most n % 2 remains|若存在過半眾數則剩餘 2 * max_freq - n 個，否則最多剩餘 n % 2 個]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 3, 4]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 1, 2, 2, 3, 3]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1000000000]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [2, 3, 4, 4, 4]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 2]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [1, 2, 2, 2, 2, 3]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 2, 3, 4]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [5, 5, 5, 5, 9]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [1, 8, 8, 8, 8]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [1, 2, 999999999, 999999999, 999999999, 999999999]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [1, 1, 2, 2, 3, 3, 4]
+      },
+      "expected": 1
+    }
+  ]
+}
