@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2832`
-- **Solved Problems**: `2145` (total solution entries: `2146`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `686`
+- **Next Problem ID**: `2840`
+- **Solved Problems**: `2150` (total solution entries: `2151`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `689`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -167,7 +167,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1097 | **Rating Avg (Min–Max)**: 1582 (1084–3018)
+- **Count**: 1102 | **Rating Avg (Min–Max)**: 1583 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1266,3 +1266,8 @@
 - [#2815 Max Pair Sum in an Array](solutions/misc/2815.json) (Rating: 1295.1)
 - [#2828 Check if a String Is an Acronym of Words](solutions/misc/2828.json) (Rating: 1152.0)
 - [#2829 Determine the Minimum Sum of a k-avoiding Array](solutions/misc/2829.json) (Rating: 1347.2)
+- [#2833 Furthest Point From Origin](solutions/misc/2833.json) (Rating: 1294.3)
+- [#2834 Find the Minimum Possible Sum of a Beautiful Array](solutions/misc/2834.json) (Rating: 1409.2)
+- [#2835 Minimum Operations to Form Subsequence With Target Sum](solutions/misc/2835.json) (Rating: 2207.5)
+- [#2836 Maximize Value of Function in a Ball Passing Game](solutions/misc/2836.json) (Rating: 2768.8)
+- [#2839 Check if Strings Can be Made Equal With Operations I](solutions/misc/2839.json) (Rating: 1285.2)

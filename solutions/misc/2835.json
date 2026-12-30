@@ -1,0 +1,154 @@
+{
+  "problemId": 2835,
+  "titleSlug": "minimum-operations-to-form-subsequence-with-target-sum",
+  "title": "Minimum Operations to Form Subsequence With Target Sum",
+  "titleZh": "使子序列的和等於目標的最少操作次數",
+  "difficulty": "Hard",
+  "rating": 2207.5,
+  "contest": "Weekly Contest 360",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-operations-to-form-subsequence-with-target-sum/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "由非負 2 的冪次組成的輸入整數陣列",
+    "target": "欲以子序列元素湊出的目標正整數和",
+    "cnt": "各指數對應 2 的冪次元素剩餘個數陣列",
+    "x": "目前遍歷到的陣列元素值",
+    "avail": "目前低於或等於當前位元的未使用元素總和",
+    "ops": "累計執行的最少拆分操作次數",
+    "b": "目前由低位至高位檢查的二進位位元位置",
+    "j": "高於當前位元且尚有剩餘元素的最小可用指數",
+    "p": "拆分高位元素後補回的中間冪次指數"
+  },
+  "complexity": {
+    "time": "O(n + log M)",
+    "space": "O(log M)"
+  },
+  "summary": "採用由低位至高位的位元貪婪策略。由於每次將 2^k 拆分為兩個 2^(k-1) 不會改變陣列總和，因此若 sum(nums) < target 則必定無解並回傳 -1；反之因最終總可全部拆為 1 來湊出任意不超過總和的正整數，必定有解。先以長度 31 的陣列 cnt 統計各指數對應 2 的冪次出現次數，並維護所有指數不超過目前位元 b 的未使用元素總和 avail。依序由低位至高位檢查 b = 0 至 30：先將 cnt[b] << b 加入 avail；若 target 的第 b 位元為 1，且 avail >= (1 << b)，由於低位 2 的冪次總能無須拆分地組合出 2^b，直接從 avail 扣除 1 << b 即可。若 avail 不足，則貪婪尋找大於 b 且 cnt[j] > 0 的最小指數 j，將一個 2^j 連續拆分 j - b 次得到兩個 2^b 與各一個 2^(b+1) 至 2^(j-1)，消耗其中一個 2^b 後，將剩餘的一個 2^b 加入 avail 並把 2^(b+1) 至 2^(j-1) 補回 cnt，同時累計 j - b 次操作。遍歷所有位元後回傳累計操作次數 ops，時間複雜度為 O(n + log M)，空間複雜度為 O(log M)。",
+  "entryPoint": "minOperations",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperations(self, nums: List[int], target: int) -> int:",
+    "        if sum(nums) < target:  # <- [NEW] 拆分操作不改變總和，若陣列總和小於目標值則必無解",
+    "            return -1",
+    "",
+    "        cnt = [0] * 31",
+    "        for x in nums:",
+    "            cnt[x.bit_length() - 1] += 1  # <- [NEW] 依各 2 的冪次對應指數統計出現次數",
+    "",
+    "        avail = 0",
+    "        ops = 0",
+    "        for b in range(31):",
+    "            avail += cnt[b] << b  # <- [NEW] 將所有指數不超過 b 的未使用 2 的冪次累加入可用餘額",
+    "            if (target >> b) & 1:",
+    "                if avail >= (1 << b):  # <- [NEW] 若低位累積餘額足以湊出 2^b，則直接扣除而無須拆分",
+    "                    avail -= 1 << b",
+    "                else:",
+    "                    j = b + 1",
+    "                    while cnt[j] == 0:",
+    "                        j += 1",
+    "                    cnt[j] -= 1",
+    "                    ops += j - b  # <- [NEW] 將最小可用高位 2^j 連續拆分 j - b 次以取得所需的 2^b",
+    "                    avail += 1 << b",
+    "                    for p in range(b + 1, j):",
+    "                        cnt[p] += 1",
+    "        return ops"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minOperations(self, nums: List[int], target: int) -> int:\n        [[new|if sum(nums) < target:|Splitting preserves total sum, so reaching target is impossible when sum(nums) < target|拆分操作不改變總和，若陣列總和小於目標值則必無解]]\n            return -1\n\n        cnt = [0] * 31\n        for x in nums:\n            [[new|cnt[x.bit_length() - 1] += 1|Count occurrences of each power of two by its exponent|依各 2 的冪次對應指數統計出現次數]]\n\n        avail = 0\n        ops = 0\n        for b in range(31):\n            [[new|avail += cnt[b] << b|Accumulate all unused powers at or below 2^b into the available pool|將所有指數不超過 b 的未使用 2 的冪次累加入可用餘額]]\n            if (target >> b) & 1:\n                [[new|if avail >= (1 << b):|Use accumulated lower powers directly whenever they can cover 2^b|若低位累積餘額足以湊出 2^b，則直接扣除而無須拆分]]\n                    avail -= 1 << b\n                else:\n                    j = b + 1\n                    while cnt[j] == 0:\n                        j += 1\n                    cnt[j] -= 1\n                    [[new|ops += j - b|Split the smallest available higher power 2^j down to 2^b in j - b operations|將最小可用高位 2^j 連續拆分 j - b 次以取得所需的 2^b]]\n                    avail += 1 << b\n                    for p in range(b + 1, j):\n                        cnt[p] += 1\n        return ops\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 8],
+        "target": 7
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 32, 1, 2],
+        "target": 12
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [1, 32, 1],
+        "target": 35
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 8],
+        "target": 15
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 1, 4],
+        "target": 8
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [16],
+        "target": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [1073741824],
+        "target": 1
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "nums": [1073741824, 1073741824],
+        "target": 2147483647
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "nums": [16, 128],
+        "target": 17
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [32],
+        "target": 21
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [1, 1, 2, 16],
+        "target": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 8],
+        "target": 16
+      },
+      "expected": -1
+    }
+  ]
+}
