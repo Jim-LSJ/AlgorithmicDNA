@@ -1,0 +1,160 @@
+{
+  "problemId": 2866,
+  "titleSlug": "beautiful-towers-ii",
+  "title": "Beautiful Towers II",
+  "titleZh": "美麗塔 II",
+  "difficulty": "Medium",
+  "rating": 2071.6,
+  "contest": "Weekly Contest 364",
+  "leetcodeUrl": "https://leetcode.com/problems/beautiful-towers-ii/",
+  "officialTags": [
+    "Array",
+    "Stack",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "maxHeights": "輸入的各座塔最大允許高度陣列",
+    "n": "塔的總數量",
+    "prefix": "記錄以各索引作為峰頂時，左側非遞減區段最大高度總和的陣列",
+    "suffix": "記錄以各索引作為峰頂時，右側非遞增區段最大高度總和的陣列",
+    "stack": "儲存索引的單調遞增堆疊，用於尋找左右兩側最近不高於目前高度的塔（對應模板中的 stack）",
+    "h": "目前走訪到的塔之最大允許高度 maxHeights[i]",
+    "prev": "目前索引左側最近一個高度小於等於 h 的塔之索引",
+    "nxt": "目前索引右側最近一個高度小於等於 h 的塔之索引",
+    "ans": "枚舉所有峰頂位置後得到的最大美麗塔高度總和"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "運用兩次單調遞增堆疊（Monotonic Stack）分別由左至右與由右至左預先計算前綴和 prefix 與後綴和 suffix，以在 O(n) 時間內求出最大山脈狀塔高總和。若選定索引 i 作為山脈峰頂，則第 i 座塔取最大允許高度 h = maxHeights[i]，其左側必須呈非遞減排列。透過單調遞增堆疊彈出所有高度嚴格大於 h 的索引後，堆疊頂端 prev 即為左側最近一個高度小於等於 h 的塔：區間 (prev, i] 內所有塔皆受限於高度 h，故 prefix[i] = prefix[prev] + h * (i - prev)；若堆疊為空則所有 0..i 皆受限於 h，故 prefix[i] = h * (i + 1)。同理，由右至左再執行一次單調遞增堆疊即可算出每個峰頂右側的非遞增最大高度總和 suffix[i]。由於峰頂高度 h 在 prefix[i] 與 suffix[i] 中各計算了一次，最終枚舉每個索引 i 取 prefix[i] + suffix[i] - h 的最大值即可。每個索引在兩次掃描中各至多推入與彈出堆疊一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "maximumSumOfHeights",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumSumOfHeights(self, maxHeights: List[int]) -> int:",
+    "        n = len(maxHeights)",
+    "        prefix = [0] * n  # <- [NEW] 記錄以每個索引作為峰頂時左側非遞減前綴的最大總和",
+    "        stack: List[int] = []",
+    "        for i in range(n):",
+    "            h = maxHeights[i]",
+    "            while stack and maxHeights[stack[-1]] > h:",
+    "                stack.pop()",
+    "            if stack:",
+    "                prev = stack[-1]",
+    "                prefix[i] = prefix[prev] + h * (i - prev)  # <- [NEW] 從左側最近不高於 h 的塔延續前綴和，並將區間內所有塔高限制為 h",
+    "            else:",
+    "                prefix[i] = h * (i + 1)  # <- [NEW] 左側無不高於 h 的塔，故從索引 0 至 i 的所有塔高皆限制為 h",
+    "            stack.append(i)",
+    "",
+    "        suffix = [0] * n",
+    "        stack = []",
+    "        ans = 0",
+    "        for i in range(n - 1, -1, -1):  # <- [MOD] 由右至左執行反向單調堆疊掃描以計算右側後綴和",
+    "            h = maxHeights[i]",
+    "            while stack and maxHeights[stack[-1]] > h:",
+    "                stack.pop()",
+    "            if stack:",
+    "                nxt = stack[-1]",
+    "                suffix[i] = suffix[nxt] + h * (nxt - i)  # <- [NEW] 從右側最近不高於 h 的塔延續後綴和，並將區間內所有塔高限制為 h",
+    "            else:",
+    "                suffix[i] = h * (n - i)",
+    "            stack.append(i)",
+    "            ans = max(ans, prefix[i] + suffix[i] - h)  # <- [NEW] 合併以索引 i 為峰頂的前綴和與後綴和，並扣除重複計算的峰頂高度 h",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumSumOfHeights(self, maxHeights: List[int]) -> int:\n        n = len(maxHeights)\n        [[new|prefix = [0] * n|Store maximum non-decreasing prefix sum ending at each peak index|記錄以每個索引作為峰頂時左側非遞減前綴的最大總和]]\n        stack: List[int] = []\n        for i in range(n):\n            h = maxHeights[i]\n            while stack and maxHeights[stack[-1]] > h:\n                stack.pop()\n            if stack:\n                prev = stack[-1]\n                [[new|prefix[i] = prefix[prev] + h * (i - prev)|Extend prefix sum from the nearest tower with height <= h on the left and cap the interval at h|從左側最近不高於 h 的塔延續前綴和，並將區間內所有塔高限制為 h]]\n            else:\n                [[new|prefix[i] = h * (i + 1)|No tower with height <= h on the left so all towers 0..i are capped at h|左側無不高於 h 的塔，故從索引 0 至 i 的所有塔高皆限制為 h]]\n            stack.append(i)\n\n        suffix = [0] * n\n        stack = []\n        ans = 0\n        [[mod|for i in range(n - 1, -1, -1):|Run a reverse monotonic stack pass from right to left to compute suffix sums|由右至左執行反向單調堆疊掃描以計算右側後綴和]]\n            h = maxHeights[i]\n            while stack and maxHeights[stack[-1]] > h:\n                stack.pop()\n            if stack:\n                nxt = stack[-1]\n                [[new|suffix[i] = suffix[nxt] + h * (nxt - i)|Extend suffix sum from the nearest tower with height <= h on the right and cap the interval at h|從右側最近不高於 h 的塔延續後綴和，並將區間內所有塔高限制為 h]]\n            else:\n                suffix[i] = h * (n - i)\n            stack.append(i)\n            [[new|ans = max(ans, prefix[i] + suffix[i] - h)|Combine prefix and suffix sums at peak i and subtract the double-counted peak height h|合併以索引 i 為峰頂的前綴和與後綴和，並扣除重複計算的峰頂高度 h]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "maxHeights": [5, 3, 4, 1, 1]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "maxHeights": [6, 5, 3, 9, 2, 7]
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "maxHeights": [3, 2, 5, 5, 2, 3]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "maxHeights": [7]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "maxHeights": [1, 2, 3, 4, 5]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "maxHeights": [5, 4, 3, 2, 1]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "maxHeights": [10, 5, 2, 5, 10]
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "maxHeights": [4, 4, 4, 4, 4]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "maxHeights": [1000000000, 1000000000, 1000000000]
+      },
+      "expected": 3000000000
+    },
+    {
+      "input": {
+        "maxHeights": [1000000000, 1, 1000000000]
+      },
+      "expected": 1000000002
+    },
+    {
+      "input": {
+        "maxHeights": [1, 5, 2, 5, 1]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "maxHeights": [2, 4, 5, 2, 5, 5, 2, 1, 1, 3]
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "maxHeights": [1, 1000000000, 999999999, 1000000000, 1]
+      },
+      "expected": 3000000000
+    },
+    {
+      "input": {
+        "maxHeights": [8, 6, 4, 2, 4, 6, 8, 10]
+      },
+      "expected": 36
+    }
+  ]
+}
