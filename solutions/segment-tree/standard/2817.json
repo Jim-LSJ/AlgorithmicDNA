@@ -1,0 +1,258 @@
+{
+  "problemId": 2817,
+  "titleSlug": "minimum-absolute-difference-between-elements-with-constraint",
+  "title": "Minimum Absolute Difference Between Elements With Constraint",
+  "titleZh": "限制條件下元素之間的最小絕對差",
+  "difficulty": "Medium",
+  "rating": 1889.5,
+  "contest": "Weekly Contest 358",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-absolute-difference-between-elements-with-constraint/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "max_tree": "維護區間最大值的迭代式線段樹陣列（未插入位置為 -1）",
+    "min_tree": "維護區間最小值的迭代式線段樹陣列（未插入位置為無限大）",
+    "sorted_vals": "去重並遞增排序後的所有數值，用於離散化壓縮",
+    "rank": "將原始數值對應到離散化索引的雜湊表",
+    "m": "離散化後的相異數值總數，亦為線段樹葉節點數",
+    "seg": "同時維護區間最大與最小值的離散化值域線段樹",
+    "ans": "目前找到滿足索引間隔至少為 x 的最小絕對差",
+    "prev_val": "距離當前位置恰好 x 格、剛進入可配對集合的左側元素",
+    "cur": "目前走訪到的右側元素數值",
+    "cur_rank": "目前元素在離散化值域中的對應索引",
+    "floor_val": "已插入元素中小於等於目前元素的最大值（前驅）",
+    "ceil_val": "已插入元素中大於等於目前元素的最小值（後繼）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "當 x == 0 時可直接選取同一位置的元素，最小絕對差必為 0。當 x >= 1 時，由左至右掃描索引 i（從 x 到 n - 1），每次將剛滿足距離條件的 nums[i - x] 加入候選集合，並於集合中找出最接近 nums[i] 的兩個數值：不大於 nums[i] 的最大值（前驅）與不小於 nums[i] 的最小值（後繼）。由於元素數值最高達 10^9，先將 nums 去重排序進行離散化壓縮，再改寫標準線段樹模板（segment-tree/standard）為無遞迴的迭代式線段樹，同時維護區間最大值 max_tree 與區間最小值 min_tree；單點插入與前綴最大、後綴最小查詢皆在 O(log n) 時間內完成。整體時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "minAbsoluteDifference",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class SegmentTree:",
+    "    def __init__(self, n: int) -> None:",
+    "        self.n = n",
+    "        self.max_tree = [-1] * (2 * n)  # <- [MOD] 改為迭代式 2n 線段樹陣列並以 -1 標記尚未插入的區間最大值",
+    "        self.min_tree = [10**18] * (2 * n)  # <- [NEW] 同步建立區間最小值線段樹以查詢後繼元素",
+    "",
+    "    def update(self, idx: int, value: int) -> None:",
+    "        pos = idx + self.n  # <- [MOD] 直接定位至迭代式線段樹的對應葉節點進行單點更新",
+    "        self.max_tree[pos] = value",
+    "        self.min_tree[pos] = value",
+    "        pos //= 2",
+    "        while pos > 0:",
+    "            self.max_tree[pos] = max(self.max_tree[pos * 2], self.max_tree[pos * 2 + 1])  # <- [MOD] 父節點合併邏輯由區間加總改為取左右子節點最大值",
+    "            self.min_tree[pos] = min(self.min_tree[pos * 2], self.min_tree[pos * 2 + 1])  # <- [NEW] 同步由下而上更新父節點的區間最小值",
+    "            pos //= 2",
+    "",
+    "    def query_max(self, left: int, right: int) -> int:  # <- [MOD] 改寫區間查詢為迭代式區間最大值查詢以取得前驅",
+    "        res = -1",
+    "        l, r = left + self.n, right + self.n",
+    "        while l <= r:",
+    "            if l % 2 == 1:",
+    "                if self.max_tree[l] > res:",
+    "                    res = self.max_tree[l]",
+    "                l += 1",
+    "            if r % 2 == 0:",
+    "                if self.max_tree[r] > res:",
+    "                    res = self.max_tree[r]",
+    "                r -= 1",
+    "            l //= 2",
+    "            r //= 2",
+    "        return res",
+    "",
+    "    def query_min(self, left: int, right: int) -> int:  # <- [NEW] 新增迭代式區間最小值查詢以取得後繼",
+    "        res = 10**18",
+    "        l, r = left + self.n, right + self.n",
+    "        while l <= r:",
+    "            if l % 2 == 1:",
+    "                if self.min_tree[l] < res:",
+    "                    res = self.min_tree[l]",
+    "                l += 1",
+    "            if r % 2 == 0:",
+    "                if self.min_tree[r] < res:",
+    "                    res = self.min_tree[r]",
+    "                r -= 1",
+    "            l //= 2",
+    "            r //= 2",
+    "        return res",
+    "",
+    "",
+    "class Solution:",
+    "    def minAbsoluteDifference(self, nums: List[int], x: int) -> int:",
+    "        if x == 0:  # <- [NEW] 間隔允許為 0 時可直接選同一元素，最小絕對差必為 0",
+    "            return 0",
+    "",
+    "        sorted_vals = sorted(set(nums))  # <- [NEW] 將數值去重排序進行離散化壓縮，將值域縮至 O(n)",
+    "        rank = {val: idx for idx, val in enumerate(sorted_vals)}",
+    "        m = len(sorted_vals)",
+    "        seg = SegmentTree(m)",
+    "        ans = 10**18",
+    "",
+    "        for i in range(x, len(nums)):  # <- [NEW] 由左至右掃描右側元素，維持已插入元素與其距離至少為 x",
+    "            prev_val = nums[i - x]",
+    "            seg.update(rank[prev_val], prev_val)  # <- [NEW] 將剛滿足距離限制的左側元素插入離散化線段樹",
+    "",
+    "            cur = nums[i]",
+    "            cur_rank = rank[cur]",
+    "",
+    "            floor_val = seg.query_max(0, cur_rank)  # <- [NEW] 查詢不大於目前元素的最大已插入值（前驅）",
+    "            if floor_val != -1 and cur - floor_val < ans:",
+    "                ans = cur - floor_val",
+    "",
+    "            ceil_val = seg.query_min(cur_rank, m - 1)  # <- [NEW] 查詢不小於目前元素的最小已插入值（後繼）",
+    "            if ceil_val != 10**18 and ceil_val - cur < ans:",
+    "                ans = ceil_val - cur",
+    "",
+    "            if ans == 0:",
+    "                return 0",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass SegmentTree:\n    def __init__(self, n: int) -> None:\n        self.n = n\n        [[mod|self.max_tree = [-1] * (2 * n)|Use iterative 2n array initialized to -1 for range maximum queries|改為迭代式 2n 線段樹陣列並以 -1 標記尚未插入的區間最大值]]\n        [[new|self.min_tree = [10**18] * (2 * n)|Maintain parallel range minimum array for successor queries|同步建立區間最小值線段樹以查詢後繼元素]]\n\n    def update(self, idx: int, value: int) -> None:\n        [[mod|pos = idx + self.n|Jump directly to leaf node in iterative bottom-up segment tree|直接定位至迭代式線段樹的對應葉節點進行單點更新]]\n        self.max_tree[pos] = value\n        self.min_tree[pos] = value\n        pos //= 2\n        while pos > 0:\n            [[mod|self.max_tree[pos] = max(self.max_tree[pos * 2], self.max_tree[pos * 2 + 1])|Merge children by maximum instead of sum|父節點合併邏輯由區間加總改為取左右子節點最大值]]\n            [[new|self.min_tree[pos] = min(self.min_tree[pos * 2], self.min_tree[pos * 2 + 1])|Propagate range minimum upward to parent nodes|同步由下而上更新父節點的區間最小值]]\n            pos //= 2\n\n    [[mod|def query_max(self, left: int, right: int) -> int:|Replace recursive sum query with iterative range maximum query for predecessor|改寫區間查詢為迭代式區間最大值查詢以取得前驅]]\n        res = -1\n        l, r = left + self.n, right + self.n\n        while l <= r:\n            if l % 2 == 1:\n                if self.max_tree[l] > res:\n                    res = self.max_tree[l]\n                l += 1\n            if r % 2 == 0:\n                if self.max_tree[r] > res:\n                    res = self.max_tree[r]\n                r -= 1\n            l //= 2\n            r //= 2\n        return res\n\n    [[new|def query_min(self, left: int, right: int) -> int:|Add iterative range minimum query for successor lookup|新增迭代式區間最小值查詢以取得後繼]]\n        res = 10**18\n        l, r = left + self.n, right + self.n\n        while l <= r:\n            if l % 2 == 1:\n                if self.min_tree[l] < res:\n                    res = self.min_tree[l]\n                l += 1\n            if r % 2 == 0:\n                if self.min_tree[r] < res:\n                    res = self.min_tree[r]\n                r -= 1\n            l //= 2\n            r //= 2\n        return res\n\n\nclass Solution:\n    def minAbsoluteDifference(self, nums: List[int], x: int) -> int:\n        [[new|if x == 0:|When x is 0 an element can pair with itself for difference 0|間隔允許為 0 時可直接選同一元素，最小絕對差必為 0]]\n            return 0\n\n        [[new|sorted_vals = sorted(set(nums))|Coordinate-compress distinct values to O(n) domain|將數值去重排序進行離散化壓縮，將值域縮至 O(n)]]\n        rank = {val: idx for idx, val in enumerate(sorted_vals)}\n        m = len(sorted_vals)\n        seg = SegmentTree(m)\n        ans = 10**18\n\n        [[new|for i in range(x, len(nums)):|Scan right index while keeping all inserted elements at least x apart|由左至右掃描右側元素，維持已插入元素與其距離至少為 x]]\n            prev_val = nums[i - x]\n            [[new|seg.update(rank[prev_val], prev_val)|Insert newly eligible left element into the value-domain segment tree|將剛滿足距離限制的左側元素插入離散化線段樹]]\n\n            cur = nums[i]\n            cur_rank = rank[cur]\n\n            [[new|floor_val = seg.query_max(0, cur_rank)|Query largest inserted value <= current value (predecessor)|查詢不大於目前元素的最大已插入值（前驅）]]\n            if floor_val != -1 and cur - floor_val < ans:\n                ans = cur - floor_val\n\n            [[new|ceil_val = seg.query_min(cur_rank, m - 1)|Query smallest inserted value >= current value (successor)|查詢不小於目前元素的最小已插入值（後繼）]]\n            if ceil_val != 10**18 and ceil_val - cur < ans:\n                ans = ceil_val - cur\n\n            if ans == 0:\n                return 0\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          4,
+          3,
+          2,
+          4
+        ],
+        "x": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          3,
+          2,
+          10,
+          15
+        ],
+        "x": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "x": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          42
+        ],
+        "x": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          100,
+          1000
+        ],
+        "x": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          500000000,
+          1000000000
+        ],
+        "x": 2
+      },
+      "expected": 999999999
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "x": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          100,
+          80,
+          60,
+          40,
+          20
+        ],
+        "x": 2
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          100,
+          200,
+          9
+        ],
+        "x": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          200,
+          100,
+          10
+        ],
+        "x": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          10,
+          5,
+          100,
+          6,
+          2
+        ],
+        "x": 2
+      },
+      "expected": 1
+    }
+  ]
+}
