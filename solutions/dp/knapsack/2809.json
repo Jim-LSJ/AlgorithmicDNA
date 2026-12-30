@@ -1,0 +1,160 @@
+{
+  "problemId": 2809,
+  "titleSlug": "minimum-time-to-make-array-sum-at-most-x",
+  "title": "Minimum Time to Make Array Sum At Most x",
+  "titleZh": "使陣列和小於等於 x 的最少時間",
+  "difficulty": "Hard",
+  "rating": 2978.8,
+  "contest": "Biweekly Contest 110",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-time-to-make-array-sum-at-most-x/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "dp/knapsack"
+  ],
+  "templateVariant": "patterns/dp/knapsack_2.py",
+  "variableMapping": {
+    "nums1": "輸入的初始整數陣列",
+    "nums2": "輸入的每秒遞增量陣列",
+    "x": "目標總和上限",
+    "n": "陣列元素總數",
+    "pairs": "依每秒遞增量升冪排序後的配對串列",
+    "dp": "記錄執行指定次數歸零操作可獲得之最大累積削減總量的動態規劃陣列",
+    "i": "外層迴圈目前處理的元素索引",
+    "b": "當前元素的每秒遞增量",
+    "a": "當前元素的初始值",
+    "j": "內層倒序迴圈枚舉的歸零操作次數",
+    "sum1": "初始陣列所有元素的總和",
+    "sum2": "每秒遞增量陣列所有元素的總和",
+    "t": "枚舉的經過秒數與操作次數"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "結合交換論證（Exchange Argument）與 0-1 背包動態規劃（0-1 Knapsack DP）求解最少操作秒數。首先觀察到對同一索引執行兩次以上歸零必定不划算，因為只有最後一次歸零會影響最終數值，因此在 t 秒內最多只會對 t 個相異索引各歸零一次（0 <= t <= n）。若已選定 t 個要歸零的索引，第 k 秒（1 <= k <= t）歸零元素 (a_k, b_k) 可削減的總量為 a_k + k * b_k；由交換論證可知，將選定元素依每秒遞增量 b 升冪排列執行歸零，能讓較大的 b 乘上較大的時間係數 k，進而最大化總削減量。因此先將 (nums2[i], nums1[i]) 依 b 升冪排序，再套用空間最佳化的一維 0-1 背包：定義 dp[j] 為從前 i + 1 個元素中挑選 j 個執行歸零所能達成的最大累積削減總量，內層倒序枚舉 j 由 i + 1 遞減至 1，轉移式為 dp[j] = max(dp[j], dp[j - 1] + a + j * b)。最後依序檢查 t = 0..n，第一個滿足 sum1 + t * sum2 - dp[t] <= x 的 t 即為答案，若皆不滿足則回傳 -1。",
+  "entryPoint": "minimumTime",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumTime(self, nums1: List[int], nums2: List[int], x: int) -> int:",
+    "        n = len(nums1)",
+    "        pairs = sorted(zip(nums2, nums1))  # <- [NEW] 依交換論證將元素按每秒遞增率升冪排序，使較大遞增率較晚歸零",
+    "        dp = [0] * (n + 1)  # <- [MOD] 改記錄執行 j 次歸零操作所能達到的最大累積削減總量",
+    "",
+    "        for i, (b, a) in enumerate(pairs):",
+    "            for j in range(i + 1, 0, -1):",
+    "                dp[j] = max(dp[j], dp[j - 1] + a + j * b)  # <- [MOD] 將布林或轉移改為取最大值，決策是否在當前步數執行歸零",
+    "",
+    "        sum1 = sum(nums1)",
+    "        sum2 = sum(nums2)",
+    "        for t in range(n + 1):",
+    "            if sum1 + t * sum2 - dp[t] <= x:  # <- [NEW] 檢查經過指定秒數扣除最大削減總量後是否小於等於目標上限",
+    "                return t",
+    "        return -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumTime(self, nums1: List[int], nums2: List[int], x: int) -> int:\n        n = len(nums1)\n        [[new|pairs = sorted(zip(nums2, nums1))|Sort elements by growth rate ascending via exchange argument|依交換論證將元素按每秒遞增率升冪排序，使較大遞增率較晚歸零]]\n        [[mod|dp = [0] * (n + 1)|Track maximum total reduction achievable with j reset operations|改記錄執行 j 次歸零操作所能達到的最大累積削減總量]]\n\n        for i, (b, a) in enumerate(pairs):\n            for j in range(i + 1, 0, -1):\n                [[mod|dp[j] = max(dp[j], dp[j - 1] + a + j * b)|Maximize reduction by choosing whether to reset item at step j|將布林或轉移改為取最大值，決策是否在當前步數執行歸零]]\n\n        sum1 = sum(nums1)\n        sum2 = sum(nums2)\n        for t in range(n + 1):\n            [[new|if sum1 + t * sum2 - dp[t] <= x:|Check whether remaining sum after t seconds is at most x|檢查經過指定秒數扣除最大削減總量後是否小於等於目標上限]]\n                return t\n        return -1\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [1, 2, 3],
+        "nums2": [1, 2, 3],
+        "x": 4
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums1": [1, 2, 3],
+        "nums2": [3, 3, 3],
+        "x": 4
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [1, 2, 3],
+        "nums2": [1, 2, 3],
+        "x": 6
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [5],
+        "nums2": [10],
+        "x": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [5],
+        "nums2": [10],
+        "x": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [4, 4, 9, 10],
+        "nums2": [4, 4, 1, 3],
+        "x": 16
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums1": [10, 1, 1],
+        "nums2": [0, 0, 0],
+        "x": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [3, 3, 3],
+        "nums2": [2, 2, 2],
+        "x": 6
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums1": [3, 3, 3],
+        "nums2": [2, 2, 2],
+        "x": 5
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [7, 9, 8, 5, 8, 3],
+        "nums2": [0, 1, 4, 2, 3, 1],
+        "x": 37
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums1": [1000, 1000, 1000],
+        "nums2": [1000, 1000, 1000],
+        "x": 3000
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [1000, 1000, 1000],
+        "nums2": [1000, 1000, 1000],
+        "x": 2999
+      },
+      "expected": -1
+    }
+  ]
+}
