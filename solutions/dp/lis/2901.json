@@ -1,0 +1,176 @@
+{
+  "problemId": 2901,
+  "titleSlug": "longest-unequal-adjacent-groups-subsequence-ii",
+  "title": "Longest Unequal Adjacent Groups Subsequence II",
+  "titleZh": "最長相鄰不相等子序列 II",
+  "difficulty": "Medium",
+  "rating": 1898.8,
+  "contest": "Biweekly Contest 115",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-ii/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/lis"
+  ],
+  "templateVariant": "patterns/dp/lis_1.py",
+  "variableMapping": {
+    "words": "輸入的相異小寫英文字串陣列",
+    "groups": "對應每個字串的分組編號陣列",
+    "n": "輸入字串的總數量",
+    "dp": "一維動態規劃陣列，dp[i] 表示以索引 i 結尾的最長合法子序列長度",
+    "parent": "前驅索引陣列，記錄以索引 i 結尾的最長子序列中上一個元素的索引",
+    "is_hamming_one": "輔助函式，判斷兩字串長度相同且漢明距離恰好為 1",
+    "best_end": "全域最長合法子序列的結尾索引",
+    "res": "回溯還原後的最長合法子序列字串結果陣列",
+    "curr": "沿著 parent 陣列往回追蹤子序列的當前索引"
+  },
+  "complexity": {
+    "time": "O(n^2 * L)",
+    "space": "O(n)"
+  },
+  "summary": "套用最長遞增子序列動態規劃模板（dp/lis 的 lis_1 變體），將轉移條件改為相鄰分組不同且字串等長、漢明距離恰好為 1，並搭配前驅索引陣列還原實際子序列。定義 dp[i] 為以索引 i 結尾的最長合法子序列長度，初始皆為 1；另以 parent[i] 記錄轉移來源索引，初始為 -1。外層枚舉結尾索引 i，內層枚舉前驅索引 j < i，若 groups[j] != groups[i] 且 is_hamming_one(words[j], words[i]) 成立且 dp[j] + 1 > dp[i]，則更新 dp[i] 與 parent[i]，同時維護全域最佳結尾索引 best_end。最後從 best_end 沿著 parent 陣列回溯並反轉結果陣列即得最長合法子序列。設字串數量為 n、最長字串長度為 L（L <= 10），時間複雜度為 O(n^2 * L)，空間複雜度為 O(n)。",
+  "entryPoint": "getWordsInLongestSubsequence",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def getWordsInLongestSubsequence(self, words: List[str], groups: List[int]) -> List[str]:",
+    "        n = len(words)",
+    "        dp = [1] * n",
+    "        parent = [-1] * n  # <- [NEW] 新增前驅索引陣列以回溯還原最長子序列",
+    "",
+    "        def is_hamming_one(w1: str, w2: str) -> bool:  # <- [NEW] 新增輔助函式檢查兩字串等長且漢明距離恰好為 1",
+    "            if len(w1) != len(w2):",
+    "                return False",
+    "            diff = 0",
+    "            for c1, c2 in zip(w1, w2):",
+    "                if c1 != c2:",
+    "                    diff += 1",
+    "                    if diff > 1:",
+    "                        return False",
+    "            return diff == 1",
+    "",
+    "        best_end = 0  # <- [NEW] 記錄全域最長合法子序列的結尾索引",
+    "        for i in range(n):",
+    "            for j in range(i):",
+    "                if groups[j] != groups[i] and is_hamming_one(words[j], words[i]):  # <- [MOD] 將遞增比較改為分組不同且漢明距離恰好為 1 的轉移條件",
+    "                    if dp[j] + 1 > dp[i]:",
+    "                        dp[i] = dp[j] + 1",
+    "                        parent[i] = j  # <- [NEW] 更新前驅索引以便後續還原完整路徑",
+    "            if dp[i] > dp[best_end]:",
+    "                best_end = i",
+    "",
+    "        res = []",
+    "        curr = best_end",
+    "        while curr != -1:  # <- [NEW] 從最佳結尾索引沿著 parent 陣列回溯還原所有字串",
+    "            res.append(words[curr])",
+    "            curr = parent[curr]",
+    "        res.reverse()",
+    "        return res  # <- [MOD] 回傳還原後的字串子序列而非僅回傳最大長度"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def getWordsInLongestSubsequence(self, words: List[str], groups: List[int]) -> List[str]:\n        n = len(words)\n        dp = [1] * n\n        [[new|parent = [-1] * n|Track predecessor index for reconstructing the longest subsequence|新增前驅索引陣列以回溯還原最長子序列]]\n\n        [[new|def is_hamming_one(w1: str, w2: str) -> bool:|Helper to verify two words have equal length and Hamming distance 1|新增輔助函式檢查兩字串等長且漢明距離恰好為 1]]\n            if len(w1) != len(w2):\n                return False\n            diff = 0\n            for c1, c2 in zip(w1, w2):\n                if c1 != c2:\n                    diff += 1\n                    if diff > 1:\n                        return False\n            return diff == 1\n\n        [[new|best_end = 0|Track the ending index of the global longest valid subsequence|記錄全域最長合法子序列的結尾索引]]\n        for i in range(n):\n            for j in range(i):\n                [[mod|if groups[j] != groups[i] and is_hamming_one(words[j], words[i]):|Replace increasing comparison with unequal groups and Hamming distance 1 check|將遞增比較改為分組不同且漢明距離恰好為 1 的轉移條件]]\n                    if dp[j] + 1 > dp[i]:\n                        dp[i] = dp[j] + 1\n                        [[new|parent[i] = j|Record predecessor index j for subsequence reconstruction|更新前驅索引以便後續還原完整路徑]]\n            if dp[i] > dp[best_end]:\n                best_end = i\n\n        res = []\n        curr = best_end\n        [[new|while curr != -1:|Backtrack along parent pointers from best_end to collect words|從最佳結尾索引沿著 parent 陣列回溯還原所有字串]]\n            res.append(words[curr])\n            curr = parent[curr]\n        res.reverse()\n        [[mod|return res|Return the reconstructed word subsequence instead of just the maximum length|回傳還原後的字串子序列而非僅回傳最大長度]]\n",
+  "testCases": [
+    {
+      "input": {
+        "words": ["bab", "dab", "cab"],
+        "groups": [1, 2, 2]
+      },
+      "expected": ["bab", "dab"]
+    },
+    {
+      "input": {
+        "words": ["a", "b", "c", "d"],
+        "groups": [1, 2, 3, 4]
+      },
+      "expected": ["a", "b", "c", "d"]
+    },
+    {
+      "input": {
+        "words": ["abc"],
+        "groups": [1]
+      },
+      "expected": ["abc"]
+    },
+    {
+      "input": {
+        "words": ["aa", "ab", "ac", "ad"],
+        "groups": [2, 2, 2, 2]
+      },
+      "expected": ["aa"]
+    },
+    {
+      "input": {
+        "words": ["a", "ab", "b", "ac", "ad", "ae"],
+        "groups": [1, 2, 2, 1, 2, 1]
+      },
+      "expected": ["ab", "ac", "ad", "ae"]
+    },
+    {
+      "input": {
+        "words": ["aaa", "abb", "ccc", "aab"],
+        "groups": [1, 2, 3, 4]
+      },
+      "expected": ["aaa", "aab"]
+    },
+    {
+      "input": {
+        "words": ["cat", "dog", "bat", "car", "bar", "ban"],
+        "groups": [1, 2, 1, 2, 1, 2]
+      },
+      "expected": ["cat", "car", "bar", "ban"]
+    },
+    {
+      "input": {
+        "words": ["abcdefghij", "abcdefghik", "abcdefghil", "abcdefghim"],
+        "groups": [1, 2, 1, 2]
+      },
+      "expected": ["abcdefghij", "abcdefghik", "abcdefghil", "abcdefghim"]
+    },
+    {
+      "input": {
+        "words": ["aa", "ab", "xxx", "xxy", "xxz", "xxw"],
+        "groups": [1, 2, 1, 2, 1, 2]
+      },
+      "expected": ["xxx", "xxy", "xxz", "xxw"]
+    },
+    {
+      "input": {
+        "words": ["a", "b", "c", "d", "e"],
+        "groups": [1, 1, 2, 2, 1]
+      },
+      "expected": ["a", "c", "e"]
+    },
+    {
+      "input": {
+        "words": ["ab", "ac", "bc", "bd", "be"],
+        "groups": [1, 2, 1, 2, 1]
+      },
+      "expected": ["ab", "ac", "bc", "bd", "be"]
+    },
+    {
+      "input": {
+        "words": ["aaaa", "bbbb", "cccc", "cccd"],
+        "groups": [1, 2, 3, 4]
+      },
+      "expected": ["cccc", "cccd"]
+    },
+    {
+      "input": {
+        "words": ["a", "xx", "b", "xy", "c", "yy", "yz"],
+        "groups": [1, 1, 2, 2, 1, 1, 2]
+      },
+      "expected": ["xx", "xy", "yy", "yz"]
+    },
+    {
+      "input": {
+        "words": ["a", "bb", "ccc", "dddd"],
+        "groups": [1, 2, 3, 4]
+      },
+      "expected": ["a"]
+    }
+  ]
+}
