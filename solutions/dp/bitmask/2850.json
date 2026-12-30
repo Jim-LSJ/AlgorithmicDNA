@@ -1,0 +1,157 @@
+{
+  "problemId": 2850,
+  "titleSlug": "minimum-moves-to-spread-stones-over-grid",
+  "title": "Minimum Moves to Spread Stones Over Grid",
+  "titleZh": "將石頭分散到網格圖的最少移動次數",
+  "difficulty": "Medium",
+  "rating": 2001.5,
+  "contest": "Weekly Contest 362",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-moves-to-spread-stones-over-grid/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Backtracking",
+    "Bit Manipulation",
+    "Matrix",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "dp/bitmask"
+  ],
+  "templateVariant": "patterns/dp/bitmask_1.py",
+  "variableMapping": {
+    "grid": "輸入的 3x3 網格，記錄各格子初始石頭數量",
+    "sources": "記錄所有多餘石頭來源座標的串列",
+    "targets": "記錄所有空格（石頭數為 0）目標座標的串列",
+    "r": "掃描網格時的列索引",
+    "c": "掃描網格時的行索引",
+    "k": "多餘石頭與空格的總數，範圍為 0 到 8",
+    "full_mask": "所有空格皆完成配對時的目標全 1 位元遮罩",
+    "dp": "帶記憶化的位元遮罩動態規劃遞迴函式，計算剩餘配對的最小移動步數",
+    "used_mask": "記錄目前已配對空格集合的位元遮罩",
+    "sr": "當前待配對多餘石頭的來源列索引",
+    "sc": "當前待配對多餘石頭的來源行索引",
+    "min_cost": "當前狀態下完成剩餘所有配對的最小累計步數",
+    "i": "枚舉目標空格串列時的索引",
+    "tr": "候選目標空格的列索引",
+    "tc": "候選目標空格的行索引",
+    "step_cost": "將當前多餘石頭移至候選目標空格的曼哈頓距離步數"
+  },
+  "complexity": {
+    "time": "O(k * 2^k)",
+    "space": "O(2^k)"
+  },
+  "summary": "本題可化約為最小權重二分圖配對問題，並採用由上而下記憶化位元遮罩動態規劃（Bitmask DP with @lru_cache(None)）求解。由於 3x3 網格內共有 9 顆石頭，任何石頭數大於 1 的格子皆提供 grid[r][c] - 1 顆多餘石頭，而石頭數為 0 的格子各需補入 1 顆石頭，兩者總數皆為 k（0 <= k <= 8）。先掃描網格將多餘石頭來源座標展開存入 sources，空格座標存入 targets。接著定義遞迴狀態 dp(used_mask)，代表已配對空格集合為 used_mask 時，將剩餘多餘石頭全數配對至未配對空格所需的最小移動步數；由於來源石頭依序配對，當前來源索引恰好等於 used_mask 中位元 1 的個數（透過 bin(used_mask).count(\"1\") 取得）。每次枚舉尚未配對的目標空格索引 i，計算來源與目標間的曼哈頓距離 step_cost，加上遞迴結果 dp(used_mask + (1 << i)) 後取最小值，直到 used_mask 等於 full_mask 時回傳 0。共有 2^k 個狀態，每個狀態轉移需時 O(k)，總時間複雜度為 O(k * 2^k)，空間複雜度為 O(2^k)（其中 k <= 8）。",
+  "entryPoint": "minimumMoves",
+  "devPreview": [
+    "from functools import lru_cache",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumMoves(self, grid: List[List[int]]) -> int:",
+    "        sources = []",
+    "        targets = []",
+    "        for r in range(3):",
+    "            for c in range(3):",
+    "                if grid[r][c] > 1:",
+    "                    sources.extend([(r, c)] * (grid[r][c] - 1))  # <- [NEW] 將多出石頭的格子座標依多餘數量重複加入來源串列",
+    "                elif grid[r][c] == 0:",
+    "                    targets.append((r, c))  # <- [NEW] 記錄每個石頭數為 0 且需要補入一顆石頭的空格座標",
+    "",
+    "        k = len(sources)",
+    "        full_mask = (1 << k) - 1",
+    "",
+    "        @lru_cache(None)",
+    "        def dp(used_mask: int) -> int:  # <- [MOD] 將狀態精簡為單一位元遮罩，因來源索引可由遮罩中 1 的個數唯一決定",
+    "            if used_mask == full_mask:",
+    "                return 0",
+    "",
+    "            sr, sc = sources[bin(used_mask).count(\"1\")]  # <- [NEW] 透過已配對空格數（遮罩中 1 的個數）取出當前待配對的多餘石頭座標",
+    "            min_cost = math.inf",
+    "            for i in range(k):  # <- [MOD] 枚舉所有尚未被配對的空格作為當前多餘石頭的目標位置",
+    "                if used_mask & (1 << i) == 0:",
+    "                    tr, tc = targets[i]",
+    "                    step_cost = abs(sr - tr) + abs(sc - tc)  # <- [NEW] 以曼哈頓距離計算將該顆石頭移至目標空格所需的最少步數",
+    "                    min_cost = min(min_cost, step_cost + dp(used_mask + (1 << i)))  # <- [MOD] 累加本次移動步數並將目標索引 i 加入遮罩後遞迴取最小總步數",
+    "            return min_cost",
+    "",
+    "        return dp(0)"
+  ],
+  "annotatedCode": "from functools import lru_cache\nimport math\nfrom typing import List\n\n\nclass Solution:\n    def minimumMoves(self, grid: List[List[int]]) -> int:\n        sources = []\n        targets = []\n        for r in range(3):\n            for c in range(3):\n                if grid[r][c] > 1:\n                    [[new|sources.extend([(r, c)] * (grid[r][c] - 1))|Collect each surplus stone's source coordinate with multiplicity grid[r][c] - 1|將多出石頭的格子座標依多餘數量重複加入來源串列]]\n                elif grid[r][c] == 0:\n                    [[new|targets.append((r, c))|Record each empty cell coordinate that needs one stone|記錄每個石頭數為 0 且需要補入一顆石頭的空格座標]]\n\n        k = len(sources)\n        full_mask = (1 << k) - 1\n\n        @lru_cache(None)\n        [[mod|def dp(used_mask: int) -> int:|Collapse state to used_mask alone since source index equals popcount of used_mask|將狀態精簡為單一位元遮罩，因來源索引可由遮罩中 1 的個數唯一決定]]\n            if used_mask == full_mask:\n                return 0\n\n            [[new|sr, sc = sources[bin(used_mask).count(\"1\")]|Derive the current surplus stone to match using the count of already matched targets|透過已配對空格數（遮罩中 1 的個數）取出當前待配對的多餘石頭座標]]\n            min_cost = math.inf\n            [[mod|for i in range(k):|Try matching the current surplus stone to every unmatched target cell|枚舉所有尚未被配對的空格作為當前多餘石頭的目標位置]]\n                if used_mask & (1 << i) == 0:\n                    tr, tc = targets[i]\n                    [[new|step_cost = abs(sr - tr) + abs(sc - tc)|Compute Manhattan distance as the minimum moves from source to target cell|以曼哈頓距離計算將該顆石頭移至目標空格所需的最少步數]]\n                    [[mod|min_cost = min(min_cost, step_cost + dp(used_mask + (1 << i)))|Add transition Manhattan cost immediately and recurse with target i marked used|累加本次移動步數並將目標索引 i 加入遮罩後遞迴取最小總步數]]\n            return min_cost\n\n        return dp(0)\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [[1, 1, 0], [1, 1, 1], [1, 2, 1]]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "grid": [[1, 3, 0], [1, 0, 0], [1, 0, 3]]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [[1, 1, 1], [1, 1, 1], [1, 1, 1]]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "grid": [[9, 0, 0], [0, 0, 0], [0, 0, 0]]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "grid": [[0, 0, 0], [0, 9, 0], [0, 0, 0]]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "grid": [[0, 9, 0], [0, 0, 0], [0, 0, 0]]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "grid": [[0, 0, 0], [0, 0, 0], [0, 0, 9]]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "grid": [[3, 0, 0], [0, 3, 0], [0, 0, 3]]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "grid": [[0, 2, 0], [2, 1, 2], [0, 2, 0]]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [[4, 0, 0], [0, 0, 0], [0, 0, 5]]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "grid": [[2, 0, 2], [0, 1, 0], [2, 0, 2]]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "grid": [[3, 2, 0], [0, 1, 0], [0, 3, 0]]
+      },
+      "expected": 7
+    }
+  ]
+}
