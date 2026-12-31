@@ -1,0 +1,168 @@
+{
+  "problemId": 2905,
+  "titleSlug": "find-indices-with-index-and-value-difference-ii",
+  "title": "Find Indices With Index and Value Difference II",
+  "titleZh": "找出滿足差值條件的索引 II",
+  "difficulty": "Medium",
+  "rating": 1763.8,
+  "contest": "Weekly Contest 367",
+  "leetcodeUrl": "https://leetcode.com/problems/find-indices-with-index-and-value-difference-ii/",
+  "officialTags": [
+    "Array",
+    "Two Pointers"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列",
+    "indexDifference": "兩索引間所需的最小距離",
+    "valueDifference": "兩元素間所需的最小絕對差值",
+    "min_idx": "前綴範圍內最小元素所在的索引",
+    "max_idx": "前綴範圍內最大元素所在的索引",
+    "j": "目前掃描的右側候選索引",
+    "i": "與 j 距離剛好為 indexDifference 的左側候選索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題為 #2903 的進階版本，陣列長度 n 與數值範圍擴大至 10^5 與 10^9，暴力雙迴圈 O(n^2) 會超時，必須設計線性時間演算法。題目要求在陣列 nums 中找出一組索引 (i, j)，使得 |i - j| >= indexDifference 且 |nums[i] - nums[j]| >= valueDifference，若無解則回傳 [-1, -1]。固定右側候選索引 j（從 indexDifference 掃描至 n - 1），所有合法的左側索引即構成持續向右擴張的前綴區間 [0, j - indexDifference]。要使 |nums[i] - nums[j]| 最大化，只需在該前綴區間內維護最小值索引 min_idx 與最大值索引 max_idx。每當 j 右移一格時，新加入前綴的索引為 i = j - indexDifference，先以 nums[i] 更新 min_idx 與 max_idx，再檢查 nums[j] - nums[min_idx] >= valueDifference 或 nums[max_idx] - nums[j] >= valueDifference，一旦滿足即刻回傳對應索引對；若掃描完畢仍無解則回傳 [-1, -1]。整體僅需單次掃描，時間複雜度為 O(n)，僅使用常數個變數，空間複雜度為 O(1)。",
+  "entryPoint": "findIndices",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findIndices(self, nums: List[int], indexDifference: int, valueDifference: int) -> List[int]:",
+    "        min_idx = 0",
+    "        max_idx = 0",
+    "        for j in range(indexDifference, len(nums)):",
+    "            i = j - indexDifference  # <- [NEW] 推進與 j 距離至少為 indexDifference 的左邊界索引 i",
+    "            if nums[i] < nums[min_idx]:",
+    "                min_idx = i  # <- [NEW] 更新前綴範圍 nums[0..i] 內最小元素的索引",
+    "            if nums[i] > nums[max_idx]:",
+    "                max_idx = i  # <- [NEW] 更新前綴範圍 nums[0..i] 內最大元素的索引",
+    "            if nums[j] - nums[min_idx] >= valueDifference:  # <- [NEW] 檢查 nums[j] 減去前綴最小值是否達到數值差門檻",
+    "                return [min_idx, j]",
+    "            if nums[max_idx] - nums[j] >= valueDifference:  # <- [NEW] 檢查前綴最大值減去 nums[j] 是否達到數值差門檻",
+    "                return [max_idx, j]",
+    "        return [-1, -1]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def findIndices(self, nums: List[int], indexDifference: int, valueDifference: int) -> List[int]:\n        min_idx = 0\n        max_idx = 0\n        for j in range(indexDifference, len(nums)):\n            [[new|i = j - indexDifference|Advance the left boundary index i that is at least indexDifference before j|推進與 j 距離至少為 indexDifference 的左邊界索引 i]]\n            if nums[i] < nums[min_idx]:\n                [[new|min_idx = i|Update the index of the minimum prefix element in nums[0..i]|更新前綴範圍 nums[0..i] 內最小元素的索引]]\n            if nums[i] > nums[max_idx]:\n                [[new|max_idx = i|Update the index of the maximum prefix element in nums[0..i]|更新前綴範圍 nums[0..i] 內最大元素的索引]]\n            [[new|if nums[j] - nums[min_idx] >= valueDifference:|Check if nums[j] minus the prefix minimum meets valueDifference|檢查 nums[j] 減去前綴最小值是否達到數值差門檻]]\n                return [min_idx, j]\n            [[new|if nums[max_idx] - nums[j] >= valueDifference:|Check if the prefix maximum minus nums[j] meets valueDifference|檢查前綴最大值減去 nums[j] 是否達到數值差門檻]]\n                return [max_idx, j]\n        return [-1, -1]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [5, 1, 4, 1],
+        "indexDifference": 2,
+        "valueDifference": 4
+      },
+      "expected": [0, 3]
+    },
+    {
+      "input": {
+        "nums": [2, 1],
+        "indexDifference": 0,
+        "valueDifference": 0
+      },
+      "expected": [0, 0]
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3],
+        "indexDifference": 2,
+        "valueDifference": 4
+      },
+      "expected": [-1, -1]
+    },
+    {
+      "input": {
+        "nums": [42],
+        "indexDifference": 0,
+        "valueDifference": 0
+      },
+      "expected": [0, 0]
+    },
+    {
+      "input": {
+        "nums": [42],
+        "indexDifference": 1,
+        "valueDifference": 0
+      },
+      "expected": [-1, -1]
+    },
+    {
+      "input": {
+        "nums": [42],
+        "indexDifference": 0,
+        "valueDifference": 1
+      },
+      "expected": [-1, -1]
+    },
+    {
+      "input": {
+        "nums": [0, 1000000000, 0],
+        "indexDifference": 3,
+        "valueDifference": 0
+      },
+      "expected": [-1, -1]
+    },
+    {
+      "input": {
+        "nums": [500000000, 0, 500000000, 1000000000],
+        "indexDifference": 2,
+        "valueDifference": 1000000000
+      },
+      "expected": [1, 3]
+    },
+    {
+      "input": {
+        "nums": [500000000, 1000000000, 500000000, 0],
+        "indexDifference": 2,
+        "valueDifference": 1000000000
+      },
+      "expected": [1, 3]
+    },
+    {
+      "input": {
+        "nums": [0, 999999999],
+        "indexDifference": 1,
+        "valueDifference": 1000000000
+      },
+      "expected": [-1, -1]
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1000000000, 1000000000, 1000000000],
+        "indexDifference": 3,
+        "valueDifference": 0
+      },
+      "expected": [0, 3]
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1000000000, 1000000000],
+        "indexDifference": 0,
+        "valueDifference": 1
+      },
+      "expected": [-1, -1]
+    },
+    {
+      "input": {
+        "nums": [1, 10, 10, 10, 100],
+        "indexDifference": 3,
+        "valueDifference": 99
+      },
+      "expected": [0, 4]
+    },
+    {
+      "input": {
+        "nums": [100, 10, 10, 10, 1],
+        "indexDifference": 3,
+        "valueDifference": 99
+      },
+      "expected": [0, 4]
+    }
+  ]
+}
