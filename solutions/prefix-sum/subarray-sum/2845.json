@@ -1,0 +1,234 @@
+{
+  "problemId": 2845,
+  "titleSlug": "count-of-interesting-subarrays",
+  "title": "Count of Interesting Subarrays",
+  "titleZh": "統計趣味子陣列的數目",
+  "difficulty": "Medium",
+  "rating": 2073.0,
+  "contest": "Weekly Contest 361",
+  "leetcodeUrl": "https://leetcode.com/problems/count-of-interesting-subarrays/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/subarray-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/subarray-sum_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "modulo": "取餘數運算的模數",
+    "k": "目標餘數值（0 <= k < modulo）",
+    "count": "累計趣味子陣列的總數",
+    "curr_sum": "從開頭至目前位置符合條件的元素個數對 modulo 取餘數的前綴和",
+    "prefix_sum_freq": "雜湊表，記錄各前綴和餘數目前已出現的次數",
+    "num": "目前遍歷到的陣列元素值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(min(n, modulo))"
+  },
+  "summary": "將每個元素 num 轉換為指標值：若 num % modulo == k 則記為 1，否則記為 0。如此一來，任一連續子陣列 nums[l..r] 內滿足條件的元素個數 cnt 即為該區間的指標總和 P[r + 1] - P[l]。題目要求 cnt % modulo == k，經由同餘運算移項可得 P[l] % modulo == (P[r + 1] - k) % modulo。直接套用前綴和搭配頻率雜湊表模板（subarray-sum_1.py），在單次線性掃描中維護對 modulo 取餘數後的前綴指標和 curr_sum：若 curr_sum == k 則從索引 0 至目前位置本身即構成一個趣味子陣列，將 count 加 1；接著於雜湊表查詢互補餘數 (curr_sum - k) % modulo 先前出現的次數並累加至 count，最後更新 prefix_sum_freq[curr_sum]。整體演算法時間複雜度為 O(n)，雜湊表最多僅儲存 min(n, modulo) 種餘數狀態，空間複雜度為 O(min(n, modulo))。",
+  "entryPoint": "countInterestingSubarrays",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countInterestingSubarrays(self, nums: List[int], modulo: int, k: int) -> int:",
+    "        count = 0",
+    "        curr_sum = 0",
+    "        prefix_sum_freq = defaultdict(int)",
+    "        for num in nums:",
+    "            curr_sum = (curr_sum + (1 if num % modulo == k else 0)) % modulo  # <- [MOD] 將元素依是否滿足同餘條件轉為 0/1 指標累加，並對 modulo 取餘數",
+    "            if curr_sum == k:",
+    "                count += 1",
+    "",
+    "            count += prefix_sum_freq[(curr_sum - k) % modulo]  # <- [MOD] 改以模運算查詢互補前綴餘數 (curr_sum - k) % modulo 的出現次數",
+    "            prefix_sum_freq[curr_sum] += 1",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def countInterestingSubarrays(self, nums: List[int], modulo: int, k: int) -> int:\n        count = 0\n        curr_sum = 0\n        prefix_sum_freq = defaultdict(int)\n        for num in nums:\n            [[mod|curr_sum = (curr_sum + (1 if num % modulo == k else 0)) % modulo|Map each element to a 0/1 indicator for num % modulo == k and keep the running sum modulo modulo|將元素依是否滿足同餘條件轉為 0/1 指標累加，並對 modulo 取餘數]]\n            if curr_sum == k:\n                count += 1\n\n            [[mod|count += prefix_sum_freq[(curr_sum - k) % modulo]|Look up prior prefix count with modular complement (curr_sum - k) % modulo instead of exact difference|改以模運算查詢互補前綴餘數 (curr_sum - k) % modulo 的出現次數]]\n            prefix_sum_freq[curr_sum] += 1\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          4
+        ],
+        "modulo": 2,
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          1,
+          9,
+          6
+        ],
+        "modulo": 3,
+        "k": 0
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "modulo": 1,
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "modulo": 1,
+        "k": 0
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          7
+        ],
+        "modulo": 3,
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          7
+        ],
+        "modulo": 3,
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          7
+        ],
+        "modulo": 3,
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "modulo": 2,
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "modulo": 2,
+        "k": 0
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "modulo": 2,
+        "k": 1
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          999999999,
+          1000000000
+        ],
+        "modulo": 1000000000,
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        "modulo": 1000000000,
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          7,
+          11,
+          2,
+          15,
+          4,
+          19,
+          6
+        ],
+        "modulo": 4,
+        "k": 3
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          2,
+          5,
+          2,
+          5,
+          2,
+          5
+        ],
+        "modulo": 3,
+        "k": 2
+      },
+      "expected": 9
+    }
+  ]
+}

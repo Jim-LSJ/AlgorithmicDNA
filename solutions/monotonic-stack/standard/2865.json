@@ -1,0 +1,150 @@
+{
+  "problemId": 2865,
+  "titleSlug": "beautiful-towers-i",
+  "title": "Beautiful Towers I",
+  "titleZh": "美麗塔 I",
+  "difficulty": "Medium",
+  "rating": 1519.2,
+  "contest": "Weekly Contest 364",
+  "leetcodeUrl": "https://leetcode.com/problems/beautiful-towers-i/",
+  "officialTags": [
+    "Array",
+    "Stack",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "heights": "輸入的各座塔最大允許高度陣列",
+    "build_prefix": "以單調堆疊計算各索引作為峰頂的左側最大總和函式",
+    "arr": "傳入輔助函式的高度陣列（正向或反轉後）",
+    "n": "高度陣列的長度",
+    "prefix": "記錄各索引為峰頂時的單側非遞減最大總和陣列",
+    "stack": "存放塔索引的單調非遞減堆疊",
+    "i": "目前掃描到的塔索引",
+    "h": "索引 i 處的塔高度上限",
+    "prev": "左側最近一個高度小於等於 h 的塔索引",
+    "left_sum": "以各索引為峰頂時，左側非遞減區段的最大高度總和陣列",
+    "right_sum": "以各索引為峰頂時，右側非遞增區段的最大高度總和陣列"
+  },
+  "complexity": {
+    "time": "O(N)",
+    "space": "O(N)"
+  },
+  "summary": "採用單調堆疊（Monotonic Stack）搭配前後綴分解，在 O(N) 時間內求出山形塔排列的最大高度總和。若固定索引 i 作為山峰，左側 [0, i] 必須非遞減且以 heights[i] 結尾，右側 [i, n - 1] 必須非遞增且以 heights[i] 開頭。透過輔助函式 build_prefix 由左至右維護對應高度非遞減的索引堆疊：遇到高度大於目前 h 的索引即從堆疊彈出；若堆疊非空，頂端索引 prev 即為左側最近一個不超過 h 的位置，區間 (prev, i] 全部截斷為 h，總和可直接由 prefix[prev] + h * (i - prev) 轉移，否則整段 [0, i] 皆截斷為 h，總和為 h * (i + 1)。將陣列反轉後重複套用同一單調堆疊函式再反轉即可得 right_sum，最後枚舉所有峰頂計算 left_sum[i] + right_sum[i] - heights[i] 的最大值。每個索引在前後兩次掃描中至多推入與彈出堆疊各一次，時間與空間複雜度皆為 O(N)。",
+  "entryPoint": "maximumSumOfHeights",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumSumOfHeights(self, heights: List[int]) -> int:",
+    "        def build_prefix(arr: List[int]) -> List[int]:",
+    "            n = len(arr)",
+    "            prefix = [0] * n  # <- [NEW] 記錄以每個索引作為峰頂時，左側非遞減區段的最大高度總和",
+    "            stack = []",
+    "            for i, h in enumerate(arr):",
+    "                while stack and arr[stack[-1]] > h:",
+    "                    stack.pop()",
+    "                if stack:",
+    "                    prev = stack[-1]",
+    "                    prefix[i] = prefix[prev] + h * (i - prev)  # <- [NEW] 沿用 prev 之前的最佳總和，並將 (prev, i] 區間全部截斷為 h",
+    "                else:",
+    "                    prefix[i] = h * (i + 1)  # <- [NEW] 左側無更矮的塔，故將 [0, i] 全部截斷為 h",
+    "                stack.append(i)",
+    "            return prefix",
+    "",
+    "        left_sum = build_prefix(heights)",
+    "        right_sum = build_prefix(heights[::-1])[::-1]  # <- [NEW] 將高度陣列反轉後重複呼叫單調堆疊函式，再反轉回傳右側非遞增總和",
+    "        return max(left + right - h for left, right, h in zip(left_sum, right_sum, heights))  # <- [MOD] 枚舉每個位置為峰頂，合併左右總和並扣除重複計算的峰頂高度 h 取最大值"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumSumOfHeights(self, heights: List[int]) -> int:\n        def build_prefix(arr: List[int]) -> List[int]:\n            n = len(arr)\n            [[new|prefix = [0] * n|Store maximum non-decreasing prefix sum ending at each peak index|記錄以每個索引作為峰頂時，左側非遞減區段的最大高度總和]]\n            stack = []\n            for i, h in enumerate(arr):\n                while stack and arr[stack[-1]] > h:\n                    stack.pop()\n                if stack:\n                    prev = stack[-1]\n                    [[new|prefix[i] = prefix[prev] + h * (i - prev)|Reuse optimal sum up to prev and clamp indices in (prev, i] to h|沿用 prev 之前的最佳總和，並將 (prev, i] 區間全部截斷為 h]]\n                else:\n                    [[new|prefix[i] = h * (i + 1)|No smaller tower on the left so all towers in [0, i] are clamped to h|左側無更矮的塔，故將 [0, i] 全部截斷為 h]]\n                stack.append(i)\n            return prefix\n\n        left_sum = build_prefix(heights)\n        [[new|right_sum = build_prefix(heights[::-1])[::-1]|Reuse the same monotonic stack pass on reversed heights for suffix sums|將高度陣列反轉後重複呼叫單調堆疊函式，再反轉回傳右側非遞增總和]]\n        [[mod|return max(left + right - h for left, right, h in zip(left_sum, right_sum, heights))|Combine left and right sums at each peak while subtracting the double-counted peak height|枚舉每個位置為峰頂，合併左右總和並扣除重複計算的峰頂高度 h 取最大值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "heights": [5, 3, 4, 1, 1]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "heights": [6, 5, 3, 9, 2, 7]
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "heights": [3, 2, 5, 5, 2, 3]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "heights": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "heights": [1000000000]
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "heights": [1, 2, 3, 4, 5]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "heights": [5, 4, 3, 2, 1]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "heights": [7, 7, 7, 7, 7]
+      },
+      "expected": 35
+    },
+    {
+      "input": {
+        "heights": [10, 1, 10]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "heights": [1, 10, 1, 10, 1]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "heights": [1000000000, 1000000000, 1000000000, 1000000000]
+      },
+      "expected": 4000000000
+    },
+    {
+      "input": {
+        "heights": [4, 2, 6, 3, 8, 5, 1, 7]
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "heights": [2, 5, 3, 6, 4, 7, 2, 5, 3]
+      },
+      "expected": 29
+    },
+    {
+      "input": {
+        "heights": [9, 8, 7, 1, 2, 3, 10, 9, 8]
+      },
+      "expected": 36
+    }
+  ]
+}

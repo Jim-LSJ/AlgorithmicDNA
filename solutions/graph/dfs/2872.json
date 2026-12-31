@@ -1,0 +1,270 @@
+{
+  "problemId": 2872,
+  "titleSlug": "maximum-number-of-k-divisible-components",
+  "title": "Maximum Number of K-Divisible Components",
+  "titleZh": "可以被 K 整除連通塊的最大數目",
+  "difficulty": "Hard",
+  "rating": 1967.6,
+  "contest": "Biweekly Contest 114",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-k-divisible-components/",
+  "officialTags": [
+    "Tree",
+    "Depth-First Search"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "n": "樹的節點總數",
+    "edges": "無向樹的邊列表，每筆 [u, v] 表示兩節點之間有一條無向邊",
+    "values": "各節點的數值陣列，values[i] 為節點 i 的權重",
+    "k": "連通塊總和必須整除的目標除數",
+    "graph": "無向樹的鄰接表，graph[node] 列出與 node 相鄰的所有節點，對應模板中的 graph",
+    "u": "建圖時遍歷無向邊的其中一個端點",
+    "v": "建圖時遍歷無向邊的另一個端點",
+    "parent": "記錄各節點在 DFS 樹中的父節點索引，根節點 0 的父節點為 -1",
+    "visited": "布林陣列，標記各節點是否已拜訪以避免回走，對應模板中的 visited",
+    "order": "迭代式 DFS 的前序拜訪序列，反序即為自底向上的處理順序，對應模板中的 order",
+    "stack": "顯式堆疊，用於執行迭代式深度優先搜尋",
+    "node": "當前處理的節點編號，對應模板中的 node",
+    "neighbor": "當前節點在鄰接表 graph[node] 中的相鄰節點，對應模板中的 neighbor",
+    "subtree_rem": "各節點所對應子樹的累計總和對 k 取餘的結果",
+    "val": "初始化 subtree_rem 時遍歷 values 的單一節點數值",
+    "components": "可切割出的 k 整除連通塊最大數量",
+    "p": "當前節點在 DFS 樹中的父節點編號"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為樹上貪心與自底向上深度優先搜尋（Bottom-up Tree DFS）。由於題目保證整棵樹的節點總和可被 k 整除，任選節點 0 為根後，若某子樹的節點總和對 k 取餘為 0，將其與父節點之間的邊切斷後，剩餘部分的總和依然可被 k 整除，且不會影響任何祖先子樹的同餘狀態，因此貪心地在每個餘數為 0 的子樹處切割必能得到最多連通塊。為避免在 n = 30000 的長鏈樹上觸發 Python 遞迴深度上限，先以顯式堆疊進行迭代式 DFS 建構前序序列 order 與父節點陣列 parent，再反序遍歷 order 自底向上將各節點餘數 subtree_rem 累加至父節點；每當 subtree_rem[node] == 0 即將連通塊計數 components 加 1。每個節點與每條邊皆僅處理常數次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "maxKDivisibleComponents",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxKDivisibleComponents(self, n: int, edges: List[List[int]], values: List[int], k: int) -> int:",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 依據無向樹的邊列表建立鄰接表",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        parent = [-1] * n  # <- [NEW] 記錄各節點在 DFS 樹中的父節點以供自底向上累加",
+    "        visited = [False] * n",
+    "        visited[0] = True",
+    "        order = []",
+    "        stack = [0]  # <- [MOD] 改用顯式堆疊進行迭代式 DFS，避免長鏈樹觸發遞迴深度上限",
+    "",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            order.append(node)",
+    "            for neighbor in graph[node]:",
+    "                if not visited[neighbor]:",
+    "                    visited[neighbor] = True",
+    "                    parent[neighbor] = node  # <- [NEW] 發現未拜訪的子節點時記錄其父節點",
+    "                    stack.append(neighbor)",
+    "",
+    "        subtree_rem = [val % k for val in values]  # <- [NEW] 初始化各節點子樹總和對 k 取餘的結果",
+    "        components = 0",
+    "        for node in reversed(order):  # <- [NEW] 反序遍歷 DFS 前序序列，自底向上彙總子樹總和",
+    "            if subtree_rem[node] == 0:  # <- [NEW] 當子樹總和可被 k 整除時，貪心切割為獨立連通塊",
+    "                components += 1",
+    "            else:",
+    "                p = parent[node]",
+    "                if p != -1:",
+    "                    subtree_rem[p] = (subtree_rem[p] + subtree_rem[node]) % k  # <- [NEW] 將非零餘數向上累加至父節點",
+    "",
+    "        return components"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxKDivisibleComponents(self, n: int, edges: List[List[int]], values: List[int], k: int) -> int:\n        [[new|graph = [[] for _ in range(n)]|Build undirected adjacency list from tree edges|依據無向樹的邊列表建立鄰接表]]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[new|parent = [-1] * n|Record each node's parent in the DFS tree for bottom-up aggregation|記錄各節點在 DFS 樹中的父節點以供自底向上累加]]\n        visited = [False] * n\n        visited[0] = True\n        order = []\n        [[mod|stack = [0]|Use an explicit stack for iterative DFS to prevent recursion limit overflow on deep chains|改用顯式堆疊進行迭代式 DFS，避免長鏈樹觸發遞迴深度上限]]\n\n        while stack:\n            node = stack.pop()\n            order.append(node)\n            for neighbor in graph[node]:\n                if not visited[neighbor]:\n                    visited[neighbor] = True\n                    [[new|parent[neighbor] = node|Store parent pointer when discovering an unvisited child node|發現未拜訪的子節點時記錄其父節點]]\n                    stack.append(neighbor)\n\n        [[new|subtree_rem = [val % k for val in values]|Initialize each node's subtree sum modulo k|初始化各節點子樹總和對 k 取餘的結果]]\n        components = 0\n        [[new|for node in reversed(order):|Traverse DFS preorder in reverse to aggregate subtree sums bottom-up|反序遍歷 DFS 前序序列，自底向上彙總子樹總和]]\n            [[new|if subtree_rem[node] == 0:|Greedily cut this subtree as an independent k-divisible component whenever its sum is divisible by k|當子樹總和可被 k 整除時，貪心切割為獨立連通塊]]\n                components += 1\n            else:\n                p = parent[node]\n                if p != -1:\n                    [[new|subtree_rem[p] = (subtree_rem[p] + subtree_rem[node]) % k|Propagate non-zero remainder upward to the parent node|將非零餘數向上累加至父節點]]\n\n        return components\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 2],
+          [1, 2],
+          [1, 3],
+          [2, 4]
+        ],
+        "values": [1, 8, 1, 4, 4],
+        "k": 6
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [2, 5],
+          [2, 6]
+        ],
+        "values": [3, 0, 6, 1, 5, 2, 1],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": [],
+        "values": [0],
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": [],
+        "values": [1000000000],
+        "k": 1000000000
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "values": [1, 2, 3, 4, 5],
+        "k": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [2, 5]
+        ],
+        "values": [0, 0, 0, 0, 0, 0],
+        "k": 7
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "values": [1, 1, 1, 1],
+        "k": 4
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "values": [6, 12, 18, 0, 24],
+        "k": 6
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4],
+          [0, 5]
+        ],
+        "values": [1, 5, 2, 5, 3, 4],
+        "k": 5
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5]
+        ],
+        "values": [2, 3, 1, 4, 2, 3],
+        "k": 5
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3]
+        ],
+        "values": [1000000000, 500000000, 500000000, 1000000000],
+        "k": 1000000000
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [0, 1]
+        ],
+        "values": [2, 3],
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [1, 0]
+        ],
+        "values": [10, 15],
+        "k": 5
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 8,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [1, 4],
+          [4, 5],
+          [0, 6],
+          [6, 7]
+        ],
+        "values": [2, 2, 3, 1, 2, 2, 1, 3],
+        "k": 4
+      },
+      "expected": 4
+    }
+  ]
+}

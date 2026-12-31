@@ -1,0 +1,167 @@
+{
+  "problemId": 2896,
+  "titleSlug": "apply-operations-to-make-two-strings-equal",
+  "title": "Apply Operations to Make Two Strings Equal",
+  "titleZh": "執行操作使兩個字串相等",
+  "difficulty": "Medium",
+  "rating": 2172.4,
+  "contest": "Weekly Contest 366",
+  "leetcodeUrl": "https://leetcode.com/problems/apply-operations-to-make-two-strings-equal/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "s1": "第一個輸入的二元字串",
+    "s2": "第二個輸入的二元字串",
+    "x": "任意翻轉兩個索引字元的跨位操作成本",
+    "diffs": "記錄 s1 與 s2 字元相異之所有索引的陣列",
+    "prev2": "滾動變數，代表處理前 i - 1 個差異索引時放大兩倍的最小成本",
+    "prev1": "滾動變數，代表處理前 i 個差異索引時放大兩倍的最小成本",
+    "i": "遍歷差異索引陣列 diffs 的目前索引",
+    "curr": "處理前 i + 1 個差異索引時放大兩倍的最小成本"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用一維線性滾動動態規劃（dp/linear 的 linear_1 變體），先收集 s1 與 s2 字元相異的所有索引至陣列 diffs。由於兩種操作每次皆同時翻轉兩個位元，差異總數的奇偶性不變；若 len(diffs) 為奇數則無解回傳 -1，若為空則直接回傳 0。對於偶數個差異索引，任意兩個差異既可用跨位操作以成本 x 配對（等價於各自負擔 x / 2），也可用連續相鄰翻轉將相鄰的差異索引 diffs[i - 1] 與 diffs[i] 消除，成本為 diffs[i] - diffs[i - 1]。為避免浮點數誤差，將所有成本放大兩倍，並以滾動變數 prev2 = 0、prev1 = x 進行 O(1) 額外空間的狀態轉移：每次計算 curr = min(prev1 + x, prev2 + 2 * (diffs[i] - diffs[i - 1]))，再滾動更新 prev2 與 prev1。由於總差異數為偶數，所有單獨預留的跨位成本必能兩兩配對，最後回傳 prev1 // 2 即為最小總成本。整體時間複雜度為 O(n)，因儲存 diffs 陣列，總空間複雜度為 O(n)（動態規劃狀態本身為 O(1)）。",
+  "entryPoint": "minOperations",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperations(self, s1: str, s2: str, x: int) -> int:",
+    "        diffs: List[int] = [i for i, (c1, c2) in enumerate(zip(s1, s2)) if c1 != c2]  # <- [NEW] 收集 s1 與 s2 字元相異的所有索引作為動態規劃序列",
+    "        if len(diffs) % 2 == 1:",
+    "            return -1",
+    "        if not diffs:",
+    "            return 0",
+    "",
+    "        prev2, prev1 = 0, x  # <- [MOD] 將成本放大兩倍，使單個未配對差異預留一半的跨位翻轉成本 x",
+    "        for i in range(1, len(diffs)):",
+    "            curr = min(prev1 + x, prev2 + 2 * (diffs[i] - diffs[i - 1]))  # <- [MOD] 在跨位翻轉預留成本 x 與和前一個差異索引相鄰翻轉之間取最小值",
+    "            prev2, prev1 = prev1, curr",
+    "        return prev1 // 2  # <- [MOD] 將放大兩倍後的最小總成本除以 2，還原實際最少操作成本"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minOperations(self, s1: str, s2: str, x: int) -> int:\n        [[new|diffs: List[int] = [i for i, (c1, c2) in enumerate(zip(s1, s2)) if c1 != c2]|Collect all indices where s1 and s2 differ to form the DP sequence|收集 s1 與 s2 字元相異的所有索引作為動態規劃序列]]\n        if len(diffs) % 2 == 1:\n            return -1\n        if not diffs:\n            return 0\n\n        [[mod|prev2, prev1 = 0, x|Scale costs by 2 so an unpaired mismatch reserves half of cost x|將成本放大兩倍，使單個未配對差異預留一半的跨位翻轉成本 x]]\n        for i in range(1, len(diffs)):\n            [[mod|curr = min(prev1 + x, prev2 + 2 * (diffs[i] - diffs[i - 1]))|Choose between reserving cost x for a cross-string flip or adjacent flips with the previous mismatch|在跨位翻轉預留成本 x 與和前一個差異索引相鄰翻轉之間取最小值]]\n            prev2, prev1 = prev1, curr\n        [[mod|return prev1 // 2|Divide the doubled minimum cost by 2 to recover the exact answer|將放大兩倍後的最小總成本除以 2，還原實際最少操作成本]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s1": "1100011000",
+        "s2": "0101001010",
+        "x": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s1": "10110",
+        "s2": "00011",
+        "x": 4
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s1": "101010",
+        "s2": "101010",
+        "x": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s1": "0",
+        "s2": "0",
+        "x": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s1": "0",
+        "s2": "1",
+        "x": 1
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s1": "1000001",
+        "s2": "0000000",
+        "x": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s1": "1000010001001",
+        "s2": "0000000000000",
+        "x": 500
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "s1": "10011001",
+        "s2": "00000000",
+        "x": 4
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s1": "10100101",
+        "s2": "00000000",
+        "x": 5
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s1": "000000",
+        "s2": "111111",
+        "x": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s1": "00000",
+        "s2": "11111",
+        "x": 2
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s1": "100011000110001",
+        "s2": "000000000000000",
+        "x": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s1": "10001",
+        "s2": "00000",
+        "x": 4
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s1": "1001010001010010011",
+        "s2": "0000000000000000000",
+        "x": 3
+      },
+      "expected": 8
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "problemId": 2910,
+  "titleSlug": "minimum-number-of-groups-to-create-a-valid-assignment",
+  "title": "Minimum Number of Groups to Create a Valid Assignment",
+  "titleZh": "合法分組的最少組數",
+  "difficulty": "Medium",
+  "rating": 2132.2,
+  "contest": "Weekly Contest 368",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-groups-to-create-a-valid-assignment/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "balls": "輸入的球編號陣列",
+    "counts": "各不同編號球出現次數組成的串列",
+    "min_count": "所有不同編號球中最小的出現次數，也是較小組大小的上界",
+    "size": "目前嘗試的較小組大小（所有組的大小皆為 size 或 size + 1）",
+    "total_groups": "在目前候選組大小 size 下累計所需的最少總組數",
+    "valid": "標記目前候選組大小 size 是否能合法分配所有編號的球",
+    "count": "單一編號球的出現次數",
+    "groups": "將數量 count 分配成大小為 size 或 size + 1 時所需的最少組數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "題目要求將陣列 balls 中相同編號的球分配至若干組別，每組僅能包含相同編號的球，且最大組與最小組的大小差不得超過 1，求最少需要的組數。首先以雜湊表統計每種編號球的出現次數 counts，設各組大小僅能為 size 或 size + 1（其中 size >= 1）。由於出現次數最少的元素至少要佔一組，size 的上界即為 min_count = min(counts)。對固定候選 size 與任一出現次數 count，若盡量以大小 size + 1 分組，所需最少組數為上取整 groups = (count + size) // (size + 1)；此組數能合法拆成若干個 size 與 size + 1 的充要條件為 groups * size <= count。由於對每個 count 而言，groups 隨 size 遞增呈單調非遞增，因此從 min_count 往下枚舉 size 至 1，第一個使所有頻率皆合法的 size 即對應最少總組數（且 size = 1 必存在合法解）。因 min_count * len(counts) <= n，雙層迴圈總迭代次數不超過 n，整體時間複雜度為 O(n)，儲存頻率表與串列的空間複雜度為 O(n)。",
+  "entryPoint": "minGroupsForValidAssignment",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minGroupsForValidAssignment(self, balls: List[int]) -> int:",
+    "        counts = list(Counter(balls).values())  # <- [NEW] 統計每種編號球出現的次數",
+    "        min_count = min(counts)",
+    "",
+    "        for size in range(min_count, 0, -1):  # <- [NEW] 由最小出現次數往下枚舉較小組大小，首個合法解即對應最少總組數",
+    "            total_groups = 0",
+    "            valid = True",
+    "            for count in counts:",
+    "                groups = (count + size) // (size + 1)  # <- [NEW] 以上取整計算覆蓋該頻率所需的最少組數（盡量使用 size + 1 大小）",
+    "                if groups * size > count:  # <- [NEW] 檢查該組數下即使全取最小組大小是否仍超過總數，判斷是否合法",
+    "                    valid = False",
+    "                    break",
+    "                total_groups += groups",
+    "            if valid:",
+    "                return total_groups  # <- [NEW] 回傳最大合法組大小對應的最少總組數",
+    "",
+    "        return len(balls)"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def minGroupsForValidAssignment(self, balls: List[int]) -> int:\n        [[new|counts = list(Counter(balls).values())|Count frequencies of each distinct ball value|統計每種編號球出現的次數]]\n        min_count = min(counts)\n\n        [[new|for size in range(min_count, 0, -1):|Try candidate smaller group size from min_count down to 1 so the first valid answer minimizes total groups|由最小出現次數往下枚舉較小組大小，首個合法解即對應最少總組數]]\n            total_groups = 0\n            valid = True\n            for count in counts:\n                [[new|groups = (count + size) // (size + 1)|Compute minimum groups of size size + 1 needed to cover count via ceiling division|以上取整計算覆蓋該頻率所需的最少組數（盡量使用 size + 1 大小）]]\n                [[new|if groups * size > count:|Verify whether count can be split into groups of size size and size + 1|檢查該組數下即使全取最小組大小是否仍超過總數，判斷是否合法]]\n                    valid = False\n                    break\n                total_groups += groups\n            if valid:\n                [[new|return total_groups|Return total groups for the largest valid group size|回傳最大合法組大小對應的最少總組數]]\n\n        return len(balls)\n",
+  "testCases": [
+    {
+      "input": {
+        "balls": [3, 2, 3, 2, 3]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "balls": [10, 10, 10, 3, 1, 1]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "balls": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "balls": [5, 5, 5, 5, 5]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "balls": [1, 2, 3, 4, 5]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "balls": [1, 1, 1, 1, 2, 2, 2]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "balls": [1, 1, 1, 1, 1, 2, 2, 2, 2]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "balls": [1, 1, 1, 2, 2, 2, 2, 2, 2, 2]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "balls": [1, 1, 2, 2, 2, 2, 2]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "balls": [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "balls": [1000000000, 1000000000, 1000000000, 999999999, 999999999, 999999999, 999999999, 999999999]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "balls": [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "balls": [4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "balls": [2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4]
+      },
+      "expected": 6
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "problemId": 2906,
+  "titleSlug": "construct-product-matrix",
+  "title": "Construct Product Matrix",
+  "titleZh": "建構乘積矩陣",
+  "difficulty": "Medium",
+  "rating": 2074.8,
+  "contest": "Weekly Contest 367",
+  "leetcodeUrl": "https://leetcode.com/problems/construct-product-matrix/",
+  "officialTags": [
+    "Array",
+    "Matrix",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "grid": "輸入的二維正整數矩陣",
+    "MOD": "題目指定的取餘數常數 12345",
+    "rows": "矩陣的列數",
+    "cols": "矩陣的行數",
+    "res": "儲存扣除自身後其餘元素乘積的結果矩陣",
+    "prefix": "正向遍歷時累計的前綴乘積（對 12345 取餘數）",
+    "suffix": "反向遍歷時累計的後綴乘積（對 12345 取餘數）",
+    "r": "目前遍歷的列索引",
+    "c": "目前遍歷的行索引"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(1)"
+  },
+  "summary": "題目要求對大小為 m * n 的二維正整數矩陣 grid，建構同尺寸的乘積矩陣 res，使得每個位置 res[r][c] 等於扣除 grid[r][c] 後其餘所有元素的乘積再對 12345 取餘數。由於模數 12345 = 3 * 5 * 823 為合數，矩陣元素可能與 12345 共享質因數而不具模反元素，因此無法先算總乘積再以除法扣除自身。改採兩趟前綴與後綴乘積演算法：將二維矩陣依列優先順序視為一維序列，第一趟由左上至右下正向遍歷，先將目前累計的 prefix 寫入 res[r][c]（代表所有前置元素的乘積），再更新 prefix = (prefix * grid[r][c]) % 12345；第二趟由右下至左上反向遍歷，將 res[r][c] 乘上目前累計的 suffix 並對 12345 取餘數（補上所有後置元素的乘積），再更新 suffix = (suffix * grid[r][c]) % 12345。兩趟掃描各走訪每個元素一次，時間複雜度為 O(m * n)；扣除回傳的結果矩陣 res 外僅使用常數個額外變數，額外空間複雜度為 O(1)。",
+  "entryPoint": "constructProductMatrix",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def constructProductMatrix(self, grid: List[List[int]]) -> List[List[int]]:",
+    "        MOD = 12345  # <- [NEW] 模數 12345 = 3 * 5 * 823 為合數，改用前後綴乘積避免模除法",
+    "        rows = len(grid)",
+    "        cols = len(grid[0])",
+    "        res = [[1] * cols for _ in range(rows)]",
+    "",
+    "        prefix = 1",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                res[r][c] = prefix  # <- [NEW] 第一趟先將目前格之前所有元素的前綴乘積存入結果矩陣",
+    "                prefix = (prefix * grid[r][c]) % MOD  # <- [NEW] 乘上目前元素並對 12345 取餘數以推進前綴乘積",
+    "",
+    "        suffix = 1",
+    "        for r in range(rows - 1, -1, -1):",
+    "            for c in range(cols - 1, -1, -1):",
+    "                res[r][c] = (res[r][c] * suffix) % MOD  # <- [NEW] 第二趟將前綴乘積乘上所有後續元素的後綴乘積並取餘數",
+    "                suffix = (suffix * grid[r][c]) % MOD  # <- [NEW] 反向累乘目前元素並對 12345 取餘數以推進後綴乘積",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def constructProductMatrix(self, grid: List[List[int]]) -> List[List[int]]:\n        [[new|MOD = 12345|Modulus 12345 = 3 * 5 * 823 is composite, so avoid modular division with prefix/suffix products|模數 12345 = 3 * 5 * 823 為合數，改用前後綴乘積避免模除法]]\n        rows = len(grid)\n        cols = len(grid[0])\n        res = [[1] * cols for _ in range(rows)]\n\n        prefix = 1\n        for r in range(rows):\n            for c in range(cols):\n                [[new|res[r][c] = prefix|Store the running prefix product of all preceding cells into the result matrix|第一趟先將目前格之前所有元素的前綴乘積存入結果矩陣]]\n                [[new|prefix = (prefix * grid[r][c]) % MOD|Advance the running prefix product modulo 12345 with the current cell|乘上目前元素並對 12345 取餘數以推進前綴乘積]]\n\n        suffix = 1\n        for r in range(rows - 1, -1, -1):\n            for c in range(cols - 1, -1, -1):\n                [[new|res[r][c] = (res[r][c] * suffix) % MOD|Combine the stored prefix product with the suffix product of all following cells modulo 12345|第二趟將前綴乘積乘上所有後續元素的後綴乘積並取餘數]]\n                [[new|suffix = (suffix * grid[r][c]) % MOD|Advance the running suffix product modulo 12345 during reverse traversal|反向累乘目前元素並對 12345 取餘數以推進後綴乘積]]\n\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "grid": [[1, 2], [3, 4]]
+      },
+      "expected": [[24, 12], [8, 6]]
+    },
+    {
+      "input": {
+        "grid": [[12345], [2], [1]]
+      },
+      "expected": [[2], [0], [0]]
+    },
+    {
+      "input": {
+        "grid": [[2, 3, 5, 7]]
+      },
+      "expected": [[105, 70, 42, 30]]
+    },
+    {
+      "input": {
+        "grid": [[10], [20], [30], [40]]
+      },
+      "expected": [[11655], [12000], [8000], [6000]]
+    },
+    {
+      "input": {
+        "grid": [[3, 5], [823, 1]]
+      },
+      "expected": [[4115, 2469], [15, 0]]
+    },
+    {
+      "input": {
+        "grid": [[12345, 7], [11, 24690]]
+      },
+      "expected": [[0, 0], [0, 0]]
+    },
+    {
+      "input": {
+        "grid": [[4, 24690], [6, 8]]
+      },
+      "expected": [[0, 192], [0, 0]]
+    },
+    {
+      "input": {
+        "grid": [[15, 823, 2], [4, 7, 11]]
+      },
+      "expected": [[823, 9240, 0], [0, 0, 0]]
+    },
+    {
+      "input": {
+        "grid": [[1, 1], [1, 1]]
+      },
+      "expected": [[1, 1], [1, 1]]
+    },
+    {
+      "input": {
+        "grid": [[1000000000, 999999999]]
+      },
+      "expected": [[5619, 5620]]
+    },
+    {
+      "input": {
+        "grid": [[12344], [12346]]
+      },
+      "expected": [[1], [12344]]
+    },
+    {
+      "input": {
+        "grid": [[1000000000, 999999999, 999999998], [999999997, 999999996, 999999995]]
+      },
+      "expected": [[12150, 5805, 930], [1095, 8835, 1080]]
+    },
+    {
+      "input": {
+        "grid": [[1, 3, 5], [7, 823, 11], [13, 15, 17]]
+      },
+      "expected": [[0, 0, 0], [0, 1875, 0], [0, 0, 0]]
+    },
+    {
+      "input": {
+        "grid": [[999945000, 1000000000, 12344, 12346, 823]]
+      },
+      "expected": [[4115, 0, 0, 0, 0]]
+    }
+  ]
+}

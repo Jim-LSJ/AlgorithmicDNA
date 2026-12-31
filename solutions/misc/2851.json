@@ -1,0 +1,202 @@
+{
+  "problemId": 2851,
+  "titleSlug": "string-transformation",
+  "title": "String Transformation",
+  "titleZh": "字串轉換",
+  "difficulty": "Hard",
+  "rating": 2857.7,
+  "contest": "Weekly Contest 362",
+  "leetcodeUrl": "https://leetcode.com/problems/string-transformation/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Dynamic Programming",
+    "String Matching"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "起始小寫英文字串",
+    "t": "目標小寫英文字串",
+    "k": "必須執行的非零循環位移操作次數",
+    "MOD": "題目要求的取模質數 10^9 + 7",
+    "n": "字串 s 與 t 的長度",
+    "lps": "目標字串 t 的 KMP 前綴函式陣列，記錄各前綴最長相等真前後綴長度",
+    "j": "KMP 建表與搜尋過程中目前匹配的前綴長度指標",
+    "i": "建立 lps 陣列時掃描目標字串 t 的字元索引",
+    "text": "由 (s + s)[:-1] 構成的搜尋文字，涵蓋 s 的全部 n 種循環位移",
+    "valid_rotations": "在 0 到 n - 1 的循環位移中，結果等於 t 的有效位移總數",
+    "ch": "KMP 搜尋過程中目前走訪的 text 單一字元",
+    "sign": "依操作次數 k 的奇偶性決定的符號值 (-1)^k",
+    "pow_nm1": "(n - 1)^k 對 MOD 取模的結果",
+    "inv_n": "n 在模 MOD 下的乘法反元素",
+    "same_ways": "經過 k 次非零位移後回到位移量 0 的方法數",
+    "diff_ways": "經過 k 次非零位移後停在任一特定非零位移量的方法數"
+  },
+  "complexity": {
+    "time": "O(n + log k)",
+    "space": "O(n)"
+  },
+  "summary": "每次將長度為 l（0 < l < n）的後綴移至開頭，等價於對字串進行一次非零循環位移。首先利用 KMP 演算法在串接字串 (s + s)[:-1] 中搜尋目標字串 t 的所有出現次數，即可在 O(n) 時間內取得全部 n 種循環位移中能得到 t 的有效位移數 valid_rotations；若 valid_rotations 為 0 則直接回傳 0。接著將每次操作視為在 n 個位移狀態（0 到 n - 1）的完全圖上移動一步（不可停在原地）：設 f(k) 與 g(k) 分別表示 k 步後回到位移 0 與停在任一特定非零位移的方法數，由總數 f(k) + (n - 1) * g(k) = (n - 1)^k 與遞迴差值 f(k) - g(k) = (-1)^k 可直接解出閉式解 same_ways = ((n - 1)^k + (n - 1) * (-1)^k) / n 與 diff_ways = ((n - 1)^k - (-1)^k) / n，並透過快速冪與費馬小定理模反元素在 O(log k) 時間內完成模 10^9 + 7 運算。最後若 s == t，代表位移 0 亦為有效解，總方法數為 same_ways + (valid_rotations - 1) * diff_ways；否則為 valid_rotations * diff_ways。整體時間複雜度為 O(n + log k)，空間複雜度為 O(n)。",
+  "entryPoint": "numberOfWays",
+  "devPreview": [
+    "class Solution:",
+    "    def numberOfWays(self, s: str, t: str, k: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        n = len(s)",
+    "        lps = [0] * n",
+    "        j = 0",
+    "        for i in range(1, n):",
+    "            while j > 0 and t[i] != t[j]:",
+    "                j = lps[j - 1]",
+    "            if t[i] == t[j]:",
+    "                j += 1",
+    "            lps[i] = j",
+    "        text = (s + s)[:-1]  # <- [NEW] 串接 s + s 並去掉末字元，恰好涵蓋全部 n 種循環位移起點",
+    "        valid_rotations = 0",
+    "        j = 0",
+    "        for ch in text:",
+    "            while j > 0 and ch != t[j]:",
+    "                j = lps[j - 1]",
+    "            if ch == t[j]:",
+    "                j += 1",
+    "            if j == n:",
+    "                valid_rotations += 1  # <- [NEW] 累計有效循環位移數並沿 lps 回退以支援重疊匹配",
+    "                j = lps[j - 1]",
+    "        if valid_rotations == 0:",
+    "            return 0",
+    "        sign = -1 if (k & 1) else 1  # <- [NEW] 計算交錯符號 (-1)^k 以代入完全圖隨機漫步閉式解",
+    "        pow_nm1 = pow(n - 1, k, MOD)",
+    "        inv_n = pow(n, MOD - 2, MOD)",
+    "        same_ways = (pow_nm1 + (n - 1) * sign) * inv_n % MOD  # <- [NEW] 閉式解求 k 次非零位移後回到位移 0 的方法數",
+    "        diff_ways = (pow_nm1 - sign) * inv_n % MOD  # <- [NEW] 閉式解求 k 次非零位移後停在任一非零位移的方法數",
+    "        if s == t:  # <- [NEW] 若原字串即等於 t，位移 0 貢獻 same_ways，其餘有效位移貢獻 diff_ways",
+    "            return (same_ways + (valid_rotations - 1) * diff_ways) % MOD",
+    "        return (valid_rotations * diff_ways) % MOD"
+  ],
+  "annotatedCode": "class Solution:\n    def numberOfWays(self, s: str, t: str, k: int) -> int:\n        MOD = 10**9 + 7\n        n = len(s)\n        lps = [0] * n\n        j = 0\n        for i in range(1, n):\n            while j > 0 and t[i] != t[j]:\n                j = lps[j - 1]\n            if t[i] == t[j]:\n                j += 1\n            lps[i] = j\n        [[new|text = (s + s)[:-1]|Concatenate s with itself and drop the last char to cover all n cyclic rotation starts|串接 s + s 並去掉末字元，恰好涵蓋全部 n 種循環位移起點]]\n        valid_rotations = 0\n        j = 0\n        for ch in text:\n            while j > 0 and ch != t[j]:\n                j = lps[j - 1]\n            if ch == t[j]:\n                j += 1\n            if j == n:\n                [[new|valid_rotations += 1|Count each matching cyclic rotation and fall back via lps to allow overlapping matches|累計有效循環位移數並沿 lps 回退以支援重疊匹配]]\n                j = lps[j - 1]\n        if valid_rotations == 0:\n            return 0\n        [[new|sign = -1 if (k & 1) else 1|Compute alternating sign (-1)^k for the closed-form complete-graph walk formula|計算交錯符號 (-1)^k 以代入完全圖隨機漫步閉式解]]\n        pow_nm1 = pow(n - 1, k, MOD)\n        inv_n = pow(n, MOD - 2, MOD)\n        [[new|same_ways = (pow_nm1 + (n - 1) * sign) * inv_n % MOD|Closed-form count of k non-zero cyclic shifts returning to offset 0|閉式解求 k 次非零位移後回到位移 0 的方法數]]\n        [[new|diff_ways = (pow_nm1 - sign) * inv_n % MOD|Closed-form count of k non-zero cyclic shifts ending at any specific non-zero offset|閉式解求 k 次非零位移後停在任一非零位移的方法數]]\n        [[new|if s == t:|When s already equals t, offset 0 contributes same_ways and remaining valid offsets contribute diff_ways|若原字串即等於 t，位移 0 貢獻 same_ways，其餘有效位移貢獻 diff_ways]]\n            return (same_ways + (valid_rotations - 1) * diff_ways) % MOD\n        return (valid_rotations * diff_ways) % MOD\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcd",
+        "t": "cdab",
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "ababab",
+        "t": "ababab",
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "ababab",
+        "t": "ababab",
+        "k": 2
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "s": "ababab",
+        "t": "bababa",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "ab",
+        "t": "ab",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "ab",
+        "t": "ab",
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "ab",
+        "t": "ba",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aa",
+        "t": "aa",
+        "k": 1000000000000000
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aaaa",
+        "t": "aaaa",
+        "k": 3
+      },
+      "expected": 27
+    },
+    {
+      "input": {
+        "s": "abc",
+        "t": "acb",
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "t": "abcde",
+        "k": 1000000000000000
+      },
+      "expected": 703481036
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "t": "cdeab",
+        "k": 1000000000000000
+      },
+      "expected": 703481035
+    },
+    {
+      "input": {
+        "s": "abab",
+        "t": "abab",
+        "k": 1000000000000000
+      },
+      "expected": 234303423
+    },
+    {
+      "input": {
+        "s": "abab",
+        "t": "baba",
+        "k": 1000000000000000
+      },
+      "expected": 234303422
+    },
+    {
+      "input": {
+        "s": "aabaaab",
+        "t": "aaabaab",
+        "k": 100
+      },
+      "expected": 553846988
+    }
+  ]
+}

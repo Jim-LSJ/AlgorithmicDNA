@@ -1,0 +1,170 @@
+{
+  "problemId": 2842,
+  "titleSlug": "count-k-subsequences-of-a-string-with-maximum-beauty",
+  "title": "Count K-Subsequences of a String With Maximum Beauty",
+  "titleZh": "統計一個字串的 k 子序列美麗值最大的數目",
+  "difficulty": "Hard",
+  "rating": 2091.7,
+  "contest": "Biweekly Contest 112",
+  "leetcodeUrl": "https://leetcode.com/problems/count-k-subsequences-of-a-string-with-maximum-beauty/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "String",
+    "Greedy",
+    "Sorting",
+    "Combinatorics",
+    "Fermat's Little Theorem"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "k": "目標子序列的長度（相異字元數）",
+    "mod": "取餘數用的質數模數 10^9 + 7",
+    "char_freq": "統計每個字元在字串中出現次數的雜湊表",
+    "freq_groups": "依出現次數分組的計數表，記錄每個頻率對應的相異字元數",
+    "ans": "累計達到最大美麗值的 k 子序列總數（對 mod 取餘）",
+    "rem": "還需要選取的相異字元數量",
+    "freq": "目前貪心處理的字元出現頻率",
+    "cnt": "具有相同頻率 freq 的相異字元個數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "先統計字串 s 中每個字元的出現頻率 char_freq，若相異字元數小於 k 則無法構成合法 k 子序列，直接回傳 0。為最大化美麗值總和，必須貪心挑選出現頻率最高的前 k 個相異字元；我們將字元依頻率分組為 freq_groups，並由大到小依序枚舉頻率 freq。若該組相異字元數 cnt 不超過剩餘名額 rem，則組內所有字元皆必選，每個字元各有 freq 種索引選法，將答案乘上 freq^cnt 並扣除 rem；若 cnt 大於 rem（落在邊界頻率發生平手），則從 cnt 個同頻字元中以組合數 comb(cnt, rem) 任選 rem 個，再乘上 freq^rem 即結束迴圈，全程對 10^9 + 7 取餘。因小寫英文字母至多 26 種，分組與排序僅佔常數時間與空間，總時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "countKSubsequencesWithMaxBeauty",
+  "devPreview": [
+    "from collections import Counter",
+    "from math import comb",
+    "",
+    "",
+    "class Solution:",
+    "    def countKSubsequencesWithMaxBeauty(self, s: str, k: int) -> int:",
+    "        mod = 10 ** 9 + 7",
+    "        char_freq = Counter(s)",
+    "        if len(char_freq) < k:  # <- [NEW] 若相異字元數少於 k，無法組成合法的 k 子序列，直接回傳 0",
+    "            return 0",
+    "",
+    "        freq_groups = Counter(char_freq.values())  # <- [NEW] 將相異字元依出現頻率分組，方便統一處理邊界同頻平手",
+    "        ans = 1",
+    "        rem = k",
+    "",
+    "        for freq in sorted(freq_groups, reverse=True):  # <- [NEW] 貪心由最大頻率開始挑選字元，確保子序列美麗值總和最大",
+    "            cnt = freq_groups[freq]",
+    "            if cnt <= rem:",
+    "                ans = ans * pow(freq, cnt, mod) % mod  # <- [NEW] 組內 cnt 個字元皆須選取，每個字元各有 freq 種索引選法",
+    "                rem -= cnt",
+    "                if rem == 0:",
+    "                    break",
+    "            else:",
+    "                ans = ans * comb(cnt, rem) % mod * pow(freq, rem, mod) % mod  # <- [NEW] 邊界同頻時從 cnt 個字元任選 rem 個，再乘上 freq^rem 種索引組合",
+    "                break",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom math import comb\n\n\nclass Solution:\n    def countKSubsequencesWithMaxBeauty(self, s: str, k: int) -> int:\n        mod = 10 ** 9 + 7\n        char_freq = Counter(s)\n        [[new|if len(char_freq) < k:|Return 0 when fewer than k distinct characters exist in s|若相異字元數少於 k，無法組成合法的 k 子序列，直接回傳 0]]\n            return 0\n\n        [[new|freq_groups = Counter(char_freq.values())|Group distinct characters by identical frequency to handle boundary ties cleanly|將相異字元依出現頻率分組，方便統一處理邊界同頻平手]]\n        ans = 1\n        rem = k\n\n        [[new|for freq in sorted(freq_groups, reverse=True):|Greedily iterate frequencies from highest to lowest to maximize total beauty|貪心由最大頻率開始挑選字元，確保子序列美麗值總和最大]]\n            cnt = freq_groups[freq]\n            if cnt <= rem:\n                [[new|ans = ans * pow(freq, cnt, mod) % mod|All cnt characters in this group are mandatory, each with freq index choices|組內 cnt 個字元皆須選取，每個字元各有 freq 種索引選法]]\n                rem -= cnt\n                if rem == 0:\n                    break\n            else:\n                [[new|ans = ans * comb(cnt, rem) % mod * pow(freq, rem, mod) % mod|At boundary frequency choose rem of cnt tied characters and multiply freq^rem index choices|邊界同頻時從 cnt 個字元任選 rem 個，再乘上 freq^rem 種索引組合]]\n                break\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "bcca",
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "abbcd",
+        "k": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aaaa",
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aabbcc",
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aabbccdd",
+        "k": 2
+      },
+      "expected": 24
+    },
+    {
+      "input": {
+        "s": "aaabbbcccdd",
+        "k": 2
+      },
+      "expected": 27
+    },
+    {
+      "input": {
+        "s": "aaabbbccddeeff",
+        "k": 4
+      },
+      "expected": 216
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyz",
+        "k": 26
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz",
+        "k": 26
+      },
+      "expected": 67108864
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz",
+        "k": 26
+      },
+      "expected": 899999972
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz",
+        "k": 13
+      },
+      "expected": 958005103
+    },
+    {
+      "input": {
+        "s": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffff",
+        "k": 4
+      },
+      "expected": 5400000
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz",
+        "k": 27
+      },
+      "expected": 0
+    }
+  ]
+}

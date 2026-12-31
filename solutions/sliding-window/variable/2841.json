@@ -1,0 +1,165 @@
+{
+  "problemId": 2841,
+  "titleSlug": "maximum-sum-of-almost-unique-subarray",
+  "title": "Maximum Sum of Almost Unique Subarray",
+  "titleZh": "幾乎唯一子陣列的最大和",
+  "difficulty": "Medium",
+  "rating": 1546.0,
+  "contest": "Biweekly Contest 112",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-sum-of-almost-unique-subarray/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "m": "幾乎唯一子陣列所需的最少相異元素個數",
+    "k": "滑動視窗的固定子陣列長度",
+    "left": "滑動視窗的左邊界索引",
+    "window_count": "雜湊表，記錄目前視窗內各數值的出現次數，鍵數即為相異元素數",
+    "window_sum": "目前滑動視窗 [left, right] 內的元素總和",
+    "max_sum": "所有幾乎唯一且長度為 k 的子陣列中之最大總和",
+    "right": "滑動視窗的右邊界索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(k)"
+  },
+  "summary": "本題要求找出陣列 nums 中所有長度為 k 且至少包含 m 個相異元素的連續子陣列之最大總和，若不存在則回傳 0。套用滑動視窗頻率計數模板（variable_2.py），同時以 window_sum 維護視窗內元素的總和，並以雜湊表 window_count 記錄各數值的出現次數。右指標 right 每次納入 nums[right] 並更新頻率與總和；當視窗長度超過固定大小 k 時，移出左邊界元素 nums[left]、扣除總和並遞減其頻率，若該元素頻率歸零則從 window_count 中刪除鍵值，確保 len(window_count) 始終等於目前視窗的相異元素個數。每當視窗長度恰為 k 且 len(window_count) >= m 時，即以 window_sum 更新 max_sum。每個元素最多進出視窗一次，時間複雜度為 O(n)；雜湊表最多同時儲存 k 個相異元素，空間複雜度為 O(k)。",
+  "entryPoint": "maxSum",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxSum(self, nums: List[int], m: int, k: int) -> int:",
+    "        left = 0",
+    "        window_count = defaultdict(int)",
+    "        window_sum = 0  # <- [NEW] 維護目前滑動視窗內元素的總和",
+    "        max_sum = 0",
+    "",
+    "        for right in range(len(nums)):",
+    "            # expand",
+    "            window_count[nums[right]] += 1",
+    "            window_sum += nums[right]",
+    "",
+    "            # shrink",
+    "            if right + 1 - left > k:  # <- [MOD] 當視窗長度超過固定大小 k 時移出左邊界元素",
+    "                window_sum -= nums[left]",
+    "                window_count[nums[left]] -= 1",
+    "                if window_count[nums[left]] == 0:",
+    "                    del window_count[nums[left]]",
+    "                left += 1",
+    "",
+    "            # update",
+    "            if right + 1 - left == k and len(window_count) >= m:  # <- [MOD] 僅在視窗長度為 k 且相異元素至少 m 個時更新最大和",
+    "                max_sum = max(max_sum, window_sum)",
+    "",
+    "        return max_sum"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def maxSum(self, nums: List[int], m: int, k: int) -> int:\n        left = 0\n        window_count = defaultdict(int)\n        [[new|window_sum = 0|Track running sum of elements inside the current window|維護目前滑動視窗內元素的總和]]\n        max_sum = 0\n\n        for right in range(len(nums)):\n            # expand\n            window_count[nums[right]] += 1\n            window_sum += nums[right]\n\n            # shrink\n            [[mod|if right + 1 - left > k:|Shrink left boundary once window exceeds fixed length k|當視窗長度超過固定大小 k 時移出左邊界元素]]\n                window_sum -= nums[left]\n                window_count[nums[left]] -= 1\n                if window_count[nums[left]] == 0:\n                    del window_count[nums[left]]\n                left += 1\n\n            # update\n            [[mod|if right + 1 - left == k and len(window_count) >= m:|Update answer only when window has length k and at least m distinct elements|僅在視窗長度為 k 且相異元素至少 m 個時更新最大和]]\n                max_sum = max(max_sum, window_sum)\n\n        return max_sum\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [2, 6, 7, 3, 1, 7],
+        "m": 3,
+        "k": 4
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "nums": [5, 9, 9, 2, 4, 5, 4],
+        "m": 1,
+        "k": 3
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "nums": [1, 2, 1, 2, 1, 2, 1],
+        "m": 3,
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1000000000],
+        "m": 1,
+        "k": 1
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "nums": [4, 4, 4, 5, 6],
+        "m": 3,
+        "k": 5
+      },
+      "expected": 23
+    },
+    {
+      "input": {
+        "nums": [4, 4, 4, 5, 5],
+        "m": 3,
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 5, 4, 2, 9, 9, 9],
+        "m": 3,
+        "k": 3
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7],
+        "m": 1,
+        "k": 2
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7],
+        "m": 2,
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 2, 3, 10],
+        "m": 3,
+        "k": 3
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1000000000, 999999999, 999999998],
+        "m": 2,
+        "k": 3
+      },
+      "expected": 2999999999
+    },
+    {
+      "input": {
+        "nums": [1, 2, 1, 3, 2, 4],
+        "m": 3,
+        "k": 4
+      },
+      "expected": 10
+    }
+  ]
+}

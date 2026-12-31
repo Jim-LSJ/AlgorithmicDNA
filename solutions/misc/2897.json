@@ -1,0 +1,159 @@
+{
+  "problemId": 2897,
+  "titleSlug": "apply-operations-on-array-to-maximize-sum-of-squares",
+  "title": "Apply Operations on Array to Maximize Sum of Squares",
+  "titleZh": "對陣列執行操作使平方和最大",
+  "difficulty": "Hard",
+  "rating": 2301.4,
+  "contest": "Weekly Contest 366",
+  "leetcodeUrl": "https://leetcode.com/problems/apply-operations-on-array-to-maximize-sum-of-squares/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Greedy",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "k": "要選取並計算平方和的元素個數",
+    "MOD": "取餘數用的模數 10^9 + 7",
+    "bit_cnt": "長度為 30 的陣列，記錄每個二進位位元為 1 的總次數",
+    "x": "當前遍歷到的陣列元素",
+    "b": "當前檢查的二進位位元索引（0 至 29）",
+    "ans": "累積的最大平方和（對 MOD 取餘）",
+    "val": "貪心構造出的單一元素數值"
+  },
+  "complexity": {
+    "time": "O((n + k) * B)",
+    "space": "O(B)"
+  },
+  "summary": "每次操作將 nums[i] 與 nums[j] 同時更新為 (nums[i] AND nums[j]) 與 (nums[i] OR nums[j])。逐位元觀察可知，兩數在相同位元若皆為 0 或皆為 1 則不變，若一為 1 一為 0 則 1 會集中到 OR 結果、0 留給 AND 結果，因此整個陣列在每個位元位置 b（0 至 29，因 nums[i] <= 10^9 < 2^30）上 1 的總數 bit_cnt[b] 嚴格不變，且可透過重複操作將 1 自由集中到少數元素中。由交換論證可知，若 x >= y 且將數值 d = 1 << b 從 y 轉移到 x，平方和變化為 (x + d)^2 + (y - d)^2 - (x^2 + y^2) = 2d(x - y + d) > 0，因此把每個剩餘的位元 1 盡可能集中到當前構造的數字中必定使平方和最大。演算法先統計所有元素在 30 個位元上的 1 個數 bit_cnt，再重複 k 次，每次將所有 bit_cnt[b] > 0 的位元加入 val 並將計數減 1，累加 val * val 並對 10^9 + 7 取餘數後回傳。設位元數 B = 30，時間複雜度為 O((n + k) * B)，空間複雜度為 O(B)。",
+  "entryPoint": "maxSum",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxSum(self, nums: List[int], k: int) -> int:",
+    "        MOD = 10**9 + 7",
+    "        bit_cnt = [0] * 30  # <- [NEW] 統計每個位元位置 0..29 的 1 個數，AND 與 OR 操作不改變各位元總數",
+    "        for x in nums:",
+    "            for b in range(30):",
+    "                if (x >> b) & 1:",
+    "                    bit_cnt[b] += 1  # <- [NEW] 累加第 b 個位元為 1 的元素個數",
+    "        ans = 0",
+    "        for _ in range(k):",
+    "            val = 0",
+    "            for b in range(30):",
+    "                if bit_cnt[b] > 0:",
+    "                    val += 1 << b  # <- [NEW] 貪心將所有尚有剩餘的位元集中到當前數字，使平方和最大化",
+    "                    bit_cnt[b] -= 1",
+    "            ans = (ans + val * val) % MOD  # <- [NEW] 累加所組出數字的平方並對 10^9 + 7 取餘數",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxSum(self, nums: List[int], k: int) -> int:\n        MOD = 10**9 + 7\n        [[new|bit_cnt = [0] * 30|Track set-bit counts for each bit position 0..29, invariant under AND/OR operations|統計每個位元位置 0..29 的 1 個數，AND 與 OR 操作不改變各位元總數]]\n        for x in nums:\n            for b in range(30):\n                if (x >> b) & 1:\n                    [[new|bit_cnt[b] += 1|Accumulate the number of elements that have bit b set|累加第 b 個位元為 1 的元素個數]]\n        ans = 0\n        for _ in range(k):\n            val = 0\n            for b in range(30):\n                if bit_cnt[b] > 0:\n                    [[new|val += 1 << b|Greedily pack every available bit into the current number to maximize the sum of squares|貪心將所有尚有剩餘的位元集中到當前數字，使平方和最大化]]\n                    bit_cnt[b] -= 1\n            [[new|ans = (ans + val * val) % MOD|Accumulate the square of the constructed number modulo 10^9 + 7|累加所組出數字的平方並對 10^9 + 7 取餘數]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [2, 6, 5, 8],
+        "k": 2
+      },
+      "expected": 261
+    },
+    {
+      "input": {
+        "nums": [4, 5, 4, 7],
+        "k": 3
+      },
+      "expected": 90
+    },
+    {
+      "input": {
+        "nums": [1],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7],
+        "k": 2
+      },
+      "expected": 98
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7],
+        "k": 4
+      },
+      "expected": 196
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 8, 16],
+        "k": 1
+      },
+      "expected": 961
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 8, 16],
+        "k": 3
+      },
+      "expected": 961
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 8, 16],
+        "k": 5
+      },
+      "expected": 961
+    },
+    {
+      "input": {
+        "nums": [1000000000],
+        "k": 1
+      },
+      "expected": 49
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1000000000, 1000000000],
+        "k": 2
+      },
+      "expected": 98
+    },
+    {
+      "input": {
+        "nums": [536870912, 268435456, 134217728, 67108864],
+        "k": 1
+      },
+      "expected": 65192237
+    },
+    {
+      "input": {
+        "nums": [999999999, 1000000000, 500000000, 250000000],
+        "k": 3
+      },
+      "expected": 24357365
+    },
+    {
+      "input": {
+        "nums": [3, 5, 6, 9, 10, 12],
+        "k": 3
+      },
+      "expected": 675
+    },
+    {
+      "input": {
+        "nums": [1, 3, 7, 15, 31],
+        "k": 2
+      },
+      "expected": 1186
+    }
+  ]
+}

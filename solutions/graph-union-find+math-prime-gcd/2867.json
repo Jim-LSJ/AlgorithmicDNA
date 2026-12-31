@@ -1,0 +1,284 @@
+{
+  "problemId": 2867,
+  "titleSlug": "count-valid-paths-in-a-tree",
+  "title": "Count Valid Paths in a Tree",
+  "titleZh": "統計樹中的合法路徑數目",
+  "difficulty": "Hard",
+  "rating": 2428.3,
+  "contest": "Weekly Contest 364",
+  "leetcodeUrl": "https://leetcode.com/problems/count-valid-paths-in-a-tree/",
+  "officialTags": [
+    "Math",
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Number Theory",
+    "Primality Test",
+    "Sieve Theory",
+    "Prime Number Sieve"
+  ],
+  "patternIds": [
+    "graph/union-find",
+    "math/prime-gcd"
+  ],
+  "templateVariant": [
+    "patterns/graph/union-find_1.py",
+    "patterns/math/prime-gcd_1.py"
+  ],
+  "variableMapping": {
+    "n": "樹的節點總數（編號 1 到 n）",
+    "edges": "樹的無向邊串列",
+    "is_prime": "埃拉托斯特尼篩法標記各編號是否為質數的布林陣列",
+    "parent": "並查集的父節點陣列（1-indexed）",
+    "size": "每個非質數連通分量根節點所含的節點數",
+    "i": "篩法外層迴圈索引或並查集查詢與合併的節點編號",
+    "j": "篩法內層倍數標記索引或並查集合併的第二個節點編號",
+    "root_i": "第一個節點所屬集合的根節點",
+    "root_j": "第二個節點所屬集合的根節點",
+    "adj": "樹的相鄰串列",
+    "u": "邊的第一個端點編號",
+    "v": "邊的第二個端點編號或質數節點的非質數鄰居",
+    "ans": "樹中恰含一個質數節點的合法路徑總數",
+    "p": "目前作為路徑唯一質數中繼點的質數節點編號",
+    "total_comp": "目前已累計連接至質數 p 的非質數連通分量節點總數",
+    "comp_size": "單一非質數鄰居 v 所屬連通分量的節點數"
+  },
+  "complexity": {
+    "time": "O(n log log n)",
+    "space": "O(n)"
+  },
+  "summary": "先以埃拉托斯特尼篩法在 O(n log log n) 時間內標記 1 到 n 的所有質數。若將樹中所有質數節點移除，剩餘的非質數節點（合數與 1）會被切分為若干互不相連的非質數子樹；使用迭代式路徑壓縮與按大小合併的並查集，僅合併兩端皆為非質數的邊，即可求得每個非質數連通分量的節點數。接著枚舉每個質數節點 p，由於原圖是樹，p 的各個非質數鄰居必屬於彼此相異的非質數連通分量。依序走訪 p 的每個非質數鄰居 v 並取得其分量大小 comp_size，以 comp_size * (1 + total_comp) 同時累計以 p 為端點的路徑數與跨過 p 連接先前分量的路徑數，全程完全迭代、避免深鏈遞迴溢位。",
+  "entryPoint": "countPaths",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countPaths(self, n: int, edges: List[List[int]]) -> int:",
+    "        is_prime = [True] * (n + 1)",
+    "        is_prime[0:2] = [False, False]",
+    "        for i in range(2, int(n ** 0.5) + 1):",
+    "            if is_prime[i]:",
+    "                for j in range(i * i, n + 1, i):",
+    "                    is_prime[j] = False",
+    "",
+    "        parent = [i for i in range(n + 1)]  # <- [MOD] 改為 1-indexed 陣列以對應 1 到 n 的節點編號",
+    "        size = [1] * (n + 1)  # <- [NEW] 維護各非質數連通分量的節點數",
+    "",
+    "        def find(i: int) -> int:",
+    "            while parent[i] != i:  # <- [MOD] 改用迭代式路徑減半，避免深鏈觸發遞迴深度上限",
+    "                parent[i] = parent[parent[i]]",
+    "                i = parent[i]",
+    "            return i",
+    "",
+    "        def union(i: int, j: int) -> None:",
+    "            root_i = find(i)",
+    "            root_j = find(j)",
+    "            if root_i != root_j:  # <- [MOD] 按分量大小合併並累加根節點的連通分量節點數",
+    "                if size[root_i] < size[root_j]:",
+    "                    root_i, root_j = root_j, root_i",
+    "                parent[root_j] = root_i",
+    "                size[root_i] += size[root_j]",
+    "",
+    "        adj: List[List[int]] = [[] for _ in range(n + 1)]",
+    "        for u, v in edges:",
+    "            adj[u].append(v)",
+    "            adj[v].append(u)",
+    "            if not is_prime[u] and not is_prime[v]:  # <- [MOD] 僅合併兩端皆為非質數的邊，形成非質數連通分量",
+    "                union(u, v)",
+    "",
+    "        ans = 0",
+    "        for p in range(2, n + 1):",
+    "            if not is_prime[p]:",
+    "                continue",
+    "            total_comp = 0  # <- [NEW] 累計先前已走訪並連接到質數 p 的非質數分量節點總數",
+    "            for v in adj[p]:",
+    "                if not is_prime[v]:",
+    "                    comp_size = size[find(v)]",
+    "                    ans += comp_size * (1 + total_comp)  # <- [NEW] 同時計入以 p 為端點及跨過 p 連接兩非質數分量的合法路徑",
+    "                    total_comp += comp_size",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countPaths(self, n: int, edges: List[List[int]]) -> int:\n        is_prime = [True] * (n + 1)\n        is_prime[0:2] = [False, False]\n        for i in range(2, int(n ** 0.5) + 1):\n            if is_prime[i]:\n                for j in range(i * i, n + 1, i):\n                    is_prime[j] = False\n\n        [[mod|parent = [i for i in range(n + 1)]|Use 1-indexed parent array for node labels 1..n|改為 1-indexed 陣列以對應 1 到 n 的節點編號]]\n        [[new|size = [1] * (n + 1)|Track node count of each non-prime connected component|維護各非質數連通分量的節點數]]\n\n        def find(i: int) -> int:\n            [[mod|while parent[i] != i:|Use iterative path halving to prevent recursion overflow on deep chains|改用迭代式路徑減半，避免深鏈觸發遞迴深度上限]]\n                parent[i] = parent[parent[i]]\n                i = parent[i]\n            return i\n\n        def union(i: int, j: int) -> None:\n            root_i = find(i)\n            root_j = find(j)\n            [[mod|if root_i != root_j:|Union by size and accumulate component node counts at the root|按分量大小合併並累加根節點的連通分量節點數]]\n                if size[root_i] < size[root_j]:\n                    root_i, root_j = root_j, root_i\n                parent[root_j] = root_i\n                size[root_i] += size[root_j]\n\n        adj: List[List[int]] = [[] for _ in range(n + 1)]\n        for u, v in edges:\n            adj[u].append(v)\n            adj[v].append(u)\n            [[mod|if not is_prime[u] and not is_prime[v]:|Only merge edges whose both endpoints are non-prime|僅合併兩端皆為非質數的邊，形成非質數連通分量]]\n                union(u, v)\n\n        ans = 0\n        for p in range(2, n + 1):\n            if not is_prime[p]:\n                continue\n            [[new|total_comp = 0|Accumulate total non-prime nodes from previously seen components adjacent to p|累計先前已走訪並連接到質數 p 的非質數分量節點總數]]\n            for v in adj[p]:\n                if not is_prime[v]:\n                    comp_size = size[find(v)]\n                    [[new|ans += comp_size * (1 + total_comp)|Count valid paths ending at p and crossing p between distinct non-prime components|同時計入以 p 為端點及跨過 p 連接兩非質數分量的合法路徑]]\n                    total_comp += comp_size\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [1, 2],
+          [1, 3],
+          [2, 4],
+          [2, 5]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [1, 2],
+          [1, 3],
+          [2, 4],
+          [3, 5],
+          [3, 6]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": []
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [1, 2]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [1, 2],
+          [2, 3]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [1, 2],
+          [1, 3]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [2, 1],
+          [2, 3],
+          [2, 4]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [4, 1],
+          [4, 2],
+          [4, 3]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [2, 1],
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [2, 6],
+          [2, 7]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [1, 5],
+          [1, 6],
+          [1, 7]
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "n": 8,
+        "edges": [
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5],
+          [5, 6],
+          [6, 7],
+          [7, 8]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "n": 9,
+        "edges": [
+          [1, 4],
+          [4, 2],
+          [2, 3],
+          [3, 5],
+          [5, 7],
+          [7, 6],
+          [6, 8],
+          [8, 9]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 10,
+        "edges": [
+          [1, 4],
+          [4, 6],
+          [6, 2],
+          [2, 8],
+          [8, 9],
+          [9, 10],
+          [10, 3],
+          [3, 5],
+          [5, 7]
+        ]
+      },
+      "expected": 18
+    },
+    {
+      "input": {
+        "n": 12,
+        "edges": [
+          [1, 2],
+          [1, 4],
+          [2, 3],
+          [2, 6],
+          [4, 5],
+          [4, 8],
+          [6, 7],
+          [6, 9],
+          [8, 10],
+          [9, 11],
+          [10, 12]
+        ]
+      },
+      "expected": 26
+    }
+  ]
+}

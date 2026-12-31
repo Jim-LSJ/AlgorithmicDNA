@@ -1,0 +1,172 @@
+{
+  "problemId": 2876,
+  "titleSlug": "count-visited-nodes-in-a-directed-graph",
+  "title": "Count Visited Nodes in a Directed Graph",
+  "titleZh": "有向圖訪問計數",
+  "difficulty": "Hard",
+  "rating": 2209.9,
+  "contest": "Weekly Contest 365",
+  "leetcodeUrl": "https://leetcode.com/problems/count-visited-nodes-in-a-directed-graph/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Depth-First Search",
+    "Graph Theory",
+    "Topological Sort",
+    "Memoization",
+    "Kosaraju's Algorithm",
+    "Tarjan's SCC Algorithm"
+  ],
+  "patternIds": [
+    "graph/topo-sort"
+  ],
+  "templateVariant": "patterns/graph/topo-sort_1.py",
+  "variableMapping": {
+    "edges": "有向邊陣列，edges[i] 表示從節點 i 指向的下一個節點索引",
+    "n": "有向圖中的節點總數",
+    "in_degree": "入度陣列，記錄指向各節點且尚未被剝除的有向邊數量",
+    "order": "依拓撲順序收集的非環樹枝節點清單",
+    "queue": "雙端佇列，存放目前入度歸零且可剝除的節點",
+    "curr_node": "目前正在處理或走訪的節點索引",
+    "next_node": "目前節點沿唯一有向邊指向的下游節點索引",
+    "ans": "答案陣列，記錄從各節點出發可造訪的不同節點數",
+    "i": "掃描殘留環節點時使用的迴圈索引",
+    "cycle": "暫存當前走訪之有向環內所有節點的清單",
+    "cycle_len": "當前有向環包含的節點總數",
+    "node": "寫入環長答案時走訪環上各節點的索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "套用 Kahn's Algorithm 拓撲排序模板（topo-sort_1.py），將每個節點出度恰為 1 的有向函式圖（基環內向樹森林）拆解為有向環與附掛於環上的樹枝節點。首先統計各節點入度，並從入度為 0 的節點出發進行 BFS 剝除所有非環節點，同時依剝除順序記錄至 order 清單。拓撲剝除完成後，所有入度仍大於 0 的節點必位於彼此不相交的有向環上，因此逐一迭代走訪每個殘留有向環，將該環上所有節點的答案設為環長 cycle_len。接著依逆拓撲順序走訪 order 中的非環節點，由於下游節點 next_node = edges[curr_node] 的答案必然已先算妥，直接以 ans[curr_node] = ans[next_node] + 1 遞推即可。全程採純迭代實作，時間與空間複雜度皆為 O(n)，可避免大規模鏈狀圖的遞迴深度溢位問題。",
+  "entryPoint": "countVisitedNodes",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countVisitedNodes(self, edges: List[int]) -> List[int]:",
+    "        n = len(edges)",
+    "        in_degree = [0] * n",
+    "        for next_node in edges:",
+    "            in_degree[next_node] += 1",
+    "",
+    "        order = []",
+    "        queue = deque(i for i in range(n) if in_degree[i] == 0)",
+    "        while queue:",
+    "            curr_node = queue.popleft()",
+    "            order.append(curr_node)",
+    "            next_node = edges[curr_node]  # <- [MOD] 沿函式圖中每個節點唯一的有向邊前往下一個節點",
+    "            in_degree[next_node] -= 1",
+    "            if in_degree[next_node] == 0:",
+    "                queue.append(next_node)",
+    "",
+    "        ans = [0] * n",
+    "        for i in range(n):",
+    "            if in_degree[i] == 0:",
+    "                continue",
+    "            cycle = []",
+    "            curr_node = i",
+    "            while in_degree[curr_node] > 0:  # <- [NEW] 走訪拓撲剝除後殘留的每個有向環並收集環上節點",
+    "                in_degree[curr_node] = 0",
+    "                cycle.append(curr_node)",
+    "                curr_node = edges[curr_node]",
+    "            cycle_len = len(cycle)",
+    "            for node in cycle:",
+    "                ans[node] = cycle_len  # <- [NEW] 將環的長度設為該環上所有節點的造訪節點數",
+    "",
+    "        for curr_node in reversed(order):  # <- [NEW] 依逆拓撲順序處理先前剝除的非環樹枝節點",
+    "            next_node = edges[curr_node]",
+    "            ans[curr_node] = ans[next_node] + 1  # <- [NEW] 由指向之下游節點答案加一遞推目前節點的造訪數",
+    "",
+    "        return ans  # <- [MOD] 回傳從各節點出發所能造訪的不同節點數量陣列"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def countVisitedNodes(self, edges: List[int]) -> List[int]:\n        n = len(edges)\n        in_degree = [0] * n\n        for next_node in edges:\n            in_degree[next_node] += 1\n\n        order = []\n        queue = deque(i for i in range(n) if in_degree[i] == 0)\n        while queue:\n            curr_node = queue.popleft()\n            order.append(curr_node)\n            [[mod|next_node = edges[curr_node]|Follow the unique outgoing edge in the functional graph|沿函式圖中每個節點唯一的有向邊前往下一個節點]]\n            in_degree[next_node] -= 1\n            if in_degree[next_node] == 0:\n                queue.append(next_node)\n\n        ans = [0] * n\n        for i in range(n):\n            if in_degree[i] == 0:\n                continue\n            cycle = []\n            curr_node = i\n            [[new|while in_degree[curr_node] > 0:|Trace each remaining directed cycle after topological peeling|走訪拓撲剝除後殘留的每個有向環並收集環上節點]]\n                in_degree[curr_node] = 0\n                cycle.append(curr_node)\n                curr_node = edges[curr_node]\n            cycle_len = len(cycle)\n            for node in cycle:\n                [[new|ans[node] = cycle_len|Assign the cycle length to every node on the cycle|將環的長度設為該環上所有節點的造訪節點數]]\n\n        [[new|for curr_node in reversed(order):|Process peeled non-cycle nodes in reverse topological order|依逆拓撲順序處理先前剝除的非環樹枝節點]]\n            next_node = edges[curr_node]\n            [[new|ans[curr_node] = ans[next_node] + 1|Accumulate visited count from the downstream node by adding one|由指向之下游節點答案加一遞推目前節點的造訪數]]\n\n        [[mod|return ans|Return the visited node counts for all starting nodes|回傳從各節點出發所能造訪的不同節點數量陣列]]\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [1, 2, 0, 0]
+      },
+      "expected": [3, 3, 3, 4]
+    },
+    {
+      "input": {
+        "edges": [1, 2, 3, 4, 0]
+      },
+      "expected": [5, 5, 5, 5, 5]
+    },
+    {
+      "input": {
+        "edges": [1, 0]
+      },
+      "expected": [2, 2]
+    },
+    {
+      "input": {
+        "edges": [1, 0, 3, 2]
+      },
+      "expected": [2, 2, 2, 2]
+    },
+    {
+      "input": {
+        "edges": [1, 0, 3, 4, 2]
+      },
+      "expected": [2, 2, 3, 3, 3]
+    },
+    {
+      "input": {
+        "edges": [1, 2, 3, 4, 5, 4]
+      },
+      "expected": [6, 5, 4, 3, 2, 2]
+    },
+    {
+      "input": {
+        "edges": [1, 2, 3, 4, 5, 3]
+      },
+      "expected": [6, 5, 4, 3, 3, 3]
+    },
+    {
+      "input": {
+        "edges": [1, 0, 0, 2, 3, 4]
+      },
+      "expected": [2, 2, 3, 4, 5, 6]
+    },
+    {
+      "input": {
+        "edges": [1, 0, 0, 0, 1, 1]
+      },
+      "expected": [2, 2, 3, 3, 3, 3]
+    },
+    {
+      "input": {
+        "edges": [1, 2, 0, 0, 3, 3, 4, 1]
+      },
+      "expected": [3, 3, 3, 4, 5, 5, 6, 4]
+    },
+    {
+      "input": {
+        "edges": [1, 0, 0, 2, 5, 6, 4, 4, 7]
+      },
+      "expected": [2, 2, 3, 4, 3, 3, 3, 4, 5]
+    },
+    {
+      "input": {
+        "edges": [3, 5, 0, 1, 2, 4]
+      },
+      "expected": [6, 6, 6, 6, 6, 6]
+    },
+    {
+      "input": {
+        "edges": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10]
+      },
+      "expected": [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 2]
+    },
+    {
+      "input": {
+        "edges": [1, 2, 3, 0, 0, 1, 2, 3, 4, 8]
+      },
+      "expected": [4, 4, 4, 4, 5, 5, 5, 5, 6, 7]
+    }
+  ]
+}

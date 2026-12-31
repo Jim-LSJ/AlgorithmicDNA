@@ -1,0 +1,244 @@
+{
+  "problemId": 2858,
+  "titleSlug": "minimum-edge-reversals-so-every-node-is-reachable",
+  "title": "Minimum Edge Reversals So Every Node Is Reachable",
+  "titleZh": "可以到達每一個節點的最少邊反轉次數",
+  "difficulty": "Hard",
+  "rating": 2294.8,
+  "contest": "Biweekly Contest 113",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-edge-reversals-so-every-node-is-reachable/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Depth-First Search",
+    "Breadth-First Search",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "n": "樹的節點總數（編號 0 至 n - 1）",
+    "edges": "有向邊清單，每筆 [u, v] 代表由 u 指向 v 的有向邊",
+    "graph": "帶權無向鄰接表，graph[node] 儲存 (neighbor, cost)，0 表示原方向、1 表示需反轉，對應模板中的 graph",
+    "u": "建圖時遍歷有向邊的起點節點",
+    "v": "建圖時遍歷有向邊的終點節點",
+    "res": "結果陣列，res[i] 表示以節點 i 為起點可到達其餘所有節點的最少邊反轉次數",
+    "visited": "走訪標記布林陣列，避免重複拜訪已走過的節點，對應模板中的 visited",
+    "stack": "顯式堆疊，以迭代方式執行深度優先搜尋以避免鏈狀樹觸發遞迴深度上限",
+    "order": "依父節點優先順序記錄的有向邊清單 (node, neighbor, cost)，供第二趟換根線性推導，對應模板中的 order",
+    "node": "當前從堆疊取出或換根轉移中的父節點編號，對應模板中的 node",
+    "neighbor": "當前節點在鄰接表中的相鄰子節點編號，對應模板中的 neighbor",
+    "cost": "由 node 走向 neighbor 所需的反轉代價（0 為順向、1 為逆向需反轉）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為經典兩趟式換根樹狀動態規劃（Rerooting Tree DP）。因為將所有有向邊視為無向後構成一棵樹，任意兩節點間皆只有唯一簡單路徑，故以節點 i 為起點到達所有節點的最少反轉次數，等價於將樹以 i 為根時，所有方向指向根節點的邊數總和。建圖時對每條有向邊 [u, v] 在無向鄰接表 graph 中加入順向邊 (v, 0) 與逆向邊 (u, 1)。第一趟以節點 0 為根，使用顯式堆疊 stack 進行迭代深度優先搜尋（避免 n = 10^5 的鏈狀樹觸發遞迴深度上限），累加所有父往子邊的代價得到 res[0]，並將走訪到的邊 (node, neighbor, cost) 依父先於子的拓撲順序存入 order。第二趟依序遍歷 order 執行換根轉移：當根從 node 移至相鄰子節點 neighbor 時，只有這條邊的所需方向會翻轉，其餘所有邊的相對方向皆不變；若原邊順向（cost == 0），換根後需多反轉 1 次（+1），若原邊逆向（cost == 1），換根後可少反轉 1 次（-1）。每個節點與每條邊各被處理常數次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "minEdgeReversals",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minEdgeReversals(self, n: int, edges: List[List[int]]) -> List[int]:",
+    "        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append((v, 0))  # <- [NEW] 原有向邊 u -> v 順向通行，反轉代價為 0",
+    "            graph[v].append((u, 1))  # <- [NEW] 逆向走 v -> u 需反轉此邊，反轉代價為 1",
+    "",
+    "        res = [0] * n",
+    "        visited = [False] * n",
+    "        visited[0] = True",
+    "        stack = [0]  # <- [MOD] 改用顯式堆疊實作迭代 DFS，避免鏈狀樹（n = 10^5）觸發遞迴深度上限",
+    "        order: List[Tuple[int, int, int]] = []",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            for neighbor, cost in graph[node]:",
+    "                if not visited[neighbor]:",
+    "                    visited[neighbor] = True",
+    "                    res[0] += cost  # <- [NEW] 第一趟累加所有由根節點 0 向外走訪時的逆向邊代價，求得節點 0 的答案",
+    "                    order.append((node, neighbor, cost))  # <- [MOD] 依父先於子順序記錄邊與代價，供第二趟換根線性推導",
+    "                    stack.append(neighbor)",
+    "",
+    "        for node, neighbor, cost in order:",
+    "            res[neighbor] = res[node] + (1 if cost == 0 else -1)  # <- [NEW] 換根轉移：移至 neighbor 時僅此邊方向翻轉，原順向加 1、原逆向減 1",
+    "",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def minEdgeReversals(self, n: int, edges: List[List[int]]) -> List[int]:\n        graph: List[List[Tuple[int, int]]] = [[] for _ in range(n)]\n        for u, v in edges:\n            [[new|graph[u].append((v, 0))|Add original directed edge u -> v with reversal cost 0|原有向邊 u -> v 順向通行，反轉代價為 0]]\n            [[new|graph[v].append((u, 1))|Add reverse edge v -> u with reversal cost 1|逆向走 v -> u 需反轉此邊，反轉代價為 1]]\n\n        res = [0] * n\n        visited = [False] * n\n        visited[0] = True\n        [[mod|stack = [0]|Use explicit stack for iterative DFS to stay recursion-safe on 10^5 chains|改用顯式堆疊實作迭代 DFS，避免鏈狀樹（n = 10^5）觸發遞迴深度上限]]\n        order: List[Tuple[int, int, int]] = []\n        while stack:\n            node = stack.pop()\n            for neighbor, cost in graph[node]:\n                if not visited[neighbor]:\n                    visited[neighbor] = True\n                    [[new|res[0] += cost|Pass 1: sum reversal costs along all outward edges from root 0|第一趟累加所有由根節點 0 向外走訪時的逆向邊代價，求得節點 0 的答案]]\n                    [[mod|order.append((node, neighbor, cost))|Record parent-before-child edges with costs for linear rerooting pass|依父先於子順序記錄邊與代價，供第二趟換根線性推導]]\n                    stack.append(neighbor)\n\n        for node, neighbor, cost in order:\n            [[new|res[neighbor] = res[node] + (1 if cost == 0 else -1)|Pass 2 reroot transition: moving root across edge flips only its cost (+1 if 0 else -1)|換根轉移：移至 neighbor 時僅此邊方向翻轉，原順向加 1、原逆向減 1]]\n\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [2, 0],
+          [2, 1],
+          [1, 3]
+        ]
+      },
+      "expected": [1, 1, 0, 2]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [1, 2],
+          [2, 0]
+        ]
+      },
+      "expected": [2, 0, 1]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [0, 1]
+        ]
+      },
+      "expected": [0, 1]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [1, 0]
+        ]
+      },
+      "expected": [1, 0]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ]
+      },
+      "expected": [0, 1, 1, 1, 1]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [1, 0],
+          [2, 0],
+          [3, 0],
+          [4, 0]
+        ]
+      },
+      "expected": [4, 3, 3, 3, 3]
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [2, 0],
+          [1, 2],
+          [2, 3],
+          [4, 2],
+          [5, 2]
+        ]
+      },
+      "expected": [4, 2, 3, 4, 2, 2]
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5]
+        ]
+      },
+      "expected": [0, 1, 2, 3, 4, 5]
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [1, 0],
+          [2, 1],
+          [3, 2],
+          [4, 3],
+          [5, 4]
+        ]
+      },
+      "expected": [5, 4, 3, 2, 1, 0]
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 1],
+          [2, 1],
+          [2, 3],
+          [4, 3],
+          [4, 5]
+        ]
+      },
+      "expected": [2, 3, 2, 3, 2, 3]
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [2, 5],
+          [2, 6]
+        ]
+      },
+      "expected": [0, 1, 1, 2, 2, 2, 2]
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [1, 0],
+          [0, 2],
+          [3, 1],
+          [1, 4],
+          [2, 5],
+          [6, 2]
+        ]
+      },
+      "expected": [3, 2, 4, 1, 3, 5, 3]
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [0, 3],
+          [3, 1],
+          [2, 3],
+          [1, 4],
+          [5, 2]
+        ]
+      },
+      "expected": [2, 4, 2, 3, 5, 1]
+    },
+    {
+      "input": {
+        "n": 8,
+        "edges": [
+          [4, 0],
+          [4, 1],
+          [1, 2],
+          [3, 2],
+          [5, 4],
+          [5, 6],
+          [7, 5]
+        ]
+      },
+      "expected": [4, 4, 5, 4, 3, 2, 3, 1]
+    }
+  ]
+}
