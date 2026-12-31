@@ -1,0 +1,217 @@
+{
+  "problemId": 2911,
+  "titleSlug": "minimum-changes-to-make-k-semi-palindromes",
+  "title": "Minimum Changes to Make K Semi-palindromes",
+  "titleZh": "得到 K 個半迴文串的最少修改次數",
+  "difficulty": "Hard",
+  "rating": 2607.9,
+  "contest": "Weekly Contest 368",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-changes-to-make-k-semi-palindromes/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的原始字串",
+    "k": "要分割成的半迴文子字串段數",
+    "n": "字串 s 的長度",
+    "divs": "各子字串長度的真因數列表，divs[length] 儲存所有滿足 1 <= d < length 且整除 length 的週期 d",
+    "d": "枚舉的半迴文週期真因數",
+    "length": "目前預處理或計算代價的子字串長度",
+    "cost": "二維代價矩陣，cost[i][j] 表示將 s[i..j] 改為半迴文串的最少修改次數",
+    "i": "子字串左端點索引，或動態規劃中目前處理的前綴長度",
+    "j": "子字串右端點索引，或動態規劃中前一段結尾的分割索引",
+    "best": "目前找到的最少字元修改次數",
+    "changes": "在固定週期 d 下累計的字元不匹配次數",
+    "r": "模 d 同餘群組的起始偏移量",
+    "left": "同餘群組內雙指標比對的左索引",
+    "right": "同餘群組內雙指標比對的右索引",
+    "inf": "表示不可達狀態的上限哨兵值（n + 1）",
+    "dp": "滾動一維動態規劃陣列，dp[i] 表示前綴 s[:i] 分割成目前段數的最少修改次數",
+    "p": "目前枚舉的分割段數（1 <= p <= k）",
+    "new_dp": "本輪段數 p 轉移後的新一維動態規劃陣列",
+    "cand": "由前綴 s[:j] 接上子字串 s[j..i-1] 的候選修改總次數"
+  },
+  "complexity": {
+    "time": "O(n^3 * log n)",
+    "space": "O(n^2)"
+  },
+  "summary": "題目要求將字串 s 分割為 k 個非空子字串，使每個子字串改為半迴文串所需的總字元修改次數最少。由於長度為 1 的字串不存在真因數，每個半迴文子字串的長度至少為 2。本演算法分為三個階段：第一階段利用倍數篩法預計算所有長度 2..n 的真因數列表 divs[length]（1 <= d < length 且 d 整除 length）；第二階段預計算二維代價矩陣 cost[i][j]，針對每個長度至少為 2 的子字串 s[i..j]，枚舉其長度的每個真因數 d，將索引依模 d 同餘分為 d 個群組，各群組內部以雙指標由兩端向中間比對累計不匹配次數，取所有真因數中的最小值（若已達 0 則提早結束）；第三階段進行分割型動態規劃，定義 dp[p][i] 為將前綴 s[:i] 分割為 p 個半迴文子字串的最少修改次數，並使用滾動一維陣列 dp 壓縮空間。每輪段數 p 從 1 到 k，枚舉合法前綴長度 i（2p <= i <= n - 2(k - p)）與前一段結尾索引 j（2(p - 1) <= j <= i - 2），以 new_dp[i] = min(dp[j] + cost[j][i - 1]) 完成狀態轉移，最終回傳 dp[n]。預計算代價矩陣的緊確時間複雜度為 O(n^2 * sigma_0)（保守上界 O(n^3 * log n)），分割動態規劃為 O(k * n^2)，整體時間複雜度為 O(n^3 * log n)（緊確界 O(n^2 * sigma_0 + k * n^2)）；儲存代價矩陣 cost 佔 O(n^2) 空間，動態規劃滾動陣列僅佔 O(n) 空間，總空間複雜度為 O(n^2)。",
+  "entryPoint": "minimumChanges",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumChanges(self, s: str, k: int) -> int:",
+    "        n = len(s)",
+    "        divs: List[List[int]] = [[] for _ in range(n + 1)]",
+    "        for d in range(1, n):",
+    "            for length in range(2 * d, n + 1, d):",
+    "                divs[length].append(d)  # <- [NEW] 以倍數篩法預計算各長度的所有真因數",
+    "",
+    "        cost = [[0] * n for _ in range(n)]",
+    "        for i in range(n):",
+    "            for j in range(i + 1, n):",
+    "                length = j - i + 1",
+    "                best = length",
+    "                for d in divs[length]:",
+    "                    changes = 0",
+    "                    for r in range(d):",
+    "                        left = i + r",
+    "                        right = j - d + 1 + r  # <- [NEW] 計算同餘群組 r 的最右端對應索引",
+    "                        while left < right:",
+    "                            if s[left] != s[right]:",
+    "                                changes += 1",
+    "                            left += d",
+    "                            right -= d",
+    "                    if changes < best:",
+    "                        best = changes  # <- [NEW] 更新此子字串在各真因數下的最少修改次數",
+    "                        if best == 0:",
+    "                            break",
+    "                cost[i][j] = best  # <- [NEW] 記錄將 s[i..j] 轉為半迴文串的最小代價",
+    "",
+    "        inf = n + 1",
+    "        dp = [inf] * (n + 1)",
+    "        dp[0] = 0",
+    "        for p in range(1, k + 1):",
+    "            new_dp = [inf] * (n + 1)  # <- [NEW] 建立滾動陣列儲存分割為 p 段的最少修改次數",
+    "            for i in range(2 * p, n - 2 * (k - p) + 1):",
+    "                best = inf",
+    "                for j in range(2 * (p - 1), i - 1):",
+    "                    cand = dp[j] + cost[j][i - 1]  # <- [NEW] 枚舉最後一段起點 j 計算分割轉移代價",
+    "                    if cand < best:",
+    "                        best = cand",
+    "                new_dp[i] = best",
+    "            dp = new_dp  # <- [NEW] 滾動更新 DP 狀態進入下一段數",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumChanges(self, s: str, k: int) -> int:\n        n = len(s)\n        divs: List[List[int]] = [[] for _ in range(n + 1)]\n        for d in range(1, n):\n            for length in range(2 * d, n + 1, d):\n                [[new|divs[length].append(d)|Precompute all proper divisors for each substring length via sieve|以倍數篩法預計算各長度的所有真因數]]\n\n        cost = [[0] * n for _ in range(n)]\n        for i in range(n):\n            for j in range(i + 1, n):\n                length = j - i + 1\n                best = length\n                for d in divs[length]:\n                    changes = 0\n                    for r in range(d):\n                        left = i + r\n                        [[new|right = j - d + 1 + r|Compute the rightmost index of residue class r modulo d|計算同餘群組 r 的最右端對應索引]]\n                        while left < right:\n                            if s[left] != s[right]:\n                                changes += 1\n                            left += d\n                            right -= d\n                    if changes < best:\n                        [[new|best = changes|Update minimum changes for substring across all proper divisors|更新此子字串在各真因數下的最少修改次數]]\n                        if best == 0:\n                            break\n                [[new|cost[i][j] = best|Store minimum cost to make substring s[i..j] a semi-palindrome|記錄將 s[i..j] 轉為半迴文串的最小代價]]\n\n        inf = n + 1\n        dp = [inf] * (n + 1)\n        dp[0] = 0\n        for p in range(1, k + 1):\n            [[new|new_dp = [inf] * (n + 1)|Allocate rolling 1D DP array for partitioning into p semi-palindromes|建立滾動陣列儲存分割為 p 段的最少修改次數]]\n            for i in range(2 * p, n - 2 * (k - p) + 1):\n                best = inf\n                for j in range(2 * (p - 1), i - 1):\n                    [[new|cand = dp[j] + cost[j][i - 1]|Try starting the p-th semi-palindrome at index j|枚舉最後一段起點 j 計算分割轉移代價]]\n                    if cand < best:\n                        best = cand\n                new_dp[i] = best\n            [[new|dp = new_dp|Advance rolling DP state to the next partition count|滾動更新 DP 狀態進入下一段數]]\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcac",
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcdef",
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aabbaa",
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aa",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "ab",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcabc",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abcde",
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abcdefg",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abacaba",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abababab",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abcabcabc",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abcabcdef",
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcdefghijkl",
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "abcdefghijkl",
+        "k": 6
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "aabbccddeeff",
+        "k": 6
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "abcabxdefdey",
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "acba",
+        "k": 1
+      },
+      "expected": 1
+    }
+  ]
+}
