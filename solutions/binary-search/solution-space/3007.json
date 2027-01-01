@@ -1,0 +1,171 @@
+{
+  "problemId": 3007,
+  "titleSlug": "maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k",
+  "title": "Maximum Number That Sum of the Prices Is Less Than or Equal to K",
+  "titleZh": "價值和小於等於 K 的最大數字",
+  "difficulty": "Medium",
+  "rating": 2258.0,
+  "contest": "Weekly Contest 380",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/",
+  "officialTags": [
+    "Math",
+    "Binary Search",
+    "Dynamic Programming",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_2.py",
+  "variableMapping": {
+    "k": "累計價值和的上限",
+    "x": "計入價值的 1-indexed 位元間隔步長（統計第 x、2x、3x... 位）",
+    "is_feasible": "可行性驗算函式，檢查 1 到 num 的累計價值和是否小於等於 k",
+    "num": "當前驗算的候選最大正整數",
+    "total": "1 到 num 在所有指定位元位置的 1 位元累計總數",
+    "bit": "目前統計的 1-indexed 位元位置（依序為 x、2x、3x...）",
+    "half": "第 bit 位元單一週期內連續 0 或連續 1 的長度，即 2^(bit - 1)",
+    "period": "第 bit 位元在非負整數序列中的完整週期長度，即 2^bit",
+    "full_cycles": "0 到 num（共 num + 1 個數）所包含的完整週期數",
+    "rem": "扣除完整週期後剩餘的數字個數",
+    "low": "答案搜尋下界 1（因 k 至少為 1，數字 1 必然合法）",
+    "high": "答案搜尋安全上界 (k + 1) << x（此處僅第 x 位元的累計值即超過 k）",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於首個不可行整數",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分搜尋測試的候選整數"
+  },
+  "complexity": {
+    "time": "O((log k + x)^2 / x)",
+    "space": "O(1)"
+  },
+  "summary": "由於每個正整數的價值皆為非負整數，1 到 num 的累計價值和隨 num 單調遞增，因此可行性（累計價值和 <= k）具備單調性，可套用最大化可行解二分搜尋（solution-space_2）。每次驗算 is_feasible(num) 時，逐一統計第 bit = x, 2x, 3x... 個（1-indexed）二進位位元在 0 到 num（共 num + 1 個整數）中出現 1 的次數：該位元以 period = 2^bit 為週期，前半段 half = 2^(bit - 1) 個為 0、後半段 half 個為 1，故貢獻為 ((num + 1) // period) * half + max(0, (num + 1) % period - half)，累計超過 k 時可提早回傳 False。搜尋上界取 high = (k + 1) << x，此時光第 x 位元的累計貢獻即至少為 (k + 1) * 2^(x - 1) > k，足以涵蓋 k = 10^15、x = 8 的極端測資。半開區間 [left, right) 收斂後回傳 left - 1。時間複雜度為 O((log k + x)^2 / x)，空間複雜度為 O(1)。",
+  "entryPoint": "findMaximumNumber",
+  "devPreview": [
+    "class Solution:",
+    "    def findMaximumNumber(self, k: int, x: int) -> int:",
+    "        def is_feasible(num: int) -> bool:  # <- [NEW] 可行性驗算：檢查 1 到 num 的累計價值和是否不超過 k",
+    "            total = 0",
+    "            bit = x",
+    "            while (1 << (bit - 1)) <= num:  # <- [NEW] 依序枚舉 num 二進位範圍內的第 x、2x、3x... 個 1-indexed 位元位置",
+    "                half = 1 << (bit - 1)",
+    "                period = half << 1",
+    "                full_cycles = (num + 1) // period",
+    "                rem = (num + 1) % period",
+    "                total += full_cycles * half + max(0, rem - half)  # <- [NEW] 利用週期 2^bit 計算 0 到 num 在第 bit 位元為 1 的總次數",
+    "                if total > k:",
+    "                    return False",
+    "                bit += x",
+    "            return total <= k",
+    "",
+    "        low, high = 1, (k + 1) << x  # <- [MOD] 設定搜尋區間為下界 1 至安全上界 (k + 1) << x",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                left = mid + 1",
+    "            else:",
+    "                right = mid",
+    "        return left - 1"
+  ],
+  "annotatedCode": "class Solution:\n    def findMaximumNumber(self, k: int, x: int) -> int:\n        [[new|def is_feasible(num: int) -> bool:|Feasibility check: whether accumulated price of 1..num is at most k|可行性驗算：檢查 1 到 num 的累計價值和是否不超過 k]]\n            total = 0\n            bit = x\n            [[new|while (1 << (bit - 1)) <= num:|Enumerate 1-indexed bit positions x, 2x, 3x, ... within num's binary width|依序枚舉 num 二進位範圍內的第 x、2x、3x... 個 1-indexed 位元位置]]\n                half = 1 << (bit - 1)\n                period = half << 1\n                full_cycles = (num + 1) // period\n                rem = (num + 1) % period\n                [[new|total += full_cycles * half + max(0, rem - half)|Count set bits at position bit across 0..num using period 2^bit|利用週期 2^bit 計算 0 到 num 在第 bit 位元為 1 的總次數]]\n                if total > k:\n                    return False\n                bit += x\n            return total <= k\n\n        [[mod|low, high = 1, (k + 1) << x|Set search bounds from 1 to safe upper bound (k + 1) << x|設定搜尋區間為下界 1 至安全上界 (k + 1) << x]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                left = mid + 1\n            else:\n                right = mid\n        return left - 1\n",
+  "testCases": [
+    {
+      "input": {
+        "k": 9,
+        "x": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "k": 7,
+        "x": 2
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "k": 1,
+        "x": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "k": 1,
+        "x": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "k": 1,
+        "x": 8
+      },
+      "expected": 128
+    },
+    {
+      "input": {
+        "k": 2,
+        "x": 8
+      },
+      "expected": 129
+    },
+    {
+      "input": {
+        "k": 10,
+        "x": 3
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "k": 100,
+        "x": 4
+      },
+      "expected": 153
+    },
+    {
+      "input": {
+        "k": 3278539330613,
+        "x": 5
+      },
+      "expected": 851568447023
+    },
+    {
+      "input": {
+        "k": 1000000000,
+        "x": 3
+      },
+      "expected": 227669931
+    },
+    {
+      "input": {
+        "k": 1000000000000,
+        "x": 6
+      },
+      "expected": 334825997460
+    },
+    {
+      "input": {
+        "k": 1000000000000000,
+        "x": 1
+      },
+      "expected": 44470852534271
+    },
+    {
+      "input": {
+        "k": 1000000000000000,
+        "x": 7
+      },
+      "expected": 320446066360319
+    },
+    {
+      "input": {
+        "k": 1000000000000000,
+        "x": 8
+      },
+      "expected": 343778878348159
+    }
+  ]
+}
