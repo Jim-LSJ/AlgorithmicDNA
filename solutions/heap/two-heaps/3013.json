@@ -1,0 +1,341 @@
+{
+  "problemId": 3013,
+  "titleSlug": "divide-an-array-into-subarrays-with-minimum-cost-ii",
+  "title": "Divide an Array Into Subarrays With Minimum Cost II",
+  "titleZh": "將陣列分成最小總代價的子陣列 II",
+  "difficulty": "Hard",
+  "rating": 2540.4,
+  "contest": "Biweekly Contest 122",
+  "leetcodeUrl": "https://leetcode.com/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sliding Window",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "heap/two-heaps"
+  ],
+  "templateVariant": "patterns/heap/two-heaps_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列，其中 nums[0] 必為第一個子陣列的起點代價",
+    "k": "需切分出的連續子陣列總數",
+    "dist": "第 k 個子陣列起點與第 2 個子陣列起點之間允許的最大索引差",
+    "need": "在長度為 dist + 1 的滑動視窗內需挑出的最小元素個數（即 k - 1）",
+    "small": "最大堆積（以負值儲存），維護目前視窗中最小的 need 個有效元素，對應雙堆積模板中的 self.small",
+    "large": "最小堆積，維護目前視窗中其餘較大的有效元素，對應雙堆積模板中的 self.large",
+    "delayed": "雜湊表，記錄已滑出視窗但尚未從堆積頂端實際彈出的延遲刪除次數",
+    "small_size": "最大堆積 small 中尚未被標記刪除的有效元素個數",
+    "small_sum": "最大堆積 small 中所有有效元素的總和",
+    "window": "滑動視窗的固定長度（即 dist + 1）",
+    "ans": "目前找到的最小總代價（nums[0] 加上最佳視窗的 small_sum）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "因為第一個子陣列必定以 nums[0] 開頭，題目等價於從 nums[1:] 中選出 k - 1 個起點索引，使得最大索引與最小索引之差不超過 dist，亦即所有被選元素皆落在 nums[1:] 中某個長度為 window = dist + 1 的固定滑動視窗內，並求視窗內最小 need = k - 1 個元素的最小總和。採用雙堆積（Two Heaps）搭配延遲刪除（Lazy Deletion）動態維護滑動視窗：以最大堆積 small（存入負值）保存目前視窗最小的 need 個有效元素，同時維護有效計數 small_size 與總和 small_sum，其餘視窗元素則放入最小堆積 large。當舊元素滑出視窗時，於雜湊表 delayed 累計待刪除次數，若該元素小於等於 -small[0] 則扣減 small_size 與 small_sum，並在命中堆積頂端時立即透過 prune(heap, is_small) 清除過期元素；每次插入或刪除後呼叫 balance() 讓 small_size 維持等於 need，並確保兩堆積頂端皆為有效元素。初始先載入 nums[1..window] 並計算初始答案 nums[0] + small_sum，再逐一向右滑動插入 nums[i] 並延遲刪除 nums[i - window] 更新最小值。每個元素最多進出堆積各兩次，時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "minimumCost",
+  "devPreview": [
+    "import heapq",
+    "from collections import defaultdict  # <- [NEW] 引入 defaultdict 以記錄待延遲刪除元素的計數",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumCost(self, nums: List[int], k: int, dist: int) -> int:  # <- [MOD] 將模板的資料流中位數類別改寫為滑動視窗前 k - 1 小總和函式",
+    "        need = k - 1  # <- [NEW] 除去必選的 nums[0] 後，每個視窗內仍需選出 k - 1 個最小元素",
+    "        small: List[int] = []  # max-heap (store negated values)",
+    "        large: List[int] = []  # min-heap",
+    "        delayed: Dict[int, int] = defaultdict(int)  # <- [NEW] 記錄已離開視窗但尚未從堆積彈出的延遲刪除次數",
+    "        small_size = 0  # <- [NEW] 追蹤最大堆積 small 內的有效元素數量",
+    "        small_sum = 0  # <- [NEW] 即時維護最大堆積 small 內所有有效元素的總和",
+    "",
+    "        def prune(heap: List[int], is_small: bool) -> None:  # <- [NEW] 延遲刪除輔助函式：持續彈出堆積頂端已過期的元素",
+    "            while heap:",
+    "                val = -heap[0] if is_small else heap[0]",
+    "                if delayed[val] > 0:",
+    "                    delayed[val] -= 1",
+    "                    if delayed[val] == 0:",
+    "                        del delayed[val]",
+    "                    heapq.heappop(heap)",
+    "                else:",
+    "                    break",
+    "",
+    "        def balance() -> None:  # <- [NEW] 依據 need 調整兩堆積的有效大小、同步更新 small_sum 並清理頂端",
+    "            nonlocal small_size, small_sum",
+    "            while small_size > need:",
+    "                val = -heapq.heappop(small)",
+    "                small_size -= 1",
+    "                small_sum -= val",
+    "                heapq.heappush(large, val)",
+    "                prune(small, True)",
+    "            while small_size < need and large:",
+    "                val = heapq.heappop(large)",
+    "                heapq.heappush(small, -val)",
+    "                small_size += 1",
+    "                small_sum += val",
+    "                prune(large, False)",
+    "",
+    "        def insert(val: int) -> None:  # <- [MOD] 依數值與 small 頂端比較推入對應堆積，更新 small_sum 後重新平衡",
+    "            nonlocal small_size, small_sum",
+    "            if not small or val <= -small[0]:",
+    "                heapq.heappush(small, -val)",
+    "                small_size += 1",
+    "                small_sum += val",
+    "            else:",
+    "                heapq.heappush(large, val)",
+    "            balance()",
+    "",
+    "        def erase(val: int) -> None:  # <- [NEW] 標記離開視窗的元素為延遲刪除，扣減對應統計並立即清理頂端後平衡",
+    "            nonlocal small_size, small_sum",
+    "            delayed[val] += 1",
+    "            if val <= -small[0]:",
+    "                small_size -= 1",
+    "                small_sum -= val",
+    "                if val == -small[0]:",
+    "                    prune(small, True)",
+    "            else:",
+    "                if large and val == large[0]:",
+    "                    prune(large, False)",
+    "            balance()",
+    "",
+    "        window = dist + 1  # <- [NEW] 固定滑動視窗長度為 dist + 1，先初始化首個視窗",
+    "        for i in range(1, window + 1):",
+    "            insert(nums[i])",
+    "",
+    "        ans = nums[0] + small_sum  # <- [MOD] 以首個視窗的前 k - 1 小總和加上 nums[0] 初始化最小代價",
+    "        for i in range(window + 1, len(nums)):  # <- [NEW] 向右滑動視窗，依序插入新元素並延遲刪除離開視窗的舊元素",
+    "            insert(nums[i])",
+    "            erase(nums[i - window])",
+    "            if nums[0] + small_sum < ans:",
+    "                ans = nums[0] + small_sum",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "import heapq\n[[new|from collections import defaultdict|Import defaultdict to track pending lazy-deletion counts|引入 defaultdict 以記錄待延遲刪除元素的計數]]\nfrom typing import Dict, List\n\n\nclass Solution:\n    [[mod|def minimumCost(self, nums: List[int], k: int, dist: int) -> int:|Adapt data-stream MedianFinder template to maintain the smallest k - 1 sum in a sliding window|將模板的資料流中位數類別改寫為滑動視窗前 k - 1 小總和函式]]\n        [[new|need = k - 1|Number of smallest elements to pick inside each window after fixed nums[0]|除去必選的 nums[0] 後，每個視窗內仍需選出 k - 1 個最小元素]]\n        small: List[int] = []  # max-heap (store negated values)\n        large: List[int] = []  # min-heap\n        [[new|delayed: Dict[int, int] = defaultdict(int)|Record counts of elements that left the window and await lazy deletion|記錄已離開視窗但尚未從堆積彈出的延遲刪除次數]]\n        [[new|small_size = 0|Track logical count of active elements in max-heap small|追蹤最大堆積 small 內的有效元素數量]]\n        [[new|small_sum = 0|Maintain running sum of all active elements in max-heap small|即時維護最大堆積 small 內所有有效元素的總和]]\n\n        [[new|def prune(heap: List[int], is_small: bool) -> None:|Lazy-deletion helper that pops stale elements from the heap top|延遲刪除輔助函式：持續彈出堆積頂端已過期的元素]]\n            while heap:\n                val = -heap[0] if is_small else heap[0]\n                if delayed[val] > 0:\n                    delayed[val] -= 1\n                    if delayed[val] == 0:\n                        del delayed[val]\n                    heapq.heappop(heap)\n                else:\n                    break\n\n        [[new|def balance() -> None:|Rebalance logical heap sizes to keep need elements in small while updating small_sum and pruning tops|依據 need 調整兩堆積的有效大小、同步更新 small_sum 並清理頂端]]\n            nonlocal small_size, small_sum\n            while small_size > need:\n                val = -heapq.heappop(small)\n                small_size -= 1\n                small_sum -= val\n                heapq.heappush(large, val)\n                prune(small, True)\n            while small_size < need and large:\n                val = heapq.heappop(large)\n                heapq.heappush(small, -val)\n                small_size += 1\n                small_sum += val\n                prune(large, False)\n\n        [[mod|def insert(val: int) -> None:|Push incoming value to small or large based on small top, update small_sum, and rebalance|依數值與 small 頂端比較推入對應堆積，更新 small_sum 後重新平衡]]\n            nonlocal small_size, small_sum\n            if not small or val <= -small[0]:\n                heapq.heappush(small, -val)\n                small_size += 1\n                small_sum += val\n            else:\n                heapq.heappush(large, val)\n            balance()\n\n        [[new|def erase(val: int) -> None:|Mark outgoing element for lazy deletion, update small stats, prune top if matched, and rebalance|標記離開視窗的元素為延遲刪除，扣減對應統計並立即清理頂端後平衡]]\n            nonlocal small_size, small_sum\n            delayed[val] += 1\n            if val <= -small[0]:\n                small_size -= 1\n                small_sum -= val\n                if val == -small[0]:\n                    prune(small, True)\n            else:\n                if large and val == large[0]:\n                    prune(large, False)\n            balance()\n\n        [[new|window = dist + 1|Set fixed sliding window length to dist + 1 and initialize the first window|固定滑動視窗長度為 dist + 1，先初始化首個視窗]]\n        for i in range(1, window + 1):\n            insert(nums[i])\n\n        [[mod|ans = nums[0] + small_sum|Initialize minimum total cost using nums[0] plus the first window smallest k - 1 sum|以首個視窗的前 k - 1 小總和加上 nums[0] 初始化最小代價]]\n        [[new|for i in range(window + 1, len(nums)):|Slide window right by inserting the incoming element and lazily erasing the outgoing element|向右滑動視窗，依序插入新元素並延遲刪除離開視窗的舊元素]]\n            insert(nums[i])\n            erase(nums[i - window])\n            if nums[0] + small_sum < ans:\n                ans = nums[0] + small_sum\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          2,
+          6,
+          4,
+          2
+        ],
+        "k": 3,
+        "dist": 3
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          1,
+          2,
+          2,
+          2,
+          1
+        ],
+        "k": 4,
+        "dist": 3
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          8,
+          18,
+          9
+        ],
+        "k": 3,
+        "dist": 1
+      },
+      "expected": 36
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "k": 3,
+        "dist": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1000000000,
+          1000000000
+        ],
+        "k": 3,
+        "dist": 1
+      },
+      "expected": 3000000000
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "k": 4,
+        "dist": 2
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "k": 6,
+        "dist": 4
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "k": 3,
+        "dist": 1
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "k": 5,
+        "dist": 8
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "k": 4,
+        "dist": 2
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1,
+          1000000000,
+          1,
+          1000000000,
+          1,
+          1000000000
+        ],
+        "k": 4,
+        "dist": 3
+      },
+      "expected": 2000000002
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          1,
+          2
+        ],
+        "k": 4,
+        "dist": 3
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          9,
+          3,
+          8,
+          2,
+          7,
+          1
+        ],
+        "k": 4,
+        "dist": 2
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          1,
+          3,
+          1,
+          4,
+          1,
+          2,
+          1
+        ],
+        "k": 4,
+        "dist": 3
+      },
+      "expected": 9
+    }
+  ]
+}
