@@ -1,0 +1,368 @@
+{
+  "problemId": 3017,
+  "titleSlug": "count-the-number-of-houses-at-a-certain-distance-ii",
+  "title": "Count the Number of Houses at a Certain Distance II",
+  "titleZh": "按距離統計房屋對數目 II",
+  "difficulty": "Hard",
+  "rating": 2709.4,
+  "contest": "Weekly Contest 381",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-houses-at-a-certain-distance-ii/",
+  "officialTags": [
+    "Graph Theory",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "房屋總數（編號 1 至 n）",
+    "x": "正規化後額外捷徑街道較小一端的房屋編號",
+    "y": "正規化後額外捷徑街道較大一端的房屋編號",
+    "diff": "長度為 n + 2 的差分陣列，用於以 O(1) 累加各距離區間的房屋對數目",
+    "half": "臨界起點編號 (x + y) // 2，凡 i >= half 皆無法透過捷徑縮短至任何 j > i 的距離",
+    "i": "無序房屋對中較小的起點房屋編號",
+    "d_ix": "起點 i 至捷徑端點 x 的鏈狀距離 |i - x|",
+    "mid": "終點 j <= y 中直走仍不大於經捷徑 (x, y) 距離的最大房屋編號",
+    "result": "長度為 n 的結果陣列，索引 k - 1 記錄最短距離為 k 的有序房屋對數目",
+    "cur": "對差分陣列做前綴和時的累計距離計數",
+    "k": "目前還原的目標最短距離（1 至 n）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "先將捷徑兩端正規化為 x <= y；若 y - x <= 1，額外街道無法縮短任何最短路徑，直接回傳 [2 * (n - k) for k in range(1, n + 1)]。當 y - x >= 2 時，對任意無序對 (i, j)（i < j），反向經由 y 再到 x 的路徑必嚴格長於直走，因此最短距離僅取 min(j - i, |i - x| + 1 + |j - y|)。枚舉起點 i（1 <= i < n）：若 i >= (x + y) // 2，捷徑對所有 j > i 皆無助益，距離涵蓋連續區間 [1, n - i]；否則計算分界點 mid = (i + |i - x| + y + 1) // 2，將終點 j 切成三段連續距離區間：直走段 j 屬於 [i + 1, mid]、經捷徑向左段 j 屬於 [mid + 1, y]，以及經捷徑向右段 j 屬於 [y + 1, n]（當 y < n）。每段皆以差分陣列 diff 執行 O(1) 區間加 2（同步計入有序對 (i, j) 與 (j, i)），最後對 diff[1..n] 求前綴和即得答案，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "countOfPairs",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countOfPairs(self, n: int, x: int, y: int) -> List[int]:",
+    "        if x > y:",
+    "            x, y = y, x",
+    "        if y - x <= 1:",
+    "            return [2 * (n - k) for k in range(1, n + 1)]  # <- [NEW] 當額外街道為自環或相鄰邊時無有效捷徑，距離 k 恰有 2*(n-k) 對房屋",
+    "",
+    "        diff = [0] * (n + 2)  # <- [NEW] 差分陣列，以 O(1) 支援距離區間 1..n 的批量累加",
+    "        half = (x + y) // 2  # <- [NEW] 臨界點：起點 i >= half 時，對所有 j > i 皆無法透過捷徑縮短距離",
+    "",
+    "        for i in range(1, n):",
+    "            if i >= half:",
+    "                diff[1] += 2",
+    "                diff[n - i + 1] -= 2",
+    "            else:",
+    "                d_ix = abs(i - x)",
+    "                mid = (i + d_ix + y + 1) // 2  # <- [NEW] 滿足直走距離不大於經捷徑 (x, y) 距離的最大終點 j（j <= y）",
+    "                diff[1] += 2",
+    "                diff[mid - i + 1] -= 2  # <- [NEW] 對直走區間 j 屬於 [i + 1, mid]，將距離 [1, mid - i] 各加 2",
+    "                diff[d_ix + 1] += 2",
+    "                diff[d_ix + y - mid + 1] -= 2  # <- [NEW] 對經捷徑左行區間 j 屬於 [mid + 1, y]，將距離 [d_ix + 1, d_ix + y - mid] 各加 2",
+    "                if y < n:",
+    "                    diff[d_ix + 2] += 2",
+    "                    diff[d_ix + 2 + n - y] -= 2  # <- [NEW] 對經捷徑右行區間 j 屬於 [y + 1, n]，將距離 [d_ix + 2, d_ix + 1 + n - y] 各加 2",
+    "",
+    "        result = [0] * n",
+    "        cur = 0",
+    "        for k in range(1, n + 1):",
+    "            cur += diff[k]  # <- [NEW] 對差分陣列做前綴和，還原距離 k 的確切房屋對數目",
+    "            result[k - 1] = cur",
+    "        return result"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countOfPairs(self, n: int, x: int, y: int) -> List[int]:\n        if x > y:\n            x, y = y, x\n        if y - x <= 1:\n            [[new|return [2 * (n - k) for k in range(1, n + 1)]|When the extra street is a self-loop or adjacent edge, no shortcut exists and distance k has 2*(n-k) pairs|當額外街道為自環或相鄰邊時無有效捷徑，距離 k 恰有 2*(n-k) 對房屋]]\n\n        [[new|diff = [0] * (n + 2)|Difference array supporting O(1) range additions over distances 1..n|差分陣列，以 O(1) 支援距離區間 1..n 的批量累加]]\n        [[new|half = (x + y) // 2|Threshold where starting nodes i >= half can never benefit from the shortcut for any j > i|臨界點：起點 i >= half 時，對所有 j > i 皆無法透過捷徑縮短距離]]\n\n        for i in range(1, n):\n            if i >= half:\n                diff[1] += 2\n                diff[n - i + 1] -= 2\n            else:\n                d_ix = abs(i - x)\n                [[new|mid = (i + d_ix + y + 1) // 2|Last target j <= y where walking directly is still no longer than taking shortcut (x, y)|滿足直走距離不大於經捷徑 (x, y) 距離的最大終點 j（j <= y）]]\n                diff[1] += 2\n                [[new|diff[mid - i + 1] -= 2|Accumulate +2 over direct-path distances [1, mid - i] for j in [i + 1, mid]|對直走區間 j 屬於 [i + 1, mid]，將距離 [1, mid - i] 各加 2]]\n                diff[d_ix + 1] += 2\n                [[new|diff[d_ix + y - mid + 1] -= 2|Accumulate +2 over shortcut distances [d_ix + 1, d_ix + y - mid] for j in [mid + 1, y]|對經捷徑左行區間 j 屬於 [mid + 1, y]，將距離 [d_ix + 1, d_ix + y - mid] 各加 2]]\n                if y < n:\n                    diff[d_ix + 2] += 2\n                    [[new|diff[d_ix + 2 + n - y] -= 2|Accumulate +2 over shortcut distances [d_ix + 2, d_ix + 1 + n - y] for j in [y + 1, n]|對經捷徑右行區間 j 屬於 [y + 1, n]，將距離 [d_ix + 2, d_ix + 1 + n - y] 各加 2]]\n\n        result = [0] * n\n        cur = 0\n        for k in range(1, n + 1):\n            [[new|cur += diff[k]|Recover the exact pair count at distance k via prefix sum of the difference array|對差分陣列做前綴和，還原距離 k 的確切房屋對數目]]\n            result[k - 1] = cur\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "x": 1,
+        "y": 3
+      },
+      "expected": [
+        6,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "x": 2,
+        "y": 4
+      },
+      "expected": [
+        10,
+        8,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "x": 1,
+        "y": 1
+      },
+      "expected": [
+        6,
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "x": 1,
+        "y": 2
+      },
+      "expected": [
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "x": 1,
+        "y": 1
+      },
+      "expected": [
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "x": 2,
+        "y": 1
+      },
+      "expected": [
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "x": 4,
+        "y": 2
+      },
+      "expected": [
+        10,
+        8,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 6,
+        "x": 2,
+        "y": 3
+      },
+      "expected": [
+        10,
+        8,
+        6,
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 6,
+        "x": 1,
+        "y": 6
+      },
+      "expected": [
+        12,
+        12,
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 7,
+        "x": 1,
+        "y": 7
+      },
+      "expected": [
+        14,
+        14,
+        14,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 7,
+        "x": 5,
+        "y": 2
+      },
+      "expected": [
+        14,
+        14,
+        10,
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 8,
+        "x": 4,
+        "y": 4
+      },
+      "expected": [
+        14,
+        12,
+        10,
+        8,
+        6,
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 10,
+        "x": 2,
+        "y": 8
+      },
+      "expected": [
+        20,
+        24,
+        28,
+        14,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 12,
+        "x": 9,
+        "y": 3
+      },
+      "expected": [
+        24,
+        28,
+        34,
+        24,
+        16,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 15,
+        "x": 1,
+        "y": 10
+      },
+      "expected": [
+        30,
+        32,
+        34,
+        36,
+        28,
+        18,
+        14,
+        10,
+        6,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 20,
+        "x": 6,
+        "y": 17
+      },
+      "expected": [
+        40,
+        44,
+        50,
+        56,
+        60,
+        50,
+        34,
+        24,
+        14,
+        6,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 25,
+        "x": 4,
+        "y": 20
+      },
+      "expected": [
+        50,
+        54,
+        60,
+        66,
+        70,
+        72,
+        72,
+        70,
+        34,
+        24,
+        16,
+        8,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

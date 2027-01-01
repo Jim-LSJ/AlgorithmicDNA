@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `3016`
-- **Solved Problems**: `2275` (total solution entries: `2276`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `740`
+- **Next Problem ID**: `3022`
+- **Solved Problems**: `2280` (total solution entries: `2281`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `741`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -168,7 +168,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1184 | **Rating Avg (Min–Max)**: 1591 (1084–3039)
+- **Count**: 1189 | **Rating Avg (Min–Max)**: 1592 (1084–3039)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1354,3 +1354,8 @@
 - [#3012 Minimize Length of Array Using Operations](solutions/misc/3012.json) (Rating: 1832.7)
 - [#3014 Minimum Number of Pushes to Type Word I](solutions/misc/3014.json) (Rating: 1324.2)
 - [#3015 Count the Number of Houses at a Certain Distance I](solutions/misc/3015.json) (Rating: 1657.5)
+- [#3016 Minimum Number of Pushes to Type Word II](solutions/misc/3016.json) (Rating: 1533.6)
+- [#3017 Count the Number of Houses at a Certain Distance II](solutions/misc/3017.json) (Rating: 2709.4)
+- [#3019 Number of Changing Keys](solutions/misc/3019.json) (Rating: 1175.6)
+- [#3020 Find the Maximum Number of Elements in Subset](solutions/misc/3020.json) (Rating: 1741.4)
+- [#3021 Alice and Bob Playing Flower Game](solutions/misc/3021.json) (Rating: 1581.4)
