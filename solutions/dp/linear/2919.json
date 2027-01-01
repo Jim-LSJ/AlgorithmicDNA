@@ -1,0 +1,239 @@
+{
+  "problemId": 2919,
+  "titleSlug": "minimum-increment-operations-to-make-array-beautiful",
+  "title": "Minimum Increment Operations to Make Array Beautiful",
+  "titleZh": "使陣列變美的最小增量運算數",
+  "difficulty": "Medium",
+  "rating": 2030.9,
+  "contest": "Weekly Contest 369",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-increment-operations-to-make-array-beautiful/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/linear"
+  ],
+  "templateVariant": "patterns/dp/linear_1.py",
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列",
+    "k": "每個長度至少為 3 的子陣列中，最大值必須達到的目標門檻",
+    "dp0": "滾動狀態變數，記錄將索引 i - 2 提升至至少 k 時的最小累計操作次數",
+    "dp1": "滾動狀態變數，記錄將索引 i - 1 提升至至少 k 時的最小累計操作次數",
+    "dp2": "滾動狀態變數，記錄將索引 i 提升至至少 k 時的最小累計操作次數",
+    "num": "目前遍歷到的陣列元素值",
+    "curr": "將目前元素提升至至少 k 時，由前三個滾動狀態轉移而來的最小累計操作次數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題採用一維線性滾動動態規劃（dp/linear 的 linear_1 變體），在 O(n) 時間與 O(1) 額外空間內求得使陣列變美所需的最少遞增操作次數。核心觀察在於：任何長度大於等於 3 的子陣列都必然包含至少一個長度恰好為 3 的子陣列，因此條件等價於「每連續三個元素中，至少有一個元素大於等於 k」。我們維護三個滾動狀態變數 dp0、dp1、dp2，分別代表在滿足先前所有長度為 3 的子陣列條件下，將索引 i - 2、i - 1、i 提升至至少 k 所需的最小累計操作次數，初始值皆為 0。遍歷每個元素 num 時，若選擇將目前位置提升至至少 k，其前一個被選中的位置必須落在最近三個索引內（否則中間會出現連續三個未達標元素），故轉移式為 curr = min(dp0, dp1, dp2) + max(0, k - num)，接著將狀態向前滾動更新為 (dp1, dp2, curr)。遍歷結束後，最後三個索引中只要任一元素至少為 k 即可涵蓋結尾長度為 3 的子陣列，直接回傳 min(dp0, dp1, dp2) 即可。",
+  "entryPoint": "minIncrementOperations",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minIncrementOperations(self, nums: List[int], k: int) -> int:",
+    "        dp0 = dp1 = dp2 = 0",
+    "",
+    "        for num in nums:",
+    "            curr = min(dp0, dp1, dp2) + max(0, k - num)  # <- [MOD] 取最近三個滾動狀態的最小操作次數，加上將目前元素遞增至至少 k 的增量",
+    "            dp0, dp1, dp2 = dp1, dp2, curr",
+    "",
+    "        return min(dp0, dp1, dp2)  # <- [MOD] 最後三個位置中任一元素至少為 k 即可涵蓋結尾長度為 3 的子陣列，回傳三者最小值"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minIncrementOperations(self, nums: List[int], k: int) -> int:\n        dp0 = dp1 = dp2 = 0\n\n        for num in nums:\n            [[mod|curr = min(dp0, dp1, dp2) + max(0, k - num)|Add the cost to raise current element to at least k onto the minimum of the last three states|取最近三個滾動狀態的最小操作次數，加上將目前元素遞增至至少 k 的增量]]\n            dp0, dp1, dp2 = dp1, dp2, curr\n\n        [[mod|return min(dp0, dp1, dp2)|Any of the last three indices being at least k covers the trailing length-3 subarray|最後三個位置中任一元素至少為 k 即可涵蓋結尾長度為 3 的子陣列，回傳三者最小值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          3,
+          0,
+          0,
+          2
+        ],
+        "k": 4
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          3,
+          3
+        ],
+        "k": 5
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          2
+        ],
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "k": 1000000000
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          0,
+          0,
+          0,
+          1000000000
+        ],
+        "k": 1000000000
+      },
+      "expected": 1000000000
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          1000000000,
+          0,
+          0
+        ],
+        "k": 1000000000
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          1,
+          1,
+          5,
+          1
+        ],
+        "k": 10
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          4,
+          0,
+          0,
+          4,
+          0,
+          0,
+          4,
+          0
+        ],
+        "k": 5
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "k": 8
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3
+        ],
+        "k": 10
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          9,
+          9,
+          0,
+          0,
+          9,
+          0
+        ],
+        "k": 10
+      },
+      "expected": 2
+    }
+  ]
+}

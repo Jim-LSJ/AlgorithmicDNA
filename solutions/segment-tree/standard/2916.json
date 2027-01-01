@@ -1,0 +1,176 @@
+{
+  "problemId": 2916,
+  "titleSlug": "subarrays-distinct-element-sum-of-squares-ii",
+  "title": "Subarrays Distinct Element Sum of Squares II",
+  "titleZh": "子陣列不同元素數目的平方和 II",
+  "difficulty": "Hard",
+  "rating": 2816.1,
+  "contest": "Biweekly Contest 116",
+  "leetcodeUrl": "https://leetcode.com/problems/subarrays-distinct-element-sum-of-squares-ii/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Binary Indexed Tree",
+    "Segment Tree"
+  ],
+  "patternIds": [
+    "segment-tree/standard"
+  ],
+  "templateVariant": "patterns/segment-tree/standard_1.py",
+  "variableMapping": {
+    "self.n": "線段樹管理的陣列長度",
+    "self.tree": "線段樹區間和節點陣列，記錄各左端點對應的相異元素數總和",
+    "self.lazy": "線段樹懶惰標記陣列，記錄待下推的區間加值",
+    "node": "目前線段樹節點索引",
+    "l": "目前線段樹節點涵蓋的左邊界",
+    "r": "目前線段樹節點涵蓋的右邊界",
+    "mid": "線段樹區間中點",
+    "left": "目標操作區間左端點",
+    "right": "目前掃描的子陣列右端點或目標區間右端點",
+    "nums": "輸入的正整數陣列",
+    "last_pos": "雜湊表，記錄各數值上一次出現的索引位置",
+    "curr_sq_sum": "以目前右端點 right 結尾的所有子陣列相異元素數平方和",
+    "ans": "全部子陣列相異元素數平方和對 10^9 + 7 取模的累計答案"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "套用線段樹模板（patterns/segment-tree/standard_1.py）並加入懶惰標記（Lazy Propagation）支援區間加一與區間求和。固定子陣列右端點 right 並從左至右掃描，令 prev 為 nums[right] 上一次出現的位置（未出現則為 -1），則所有左端點落在 [prev + 1, right] 的子陣列之相異元素個數 d 皆會增加 1。根據展開式 (d + 1)^2 - d^2 = 2d + 1，以 right 結尾的平方和 curr_sq_sum 會增加 2 * range_sum(prev + 1, right) + (right - prev)。透過單次合併的 query_and_add 操作在 O(log n) 時間內同時取得舊區間和並完成區間加一，再將 curr_sq_sum 累加至 ans（對 10^9 + 7 取模）。總時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "sumCounts",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class SegmentTree:",
+    "    def __init__(self, n: int):",
+    "        self.n = n",
+    "        self.tree = [0] * (4 * n)",
+    "        self.lazy = [0] * (4 * n)  # <- [NEW] 新增懶惰標記陣列以支援 O(log n) 區間加值",
+    "",
+    "    def _push_down(self, node: int, l: int, r: int) -> None:  # <- [NEW] 下推懶惰標記至左右子節點並更新子區間總和",
+    "        if self.lazy[node] != 0:",
+    "            mid = (l + r) // 2",
+    "            val = self.lazy[node]",
+    "            left_node = node * 2",
+    "            right_node = node * 2 + 1",
+    "            self.tree[left_node] += val * (mid - l + 1)",
+    "            self.lazy[left_node] += val",
+    "            self.tree[right_node] += val * (r - mid)",
+    "            self.lazy[right_node] += val",
+    "            self.lazy[node] = 0",
+    "",
+    "    def query_and_add(self, left: int, right: int) -> int:",
+    "        return self._query_and_add(1, 0, self.n - 1, left, right)",
+    "",
+    "    def _query_and_add(self, node: int, l: int, r: int, left: int, right: int) -> int:",
+    "        if right < l or left > r:",
+    "            return 0",
+    "        if left <= l and r <= right:  # <- [MOD] 命中完整覆蓋區間時回傳舊區間和並同步區間加一",
+    "            prev_sum = self.tree[node]",
+    "            self.tree[node] += r - l + 1",
+    "            self.lazy[node] += 1",
+    "            return prev_sum",
+    "        self._push_down(node, l, r)",
+    "        mid = (l + r) // 2",
+    "        res = (",
+    "            self._query_and_add(node * 2, l, mid, left, right)",
+    "            + self._query_and_add(node * 2 + 1, mid + 1, r, left, right)",
+    "        )",
+    "        self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]",
+    "        return res",
+    "",
+    "",
+    "class Solution:",
+    "    def sumCounts(self, nums: List[int]) -> int:",
+    "        mod = 10 ** 9 + 7",
+    "        seg = SegmentTree(len(nums))",
+    "        last_pos: Dict[int, int] = {}  # <- [NEW] 記錄各數值上一次出現的索引以界定受影響的左端點區間",
+    "        curr_sq_sum = 0",
+    "        ans = 0",
+    "",
+    "        for right, val in enumerate(nums):",
+    "            prev = last_pos.get(val, -1)",
+    "            range_sum = seg.query_and_add(prev + 1, right)  # <- [NEW] 查詢 [prev + 1, right] 舊相異數總和並同步加一",
+    "            curr_sq_sum = (curr_sq_sum + 2 * range_sum + (right - prev)) % mod  # <- [NEW] 依 (d + 1)^2 - d^2 = 2d + 1 更新當前右端點平方和",
+    "            ans = (ans + curr_sq_sum) % mod",
+    "            last_pos[val] = right",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass SegmentTree:\n    def __init__(self, n: int):\n        self.n = n\n        self.tree = [0] * (4 * n)\n        [[new|self.lazy = [0] * (4 * n)|Add lazy propagation array for O(log n) range increments|新增懶惰標記陣列以支援 O(log n) 區間加值]]\n\n    [[new|def _push_down(self, node: int, l: int, r: int) -> None:|Propagate pending lazy range increments down to child nodes|下推懶惰標記至左右子節點並更新子區間總和]]\n        if self.lazy[node] != 0:\n            mid = (l + r) // 2\n            val = self.lazy[node]\n            left_node = node * 2\n            right_node = node * 2 + 1\n            self.tree[left_node] += val * (mid - l + 1)\n            self.lazy[left_node] += val\n            self.tree[right_node] += val * (r - mid)\n            self.lazy[right_node] += val\n            self.lazy[node] = 0\n\n    def query_and_add(self, left: int, right: int) -> int:\n        return self._query_and_add(1, 0, self.n - 1, left, right)\n\n    def _query_and_add(self, node: int, l: int, r: int, left: int, right: int) -> int:\n        if right < l or left > r:\n            return 0\n        [[mod|if left <= l and r <= right:|Return prior range sum and increment the covered segment by 1 in one pass|命中完整覆蓋區間時回傳舊區間和並同步區間加一]]\n            prev_sum = self.tree[node]\n            self.tree[node] += r - l + 1\n            self.lazy[node] += 1\n            return prev_sum\n        self._push_down(node, l, r)\n        mid = (l + r) // 2\n        res = (\n            self._query_and_add(node * 2, l, mid, left, right)\n            + self._query_and_add(node * 2 + 1, mid + 1, r, left, right)\n        )\n        self.tree[node] = self.tree[node * 2] + self.tree[node * 2 + 1]\n        return res\n\n\nclass Solution:\n    def sumCounts(self, nums: List[int]) -> int:\n        mod = 10 ** 9 + 7\n        seg = SegmentTree(len(nums))\n        [[new|last_pos: Dict[int, int] = {}|Track each value's previous index to bound affected subarray starts|記錄各數值上一次出現的索引以界定受影響的左端點區間]]\n        curr_sq_sum = 0\n        ans = 0\n\n        for right, val in enumerate(nums):\n            prev = last_pos.get(val, -1)\n            [[new|range_sum = seg.query_and_add(prev + 1, right)|Query old distinct-count sum on [prev + 1, right] and increment by 1|查詢 [prev + 1, right] 舊相異數總和並同步加一]]\n            [[new|curr_sq_sum = (curr_sq_sum + 2 * range_sum + (right - prev)) % mod|Update running sum of squares via (d + 1)^2 - d^2 = 2d + 1|依 (d + 1)^2 - d^2 = 2d + 1 更新當前右端點平方和]]\n            ans = (ans + curr_sq_sum) % mod\n            last_pos[val] = right\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 1]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [2, 2]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4]
+      },
+      "expected": 50
+    },
+    {
+      "input": {
+        "nums": [5, 5, 5, 5, 5]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [1, 2, 1, 2, 1]
+      },
+      "expected": 45
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 2, 1]
+      },
+      "expected": 70
+    },
+    {
+      "input": {
+        "nums": [3, 1, 4, 1, 5, 9, 2, 6]
+      },
+      "expected": 440
+    },
+    {
+      "input": {
+        "nums": [1, 1, 2, 2, 3, 3]
+      },
+      "expected": 77
+    },
+    {
+      "input": {
+        "nums": [100000, 1, 100000, 1]
+      },
+      "expected": 28
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+      },
+      "expected": 16170
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 1, 2, 3, 1, 2, 3]
+      },
+      "expected": 293
+    }
+  ]
+}

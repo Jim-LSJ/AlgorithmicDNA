@@ -1,0 +1,256 @@
+{
+  "problemId": 2925,
+  "titleSlug": "maximum-score-after-applying-operations-on-a-tree",
+  "title": "Maximum Score After Applying Operations on a Tree",
+  "titleZh": "在樹上執行操作以後得到的最大分數",
+  "difficulty": "Medium",
+  "rating": 1939.6,
+  "contest": "Weekly Contest 370",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-score-after-applying-operations-on-a-tree/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "edges": "無向樹的邊列表，每筆元素表示兩相鄰節點",
+    "values": "各節點對應的正整數數值陣列",
+    "n": "樹的節點總數",
+    "graph": "無向樹的鄰接表，對應模板中的圖結構",
+    "u": "建圖時遍歷邊的其中一個端點編號",
+    "v": "建圖時遍歷邊的另一個端點編號",
+    "visited": "記錄各節點是否已拜訪過，對應模板中的拜訪陣列",
+    "parent": "記錄各節點在以節點 0 為根的搜尋樹中之父節點編號",
+    "order": "迭代式深度優先搜尋產生的前序拜訪序列，反轉後即為自底向上後序",
+    "stack": "用於執行迭代式深度優先搜尋的顯式堆疊",
+    "node": "當前正在處理的節點編號，對應模板中的 node",
+    "neighbor": "鄰接表中與當前節點相鄰的節點編號，對應模板中的 neighbor",
+    "min_keep": "各子樹維持健康狀態所需保留的最小節點數值總和",
+    "child_sum": "當前節點所有子節點之 min_keep 總和",
+    "has_child": "標記當前節點在有根樹中是否擁有至少一個子節點"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "由於所有節點數值 values[i] 皆為正整數，一棵以節點 0 為根的樹保持「健康」，等價於每條從根節點到葉節點的路徑上都至少保留一個未被清零的節點。因此，最大化可取走的總分數，等價於最小化必須保留在樹上的節點數值總和 min_keep[0]，最終答案即為 sum(values) - min_keep[0]。本解法先建立無向樹的鄰接表 graph，再以顯式堆疊執行迭代式深度優先搜尋（避免 n 達 2 * 10^4 的鏈狀樹觸發 Python 遞迴深度上限），記錄各節點的父節點 parent 與前序拜訪序列 order。接著沿著 reversed(order) 進行自底向上的樹狀動態規劃：對每個節點檢查所有非父節點的鄰居以累計子樹最小保留和 child_sum；若為葉節點（無子節點），則必須保留自身，故 min_keep[node] = values[node]；若為內部節點，則可在「保留自身（所有子樹皆可清零）」與「清零自身並讓每個子樹各自健康」之間取較小值，即 min_keep[node] = min(values[node], child_sum)。最後回傳 sum(values) - min_keep[0]。每個節點與每條邊僅處理常數次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "maximumScoreAfterOperations",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumScoreAfterOperations(self, edges: List[List[int]], values: List[int]) -> int:",
+    "        n = len(values)",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        visited = [False] * n",
+    "        parent = [-1] * n  # <- [NEW] 記錄以節點 0 為根的搜尋樹中各節點的父節點",
+    "        order: List[int] = []",
+    "        stack = [0]  # <- [MOD] 改用顯式堆疊實作迭代式 DFS，避免深層鏈狀樹觸發遞迴深度上限",
+    "        visited[0] = True",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            order.append(node)",
+    "            for neighbor in graph[node]:",
+    "                if not visited[neighbor]:",
+    "                    visited[neighbor] = True",
+    "                    parent[neighbor] = node",
+    "                    stack.append(neighbor)",
+    "",
+    "        min_keep = [0] * n  # <- [NEW] 記錄各子樹維持健康所需保留的最小數值總和",
+    "        for node in reversed(order):  # <- [NEW] 反轉前序序列以進行自底向上的樹狀動態規劃",
+    "            child_sum = 0",
+    "            has_child = False",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent[node]:",
+    "                    has_child = True",
+    "                    child_sum += min_keep[neighbor]",
+    "            if not has_child:",
+    "                min_keep[node] = values[node]  # <- [NEW] 葉節點無子樹可分擔，必須保留自身數值",
+    "            else:",
+    "                min_keep[node] = min(values[node], child_sum)  # <- [NEW] 內部節點在保留自身或保留所有子樹最小和之間取較小值",
+    "",
+    "        return sum(values) - min_keep[0]  # <- [NEW] 以總和扣除根子樹最小保留和即得最大得分"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumScoreAfterOperations(self, edges: List[List[int]], values: List[int]) -> int:\n        n = len(values)\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        visited = [False] * n\n        [[new|parent = [-1] * n|Record each node's parent in the DFS tree rooted at 0|記錄以節點 0 為根的搜尋樹中各節點的父節點]]\n        order: List[int] = []\n        [[mod|stack = [0]|Use explicit stack for iterative DFS to avoid recursion limit on deep chains|改用顯式堆疊實作迭代式 DFS，避免深層鏈狀樹觸發遞迴深度上限]]\n        visited[0] = True\n        while stack:\n            node = stack.pop()\n            order.append(node)\n            for neighbor in graph[node]:\n                if not visited[neighbor]:\n                    visited[neighbor] = True\n                    parent[neighbor] = node\n                    stack.append(neighbor)\n\n        [[new|min_keep = [0] * n|Track minimum sum to keep in each subtree so every leaf path stays non-zero|記錄各子樹維持健康所需保留的最小數值總和]]\n        [[new|for node in reversed(order):|Traverse reverse preorder for bottom-up postorder Tree DP|反轉前序序列以進行自底向上的樹狀動態規劃]]\n            child_sum = 0\n            has_child = False\n            for neighbor in graph[node]:\n                if neighbor != parent[node]:\n                    has_child = True\n                    child_sum += min_keep[neighbor]\n            if not has_child:\n                [[new|min_keep[node] = values[node]|Leaf node must keep its own value to keep its path healthy|葉節點無子樹可分擔，必須保留自身數值]]\n            else:\n                [[new|min_keep[node] = min(values[node], child_sum)|Internal node chooses between keeping itself or keeping all children healthy|內部節點在保留自身或保留所有子樹最小和之間取較小值]]\n\n        [[new|return sum(values) - min_keep[0]|Subtract minimum kept sum from total sum to get maximum score|以總和扣除根子樹最小保留和即得最大得分]]\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [2, 4],
+          [4, 5]
+        ],
+        "values": [5, 2, 5, 2, 1, 1]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [2, 5],
+          [2, 6]
+        ],
+        "values": [20, 10, 9, 7, 4, 3, 5]
+      },
+      "expected": 40
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1]
+        ],
+        "values": [3, 10]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1]
+        ],
+        "values": [10, 3]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1]
+        ],
+        "values": [7, 7]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "values": [5, 3, 3, 3, 3]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "values": [100, 1, 2, 3, 4]
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4]
+        ],
+        "values": [10, 8, 1, 9, 7]
+      },
+      "expected": 34
+    },
+    {
+      "input": {
+        "edges": [
+          [4, 3],
+          [2, 1],
+          [3, 2],
+          [1, 0]
+        ],
+        "values": [5, 4, 3, 2, 1]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [2, 4]
+        ],
+        "values": [1000000000, 1000000000, 1000000000, 999999999, 999999999]
+      },
+      "expected": 3999999998
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [1, 5],
+          [2, 6],
+          [6, 7],
+          [6, 8]
+        ],
+        "values": [50, 10, 15, 4, 4, 4, 20, 3, 2]
+      },
+      "expected": 97
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [1, 3]
+        ],
+        "values": [100, 10, 4, 5]
+      },
+      "expected": 110
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [2, 5],
+          [2, 6]
+        ],
+        "values": [1, 1, 1, 1, 1, 1, 1]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "edges": [
+          [5, 3],
+          [3, 1],
+          [5, 4],
+          [4, 2],
+          [2, 0],
+          [4, 6]
+        ],
+        "values": [100, 2, 50, 3, 8, 5, 1]
+      },
+      "expected": 166
+    }
+  ]
+}

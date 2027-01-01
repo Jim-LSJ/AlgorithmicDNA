@@ -1,0 +1,186 @@
+{
+  "problemId": 2940,
+  "titleSlug": "find-building-where-alice-and-bob-can-meet",
+  "title": "Find Building Where Alice and Bob Can Meet",
+  "titleZh": "找到 Alice 和 Bob 可以相遇的建築",
+  "difficulty": "Hard",
+  "rating": 2327.5,
+  "contest": "Weekly Contest 372",
+  "leetcodeUrl": "https://leetcode.com/problems/find-building-where-alice-and-bob-can-meet/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Stack",
+    "Binary Indexed Tree",
+    "Segment Tree",
+    "Heap (Priority Queue)",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "binary-search/bound",
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": [
+    "patterns/binary-search/bound_2.py",
+    "patterns/monotonic-stack/standard_1.py"
+  ],
+  "variableMapping": {
+    "heights": "各棟建築的高度陣列",
+    "queries": "查詢陣列，每筆包含 Alice 與 Bob 的初始建築索引",
+    "n": "建築總數",
+    "ans": "各筆查詢最左相遇建築索引的結果陣列，無法相遇時為 -1",
+    "deferred": "依右端點分桶儲存的離線查詢串列，每項記錄目標高度與查詢索引",
+    "q_idx": "當前查詢在原始陣列中的索引",
+    "a": "正規化後較靠左的起始建築索引",
+    "b": "正規化後較靠右的起始建築索引",
+    "stack": "由右向左掃描維護的單調遞減堆疊，儲存候選建築索引",
+    "i": "由右向左掃描的當前建築索引",
+    "target_h": "離線查詢需嚴格超越的目標建築高度",
+    "left": "二分搜尋的左邊界索引",
+    "right": "二分搜尋的右邊界索引（開區間）",
+    "mid": "二分搜尋的中間位置索引",
+    "mid_idx": "堆疊中間位置對應的建築索引"
+  },
+  "complexity": {
+    "time": "O((n + q) log n)",
+    "space": "O(n + q)"
+  },
+  "summary": "採用離線分桶搭配由右向左單調堆疊（Monotonic Stack）與二分搜尋（Upper Bound Binary Search）解決雙人最左相遇建築查詢問題。首先對每筆查詢正規化使 a <= b：若 a == b（兩人已在同棟建築）或 heights[a] < heights[b]（Alice 可直接跳至 Bob 所在建築），答案即為 b；否則兩人都必須向右移動至某棟索引 j > b 且高度嚴格大於 heights[a] 的建築，於是將 (heights[a], q_idx) 放入 deferred[b] 進行離線處理。接著由右向左掃描建築索引 i（從 n - 1 至 0），並維護一個從堆疊底部到頂端「建築索引嚴格遞減、建築高度亦嚴格遞減」的單調堆疊 stack，其中僅包含嚴格位於 i 右側的候選建築：任何位於較右側且高度不大於當前建築 i 的舊候選都會被 i 支配，在後續查詢中永遠不會比 i 更優，因此可直接彈出。在將 i 推入堆疊之前，先逐一回答 deferred[i] 內的查詢：因堆疊中索引由底到頂遞減，欲求右側最左邊（索引最小）且高度嚴格大於 target_h 的建築，等價於在高度遞減的堆疊中以二分搜尋找出最後一個滿足 heights[mid_idx] > target_h 的位置 left - 1；若 left > 0，則 stack[left - 1] 即為答案，否則維持 -1。每棟建築至多進出堆疊各一次，每筆離線查詢花費 O(log n) 進行二分搜尋，總時間複雜度為 O((n + q) log n)，空間複雜度為 O(n + q)。",
+  "entryPoint": "leftmostBuildingQueries",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def leftmostBuildingQueries(self, heights: List[int], queries: List[List[int]]) -> List[int]:",
+    "        n = len(heights)",
+    "        ans = [-1] * len(queries)",
+    "        deferred: List[List[Tuple[int, int]]] = [[] for _ in range(n)]",
+    "        for q_idx, (a, b) in enumerate(queries):",
+    "            if a > b:",
+    "                a, b = b, a",
+    "            if a == b or heights[a] < heights[b]:  # <- [NEW] 處理可直接相遇的查詢：兩人已在同棟或 Alice 可直接跳至 Bob 所在建築",
+    "                ans[q_idx] = b",
+    "            else:",
+    "                deferred[b].append((heights[a], q_idx))  # <- [NEW] 將無法直接相遇的查詢依右端點 b 分桶，記錄需嚴格超越的建築高度",
+    "",
+    "        stack: List[int] = []",
+    "        for i in range(n - 1, -1, -1):  # <- [MOD] 改為由右向左掃描建築，確保單調堆疊內僅包含嚴格位於右側的候選建築",
+    "            for target_h, q_idx in deferred[i]:  # <- [NEW] 在將建築 i 推入堆疊前，先回答所有右端點位於 i 的離線查詢",
+    "                left, right = 0, len(stack)",
+    "                while left < right:",
+    "                    mid = left + (right - left) // 2",
+    "                    mid_idx = stack[mid]",
+    "                    if heights[mid_idx] > target_h:  # <- [MOD] 在高度嚴格遞減的堆疊中二分搜尋，找出最靠右且高度嚴格大於目標值的候選",
+    "                        left = mid + 1",
+    "                    else:",
+    "                        right = mid",
+    "                if left > 0:",
+    "                    ans[q_idx] = stack[left - 1]  # <- [NEW] 取堆疊中最後一個高度達標的位置 stack[left - 1]，即為右側最左邊的合法建築索引",
+    "            while stack and heights[stack[-1]] <= heights[i]:",
+    "                stack.pop()",
+    "            stack.append(i)",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def leftmostBuildingQueries(self, heights: List[int], queries: List[List[int]]) -> List[int]:\n        n = len(heights)\n        ans = [-1] * len(queries)\n        deferred: List[List[Tuple[int, int]]] = [[] for _ in range(n)]\n        for q_idx, (a, b) in enumerate(queries):\n            if a > b:\n                a, b = b, a\n            [[new|if a == b or heights[a] < heights[b]:|Handle direct-meeting queries where Alice can stay at or jump to Bob's building|處理可直接相遇的查詢：兩人已在同棟或 Alice 可直接跳至 Bob 所在建築]]\n                ans[q_idx] = b\n            else:\n                [[new|deferred[b].append((heights[a], q_idx))|Bucket deferred queries at the right endpoint b with required target height|將無法直接相遇的查詢依右端點 b 分桶，記錄需嚴格超越的建築高度]]\n\n        stack: List[int] = []\n        [[mod|for i in range(n - 1, -1, -1):|Scan buildings right-to-left so the stack holds strictly right-side candidates|改為由右向左掃描建築，確保單調堆疊內僅包含嚴格位於右側的候選建築]]\n            [[new|for target_h, q_idx in deferred[i]:|Answer all queries anchored at index i before pushing building i onto the stack|在將建築 i 推入堆疊前，先回答所有右端點位於 i 的離線查詢]]\n                left, right = 0, len(stack)\n                while left < right:\n                    mid = left + (right - left) // 2\n                    mid_idx = stack[mid]\n                    [[mod|if heights[mid_idx] > target_h:|Search descending stack heights to locate the rightmost candidate taller than target_h|在高度嚴格遞減的堆疊中二分搜尋，找出最靠右且高度嚴格大於目標值的候選]]\n                        left = mid + 1\n                    else:\n                        right = mid\n                if left > 0:\n                    [[new|ans[q_idx] = stack[left - 1]|Take stack[left - 1] as the smallest valid building index to the right of i|取堆疊中最後一個高度達標的位置 stack[left - 1]，即為右側最左邊的合法建築索引]]\n            while stack and heights[stack[-1]] <= heights[i]:\n                stack.pop()\n            stack.append(i)\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "heights": [6, 4, 8, 5, 2, 7],
+        "queries": [[0, 1], [0, 3], [2, 4], [3, 4], [2, 2]]
+      },
+      "expected": [2, 5, -1, 5, 2]
+    },
+    {
+      "input": {
+        "heights": [5, 3, 8, 2, 6, 1, 4, 6],
+        "queries": [[0, 7], [3, 5], [5, 2], [3, 0], [1, 6]]
+      },
+      "expected": [7, 6, -1, 4, 6]
+    },
+    {
+      "input": {
+        "heights": [42],
+        "queries": [[0, 0]]
+      },
+      "expected": [0]
+    },
+    {
+      "input": {
+        "heights": [1, 2, 3, 4, 5],
+        "queries": [[0, 4], [4, 0], [1, 3], [2, 2], [3, 4]]
+      },
+      "expected": [4, 4, 3, 2, 4]
+    },
+    {
+      "input": {
+        "heights": [10, 8, 6, 4, 2],
+        "queries": [[0, 1], [1, 4], [4, 0], [2, 2], [3, 4]]
+      },
+      "expected": [-1, -1, -1, 2, -1]
+    },
+    {
+      "input": {
+        "heights": [7, 7, 7, 7],
+        "queries": [[0, 1], [0, 3], [2, 1], [3, 3]]
+      },
+      "expected": [-1, -1, -1, 3]
+    },
+    {
+      "input": {
+        "heights": [5, 5, 5, 5, 10],
+        "queries": [[0, 1], [1, 2], [0, 3], [3, 2], [0, 4]]
+      },
+      "expected": [4, 4, 4, 4, 4]
+    },
+    {
+      "input": {
+        "heights": [4, 2, 5, 3, 6],
+        "queries": [[3, 0], [0, 3], [1, 0], [0, 1], [4, 2], [2, 4]]
+      },
+      "expected": [4, 4, 2, 2, 4, 4]
+    },
+    {
+      "input": {
+        "heights": [1000000000, 999999999, 1, 1000000000, 999999998],
+        "queries": [[0, 1], [1, 2], [1, 3], [2, 4], [0, 3]]
+      },
+      "expected": [-1, 3, 3, 4, -1]
+    },
+    {
+      "input": {
+        "heights": [9, 3, 1, 4, 5, 6, 10, 12],
+        "queries": [[0, 1], [1, 2], [2, 3], [0, 5], [1, 3], [4, 2]]
+      },
+      "expected": [6, 3, 3, 6, 3, 4]
+    },
+    {
+      "input": {
+        "heights": [8, 6, 4, 2, 5, 7, 9],
+        "queries": [[0, 3], [1, 3], [2, 3], [3, 3], [0, 4], [1, 5]]
+      },
+      "expected": [6, 5, 4, 3, 6, 5]
+    },
+    {
+      "input": {
+        "heights": [3, 8],
+        "queries": [[0, 0], [0, 1], [1, 0], [1, 1]]
+      },
+      "expected": [0, 1, 1, 1]
+    },
+    {
+      "input": {
+        "heights": [3, 1, 4, 1, 5, 9, 2, 6],
+        "queries": [[0, 1], [2, 3], [4, 6], [5, 7], [1, 6], [3, 6]]
+      },
+      "expected": [2, 4, 7, -1, 6, 6]
+    },
+    {
+      "input": {
+        "heights": [2, 5, 3, 4, 10, 1],
+        "queries": [[0, 2], [1, 2], [1, 3], [0, 5], [4, 5], [3, 5]]
+      },
+      "expected": [2, 4, 4, -1, -1, -1]
+    }
+  ]
+}

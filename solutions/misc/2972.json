@@ -1,0 +1,140 @@
+{
+  "problemId": 2972,
+  "titleSlug": "count-the-number-of-incremovable-subarrays-ii",
+  "title": "Count the Number of Incremovable Subarrays II",
+  "titleZh": "統計移除遞增子陣列的數目 II",
+  "difficulty": "Hard",
+  "rating": 2152.8,
+  "contest": "Biweekly Contest 120",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-incremovable-subarrays-ii/",
+  "officialTags": [
+    "Array",
+    "Two Pointers",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "n": "輸入陣列的長度",
+    "left": "目前可保留的嚴格遞增前綴右端索引",
+    "ans": "合法可移除遞增子陣列的累計總數",
+    "right": "由右向左枚舉的嚴格遞增後綴起始索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "題目要求統計正整數陣列 nums 中「移除該非空連續子陣列後，剩餘元素呈嚴格遞增（空陣列亦視為嚴格遞增）」的子陣列總數。由於移除一段連續子陣列後，剩餘部分必定由某段嚴格遞增前綴與某段嚴格遞增後綴串接而成，且前綴尾端須嚴格小於後綴起點。我們先由左向右找出最長嚴格遞增前綴的右端索引 left；若 left == n - 1，代表整個陣列原本即嚴格遞增，所有 n * (n + 1) // 2 個非空子陣列皆合法。否則，先統計「後綴為空」的情況：可保留長度 0 至 left + 1 的任意前綴並移除其後所有元素，共 left + 2 種方案。接著以指標 right 由 n - 1 向左掃描嚴格遞增後綴的起點；隨著 right 左移，nums[right] 單調遞減，因此可合法銜接的前綴右端索引 left 亦單調不增，只需透過 while 迴圈向左收縮 left 直到 left < 0 或 nums[left] < nums[right]，並將合法前綴方案數 left + 2 累加至答案，待遇到 nums[right - 1] >= nums[right] 時即中止掃描。左右雙指標各至多遍歷陣列一次，時間複雜度為 O(n)，僅使用常數個額外變數，空間複雜度為 O(1)。",
+  "entryPoint": "incremovableSubarrayCount",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def incremovableSubarrayCount(self, nums: List[int]) -> int:",
+    "        n = len(nums)",
+    "        left = 0",
+    "        while left + 1 < n and nums[left] < nums[left + 1]:  # <- [NEW] 找出最長嚴格遞增前綴的右端索引",
+    "            left += 1",
+    "        if left == n - 1:",
+    "            return n * (n + 1) // 2  # <- [NEW] 整個陣列皆嚴格遞增時，所有非空子陣列皆可移除",
+    "        ans = left + 2  # <- [NEW] 統計保留長度 0 至 left + 1 的前綴並移除剩餘後綴的方案數",
+    "        for right in range(n - 1, 0, -1):",
+    "            while left >= 0 and nums[left] >= nums[right]:  # <- [NEW] 向左收縮前綴指標，直到保留前綴尾端嚴格小於目前後綴起點",
+    "                left -= 1",
+    "            ans += left + 2  # <- [NEW] 累加可與從 right 開始的嚴格遞增後綴合法銜接的前綴方案數",
+    "            if nums[right - 1] >= nums[right]:",
+    "                break",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def incremovableSubarrayCount(self, nums: List[int]) -> int:\n        n = len(nums)\n        left = 0\n        [[new|while left + 1 < n and nums[left] < nums[left + 1]:|Find the rightmost index of the longest strictly increasing prefix|找出最長嚴格遞增前綴的右端索引]]\n            left += 1\n        if left == n - 1:\n            [[new|return n * (n + 1) // 2|Every non-empty subarray is removable when the whole array is strictly increasing|整個陣列皆嚴格遞增時，所有非空子陣列皆可移除]]\n        [[new|ans = left + 2|Count valid removals that delete the entire suffix after any prefix up to left|統計保留長度 0 至 left + 1 的前綴並移除剩餘後綴的方案數]]\n        for right in range(n - 1, 0, -1):\n            [[new|while left >= 0 and nums[left] >= nums[right]:|Shrink prefix pointer left until the remaining prefix is strictly less than nums[right]|向左收縮前綴指標，直到保留前綴尾端嚴格小於目前後綴起點]]\n                left -= 1\n            [[new|ans += left + 2|Add valid prefix lengths 0..left + 1 that pair with the current suffix starting at right|累加可與從 right 開始的嚴格遞增後綴合法銜接的前綴方案數]]\n            if nums[right - 1] >= nums[right]:\n                break\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 3, 4]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [6, 5, 7, 8]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [8, 7, 6, 6]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [5, 5]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [2, 1]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [1, 2]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [5, 3, 4, 6, 7]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 2, 4, 5]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "nums": [1, 2, 2, 3, 4]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "nums": [10, 20, 30, 5, 6, 7]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [1, 5, 10, 2, 3, 8, 9]
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1000000000, 1000000000]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [1, 3, 5, 7, 2, 4, 6, 8]
+      },
+      "expected": 19
+    }
+  ]
+}

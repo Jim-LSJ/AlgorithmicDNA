@@ -1,0 +1,186 @@
+{
+  "problemId": 2920,
+  "titleSlug": "maximum-points-after-collecting-coins-from-all-nodes",
+  "title": "Maximum Points After Collecting Coins From All Nodes",
+  "titleZh": "收集所有金幣可獲得的最大積分",
+  "difficulty": "Hard",
+  "rating": 2350.7,
+  "contest": "Weekly Contest 369",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-points-after-collecting-coins-from-all-nodes/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Tree",
+    "Depth-First Search",
+    "Memoization",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "edges": "樹的無向邊清單",
+    "coins": "各節點擁有的金幣數量陣列",
+    "k": "使用第一種方式收集金幣時扣除的固定成本",
+    "n": "樹的節點總數",
+    "graph": "樹的相鄰串列表示",
+    "visited": "DFS 走訪狀態標記陣列",
+    "parent": "各節點在以 0 為根的樹中之父節點編號",
+    "order": "由根至葉的前序走訪節點順序",
+    "stack": "迭代式 DFS 使用的顯式堆疊",
+    "max_halves": "金幣減半操作次數的有效上限（因 coins[i] <= 10^4 < 2^14）",
+    "dp": "dp[node][j] 表示節點 node 在祖先已執行 j 次減半後的子樹最大積分",
+    "curr_val": "目前節點經 j 次右移減半後的剩餘金幣數",
+    "way1": "對目前節點採用第一種方式（扣除 k）所得的子樹總積分",
+    "way2": "對目前節點採用第二種方式（減半並使子樹減半次數加一）所得的總積分"
+  },
+  "complexity": {
+    "time": "O(n * log M)",
+    "space": "O(n * log M)"
+  },
+  "summary": "套用圖論深度優先搜尋模板（patterns/graph/dfs_1.py），改以顯式堆疊實作迭代式 DFS 並結合由底向上的樹上動態規劃，避免深鏈觸發遞迴上限。關鍵觀察在於 coins[i] <= 10^4 < 2^14，因此當祖先累計執行超過 13 次第二種減半操作後，任何節點的剩餘金幣皆歸零。先以迭代式 DFS 建立以節點 0 為根的父子關係 parent 與前序走訪序列 order；再依 reversed(order) 由葉至根計算 dp[node][j]（祖先已減半 j 次時子樹可獲最大積分），分別評估第一種方式（curr_val - k 加上各子節點 dp[neighbor][j]）與第二種方式（curr_val >> 1 加上各子節點 dp[neighbor][min(13, j + 1)]）取較大值。最終回傳 dp[0][0]，時間與空間複雜度皆為 O(n * log M)（log M = 14）。",
+  "entryPoint": "maximumPoints",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumPoints(self, edges: List[List[int]], coins: List[int], k: int) -> int:",
+    "        n = len(coins)",
+    "        graph: List[List[int]] = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        visited = [False] * n",
+    "        parent = [-1] * n",
+    "        order: List[int] = []",
+    "        stack = [0]  # <- [MOD] 改用顯式堆疊執行迭代式 DFS，避免 n = 10^5 深鏈造成遞迴溢位",
+    "        visited[0] = True",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            order.append(node)",
+    "            for neighbor in graph[node]:",
+    "                if not visited[neighbor]:",
+    "                    visited[neighbor] = True",
+    "                    parent[neighbor] = node",
+    "                    stack.append(neighbor)",
+    "",
+    "        max_halves = 14  # <- [NEW] 因 coins[i] <= 10^4 < 2^14，減半 14 次後金幣必歸零",
+    "        dp = [[0] * max_halves for _ in range(n)]",
+    "        for node in reversed(order):  # <- [NEW] 依反序走訪由葉至根進行樹上動態規劃轉移",
+    "            for j in range(max_halves):",
+    "                curr_val = coins[node] >> j  # <- [NEW] 計算目前節點經歷 j 次祖先減半後的剩餘金幣",
+    "                way1 = curr_val - k",
+    "                way2 = curr_val >> 1",
+    "                next_j = j + 1 if j + 1 < max_halves else max_halves - 1",
+    "                for neighbor in graph[node]:",
+    "                    if neighbor != parent[node]:",
+    "                        way1 += dp[neighbor][j]",
+    "                        way2 += dp[neighbor][next_j]",
+    "                dp[node][j] = way1 if way1 >= way2 else way2  # <- [NEW] 比較兩種收集方式並保留子樹最大積分",
+    "",
+    "        return dp[0][0]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumPoints(self, edges: List[List[int]], coins: List[int], k: int) -> int:\n        n = len(coins)\n        graph: List[List[int]] = [[] for _ in range(n)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        visited = [False] * n\n        parent = [-1] * n\n        order: List[int] = []\n        [[mod|stack = [0]|Use explicit-stack iterative DFS to avoid recursion overflow on deep chains|改用顯式堆疊執行迭代式 DFS，避免 n = 10^5 深鏈造成遞迴溢位]]\n        visited[0] = True\n        while stack:\n            node = stack.pop()\n            order.append(node)\n            for neighbor in graph[node]:\n                if not visited[neighbor]:\n                    visited[neighbor] = True\n                    parent[neighbor] = node\n                    stack.append(neighbor)\n\n        [[new|max_halves = 14|Cap halving states at 14 since coins[i] <= 10^4 < 2^14|因 coins[i] <= 10^4 < 2^14，減半 14 次後金幣必歸零]]\n        dp = [[0] * max_halves for _ in range(n)]\n        [[new|for node in reversed(order):|Traverse in reverse DFS order for bottom-up Tree DP transitions|依反序走訪由葉至根進行樹上動態規劃轉移]]\n            for j in range(max_halves):\n                [[new|curr_val = coins[node] >> j|Compute remaining coins after j ancestor halvings|計算目前節點經歷 j 次祖先減半後的剩餘金幣]]\n                way1 = curr_val - k\n                way2 = curr_val >> 1\n                next_j = j + 1 if j + 1 < max_halves else max_halves - 1\n                for neighbor in graph[node]:\n                    if neighbor != parent[node]:\n                        way1 += dp[neighbor][j]\n                        way2 += dp[neighbor][next_j]\n                [[new|dp[node][j] = way1 if way1 >= way2 else way2|Pick the better of way 1 and way 2 for subtree maximum points|比較兩種收集方式並保留子樹最大積分]]\n\n        return dp[0][0]\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [[0, 1], [1, 2], [2, 3]],
+        "coins": [10, 10, 3, 3],
+        "k": 5
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "edges": [[0, 1], [0, 2]],
+        "coins": [8, 4, 4],
+        "k": 0
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "edges": [[0, 1]],
+        "coins": [0, 0],
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "edges": [[0, 1]],
+        "coins": [0, 0],
+        "k": 10000
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "edges": [[0, 1]],
+        "coins": [10000, 10000],
+        "k": 10000
+      },
+      "expected": 7500
+    },
+    {
+      "input": {
+        "edges": [[0, 1], [0, 2], [0, 3]],
+        "coins": [1, 100, 100, 100],
+        "k": 50
+      },
+      "expected": 101
+    },
+    {
+      "input": {
+        "edges": [[0, 1], [1, 2], [2, 3], [3, 4]],
+        "coins": [1, 2, 4, 8, 16],
+        "k": 3
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "edges": [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]],
+        "coins": [10, 5, 6, 2, 3, 8, 9],
+        "k": 4
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "edges": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14], [14, 15]],
+        "coins": [10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000],
+        "k": 6000
+      },
+      "expected": 65000
+    },
+    {
+      "input": {
+        "edges": [[0, 1], [1, 2], [2, 3]],
+        "coins": [1, 1, 1, 1],
+        "k": 10
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "edges": [[0, 1], [0, 2], [0, 3], [3, 4]],
+        "coins": [5, 3, 7, 9, 2],
+        "k": 2
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "edges": [[0, 1], [1, 2]],
+        "coins": [100, 1, 100],
+        "k": 60
+      },
+      "expected": 65
+    }
+  ]
+}

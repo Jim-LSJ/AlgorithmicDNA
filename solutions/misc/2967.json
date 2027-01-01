@@ -1,0 +1,157 @@
+{
+  "problemId": 2967,
+  "titleSlug": "minimum-cost-to-make-array-equalindromic",
+  "title": "Minimum Cost to Make Array Equalindromic",
+  "titleZh": "使陣列成為等數陣列的最小代價",
+  "difficulty": "Medium",
+  "rating": 2116.3,
+  "contest": "Weekly Contest 376",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-make-array-equalindromic/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Binary Search",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "sorted_nums": "由小到大排序後的整數陣列",
+    "median": "排序後位於索引 n // 2 處的中位數",
+    "text": "中位數轉換而成的十進位字串",
+    "digits": "中位數的十進位位數長度",
+    "prefix": "中位數前半段數字組成的整數前綴",
+    "candidates": "中位數鄰近的迴文數候選清單",
+    "half": "枚舉前綴減一、不變、加一後的半段整數",
+    "left": "目前半段整數對應的十進位字串",
+    "pal_str": "將前半段鏡像串接出的迴文數字串",
+    "cand": "計算總代價時檢查的單一迴文數候選值",
+    "val": "累計絕對差時走訪的陣列元素"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "題目要求透過每次將任一元素加 1 或減 1 的操作，以最少總次數將陣列 nums 中所有元素調整為同一個正整數迴文數（且小於 10^9）。目標總代價 sum(|nums[i] - y|) 為關於目標值 y 的凸函式，在排序後的中位數處取得全域最小值：當陣列長度 n 為奇數時唯一最小值位於 sorted_nums[n // 2]；當 n 為偶數時，整個閉區間 [sorted_nums[n // 2 - 1], sorted_nums[n // 2]] 內皆為全域最小值，且左側單調遞減、右側單調遞增。因此統一取 median = sorted_nums[n // 2]，小於等於 median 的最大迴文數必落在最優區間內或成為區間左側最近迴文數，而大於等於 median 的最小迴文數必為右側最優解。為涵蓋跨位數進退位邊界，我們以中位數前半段 prefix 的 prefix - 1、prefix、prefix + 1 鏡像構造迴文數，再補上 10^(digits - 1) - 1 與 10^digits + 1 共至多 5 個候選值，過濾出落在 [1, 10^9) 的合法迴文數並計算各自總代價取最小值即可。演算法主要耗時於排序，時間複雜度為 O(n log n)，排序副本佔用 O(n) 額外空間。",
+  "entryPoint": "minimumCost",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumCost(self, nums: List[int]) -> int:",
+    "        sorted_nums = sorted(nums)",
+    "        median = sorted_nums[len(sorted_nums) // 2]  # <- [NEW] 排序後取中位數，因為絕對差總和在中位數處取得最小值",
+    "        text = str(median)",
+    "        digits = len(text)",
+    "        prefix = int(text[: (digits + 1) // 2])  # <- [NEW] 擷取中位數的前半段數字，用來構造鄰近的迴文數",
+    "        candidates = [10 ** (digits - 1) - 1, 10 ** digits + 1]  # <- [NEW] 加入少一位數與多一位數的邊界迴文數候選值",
+    "        for half in (prefix - 1, prefix, prefix + 1):",
+    "            if half > 0:",
+    "                left = str(half)",
+    "                pal_str = left + (left[:-1][::-1] if digits % 2 else left[::-1])  # <- [NEW] 將前半段鏡像翻轉，組合出奇數或偶數位數的迴文數",
+    "                candidates.append(int(pal_str))",
+    "        return min(",
+    "            sum(abs(val - cand) for val in sorted_nums)  # <- [NEW] 計算每個合法迴文候選值的總操作次數並取最小值",
+    "            for cand in candidates",
+    "            if 1 <= cand < 10 ** 9",
+    "        )"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumCost(self, nums: List[int]) -> int:\n        sorted_nums = sorted(nums)\n        [[new|median = sorted_nums[len(sorted_nums) // 2]|Pick the median after sorting since L1 distance is minimized at the median|排序後取中位數，因為絕對差總和在中位數處取得最小值]]\n        text = str(median)\n        digits = len(text)\n        [[new|prefix = int(text[: (digits + 1) // 2])|Extract the first half of digits to construct nearby palindromes|擷取中位數的前半段數字，用來構造鄰近的迴文數]]\n        [[new|candidates = [10 ** (digits - 1) - 1, 10 ** digits + 1]|Include boundary palindromes with one fewer and one more digit|加入少一位數與多一位數的邊界迴文數候選值]]\n        for half in (prefix - 1, prefix, prefix + 1):\n            if half > 0:\n                left = str(half)\n                [[new|pal_str = left + (left[:-1][::-1] if digits % 2 else left[::-1])|Mirror the prefix to form an odd-length or even-length palindrome|將前半段鏡像翻轉，組合出奇數或偶數位數的迴文數]]\n                candidates.append(int(pal_str))\n        return min(\n            [[new|sum(abs(val - cand) for val in sorted_nums)|Compute total L1 cost for each valid candidate palindrome|計算每個合法迴文候選值的總操作次數並取最小值]]\n            for cand in candidates\n            if 1 <= cand < 10 ** 9\n        )\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [10, 12, 13, 14, 15]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "nums": [22, 33, 22, 33, 22]
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [10]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [100]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [999]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1000]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [999999999]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1000000000]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [10, 20]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [10, 12, 105, 110]
+      },
+      "expected": 193
+    },
+    {
+      "input": {
+        "nums": [12, 13, 18, 20]
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "nums": [998, 999, 1000, 1002]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [999999990, 999999998]
+      },
+      "expected": 10
+    }
+  ]
+}

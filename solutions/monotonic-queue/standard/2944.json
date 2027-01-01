@@ -1,0 +1,225 @@
+{
+  "problemId": 2944,
+  "titleSlug": "minimum-number-of-coins-for-fruits",
+  "title": "Minimum Number of Coins for Fruits",
+  "titleZh": "購買水果需要的最少金幣數",
+  "difficulty": "Medium",
+  "rating": 1709.0,
+  "contest": "Biweekly Contest 118",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-coins-for-fruits/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Queue",
+    "Heap (Priority Queue)",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "monotonic-queue/standard"
+  ],
+  "templateVariant": "patterns/monotonic-queue/standard_1.py",
+  "variableMapping": {
+    "prices": "輸入的價格陣列，prices[i - 1] 代表購買第 i 個水果所需的金幣數",
+    "n": "水果的總數量",
+    "dp": "動態規劃陣列，dp[i] 代表購買第 i 個水果後取得第 i 至第 n 個水果的最少金幣數",
+    "dq": "單調遞增雙端佇列，儲存合法轉移索引 j 並依對應 dp[j] 值嚴格遞增",
+    "i": "目前倒序計算的 1-indexed 水果編號"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用動態規劃結合單調遞增雙端佇列（Monotonic Queue）演算法，在 O(n) 時間內求出取得所有水果所需的最少金幣數。以 1-indexed 定義狀態陣列 dp[i] 為購買第 i 個水果並取得第 i 至第 n 個水果的最少花費，並設哨兵邊界 dp[n + 1] = 0。由於購買第 i 個水果後可免費獲得第 i + 1 至第 2 * i 個水果，下一個必須購買的水果索引 j 落在視窗 [i + 1, min(n + 1, 2 * i + 1)] 內，因此狀態轉移方程為 dp[i] = prices[i - 1] + min_{i + 1 <= j <= min(n + 1, 2 * i + 1)} dp[j]。由 n 倒序遍歷至 1 時，視窗右界 2 * i + 1 單調遞減，我們以雙端佇列 dq 維護候選索引並保持對應 dp 值嚴格遞增：每次先彈出隊首超出 2 * i + 1 的過期索引，直接取隊首 dp[dq[0]] 完成轉移，再從隊尾彈出所有 dp 值大於等於 dp[i] 的索引後推入 i。最終回傳 dp[1]。每個索引至多進出佇列一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "minimumCoins",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumCoins(self, prices: List[int]) -> int:",
+    "        n = len(prices)",
+    "        dp = [0] * (n + 2)  # <- [NEW] 記錄從第 i 個水果買到最後的最少金幣數",
+    "        dq = deque([n + 1])  # <- [MOD] 以哨兵索引 n + 1（花費為 0）初始化單調佇列",
+    "",
+    "        for i in range(n, 0, -1):  # <- [MOD] 從第 n 個水果倒序遍歷至第 1 個水果",
+    "            while dq and dq[0] > 2 * i + 1:  # <- [MOD] 移除超出免費獎勵覆蓋範圍 2 * i + 1 的隊首索引",
+    "                dq.popleft()",
+    "            dp[i] = prices[i - 1] + dp[dq[0]]",
+    "            while dq and dp[dq[-1]] >= dp[i]:",
+    "                dq.pop()",
+    "            dq.append(i)",
+    "",
+    "        return dp[1]"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def minimumCoins(self, prices: List[int]) -> int:\n        n = len(prices)\n        [[new|dp = [0] * (n + 2)|Track min cost from 1-indexed fruit i to n|記錄從第 i 個水果買到最後的最少金幣數]]\n        dq = [[mod|deque([n + 1])|Seed deque with sentinel index n + 1 (cost 0)|以哨兵索引 n + 1（花費為 0）初始化單調佇列]]\n\n        for i in [[mod|range(n, 0, -1)|Traverse fruits backward from n down to 1|從第 n 個水果倒序遍歷至第 1 個水果]]:\n            [[mod|while dq and dq[0] > 2 * i + 1|Evict indices beyond free reward reach 2 * i + 1|移除超出免費獎勵覆蓋範圍 2 * i + 1 的隊首索引]]:\n                dq.popleft()\n            dp[i] = prices[i - 1] + dp[dq[0]]\n            while dq and dp[dq[-1]] >= dp[i]:\n                dq.pop()\n            dq.append(i)\n\n        return dp[1]\n",
+  "testCases": [
+    {
+      "input": {
+        "prices": [
+          3,
+          1,
+          2
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "prices": [
+          1,
+          10,
+          1,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "prices": [
+          26,
+          18,
+          6,
+          12,
+          49,
+          7,
+          45,
+          45
+        ]
+      },
+      "expected": 39
+    },
+    {
+      "input": {
+        "prices": [
+          7
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "prices": [
+          5,
+          100
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "prices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "prices": [
+          100,
+          90,
+          80,
+          70,
+          60,
+          50
+        ]
+      },
+      "expected": 180
+    },
+    {
+      "input": {
+        "prices": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "prices": [
+          1,
+          100,
+          1,
+          100,
+          1,
+          100,
+          1,
+          100
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "prices": [
+          100000,
+          1,
+          100000,
+          100000,
+          1,
+          100000
+        ]
+      },
+      "expected": 100002
+    },
+    {
+      "input": {
+        "prices": [
+          100000,
+          100000,
+          100000,
+          100000,
+          100000
+        ]
+      },
+      "expected": 200000
+    },
+    {
+      "input": {
+        "prices": [
+          10,
+          1,
+          100,
+          100,
+          100
+        ]
+      },
+      "expected": 110
+    },
+    {
+      "input": {
+        "prices": [
+          14,
+          37,
+          37,
+          38,
+          24,
+          15,
+          12,
+          16,
+          10,
+          41,
+          29,
+          8,
+          50,
+          4,
+          22
+        ]
+      },
+      "expected": 67
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "problemId": 2934,
+  "titleSlug": "minimum-operations-to-maximize-last-elements-in-arrays",
+  "title": "Minimum Operations to Maximize Last Elements in Arrays",
+  "titleZh": "最大化陣列末位元素的最少操作次數",
+  "difficulty": "Medium",
+  "rating": 1802.8,
+  "contest": "Weekly Contest 371",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-operations-to-maximize-last-elements-in-arrays/",
+  "officialTags": [
+    "Array",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums1": "輸入的第一個整數陣列",
+    "nums2": "輸入的第二個整數陣列",
+    "n": "兩陣列的長度",
+    "count_ops": "在固定末位上限後，計算前 n - 1 個索引所需最少交換次數的輔助函式",
+    "last1": "固定後 nums1 末位元素的目標上限值",
+    "last2": "固定後 nums2 末位元素的目標上限值",
+    "ops": "累計所需執行的交換操作次數",
+    "i": "走訪前 n - 1 個位置的索引",
+    "a": "當前索引 i 處的 nums1[i] 數值",
+    "b": "當前索引 i 處的 nums2[i] 數值",
+    "keep_last": "不交換末位元素時所需的總操作次數",
+    "swap_last": "交換末位元素時所需的總操作次數",
+    "ans": "兩種情況中的最少操作次數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用末位狀態枚舉搭配貪婪檢查（Last-Element Enumeration + Greedy）。由於操作僅能在相同索引 i 處交換 nums1[i] 與 nums2[i]，最終兩個陣列的末位元素組合只有兩種可能：不交換末位（last1 = nums1[-1], last2 = nums2[-1]，初始花費 0）或交換末位（last1 = nums2[-1], last2 = nums1[-1]，初始花費 1）。一旦末位上限 (last1, last2) 固定，前 n - 1 個索引彼此完全獨立：對每個索引 i，若 nums1[i] <= last1 且 nums2[i] <= last2 則無須交換；否則若交換後滿足 nums2[i] <= last1 且 nums1[i] <= last2 則必須交換一次；若兩者皆不成立則此情況無解（回傳大於 n 的哨兵值）。分別計算兩種情況的總操作次數並取最小值，若結果不超過 n 即回傳該值，否則回傳 -1。時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "minOperations",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minOperations(self, nums1: List[int], nums2: List[int]) -> int:",
+    "        n = len(nums1)",
+    "",
+    "        def count_ops(last1: int, last2: int) -> int:",
+    "            ops = 0",
+    "            for i in range(n - 1):",
+    "                a, b = nums1[i], nums2[i]",
+    "                if a <= last1 and b <= last2:",
+    "                    continue",
+    "                if b <= last1 and a <= last2:  # <- [NEW] 當不交換不合法但交換後可同時滿足兩陣列上限時，於索引 i 執行一次交換",
+    "                    ops += 1",
+    "                else:",
+    "                    return n + 1  # <- [NEW] 若交換與否皆無法滿足固定末位上限，回傳大於 n 的哨兵值表示無解",
+    "            return ops",
+    "",
+    "        keep_last = count_ops(nums1[-1], nums2[-1])  # <- [NEW] 情況一：不交換末位元素，計算前 n - 1 個位置所需的最少交換次數",
+    "        swap_last = 1 + count_ops(nums2[-1], nums1[-1])  # <- [NEW] 情況二：先交換末位元素（花費 1 次操作），再計算其餘位置所需次數",
+    "        ans = min(keep_last, swap_last)",
+    "        return ans if ans <= n else -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minOperations(self, nums1: List[int], nums2: List[int]) -> int:\n        n = len(nums1)\n\n        def count_ops(last1: int, last2: int) -> int:\n            ops = 0\n            for i in range(n - 1):\n                a, b = nums1[i], nums2[i]\n                if a <= last1 and b <= last2:\n                    continue\n                [[new|if b <= last1 and a <= last2:|Swap index i when flipped values satisfy both upper bounds|當不交換不合法但交換後可同時滿足兩陣列上限時，於索引 i 執行一次交換]]\n                    ops += 1\n                else:\n                    [[new|return n + 1|Return sentinel value when neither orientation fits the fixed last elements|若交換與否皆無法滿足固定末位上限，回傳大於 n 的哨兵值表示無解]]\n            return ops\n\n        [[new|keep_last = count_ops(nums1[-1], nums2[-1])|Case 1: keep the last elements unswapped and count required swaps|情況一：不交換末位元素，計算前 n - 1 個位置所需的最少交換次數]]\n        [[new|swap_last = 1 + count_ops(nums2[-1], nums1[-1])|Case 2: swap the last elements first and add 1 to the required swaps|情況二：先交換末位元素（花費 1 次操作），再計算其餘位置所需次數]]\n        ans = min(keep_last, swap_last)\n        return ans if ans <= n else -1\n",
+  "testCases": [
+    {
+      "input": {
+        "nums1": [1, 2, 7],
+        "nums2": [4, 5, 3]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [2, 3, 4, 5, 9],
+        "nums2": [8, 8, 4, 4, 4]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums1": [1, 5, 4],
+        "nums2": [2, 5, 3]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [5],
+        "nums2": [10]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [7, 7, 7],
+        "nums2": [7, 7, 7]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [1, 2, 3, 10],
+        "nums2": [4, 5, 6, 20]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums1": [10, 10, 10, 1],
+        "nums2": [1, 1, 1, 10]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [1, 1, 1, 10],
+        "nums2": [10, 10, 10, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [5, 5, 5, 3],
+        "nums2": [2, 2, 2, 5]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [2, 8, 3, 5],
+        "nums2": [7, 4, 6, 8]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [10, 2, 3],
+        "nums2": [1, 2, 3]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [3, 3, 5],
+        "nums2": [4, 4, 2]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums1": [1000000000, 1, 1000000000],
+        "nums2": [1, 1000000000, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums1": [4, 9, 4, 9, 5],
+        "nums2": [9, 4, 9, 4, 9]
+      },
+      "expected": 2
+    }
+  ]
+}

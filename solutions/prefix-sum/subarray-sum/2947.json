@@ -1,0 +1,180 @@
+{
+  "problemId": 2947,
+  "titleSlug": "count-beautiful-substrings-i",
+  "title": "Count Beautiful Substrings I",
+  "titleZh": "統計美麗子字串 I",
+  "difficulty": "Medium",
+  "rating": 1450.9,
+  "contest": "Weekly Contest 373",
+  "leetcodeUrl": "https://leetcode.com/problems/count-beautiful-substrings-i/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "String",
+    "Enumeration",
+    "Number Theory",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/subarray-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/subarray-sum_1.py",
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "k": "母音與子音個數乘積須整除的正整數目標",
+    "d": "滿足 d 平方可被 k 整除的最小正整數",
+    "rem": "質因數分解過程中剩餘尚未分解的數值",
+    "factor": "質因數分解時目前試除的候選因數",
+    "exp": "目前質因數在 k 中出現的指數次數",
+    "step": "合法美麗子字串長度的最小倍數步長，等於 2 乘以 d",
+    "vowels": "包含五個英文母音字元的集合",
+    "count": "累計符合條件的非空美麗子字串數量",
+    "curr_sum": "將母音視為 +1、子音視為 -1 所累積的前綴平衡值",
+    "prefix_sum_freq": "雜湊表，記錄各 (索引對 step 取餘數, 前綴平衡值) 狀態的出現次數",
+    "idx": "目前字元對應的 1-based 前綴索引位置",
+    "ch": "目前掃描到的字串字元",
+    "key": "結合索引餘數與前綴平衡值的複合雜湊鍵值"
+  },
+  "complexity": {
+    "time": "O(n + sqrt(k))",
+    "space": "O(n)"
+  },
+  "summary": "一個非空子字串為美麗子字串，必須同時滿足母音數等於子音數（設兩者皆為 m，子字串長度為 2m），且 m 的平方能被 k 整除。透過對 k 進行 O(sqrt(k)) 的質因數分解，對每個質因數取其指數除以 2 後無條件進位的次方相乘，即可求得滿足 d 平方可被 k 整除的最小正整數 d；此時 m 平方能被 k 整除等價於 m 為 d 的倍數，也就是子字串長度 2m 必須是步長 step = 2 * d 的倍數。接著套用前綴和搭配頻率雜湊表模板（subarray-sum_1.py）：將母音轉為 +1、子音轉為 -1 維護前綴平衡值 curr_sum，並以 1-based 前綴索引 idx 搭配複合鍵值 (idx % step, curr_sum) 記錄各狀態出現次數。兩前綴若擁有相同鍵值，代表其間子字串平衡值差為 0（母音與子音數相等）且長度差為 step 的倍數。預置空前綴 (0, 0) 的次數為 1 後單次掃描累計配對數，整體時間複雜度為 O(n + sqrt(k))，空間複雜度為 O(n)。",
+  "entryPoint": "beautifulSubstrings",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def beautifulSubstrings(self, s: str, k: int) -> int:",
+    "        d = 1",
+    "        rem = k",
+    "        factor = 2",
+    "        while factor * factor <= rem:",
+    "            exp = 0",
+    "            while rem % factor == 0:",
+    "                rem //= factor",
+    "                exp += 1",
+    "            if exp:",
+    "                d *= factor ** ((exp + 1) // 2)  # <- [NEW] 對每個質因數取指數除以 2 無條件進位的次方，求得滿足 d 平方可被 k 整除的最小正整數 d",
+    "            factor += 1",
+    "        if rem > 1:",
+    "            d *= rem",
+    "        step = 2 * d  # <- [NEW] 子字串長度 2m 必須為 step = 2 * d 的倍數，才能保證 m 平方可被 k 整除",
+    "",
+    "        vowels = set(\"aeiou\")",
+    "        count = 0",
+    "        curr_sum = 0",
+    "        prefix_sum_freq: Dict[Tuple[int, int], int] = defaultdict(int)",
+    "        prefix_sum_freq[(0, 0)] = 1  # <- [NEW] 預置空前綴狀態 (0, 0)，使從索引 0 開始的子字串能統一由雜湊表統計",
+    "        for idx, ch in enumerate(s, 1):",
+    "            curr_sum += 1 if ch in vowels else -1  # <- [MOD] 將母音轉為 +1、子音轉為 -1 累加前綴平衡值，取代直接累加陣列元素",
+    "            key = (idx % step, curr_sum)  # <- [NEW] 將索引對 step 取餘數與前綴平衡值組成複合鍵值，同時驗證長度倍數與母子音相等",
+    "            count += prefix_sum_freq[key]  # <- [MOD] 查詢相同複合鍵值的歷史前綴次數，取代查詢單一目標差值 curr_sum - target",
+    "            prefix_sum_freq[key] += 1  # <- [MOD] 以複合鍵值記錄目前前綴狀態出現次數，供後續同餘且同平衡值的位置配對",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, Tuple\n\n\nclass Solution:\n    def beautifulSubstrings(self, s: str, k: int) -> int:\n        d = 1\n        rem = k\n        factor = 2\n        while factor * factor <= rem:\n            exp = 0\n            while rem % factor == 0:\n                rem //= factor\n                exp += 1\n            if exp:\n                [[new|d *= factor ** ((exp + 1) // 2)|Take ceil(exp / 2) for each prime factor to build the smallest d with d^2 divisible by k|對每個質因數取指數除以 2 無條件進位的次方，求得滿足 d 平方可被 k 整除的最小正整數 d]]\n            factor += 1\n        if rem > 1:\n            d *= rem\n        [[new|step = 2 * d|Require substring length 2m to be a multiple of 2 * d so m^2 is divisible by k|子字串長度 2m 必須為 step = 2 * d 的倍數，才能保證 m 平方可被 k 整除]]\n\n        vowels = set(\"aeiou\")\n        count = 0\n        curr_sum = 0\n        prefix_sum_freq: Dict[Tuple[int, int], int] = defaultdict(int)\n        [[new|prefix_sum_freq[(0, 0)] = 1|Seed empty prefix state (0, 0) so substrings starting at index 0 are counted uniformly|預置空前綴狀態 (0, 0)，使從索引 0 開始的子字串能統一由雜湊表統計]]\n        for idx, ch in enumerate(s, 1):\n            [[mod|curr_sum += 1 if ch in vowels else -1|Map vowels to +1 and consonants to -1 instead of accumulating raw array values|將母音轉為 +1、子音轉為 -1 累加前綴平衡值，取代直接累加陣列元素]]\n            [[new|key = (idx % step, curr_sum)|Combine index modulo step and prefix balance into a composite key for length and balance checks|將索引對 step 取餘數與前綴平衡值組成複合鍵值，同時驗證長度倍數與母子音相等]]\n            [[mod|count += prefix_sum_freq[key]|Query matching composite (idx % step, curr_sum) states instead of curr_sum - target|查詢相同複合鍵值的歷史前綴次數，取代查詢單一目標差值 curr_sum - target]]\n            [[mod|prefix_sum_freq[key] += 1|Record frequency under the composite key instead of curr_sum alone|以複合鍵值記錄目前前綴狀態出現次數，供後續同餘且同平衡值的位置配對]]\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "baeyh",
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abba",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "bcdf",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "z",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aeiou",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "ab",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abababab",
+        "k": 4
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "aeiobcdfaeiobcdf",
+        "k": 8
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "s": "aeiouabcbcdbaeiouabcbcdb",
+        "k": 12
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "s": "aeibcdaeibcd",
+        "k": 3
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "s": "abababab",
+        "k": 100
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aebababa",
+        "k": 1
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "s": "aeiobcdauxyzbcdfaeiobcda",
+        "k": 18
+      },
+      "expected": 1
+    }
+  ]
+}

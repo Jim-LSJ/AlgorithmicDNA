@@ -1,0 +1,179 @@
+{
+  "problemId": 2939,
+  "titleSlug": "maximum-xor-product",
+  "title": "Maximum Xor Product",
+  "titleZh": "最大互斥或乘積",
+  "difficulty": "Medium",
+  "rating": 2127.5,
+  "contest": "Weekly Contest 372",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-xor-product/",
+  "officialTags": [
+    "Math",
+    "Greedy",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "a": "輸入的第一個非負整數",
+    "b": "輸入的第二個非負整數",
+    "n": "可操作低位元的位數上限，決定 x 小於 2^n",
+    "mod": "題目指定的取模常數 10^9 + 7",
+    "ax": "貪婪構造後的 a 與 x 互斥或結果",
+    "bx": "貪婪構造後的 b 與 x 互斥或結果",
+    "bit": "由高至低枚舉的位元索引",
+    "bit_val": "目前位元對應的數值 2^bit",
+    "a_bit": "整數 a 在第 bit 位的位元值",
+    "b_bit": "整數 b 在第 bit 位的位元值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "題目給定三個整數 a、b 與 n，要求在 0 <= x < 2^n 範圍內選擇 x，使 (a XOR x) * (b XOR x) 的實際乘積達到最大，並回傳結果對 10^9 + 7 取模的值。由於 x 小於 2^n，第 n 位及以上的高位元無法被 x 改變，因此先以 ax = (a >> n) << n 與 bx = (b >> n) << n 保留兩數的高位元，並將低 n 位清零。接著從最高可操作位元 n - 1 由高至低枚舉至 0：若 a 與 b 在第 bit 位的位元相同，總能選定 x 的對應位元使 ax 與 bx 同時獲得 2^bit，必然讓乘積嚴格變大；若兩者在該位元相異，則無論 x 該位取 0 或 1，2^bit 只能分配給 ax 或 bx 其中之一，兩數總和保持不變。依據和定時兩數越接近則乘積越大的性質，演算法貪婪地將 2^bit 分配給目前較小者（若 ax <= bx 則加至 ax，否則加至 bx），使兩數差距盡可能縮小。所有位元決定完畢後，再將 ax 與 bx 分別對 10^9 + 7 取模相乘並回傳，整體時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "maximumXorProduct",
+  "devPreview": [
+    "class Solution:",
+    "    def maximumXorProduct(self, a: int, b: int, n: int) -> int:",
+    "        mod = 10**9 + 7",
+    "        ax = (a >> n) << n  # <- [NEW] 保留 a 第 n 位以上不受 x 影響的高位元，低 n 位清零待貪婪決定",
+    "        bx = (b >> n) << n",
+    "        for bit in range(n - 1, -1, -1):  # <- [NEW] 由高位至低位逐一貪婪決定低 n 個位元的分配",
+    "            bit_val = 1 << bit",
+    "            a_bit = (a >> bit) & 1",
+    "            b_bit = (b >> bit) & 1",
+    "            if a_bit == b_bit:  # <- [NEW] 當 a 與 b 該位元相同時，選取對應 x 位元使 ax 與 bx 同時獲得該位元",
+    "                ax += bit_val",
+    "                bx += bit_val",
+    "            elif ax <= bx:  # <- [NEW] 當該位元相異時，將位元分配給目前較小者以縮小兩數差距並最大化乘積",
+    "                ax += bit_val",
+    "            else:",
+    "                bx += bit_val",
+    "        return (ax % mod) * (bx % mod) % mod  # <- [NEW] 所有位元決定完畢後再對 10^9 + 7 取模並回傳最大乘積"
+  ],
+  "annotatedCode": "class Solution:\n    def maximumXorProduct(self, a: int, b: int, n: int) -> int:\n        mod = 10**9 + 7\n        [[new|ax = (a >> n) << n|Preserve bits at position n and above since x < 2^n cannot modify them, clearing lower n bits|保留 a 第 n 位以上不受 x 影響的高位元，低 n 位清零待貪婪決定]]\n        bx = (b >> n) << n\n        [[new|for bit in range(n - 1, -1, -1):|Greedily assign bits from highest to lowest across the lower n bit positions|由高位至低位逐一貪婪決定低 n 個位元的分配]]\n            bit_val = 1 << bit\n            a_bit = (a >> bit) & 1\n            b_bit = (b >> bit) & 1\n            [[new|if a_bit == b_bit:|When a and b share the same bit, choose x's bit so both ax and bx gain this bit|當 a 與 b 該位元相同時，選取對應 x 位元使 ax 與 bx 同時獲得該位元]]\n                ax += bit_val\n                bx += bit_val\n            [[new|elif ax <= bx:|When bits differ, give this bit to the smaller value to minimize their gap and maximize the product|當該位元相異時，將位元分配給目前較小者以縮小兩數差距並最大化乘積]]\n                ax += bit_val\n            else:\n                bx += bit_val\n        [[new|return (ax % mod) * (bx % mod) % mod|Multiply the finalized ax and bx modulo 10^9 + 7 and return the maximum product|所有位元決定完畢後再對 10^9 + 7 取模並回傳最大乘積]]\n",
+  "testCases": [
+    {
+      "input": {
+        "a": 12,
+        "b": 5,
+        "n": 4
+      },
+      "expected": 98
+    },
+    {
+      "input": {
+        "a": 6,
+        "b": 7,
+        "n": 5
+      },
+      "expected": 930
+    },
+    {
+      "input": {
+        "a": 1,
+        "b": 6,
+        "n": 3
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "a": 0,
+        "b": 0,
+        "n": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "a": 12,
+        "b": 5,
+        "n": 0
+      },
+      "expected": 60
+    },
+    {
+      "input": {
+        "a": 0,
+        "b": 0,
+        "n": 5
+      },
+      "expected": 961
+    },
+    {
+      "input": {
+        "a": 10,
+        "b": 10,
+        "n": 4
+      },
+      "expected": 225
+    },
+    {
+      "input": {
+        "a": 0,
+        "b": 1,
+        "n": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "a": 100,
+        "b": 50,
+        "n": 4
+      },
+      "expected": 6615
+    },
+    {
+      "input": {
+        "a": 64,
+        "b": 65,
+        "n": 4
+      },
+      "expected": 6162
+    },
+    {
+      "input": {
+        "a": 53449611838892,
+        "b": 712958946092406,
+        "n": 6
+      },
+      "expected": 231850918
+    },
+    {
+      "input": {
+        "a": 1125899906842623,
+        "b": 1125899906842623,
+        "n": 0
+      },
+      "expected": 178448631
+    },
+    {
+      "input": {
+        "a": 0,
+        "b": 0,
+        "n": 50
+      },
+      "expected": 178448631
+    },
+    {
+      "input": {
+        "a": 1125899906842623,
+        "b": 0,
+        "n": 50
+      },
+      "expected": 544612161
+    },
+    {
+      "input": {
+        "a": 839201847562910,
+        "b": 491827364519283,
+        "n": 50
+      },
+      "expected": 424487487
+    }
+  ]
+}

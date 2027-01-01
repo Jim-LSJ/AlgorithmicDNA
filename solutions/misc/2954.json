@@ -1,0 +1,181 @@
+{
+  "problemId": 2954,
+  "titleSlug": "count-the-number-of-infection-sequences",
+  "title": "Count the Number of Infection Sequences",
+  "titleZh": "統計感冒序列的數目",
+  "difficulty": "Hard",
+  "rating": 2644.8,
+  "contest": "Weekly Contest 374",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-infection-sequences/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Combinatorics",
+    "Fermat's Little Theorem"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "排成一列的人數總計",
+    "sick": "依遞增順序排列的初始感染者索引陣列",
+    "MOD": "題目要求的取模質數 10^9 + 7",
+    "total": "初始未感染的總人數",
+    "fact": "預先計算的階乘表 fact[i] = i! mod MOD",
+    "idx": "預計算階乘與階乘模逆元時使用的索引",
+    "inv_fact": "預先計算的階乘模逆元表 inv_fact[i] = (i!)^(-1) mod MOD",
+    "ans": "累積計算的合法感染序列總數",
+    "left_gap": "最左側初始感染者左方的未感染區段長度",
+    "right_gap": "最右側初始感染者右方的未感染區段長度",
+    "pow2_exp": "所有內部未感染區段所貢獻的 2 的次方總和",
+    "pos": "走訪相鄰初始感染者配對的陣列索引",
+    "gap": "相鄰兩位初始感染者之間的未感染區段長度"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "初始感染者將尚未感染的 total = n - len(sick) 人切分為數個獨立的連續未感染區段：左右兩端各最多一個邊界區段，以及相鄰初始感染者之間的多個內部區段。邊界區段只能由單側逐步向內感染，因此各自僅有 1 種感染順序；長度為 gap > 0 的內部區段因兩側皆已感染，每一步皆可選擇該區段目前最左或最右端尚未感染者（最後一人僅 1 種選擇），故有 2^(gap - 1) 種內部感染順序。將各區段的感染步驟交錯排列的方法數為多項式係數 total! / (left_gap! * right_gap! * ∏ gap!)，最後再乘上所有內部區段貢獻的 2^(∑(gap - 1)) 並對 10^9 + 7 取模。演算法先線性預計算階乘與利用費馬小定理求得階乘模逆元，再走訪 sick 一次即可算出答案。時間複雜度為 O(n)，空間複雜度為 O(n)。",
+  "entryPoint": "numberOfSequence",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfSequence(self, n: int, sick: List[int]) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        total = n - len(sick)",
+    "",
+    "        fact = [1] * (total + 1)",
+    "        for idx in range(1, total + 1):",
+    "            fact[idx] = fact[idx - 1] * idx % MOD",
+    "",
+    "        inv_fact = [1] * (total + 1)",
+    "        inv_fact[total] = pow(fact[total], MOD - 2, MOD)  # <- [NEW] 以費馬小定理計算 total! 的模逆元",
+    "        for idx in range(total, 0, -1):",
+    "            inv_fact[idx - 1] = inv_fact[idx] * idx % MOD",
+    "",
+    "        ans = fact[total]",
+    "        left_gap = sick[0]",
+    "        right_gap = n - 1 - sick[-1]",
+    "        ans = ans * inv_fact[left_gap] % MOD * inv_fact[right_gap] % MOD  # <- [NEW] 除以左右兩端邊界區段長度的階乘",
+    "",
+    "        pow2_exp = 0",
+    "        for pos in range(1, len(sick)):",
+    "            gap = sick[pos] - sick[pos - 1] - 1  # <- [NEW] 計算相鄰兩位初始感染者之間的未感染區段長度",
+    "            if gap > 0:",
+    "                ans = ans * inv_fact[gap] % MOD  # <- [NEW] 除以此內部區段長度的階乘",
+    "                pow2_exp += gap - 1  # <- [NEW] 累加此內部區段獨立感染順序數 2^(gap - 1) 的次方",
+    "",
+    "        return ans * pow(2, pow2_exp, MOD) % MOD  # <- [NEW] 將交錯排列數乘上所有內部區段的感染順序數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def numberOfSequence(self, n: int, sick: List[int]) -> int:\n        MOD = 10 ** 9 + 7\n        total = n - len(sick)\n\n        fact = [1] * (total + 1)\n        for idx in range(1, total + 1):\n            fact[idx] = fact[idx - 1] * idx % MOD\n\n        inv_fact = [1] * (total + 1)\n        [[new|inv_fact[total] = pow(fact[total], MOD - 2, MOD)|Compute modular inverse of total factorial via Fermat's Little Theorem|以費馬小定理計算 total! 的模逆元]]\n        for idx in range(total, 0, -1):\n            inv_fact[idx - 1] = inv_fact[idx] * idx % MOD\n\n        ans = fact[total]\n        left_gap = sick[0]\n        right_gap = n - 1 - sick[-1]\n        [[new|ans = ans * inv_fact[left_gap] % MOD * inv_fact[right_gap] % MOD|Divide by factorials of the two boundary segment lengths|除以左右兩端邊界區段長度的階乘]]\n\n        pow2_exp = 0\n        for pos in range(1, len(sick)):\n            [[new|gap = sick[pos] - sick[pos - 1] - 1|Compute the uninfected segment length between two adjacent sick indices|計算相鄰兩位初始感染者之間的未感染區段長度]]\n            if gap > 0:\n                [[new|ans = ans * inv_fact[gap] % MOD|Divide by the factorial of this internal segment length|除以此內部區段長度的階乘]]\n                [[new|pow2_exp += gap - 1|Accumulate the exponent for 2^(gap - 1) internal infection orders|累加此內部區段獨立感染順序數 2^(gap - 1) 的次方]]\n\n        [[new|return ans * pow(2, pow2_exp, MOD) % MOD|Multiply the multinomial interleaving count by all internal segment orders|將交錯排列數乘上所有內部區段的感染順序數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "sick": [0, 4]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 4,
+        "sick": [1]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "n": 2,
+        "sick": [0]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 2,
+        "sick": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5,
+        "sick": [0, 1, 2, 3]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5,
+        "sick": [1, 2, 3, 4]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 5,
+        "sick": [0, 1, 3, 4]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 6,
+        "sick": [0]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 6,
+        "sick": [5]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "n": 7,
+        "sick": [3]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "n": 8,
+        "sick": [2, 3, 4]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 10,
+        "sick": [1, 4, 7]
+      },
+      "expected": 2520
+    },
+    {
+      "input": {
+        "n": 12,
+        "sick": [0, 3, 4, 8, 11]
+      },
+      "expected": 3360
+    },
+    {
+      "input": {
+        "n": 100,
+        "sick": [10, 35, 70, 90]
+      },
+      "expected": 263973488
+    },
+    {
+      "input": {
+        "n": 100000,
+        "sick": [0, 50000, 99999]
+      },
+      "expected": 791824733
+    }
+  ]
+}

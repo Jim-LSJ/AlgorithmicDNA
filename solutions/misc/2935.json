@@ -1,0 +1,147 @@
+{
+  "problemId": 2935,
+  "titleSlug": "maximum-strong-pair-xor-ii",
+  "title": "Maximum Strong Pair XOR II",
+  "titleZh": "找出強數對的最大互斥或值 II",
+  "difficulty": "Hard",
+  "rating": 2348.7,
+  "contest": "Weekly Contest 371",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-strong-pair-xor-ii/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Bit Manipulation",
+    "Trie",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "ans": "目前已確定的強數對最大互斥或值",
+    "mask": "擷取由最高位元至目前位元前綴的位元遮罩",
+    "bit": "目前由高至低貪心檢查的位元位置",
+    "candidate": "嘗試將目前位元設為 1 後的候選最大互斥或值",
+    "seen": "記錄各高位前綴對應目前最大元素值的雜湊表",
+    "y": "目前走訪的陣列元素（作為強數對中較大者）",
+    "prefix": "目前元素 y 經遮罩擷取後的高位前綴",
+    "target": "與 prefix 進行互斥或運算後可得到 candidate 的目標前綴"
+  },
+  "complexity": {
+    "time": "O(n log n + n log M)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序搭配逐位元前綴雜湊表貪心法（Sorted Bit-by-Bit Prefix Hash Table Greedy）。對於任意滿足 x <= y 的數對 (x, y)，強數對條件 |x - y| <= min(x, y) 可等價化簡為 y <= 2 * x（即 x * 2 >= y）。先將 nums 遞增排序，接著從最大值 nums[-1] 的最高有效位元一路向下貪心決定答案 ans 的每一個位元。在第 bit 位時，更新高位遮罩 mask 並構造候選答案 candidate = ans + (1 << bit)，以雜湊表 seen 記錄已走訪元素的高位前綴 prefix = y & mask 所對應的元素值。由於陣列已遞增排序，走訪到 y 時先前存入 seen 的元素 x 皆滿足 x <= y，且不斷覆寫 seen[prefix] = y 可確保每個前綴始終保留目前最大的元素值——對 y 而言，在相同前綴下越大的 x 越容易滿足 x * 2 >= y。只要雜湊表中存在 target = prefix ^ candidate 且 seen[target] * 2 >= y，即可確定該位元能設為 1 並更新 ans = candidate。令 n 為陣列長度、M 為陣列最大值，排序耗時 O(n log n)，逐位元掃描耗時 O(n log M)，雜湊表額外空間為 O(n)。",
+  "entryPoint": "maximumStrongPairXor",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumStrongPairXor(self, nums: List[int]) -> int:",
+    "        nums.sort()  # <- [NEW] 將陣列遞增排序，使強數對條件簡化為 x * 2 >= y",
+    "        ans = 0",
+    "        mask = 0",
+    "        for bit in range(nums[-1].bit_length() - 1, -1, -1):  # <- [NEW] 由高位元至低位元逐位貪心決定最大互斥或值",
+    "            mask |= 1 << bit",
+    "            candidate = ans + (1 << bit)  # <- [NEW] 嘗試將目前位元設為 1 作為候選答案",
+    "            seen: Dict[int, int] = {}",
+    "            for y in nums:",
+    "                prefix = y & mask",
+    "                target = prefix ^ candidate",
+    "                if target in seen and seen[target] * 2 >= y:  # <- [NEW] 檢查具有目標前綴的最大已見元素是否與 y 構成強數對",
+    "                    ans = candidate",
+    "                    break",
+    "                seen[prefix] = y  # <- [NEW] 以 y 覆寫雜湊表，確保每個前綴始終保留目前最大的元素值",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass Solution:\n    def maximumStrongPairXor(self, nums: List[int]) -> int:\n        [[new|nums.sort()|Sort numbers ascending so the strong-pair condition reduces to x * 2 >= y|將陣列遞增排序，使強數對條件簡化為 x * 2 >= y]]\n        ans = 0\n        mask = 0\n        [[new|for bit in range(nums[-1].bit_length() - 1, -1, -1):|Greedily determine each XOR bit from highest to lowest|由高位元至低位元逐位貪心決定最大互斥或值]]\n            mask |= 1 << bit\n            [[new|candidate = ans + (1 << bit)|Test whether the current bit can be set to 1 in the answer|嘗試將目前位元設為 1 作為候選答案]]\n            seen: Dict[int, int] = {}\n            for y in nums:\n                prefix = y & mask\n                target = prefix ^ candidate\n                [[new|if target in seen and seen[target] * 2 >= y:|Check if the largest earlier element with the required prefix forms a strong pair with y|檢查具有目標前綴的最大已見元素是否與 y 構成強數對]]\n                    ans = candidate\n                    break\n                [[new|seen[prefix] = y|Overwrite with y to always retain the largest value seen for this prefix|以 y 覆寫雜湊表，確保每個前綴始終保留目前最大的元素值]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [10, 100]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [500, 520, 2500, 3000]
+      },
+      "expected": 1020
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1048575]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7, 7]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [1, 2, 4, 8, 16, 32, 64, 128]
+      },
+      "expected": 192
+    },
+    {
+      "input": {
+        "nums": [3, 7, 15, 31, 63]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [524287, 1048574]
+      },
+      "expected": 524289
+    },
+    {
+      "input": {
+        "nums": [524288, 1048575]
+      },
+      "expected": 524287
+    },
+    {
+      "input": {
+        "nums": [524287, 1048575]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [4, 5, 10]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [100, 50, 50, 99, 1, 200, 150, 75]
+      },
+      "expected": 245
+    },
+    {
+      "input": {
+        "nums": [524288, 524289, 786431, 786432, 1048574, 1048575]
+      },
+      "expected": 524287
+    }
+  ]
+}

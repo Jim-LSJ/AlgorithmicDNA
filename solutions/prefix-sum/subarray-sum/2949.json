@@ -1,0 +1,197 @@
+{
+  "problemId": 2949,
+  "titleSlug": "count-beautiful-substrings-ii",
+  "title": "Count Beautiful Substrings II",
+  "titleZh": "統計美麗子字串 II",
+  "difficulty": "Hard",
+  "rating": 2444.7,
+  "contest": "Weekly Contest 373",
+  "leetcodeUrl": "https://leetcode.com/problems/count-beautiful-substrings-ii/",
+  "officialTags": [
+    "Hash Table",
+    "Math",
+    "String",
+    "Number Theory",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "prefix-sum/subarray-sum"
+  ],
+  "templateVariant": "patterns/prefix-sum/subarray-sum_1.py",
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "k": "題目給定的整除模數",
+    "d": "滿足 d^2 可被 k 整除的最小正整數，即母音數的最小倍數單位",
+    "rem": "質因數分解過程中剩餘待分解的數值",
+    "factor": "質因數分解時嘗試的除數",
+    "exp": "目前質因數在 k 中出現的次方數",
+    "step": "合法美麗子字串長度的最小倍數單位（等於 2 * d）",
+    "vowels": "儲存五個英文母音字元的集合",
+    "count": "累計美麗子字串的總數",
+    "curr_sum": "從開頭至目前索引的母音（+1）與子音（-1）前綴差值和",
+    "prefix_sum_freq": "雜湊表，記錄各 (idx % step, curr_sum) 狀態先前出現的次數",
+    "idx": "1-indexed 的目前前綴長度",
+    "ch": "目前遍歷到的字元",
+    "mod_idx": "目前前綴長度對 step 取餘數的結果",
+    "key": "雜湊表複合查詢鍵 (mod_idx, curr_sum)"
+  },
+  "complexity": {
+    "time": "O(n + sqrt(k))",
+    "space": "O(n)"
+  },
+  "summary": "若子字串 s[l..r] 滿足母音數等於子音數（設為 v），則其長度必為 L = 2v，且將母音視為 +1、子音視為 -1 時，前綴差值和需滿足 P[r + 1] == P[l]。第二個條件 v^2 % k == 0 可由 k 的質因數分解化簡：若 k = ∏ p_i^{e_i}，則 v 必須是 d = ∏ p_i^{ceil(e_i / 2)} 的倍數，亦即滿足 d^2 % k == 0 的最小正整數 d。因此子字串長度 L = 2v 必須是 step = 2 * d 的倍數，等價於 (r + 1) % step == l % step。直接套用前綴和搭配頻率雜湊表模板（subarray-sum_1.py），先以 O(sqrt(k)) 質因數分解算出 step，再於單次線性掃描中維護 1-indexed 索引餘數 mod_idx = idx % step 與前綴差值和 curr_sum，以複合鍵 (mod_idx, curr_sum) 統計先前出現次數。整體演算法時間複雜度為 O(n + sqrt(k))，雜湊表最多儲存 n 個前綴狀態，空間複雜度為 O(n)。",
+  "entryPoint": "beautifulSubstrings",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def beautifulSubstrings(self, s: str, k: int) -> int:",
+    "        d = 1",
+    "        rem = k",
+    "        factor = 2",
+    "        while factor * factor <= rem:",
+    "            exp = 0",
+    "            while rem % factor == 0:",
+    "                rem //= factor",
+    "                exp += 1",
+    "            if exp > 0:",
+    "                d *= factor ** ((exp + 1) // 2)  # <- [NEW] 對每個質因數取 ceil(exp / 2) 次方，求出滿足 d^2 % k == 0 的最小正整數 d",
+    "            factor += 1",
+    "        if rem > 1:",
+    "            d *= rem",
+    "        step = 2 * d  # <- [NEW] 因母音數等於子音數且為 d 的倍數，合法子字串長度必為 step = 2 * d 的倍數",
+    "",
+    "        vowels = set(\"aeiou\")",
+    "        count = 0",
+    "        curr_sum = 0",
+    "        prefix_sum_freq: Dict[Tuple[int, int], int] = defaultdict(int)",
+    "        for idx, ch in enumerate(s, 1):",
+    "            curr_sum += 1 if ch in vowels else -1  # <- [MOD] 將母音轉為 +1、子音轉為 -1，累加母音與子音的前綴差值和",
+    "            mod_idx = idx % step  # <- [NEW] 依前綴長度對 step 取餘數分組，確保同組兩索引間長度可被 step 整除",
+    "            if curr_sum == 0 and mod_idx == 0:  # <- [MOD] 當前綴本身差值和為 0 且長度為 step 倍數時，直接計入合法子字串",
+    "                count += 1",
+    "",
+    "            key = (mod_idx, curr_sum)  # <- [NEW] 以複合鍵 (idx % step, curr_sum) 同時約束長度整除性與母音子音平衡",
+    "            count += prefix_sum_freq[key]",
+    "            prefix_sum_freq[key] += 1",
+    "",
+    "        return count"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, Tuple\n\n\nclass Solution:\n    def beautifulSubstrings(self, s: str, k: int) -> int:\n        d = 1\n        rem = k\n        factor = 2\n        while factor * factor <= rem:\n            exp = 0\n            while rem % factor == 0:\n                rem //= factor\n                exp += 1\n            if exp > 0:\n                [[new|d *= factor ** ((exp + 1) // 2)|Multiply by factor^ceil(exp / 2) to obtain the smallest positive d with d^2 % k == 0|對每個質因數取 ceil(exp / 2) 次方，求出滿足 d^2 % k == 0 的最小正整數 d]]\n            factor += 1\n        if rem > 1:\n            d *= rem\n        [[new|step = 2 * d|Valid substring length must be a multiple of 2 * d since vowels == consonants == L / 2|因母音數等於子音數且為 d 的倍數，合法子字串長度必為 step = 2 * d 的倍數]]\n\n        vowels = set(\"aeiou\")\n        count = 0\n        curr_sum = 0\n        prefix_sum_freq: Dict[Tuple[int, int], int] = defaultdict(int)\n        for idx, ch in enumerate(s, 1):\n            [[mod|curr_sum += 1 if ch in vowels else -1|Map vowels to +1 and consonants to -1 to track the running balance prefix sum|將母音轉為 +1、子音轉為 -1，累加母音與子音的前綴差值和]]\n            [[new|mod_idx = idx % step|Group prefix indices modulo step so matching endpoints have length divisible by step|依前綴長度對 step 取餘數分組，確保同組兩索引間長度可被 step 整除]]\n            [[mod|if curr_sum == 0 and mod_idx == 0:|Count prefix s[0..idx-1] when balance is 0 and length is divisible by step|當前綴本身差值和為 0 且長度為 step 倍數時，直接計入合法子字串]]\n                count += 1\n\n            [[new|key = (mod_idx, curr_sum)|Use composite key (idx % step, curr_sum) to enforce both length divisibility and balance|以複合鍵 (idx % step, curr_sum) 同時約束長度整除性與母音子音平衡]]\n            count += prefix_sum_freq[key]\n            prefix_sum_freq[key] += 1\n\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "baeyh",
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abba",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "bcdf",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "aeiouae",
+        "k": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "bcdfghj",
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "s": "ababab",
+        "k": 1
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "s": "aaebbcddae",
+        "k": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aeibcdoufghe",
+        "k": 9
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "aaaabbbbaaaabbbb",
+        "k": 16
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "s": "aaaabbbbaaaabbbb",
+        "k": 8
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "s": "aaaaaaaaabbbbbbbbbeeeeeeeeeccccccccc",
+        "k": 27
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "s": "aeiouabcdfghaeiouabcdfgh",
+        "k": 12
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "s": "aaeeiibcdfghaaeeiibcdfgh",
+        "k": 18
+      },
+      "expected": 14
+    },
+    {
+      "input": {
+        "s": "aaaaaaaaaaaabbbbbbbbbbbbeeeeeeeeeeeecccccccccccc",
+        "k": 72
+      },
+      "expected": 26
+    },
+    {
+      "input": {
+        "s": "aeiobcdfaeiobcdf",
+        "k": 997
+      },
+      "expected": 0
+    }
+  ]
+}

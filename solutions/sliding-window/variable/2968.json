@@ -1,0 +1,251 @@
+{
+  "problemId": 2968,
+  "titleSlug": "apply-operations-to-maximize-frequency-score",
+  "title": "Apply Operations to Maximize Frequency Score",
+  "titleZh": "執行操作使頻率分數最大",
+  "difficulty": "Hard",
+  "rating": 2444.3,
+  "contest": "Weekly Contest 376",
+  "leetcodeUrl": "https://leetcode.com/problems/apply-operations-to-maximize-frequency-score/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Sliding Window",
+    "Sorting",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列，經原地排序後作為滑動視窗的搜尋對象",
+    "k": "允許執行的最大操作次數預算",
+    "n": "陣列 nums 的長度",
+    "prefix": "排序後陣列的前綴和陣列，prefix[i] 表示前 i 個元素的總和",
+    "i": "建立前綴和陣列時的迴圈索引",
+    "window_cost": "計算將視窗 [l, r] 內所有元素調整至中位數所需最小操作次數的輔助函式",
+    "l": "輔助函式 window_cost 的視窗左邊界索引",
+    "r": "輔助函式 window_cost 的視窗右邊界索引",
+    "mid": "視窗 [l, r] 的中位數索引，將所有元素調整至 nums[mid] 可使操作總代價最小",
+    "left_cost": "將視窗左半部 [l, mid - 1] 遞增至中位數 nums[mid] 所需的操作次數",
+    "right_cost": "將視窗右半部 [mid + 1, r] 遞減至中位數 nums[mid] 所需的操作次數",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "max_len": "在操作預算 k 內可達成的最大合法視窗長度（即最大頻率分數）"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求在最多執行 k 次「任選元素加 1 或減 1」操作的前提下，最大化陣列中出現頻率最高元素的出現次數，對應可變長度滑動視窗模板（variable_1.py）。首先將陣列 nums 由小到大排序，因為欲將若干元素調整為相同目標值時，選擇排序後的連續區間必能使總操作代價最小；接著建立前綴和陣列 prefix，使任意區間和可在 O(1) 時間內查詢。對於排序後的視窗 [l, r]，將所有元素對齊至中位數 nums[mid]（其中 mid = (l + r) // 2）可使絕對差總和最小，輔助函式 window_cost(l, r) 透過前綴和分別計算左半部遞增代價 left_cost 與右半部遞減代價 right_cost 並加總。由於視窗擴張時代價單調不減，右指標 right 逐步擴張並於 window_cost(left, right) > k 時持續遞增左指標 left 收縮視窗，最後更新最大合法視窗長度 max_len。排序耗時 O(n log n)，滑動視窗掃描耗時 O(n)，整體時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "maxFrequencyScore",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxFrequencyScore(self, nums: List[int], k: int) -> int:",
+    "        nums.sort()  # <- [NEW] 先排序陣列，使將多個元素調整為相同值的最佳子集合必為連續視窗",
+    "        n = len(nums)",
+    "        prefix = [0] * (n + 1)  # <- [NEW] 建立前綴和陣列，以 O(1) 時間查詢任意區間的元素總和",
+    "        for i in range(n):",
+    "            prefix[i + 1] = prefix[i] + nums[i]",
+    "",
+    "        def window_cost(l: int, r: int) -> int:  # <- [NEW] 計算將排序後視窗 [l, r] 內所有元素調整為中位數所需的最小操作次數",
+    "            mid = (l + r) // 2",
+    "            left_cost = nums[mid] * (mid - l) - (prefix[mid] - prefix[l])",
+    "            right_cost = (prefix[r + 1] - prefix[mid + 1]) - nums[mid] * (r - mid)",
+    "            return left_cost + right_cost",
+    "",
+    "        left = 0",
+    "        max_len = 0",
+    "",
+    "        for right in range(n):",
+    "            # shrink",
+    "            while window_cost(left, right) > k:  # <- [MOD] 改以中位數對齊代價是否超過預算 k 作為收縮條件，取代原本的數值總和比較",
+    "                left += 1",
+    "",
+    "            # update",
+    "            max_len = max(max_len, right - left + 1)  # <- [MOD] 改為維護合法視窗的最大長度，取代模板中的子陣列數量累加",
+    "",
+    "        return max_len"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maxFrequencyScore(self, nums: List[int], k: int) -> int:\n        [[new|nums.sort()|Sort nums so optimal target subsets are contiguous windows|先排序陣列，使將多個元素調整為相同值的最佳子集合必為連續視窗]]\n        n = len(nums)\n        [[new|prefix = [0] * (n + 1)|Build prefix sums to query subarray sums in O(1) time|建立前綴和陣列，以 O(1) 時間查詢任意區間的元素總和]]\n        for i in range(n):\n            prefix[i + 1] = prefix[i] + nums[i]\n\n        [[new|def window_cost(l: int, r: int) -> int:|Compute minimum operations to equalize window [l, r] to its median|計算將排序後視窗 [l, r] 內所有元素調整為中位數所需的最小操作次數]]\n            mid = (l + r) // 2\n            left_cost = nums[mid] * (mid - l) - (prefix[mid] - prefix[l])\n            right_cost = (prefix[r + 1] - prefix[mid + 1]) - nums[mid] * (r - mid)\n            return left_cost + right_cost\n\n        left = 0\n        max_len = 0\n\n        for right in range(n):\n            # shrink\n            [[mod|while window_cost(left, right) > k:|Shrink left boundary while equalizing the window to its median exceeds budget k|改以中位數對齊代價是否超過預算 k 作為收縮條件，取代原本的數值總和比較]]\n                left += 1\n\n            # update\n            [[mod|max_len = max(max_len, right - left + 1)|Track maximum valid window length instead of accumulating subarray counts|改為維護合法視窗的最大長度，取代模板中的子陣列數量累加]]\n\n        return max_len\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          6,
+          4
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          4,
+          2,
+          4
+        ],
+        "k": 0
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          42
+        ],
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000
+        ],
+        "k": 100000000000000
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "k": 0
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1000000000,
+          500000000,
+          1000000000,
+          1
+        ],
+        "k": 100000000000000
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1000000000,
+          1000000000
+        ],
+        "k": 999999998
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1000000000,
+          1000000000
+        ],
+        "k": 999999999
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          1000000,
+          1000001,
+          1000002,
+          1000003
+        ],
+        "k": 4
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          1,
+          10,
+          2,
+          10,
+          3,
+          4
+        ],
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          1,
+          9,
+          3,
+          7
+        ],
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          9,
+          13
+        ],
+        "k": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          5,
+          5,
+          9
+        ],
+        "k": 6
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          20,
+          15,
+          12,
+          10,
+          8,
+          5,
+          1
+        ],
+        "k": 10
+      },
+      "expected": 4
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "problemId": 2945,
+  "titleSlug": "find-maximum-non-decreasing-array-length",
+  "title": "Find Maximum Non-decreasing Array Length",
+  "titleZh": "找到最大非遞減陣列的長度",
+  "difficulty": "Hard",
+  "rating": 2943.2,
+  "contest": "Biweekly Contest 118",
+  "leetcodeUrl": "https://leetcode.com/problems/find-maximum-non-decreasing-array-length/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Dynamic Programming",
+    "Stack",
+    "Queue",
+    "Monotonic Stack",
+    "Prefix Sum",
+    "Monotonic Queue"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "n": "陣列 nums 的元素總數",
+    "prefix": "前綴和陣列，prefix[i] 表示 nums[:i] 的元素總和",
+    "dp": "一維 DP 陣列，dp[i] 表示前 i 個元素可構成的最大非遞減陣列長度",
+    "last": "最後區段最小總和陣列，last[i] 表示達成 dp[i] 時最後一個合併區段的最小可能總和",
+    "dq": "單調佇列，依門檻值 prefix[j] + last[j] 嚴格遞增儲存候選分割點索引 j",
+    "i": "外層迴圈枚舉的前綴長度索引",
+    "j": "從單調佇列前端取出的最右合法分割點索引",
+    "curr_key": "位置 i 作為後續分割點所需的門檻值 prefix[i] + last[i]"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題等價於將正整數陣列 nums 劃分為最多個連續非空區段，使各區段總和形成非遞減序列，採用前綴和搭配單調佇列優化的動態規劃（Monotonic Queue DP）於 O(n) 時間內求解。定義 prefix[i] 為前 i 個元素總和，dp[i] 為前 i 個元素可達成的最大非遞減長度，last[i] 為達成 dp[i] 時最後一個區段的最小可能總和。若從分割點 j 轉移至 i，需滿足新區段總和 prefix[i] - prefix[j] >= last[j]，即門檻條件 prefix[j] + last[j] <= prefix[i]。由於 nums 元素皆為正整數，在所有合法分割點 j 中選擇最靠右者可同時最大化 dp[j] + 1 並最小化 last[i]。利用單調佇列 dq 依門檻值 prefix[j] + last[j] 嚴格遞增維護候選索引：當 prefix[i] 隨 i 遞增而越過佇列次前端的門檻時，彈出過時前端使 dq[0] 恆為最右合法分割點；計算 curr_key = prefix[i] + last[i] 後，從尾端彈出所有門檻值不小於 curr_key 的舊索引（因其索引較小且門檻較高而被完全支配），再將 i 加入尾端。每個索引至多進出佇列各一次，時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "findMaximumLength",
+  "devPreview": [
+    "from collections import deque",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def findMaximumLength(self, nums: List[int]) -> int:",
+    "        n = len(nums)",
+    "        prefix = [0] * (n + 1)",
+    "        for i in range(n):",
+    "            prefix[i + 1] = prefix[i] + nums[i]",
+    "",
+    "        dp = [0] * (n + 1)",
+    "        last = [0] * (n + 1)  # <- [NEW] 記錄達成 dp[i] 時最後一個合併區段的最小可能總和",
+    "        dq = deque([0])  # <- [NEW] 單調佇列依門檻值 prefix[j] + last[j] 嚴格遞增維護候選分割點索引",
+    "",
+    "        for i in range(1, n + 1):",
+    "            while len(dq) >= 2 and prefix[dq[1]] + last[dq[1]] <= prefix[i]:",
+    "                dq.popleft()  # <- [NEW] 彈出過時前端，使 dq[0] 保持為滿足門檻條件的最右合法分割點",
+    "            j = dq[0]",
+    "            dp[i] = dp[j] + 1",
+    "            last[i] = prefix[i] - prefix[j]  # <- [NEW] 以最右合法分割點 j 計算當前最後區段的最小總和",
+    "            curr_key = prefix[i] + last[i]  # <- [NEW] 計算位置 i 作為未來分割點時必須達到的前綴和門檻",
+    "            while dq and prefix[dq[-1]] + last[dq[-1]] >= curr_key:",
+    "                dq.pop()  # <- [NEW] 移除尾端門檻值不小於 curr_key 且索引較小的被支配候選點",
+    "            dq.append(i)",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from collections import deque\nfrom typing import List\n\n\nclass Solution:\n    def findMaximumLength(self, nums: List[int]) -> int:\n        n = len(nums)\n        prefix = [0] * (n + 1)\n        for i in range(n):\n            prefix[i + 1] = prefix[i] + nums[i]\n\n        dp = [0] * (n + 1)\n        [[new|last = [0] * (n + 1)|Track the minimum possible last segment sum achieving dp[i]|記錄達成 dp[i] 時最後一個合併區段的最小可能總和]]\n        [[new|dq = deque([0])|Maintain candidate split indices in strictly increasing order of prefix[j] + last[j]|單調佇列依門檻值 prefix[j] + last[j] 嚴格遞增維護候選分割點索引]]\n\n        for i in range(1, n + 1):\n            while len(dq) >= 2 and prefix[dq[1]] + last[dq[1]] <= prefix[i]:\n                [[new|dq.popleft()|Pop dominated front indices so dq[0] is the rightmost valid split for prefix[i]|彈出過時前端，使 dq[0] 保持為滿足門檻條件的最右合法分割點]]\n            j = dq[0]\n            dp[i] = dp[j] + 1\n            [[new|last[i] = prefix[i] - prefix[j]|Compute the minimum last segment sum from the rightmost valid split j|以最右合法分割點 j 計算當前最後區段的最小總和]]\n            [[new|curr_key = prefix[i] + last[i]|Compute threshold prefix[i] + last[i] required for future indices to split at i|計算位置 i 作為未來分割點時必須達到的前綴和門檻]]\n            while dq and prefix[dq[-1]] + last[dq[-1]] >= curr_key:\n                [[new|dq.pop()|Discard older candidates with larger or equal threshold dominated by i|移除尾端門檻值不小於 curr_key 且索引較小的被支配候選點]]\n            dq.append(i)\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [5, 2, 2]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [4, 3, 2, 6]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [100000]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [5, 4, 3, 2, 1]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [3, 3, 3, 3, 3]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [272, 482, 115, 925, 983]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [10, 1, 2, 3, 4, 5]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [6, 2, 3, 4, 5]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [100000, 100000, 100000, 100000]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [100000, 1, 1, 1, 100000]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [3, 1, 2, 1, 2, 1, 2]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [8, 3, 5, 2, 4, 6, 1, 7]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [4, 2, 1, 2, 3, 1, 4]
+      },
+      "expected": 3
+    }
+  ]
+}

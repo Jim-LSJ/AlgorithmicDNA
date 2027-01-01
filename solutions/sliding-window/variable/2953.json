@@ -1,0 +1,195 @@
+{
+  "problemId": 2953,
+  "titleSlug": "count-complete-substrings",
+  "title": "Count Complete Substrings",
+  "titleZh": "統計完全子字串",
+  "difficulty": "Hard",
+  "rating": 2449.3,
+  "contest": "Weekly Contest 374",
+  "leetcodeUrl": "https://leetcode.com/problems/count-complete-substrings/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_2.py",
+  "variableMapping": {
+    "word": "輸入的小寫英文字串",
+    "k": "完全子字串中每個字元需恰好出現的次數",
+    "n": "輸入字串 word 的長度",
+    "ans": "所有完全子字串的總數",
+    "seg_start": "目前合法區段的起始索引",
+    "i": "掃描切分區段的右界索引",
+    "seg_len": "目前合法區段的長度",
+    "m": "枚舉的視窗內相異字元種類數（1 至 26）",
+    "win_len": "當前枚舉的固定滑動視窗長度 m * k",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "window_count": "長度 26 的陣列，記錄目前視窗內各小寫字母的出現次數",
+    "exact_k": "目前視窗內出現次數恰好等於 k 的字元種類數",
+    "r_idx": "右邊界字元對應的字母索引（0 至 25）",
+    "l_idx": "左邊界字元對應的字母索引（0 至 25）"
+  },
+  "complexity": {
+    "time": "O(26 * n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求計算字串 word 中所有「完全子字串」的總數，其中每個出現的字元皆須恰好出現 k 次，且任意相鄰字元的字母距離不超過 2。首先依據相鄰字元距離大於 2 的斷點，將 word 切分為若干個互不重疊的最大連續合法區段，任何完全子字串必然完整落於單一區段內。由於英文字母僅有 26 種，在每個區段中可枚舉完全子字串包含的相異字元數 m（1 至 26），此時目標子字串長度即固定為 win_len = m * k；若 win_len 超過區段長度則提前結束枚舉。接著套用滑動視窗頻率計數模板（variable_2.py），以長度 26 的陣列 window_count 維護視窗內各字母頻率，並以變數 exact_k 即時追蹤出現次數恰好等於 k 的字元種類數。右指標 right 向右擴張納入字元並更新 exact_k，當視窗長度超過 win_len 時收縮左指標 left 移出字元並同步維護 exact_k；每當視窗長度恰為 win_len 且 exact_k == m 時，表示視窗內恰有 m 種字元各出現 k 次且無其他多餘字元，將 ans 加一。每個區段至多執行 26 次線性掃描，總時間複雜度為 O(26 * n)；僅使用長度 26 的計數陣列與常數個索引變數，空間複雜度為 O(1)。",
+  "entryPoint": "countCompleteSubstrings",
+  "devPreview": [
+    "class Solution:",
+    "    def countCompleteSubstrings(self, word: str, k: int) -> int:",
+    "        n = len(word)",
+    "        ans = 0",
+    "        seg_start = 0",
+    "",
+    "        for i in range(1, n + 1):",
+    "            if i == n or abs(ord(word[i]) - ord(word[i - 1])) > 2:  # <- [NEW] 依相鄰字元字母距離不超過 2 的條件切分最大連續區段",
+    "                seg_len = i - seg_start",
+    "                for m in range(1, 27):  # <- [NEW] 枚舉相異字元數 m（1 至 26）以固定視窗長度為 m * k",
+    "                    win_len = m * k",
+    "                    if win_len > seg_len:",
+    "                        break",
+    "                    left = seg_start",
+    "                    window_count = [0] * 26  # <- [MOD] 改以長度 26 的固定陣列取代雜湊表以達 O(1) 空間",
+    "                    exact_k = 0  # <- [NEW] 維護目前視窗內出現次數恰為 k 的字元種類數",
+    "",
+    "                    for right in range(seg_start, i):",
+    "                        # expand",
+    "                        r_idx = ord(word[right]) - 97",
+    "                        if window_count[r_idx] == k:",
+    "                            exact_k -= 1",
+    "                        window_count[r_idx] += 1",
+    "                        if window_count[r_idx] == k:",
+    "                            exact_k += 1",
+    "",
+    "                        # shrink",
+    "                        if right + 1 - left > win_len:  # <- [MOD] 當視窗長度超過固定大小 win_len 時移出左邊界字元",
+    "                            l_idx = ord(word[left]) - 97",
+    "                            if window_count[l_idx] == k:",
+    "                                exact_k -= 1",
+    "                            window_count[l_idx] -= 1",
+    "                            if window_count[l_idx] == k:",
+    "                                exact_k += 1",
+    "                            left += 1",
+    "",
+    "                        # update",
+    "                        if right + 1 - left == win_len and exact_k == m:  # <- [MOD] 當視窗長度恰為 win_len 且有 m 種字元各出現 k 次時計入答案",
+    "                            ans += 1",
+    "",
+    "                seg_start = i",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def countCompleteSubstrings(self, word: str, k: int) -> int:\n        n = len(word)\n        ans = 0\n        seg_start = 0\n\n        for i in range(1, n + 1):\n            [[new|if i == n or abs(ord(word[i]) - ord(word[i - 1])) > 2:|Split word into maximal segments where adjacent character difference is at most 2|依相鄰字元字母距離不超過 2 的條件切分最大連續區段]]\n                seg_len = i - seg_start\n                [[new|for m in range(1, 27):|Enumerate distinct character count m from 1 to 26 for fixed window length m * k|枚舉相異字元數 m（1 至 26）以固定視窗長度為 m * k]]\n                    win_len = m * k\n                    if win_len > seg_len:\n                        break\n                    left = seg_start\n                    [[mod|window_count = [0] * 26|Use a fixed 26-element array instead of defaultdict for O(1) space|改以長度 26 的固定陣列取代雜湊表以達 O(1) 空間]]\n                    [[new|exact_k = 0|Track how many distinct characters currently appear exactly k times|維護目前視窗內出現次數恰為 k 的字元種類數]]\n\n                    for right in range(seg_start, i):\n                        # expand\n                        r_idx = ord(word[right]) - 97\n                        if window_count[r_idx] == k:\n                            exact_k -= 1\n                        window_count[r_idx] += 1\n                        if window_count[r_idx] == k:\n                            exact_k += 1\n\n                        # shrink\n                        [[mod|if right + 1 - left > win_len:|Shrink left boundary once window exceeds fixed length win_len|當視窗長度超過固定大小 win_len 時移出左邊界字元]]\n                            l_idx = ord(word[left]) - 97\n                            if window_count[l_idx] == k:\n                                exact_k -= 1\n                            window_count[l_idx] -= 1\n                            if window_count[l_idx] == k:\n                                exact_k += 1\n                            left += 1\n\n                        # update\n                        [[mod|if right + 1 - left == win_len and exact_k == m:|Count complete substring when window length is m * k and all m characters appear k times|當視窗長度恰為 win_len 且有 m 種字元各出現 k 次時計入答案]]\n                            ans += 1\n\n                seg_start = i\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "word": "igigee",
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word": "aaabbbccc",
+        "k": 3
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "word": "a",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "abc",
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "aaaa",
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "word": "aaaa",
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word": "aaaa",
+        "k": 4
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "az",
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "ac",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word": "ad",
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "abab",
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "abacaba",
+        "k": 1
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "word": "abcdefghijklmnopqrstuvwxyz",
+        "k": 1
+      },
+      "expected": 351
+    },
+    {
+      "input": {
+        "word": "aabbccddgghh",
+        "k": 2
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "word": "cbaabccba",
+        "k": 3
+      },
+      "expected": 1
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "problemId": 2931,
+  "titleSlug": "maximum-spending-after-buying-items",
+  "title": "Maximum Spending After Buying Items",
+  "titleZh": "購買物品的最大開銷",
+  "difficulty": "Hard",
+  "rating": 1822.3,
+  "contest": "Biweekly Contest 117",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-spending-after-buying-items/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Matrix"
+  ],
+  "patternIds": [
+    "heap/k-way-merge"
+  ],
+  "templateVariant": "patterns/heap/k-way-merge_1.py",
+  "variableMapping": {
+    "values": "m x n 的二維整數陣列，每列代表一間商店由大到小排列的商品價值",
+    "n": "每間商店擁有的商品總數（矩陣欄數）",
+    "heap": "最小堆積，存放 (價值, 商店索引, 欄索引) 元組以快速取得各店最右側商品的最小值",
+    "idx": "商店列索引，對應多路歸併的來源編號",
+    "row": "初始化階段遍歷的單一商店商品價值陣列",
+    "total": "累計的最大總開銷",
+    "day": "當前購買天數（從 1 遞增至 m * n），作為商品價值的乘數",
+    "val": "從最小堆積彈出的當前全域最小可用商品價值",
+    "col": "當前彈出商品在其所屬商店中的欄索引"
+  },
+  "complexity": {
+    "time": "O(m * n * log m)",
+    "space": "O(m)"
+  },
+  "summary": "根據排序不等式（Rearrangement Inequality），為了最大化總開銷 sum(day * val)，應將價值較小的商品安排在較早的天數購買，價值較大的商品留到較晚的天數。由於每間商店的商品價值已由左至右呈非遞增排列，從最右側向左讀取即形成 m 條非遞減有序序列，且每次可購買的最右側商品恰好是該商店剩餘商品中的最小值，因此全域最小可用商品必然位於這 m 個最右側候選之中。本題直接套用最小堆積多路歸併（Heap K-Way Merge）模板：初始化時將每間商店最右側商品 (row[n - 1], idx, n - 1) 推入最小堆積；接著每次彈出全域最小值 (val, idx, col)，累加 val * day 並將天數 day 遞增，若該商店左側仍有商品（col > 0）則將 (values[idx][col - 1], idx, col - 1) 推入最小堆積，直到所有商品購買完畢。總計執行 m * n 次最小堆積彈出與推入，且堆積大小不超過 m，時間複雜度 O(m * n * log m)，空間複雜度 O(m)。",
+  "entryPoint": "maxSpending",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxSpending(self, values: List[List[int]]) -> int:",
+    "        n = len(values[0])",
+    "        heap = []",
+    "        for idx, row in enumerate(values):",
+    "            heapq.heappush(heap, (row[n - 1], idx, n - 1))  # <- [MOD] 將各商店最右側（最小）商品推入最小堆積",
+    "",
+    "        total = 0",
+    "        day = 1  # <- [NEW] 追蹤目前購買天數倍率（從第 1 天開始）",
+    "        while heap:",
+    "            val, idx, col = heapq.heappop(heap)",
+    "            total += val * day  # <- [NEW] 以當前全域最小可用價值乘以天數累加總開銷",
+    "            day += 1",
+    "            if col > 0:  # <- [MOD] 檢查該商店左側是否還有未購買的商品",
+    "                heapq.heappush(heap, (values[idx][col - 1], idx, col - 1))  # <- [MOD] 將同商店向左一格的下一個商品推入最小堆積",
+    "",
+    "        return total"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def maxSpending(self, values: List[List[int]]) -> int:\n        n = len(values[0])\n        heap = []\n        for idx, row in enumerate(values):\n            [[mod|heapq.heappush(heap, (row[n - 1], idx, n - 1))|Seed each shop's rightmost smallest item into the min-heap|將各商店最右側（最小）商品推入最小堆積]]\n\n        total = 0\n        [[new|day = 1|Track current day multiplier starting from 1|追蹤目前購買天數倍率（從第 1 天開始）]]\n        while heap:\n            val, idx, col = heapq.heappop(heap)\n            [[new|total += val * day|Accumulate minimum available value times current day|以當前全域最小可用價值乘以天數累加總開銷]]\n            day += 1\n            if [[mod|col > 0|Check if the shop still has an item to the left|檢查該商店左側是否還有未購買的商品]]:\n                [[mod|heapq.heappush(heap, (values[idx][col - 1], idx, col - 1))|Push the next item to the left in the same shop|將同商店向左一格的下一個商品推入最小堆積]]\n\n        return total\n",
+  "testCases": [
+    {
+      "input": {
+        "values": [
+          [8, 5, 2],
+          [6, 4, 1],
+          [9, 7, 3]
+        ]
+      },
+      "expected": 285
+    },
+    {
+      "input": {
+        "values": [
+          [10, 8, 6, 4, 2],
+          [9, 7, 5, 3, 2]
+        ]
+      },
+      "expected": 386
+    },
+    {
+      "input": {
+        "values": [
+          [1]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "values": [
+          [1000000]
+        ]
+      },
+      "expected": 1000000
+    },
+    {
+      "input": {
+        "values": [
+          [5, 4, 3, 2, 1]
+        ]
+      },
+      "expected": 55
+    },
+    {
+      "input": {
+        "values": [
+          [10],
+          [1],
+          [7],
+          [3]
+        ]
+      },
+      "expected": 68
+    },
+    {
+      "input": {
+        "values": [
+          [5, 5, 5],
+          [5, 5, 5]
+        ]
+      },
+      "expected": 105
+    },
+    {
+      "input": {
+        "values": [
+          [100, 90, 80],
+          [30, 20, 10],
+          [60, 50, 40]
+        ]
+      },
+      "expected": 3090
+    },
+    {
+      "input": {
+        "values": [
+          [4, 4, 2, 2],
+          [4, 3, 2, 1],
+          [3, 3, 2, 2]
+        ]
+      },
+      "expected": 245
+    },
+    {
+      "input": {
+        "values": [
+          [20, 1],
+          [19, 2],
+          [18, 3],
+          [17, 4],
+          [16, 5],
+          [15, 6],
+          [14, 7],
+          [13, 8],
+          [12, 9],
+          [11, 10]
+        ]
+      },
+      "expected": 2870
+    },
+    {
+      "input": {
+        "values": [
+          [1000000, 999999],
+          [1000000, 999998]
+        ]
+      },
+      "expected": 9999996
+    },
+    {
+      "input": {
+        "values": [
+          [1000000, 500000, 100000],
+          [3, 2, 1]
+        ]
+      },
+      "expected": 8900014
+    },
+    {
+      "input": {
+        "values": [
+          [12, 9, 6, 3],
+          [11, 8, 5, 2],
+          [10, 7, 4, 1]
+        ]
+      },
+      "expected": 650
+    }
+  ]
+}

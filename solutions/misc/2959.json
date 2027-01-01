@@ -1,0 +1,262 @@
+{
+  "problemId": 2959,
+  "titleSlug": "number-of-possible-sets-of-closing-branches",
+  "title": "Number of Possible Sets of Closing Branches",
+  "titleZh": "關閉分部的可行集合數目",
+  "difficulty": "Hard",
+  "rating": 2077.5,
+  "contest": "Biweekly Contest 119",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-possible-sets-of-closing-branches/",
+  "officialTags": [
+    "Bit Manipulation",
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Enumeration",
+    "Shortest Path"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "公司分部總數（編號 0 到 n - 1）",
+    "maxDistance": "保留開放分部之間允許的最大最短距離上限",
+    "roads": "輸入的無向加權道路清單，每條道路 [u, v, w] 連接分部 u 與 v 且長度為 w",
+    "base_dist": "預先取平行道路最小權重後的初始鄰接距離矩陣",
+    "u": "無向道路的一端分部編號",
+    "v": "無向道路的另一端分部編號",
+    "w": "無向道路的長度權重",
+    "ans": "累計符合距離上限條件的合法關閉分部集合數量",
+    "mask": "表示目前保留開放分部子集合的位元遮罩，第 i 位為 1 代表分部 i 開放",
+    "active": "目前位元遮罩中所有保持開放的分部索引清單",
+    "dist": "針對目前開放分部子圖複製並執行 Floyd-Warshall 更新的最短距離矩陣",
+    "k": "Floyd-Warshall 演算法中枚舉的開放中繼分部索引",
+    "i": "距離矩陣與迴圈中枚舉的起點分部索引",
+    "j": "距離矩陣與迴圈中枚舉的終點分部索引",
+    "cand": "經由中繼分部 k 從 i 到 j 的候選路徑總距離",
+    "valid": "標記目前開放分部子集合是否所有點對最短距離皆不超過 maxDistance"
+  },
+  "complexity": {
+    "time": "O(2^n * n^3)",
+    "space": "O(n^2)"
+  },
+  "summary": "由於分部總數 n 至多為 10，且「關閉分部的集合」與「保留開放的分部集合」呈一對一對應，我們可用位元遮罩 mask（0 到 2^n - 1）枚舉所有開放分部子集合。先以 O(n^2 + len(roads)) 預先建構初始距離矩陣 base_dist，遇到同組端點的平行道路時取最小權重，並令對角線為 0。接著對每個遮罩擷取開放分部索引清單 active，複製 base_dist 作為 dist 後，僅在 active 範圍內執行 Floyd-Warshall 全點對最短路徑演算法（確保不會借道已關閉分部）。最後檢查所有開放分部點對 (i, j) 是否滿足 dist[i][j] <= maxDistance，全數符合（含空集合與單一分部）即將 ans 加 1。整體時間複雜度為 O(2^n * n^3)，空間複雜度為 O(n^2)。",
+  "entryPoint": "numberOfSets",
+  "devPreview": [
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfSets(self, n: int, maxDistance: int, roads: List[List[int]]) -> int:",
+    "        base_dist = [[math.inf] * n for _ in range(n)]",
+    "        for i in range(n):",
+    "            base_dist[i][i] = 0",
+    "        for u, v, w in roads:",
+    "            if w < base_dist[u][v]:  # <- [NEW] 兩分部間可能有多條平行道路，僅保留最短權重",
+    "                base_dist[u][v] = w",
+    "                base_dist[v][u] = w",
+    "",
+    "        ans = 0",
+    "        for mask in range(1 << n):  # <- [NEW] 以位元遮罩枚舉所有保留開放的分部子集合",
+    "            active = [i for i in range(n) if (mask >> i) & 1]  # <- [NEW] 擷取目前遮罩中仍保持開放的分部索引清單",
+    "            dist = [row[:] for row in base_dist]",
+    "",
+    "            for k in active:  # <- [NEW] 僅以開放分部作為中繼點執行 Floyd-Warshall 最短路徑鬆弛",
+    "                for i in active:",
+    "                    if dist[i][k] == math.inf:",
+    "                        continue",
+    "                    for j in active:",
+    "                        cand = dist[i][k] + dist[k][j]",
+    "                        if cand < dist[i][j]:",
+    "                            dist[i][j] = cand",
+    "",
+    "            valid = True",
+    "            for i in active:",
+    "                for j in active:",
+    "                    if dist[i][j] > maxDistance:  # <- [NEW] 若任意一對開放分部間的最短距離超過上限，則此子集合不合法",
+    "                        valid = False",
+    "                        break",
+    "                if not valid:",
+    "                    break",
+    "            if valid:",
+    "                ans += 1",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "import math\nfrom typing import List\n\n\nclass Solution:\n    def numberOfSets(self, n: int, maxDistance: int, roads: List[List[int]]) -> int:\n        base_dist = [[math.inf] * n for _ in range(n)]\n        for i in range(n):\n            base_dist[i][i] = 0\n        for u, v, w in roads:\n            [[new|if w < base_dist[u][v]:|Keep only the shortest road among parallel edges between the same pair|兩分部間可能有多條平行道路，僅保留最短權重]]\n                base_dist[u][v] = w\n                base_dist[v][u] = w\n\n        ans = 0\n        [[new|for mask in range(1 << n):|Enumerate all subsets of remaining open branches via bitmask|以位元遮罩枚舉所有保留開放的分部子集合]]\n            [[new|active = [i for i in range(n) if (mask >> i) & 1]|Collect indices of open branches included in the current subset|擷取目前遮罩中仍保持開放的分部索引清單]]\n            dist = [row[:] for row in base_dist]\n\n            [[new|for k in active:|Run Floyd-Warshall using only open branches as intermediate nodes|僅以開放分部作為中繼點執行 Floyd-Warshall 最短路徑鬆弛]]\n                for i in active:\n                    if dist[i][k] == math.inf:\n                        continue\n                    for j in active:\n                        cand = dist[i][k] + dist[k][j]\n                        if cand < dist[i][j]:\n                            dist[i][j] = cand\n\n            valid = True\n            for i in active:\n                for j in active:\n                    [[new|if dist[i][j] > maxDistance:|Reject the subset if any pair of open branches exceeds maxDistance|若任意一對開放分部間的最短距離超過上限，則此子集合不合法]]\n                        valid = False\n                        break\n                if not valid:\n                    break\n            if valid:\n                ans += 1\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "maxDistance": 5,
+        "roads": [
+          [0, 1, 2],
+          [1, 2, 10],
+          [0, 2, 10]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 3,
+        "maxDistance": 5,
+        "roads": [
+          [0, 1, 20],
+          [0, 1, 10],
+          [1, 2, 2],
+          [0, 2, 2]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 1,
+        "maxDistance": 10,
+        "roads": []
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 1,
+        "maxDistance": 0,
+        "roads": []
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "n": 4,
+        "maxDistance": 5,
+        "roads": []
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 4,
+        "maxDistance": 3,
+        "roads": [
+          [0, 1, 2],
+          [2, 3, 3]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 4,
+        "maxDistance": 0,
+        "roads": [
+          [0, 1, 1],
+          [1, 2, 1],
+          [2, 3, 1]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "n": 3,
+        "maxDistance": 4,
+        "roads": [
+          [0, 1, 10],
+          [0, 1, 2],
+          [1, 2, 15],
+          [1, 2, 2],
+          [0, 2, 100]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "n": 4,
+        "maxDistance": 4,
+        "roads": [
+          [0, 1, 2],
+          [1, 2, 2],
+          [2, 3, 2]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "n": 5,
+        "maxDistance": 4,
+        "roads": [
+          [0, 1, 2],
+          [0, 2, 2],
+          [0, 3, 2],
+          [0, 4, 2]
+        ]
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "n": 4,
+        "maxDistance": 5,
+        "roads": [
+          [0, 1, 3],
+          [0, 2, 4],
+          [0, 3, 5],
+          [1, 2, 2],
+          [1, 3, 5],
+          [2, 3, 1]
+        ]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "n": 4,
+        "maxDistance": 3,
+        "roads": [
+          [0, 1, 1],
+          [1, 2, 1],
+          [2, 3, 1],
+          [0, 3, 10]
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "n": 3,
+        "maxDistance": 1,
+        "roads": [
+          [0, 1, 2],
+          [1, 2, 3],
+          [0, 2, 4]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 10,
+        "maxDistance": 5,
+        "roads": [
+          [0, 1, 2],
+          [1, 2, 2],
+          [2, 3, 2],
+          [3, 4, 2],
+          [4, 5, 2],
+          [5, 6, 2],
+          [6, 7, 2],
+          [7, 8, 2],
+          [8, 9, 2],
+          [9, 0, 2],
+          [0, 5, 3],
+          [2, 7, 3]
+        ]
+      },
+      "expected": 45
+    }
+  ]
+}
