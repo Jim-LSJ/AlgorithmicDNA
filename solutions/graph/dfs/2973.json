@@ -1,0 +1,266 @@
+{
+  "problemId": 2973,
+  "titleSlug": "find-number-of-coins-to-place-in-tree-nodes",
+  "title": "Find Number of Coins to Place in Tree Nodes",
+  "titleZh": "樹中每個節點放置的金幣數目",
+  "difficulty": "Hard",
+  "rating": 2276.9,
+  "contest": "Biweekly Contest 120",
+  "leetcodeUrl": "https://leetcode.com/problems/find-number-of-coins-to-place-in-tree-nodes/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Tree",
+    "Depth-First Search",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "DP on Trees"
+  ],
+  "patternIds": [
+    "graph/dfs"
+  ],
+  "templateVariant": "patterns/graph/dfs_1.py",
+  "variableMapping": {
+    "edges": "無向樹的邊列表，每筆 [u, v] 表示兩節點之間有一條無向邊",
+    "cost": "各節點的成本陣列，cost[i] 代表節點 i 的成本值",
+    "n": "樹的節點總數",
+    "graph": "無向樹的鄰接表，graph[node] 列出與 node 相鄰的所有節點，對應模板中的 graph",
+    "u": "建圖時遍歷無向邊的其中一個端點",
+    "v": "建圖時遍歷無向邊的另一個端點",
+    "parent": "各節點在 DFS 樹中的父節點編號，因樹無環而取代模板中的 visited 陣列避免回走",
+    "order": "迭代式深度優先搜尋收集的前序遍歷節點陣列，對應模板中的 order",
+    "stack": "迭代式 DFS 使用的顯式堆疊，避免深鏈造成遞迴溢位",
+    "node": "當前拜訪或合併子樹狀態的節點編號，對應模板中的 node",
+    "neighbor": "當前節點在鄰接表 graph[node] 中的相鄰節點，對應模板中的 neighbor",
+    "top_vals": "儲存各節點子樹中最多 5 個關鍵成本值（最小 2 個與最大 3 個）的已排序串列",
+    "ans": "各節點應放置的金幣數量結果陣列，預設全為 1",
+    "vals": "合併當前節點與各子節點關鍵成本值時使用的暫存串列"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題為樹狀動態規劃（Tree DP）結合極值剪枝。欲在某子樹中選出 3 個相異節點使成本乘積最大，正乘積只可能來自「最大 3 個值相乘」或「最小 2 個負值乘以最大正值」，若皆為負則放置 0 枚金幣；因此每個子樹僅需維護最多 5 個已排序的關鍵值（最小 2 個與最大 3 個），其餘中間值在任何祖先子樹中皆不會成為極值候選。實作上先以邊列表建構無向鄰接表 graph，再從根節點 0 出發以顯式堆疊執行迭代式深度優先搜尋（DFS），記錄各節點的父節點 parent 與前序遍歷陣列 order，確保即使在 n = 20000 的深鏈上亦不會發生遞迴溢位。接著逆序遍歷 order 進行自底向上合併：對每個子節點將其 top_vals 併入當前節點的 vals，一旦長度超過 5 即排序並只保留 vals[:2] + vals[-3:]，使每次合併排序的陣列長度不超過 10、單次操作皆為 O(1)。合併完成後，若子樹關鍵值數量至少為 3，則令 ans[node] = max(0, vals[-1] * vals[-2] * vals[-3], vals[0] * vals[1] * vals[-1])；否則維持預設值 1。每個節點與每條邊皆僅處理常數次，時間與空間複雜度均為 O(n)。",
+  "entryPoint": "placedCoins",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def placedCoins(self, edges: List[List[int]], cost: List[int]) -> List[int]:",
+    "        n = len(cost)",
+    "        graph = [[] for _ in range(n)]",
+    "        for u, v in edges:",
+    "            graph[u].append(v)",
+    "            graph[v].append(u)",
+    "",
+    "        parent = [-1] * n  # <- [MOD] 樹無環故改以父節點陣列取代 visited 陣列避免回走",
+    "        order: List[int] = []",
+    "        stack = [0]  # <- [MOD] 改用顯式堆疊實作迭代式 DFS，避免深鏈造成遞迴溢位",
+    "        while stack:",
+    "            node = stack.pop()",
+    "            order.append(node)",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent[node]:",
+    "                    parent[neighbor] = node",
+    "                    stack.append(neighbor)",
+    "",
+    "        top_vals = [[c] for c in cost]  # <- [NEW] 為每個子樹維護最多 5 個關鍵成本值（最小 2 個與最大 3 個）",
+    "        ans = [1] * n  # <- [NEW] 預設每個節點放置 1 枚金幣（對應子樹大小小於 3 的情形）",
+    "",
+    "        for node in reversed(order):  # <- [NEW] 逆序遍歷前序陣列實現自底向上樹狀 DP，確保先合併所有子樹",
+    "            vals = top_vals[node]",
+    "            for neighbor in graph[node]:",
+    "                if neighbor != parent[node]:",
+    "                    vals.extend(top_vals[neighbor])",
+    "                    if len(vals) > 5:",
+    "                        vals.sort()",
+    "                        vals = vals[:2] + vals[-3:]  # <- [NEW] 僅保留最小 2 個與最大 3 個值，使每次合併與排序皆維持 O(1) 時間",
+    "            vals.sort()",
+    "            top_vals[node] = vals",
+    "            if len(vals) >= 3:",
+    "                ans[node] = max(0, vals[-1] * vals[-2] * vals[-3], vals[0] * vals[1] * vals[-1])  # <- [NEW] 取「最大三數乘積」「最小兩負數乘最大正數」與 0 三者最大值",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def placedCoins(self, edges: List[List[int]], cost: List[int]) -> List[int]:\n        n = len(cost)\n        graph = [[] for _ in range(n)]\n        for u, v in edges:\n            graph[u].append(v)\n            graph[v].append(u)\n\n        [[mod|parent = [-1] * n|Track parent on tree instead of visited array to prevent backtracking|樹無環故改以父節點陣列取代 visited 陣列避免回走]]\n        order: List[int] = []\n        [[mod|stack = [0]|Use explicit stack for iterative DFS to prevent recursion overflow on deep chains|改用顯式堆疊實作迭代式 DFS，避免深鏈造成遞迴溢位]]\n        while stack:\n            node = stack.pop()\n            order.append(node)\n            for neighbor in graph[node]:\n                if neighbor != parent[node]:\n                    parent[neighbor] = node\n                    stack.append(neighbor)\n\n        [[new|top_vals = [[c] for c in cost]|Store up to 5 extreme cost values per subtree (2 smallest and 3 largest)|為每個子樹維護最多 5 個關鍵成本值（最小 2 個與最大 3 個）]]\n        [[new|ans = [1] * n|Default to 1 coin for subtrees with fewer than 3 nodes|預設每個節點放置 1 枚金幣（對應子樹大小小於 3 的情形）]]\n\n        [[new|for node in reversed(order):|Traverse in reverse preorder (bottom-up) to aggregate child subtrees first|逆序遍歷前序陣列實現自底向上樹狀 DP，確保先合併所有子樹]]\n            vals = top_vals[node]\n            for neighbor in graph[node]:\n                if neighbor != parent[node]:\n                    vals.extend(top_vals[neighbor])\n                    if len(vals) > 5:\n                        vals.sort()\n                        [[new|vals = vals[:2] + vals[-3:]|Prune to 2 smallest and 3 largest values so each merge stays O(1)|僅保留最小 2 個與最大 3 個值，使每次合併與排序皆維持 O(1) 時間]]\n            vals.sort()\n            top_vals[node] = vals\n            if len(vals) >= 3:\n                [[new|ans[node] = max(0, vals[-1] * vals[-2] * vals[-3], vals[0] * vals[1] * vals[-1])|Compare three largest, two smallest times largest, and 0 for negative products|取「最大三數乘積」「最小兩負數乘最大正數」與 0 三者最大值]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4],
+          [0, 5]
+        ],
+        "cost": [1, 2, 3, 4, 5, 6]
+      },
+      "expected": [120, 1, 1, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [1, 5],
+          [2, 6],
+          [2, 7],
+          [2, 8]
+        ],
+        "cost": [1, 4, 2, 3, 5, 7, 8, -4, 2]
+      },
+      "expected": [280, 140, 32, 1, 1, 1, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2]
+        ],
+        "cost": [1, 2, -2]
+      },
+      "expected": [0, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1]
+        ],
+        "cost": [100, -50]
+      },
+      "expected": [1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        "cost": [-1, -2, -3, -4, -5]
+      },
+      "expected": [0, 0, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4],
+          [0, 5]
+        ],
+        "cost": [1, 2, 3, 4, -10, -20]
+      },
+      "expected": [800, 1, 1, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [1, 3],
+          [0, 4]
+        ],
+        "cost": [10, 2, -5, -6, 3]
+      },
+      "expected": [300, 60, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+          [4, 5],
+          [5, 6]
+        ],
+        "cost": [-10, 3, -2, 5, -4, 6, -1]
+      },
+      "expected": [240, 90, 48, 24, 24, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [3, 2],
+          [2, 1],
+          [1, 0],
+          [4, 1],
+          [5, 2]
+        ],
+        "cost": [2, -3, 4, -5, 6, -7]
+      },
+      "expected": [210, 210, 140, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        "cost": [0, 0, -5, -3, 0]
+      },
+      "expected": [0, 0, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4]
+        ],
+        "cost": [0, 2, -4, -3, 0]
+      },
+      "expected": [24, 0, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3]
+        ],
+        "cost": [10000, -10000, -10000, 9999]
+      },
+      "expected": [1000000000000, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [0, 3],
+          [0, 4]
+        ],
+        "cost": [5, 5, 5, 5, 5]
+      },
+      "expected": [125, 1, 1, 1, 1]
+    },
+    {
+      "input": {
+        "edges": [
+          [0, 1],
+          [0, 2],
+          [1, 3],
+          [1, 4],
+          [2, 5],
+          [2, 6],
+          [3, 7],
+          [3, 8],
+          [5, 9],
+          [5, 10],
+          [6, 11]
+        ],
+        "cost": [2, -8, 3, 4, -7, 5, -9, 1, 6, -2, 3, 10]
+      },
+      "expected": [720, 336, 180, 24, 1, 0, 1, 1, 1, 1, 1, 1]
+    }
+  ]
+}
