@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2975`
-- **Solved Problems**: `2250` (total solution entries: `2251`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `724`
+- **Next Problem ID**: `2982`
+- **Solved Problems**: `2255` (total solution entries: `2256`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `726`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -154,6 +154,7 @@
 | `binary-search-bound+monotonic-stack-standard` | 2 | 2430 (2328–2533) | [#2736](solutions/binary-search-bound+monotonic-stack-standard/2736.json), [#2940](solutions/binary-search-bound+monotonic-stack-standard/2940.json) |
 | `binary-search-solution-space+graph-bfs` | 1 | 2347 (2347–2347) | [#2258](solutions/binary-search-solution-space+graph-bfs/2258.json) |
 | `binary-tree-construct+linked-list-slow-fast` | 1 | - | [#109](solutions/binary-tree-construct+linked-list-slow-fast/109.json) |
+| `dp-linear+trie-standard` | 1 | 2696 (2696–2696) | [#2977](solutions/dp-linear+trie-standard/2977.json) |
 | `graph-bfs+graph-dfs` | 1 | 1826 (1826–1826) | [#934](solutions/graph-bfs+graph-dfs/934.json) |
 | `graph-bfs+graph-dijkstra` | 1 | 2154 (2154–2154) | [#2812](solutions/graph-bfs+graph-dijkstra/2812.json) |
 | `graph-bfs+graph-union-find` | 2 | 2703 (2582–2824) | [#2612](solutions/graph-bfs+graph-union-find/2612.json), [#2617](solutions/graph-bfs+graph-union-find/2617.json) |
@@ -167,7 +168,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1166 | **Rating Avg (Min–Max)**: 1589 (1084–3018)
+- **Count**: 1170 | **Rating Avg (Min–Max)**: 1589 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1335,3 +1336,7 @@
 - [#2971 Find Polygon With the Largest Perimeter](solutions/misc/2971.json) (Rating: 1521.2)
 - [#2972 Count the Number of Incremovable Subarrays II](solutions/misc/2972.json) (Rating: 2152.8)
 - [#2974 Minimum Number Game](solutions/misc/2974.json) (Rating: 1184.8)
+- [#2975 Maximum Square Area by Removing Fences From a Field](solutions/misc/2975.json) (Rating: 1873.0)
+- [#2976 Minimum Cost to Convert String I](solutions/misc/2976.json) (Rating: 1882.1)
+- [#2980 Check if Bitwise OR Has Trailing Zeros](solutions/misc/2980.json) (Rating: 1233.5)
+- [#2981 Find Longest Special Substring That Occurs Thrice I](solutions/misc/2981.json) (Rating: 1505.3)
