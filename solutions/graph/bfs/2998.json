@@ -1,0 +1,172 @@
+{
+  "problemId": 2998,
+  "titleSlug": "minimum-number-of-operations-to-make-x-and-y-equal",
+  "title": "Minimum Number of Operations to Make X and Y Equal",
+  "titleZh": "使 X 和 Y 相等的最少操作次數",
+  "difficulty": "Medium",
+  "rating": 1794.6,
+  "contest": "Biweekly Contest 121",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-operations-to-make-x-and-y-equal/",
+  "officialTags": [
+    "Dynamic Programming",
+    "Breadth-First Search",
+    "Memoization"
+  ],
+  "patternIds": [
+    "graph/bfs"
+  ],
+  "templateVariant": "patterns/graph/bfs_1.py",
+  "variableMapping": {
+    "x": "起始正整數",
+    "y": "目標正整數",
+    "upper": "廣度優先搜尋允許造訪的狀態數值上界",
+    "visited": "記錄各整數狀態是否已造訪的布林陣列",
+    "queue": "儲存待展開整數狀態的雙端佇列",
+    "steps": "目前廣度優先搜尋已執行的操作次數",
+    "u": "目前從佇列前端取出的整數狀態",
+    "neighbors": "由目前狀態經單次合法操作可抵達的相鄰狀態列表",
+    "nxt": "待檢查並加入佇列的下一個候選狀態"
+  },
+  "complexity": {
+    "time": "O(x) (each integer state in [1, x + 11] is visited at most once with at most 4 transitions per state; O(1) when x <= y)",
+    "space": "O(x) (visited array and BFS queue store at most x + 12 states; O(1) when x <= y)"
+  },
+  "summary": "套用佇列式圖廣度優先搜尋模板（graph/bfs_1 的 bfs_queue），將每個正整數視為圖中的節點，單次操作視為權重為 1 的有向邊，求從起始值 x 到目標值 y 的最短路徑步數。若 x <= y，由於除法與減 1 操作只會讓數值變小，唯一最佳策略為連續加 1，可直接回傳 y - x。當 x > y 時，為了向上湊齊下一個 11 的倍數最多只需加 10 次，超過 x + 11 絕不會更優，故將搜尋狀態上界設為 upper = x + 11。初始化大小為 upper + 1 的布林造訪陣列 visited 與雙端佇列 queue，並以層數變數 steps 記錄已執行的操作次數。外層迴圈每輪透過 for _ in range(len(queue)) 逐層展開目前佇列中的所有狀態 u：若 u == y 則立即回傳 steps；否則動態產生隱式相鄰狀態 neighbors（包含 u - 1、u + 1，以及在可整除時的 u // 5 與 u // 11），對每個位於 [1, upper] 且尚未造訪的狀態 nxt 標記已造訪並加入佇列。每展開完一層即遞增 steps，首次抵達 y 時即保證為最少操作次數。時間複雜度為 O(x)，空間複雜度為 O(x)。",
+  "entryPoint": "minimumOperationsToMakeEqual",
+  "devPreview": [
+    "from collections import deque",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumOperationsToMakeEqual(self, x: int, y: int) -> int:",
+    "        if x <= y:  # <- [NEW] 當 x 不大於 y 時，只能透過加 1 操作抵達 y",
+    "            return y - x",
+    "",
+    "        upper = x + 11  # <- [NEW] 將搜尋狀態上界設為 x + 11，超過下一個 11 的倍數絕非最佳",
+    "        visited = [False] * (upper + 1)",
+    "        visited[x] = True",
+    "        queue = deque([x])",
+    "        steps = 0",
+    "",
+    "        while queue:",
+    "            for _ in range(len(queue)):  # <- [NEW] 逐層處理佇列中的狀態，以精確計算最短路徑步數",
+    "                u = queue.popleft()",
+    "                if u == y:  # <- [NEW] 首次抵達目標值 y 時立即回傳，因廣度優先搜尋保證操作次數最少",
+    "                    return steps",
+    "",
+    "                neighbors = [u - 1, u + 1]  # <- [MOD] 動態產生減 1 與加 1 的隱式狀態轉移，取代讀取固定鄰接表",
+    "                if u % 5 == 0:  # <- [NEW] 當目前數值為 5 的倍數時，加入除以 5 的狀態轉移",
+    "                    neighbors.append(u // 5)",
+    "                if u % 11 == 0:  # <- [NEW] 當目前數值為 11 的倍數時，加入除以 11 的狀態轉移",
+    "                    neighbors.append(u // 11)",
+    "",
+    "                for nxt in neighbors:",
+    "                    if 1 <= nxt <= upper and not visited[nxt]:  # <- [MOD] 在檢查造訪陣列前先驗證下一狀態位於合法範圍內",
+    "                        visited[nxt] = True",
+    "                        queue.append(nxt)",
+    "            steps += 1",
+    "",
+    "        return x - y"
+  ],
+  "annotatedCode": "from collections import deque\n\n\nclass Solution:\n    def minimumOperationsToMakeEqual(self, x: int, y: int) -> int:\n        [[new|if x <= y:|When x is already at or below y, only +1 increments can reach y|當 x 不大於 y 時，只能透過加 1 操作抵達 y]]\n            return y - x\n\n        [[new|upper = x + 11|Cap state search at x + 11 since exceeding the next multiple of 11 is never optimal|將搜尋狀態上界設為 x + 11，超過下一個 11 的倍數絕非最佳]]\n        visited = [False] * (upper + 1)\n        visited[x] = True\n        queue = deque([x])\n        steps = 0\n\n        while queue:\n            [[new|for _ in range(len(queue)):|Process the queue level by level to measure exact shortest-path steps|逐層處理佇列中的狀態，以精確計算最短路徑步數]]\n                u = queue.popleft()\n                [[new|if u == y:|Return immediately upon first reaching y since BFS guarantees minimum operations|首次抵達目標值 y 時立即回傳，因廣度優先搜尋保證操作次數最少]]\n                    return steps\n\n                [[mod|neighbors = [u - 1, u + 1]|Generate implicit -1 and +1 state transitions instead of reading an adjacency list|動態產生減 1 與加 1 的隱式狀態轉移，取代讀取固定鄰接表]]\n                [[new|if u % 5 == 0:|Add the divide-by-5 transition when the current value is a multiple of 5|當目前數值為 5 的倍數時，加入除以 5 的狀態轉移]]\n                    neighbors.append(u // 5)\n                [[new|if u % 11 == 0:|Add the divide-by-11 transition when the current value is a multiple of 11|當目前數值為 11 的倍數時，加入除以 11 的狀態轉移]]\n                    neighbors.append(u // 11)\n\n                for nxt in neighbors:\n                    [[mod|if 1 <= nxt <= upper and not visited[nxt]:|Guard against out-of-range states before checking the visited array|在檢查造訪陣列前先驗證下一狀態位於合法範圍內]]\n                        visited[nxt] = True\n                        queue.append(nxt)\n            steps += 1\n\n        return x - y\n",
+  "testCases": [
+    {
+      "input": {
+        "x": 26,
+        "y": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "x": 54,
+        "y": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "x": 25,
+        "y": 30
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "x": 1,
+        "y": 1
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "x": 100,
+        "y": 100
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "x": 1,
+        "y": 10000
+      },
+      "expected": 9999
+    },
+    {
+      "input": {
+        "x": 10000,
+        "y": 1
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "x": 11,
+        "y": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "x": 55,
+        "y": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "x": 12,
+        "y": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "x": 19,
+        "y": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "x": 9999,
+        "y": 17
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "x": 100,
+        "y": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "x": 9997,
+        "y": 2
+      },
+      "expected": 10
+    }
+  ]
+}
