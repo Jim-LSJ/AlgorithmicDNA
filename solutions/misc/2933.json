@@ -1,0 +1,203 @@
+{
+  "problemId": 2933,
+  "titleSlug": "high-access-employees",
+  "title": "High-Access Employees",
+  "titleZh": "高存取員工",
+  "difficulty": "Medium",
+  "rating": 1536.6,
+  "contest": "Weekly Contest 371",
+  "leetcodeUrl": "https://leetcode.com/problems/high-access-employees/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "access_times": "輸入的二維字串陣列，每筆記錄包含員工名稱與四位數 24 小時制存取時間",
+    "emp_times": "以員工名稱為鍵的雜湊表，儲存該員工所有轉換為分鐘數的存取時間清單",
+    "name": "目前處理的員工名稱",
+    "time_str": "四位數 HHMM 格式的存取時間字串",
+    "minutes": "將時間字串換算為自午夜 00:00 起算的總分鐘數",
+    "times": "單一員工所有存取時間（分鐘數）的清單，經排序後進行檢查",
+    "i": "檢查排序後連續 3 筆存取記錄時的起始索引",
+    "high_access": "符合高存取條件的員工名稱結果清單"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用雜湊表分組搭配排序檢查（Hash Table Grouping + Sorting）。先走訪 access_times，將每筆四位數 24 小時制時間字串 HHMM 轉換為自午夜起算的總分鐘數 int(time_str[:2]) * 60 + int(time_str[2:])，並依員工名稱分組存入 emp_times。由於所有記錄皆位於同一天且跨午夜不視為同一小時內，不需處理跨日折返。接著針對每位員工的存取時間清單排序，只要存在任意索引 i 滿足 times[i + 2] - times[i] < 60（恰好相差 60 分鐘不算同一小時內），代表該員工在 1 小時內至少存取 3 次，即加入結果清單並回傳。令 n 為 access_times 長度，分組與掃描皆為 O(n)，排序總計 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "findHighAccessEmployees",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def findHighAccessEmployees(self, access_times: List[List[str]]) -> List[str]:",
+    "        emp_times: Dict[str, List[int]] = defaultdict(list)",
+    "        for name, time_str in access_times:",
+    "            minutes = int(time_str[:2]) * 60 + int(time_str[2:])  # <- [NEW] 將 HHMM 字串轉換為自午夜起算的總分鐘數",
+    "            emp_times[name].append(minutes)",
+    "",
+    "        high_access: List[str] = []",
+    "        for name, times in emp_times.items():",
+    "            times.sort()  # <- [NEW] 將每位員工的存取時間依先後順序排序",
+    "            if any(times[i + 2] - times[i] < 60 for i in range(len(times) - 2)):  # <- [NEW] 檢查排序後任意連續 3 筆存取時間差是否嚴格小於 60 分鐘",
+    "                high_access.append(name)",
+    "        return high_access"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import Dict, List\n\n\nclass Solution:\n    def findHighAccessEmployees(self, access_times: List[List[str]]) -> List[str]:\n        emp_times: Dict[str, List[int]] = defaultdict(list)\n        for name, time_str in access_times:\n            [[new|minutes = int(time_str[:2]) * 60 + int(time_str[2:])|Convert HHMM timestamp to total minutes since midnight|將 HHMM 字串轉換為自午夜起算的總分鐘數]]\n            emp_times[name].append(minutes)\n\n        high_access: List[str] = []\n        for name, times in emp_times.items():\n            [[new|times.sort()|Sort each employee's access timestamps chronologically|將每位員工的存取時間依先後順序排序]]\n            [[new|if any(times[i + 2] - times[i] < 60 for i in range(len(times) - 2)):|Check if any 3 consecutive sorted accesses fall strictly within 60 minutes|檢查排序後任意連續 3 筆存取時間差是否嚴格小於 60 分鐘]]\n                high_access.append(name)\n        return high_access\n",
+  "testCases": [
+    {
+      "input": {
+        "access_times": [
+          ["a", "0549"],
+          ["b", "0457"],
+          ["a", "0532"],
+          ["a", "0621"],
+          ["b", "0540"]
+        ]
+      },
+      "expected": ["a"]
+    },
+    {
+      "input": {
+        "access_times": [
+          ["d", "0002"],
+          ["c", "0808"],
+          ["c", "0829"],
+          ["e", "0215"],
+          ["d", "1508"],
+          ["d", "1444"],
+          ["d", "1410"],
+          ["c", "0809"]
+        ]
+      },
+      "expected": ["d", "c"]
+    },
+    {
+      "input": {
+        "access_times": [
+          ["cd", "1025"],
+          ["ab", "1025"],
+          ["cd", "1046"],
+          ["cd", "1055"],
+          ["ab", "1124"],
+          ["ab", "1120"]
+        ]
+      },
+      "expected": ["cd", "ab"]
+    },
+    {
+      "input": {
+        "access_times": [
+          ["alice", "0815"],
+          ["alice", "0845"],
+          ["alice", "0915"]
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "access_times": [
+          ["alice", "0815"],
+          ["alice", "0845"],
+          ["alice", "0914"]
+        ]
+      },
+      "expected": ["alice"]
+    },
+    {
+      "input": {
+        "access_times": [
+          ["bob", "1200"],
+          ["bob", "1200"],
+          ["bob", "1200"]
+        ]
+      },
+      "expected": ["bob"]
+    },
+    {
+      "input": {
+        "access_times": [
+          ["night", "2350"],
+          ["night", "0005"],
+          ["night", "0010"],
+          ["early", "0000"],
+          ["early", "0030"],
+          ["early", "0059"]
+        ]
+      },
+      "expected": ["early"]
+    },
+    {
+      "input": {
+        "access_times": [
+          ["lateok", "2300"],
+          ["lateok", "2330"],
+          ["lateok", "2359"],
+          ["lateno", "2259"],
+          ["lateno", "2330"],
+          ["lateno", "2359"]
+        ]
+      },
+      "expected": ["lateok"]
+    },
+    {
+      "input": {
+        "access_times": [
+          ["x", "1000"],
+          ["y", "1000"],
+          ["y", "1001"]
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "access_times": [
+          ["emp", "0100"],
+          ["emp", "1259"],
+          ["emp", "2300"],
+          ["emp", "1201"],
+          ["emp", "1230"]
+        ]
+      },
+      "expected": ["emp"]
+    },
+    {
+      "input": {
+        "access_times": [
+          ["a", "0900"],
+          ["a", "0930"],
+          ["a", "1000"],
+          ["a", "1030"],
+          ["b", "1400"],
+          ["b", "1430"],
+          ["b", "1500"]
+        ]
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "access_times": [
+          ["u", "0958"],
+          ["u", "1057"],
+          ["u", "1002"],
+          ["v", "0958"],
+          ["v", "1058"],
+          ["v", "1002"]
+        ]
+      },
+      "expected": ["u"]
+    }
+  ]
+}
