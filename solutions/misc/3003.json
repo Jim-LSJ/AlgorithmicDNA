@@ -1,0 +1,215 @@
+{
+  "problemId": 3003,
+  "titleSlug": "maximize-the-number-of-partitions-after-operations",
+  "title": "Maximize the Number of Partitions After Operations",
+  "titleZh": "執行操作後的最大分割數量",
+  "difficulty": "Hard",
+  "rating": 3039.3,
+  "contest": "Weekly Contest 379",
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-the-number-of-partitions-after-operations/",
+  "officialTags": [
+    "String",
+    "Dynamic Programming",
+    "Bit Manipulation",
+    "Bitmask"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "k": "每個分割區段最多可包含的相異字元數上限",
+    "n": "輸入字串 s 的總長度",
+    "left_parts": "記錄索引 i 之前已完成前綴分割數量的串列",
+    "left_mask": "記錄索引 i 之前目前未結束前綴區段字元集合的位元遮罩串列",
+    "left_cnt": "記錄索引 i 之前目前未結束前綴區段相異字元數的串列",
+    "right_parts": "記錄索引 i 之後已完成後綴分割數量的串列",
+    "right_mask": "記錄索引 i 之後目前未結束後綴區段字元集合的位元遮罩串列",
+    "right_cnt": "記錄索引 i 之後目前未結束後綴區段相異字元數的串列",
+    "parts": "掃描過程中累計的已完成分割數量",
+    "mask": "目前未結束區段已出現字元的 26 位元遮罩",
+    "cnt": "目前未結束區段的相異字元數",
+    "bit": "目前字元對應的單一位元遮罩",
+    "seg": "索引 i 左右兩側已完成分割數量的總和",
+    "total_mask": "索引 i 左右未結束區段字元集合聯集的位元遮罩",
+    "total_cnt": "索引 i 左右未結束區段聯集的相異字元數",
+    "cand": "嘗試修改索引 i 後可得的最大分割數候選值",
+    "ans": "所有可能修改位置中的最大分割數量"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "由於貪婪取最長合法前綴等價於求將字串切成每段至多 k 種相異字元的最小分割數，由左向右與由右向左貪婪掃描對任一子字串皆會得到相同的最佳分割數。演算法先由左向右預先計算每個索引 i 之前已完成的分割數 left_parts[i]，以及尚未結束區段的字元位元遮罩 left_mask[i] 與相異字元數 left_cnt[i]；再由右向左對稱預先計算索引 i 之後的 right_parts[i]、right_mask[i] 與 right_cnt[i]。接著枚舉每個可能修改的位置 i，令 seg = left_parts[i] + right_parts[i]，並計算左右未結束區段聯集的相異字元數 total_cnt：(1) 若左右兩側皆已滿 k 種字元且 total_cnt < 26，可將 s[i] 改為未出現過的字母，迫使左右皆無法吸納該字元，使中間拆成 3 個分割（seg + 3）；(2) 若 min(total_cnt + 1, 26) <= k（包含 total_cnt < k 或 k == 26），無論怎麼修改，中間聯集都不超過 k 種字元，僅能形成 1 個分割（seg + 1）；(3) 其餘情況最佳修改恰可將中間拆為 2 個分割（seg + 2）。整體時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "maxPartitionsAfterOperations",
+  "devPreview": [
+    "class Solution:",
+    "    def maxPartitionsAfterOperations(self, s: str, k: int) -> int:",
+    "        n = len(s)",
+    "        left_parts = [0] * n  # <- [NEW] 預先計算每個索引之前的已完成前綴分割數、目前區段位元遮罩與相異字元數",
+    "        left_mask = [0] * n",
+    "        left_cnt = [0] * n",
+    "",
+    "        parts = 0",
+    "        mask = 0",
+    "        cnt = 0",
+    "        for i in range(n - 1):",
+    "            bit = 1 << (ord(s[i]) - 97)  # <- [NEW] 將目前小寫英文字母編碼為單一位元遮罩",
+    "            if not (mask & bit):",
+    "                if cnt == k:  # <- [NEW] 當相異字元數即將超過 k 時，結束目前前綴分割並開啟新區段",
+    "                    parts += 1",
+    "                    mask = bit",
+    "                    cnt = 1",
+    "                else:",
+    "                    mask |= bit",
+    "                    cnt += 1",
+    "            left_parts[i + 1] = parts",
+    "            left_mask[i + 1] = mask",
+    "            left_cnt[i + 1] = cnt",
+    "",
+    "        right_parts = [0] * n",
+    "        right_mask = [0] * n",
+    "        right_cnt = [0] * n",
+    "",
+    "        parts = 0",
+    "        mask = 0",
+    "        cnt = 0",
+    "        for i in range(n - 1, 0, -1):  # <- [NEW] 由右向左對稱掃描，預先計算每個索引之後的後綴分割狀態",
+    "            bit = 1 << (ord(s[i]) - 97)",
+    "            if not (mask & bit):",
+    "                if cnt == k:",
+    "                    parts += 1",
+    "                    mask = bit",
+    "                    cnt = 1",
+    "                else:",
+    "                    mask |= bit",
+    "                    cnt += 1",
+    "            right_parts[i - 1] = parts",
+    "            right_mask[i - 1] = mask",
+    "            right_cnt[i - 1] = cnt",
+    "",
+    "        ans = 0",
+    "        for i in range(n):",
+    "            seg = left_parts[i] + right_parts[i]  # <- [NEW] 加總索引 i 左右兩側已完成的分割數（不含中間未結束區段）",
+    "            total_mask = left_mask[i] | right_mask[i]",
+    "            total_cnt = bin(total_mask).count(\"1\")  # <- [NEW] 計算左右未結束區段聯集的相異字元數（相容 Python 3.9）",
+    "            if left_cnt[i] == k and right_cnt[i] == k and total_cnt < 26:  # <- [NEW] 左右皆滿 k 種字元且仍有未用字母，修改 s[i] 可將中間拆為 3 個分割",
+    "                cand = seg + 3",
+    "            elif min(total_cnt + 1, 26) <= k:  # <- [NEW] 即使換成新字母，聯集仍不超過 k 種相異字元，中間合併為 1 個分割",
+    "                cand = seg + 1",
+    "            else:  # <- [NEW] 其餘情況下，最佳修改可將中間拆為恰好 2 個分割",
+    "                cand = seg + 2",
+    "            if cand > ans:",
+    "                ans = cand",
+    "        return ans"
+  ],
+  "annotatedCode": "class Solution:\n    def maxPartitionsAfterOperations(self, s: str, k: int) -> int:\n        n = len(s)\n        [[new|left_parts = [0] * n|Precompute completed prefix partitions, active bitmask, and distinct count before each index|預先計算每個索引之前的已完成前綴分割數、目前區段位元遮罩與相異字元數]]\n        left_mask = [0] * n\n        left_cnt = [0] * n\n\n        parts = 0\n        mask = 0\n        cnt = 0\n        for i in range(n - 1):\n            [[new|bit = 1 << (ord(s[i]) - 97)|Encode the current lowercase letter as a single-bit mask|將目前小寫英文字母編碼為單一位元遮罩]]\n            if not (mask & bit):\n                [[new|if cnt == k:|Close the current prefix partition and start a new one once distinct characters exceed k|當相異字元數即將超過 k 時，結束目前前綴分割並開啟新區段]]\n                    parts += 1\n                    mask = bit\n                    cnt = 1\n                else:\n                    mask |= bit\n                    cnt += 1\n            left_parts[i + 1] = parts\n            left_mask[i + 1] = mask\n            left_cnt[i + 1] = cnt\n\n        right_parts = [0] * n\n        right_mask = [0] * n\n        right_cnt = [0] * n\n\n        parts = 0\n        mask = 0\n        cnt = 0\n        [[new|for i in range(n - 1, 0, -1):|Sweep right-to-left symmetrically to precompute suffix partitions after each index|由右向左對稱掃描，預先計算每個索引之後的後綴分割狀態]]\n            bit = 1 << (ord(s[i]) - 97)\n            if not (mask & bit):\n                if cnt == k:\n                    parts += 1\n                    mask = bit\n                    cnt = 1\n                else:\n                    mask |= bit\n                    cnt += 1\n            right_parts[i - 1] = parts\n            right_mask[i - 1] = mask\n            right_cnt[i - 1] = cnt\n\n        ans = 0\n        for i in range(n):\n            [[new|seg = left_parts[i] + right_parts[i]|Sum completed prefix and suffix partitions excluding the open segments around index i|加總索引 i 左右兩側已完成的分割數（不含中間未結束區段）]]\n            total_mask = left_mask[i] | right_mask[i]\n            [[new|total_cnt = bin(total_mask).count(\"1\")|Count distinct characters in the union of the open left and right segments (Python 3.9 compatible)|計算左右未結束區段聯集的相異字元數（相容 Python 3.9）]]\n            [[new|if left_cnt[i] == k and right_cnt[i] == k and total_cnt < 26:|Both sides are full and an unused letter exists, so changing s[i] splits the middle into 3 partitions|左右皆滿 k 種字元且仍有未用字母，修改 s[i] 可將中間拆為 3 個分割]]\n                cand = seg + 3\n            [[new|elif min(total_cnt + 1, 26) <= k:|Even with a newly introduced letter, the union still fits within k distinct characters (1 middle partition)|即使換成新字母，聯集仍不超過 k 種相異字元，中間合併為 1 個分割]]\n                cand = seg + 1\n            [[new|else:|Otherwise an optimal change separates the middle into exactly 2 partitions|其餘情況下，最佳修改可將中間拆為恰好 2 個分割]]\n                cand = seg + 2\n            if cand > ans:\n                ans = cand\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "accca",
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "aabaab",
+        "k": 3
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "xxyz",
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "a",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "z",
+        "k": 26
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz",
+        "k": 26
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyz",
+        "k": 25
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmanopqrstuvwxyz",
+        "k": 13
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abxabb",
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abxabbc",
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "aaaaa",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "aaaaa",
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "ababab",
+        "k": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "s": "ababab",
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "s": "abcabcabc",
+        "k": 2
+      },
+      "expected": 5
+    }
+  ]
+}

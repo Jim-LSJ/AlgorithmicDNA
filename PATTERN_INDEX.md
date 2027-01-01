@@ -4,8 +4,8 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2999`
-- **Solved Problems**: `2260` (total solution entries: `2261`)
+- **Next Problem ID**: `3004`
+- **Solved Problems**: `2265` (total solution entries: `2266`)
 - **Skipped Problems** (non-Algorithms / paidOnly): `738`
 - **Registered Patterns**: `61`
 
@@ -136,7 +136,7 @@
 | Dynamic Programming | `dp/state-machine` `[auto_added]` | [state-machine_1](patterns/dp/state-machine_1.py)*, [state-machine_2](patterns/dp/state-machine_2.py)* | 22 | 1879 (1393–2594) | [#121](solutions/dp/state-machine/121.json), [#122](solutions/dp/state-machine/122.json), [#123](solutions/dp/state-machine/123.json), [#188](solutions/dp/state-machine/188.json), [#309](solutions/dp/state-machine/309.json), [#376](solutions/dp/state-machine/376.json), [#552](solutions/dp/state-machine/552.json), [#714](solutions/dp/state-machine/714.json), [#801](solutions/dp/state-machine/801.json), [#926](solutions/dp/state-machine/926.json), [#935](solutions/dp/state-machine/935.json), [#964](solutions/dp/state-machine/964.json), [#978](solutions/dp/state-machine/978.json), [#1220](solutions/dp/state-machine/1220.json), [#1223](solutions/dp/state-machine/1223.json), [#1262](solutions/dp/state-machine/1262.json), [#1269](solutions/dp/state-machine/1269.json), [#1320](solutions/dp/state-machine/1320.json), [#1411](solutions/dp/state-machine/1411.json), [#1641](solutions/dp/state-machine/1641.json), [#1653](solutions/dp/state-machine/1653.json), [#1987](solutions/dp/state-machine/1987.json) |
 | Design | `design/lru-cache` `[auto_added]` | [lru-cache_1](patterns/design/lru-cache_1.py)* | 1 | - | [#146](solutions/design/lru-cache/146.json) |
 | Trie | `trie/standard` `[auto_added]` | [standard_1](patterns/trie/standard_1.py)* | 15 | 1898 (1545–2479) | [#208](solutions/trie/standard/208.json), [#211](solutions/trie/standard/211.json), [#421](solutions/trie/standard/421.json), [#648](solutions/trie/standard/648.json), [#676](solutions/trie/standard/676.json), [#677](solutions/trie/standard/677.json), [#720](solutions/trie/standard/720.json), [#745](solutions/trie/standard/745.json), [#820](solutions/trie/standard/820.json), [#1032](solutions/trie/standard/1032.json), [#1233](solutions/trie/standard/1233.json), [#1268](solutions/trie/standard/1268.json), [#1707](solutions/trie/standard/1707.json), [#1803](solutions/trie/standard/1803.json), [#2416](solutions/trie/standard/2416.json) |
-| Dynamic Programming | `dp/digit` `[auto_added]` | [digit_1](patterns/dp/digit_1.py)* | 8 | 2304 (1990–2667) | [#233](solutions/dp/digit/233.json), [#600](solutions/dp/digit/600.json), [#902](solutions/dp/digit/902.json), [#1397](solutions/dp/digit/1397.json), [#2376](solutions/dp/digit/2376.json), [#2719](solutions/dp/digit/2719.json), [#2801](solutions/dp/digit/2801.json), [#2827](solutions/dp/digit/2827.json) |
+| Dynamic Programming | `dp/digit` `[auto_added]` | [digit_1](patterns/dp/digit_1.py)* | 9 | 2311 (1990–2667) | [#233](solutions/dp/digit/233.json), [#600](solutions/dp/digit/600.json), [#902](solutions/dp/digit/902.json), [#1397](solutions/dp/digit/1397.json), [#2376](solutions/dp/digit/2376.json), [#2719](solutions/dp/digit/2719.json), [#2801](solutions/dp/digit/2801.json), [#2827](solutions/dp/digit/2827.json), [#2999](solutions/dp/digit/2999.json) |
 | Monotonic Queue | `monotonic-queue/standard` `[auto_added]` | [standard_1](patterns/monotonic-queue/standard_1.py)* | 7 | 2178 (1709–2610) | [#239](solutions/monotonic-queue/standard/239.json), [#862](solutions/monotonic-queue/standard/862.json), [#1425](solutions/monotonic-queue/standard/1425.json), [#1499](solutions/monotonic-queue/standard/1499.json), [#1687](solutions/monotonic-queue/standard/1687.json), [#1696](solutions/monotonic-queue/standard/1696.json), [#2944](solutions/monotonic-queue/standard/2944.json) |
 | Dynamic Programming | `dp/knapsack` `[auto_added]` | [knapsack_1](patterns/dp/knapsack_1.py)*, [knapsack_2](patterns/dp/knapsack_2.py)*, [knapsack_3](patterns/dp/knapsack_3.py)* | 21 | 2149 (1654–2979) | [#279](solutions/dp/knapsack/279.json), [#322](solutions/dp/knapsack/322.json), [#377](solutions/dp/knapsack/377.json), [#416](solutions/dp/knapsack/416.json), [#474](solutions/dp/knapsack/474.json), [#494](solutions/dp/knapsack/494.json), [#518](solutions/dp/knapsack/518.json), [#879](solutions/dp/knapsack/879.json), [#956](solutions/dp/knapsack/956.json), [#1049](solutions/dp/knapsack/1049.json), [#1155](solutions/dp/knapsack/1155.json), [#1449](solutions/dp/knapsack/1449.json), [#1774](solutions/dp/knapsack/1774.json), [#2218](solutions/dp/knapsack/2218.json), [#2518](solutions/dp/knapsack/2518.json), [#2585](solutions/dp/knapsack/2585.json), [#2742](solutions/dp/knapsack/2742.json), [#2787](solutions/dp/knapsack/2787.json), [#2809](solutions/dp/knapsack/2809.json), [#2902](solutions/dp/knapsack/2902.json), [#2915](solutions/dp/knapsack/2915.json) |
 | Priority Queue (Heap) | `heap/two-heaps` `[auto_added]` | [two-heaps_1](patterns/heap/two-heaps_1.py)* | 3 | 2159 (2159–2159) | [#295](solutions/heap/two-heaps/295.json), [#480](solutions/heap/two-heaps/480.json), [#2102](solutions/heap/two-heaps/2102.json) |
@@ -168,7 +168,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1173 | **Rating Avg (Min–Max)**: 1590 (1084–3018)
+- **Count**: 1177 | **Rating Avg (Min–Max)**: 1592 (1084–3039)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1343,3 +1343,7 @@
 - [#2982 Find Longest Special Substring That Occurs Thrice II](solutions/misc/2982.json) (Rating: 1773.0)
 - [#2983 Palindrome Rearrangement Queries](solutions/misc/2983.json) (Rating: 2779.8)
 - [#2996 Smallest Missing Integer Greater Than Sequential Prefix Sum](solutions/misc/2996.json) (Rating: 1405.7)
+- [#3000 Maximum Area of Longest Diagonal Rectangle](solutions/misc/3000.json) (Rating: 1249.8)
+- [#3001 Minimum Moves to Capture The Queen](solutions/misc/3001.json) (Rating: 1796.5)
+- [#3002 Maximum Size of a Set After Removals](solutions/misc/3002.json) (Rating: 1917.4)
+- [#3003 Maximize the Number of Partitions After Operations](solutions/misc/3003.json) (Rating: 3039.3)
