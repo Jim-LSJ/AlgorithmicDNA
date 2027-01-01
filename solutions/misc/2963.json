@@ -1,0 +1,142 @@
+{
+  "problemId": 2963,
+  "titleSlug": "count-the-number-of-good-partitions",
+  "title": "Count the Number of Good Partitions",
+  "titleZh": "統計好分割方案的數目",
+  "difficulty": "Hard",
+  "rating": 1985.0,
+  "contest": "Weekly Contest 375",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-good-partitions/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Combinatorics"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "mod": "題目要求的取模常數 10^9 + 7",
+    "last_pos": "記錄各數值最後一次出現索引的雜湊表",
+    "idx": "走訪陣列時目前元素的索引位置",
+    "val": "走訪陣列時目前元素的數值",
+    "blocks": "合併重疊區間後得到的不可再拆分獨立區塊總數",
+    "max_end": "目前區塊必須涵蓋的最遠右邊界索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "若陣列中某個數值多次出現，則該數值首次與最後一次出現之間的整段區間皆不得被切開，否則兩個子陣列會包含相同數字。因此本題可轉化為合併重疊區間：先以雜湊表 last_pos 記錄每個數值最後一次出現的索引，接著從左至右掃描陣列並持續更新目前區塊必須延伸到的最遠右邊界 max_end = max(max_end, last_pos[val])。每當索引 idx 追上 max_end 時，代表目前區塊內所有數值都不會再於右側出現，便完成一個不可再拆分的獨立區塊，並將 blocks 加 1。若最終共得到 blocks 個獨立區塊，相鄰區塊之間共有 blocks - 1 個可自由選擇切開或合併的間隙，故好分割方案總數為 2^(blocks - 1) mod (10^9 + 7)，以快速冪 pow(2, blocks - 1, mod) 計算並回傳。整個演算法僅需兩次線性掃描，時間複雜度為 O(n)，額外空間複雜度為 O(n)。",
+  "entryPoint": "numberOfGoodPartitions",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfGoodPartitions(self, nums: List[int]) -> int:",
+    "        mod = 10 ** 9 + 7",
+    "        last_pos: Dict[int, int] = {}",
+    "        for idx, val in enumerate(nums):",
+    "            last_pos[val] = idx  # <- [NEW] 記錄每個數值最後出現的索引，確保相同元素留在同一區塊",
+    "",
+    "        blocks = 0",
+    "        max_end = 0",
+    "        for idx, val in enumerate(nums):",
+    "            max_end = max(max_end, last_pos[val])  # <- [NEW] 延伸目前區塊的右邊界，涵蓋已掃描元素的最後出現位置",
+    "            if idx == max_end:  # <- [NEW] 掃描至目前區塊最遠邊界時，即形成一個不可再拆分的獨立區塊",
+    "                blocks += 1",
+    "",
+    "        return pow(2, blocks - 1, mod)  # <- [NEW] 相鄰獨立區塊之間的每個間隙皆可選擇切開或合併，共有 2^(blocks - 1) 種方案"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass Solution:\n    def numberOfGoodPartitions(self, nums: List[int]) -> int:\n        mod = 10 ** 9 + 7\n        last_pos: Dict[int, int] = {}\n        for idx, val in enumerate(nums):\n            [[new|last_pos[val] = idx|Record the rightmost index of each value so equal elements stay in the same block|記錄每個數值最後出現的索引，確保相同元素留在同一區塊]]\n\n        blocks = 0\n        max_end = 0\n        for idx, val in enumerate(nums):\n            [[new|max_end = max(max_end, last_pos[val])|Extend the current block boundary to cover the last occurrence of every seen value|延伸目前區塊的右邊界，涵蓋已掃描元素的最後出現位置]]\n            [[new|if idx == max_end:|Close an independent minimal block once the scan reaches its furthest boundary|掃描至目前區塊最遠邊界時，即形成一個不可再拆分的獨立區塊]]\n                blocks += 1\n\n        [[new|return pow(2, blocks - 1, mod)|Each gap between adjacent independent blocks can either be cut or merged|相鄰獨立區塊之間的每個間隙皆可選擇切開或合併，共有 2^(blocks - 1) 種方案]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 2, 3, 4]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 2, 1, 3]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [5]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [10, 20]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [7, 7]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5, 1]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 2, 1, 3, 2, 4, 3]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [1, 1, 2, 2, 3, 3]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [4, 1, 2, 1, 3, 5, 6, 5]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [1000000000, 999999999, 1000000000, 1, 2, 2]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 2, 1, 4, 5, 4]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+      },
+      "expected": 73741817
+    },
+    {
+      "input": {
+        "nums": [1, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 33]
+      },
+      "expected": 147483634
+    }
+  ]
+}
