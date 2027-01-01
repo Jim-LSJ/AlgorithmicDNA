@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2934`
-- **Solved Problems**: `2215` (total solution entries: `2216`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `718`
+- **Next Problem ID**: `2940`
+- **Solved Problems**: `2220` (total solution entries: `2221`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `719`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -167,7 +167,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1141 | **Rating Avg (Min–Max)**: 1585 (1084–3018)
+- **Count**: 1146 | **Rating Avg (Min–Max)**: 1586 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1310,3 +1310,8 @@
 - [#2930 Number of Strings Which Can Be Rearranged to Contain Substring](solutions/misc/2930.json) (Rating: 2227.4)
 - [#2932 Maximum Strong Pair XOR I](solutions/misc/2932.json) (Rating: 1246.4)
 - [#2933 High-Access Employees](solutions/misc/2933.json) (Rating: 1536.6)
+- [#2934 Minimum Operations to Maximize Last Elements in Arrays](solutions/misc/2934.json) (Rating: 1802.8)
+- [#2935 Maximum Strong Pair XOR II](solutions/misc/2935.json) (Rating: 2348.7)
+- [#2937 Make Three Strings Equal](solutions/misc/2937.json) (Rating: 1347.6)
+- [#2938 Separate Black and White Balls](solutions/misc/2938.json) (Rating: 1422.7)
+- [#2939 Maximum Xor Product](solutions/misc/2939.json) (Rating: 2127.5)
