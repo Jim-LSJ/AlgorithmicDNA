@@ -1,0 +1,161 @@
+{
+  "problemId": 2948,
+  "titleSlug": "make-lexicographically-smallest-array-by-swapping-elements",
+  "title": "Make Lexicographically Smallest Array by Swapping Elements",
+  "titleZh": "交換得到字典序最小的陣列",
+  "difficulty": "Medium",
+  "rating": 2047.4,
+  "contest": "Weekly Contest 373",
+  "leetcodeUrl": "https://leetcode.com/problems/make-lexicographically-smallest-array-by-swapping-elements/",
+  "officialTags": [
+    "Array",
+    "Union-Find",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "limit": "允許交換兩元素的最大數值差上限",
+    "n": "輸入陣列的長度",
+    "pairs": "依數值遞增排序後的 (數值, 原始索引) 配對串列",
+    "val": "配對中的元素數值",
+    "idx": "配對中的元素原始索引",
+    "ans": "存放字典序最小結果的輸出陣列",
+    "start": "目前連通分組在 pairs 中的起始索引",
+    "end": "目前連通分組在 pairs 中的結束邊界索引（不含）",
+    "indices": "目前連通分組內所有元素依遞增排序後的原始索引串列",
+    "pos": "走訪目前分組元素時使用的索引",
+    "offset": "目前元素在排序後分組內的偏移量",
+    "target_idx": "準備填入較小數值的目標原始索引"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "若兩元素數值差不超過 limit 即可交換，透過多次交換的遞移性，將所有元素依數值遞增排序後，凡相鄰數值差皆不超過 limit 的連續區段皆屬於同一連通分組，組內任意位置彼此皆可自由重排，而不同分組之間無法互相交換。因此先將 (val, idx) 依數值排序並切分為各連續分組，對每個分組將原始索引遞增排序後，依序填入該分組遞增排序的數值，即可得到全域字典序最小的陣列。時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "lexicographicallySmallestArray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def lexicographicallySmallestArray(self, nums: List[int], limit: int) -> List[int]:",
+    "        n = len(nums)",
+    "        pairs = sorted((val, idx) for idx, val in enumerate(nums))  # <- [NEW] 將數值與原始索引配對並依數值遞增排序",
+    "        ans = [0] * n",
+    "        start = 0",
+    "        while start < n:",
+    "            end = start + 1",
+    "            while end < n and pairs[end][0] - pairs[end - 1][0] <= limit:  # <- [NEW] 將相鄰數值差不超過 limit 的元素歸入同一連通分組",
+    "                end += 1",
+    "            indices = sorted(pairs[pos][1] for pos in range(start, end))  # <- [NEW] 收集並遞增排序目前分組內的所有原始索引",
+    "            for offset, target_idx in enumerate(indices):",
+    "                ans[target_idx] = pairs[start + offset][0]  # <- [NEW] 將分組內遞增排序的數值依序填入排序後的原始索引",
+    "            start = end",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def lexicographicallySmallestArray(self, nums: List[int], limit: int) -> List[int]:\n        n = len(nums)\n        [[new|pairs = sorted((val, idx) for idx, val in enumerate(nums))|Pair each value with its original index and sort by value|將數值與原始索引配對並依數值遞增排序]]\n        ans = [0] * n\n        start = 0\n        while start < n:\n            end = start + 1\n            [[new|while end < n and pairs[end][0] - pairs[end - 1][0] <= limit:|Extend the current connected group while adjacent values differ by at most limit|將相鄰數值差不超過 limit 的元素歸入同一連通分組]]\n                end += 1\n            [[new|indices = sorted(pairs[pos][1] for pos in range(start, end))|Collect and sort the original indices within the current group|收集並遞增排序目前分組內的所有原始索引]]\n            for offset, target_idx in enumerate(indices):\n                [[new|ans[target_idx] = pairs[start + offset][0]|Place the group's sorted values into the sorted original indices|將分組內遞增排序的數值依序填入排序後的原始索引]]\n            start = end\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [1, 5, 3, 9, 8],
+        "limit": 2
+      },
+      "expected": [1, 3, 5, 8, 9]
+    },
+    {
+      "input": {
+        "nums": [1, 7, 6, 18, 2, 1],
+        "limit": 3
+      },
+      "expected": [1, 6, 7, 18, 1, 2]
+    },
+    {
+      "input": {
+        "nums": [1, 7, 28, 19, 10],
+        "limit": 3
+      },
+      "expected": [1, 7, 28, 19, 10]
+    },
+    {
+      "input": {
+        "nums": [42],
+        "limit": 1
+      },
+      "expected": [42]
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3, 4, 5],
+        "limit": 1
+      },
+      "expected": [1, 2, 3, 4, 5]
+    },
+    {
+      "input": {
+        "nums": [5, 4, 3, 2, 1],
+        "limit": 1
+      },
+      "expected": [1, 2, 3, 4, 5]
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7],
+        "limit": 1
+      },
+      "expected": [7, 7, 7, 7]
+    },
+    {
+      "input": {
+        "nums": [10, 4, 8, 1, 10, 4, 9, 2],
+        "limit": 2
+      },
+      "expected": [8, 1, 9, 2, 10, 4, 10, 4]
+    },
+    {
+      "input": {
+        "nums": [10, 6, 3, 1],
+        "limit": 3
+      },
+      "expected": [10, 1, 3, 6]
+    },
+    {
+      "input": {
+        "nums": [1000000000, 1, 500000000, 999999999],
+        "limit": 1000000000
+      },
+      "expected": [1, 500000000, 999999999, 1000000000]
+    },
+    {
+      "input": {
+        "nums": [1000000000, 999999999, 1, 3, 2],
+        "limit": 1
+      },
+      "expected": [999999999, 1000000000, 1, 2, 3]
+    },
+    {
+      "input": {
+        "nums": [5, 2],
+        "limit": 3
+      },
+      "expected": [2, 5]
+    },
+    {
+      "input": {
+        "nums": [5, 1],
+        "limit": 3
+      },
+      "expected": [5, 1]
+    },
+    {
+      "input": {
+        "nums": [30, 20, 10, 28, 19, 12, 26, 17, 14],
+        "limit": 2
+      },
+      "expected": [26, 17, 10, 28, 19, 12, 30, 20, 14]
+    }
+  ]
+}
