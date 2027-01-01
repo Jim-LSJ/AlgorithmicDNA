@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `2940`
-- **Solved Problems**: `2220` (total solution entries: `2221`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `719`
+- **Next Problem ID**: `2946`
+- **Solved Problems**: `2225` (total solution entries: `2226`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `720`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -137,7 +137,7 @@
 | Design | `design/lru-cache` `[auto_added]` | [lru-cache_1](patterns/design/lru-cache_1.py)* | 1 | - | [#146](solutions/design/lru-cache/146.json) |
 | Trie | `trie/standard` `[auto_added]` | [standard_1](patterns/trie/standard_1.py)* | 15 | 1898 (1545–2479) | [#208](solutions/trie/standard/208.json), [#211](solutions/trie/standard/211.json), [#421](solutions/trie/standard/421.json), [#648](solutions/trie/standard/648.json), [#676](solutions/trie/standard/676.json), [#677](solutions/trie/standard/677.json), [#720](solutions/trie/standard/720.json), [#745](solutions/trie/standard/745.json), [#820](solutions/trie/standard/820.json), [#1032](solutions/trie/standard/1032.json), [#1233](solutions/trie/standard/1233.json), [#1268](solutions/trie/standard/1268.json), [#1707](solutions/trie/standard/1707.json), [#1803](solutions/trie/standard/1803.json), [#2416](solutions/trie/standard/2416.json) |
 | Dynamic Programming | `dp/digit` `[auto_added]` | [digit_1](patterns/dp/digit_1.py)* | 8 | 2304 (1990–2667) | [#233](solutions/dp/digit/233.json), [#600](solutions/dp/digit/600.json), [#902](solutions/dp/digit/902.json), [#1397](solutions/dp/digit/1397.json), [#2376](solutions/dp/digit/2376.json), [#2719](solutions/dp/digit/2719.json), [#2801](solutions/dp/digit/2801.json), [#2827](solutions/dp/digit/2827.json) |
-| Monotonic Queue | `monotonic-queue/standard` `[auto_added]` | [standard_1](patterns/monotonic-queue/standard_1.py)* | 6 | 2272 (1954–2610) | [#239](solutions/monotonic-queue/standard/239.json), [#862](solutions/monotonic-queue/standard/862.json), [#1425](solutions/monotonic-queue/standard/1425.json), [#1499](solutions/monotonic-queue/standard/1499.json), [#1687](solutions/monotonic-queue/standard/1687.json), [#1696](solutions/monotonic-queue/standard/1696.json) |
+| Monotonic Queue | `monotonic-queue/standard` `[auto_added]` | [standard_1](patterns/monotonic-queue/standard_1.py)* | 7 | 2178 (1709–2610) | [#239](solutions/monotonic-queue/standard/239.json), [#862](solutions/monotonic-queue/standard/862.json), [#1425](solutions/monotonic-queue/standard/1425.json), [#1499](solutions/monotonic-queue/standard/1499.json), [#1687](solutions/monotonic-queue/standard/1687.json), [#1696](solutions/monotonic-queue/standard/1696.json), [#2944](solutions/monotonic-queue/standard/2944.json) |
 | Dynamic Programming | `dp/knapsack` `[auto_added]` | [knapsack_1](patterns/dp/knapsack_1.py)*, [knapsack_2](patterns/dp/knapsack_2.py)*, [knapsack_3](patterns/dp/knapsack_3.py)* | 21 | 2149 (1654–2979) | [#279](solutions/dp/knapsack/279.json), [#322](solutions/dp/knapsack/322.json), [#377](solutions/dp/knapsack/377.json), [#416](solutions/dp/knapsack/416.json), [#474](solutions/dp/knapsack/474.json), [#494](solutions/dp/knapsack/494.json), [#518](solutions/dp/knapsack/518.json), [#879](solutions/dp/knapsack/879.json), [#956](solutions/dp/knapsack/956.json), [#1049](solutions/dp/knapsack/1049.json), [#1155](solutions/dp/knapsack/1155.json), [#1449](solutions/dp/knapsack/1449.json), [#1774](solutions/dp/knapsack/1774.json), [#2218](solutions/dp/knapsack/2218.json), [#2518](solutions/dp/knapsack/2518.json), [#2585](solutions/dp/knapsack/2585.json), [#2742](solutions/dp/knapsack/2742.json), [#2787](solutions/dp/knapsack/2787.json), [#2809](solutions/dp/knapsack/2809.json), [#2902](solutions/dp/knapsack/2902.json), [#2915](solutions/dp/knapsack/2915.json) |
 | Priority Queue (Heap) | `heap/two-heaps` `[auto_added]` | [two-heaps_1](patterns/heap/two-heaps_1.py)* | 3 | 2159 (2159–2159) | [#295](solutions/heap/two-heaps/295.json), [#480](solutions/heap/two-heaps/480.json), [#2102](solutions/heap/two-heaps/2102.json) |
 | Prefix Sum | `prefix-sum/range-sum` `[auto_added]` | [range-sum_1](patterns/prefix-sum/range-sum_1.py)*, [range-sum_2](patterns/prefix-sum/range-sum_2.py)* | 32 | 1748 (1257–2467) | [#303](solutions/prefix-sum/range-sum/303.json), [#304](solutions/prefix-sum/range-sum/304.json), [#689](solutions/prefix-sum/range-sum/689.json), [#724](solutions/prefix-sum/range-sum/724.json), [#798](solutions/prefix-sum/range-sum/798.json), [#825](solutions/prefix-sum/range-sum/825.json), [#995](solutions/prefix-sum/range-sum/995.json), [#1031](solutions/prefix-sum/range-sum/1031.json), [#1109](solutions/prefix-sum/range-sum/1109.json), [#1177](solutions/prefix-sum/range-sum/1177.json), [#1292](solutions/prefix-sum/range-sum/1292.json), [#1310](solutions/prefix-sum/range-sum/1310.json), [#1314](solutions/prefix-sum/range-sum/1314.json), [#1652](solutions/prefix-sum/range-sum/1652.json), [#1664](solutions/prefix-sum/range-sum/1664.json), [#1685](solutions/prefix-sum/range-sum/1685.json), [#1703](solutions/prefix-sum/range-sum/1703.json), [#1712](solutions/prefix-sum/range-sum/1712.json), [#1732](solutions/prefix-sum/range-sum/1732.json), [#1738](solutions/prefix-sum/range-sum/1738.json), [#1744](solutions/prefix-sum/range-sum/1744.json), [#1854](solutions/prefix-sum/range-sum/1854.json), [#1862](solutions/prefix-sum/range-sum/1862.json), [#1893](solutions/prefix-sum/range-sum/1893.json), [#2017](solutions/prefix-sum/range-sum/2017.json), [#2055](solutions/prefix-sum/range-sum/2055.json), [#2121](solutions/prefix-sum/range-sum/2121.json), [#2132](solutions/prefix-sum/range-sum/2132.json), [#2559](solutions/prefix-sum/range-sum/2559.json), [#2602](solutions/prefix-sum/range-sum/2602.json), [#2615](solutions/prefix-sum/range-sum/2615.json), [#2772](solutions/prefix-sum/range-sum/2772.json) |
@@ -151,7 +151,7 @@
 | `backtracking-combination+graph-bfs` | 1 | - | [#126](solutions/backtracking-combination+graph-bfs/126.json) |
 | `backtracking-combination+palindrome-standard` | 1 | - | [#131](solutions/backtracking-combination+palindrome-standard/131.json) |
 | `backtracking-grid+trie-standard` | 1 | - | [#212](solutions/backtracking-grid+trie-standard/212.json) |
-| `binary-search-bound+monotonic-stack-standard` | 1 | 2533 (2533–2533) | [#2736](solutions/binary-search-bound+monotonic-stack-standard/2736.json) |
+| `binary-search-bound+monotonic-stack-standard` | 2 | 2430 (2328–2533) | [#2736](solutions/binary-search-bound+monotonic-stack-standard/2736.json), [#2940](solutions/binary-search-bound+monotonic-stack-standard/2940.json) |
 | `binary-search-solution-space+graph-bfs` | 1 | 2347 (2347–2347) | [#2258](solutions/binary-search-solution-space+graph-bfs/2258.json) |
 | `binary-tree-construct+linked-list-slow-fast` | 1 | - | [#109](solutions/binary-tree-construct+linked-list-slow-fast/109.json) |
 | `graph-bfs+graph-dfs` | 1 | 1826 (1826–1826) | [#934](solutions/graph-bfs+graph-dfs/934.json) |
@@ -167,7 +167,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1146 | **Rating Avg (Min–Max)**: 1586 (1084–3018)
+- **Count**: 1149 | **Rating Avg (Min–Max)**: 1587 (1084–3018)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1315,3 +1315,6 @@
 - [#2937 Make Three Strings Equal](solutions/misc/2937.json) (Rating: 1347.6)
 - [#2938 Separate Black and White Balls](solutions/misc/2938.json) (Rating: 1422.7)
 - [#2939 Maximum Xor Product](solutions/misc/2939.json) (Rating: 2127.5)
+- [#2942 Find Words Containing Character](solutions/misc/2942.json) (Rating: 1182.2)
+- [#2943 Maximize Area of Square Hole in Grid](solutions/misc/2943.json) (Rating: 1677.5)
+- [#2945 Find Maximum Non-decreasing Array Length](solutions/misc/2945.json) (Rating: 2943.2)

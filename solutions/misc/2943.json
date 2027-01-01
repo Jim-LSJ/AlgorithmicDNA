@@ -1,0 +1,188 @@
+{
+  "problemId": 2943,
+  "titleSlug": "maximize-area-of-square-hole-in-grid",
+  "title": "Maximize Area of Square Hole in Grid",
+  "titleZh": "最大化網格圖中正方形空洞的面積",
+  "difficulty": "Medium",
+  "rating": 1677.5,
+  "contest": "Biweekly Contest 118",
+  "leetcodeUrl": "https://leetcode.com/problems/maximize-area-of-square-hole-in-grid/",
+  "officialTags": [
+    "Array",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "水平可移除隔線的範圍參數（共 n + 2 條水平線）",
+    "m": "垂直可移除隔線的範圍參數（共 m + 2 條垂直線）",
+    "hBars": "可移除的水平線編號陣列",
+    "vBars": "可移除的垂直線編號陣列",
+    "max_span": "計算移除最長連續隔線後可形成的單向最大跨距輔助函式",
+    "bars": "傳入輔助函式的可移除隔線編號陣列",
+    "ordered": "將可移除隔線編號由小到大排序後的陣列",
+    "best": "目前找到的最長連續可移除隔線數量",
+    "cur": "目前正在累計的連續可移除隔線數量",
+    "i": "走訪排序後隔線陣列的索引",
+    "side": "正方形空洞能達成的最大邊長"
+  },
+  "complexity": {
+    "time": "O(h log h + v log v)",
+    "space": "O(h + v)"
+  },
+  "summary": "題目給定由 n + 2 條水平線與 m + 2 條垂直線構成的網格，以及可移除的水平線編號陣列 hBars 與垂直線編號陣列 vBars，要求移除部分隔線後能形成的最大正方形空洞面積。由於水平方向與垂直方向的隔線移除彼此獨立，在單一方向上若移除 k 條編號連續的隔線，原本相鄰的 k + 1 個單位格會合併成寬度或高度為 k + 1 的連續空洞；若移除的隔線彼此不連續，則無法進一步擴大單一空洞的跨距。因此只需定義輔助函式 max_span，將可移除隔線編號由小到大排序後線性掃描，找出最長連續遞增隔線序列的長度 best，並回傳 best + 1 作為該方向能達成的最大跨距。最後取水平最大跨距與垂直最大跨距的較小值作為正方形的最大邊長 side，回傳 side * side 即為所求。設 h 與 v 分別為 hBars 與 vBars 的長度，整體時間複雜度為 O(h log h + v log v)，排序與副本所需空間複雜度為 O(h + v)。",
+  "entryPoint": "maximizeSquareHoleArea",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximizeSquareHoleArea(self, n: int, m: int, hBars: List[int], vBars: List[int]) -> int:",
+    "        def max_span(bars: List[int]) -> int:",
+    "            ordered = sorted(bars)  # <- [NEW] 先對可移除隔線編號排序，以便線性掃描最長連續區段",
+    "            best = 1",
+    "            cur = 1",
+    "            for i in range(1, len(ordered)):",
+    "                if ordered[i] == ordered[i - 1] + 1:  # <- [NEW] 若相鄰隔線編號連續，將目前連續長度加一並更新最大值",
+    "                    cur += 1",
+    "                    if cur > best:",
+    "                        best = cur",
+    "                else:",
+    "                    cur = 1",
+    "            return best + 1  # <- [NEW] 移除 best 條連續隔線可合併出長度為 best + 1 的最大跨距",
+    "",
+    "        side = min(max_span(hBars), max_span(vBars))  # <- [NEW] 正方形空洞的最大邊長受限於水平與垂直最大跨距的較小值",
+    "        return side * side  # <- [NEW] 回傳最大正方形空洞的面積"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximizeSquareHoleArea(self, n: int, m: int, hBars: List[int], vBars: List[int]) -> int:\n        def max_span(bars: List[int]) -> int:\n            [[new|ordered = sorted(bars)|Sort removable bar indices to scan for the longest consecutive run|先對可移除隔線編號排序，以便線性掃描最長連續區段]]\n            best = 1\n            cur = 1\n            for i in range(1, len(ordered)):\n                [[new|if ordered[i] == ordered[i - 1] + 1:|Extend the current consecutive streak when adjacent bars differ by 1|若相鄰隔線編號連續，將目前連續長度加一並更新最大值]]\n                    cur += 1\n                    if cur > best:\n                        best = cur\n                else:\n                    cur = 1\n            [[new|return best + 1|Removing best consecutive bars merges best + 1 unit cells into one span|移除 best 條連續隔線可合併出長度為 best + 1 的最大跨距]]\n\n        [[new|side = min(max_span(hBars), max_span(vBars))|The largest square hole side is bounded by the smaller of horizontal and vertical max spans|正方形空洞的最大邊長受限於水平與垂直最大跨距的較小值]]\n        [[new|return side * side|Return the maximum area of the square-shaped hole|回傳最大正方形空洞的面積]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 2,
+        "m": 1,
+        "hBars": [2, 3],
+        "vBars": [2]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 1,
+        "m": 1,
+        "hBars": [2],
+        "vBars": [2]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 2,
+        "m": 3,
+        "hBars": [2, 3],
+        "vBars": [2, 4]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 5,
+        "m": 5,
+        "hBars": [5, 3, 4, 2],
+        "vBars": [4, 2, 3]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "n": 10,
+        "m": 10,
+        "hBars": [2, 4, 5, 6, 8, 9],
+        "vBars": [3, 5, 6, 7, 8]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "n": 10,
+        "m": 10,
+        "hBars": [2, 4, 6, 8, 10],
+        "vBars": [3, 5, 7, 9]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 10,
+        "m": 10,
+        "hBars": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        "vBars": [5]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 10,
+        "m": 10,
+        "hBars": [6],
+        "vBars": [2, 3, 4, 5, 6, 7, 8]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "n": 1000000000,
+        "m": 1000000000,
+        "hBars": [1000000001, 999999999, 1000000000],
+        "vBars": [1000000000, 999999998, 999999999]
+      },
+      "expected": 16
+    },
+    {
+      "input": {
+        "n": 6,
+        "m": 6,
+        "hBars": [7, 6, 5, 4, 3, 2],
+        "vBars": [7, 6, 5, 4, 3, 2]
+      },
+      "expected": 49
+    },
+    {
+      "input": {
+        "n": 8,
+        "m": 8,
+        "hBars": [2, 3, 5, 6, 8, 9],
+        "vBars": [2, 3, 4, 6, 7, 8]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "n": 20,
+        "m": 20,
+        "hBars": [15, 2, 10, 11, 12, 13, 20, 5],
+        "vBars": [18, 7, 8, 9, 10, 11, 3, 15]
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "n": 15,
+        "m": 15,
+        "hBars": [13, 2, 11, 4, 9, 6, 7, 8, 5, 10, 3, 12],
+        "vBars": [12, 3, 10, 5, 8, 7, 6, 9, 4, 11, 2, 13]
+      },
+      "expected": 169
+    },
+    {
+      "input": {
+        "n": 1,
+        "m": 1000000000,
+        "hBars": [2],
+        "vBars": [1000000000, 1000000001]
+      },
+      "expected": 4
+    }
+  ]
+}
