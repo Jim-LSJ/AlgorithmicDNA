@@ -1,0 +1,237 @@
+{
+  "problemId": 2962,
+  "titleSlug": "count-subarrays-where-max-element-appears-at-least-k-times",
+  "title": "Count Subarrays Where Max Element Appears at Least K Times",
+  "titleZh": "統計最大元素出現至少 K 次的子陣列",
+  "difficulty": "Medium",
+  "rating": 1700.9,
+  "contest": "Weekly Contest 375",
+  "leetcodeUrl": "https://leetcode.com/problems/count-subarrays-where-max-element-appears-at-least-k-times/",
+  "officialTags": [
+    "Array",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_1.py",
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "k": "全域最大元素在子陣列中至少需出現的次數",
+    "max_val": "陣列 nums 中的全域最大值",
+    "left": "滑動視窗的左邊界索引，同時代表以目前右邊界結尾的合法子陣列起點數",
+    "right": "滑動視窗的右邊界索引",
+    "max_count": "目前視窗內等於 max_val 的元素出現次數",
+    "ans": "累計滿足條件的連續子陣列總數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求計算陣列中「全域最大值出現至少 k 次」的連續子陣列總數，對應可變長度滑動視窗的計數模板（variable_1.py）。首先掃描陣列取得全域最大值 max_val，接著以右指標 right 逐步擴張視窗並以 max_count 追蹤視窗內 max_val 的出現次數。當 max_count == k 時，持續向右收縮左指標 left 直到視窗內 max_val 的次數恰好小於 k；此時對於任意起點索引 i 介於 0 到 left - 1 之間，子陣列 [i, right] 皆包含完整的 [left - 1, right]，必滿足 max_val 出現至少 k 次，因此以 right 結尾的合法子陣列數恰好為 left，將其累加至 ans 即可。左右指標各最多遍歷陣列一次，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "countSubarrays",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countSubarrays(self, nums: List[int], k: int) -> int:",
+    "        max_val = max(nums)  # <- [NEW] 先求出陣列的全域最大值，作為視窗內計數的目標值",
+    "        left = 0",
+    "        max_count = 0",
+    "        ans = 0",
+    "",
+    "        for right in range(len(nums)):",
+    "            # expand",
+    "            if nums[right] == max_val:  # <- [MOD] 僅當新納入元素等於全域最大值時才遞增計數，取代模板中的直接累加數值",
+    "                max_count += 1",
+    "",
+    "            # shrink",
+    "            while max_count == k:  # <- [MOD] 當視窗內最大值出現達 k 次時持續收縮左邊界，直到視窗不再滿足條件",
+    "                if nums[left] == max_val:",
+    "                    max_count -= 1",
+    "                left += 1",
+    "",
+    "            # update",
+    "            ans += left  # <- [MOD] 凡起點落於 0 到 left - 1 且結尾為 right 的子陣列皆合法，改為累加 left 而非 right + 1 - left",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countSubarrays(self, nums: List[int], k: int) -> int:\n        [[new|max_val = max(nums)|Precompute the global maximum of nums as the target element to count|先求出陣列的全域最大值，作為視窗內計數的目標值]]\n        left = 0\n        max_count = 0\n        ans = 0\n\n        for right in range(len(nums)):\n            # expand\n            [[mod|if nums[right] == max_val:|Increment window count only when the incoming element equals max_val instead of summing all elements|僅當新納入元素等於全域最大值時才遞增計數，取代模板中的直接累加數值]]\n                max_count += 1\n\n            # shrink\n            [[mod|while max_count == k:|Shrink the left boundary while the window holds k occurrences of max_val until it drops below k|當視窗內最大值出現達 k 次時持續收縮左邊界，直到視窗不再滿足條件]]\n                if nums[left] == max_val:\n                    max_count -= 1\n                left += 1\n\n            # update\n            [[mod|ans += left|Every start index in 0..left-1 forms a valid subarray ending at right, so add left instead of right + 1 - left|凡起點落於 0 到 left - 1 且結尾為 right 的子陣列皆合法，改為累加 left 而非 right + 1 - left]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          2,
+          3,
+          3
+        ],
+        "k": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          2,
+          1
+        ],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "k": 1
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "k": 4
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7
+        ],
+        "k": 5
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          1,
+          2,
+          3,
+          9
+        ],
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          5,
+          3,
+          4
+        ],
+        "k": 1
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          1000000,
+          1,
+          1000000,
+          1,
+          1000000
+        ],
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "k": 1
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          8,
+          2,
+          8,
+          2,
+          8,
+          2,
+          8
+        ],
+        "k": 3
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          6,
+          6,
+          6,
+          2,
+          1
+        ],
+        "k": 2
+      },
+      "expected": 15
+    }
+  ]
+}
