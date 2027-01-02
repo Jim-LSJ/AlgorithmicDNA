@@ -1,0 +1,175 @@
+{
+  "problemId": 3081,
+  "titleSlug": "replace-question-marks-in-string-to-minimize-its-value",
+  "title": "Replace Question Marks in String to Minimize Its Value",
+  "titleZh": "替換字串中的問號使分數最小",
+  "difficulty": "Medium",
+  "rating": 1904.7,
+  "contest": "Biweekly Contest 126",
+  "leetcodeUrl": "https://leetcode.com/problems/replace-question-marks-in-string-to-minimize-its-value/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Greedy",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "由小寫英文字母與問號組成的輸入字串",
+    "freq": "記錄 26 個小寫英文字母目前出現次數的字典",
+    "q_count": "輸入字串中問號的總個數",
+    "heap": "依出現次數與字母順序排序的最小堆積",
+    "chosen": "透過貪心策略選出的所有替換字元串列",
+    "cnt": "從最小堆積彈出的字元當前出現次數",
+    "ch": "目前處理的字元",
+    "res": "依序填入替換字元後的結果字元串列",
+    "idx": "指向已排序替換字元串列 chosen 的當前索引"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用貪心策略搭配最小堆積。對任意字串 t，所有位置 i 的 cost(i) 總和等價於每個字母最終出現次數 c 對應的 c * (c - 1) // 2 總和，因此總分數僅取決於各字母的最終出現次數，與字元擺放位置無關。先統計字串 s 中非問號字元的出現次數 freq 與問號個數 q_count，再將 26 個小寫英文字母以 (freq[ch], ch) 建成最小堆積 heap。接著重複 q_count 次，每次從堆積彈出出現次數最少（若次數相同則字典序最小）的字母 ch 加入 chosen，並將次數加一後推回堆積，以最小化總分數。最後將 chosen 依字典序由小到大排序，並由左至右依序填入 s 的問號位置，即可在維持最小分數的同時取得字典序最小的結果字串。排序替換字元需 O(n log n)，建立堆積與儲存結果需 O(n) 額外空間。",
+  "entryPoint": "minimizeStringValue",
+  "devPreview": [
+    "import heapq",
+    "from string import ascii_lowercase",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimizeStringValue(self, s: str) -> str:",
+    "        freq = {ch: 0 for ch in ascii_lowercase}",
+    "        q_count = 0",
+    "        for ch in s:",
+    "            if ch == \"?\":",
+    "                q_count += 1",
+    "            else:",
+    "                freq[ch] += 1",
+    "",
+    "        heap = [(freq[ch], ch) for ch in ascii_lowercase]  # <- [NEW] 以 (出現次數, 字母) 建立最小堆積以優先挑選最少出現的字母",
+    "        heapq.heapify(heap)",
+    "",
+    "        chosen: List[str] = []",
+    "        for _ in range(q_count):",
+    "            cnt, ch = heapq.heappop(heap)  # <- [NEW] 彈出目前出現次數最少且字典序最小的字母",
+    "            chosen.append(ch)",
+    "            heapq.heappush(heap, (cnt + 1, ch))  # <- [NEW] 將該字母的出現次數加一後推回最小堆積",
+    "",
+    "        chosen.sort()  # <- [NEW] 將選出的替換字元依字典序排序以確保最終字串字典序最小",
+    "",
+    "        res: List[str] = []",
+    "        idx = 0",
+    "        for ch in s:",
+    "            if ch == \"?\":",
+    "                res.append(chosen[idx])  # <- [NEW] 由左至右將排序後的字元依序填入問號位置",
+    "                idx += 1",
+    "            else:",
+    "                res.append(ch)",
+    "        return \"\".join(res)"
+  ],
+  "annotatedCode": "import heapq\nfrom string import ascii_lowercase\nfrom typing import List\n\n\nclass Solution:\n    def minimizeStringValue(self, s: str) -> str:\n        freq = {ch: 0 for ch in ascii_lowercase}\n        q_count = 0\n        for ch in s:\n            if ch == \"?\":\n                q_count += 1\n            else:\n                freq[ch] += 1\n\n        [[new|heap = [(freq[ch], ch) for ch in ascii_lowercase]|Build a min-heap of (frequency, letter) pairs to pick the least frequent letter first|以 (出現次數, 字母) 建立最小堆積以優先挑選最少出現的字母]]\n        heapq.heapify(heap)\n\n        chosen: List[str] = []\n        for _ in range(q_count):\n            [[new|cnt, ch = heapq.heappop(heap)|Pop the letter with the smallest frequency and lexicographical tie-breaker|彈出目前出現次數最少且字典序最小的字母]]\n            chosen.append(ch)\n            [[new|heapq.heappush(heap, (cnt + 1, ch))|Push the letter back with its frequency incremented by one|將該字母的出現次數加一後推回最小堆積]]\n\n        [[new|chosen.sort()|Sort chosen replacements lexicographically to yield the smallest resulting string|將選出的替換字元依字典序排序以確保最終字串字典序最小]]\n\n        res: List[str] = []\n        idx = 0\n        for ch in s:\n            if ch == \"?\":\n                [[new|res.append(chosen[idx])|Fill question mark slots from left to right with the sorted replacements|由左至右將排序後的字元依序填入問號位置]]\n                idx += 1\n            else:\n                res.append(ch)\n        return \"\".join(res)\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "???"
+      },
+      "expected": "abc"
+    },
+    {
+      "input": {
+        "s": "a?a?"
+      },
+      "expected": "abac"
+    },
+    {
+      "input": {
+        "s": "?"
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s": "a"
+      },
+      "expected": "a"
+    },
+    {
+      "input": {
+        "s": "abcde"
+      },
+      "expected": "abcde"
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxy?"
+      },
+      "expected": "abcdefghijklmnopqrstuvwxyz"
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxy??"
+      },
+      "expected": "abcdefghijklmnopqrstuvwxyaz"
+    },
+    {
+      "input": {
+        "s": "abcdefghijklmnopqrstuvwxyz?"
+      },
+      "expected": "abcdefghijklmnopqrstuvwxyza"
+    },
+    {
+      "input": {
+        "s": "??????????????????????????"
+      },
+      "expected": "abcdefghijklmnopqrstuvwxyz"
+    },
+    {
+      "input": {
+        "s": "???????????????????????????"
+      },
+      "expected": "aabcdefghijklmnopqrstuvwxyz"
+    },
+    {
+      "input": {
+        "s": "??a??b??"
+      },
+      "expected": "cdaefbgh"
+    },
+    {
+      "input": {
+        "s": "zzz?zzz"
+      },
+      "expected": "zzzazzz"
+    },
+    {
+      "input": {
+        "s": "fd????c?di"
+      },
+      "expected": "fdabegchdi"
+    },
+    {
+      "input": {
+        "s": "eq?umjl?"
+      },
+      "expected": "eqaumjlb"
+    },
+    {
+      "input": {
+        "s": "aabbccdd??eeff??"
+      },
+      "expected": "aabbccddgheeffij"
+    },
+    {
+      "input": {
+        "s": "????????????????????????????????????????????????????"
+      },
+      "expected": "aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+    }
+  ]
+}

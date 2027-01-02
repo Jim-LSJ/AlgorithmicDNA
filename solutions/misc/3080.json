@@ -1,0 +1,530 @@
+{
+  "problemId": 3080,
+  "titleSlug": "mark-elements-on-array-by-performing-queries",
+  "title": "Mark Elements on Array by Performing Queries",
+  "titleZh": "執行操作標記陣列中的元素",
+  "difficulty": "Medium",
+  "rating": 1607.9,
+  "contest": "Biweekly Contest 126",
+  "leetcodeUrl": "https://leetcode.com/problems/mark-elements-on-array-by-performing-queries/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Sorting",
+    "Heap (Priority Queue)",
+    "Simulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "queries": "查詢二維陣列，每筆為 [index, k]，表示先標記索引 index 再標記 k 個最小的未標記元素",
+    "n": "陣列 nums 的長度",
+    "order": "依數值由小到大、同值依索引由小到大排序的 (val, idx) 數對陣列",
+    "marked": "布林陣列，記錄各索引位置的元素是否已被標記",
+    "remaining_sum": "目前所有未標記元素的總和",
+    "ptr": "指向 order 中下一個待檢查候選元素的單調遞增指標",
+    "result": "儲存每次查詢後剩餘未標記元素總和的結果陣列",
+    "index": "當前查詢指定直接標記的元素索引",
+    "k": "當前查詢還需額外標記的最小未標記元素個數",
+    "val": "從 order 取出的候選元素數值",
+    "idx": "從 order 取出的候選元素原始索引"
+  },
+  "complexity": {
+    "time": "O(n log n + q)",
+    "space": "O(n)"
+  },
+  "summary": "每次查詢需先標記指定索引 index 的元素（若尚未標記），再額外標記 k 個數值最小、同值時索引最小的未標記元素，並回報剩餘未標記元素的總和。預先將所有元素整理為 (val, idx) 數對並由小到大排序成 order，同時維護布林陣列 marked、剩餘總和 remaining_sum 與單調遞增指標 ptr。處理每筆查詢 (index, k) 時，若 marked[index] 為 False 則標記之並從 remaining_sum 扣除 nums[index]；接著持續推進 ptr 略過已標記元素，直到額外標記滿 k 個未標記元素或 ptr 走完陣列。由於 ptr 只會前進不回頭，每個元素至多被檢查一次，設 n 為陣列長度、q 為查詢數，時間複雜度為 O(n log n + q)，空間複雜度為 O(n)。",
+  "entryPoint": "unmarkedSumArray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def unmarkedSumArray(self, nums: List[int], queries: List[List[int]]) -> List[int]:",
+    "        n = len(nums)",
+    "        order = sorted((val, idx) for idx, val in enumerate(nums))  # <- [NEW] 預先依數值與索引由小到大排序所有元素",
+    "        marked = [False] * n",
+    "        remaining_sum = sum(nums)",
+    "        ptr = 0",
+    "        result: List[int] = []",
+    "",
+    "        for index, k in queries:",
+    "            if not marked[index]:  # <- [NEW] 若指定索引尚未標記則標記並扣除其數值",
+    "                marked[index] = True",
+    "                remaining_sum -= nums[index]",
+    "",
+    "            while k > 0 and ptr < n:  # <- [NEW] 以單調指標推進，依序挑選最多 k 個最小的未標記元素",
+    "                val, idx = order[ptr]",
+    "                ptr += 1",
+    "                if not marked[idx]:  # <- [NEW] 略過先前已被標記的元素，僅對未標記元素扣減總和與計數",
+    "                    marked[idx] = True",
+    "                    remaining_sum -= val",
+    "                    k -= 1",
+    "",
+    "            result.append(remaining_sum)  # <- [NEW] 記錄本次查詢完成後剩餘未標記元素的總和",
+    "",
+    "        return result"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def unmarkedSumArray(self, nums: List[int], queries: List[List[int]]) -> List[int]:\n        n = len(nums)\n        [[new|order = sorted((val, idx) for idx, val in enumerate(nums))|Pre-sort all elements by value and then by index in ascending order|預先依數值與索引由小到大排序所有元素]]\n        marked = [False] * n\n        remaining_sum = sum(nums)\n        ptr = 0\n        result: List[int] = []\n\n        for index, k in queries:\n            [[new|if not marked[index]:|Mark the queried index and subtract its value if not yet marked|若指定索引尚未標記則標記並扣除其數值]]\n                marked[index] = True\n                remaining_sum -= nums[index]\n\n            [[new|while k > 0 and ptr < n:|Advance the monotonic pointer to mark up to k smallest unmarked elements|以單調指標推進，依序挑選最多 k 個最小的未標記元素]]\n                val, idx = order[ptr]\n                ptr += 1\n                [[new|if not marked[idx]:|Skip already marked elements and only deduct unmarked ones|略過先前已被標記的元素，僅對未標記元素扣減總和與計數]]\n                    marked[idx] = True\n                    remaining_sum -= val\n                    k -= 1\n\n            [[new|result.append(remaining_sum)|Record the remaining sum of unmarked elements after this query|記錄本次查詢完成後剩餘未標記元素的總和]]\n\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          3,
+          1
+        ],
+        "queries": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        8,
+        3,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          2,
+          3
+        ],
+        "queries": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        7
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          10
+        ],
+        "queries": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "queries": [
+          [
+            3,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        10,
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          1,
+          2,
+          1,
+          3
+        ],
+        "queries": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        8,
+        8,
+        5
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "queries": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          3,
+          2,
+          1
+        ],
+        "queries": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        5,
+        3,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "queries": [
+          [
+            4,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        7,
+        4,
+        4,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          2,
+          1,
+          1
+        ],
+        "queries": [
+          [
+            4,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        6,
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          100000,
+          100000,
+          100000,
+          100000,
+          100000
+        ],
+        "queries": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        200000,
+        200000,
+        100000
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          3,
+          7,
+          3,
+          7
+        ],
+        "queries": [
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        21,
+        7,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4
+        ],
+        "queries": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        30,
+        26,
+        8,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "queries": [
+          [
+            5,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        3,
+        3,
+        3,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "nums": [
+          50,
+          10,
+          40,
+          20,
+          30
+        ],
+        "queries": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        100,
+        80,
+        80,
+        0,
+        0
+      ]
+    }
+  ]
+}

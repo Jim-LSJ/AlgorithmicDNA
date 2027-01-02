@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `3076`
-- **Solved Problems**: `2315` (total solution entries: `2316`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `760`
+- **Next Problem ID**: `3082`
+- **Solved Problems**: `2320` (total solution entries: `2321`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `761`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -168,7 +168,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1216 | **Rating Avg (Min–Max)**: 1593 (1084–3039)
+- **Count**: 1221 | **Rating Avg (Min–Max)**: 1594 (1084–3039)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1386,3 +1386,8 @@
 - [#3072 Distribute Elements Into Two Arrays II](solutions/misc/3072.json) (Rating: 2052.9)
 - [#3074 Apple Redistribution into Boxes](solutions/misc/3074.json) (Rating: 1197.5)
 - [#3075 Maximize Happiness of Selected Children](solutions/misc/3075.json) (Rating: 1325.8)
+- [#3076 Shortest Uncommon Substring in an Array](solutions/misc/3076.json) (Rating: 1635.2)
+- [#3077 Maximum Strength of K Disjoint Subarrays](solutions/misc/3077.json) (Rating: 2556.5)
+- [#3079 Find the Sum of Encrypted Integers](solutions/misc/3079.json) (Rating: 1190.6)
+- [#3080 Mark Elements on Array by Performing Queries](solutions/misc/3080.json) (Rating: 1607.9)
+- [#3081 Replace Question Marks in String to Minimize Its Value](solutions/misc/3081.json) (Rating: 1904.7)
