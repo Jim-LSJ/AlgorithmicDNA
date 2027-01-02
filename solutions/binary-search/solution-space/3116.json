@@ -1,0 +1,269 @@
+{
+  "problemId": 3116,
+  "titleSlug": "kth-smallest-amount-with-single-denomination-combination",
+  "title": "Kth Smallest Amount With Single Denomination Combination",
+  "titleZh": "單面值組合的第 K 小金額",
+  "difficulty": "Hard",
+  "rating": 2387.9,
+  "contest": "Weekly Contest 393",
+  "leetcodeUrl": "https://leetcode.com/problems/kth-smallest-amount-with-single-denomination-combination/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Binary Search",
+    "Bit Manipulation",
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "reduced": "移除倍數冗餘後的排序面額陣列，避免無效子集合計算",
+    "low": "二分搜尋下界 1，代表最小可能的正整數金額",
+    "high": "二分搜尋上界 reduced[0] * k，保證至少存在 k 個可湊金額不超過此值",
+    "subset_lcms": "所有不超過 high 的非空子集合最小公倍數與排容符號 (lcm_val, sign) 串列",
+    "new_entries": "加入當前硬幣面額 c 後新產生的子集合 (new_lcm, -sign) 暫存串列",
+    "prev_lcm": "既有子集合的最小公倍數",
+    "sign": "排容原理正負號，奇數個元素子集合為 +1，偶數個為 -1",
+    "new_lcm": "既有子集合併入當前硬幣面額 c 後的新最小公倍數",
+    "is_feasible": "單調驗算函式，以排容原理判斷不超過 amount 的可湊金額數是否至少為 k",
+    "amount": "傳入可行性檢查的候選金額上限",
+    "count": "透過排容原理累計不超過 amount 的不重複可湊金額總數",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於第 k 小的可湊金額",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分搜尋測試的候選金額"
+  },
+  "complexity": {
+    "time": "O(2^n log(k * m))",
+    "space": "O(2^n)"
+  },
+  "summary": "在答案值域 [1, min(coins) * k] 上套用最小可行解二分搜尋（solution-space_1）並結合排容原理。先將硬幣面額由小到大排序並剔除可被較小面額整除的冗餘硬幣，再遞增建構所有不超過搜尋上界的非空子集合最小公倍數與排容符號（奇數大小為 +1、偶數大小為 -1）。驗算函式 is_feasible(amount) 累計 sum(sign * (amount // lcm_val)) 以精確計算不超過 amount 的不重複可湊金額數，由於該計數具單調遞增性，以半開區間二分搜尋收斂即可求得第 k 小金額。時間複雜度為 O(2^n log(k * m))，空間複雜度為 O(2^n)，其中 m = min(coins)。",
+  "entryPoint": "findKthSmallest",
+  "devPreview": [
+    "import math",
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def findKthSmallest(self, coins: List[int], k: int) -> int:",
+    "        reduced: List[int] = []",
+    "        for c in sorted(coins):",
+    "            if all(c % p != 0 for p in reduced):  # <- [NEW] 剔除可被較小硬幣整除的冗餘面額，縮減排容子集合數量",
+    "                reduced.append(c)",
+    "",
+    "        low, high = 1, reduced[0] * k  # <- [MOD] 設定答案值域上下界 [1, min(coins) * k]，保證上界至少涵蓋 k 個可湊金額",
+    "        subset_lcms: List[Tuple[int, int]] = []",
+    "        for c in reduced:",
+    "            if c > high:",
+    "                break",
+    "            new_entries: List[Tuple[int, int]] = [(c, 1)]",
+    "            for prev_lcm, sign in subset_lcms:",
+    "                new_lcm = prev_lcm // math.gcd(prev_lcm, c) * c  # <- [NEW] 以最大公因數計算併入新硬幣後的子集合最小公倍數",
+    "                if new_lcm <= high:",
+    "                    new_entries.append((new_lcm, -sign))  # <- [NEW] 子集合大小奇偶性翻轉，反轉排容符號並加入暫存串列",
+    "            subset_lcms.extend(new_entries)",
+    "",
+    "        def is_feasible(amount: int) -> bool:  # <- [NEW] 可行性檢查：判斷不超過 amount 的不重複可湊金額數是否至少為 k",
+    "            count = 0",
+    "            for lcm_val, sign in subset_lcms:",
+    "                count += sign * (amount // lcm_val)  # <- [NEW] 依排容原理加減各子集合最小公倍數的倍數個數",
+    "            return count >= k",
+    "",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "import math\nfrom typing import List, Tuple\n\n\nclass Solution:\n    def findKthSmallest(self, coins: List[int], k: int) -> int:\n        reduced: List[int] = []\n        for c in sorted(coins):\n            [[new|if all(c % p != 0 for p in reduced):|Prune redundant denominations that are multiples of a smaller coin|剔除可被較小硬幣整除的冗餘面額，縮減排容子集合數量]]\n                reduced.append(c)\n\n        [[mod|low, high = 1, reduced[0] * k|Set monotonic answer bounds [1, min(coins) * k] for binary search|設定答案值域上下界 [1, min(coins) * k]，保證上界至少涵蓋 k 個可湊金額]]\n        subset_lcms: List[Tuple[int, int]] = []\n        for c in reduced:\n            if c > high:\n                break\n            new_entries: List[Tuple[int, int]] = [(c, 1)]\n            for prev_lcm, sign in subset_lcms:\n                [[new|new_lcm = prev_lcm // math.gcd(prev_lcm, c) * c|Compute LCM of the extended subset using GCD|以最大公因數計算併入新硬幣後的子集合最小公倍數]]\n                if new_lcm <= high:\n                    [[new|new_entries.append((new_lcm, -sign))|Flip inclusion-exclusion sign as subset parity changes|子集合大小奇偶性翻轉，反轉排容符號並加入暫存串列]]\n            subset_lcms.extend(new_entries)\n\n        [[new|def is_feasible(amount: int) -> bool:|Feasibility check: whether at least k distinct amounts are at most amount|可行性檢查：判斷不超過 amount 的不重複可湊金額數是否至少為 k]]\n            count = 0\n            for lcm_val, sign in subset_lcms:\n                [[new|count += sign * (amount // lcm_val)|Apply inclusion-exclusion over all subset LCMs to count multiples|依排容原理加減各子集合最小公倍數的倍數個數]]\n            return count >= k\n\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "coins": [
+          3,
+          6,
+          9
+        ],
+        "k": 3
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "coins": [
+          5,
+          2
+        ],
+        "k": 7
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "coins": [
+          1
+        ],
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "coins": [
+          1,
+          5,
+          7,
+          11
+        ],
+        "k": 2000000000
+      },
+      "expected": 2000000000
+    },
+    {
+      "input": {
+        "coins": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "k": 50
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "coins": [
+          25
+        ],
+        "k": 2000000000
+      },
+      "expected": 50000000000
+    },
+    {
+      "input": {
+        "coins": [
+          2,
+          3
+        ],
+        "k": 2000000000
+      },
+      "expected": 3000000000
+    },
+    {
+      "input": {
+        "coins": [
+          6,
+          10,
+          15
+        ],
+        "k": 100
+      },
+      "expected": 375
+    },
+    {
+      "input": {
+        "coins": [
+          9,
+          4,
+          6
+        ],
+        "k": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "coins": [
+          9,
+          4,
+          6
+        ],
+        "k": 3
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "coins": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23
+        ],
+        "k": 200
+      },
+      "expected": 245
+    },
+    {
+      "input": {
+        "coins": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23
+        ],
+        "k": 2000000000
+      },
+      "expected": 2391166638
+    },
+    {
+      "input": {
+        "coins": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "k": 200
+      },
+      "expected": 450
+    },
+    {
+      "input": {
+        "coins": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "k": 2000000000
+      },
+      "expected": 4369625464
+    }
+  ]
+}
