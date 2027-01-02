@@ -1,0 +1,229 @@
+{
+  "problemId": 3045,
+  "titleSlug": "count-prefix-and-suffix-pairs-ii",
+  "title": "Count Prefix and Suffix Pairs II",
+  "titleZh": "統計前後綴索引對 II",
+  "difficulty": "Hard",
+  "rating": 2327.6,
+  "contest": "Weekly Contest 385",
+  "leetcodeUrl": "https://leetcode.com/problems/count-prefix-and-suffix-pairs-ii/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Trie",
+    "Rolling Hash",
+    "String Matching",
+    "Hash Function",
+    "Z Algorithm"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，包含以 (front, back) 字元組為鍵的 children 雜湊表與結尾詞頻 count",
+    "children": "Dict[Tuple[str, str], TrieNode]，將前後對稱字元組 (front, back) 映射至下一層 TrieNode",
+    "count": "int，記錄有多少個已處理的字串在此節點結束，用於處理重複字串並累計有效索引對",
+    "words": "輸入的字串陣列",
+    "root": "字典樹的空根節點 TrieNode",
+    "ans": "累計滿足 i < j 且 words[i] 同為 words[j] 前綴與後綴的索引對總數",
+    "word": "目前正在查詢並插入字典樹的字串",
+    "node": "在字典樹中向下走訪時的目前節點指標",
+    "pair": "由 zip(word, reversed(word)) 產生的 (front, back) 前後對稱字元組"
+  },
+  "complexity": {
+    "time": "O(L)",
+    "space": "O(L)"
+  },
+  "summary": "採用標準字典樹（trie/standard）搭配前後對稱字元組鍵值，一次線性走訪即完成所有前後綴索引對計數。觀察到字串 str1 同時為 str2 的前綴與後綴，若且唯若將每個字串配對為 zip(word, reversed(word)) 的 (front, back) 字元組序列後，str1 的序列恰好是 str2 序列的前綴。因此將 TrieNode 的 children 鍵值改為 (front, back) 元組，並以整數 count 取代布林值 is_end 以支援重複字串計數。依序處理 words 中的每個字串時，從 root 出發沿著 zip(word, reversed(word)) 逐層向下建立並走訪節點，每到達一層便將 node.count 累加至 ans（計算所有滿足 i < j 的既有前綴兼後綴字串數），走完後再將終點節點的 node.count 加一。每個字元僅處理一次，時間與空間複雜度皆為 O(L)。",
+  "entryPoint": "countPrefixSuffixPairs",
+  "devPreview": [
+    "from typing import Dict, List, Tuple",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self) -> None:",
+    "        self.children: Dict[Tuple[str, str], \"TrieNode\"] = {}  # <- [MOD] 以 (front, back) 前後字元組作為子節點鍵值，將前綴與後綴比對合併為單一字典樹路徑",
+    "        self.count: int = 0  # <- [MOD] 以整數詞頻 count 取代布林值 is_end，精確累計結束於此節點的重複字串數",
+    "",
+    "",
+    "class Solution:",
+    "    def countPrefixSuffixPairs(self, words: List[str]) -> int:",
+    "        root = TrieNode()",
+    "        ans = 0",
+    "",
+    "        for word in words:",
+    "            node = root",
+    "            for pair in zip(word, reversed(word)):  # <- [MOD] 同步配對字串前端與尾端字元，使前後綴條件等價於字元組序列的前綴匹配",
+    "                if pair not in node.children:",
+    "                    node.children[pair] = TrieNode()",
+    "                node = node.children[pair]",
+    "                ans += node.count  # <- [NEW] 累加沿途所有已結束的較早字串數量，即為以目前字串作為 words[j] 的有效索引對數",
+    "            node.count += 1  # <- [MOD] 查詢完成後再將終點節點詞頻加一，確保僅計入嚴格滿足 i < j 的索引對",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List, Tuple\n\n\nclass TrieNode:\n    def __init__(self) -> None:\n        [[mod|self.children: Dict[Tuple[str, str], \"TrieNode\"] = {}|Key child nodes by (front, back) character pairs so prefix and suffix matching collapse into a single Trie path|以 (front, back) 前後字元組作為子節點鍵值，將前綴與後綴比對合併為單一字典樹路徑]]\n        [[mod|self.count: int = 0|Replace boolean is_end with integer count to track duplicate words ending at this node|以整數詞頻 count 取代布林值 is_end，精確累計結束於此節點的重複字串數]]\n\n\nclass Solution:\n    def countPrefixSuffixPairs(self, words: List[str]) -> int:\n        root = TrieNode()\n        ans = 0\n\n        for word in words:\n            node = root\n            for pair in [[mod|zip(word, reversed(word))|Pair each prefix character with its symmetric suffix character so being both prefix and suffix becomes a Trie prefix match|同步配對字串前端與尾端字元，使前後綴條件等價於字元組序列的前綴匹配]]:\n                if pair not in node.children:\n                    node.children[pair] = TrieNode()\n                node = node.children[pair]\n                [[new|ans += node.count|Accumulate earlier words ending at each visited node to count all valid pairs ending at the current word|累加沿途所有已結束的較早字串數量，即為以目前字串作為 words[j] 的有效索引對數]]\n            [[mod|node.count += 1|Increment terminal word frequency after querying so only strictly earlier indices i < j are counted|查詢完成後再將終點節點詞頻加一，確保僅計入嚴格滿足 i < j 的索引對]]\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "words": [
+          "a",
+          "aba",
+          "ababa",
+          "aa"
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "words": [
+          "pa",
+          "papa",
+          "ma",
+          "mama"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "words": [
+          "abab",
+          "ab"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "words": [
+          "a"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "words": [
+          "a",
+          "aa",
+          "aaa",
+          "aaaa",
+          "aaaaa"
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "words": [
+          "aaaaa",
+          "aaaa",
+          "aaa",
+          "aa",
+          "a"
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "aba",
+          "ababa",
+          "abababa",
+          "ba",
+          "bab"
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "words": [
+          "abc",
+          "abcabc",
+          "abc",
+          "abcabcabc"
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "words": [
+          "x",
+          "xyx",
+          "xyzyx",
+          "x",
+          "xyx"
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "words": [
+          "aba",
+          "ababa",
+          "aba",
+          "ababa"
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "words": [
+          "abcde",
+          "ab",
+          "de",
+          "abcdeab",
+          "deabcde"
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "words": [
+          "z",
+          "zz",
+          "z",
+          "zzz",
+          "zz",
+          "z"
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "words": [
+          "ab",
+          "ba",
+          "aba",
+          "bab",
+          "abab",
+          "baba",
+          "ababa"
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

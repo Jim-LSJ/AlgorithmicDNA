@@ -1,0 +1,331 @@
+{
+  "problemId": 3049,
+  "titleSlug": "earliest-second-to-mark-indices-ii",
+  "title": "Earliest Second to Mark Indices II",
+  "titleZh": "標記所有索引的最早秒數 II",
+  "difficulty": "Hard",
+  "rating": 3111.1,
+  "contest": "Weekly Contest 386",
+  "leetcodeUrl": "https://leetcode.com/problems/earliest-second-to-mark-indices-ii/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Greedy",
+    "Heap (Priority Queue)"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "n": "陣列 nums 的長度，即需要標記的索引總數",
+    "m": "陣列 changeIndices 的長度，即總可用秒數上限",
+    "total_needed": "完全不使用歸零操作時，遞減並標記全部索引所需的總秒數 sum(nums) + n",
+    "is_feasible": "單調可行性驗算函式，以由後往前的反悔貪婪判斷 limit 秒內是否能完成全部標記",
+    "first_pos": "長度為 n 的陣列，記錄每個數值大於 1 的索引在前 limit 秒內最早出現於 changeIndices 的秒數",
+    "free": "由後往前掃描時，目前累積且尚未保留給歸零索引標記使用的可用秒數",
+    "min_heap": "最小堆積，存放目前選定執行歸零操作的索引對應之 nums[idx] 數值，用於反悔捨棄收益最小者",
+    "saved": "選定歸零的索引合計省下的非歸零需求秒數 sum(min_heap) + len(min_heap)",
+    "low": "二分搜尋下界 1，代表最早可能的秒數",
+    "high": "二分搜尋上界 m，代表最晚可用的秒數",
+    "left": "半開區間 [left, right) 的左邊界，最終收斂於最小可行秒數或 m + 1",
+    "right": "半開區間 [left, right) 的右邊界（不含），初始為 high + 1",
+    "mid": "當前二分搜尋測試的候選秒數上限"
+  },
+  "complexity": {
+    "time": "O((n + m log n) log m)",
+    "space": "O(n)"
+  },
+  "summary": "若能在 t 秒內標記所有索引，則在 t + 1 秒內也必然可行，具備單調性，因此可套用最小可行解二分搜尋模板（solution-space_1）於區間 [1, m] 搜尋最早秒數。對於固定秒數上限 limit，唯有 nums[idx] > 1 的索引執行歸零操作才具有嚴格省時效益，且每個索引若要歸零，必選其在前 limit 秒最早出現的秒數 first_pos[idx]，以留出最多後續秒數進行標記。驗算時由後往前掃描每一秒並維護可用秒數 free 與最小堆積 min_heap：遇到非首次歸零點時將 free 加一；遇到某索引的首次歸零點時先將 nums[idx] 推入 min_heap，若 free 大於 0 則消耗 1 秒保留給該索引後續標記，若 free 為 0 則從 min_heap 彈出最小值反悔捨棄，並使 free 加一。掃描結束後，只要剩餘未歸零索引的總需求 total_needed - (sum(min_heap) + len(min_heap)) 不超過 free，即表示 limit 秒可行。整體時間複雜度為 O((n + m log n) log m)，空間複雜度為 O(n)。",
+  "entryPoint": "earliestSecondToMarkIndices",
+  "devPreview": [
+    "import heapq",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def earliestSecondToMarkIndices(",
+    "        self, nums: List[int], changeIndices: List[int]",
+    "    ) -> int:",
+    "        n = len(nums)",
+    "        m = len(changeIndices)",
+    "        total_needed = sum(nums) + n  # <- [NEW] 不使用任何歸零操作時，遞減並標記所有索引所需的總秒數",
+    "",
+    "        def is_feasible(limit: int) -> bool:  # <- [NEW] 以反悔貪婪驗證是否能在 limit 秒內標記所有索引",
+    "            first_pos = [-1] * n",
+    "            for sec in range(limit):",
+    "                idx = changeIndices[sec] - 1",
+    "                if nums[idx] > 1 and first_pos[idx] == -1:  # <- [NEW] 僅記錄數值大於 1 之索引最早可歸零的秒數，以保留最多後續標記時間",
+    "                    first_pos[idx] = sec",
+    "",
+    "            free = 0",
+    "            min_heap: List[int] = []",
+    "            for sec in range(limit - 1, -1, -1):  # <- [NEW] 由後往前掃描秒數，貪婪將歸零操作與後方可用秒數配對",
+    "                idx = changeIndices[sec] - 1",
+    "                if first_pos[idx] == sec:",
+    "                    heapq.heappush(min_heap, nums[idx])",
+    "                    if free == 0:  # <- [NEW] 若後方無剩餘秒數可供標記，從最小堆積反悔捨棄收益最小的歸零操作",
+    "                        heapq.heappop(min_heap)",
+    "                        free += 1",
+    "                    else:",
+    "                        free -= 1",
+    "                else:",
+    "                    free += 1",
+    "",
+    "            saved = sum(min_heap) + len(min_heap)",
+    "            return total_needed - saved <= free  # <- [NEW] 檢查未歸零索引所需的遞減與標記總秒數是否不超過剩餘可用秒數",
+    "",
+    "        low, high = 1, m  # <- [MOD] 設定候選最早秒數的二分搜尋範圍為 1 到 m",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left if left <= m else -1  # <- [MOD] 回傳最小可行秒數；若連 m 秒皆不可行則回傳 -1"
+  ],
+  "annotatedCode": "import heapq\nfrom typing import List\n\n\nclass Solution:\n    def earliestSecondToMarkIndices(\n        self, nums: List[int], changeIndices: List[int]\n    ) -> int:\n        n = len(nums)\n        m = len(changeIndices)\n        [[new|total_needed = sum(nums) + n|Total seconds needed without any zero-reset operations|不使用任何歸零操作時，遞減並標記所有索引所需的總秒數]]\n\n        [[new|def is_feasible(limit: int) -> bool:|Check if all indices can be marked within limit seconds via regret greedy|以反悔貪婪驗證是否能在 limit 秒內標記所有索引]]\n            first_pos = [-1] * n\n            for sec in range(limit):\n                idx = changeIndices[sec] - 1\n                [[new|if nums[idx] > 1 and first_pos[idx] == -1:|Record earliest reset opportunity for indices where reset saves time|僅記錄數值大於 1 之索引最早可歸零的秒數，以保留最多後續標記時間]]\n                    first_pos[idx] = sec\n\n            free = 0\n            min_heap: List[int] = []\n            [[new|for sec in range(limit - 1, -1, -1):|Scan backward to greedily pair resets with future free mark seconds|由後往前掃描秒數，貪婪將歸零操作與後方可用秒數配對]]\n                idx = changeIndices[sec] - 1\n                if first_pos[idx] == sec:\n                    heapq.heappush(min_heap, nums[idx])\n                    [[new|if free == 0:|When no free mark second remains, regret the smallest-value reset in min-heap|若後方無剩餘秒數可供標記，從最小堆積反悔捨棄收益最小的歸零操作]]\n                        heapq.heappop(min_heap)\n                        free += 1\n                    else:\n                        free -= 1\n                else:\n                    free += 1\n\n            saved = sum(min_heap) + len(min_heap)\n            [[new|return total_needed - saved <= free|Verify remaining unreset decrements and marks fit in remaining free seconds|檢查未歸零索引所需的遞減與標記總秒數是否不超過剩餘可用秒數]]\n\n        [[mod|low, high = 1, m|Set binary search bounds from 1 to m over candidate earliest seconds|設定候選最早秒數的二分搜尋範圍為 1 到 m]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        [[mod|return left if left <= m else -1|Return earliest feasible second or -1 if even m seconds is infeasible|回傳最小可行秒數；若連 m 秒皆不可行則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          3
+        ],
+        "changeIndices": [
+          1,
+          3,
+          2,
+          2,
+          2,
+          2,
+          3
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          1,
+          2
+        ],
+        "changeIndices": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "changeIndices": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "changeIndices": [
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "changeIndices": [
+          1,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "changeIndices": [
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "changeIndices": [
+          1,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "changeIndices": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "changeIndices": [
+          1,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1000000000
+        ],
+        "changeIndices": [
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          2,
+          1000000000
+        ],
+        "changeIndices": [
+          1,
+          2,
+          3,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          2,
+          4
+        ],
+        "changeIndices": [
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          1,
+          4
+        ],
+        "changeIndices": [
+          1,
+          3,
+          2,
+          1,
+          3
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          3,
+          1,
+          4
+        ],
+        "changeIndices": [
+          2,
+          4,
+          2,
+          4,
+          1,
+          3,
+          2,
+          4
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          2,
+          10
+        ],
+        "changeIndices": [
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 6
+    }
+  ]
+}

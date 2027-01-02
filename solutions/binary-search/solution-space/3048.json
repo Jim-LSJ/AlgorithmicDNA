@@ -1,0 +1,302 @@
+{
+  "problemId": 3048,
+  "titleSlug": "earliest-second-to-mark-indices-i",
+  "title": "Earliest Second to Mark Indices I",
+  "titleZh": "標記所有索引的最早秒數 I",
+  "difficulty": "Medium",
+  "rating": 2262.6,
+  "contest": "Weekly Contest 386",
+  "leetcodeUrl": "https://leetcode.com/problems/earliest-second-to-mark-indices-i/",
+  "officialTags": [
+    "Array",
+    "Binary Search"
+  ],
+  "patternIds": [
+    "binary-search/solution-space"
+  ],
+  "templateVariant": "patterns/binary-search/solution-space_1.py",
+  "variableMapping": {
+    "nums": "各索引初始需要減一的次數陣列",
+    "changeIndices": "每秒允許標記的 1-indexed 索引序列",
+    "n": "陣列 nums 的長度（待標記索引總數）",
+    "m": "總秒數（陣列 changeIndices 的長度）",
+    "is_feasible": "單調可行性驗算函式，判斷前 limit 秒內能否標記所有索引",
+    "limit": "可行性檢查的候選總秒數上限",
+    "last_pos": "各索引在前 limit 秒內最後一次出現的 0-indexed 秒數",
+    "sec": "走訪前 limit 秒時的當前 0-indexed 秒數",
+    "avail": "截至當前秒數累積可用於減一操作的空閒秒數",
+    "idx": "當前秒數對應的 0-indexed 索引",
+    "low": "答案搜尋下界 1（最早可能完成標記的秒數）",
+    "high": "答案搜尋上界 m（最大可用秒數）",
+    "left": "半開區間的左邊界，最終收斂於最小可行秒數",
+    "right": "半開區間的右邊界（不含），初始為上界加一",
+    "mid": "當前二分搜尋測試的候選完成秒數"
+  },
+  "complexity": {
+    "time": "O((n + m) log m)",
+    "space": "O(n)"
+  },
+  "summary": "由於在 limit 秒內能標記所有索引時，任何更長的時間上限必然同樣可行，答案具備單調性，因此可在 [1, m] 上套用最小可行解二分搜尋（solution-space_1）。驗算函式 is_feasible(limit) 採用貪婪策略：先掃描前 limit 秒，記錄每個索引最後一次出現的位置 last_pos[idx]；若有任何索引未出現（值為 -1），代表無法標記全部索引，直接回傳 False。將每個索引延後至其最後一次出現的秒數才標記必為最優，因為能最大化該時刻前累積的空閒減一秒數 avail。接著依序走訪 sec = 0..limit - 1：若 sec == last_pos[idx] 則必須標記，檢查 avail >= nums[idx] 並扣除 nums[idx]（不足則回傳 False）；否則該秒可留作減一操作，令 avail += 1。開始二分搜尋前先特判 is_feasible(m)，若總時間內仍不可行則回傳 -1；否則透過半開區間二分收斂至最早可行秒數 left。時間複雜度為 O((n + m) log m)，空間複雜度為 O(n)。",
+  "entryPoint": "earliestSecondToMarkIndices",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def earliestSecondToMarkIndices(self, nums: List[int], changeIndices: List[int]) -> int:",
+    "        n, m = len(nums), len(changeIndices)",
+    "",
+    "        def is_feasible(limit: int) -> bool:  # <- [NEW] 可行性檢查：判斷前 limit 秒內能否標記所有索引",
+    "            last_pos = [-1] * n",
+    "            for sec in range(limit):",
+    "                last_pos[changeIndices[sec] - 1] = sec  # <- [NEW] 記錄每個索引在前 limit 秒內最後一次出現的秒數",
+    "            if -1 in last_pos:",
+    "                return False",
+    "",
+    "            avail = 0",
+    "            for sec in range(limit):",
+    "                idx = changeIndices[sec] - 1",
+    "                if sec == last_pos[idx]:  # <- [NEW] 貪婪地將每個索引延後至其最後一次出現的秒數才標記",
+    "                    if avail < nums[idx]:  # <- [NEW] 若累積的可用減一秒數不足以歸零 nums[idx] 則判定不可行",
+    "                        return False",
+    "                    avail -= nums[idx]",
+    "                else:",
+    "                    avail += 1  # <- [NEW] 將非標記秒數累積為可供後續使用的減一秒數",
+    "            return True",
+    "",
+    "        if not is_feasible(m):  # <- [NEW] 若在全部 m 秒內仍無法標記所有索引，提前回傳 -1",
+    "            return -1",
+    "",
+    "        low, high = 1, m  # <- [MOD] 設定二分搜尋的候選秒數區間為 1 至 m",
+    "        left, right = low, high + 1",
+    "        while left < right:",
+    "            mid = left + (right - left) // 2",
+    "            if is_feasible(mid):",
+    "                right = mid",
+    "            else:",
+    "                left = mid + 1",
+    "        return left"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def earliestSecondToMarkIndices(self, nums: List[int], changeIndices: List[int]) -> int:\n        n, m = len(nums), len(changeIndices)\n\n        [[new|def is_feasible(limit: int) -> bool:|Feasibility check: verify whether all indices can be marked within limit seconds|可行性檢查：判斷前 limit 秒內能否標記所有索引]]\n            last_pos = [-1] * n\n            for sec in range(limit):\n                [[new|last_pos[changeIndices[sec] - 1] = sec|Record the latest occurrence of each index within the first limit seconds|記錄每個索引在前 limit 秒內最後一次出現的秒數]]\n            if -1 in last_pos:\n                return False\n\n            avail = 0\n            for sec in range(limit):\n                idx = changeIndices[sec] - 1\n                [[new|if sec == last_pos[idx]:|Greedily delay marking each index until its last available second|貪婪地將每個索引延後至其最後一次出現的秒數才標記]]\n                    [[new|if avail < nums[idx]:|Fail if accumulated decrement seconds cannot reduce nums[idx] to zero|若累積的可用減一秒數不足以歸零 nums[idx] 則判定不可行]]\n                        return False\n                    avail -= nums[idx]\n                else:\n                    [[new|avail += 1|Bank any non-marking second as a free decrement for later indices|將非標記秒數累積為可供後續使用的減一秒數]]\n            return True\n\n        [[new|if not is_feasible(m):|Return -1 early when marking all indices is impossible even in m seconds|若在全部 m 秒內仍無法標記所有索引，提前回傳 -1]]\n            return -1\n\n        [[mod|low, high = 1, m|Set binary search bounds over the candidate second range 1 to m|設定二分搜尋的候選秒數區間為 1 至 m]]\n        left, right = low, high + 1\n        while left < right:\n            mid = left + (right - left) // 2\n            if is_feasible(mid):\n                right = mid\n            else:\n                left = mid + 1\n        return left\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          0
+        ],
+        "changeIndices": [
+          2,
+          2,
+          2,
+          2,
+          3,
+          2,
+          2,
+          1
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3
+        ],
+        "changeIndices": [
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1
+        ],
+        "changeIndices": [
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "changeIndices": [
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ],
+        "changeIndices": [
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "changeIndices": [
+          3,
+          1,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0
+        ],
+        "changeIndices": [
+          1,
+          1,
+          2,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ],
+        "changeIndices": [
+          1,
+          2,
+          3,
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1
+        ],
+        "changeIndices": [
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          0
+        ],
+        "changeIndices": [
+          1,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          0
+        ],
+        "changeIndices": [
+          2,
+          2,
+          2,
+          2,
+          1
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000
+        ],
+        "changeIndices": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "changeIndices": [
+          1,
+          2
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1
+        ],
+        "changeIndices": [
+          1,
+          2,
+          3,
+          2,
+          1,
+          3,
+          2,
+          1,
+          3
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}
