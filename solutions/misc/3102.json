@@ -1,0 +1,399 @@
+{
+  "problemId": 3102,
+  "titleSlug": "minimize-manhattan-distances",
+  "title": "Minimize Manhattan Distances",
+  "titleZh": "最小化曼哈頓距離",
+  "difficulty": "Hard",
+  "rating": 2215.7,
+  "contest": "Weekly Contest 391",
+  "leetcodeUrl": "https://leetcode.com/problems/minimize-manhattan-distances/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Geometry",
+    "Sorting",
+    "Ordered Set"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "points": "輸入的二維整數座標點陣列",
+    "max_dist": "計算略過指定索引後，剩餘點集合的最大曼哈頓距離與對應兩端點索引之輔助函式",
+    "skip_idx": "目前嘗試移除並略過的點索引（傳入 -1 表示不移除任何點）",
+    "min_u": "剩餘點中 u = x + y 的最小值",
+    "max_u": "剩餘點中 u = x + y 的最大值",
+    "min_v": "剩餘點中 v = x - y 的最小值",
+    "max_v": "剩餘點中 v = x - y 的最大值",
+    "min_u_i": "取得 min_u 的點索引",
+    "max_u_i": "取得 max_u 的點索引",
+    "min_v_i": "取得 min_v 的點索引",
+    "max_v_i": "取得 max_v 的點索引",
+    "u": "曼哈頓轉切比雪夫座標的第一維度 x + y",
+    "v": "曼哈頓轉切比雪夫座標的第二維度 x - y",
+    "i": "未移除任何點時構成最大曼哈頓距離的其中一個端點索引",
+    "j": "未移除任何點時構成最大曼哈頓距離的另一個端點索引"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用曼哈頓距離轉切比雪夫距離（Manhattan-to-Chebyshev Transform）演算法。將每個二維座標點 (x, y) 映射為 u = x + y 與 v = x - y，即可利用恆等式 |x1 - x2| + |y1 - y2| = max(|u1 - u2|, |v1 - v2|)，將求所有點對最大曼哈頓距離化簡為單次走訪找出 u 與 v 的極值跨度 max(max_u - min_u, max_v - min_v)。先以輔助函式 max_dist(-1) 找出原始點集合中決定最大距離的兩個極端端點索引 i 與 j；任何未移除 i 或 j 的方案都不可能縮短這對端點之間的距離，因此最佳解必定出現在移除索引 i 或移除索引 j 兩者之中，只需分別呼叫 max_dist(i) 與 max_dist(j) 並回傳較小值即可。全流程僅執行三次線性掃描且只使用常數個變數，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "minimumDistance",
+  "devPreview": [
+    "from typing import List, Tuple",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumDistance(self, points: List[List[int]]) -> int:",
+    "        def max_dist(skip_idx: int) -> Tuple[int, int, int]:",
+    "            min_u = min_v = 10 ** 18",
+    "            max_u = max_v = -10 ** 18",
+    "            min_u_i = max_u_i = min_v_i = max_v_i = -1",
+    "            for idx, (x, y) in enumerate(points):",
+    "                if idx == skip_idx:",
+    "                    continue",
+    "                u = x + y  # <- [NEW] 將座標轉換為切比雪夫第一維度 u = x + y",
+    "                v = x - y  # <- [NEW] 將座標轉換為切比雪夫第二維度 v = x - y",
+    "                if u < min_u:",
+    "                    min_u, min_u_i = u, idx",
+    "                if u > max_u:",
+    "                    max_u, max_u_i = u, idx",
+    "                if v < min_v:",
+    "                    min_v, min_v_i = v, idx",
+    "                if v > max_v:",
+    "                    max_v, max_v_i = v, idx",
+    "            if max_u - min_u >= max_v - min_v:  # <- [NEW] 比較 u 與 v 兩軸的最大跨度並回傳對應極端點索引",
+    "                return max_u - min_u, min_u_i, max_u_i",
+    "            return max_v - min_v, min_v_i, max_v_i",
+    "",
+    "        _, i, j = max_dist(-1)  # <- [NEW] 找出未移除任何點時決定最大曼哈頓距離的兩個端點索引",
+    "        return min(max_dist(i)[0], max_dist(j)[0])  # <- [NEW] 最佳移除必為端點 i 或 j 之一，分別試刪後取較小值"
+  ],
+  "annotatedCode": "from typing import List, Tuple\n\n\nclass Solution:\n    def minimumDistance(self, points: List[List[int]]) -> int:\n        def max_dist(skip_idx: int) -> Tuple[int, int, int]:\n            min_u = min_v = 10 ** 18\n            max_u = max_v = -10 ** 18\n            min_u_i = max_u_i = min_v_i = max_v_i = -1\n            for idx, (x, y) in enumerate(points):\n                if idx == skip_idx:\n                    continue\n                [[new|u = x + y|Transform coordinate into first Chebyshev axis u = x + y|將座標轉換為切比雪夫第一維度 u = x + y]]\n                [[new|v = x - y|Transform coordinate into second Chebyshev axis v = x - y|將座標轉換為切比雪夫第二維度 v = x - y]]\n                if u < min_u:\n                    min_u, min_u_i = u, idx\n                if u > max_u:\n                    max_u, max_u_i = u, idx\n                if v < min_v:\n                    min_v, min_v_i = v, idx\n                if v > max_v:\n                    max_v, max_v_i = v, idx\n            [[new|if max_u - min_u >= max_v - min_v:|Compare u and v spans and return the max distance with its extreme indices|比較 u 與 v 兩軸的最大跨度並回傳對應極端點索引]]\n                return max_u - min_u, min_u_i, max_u_i\n            return max_v - min_v, min_v_i, max_v_i\n\n        [[new|_, i, j = max_dist(-1)|Find the two extreme point indices defining the global maximum distance|找出未移除任何點時決定最大曼哈頓距離的兩個端點索引]]\n        [[new|return min(max_dist(i)[0], max_dist(j)[0])|Optimal removal must delete either i or j; return the smaller resulting max distance|最佳移除必為端點 i 或 j 之一，分別試刪後取較小值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "points": [
+          [
+            3,
+            10
+          ],
+          [
+            5,
+            15
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            10,
+            10
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            10,
+            10
+          ]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            10
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            10,
+            1
+          ]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            20,
+            5
+          ]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "points": [
+          [
+            7,
+            1
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            7,
+            15
+          ]
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "points": [
+          [
+            10,
+            20
+          ],
+          [
+            30,
+            20
+          ],
+          [
+            20,
+            10
+          ],
+          [
+            20,
+            30
+          ]
+        ]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "points": [
+          [
+            10,
+            20
+          ],
+          [
+            30,
+            20
+          ],
+          [
+            20,
+            10
+          ],
+          [
+            20,
+            30
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            100000000
+          ],
+          [
+            100000000,
+            1
+          ],
+          [
+            100000000,
+            100000000
+          ]
+        ]
+      },
+      "expected": 199999998
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            100000000
+          ],
+          [
+            100000000,
+            1
+          ]
+        ]
+      },
+      "expected": 99999999
+    },
+    {
+      "input": {
+        "points": [
+          [
+            2,
+            3
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            5,
+            8
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            8,
+            9
+          ]
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "points": [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            10,
+            10
+          ]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            100
+          ],
+          [
+            2,
+            99
+          ],
+          [
+            50,
+            50
+          ],
+          [
+            99,
+            2
+          ],
+          [
+            100,
+            1
+          ],
+          [
+            100,
+            100
+          ]
+        ]
+      },
+      "expected": 196
+    }
+  ]
+}

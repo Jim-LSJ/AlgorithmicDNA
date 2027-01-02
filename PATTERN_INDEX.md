@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `3101`
-- **Solved Problems**: `2335` (total solution entries: `2336`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `765`
+- **Next Problem ID**: `3108`
+- **Solved Problems**: `2340` (total solution entries: `2341`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `767`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -168,7 +168,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1231 | **Rating Avg (Min–Max)**: 1595 (1084–3039)
+- **Count**: 1236 | **Rating Avg (Min–Max)**: 1595 (1084–3039)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1401,3 +1401,8 @@
 - [#3098 Find the Sum of Subsequence Powers](solutions/misc/3098.json) (Rating: 2552.5)
 - [#3099 Harshad Number](solutions/misc/3099.json) (Rating: 1100.5)
 - [#3100 Water Bottles II](solutions/misc/3100.json) (Rating: 1366.3)
+- [#3101 Count Alternating Subarrays](solutions/misc/3101.json) (Rating: 1405.0)
+- [#3102 Minimize Manhattan Distances](solutions/misc/3102.json) (Rating: 2215.7)
+- [#3105 Longest Strictly Increasing or Strictly Decreasing Subarray](solutions/misc/3105.json) (Rating: 1217.0)
+- [#3106 Lexicographically Smallest String After Operations With Constraint](solutions/misc/3106.json) (Rating: 1515.4)
+- [#3107 Minimum Operations to Make Median of Array Equal to K](solutions/misc/3107.json) (Rating: 1605.0)
