@@ -1,0 +1,264 @@
+{
+  "problemId": 3043,
+  "titleSlug": "find-the-length-of-the-longest-common-prefix",
+  "title": "Find the Length of the Longest Common Prefix",
+  "titleZh": "最長公共前綴的長度",
+  "difficulty": "Medium",
+  "rating": 1688.6,
+  "contest": "Weekly Contest 385",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-length-of-the-longest-common-prefix/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點，僅需包含 children 子節點雜湊表即可記錄所有數字前綴",
+    "children": "dict[str, TrieNode]，將單一數字字元 '0'-'9' 映射至下一層 TrieNode",
+    "arr1": "第一個正整數陣列，用來建構字典樹中的所有候選前綴",
+    "arr2": "第二個正整數陣列，逐一在字典樹中查詢最長匹配前綴深度",
+    "root": "字典樹的空根節點 TrieNode",
+    "num": "目前正在插入或查詢的正整數元素",
+    "node": "在字典樹中向下走訪時的目前節點指標",
+    "ch": "整數轉為字串後的單一數字字元",
+    "cur_len": "目前 arr2 元素在字典樹中成功匹配的前綴長度",
+    "max_len": "所有 (arr1, arr2) 配對中的最長公共前綴長度"
+  },
+  "complexity": {
+    "time": "O((n + m) * D), where n = len(arr1), m = len(arr2), and D <= 9 is the max number of digits",
+    "space": "O(n * D)"
+  },
+  "summary": "採用標準字典樹（trie/standard）求兩個正整數陣列之間的最長公共前綴長度。先將 arr1 中每個正整數轉為十進位數字字串 str(num)，逐字元插入以 root 為根的字典樹中，將 arr1 所有可能的前綴壓縮儲存於樹結構內。接著遍歷 arr2 中的每個正整數，同樣轉為數字字串並從 root 出發逐字元向下走訪；每成功走訪一個已存在的子節點就將目前深度 cur_len 加一，一旦遇到不存在的字元即提前 break，並以 cur_len 更新全域最大值 max_len。由於每個數字最多僅有 D <= 9 位，建樹與查詢時間複雜度為 O((n + m) * D)，空間複雜度為 O(n * D)。",
+  "entryPoint": "longestCommonPrefix",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self):",
+    "        self.children: dict[str, TrieNode] = {}",
+    "",
+    "",
+    "class Solution:",
+    "    def longestCommonPrefix(self, arr1: List[int], arr2: List[int]) -> int:",
+    "        root = TrieNode()",
+    "",
+    "        for num in arr1:",
+    "            node = root",
+    "            for ch in str(num):  # <- [MOD] 將 arr1 中的每個整數轉為數字字串以逐位插入字典樹",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "",
+    "        max_len = 0",
+    "        for num in arr2:",
+    "            node = root",
+    "            cur_len = 0",
+    "            for ch in str(num):  # <- [MOD] 對 arr2 中的每個整數逐位向下走訪字典樹以計算匹配前綴長度",
+    "                if ch not in node.children:",
+    "                    break  # <- [MOD] 一旦遇到不匹配的數字字元即中止向下走訪，而非回傳 None",
+    "                node = node.children[ch]",
+    "                cur_len += 1  # <- [NEW] 每成功沿著字典樹邊向下走一步，將目前匹配前綴長度加一",
+    "            if cur_len > max_len:  # <- [NEW] 更新所有 (arr1, arr2) 配對中的最長公共前綴長度",
+    "                max_len = cur_len",
+    "",
+    "        return max_len"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass TrieNode:\n    def __init__(self):\n        self.children: dict[str, TrieNode] = {}\n\n\nclass Solution:\n    def longestCommonPrefix(self, arr1: List[int], arr2: List[int]) -> int:\n        root = TrieNode()\n\n        for num in arr1:\n            node = root\n            for ch in [[mod|str(num)|Convert each integer in arr1 into its digit string to insert into the Trie|將 arr1 中的每個整數轉為數字字串以逐位插入字典樹]]:\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n\n        max_len = 0\n        for num in arr2:\n            node = root\n            cur_len = 0\n            for ch in [[mod|str(num)|Walk down the Trie digit by digit for each integer in arr2 to measure the matching prefix length|對 arr2 中的每個整數逐位向下走訪字典樹以計算匹配前綴長度]]:\n                if ch not in node.children:\n                    [[mod|break|Stop descending as soon as a digit mismatches instead of returning None|一旦遇到不匹配的數字字元即中止向下走訪，而非回傳 None]]\n                node = node.children[ch]\n                [[new|cur_len += 1|Increment the matched prefix depth for each valid Trie edge traversed|每成功沿著字典樹邊向下走一步，將目前匹配前綴長度加一]]\n            [[new|if cur_len > max_len:|Update the global longest common prefix length across all (arr1, arr2) pairs|更新所有 (arr1, arr2) 配對中的最長公共前綴長度]]\n                max_len = cur_len\n\n        return max_len\n",
+  "testCases": [
+    {
+      "input": {
+        "arr1": [
+          1,
+          10,
+          100
+        ],
+        "arr2": [
+          1000
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr1": [
+          1,
+          2,
+          3
+        ],
+        "arr2": [
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr1": [
+          100000000
+        ],
+        "arr2": [
+          100000000
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "arr1": [
+          1
+        ],
+        "arr2": [
+          100000000
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr1": [
+          98765432
+        ],
+        "arr2": [
+          9
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr1": [
+          5655359
+        ],
+        "arr2": [
+          56554
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr1": [
+          12345,
+          12346,
+          12347
+        ],
+        "arr2": [
+          98765,
+          98766
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr1": [
+          123,
+          123,
+          1234
+        ],
+        "arr2": [
+          123,
+          123,
+          12
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "arr1": [
+          12,
+          345,
+          67890
+        ],
+        "arr2": [
+          19,
+          349,
+          67891
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "arr1": [
+          42
+        ],
+        "arr2": [
+          42000,
+          42999
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr1": [
+          42000,
+          42999
+        ],
+        "arr2": [
+          42
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "arr1": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ],
+        "arr2": [
+          2,
+          4,
+          6,
+          8,
+          9
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "arr1": [
+          1,
+          3,
+          5
+        ],
+        "arr2": [
+          2,
+          4,
+          6
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "arr1": [
+          10000000,
+          99999999,
+          12345678
+        ],
+        "arr2": [
+          12345679,
+          99999999,
+          10
+        ]
+      },
+      "expected": 8
+    }
+  ]
+}
