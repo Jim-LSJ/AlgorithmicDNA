@@ -1,0 +1,629 @@
+{
+  "problemId": 3108,
+  "titleSlug": "minimum-cost-walk-in-weighted-graph",
+  "title": "Minimum Cost Walk in Weighted Graph",
+  "titleZh": "帶權圖裡旅途的最小代價",
+  "difficulty": "Hard",
+  "rating": 2108.5,
+  "contest": "Weekly Contest 392",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-walk-in-weighted-graph/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation",
+    "Union-Find",
+    "Graph Theory"
+  ],
+  "patternIds": [
+    "graph/union-find"
+  ],
+  "templateVariant": "patterns/graph/union-find_1.py",
+  "variableMapping": {
+    "n": "無向帶權圖的頂點總數",
+    "edges": "帶權無向邊陣列，每條邊為 [u, v, w]",
+    "query": "查詢陣列，每筆查詢為 [s, t]",
+    "parent": "並查集的父節點陣列",
+    "rank": "並查集按秩合併用的樹高上界陣列",
+    "comp_and": "各連通分量內所有邊權重的位元 AND 值陣列",
+    "i": "並查集查詢或合併的第一個節點編號",
+    "j": "並查集合併的第二個節點編號",
+    "w": "目前處理的無向邊權重",
+    "ri": "節點 i 所屬連通分量的根節點",
+    "rj": "節點 j 所屬連通分量的根節點",
+    "a": "無向邊的第一個端點編號",
+    "b": "無向邊的第二個端點編號",
+    "ans": "對應每筆查詢的最小旅途成本陣列",
+    "s": "查詢的起點頂點編號",
+    "t": "查詢的終點頂點編號"
+  },
+  "complexity": {
+    "time": "O((n + m + q) * α(n))",
+    "space": "O(n)"
+  },
+  "summary": "旅途的成本定義為所經過所有邊權重的位元 AND，由於位元 AND 具備單調不增的性質（每多經過一條邊，結果只會維持不變或變小），且題目允許重複走訪相同頂點與邊，因此在同一個連通分量內，從起點出發總能繞經該分量的每一條邊再抵達終點，使最小成本恰好等於該連通分量所有邊權重的位元 AND 值。使用並查集維護各頂點的連通性，並以 comp_and 陣列（初值設為 -1，在二補數中代表所有位元皆為 1）同步記錄每個連通分量的位元 AND 值；每次處理邊 (a, b, w) 時合併兩端點並將 w 納入根節點的 comp_and。查詢 (s, t) 時，若 s 與 t 不在同一個連通分量則回傳 -1，否則回傳該連通分量根節點對應的 comp_and 值。",
+  "entryPoint": "minimumCost",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumCost(self, n: int, edges: List[List[int]], query: List[List[int]]) -> List[int]:",
+    "        parent = [i for i in range(n)]",
+    "        rank = [0] * n",
+    "        comp_and = [-1] * n  # <- [NEW] 維護各連通分量內所有邊權重的位元 AND 值，初始全位元為 1",
+    "",
+    "        def find(i: int) -> int:",
+    "            if parent[i] != i:",
+    "                parent[i] = find(parent[i])",
+    "            return parent[i]",
+    "",
+    "        def union(i: int, j: int, w: int) -> None:  # <- [MOD] 擴充 union 函式以同步將邊權重合併至連通分量的位元 AND 值",
+    "            ri, rj = find(i), find(j)",
+    "            if ri != rj:",
+    "                if rank[ri] < rank[rj]:",
+    "                    ri, rj = rj, ri",
+    "                parent[rj] = ri",
+    "                if rank[ri] == rank[rj]:",
+    "                    rank[ri] += 1",
+    "                comp_and[ri] &= comp_and[rj]  # <- [NEW] 合併兩個連通分量時同步交集兩者的位元 AND 值",
+    "            comp_and[ri] &= w  # <- [NEW] 將目前邊的權重納入所屬連通分量的位元 AND 值",
+    "",
+    "        for a, b, w in edges:  # <- [MOD] 走訪每條帶權邊以建構連通分量與其位元 AND 成本",
+    "            union(a, b, w)",
+    "",
+    "        ans = []",
+    "        for s, t in query:",
+    "            if s == t:",
+    "                ans.append(0)",
+    "            elif find(s) != find(t):  # <- [NEW] 起點與終點屬於不同連通分量時不存在路徑，回傳 -1",
+    "                ans.append(-1)",
+    "            else:",
+    "                ans.append(comp_and[find(s)])  # <- [NEW] 同連通分量內的最小旅途成本即為該分量所有邊權重的位元 AND 值",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumCost(self, n: int, edges: List[List[int]], query: List[List[int]]) -> List[int]:\n        parent = [i for i in range(n)]\n        rank = [0] * n\n        [[new|comp_and = [-1] * n|Track bitwise AND of all edge weights per component (all bits set initially)|維護各連通分量內所有邊權重的位元 AND 值，初始全位元為 1]]\n\n        def find(i: int) -> int:\n            if parent[i] != i:\n                parent[i] = find(parent[i])\n            return parent[i]\n\n        [[mod|def union(i: int, j: int, w: int) -> None:|Extend union to also merge edge weight into the component bitwise AND|擴充 union 函式以同步將邊權重合併至連通分量的位元 AND 值]]\n            ri, rj = find(i), find(j)\n            if ri != rj:\n                if rank[ri] < rank[rj]:\n                    ri, rj = rj, ri\n                parent[rj] = ri\n                if rank[ri] == rank[rj]:\n                    rank[ri] += 1\n                [[new|comp_and[ri] &= comp_and[rj]|Combine bitwise AND values when merging two components|合併兩個連通分量時同步交集兩者的位元 AND 值]]\n            [[new|comp_and[ri] &= w|Include the current edge weight in the component bitwise AND|將目前邊的權重納入所屬連通分量的位元 AND 值]]\n\n        [[mod|for a, b, w in edges:|Process each weighted edge to build connected components and their AND costs|走訪每條帶權邊以建構連通分量與其位元 AND 成本]]\n            union(a, b, w)\n\n        ans = []\n        for s, t in query:\n            if s == t:\n                ans.append(0)\n            [[new|elif find(s) != find(t):|Disconnected vertices have no valid walk, so the answer is -1|起點與終點屬於不同連通分量時不存在路徑，回傳 -1]]\n                ans.append(-1)\n            else:\n                [[new|ans.append(comp_and[find(s)])|Minimum walk cost equals the bitwise AND of all edges in the component|同連通分量內的最小旅途成本即為該分量所有邊權重的位元 AND 值]]\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1,
+            7
+          ],
+          [
+            1,
+            3,
+            7
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "query": [
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            0,
+            2,
+            7
+          ],
+          [
+            0,
+            1,
+            15
+          ],
+          [
+            1,
+            2,
+            6
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "query": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [],
+        "query": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "query": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "query": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            0,
+            1,
+            14
+          ],
+          [
+            0,
+            1,
+            10
+          ],
+          [
+            0,
+            1,
+            6
+          ]
+        ],
+        "query": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        2
+      ]
+    },
+    {
+      "input": {
+        "n": 6,
+        "edges": [
+          [
+            0,
+            1,
+            15
+          ],
+          [
+            1,
+            2,
+            7
+          ],
+          [
+            3,
+            4,
+            12
+          ],
+          [
+            4,
+            5,
+            10
+          ]
+        ],
+        "query": [
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        7,
+        8,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            15
+          ],
+          [
+            1,
+            2,
+            15
+          ],
+          [
+            2,
+            3,
+            1
+          ]
+        ],
+        "query": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            7
+          ],
+          [
+            2,
+            3,
+            11
+          ],
+          [
+            1,
+            2,
+            13
+          ]
+        ],
+        "query": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            0,
+            1,
+            100000
+          ],
+          [
+            1,
+            2,
+            100000
+          ]
+        ],
+        "query": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        100000,
+        100000
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1,
+            31
+          ],
+          [
+            0,
+            2,
+            29
+          ],
+          [
+            0,
+            3,
+            27
+          ],
+          [
+            0,
+            4,
+            23
+          ]
+        ],
+        "query": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            0,
+            1,
+            15
+          ],
+          [
+            1,
+            2,
+            15
+          ],
+          [
+            2,
+            0,
+            4
+          ]
+        ],
+        "query": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": [
+        4,
+        4
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "edges": [
+          [
+            0,
+            1,
+            1023
+          ],
+          [
+            1,
+            2,
+            511
+          ],
+          [
+            2,
+            3,
+            255
+          ],
+          [
+            3,
+            4,
+            0
+          ]
+        ],
+        "query": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 7,
+        "edges": [
+          [
+            0,
+            1,
+            6
+          ],
+          [
+            1,
+            2,
+            14
+          ],
+          [
+            2,
+            0,
+            10
+          ],
+          [
+            3,
+            4,
+            9
+          ],
+          [
+            4,
+            5,
+            11
+          ]
+        ],
+        "query": [
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        2,
+        9,
+        9,
+        -1,
+        -1,
+        -1
+      ]
+    }
+  ]
+}

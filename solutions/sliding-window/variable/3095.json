@@ -1,0 +1,249 @@
+{
+  "problemId": 3095,
+  "titleSlug": "shortest-subarray-with-or-at-least-k-i",
+  "title": "Shortest Subarray With OR at Least K I",
+  "titleZh": "或值至少 K 的最短子陣列 I",
+  "difficulty": "Easy",
+  "rating": 1368.7,
+  "contest": "Biweekly Contest 127",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-subarray-with-or-at-least-k-i/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation",
+    "Sliding Window"
+  ],
+  "patternIds": [
+    "sliding-window/variable"
+  ],
+  "templateVariant": "patterns/sliding-window/variable_3.py",
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列",
+    "k": "子陣列位元 OR 值的目標下限",
+    "left": "滑動視窗的左邊界索引",
+    "right": "滑動視窗的右邊界索引",
+    "curr_or": "目前滑動視窗 [left, right] 內所有元素的位元 OR 結果",
+    "bit_cnt": "長度為 30 的位元計數陣列，記錄視窗內每個二進位位置為 1 的元素個數",
+    "min_len": "目前找到滿足位元 OR 至少為 k 的最短非空子陣列長度",
+    "val": "本次向右擴張納入視窗的元素 nums[right]",
+    "out": "本次向右收縮移出視窗的元素 nums[left]",
+    "b": "二進位位元索引（0 至 29）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求在非負整數陣列 nums 中，找出位元 OR 結果至少為 k 的最短非空連續子陣列長度；若不存在則回傳 -1。由於對非負整數取位元 OR 具有單調不減的性質（擴張右邊界只會讓 OR 值維持不變或變大，收縮左邊界只會維持不變或變小），因此可套用可變長度滑動視窗的「最短有效視窗」模板（variable_3.py）。然而位元 OR 運算不像加法可直接以減法逆運算，故額外維護長度為 30 的位元計數陣列 bit_cnt 與目前的位元 OR 值 curr_or：當右指標 right 擴張時，逐位將 nums[right] 為 1 的位元計數加 1 並置入 curr_or；當滿足 left <= right 且 curr_or >= k 時，先更新最短長度 min_len，再逐位扣除 nums[left] 的位元計數，僅在某位元計數歸零時才從 curr_or 清除該位元，並遞增 left。其中 left <= right 的保護條件可確保 k == 0 時視窗維持非空並正確回傳 1。左右指標各最多走訪陣列一次，且每次僅檢查固定 30 個位元，時間複雜度為 O(n)，空間複雜度為 O(1)。",
+  "entryPoint": "minimumSubarrayLength",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumSubarrayLength(self, nums: List[int], k: int) -> int:",
+    "        left = 0",
+    "        curr_or = 0  # <- [MOD] 改以 curr_or 維護視窗內的位元 OR 結果，取代原本的數值總和",
+    "        bit_cnt = [0] * 30  # <- [NEW] 新增 30 位元的計數陣列 bit_cnt，以便收縮視窗時還原位元 OR 狀態",
+    "        min_len = float(\"inf\")",
+    "",
+    "        for right in range(len(nums)):",
+    "            # expand",
+    "            val = nums[right]",
+    "            for b in range(30):  # <- [MOD] 逐位累加 nums[right] 的 1 位元至 bit_cnt 並同步更新 curr_or",
+    "                if (val >> b) & 1:",
+    "                    bit_cnt[b] += 1",
+    "                    curr_or |= 1 << b",
+    "",
+    "            # shrink while valid & update",
+    "            while left <= right and curr_or >= k:  # <- [MOD] 加上 left <= right 保護條件，確保 k 為 0 時子陣列仍為非空",
+    "                min_len = min(min_len, right + 1 - left)",
+    "                out = nums[left]",
+    "                for b in range(30):  # <- [MOD] 逐位扣除 nums[left] 的位元計數，歸零時從 curr_or 清除該位元",
+    "                    if (out >> b) & 1:",
+    "                        bit_cnt[b] -= 1",
+    "                        if bit_cnt[b] == 0:",
+    "                            curr_or ^= 1 << b",
+    "                left += 1",
+    "",
+    "        return -1 if min_len == float(\"inf\") else int(min_len)  # <- [MOD] 若不存在任何特別子陣列則回傳 -1，而非模板預設的 0"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumSubarrayLength(self, nums: List[int], k: int) -> int:\n        left = 0\n        [[mod|curr_or = 0|Maintain running bitwise OR of the window instead of arithmetic sum|改以 curr_or 維護視窗內的位元 OR 結果，取代原本的數值總和]]\n        [[new|bit_cnt = [0] * 30|Track per-bit occurrence counts across 30 bits to support shrinking|新增 30 位元的計數陣列 bit_cnt，以便收縮視窗時還原位元 OR 狀態]]\n        min_len = float(\"inf\")\n\n        for right in range(len(nums)):\n            # expand\n            val = nums[right]\n            [[mod|for b in range(30):|Accumulate each set bit of nums[right] into bit_cnt and curr_or|逐位累加 nums[right] 的 1 位元至 bit_cnt 並同步更新 curr_or]]\n                if (val >> b) & 1:\n                    bit_cnt[b] += 1\n                    curr_or |= 1 << b\n\n            # shrink while valid & update\n            [[mod|while left <= right and curr_or >= k:|Require left <= right so the subarray remains non-empty when k is 0|加上 left <= right 保護條件，確保 k 為 0 時子陣列仍為非空]]\n                min_len = min(min_len, right + 1 - left)\n                out = nums[left]\n                [[mod|for b in range(30):|Remove nums[left] bits from bit_cnt and clear bit in curr_or when count reaches zero|逐位扣除 nums[left] 的位元計數，歸零時從 curr_or 清除該位元]]\n                    if (out >> b) & 1:\n                        bit_cnt[b] -= 1\n                        if bit_cnt[b] == 0:\n                            curr_or ^= 1 << b\n                left += 1\n\n        [[mod|return -1 if min_len == float(\"inf\") else int(min_len)|Return -1 when no special subarray exists instead of 0|若不存在任何特別子陣列則回傳 -1，而非模板預設的 0]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ],
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          8
+        ],
+        "k": 10
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ],
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "k": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0
+        ],
+        "k": 1
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          5
+        ],
+        "k": 6
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32
+        ],
+        "k": 63
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32
+        ],
+        "k": 64
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          32,
+          0,
+          0,
+          16,
+          8,
+          4,
+          2,
+          1
+        ],
+        "k": 63
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          32,
+          21
+        ],
+        "k": 55
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          2,
+          4,
+          8,
+          0,
+          15
+        ],
+        "k": 15
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          1
+        ],
+        "k": 33
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          50,
+          50,
+          50
+        ],
+        "k": 50
+      },
+      "expected": 1
+    }
+  ]
+}

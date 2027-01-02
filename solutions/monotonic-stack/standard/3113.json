@@ -1,0 +1,224 @@
+{
+  "problemId": 3113,
+  "titleSlug": "find-the-number-of-subarrays-where-boundary-elements-are-maximum",
+  "title": "Find the Number of Subarrays Where Boundary Elements Are Maximum",
+  "titleZh": "邊界元素是最大值的子陣列數目",
+  "difficulty": "Hard",
+  "rating": 2046.3,
+  "contest": "Biweekly Contest 128",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/",
+  "officialTags": [
+    "Array",
+    "Binary Search",
+    "Stack",
+    "Monotonic Stack"
+  ],
+  "patternIds": [
+    "monotonic-stack/standard"
+  ],
+  "templateVariant": "patterns/monotonic-stack/standard_1.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列（對應模板中的 nums）",
+    "stack": "儲存 [數值, 計數] 配對的嚴格遞減單調堆疊，記錄目前尚未被更大元素阻斷的相等元素數量（對應模板中的 stack）",
+    "total": "累計首尾皆為區間最大值的合法子陣列總數",
+    "num": "目前走訪到的陣列元素（對應模板中的 num）"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求計算有多少個子陣列滿足「首尾元素皆等於該子陣列的最大值」。若以右端點 num 為界，所有位於 num 左側且與 num 相等的元素，只要兩者之間沒有任何嚴格大於 num 的元素阻隔，便能各自與目前的 num 配對形成合法子陣列；此外，長度為 1 的子陣列 [num] 本身必定合法。為在線性時間內維護所有可配對的左側元素，我們使用嚴格遞減的單調堆疊（Monotonic Stack），堆疊中每個項目存放 [數值, 計數] 配對。走訪每個元素 num 時，先將堆疊頂端所有嚴格小於 num 的項目彈出，因為這些較小的元素已被 num 阻斷，後續不可能再與右側任何相同數值配對。彈出完成後，若堆疊頂端的數值恰等於 num，代表先前的同值元素與目前的 num 之間完全沒有更大元素，直接將其計數加 1；否則推入新配對 [num, 1]。接著將堆疊頂端的計數累加至 total，即計入所有以目前位置為右端點的合法子陣列（包含自身長度為 1 的子陣列）。每個元素至多進入與彈出堆疊各一次，故時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "numberOfSubarrays",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfSubarrays(self, nums: List[int]) -> int:",
+    "        stack: List[List[int]] = []",
+    "        total = 0",
+    "        for num in nums:",
+    "            while stack and stack[-1][0] < num:  # <- [MOD] 維持嚴格遞減堆疊，彈出所有嚴格小於 num 的元素",
+    "                stack.pop()",
+    "            if stack and stack[-1][0] == num:  # <- [NEW] 若堆疊頂端與 num 相等，表示中間無更大元素，直接累加計數",
+    "                stack[-1][1] += 1",
+    "            else:",
+    "                stack.append([num, 1])  # <- [MOD] 改為推入數值與出現次數的配對，取代模板中的單一元素",
+    "            total += stack[-1][1]  # <- [NEW] 將目前有效相等元素的數量加入總數，涵蓋所有以 num 結尾的合法子陣列",
+    "        return total"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def numberOfSubarrays(self, nums: List[int]) -> int:\n        stack: List[List[int]] = []\n        total = 0\n        for num in nums:\n            [[mod|while stack and stack[-1][0] < num:|Maintain a strictly decreasing stack by popping values smaller than num|維持嚴格遞減堆疊，彈出所有嚴格小於 num 的元素]]\n                stack.pop()\n            [[new|if stack and stack[-1][0] == num:|Merge consecutive valid equal maxima into the top entry count|若堆疊頂端與 num 相等，表示中間無更大元素，直接累加計數]]\n                stack[-1][1] += 1\n            else:\n                [[mod|stack.append([num, 1])|Push value paired with its active equal-element count instead of bare value|改為推入數值與出現次數的配對，取代模板中的單一元素]]\n            [[new|total += stack[-1][1]|Every remaining equal entry on the stack forms a valid subarray ending at num|將目前有效相等元素的數量加入總數，涵蓋所有以 num 結尾的合法子陣列]]\n        return total\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          3,
+          3,
+          2
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          3
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          5,
+          3,
+          1
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          3,
+          1,
+          3,
+          5
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          4,
+          3
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          3,
+          5,
+          6,
+          5,
+          3,
+          5
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1,
+          1000000000,
+          1000000000
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          2,
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          4,
+          2,
+          2,
+          4,
+          4
+        ]
+      },
+      "expected": 13
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          5,
+          2,
+          5,
+          10,
+          5,
+          2,
+          5,
+          10
+        ]
+      },
+      "expected": 14
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "problemId": 3077,
+  "titleSlug": "maximum-strength-of-k-disjoint-subarrays",
+  "title": "Maximum Strength of K Disjoint Subarrays",
+  "titleZh": "K 個不相交子陣列的最大能量值",
+  "difficulty": "Hard",
+  "rating": 2556.5,
+  "contest": "Weekly Contest 388",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-strength-of-k-disjoint-subarrays/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列，元素範圍介於 -10^9 至 10^9",
+    "k": "需選取的不相交非空子陣列個數（正奇數）",
+    "n": "輸入陣列 nums 的長度",
+    "prefix": "長度為 n + 1 的前綴和陣列，prefix[i] 為前 i 個元素總和",
+    "neg_inf": "取代負無窮大的極小整數哨兵值 -(10**30)，確保大數運算精確無誤差",
+    "dp": "上一層（已選取 j - 1 個子陣列）的滾動一維動態規劃狀態陣列",
+    "j": "當前正在決策的第 j 個子陣列編號（1 至 k）",
+    "weight": "第 j 個子陣列的帶號權重，奇數為 +(k - j + 1)、偶數為 -(k - j + 1)",
+    "new_dp": "當前層（已選取 j 個子陣列）的動態規劃狀態陣列",
+    "best_prev": "維護前綴區間內 dp[p] - weight * prefix[p] 的最佳值",
+    "i": "當前考慮的前綴長度（對應元素 nums[i - 1]）",
+    "cand": "以索引 i - 1 作為第 j 個子陣列起點前的狀態候選值",
+    "take": "第 j 個子陣列恰好結束於 nums[i - 1] 時的最大能量值",
+    "skip": "不將 nums[i - 1] 納入第 j 個子陣列時的最大能量值"
+  },
+  "complexity": {
+    "time": "O(n * k)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用前綴和搭配滾動一維動態規劃（O(n * k) 時間、O(n) 空間）。令 dp[j][i] 表示從前 i 個元素中選出 j 個不相交子陣列的最大能量值，第 j 個子陣列的帶號權重為 weight = (k - j + 1) * (1 若 j 為奇數否則 -1)。對於每個位置 i（有效範圍為 j 至 n - k + j，確保前後皆有足夠元素構成 k 個子陣列），轉移分為兩種選擇：略過 nums[i - 1] 得 new_dp[i - 1]，或讓第 j 個子陣列結束於 nums[i - 1] 並從某個邊界 p 開始，貢獻為 dp[p] + weight * (prefix[i] - prefix[p])。將與 p 無關的 weight * prefix[i] 提取出來後，只需在迴圈中以單一變數 best_prev 動態維護 dp[p] - weight * prefix[p] 的最大值，即可將內層轉移由 O(n) 降至 O(1)。此外，由於答案量級可達 10^17 以上、超出 64 位元浮點數的精確整數範圍，演算法全程使用 Python 精確整數哨兵 -(10**30) 而非浮點數負無窮大，最後回傳 dp[n]。",
+  "entryPoint": "maximumStrength",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumStrength(self, nums: List[int], k: int) -> int:",
+    "        n = len(nums)",
+    "        prefix = [0] * (n + 1)",
+    "        for i, num in enumerate(nums):",
+    "            prefix[i + 1] = prefix[i] + num  # <- [NEW] 建構 1 起始前綴和陣列，以 O(1) 計算任意子陣列總和",
+    "",
+    "        neg_inf = -(10**30)  # <- [NEW] 使用精確整數哨兵值，避免大額加權總和產生浮點數精度遺失",
+    "        dp = [0] * (n + 1)",
+    "",
+    "        for j in range(1, k + 1):",
+    "            weight = (k - j + 1) * (1 if j % 2 == 1 else -1)  # <- [NEW] 計算第 j 個子陣列正負交替的帶號權重",
+    "            new_dp = [neg_inf] * (n + 1)",
+    "            best_prev = neg_inf",
+    "            for i in range(j, n - k + j + 1):",
+    "                cand = dp[i - 1] - weight * prefix[i - 1]  # <- [NEW] 提取 prefix[i] 讓 best_prev 以 O(1) 追蹤最佳起始邊界",
+    "                if cand > best_prev:",
+    "                    best_prev = cand",
+    "                take = best_prev + weight * prefix[i]  # <- [NEW] 第 j 個子陣列結束於索引 i - 1 時的最大能量值",
+    "                skip = new_dp[i - 1]",
+    "                new_dp[i] = take if take > skip else skip  # <- [NEW] 在以 i - 1 結尾或略過 nums[i - 1] 兩種轉移間取最大值",
+    "            dp = new_dp",
+    "",
+    "        return dp[n]"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumStrength(self, nums: List[int], k: int) -> int:\n        n = len(nums)\n        prefix = [0] * (n + 1)\n        for i, num in enumerate(nums):\n            [[new|prefix[i + 1] = prefix[i] + num|Build 1-indexed prefix sums to compute any subarray sum in O(1)|建構 1 起始前綴和陣列，以 O(1) 計算任意子陣列總和]]\n\n        [[new|neg_inf = -(10**30)|Use exact integer sentinel to avoid float64 precision loss on large weighted sums|使用精確整數哨兵值，避免大額加權總和產生浮點數精度遺失]]\n        dp = [0] * (n + 1)\n\n        for j in range(1, k + 1):\n            [[new|weight = (k - j + 1) * (1 if j % 2 == 1 else -1)|Compute signed weight of the j-th subarray alternating between positive and negative|計算第 j 個子陣列正負交替的帶號權重]]\n            new_dp = [neg_inf] * (n + 1)\n            best_prev = neg_inf\n            for i in range(j, n - k + j + 1):\n                [[new|cand = dp[i - 1] - weight * prefix[i - 1]|Factor out prefix[i] so best_prev tracks the optimal starting boundary in O(1)|提取 prefix[i] 讓 best_prev 以 O(1) 追蹤最佳起始邊界]]\n                if cand > best_prev:\n                    best_prev = cand\n                [[new|take = best_prev + weight * prefix[i]|Maximum strength when the j-th subarray ends at index i - 1|第 j 個子陣列結束於索引 i - 1 時的最大能量值]]\n                skip = new_dp[i - 1]\n                [[new|new_dp[i] = take if take > skip else skip|Choose the better of ending the j-th subarray at i - 1 or skipping nums[i - 1]|在以 i - 1 結尾或略過 nums[i - 1] 兩種轉移間取最大值]]\n            dp = new_dp\n\n        return dp[n]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          -1,
+          2
+        ],
+        "k": 3
+      },
+      "expected": 22
+    },
+    {
+      "input": {
+        "nums": [
+          12,
+          -2,
+          -2,
+          -2,
+          -2
+        ],
+        "k": 5
+      },
+      "expected": 64
+    },
+    {
+      "input": {
+        "nums": [
+          -1,
+          -2,
+          -3
+        ],
+        "k": 1
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "nums": [
+          7
+        ],
+        "k": 1
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          -1000000000
+        ],
+        "k": 1
+      },
+      "expected": -1000000000
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -1,
+          -4,
+          -2,
+          -3
+        ],
+        "k": 3
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -1,
+          -4,
+          -2,
+          -3
+        ],
+        "k": 5
+      },
+      "expected": -32
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          -1000000000,
+          1000000000,
+          -1000000000,
+          1000000000
+        ],
+        "k": 5
+      },
+      "expected": 15000000000
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1000000000,
+          1,
+          -1000000000,
+          -1000000000,
+          1,
+          1000000000
+        ],
+        "k": 3
+      },
+      "expected": 11000000004
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          -3,
+          2,
+          -1,
+          5,
+          -6,
+          3,
+          -2,
+          4
+        ],
+        "k": 3
+      },
+      "expected": 38
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          -3,
+          2,
+          -1,
+          5,
+          -6,
+          3,
+          -2,
+          4
+        ],
+        "k": 5
+      },
+      "expected": 76
+    },
+    {
+      "input": {
+        "nums": [
+          -10,
+          20,
+          -30,
+          40,
+          -50,
+          60
+        ],
+        "k": 3
+      },
+      "expected": 280
+    },
+    {
+      "input": {
+        "nums": [
+          100,
+          200,
+          -50,
+          -60,
+          300,
+          -10,
+          400
+        ],
+        "k": 1
+      },
+      "expected": 880
+    }
+  ]
+}

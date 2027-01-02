@@ -1,0 +1,285 @@
+{
+  "problemId": 3076,
+  "titleSlug": "shortest-uncommon-substring-in-an-array",
+  "title": "Shortest Uncommon Substring in an Array",
+  "titleZh": "陣列中的最短非公共子字串",
+  "difficulty": "Medium",
+  "rating": 1635.2,
+  "contest": "Weekly Contest 388",
+  "leetcodeUrl": "https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Trie"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "arr": "輸入的非空字串陣列",
+    "freq": "記錄每個子字串出現在多少個不同字串中的計數雜湊表",
+    "word": "目前走訪到的字串",
+    "m": "目前字串 word 的長度",
+    "subs": "目前字串 word 所有不重複子字串組成的集合",
+    "sub": "單一子字串切片",
+    "res": "儲存每個字串對應的最短非公共子字串結果陣列",
+    "best": "目前字串找到的最短且字典序最小的非公共子字串（找不到則為空字串）",
+    "length": "目前枚舉的子字串長度",
+    "candidates": "在目前長度下僅出現於當前字串（freq == 1）的候選子字串陣列"
+  },
+  "complexity": {
+    "time": "O(n * L^3)",
+    "space": "O(n * L^3)"
+  },
+  "summary": "由於輸入規模較小（n <= 100 且單一字串長度 L <= 20），可直接透過集合去重與雜湊表計數解決。首先走訪陣列中的每個字串 word，枚舉其所有子字串並存入集合 subs 去重，避免同一子字串在單一字串內重複出現時被重複計次，再將每個唯一子字串在全域計數器 freq 中的出現次數加 1。接著再次走訪每個字串，依子字串長度由 1 到 m 由短到長搜尋，收集該長度下滿足 freq[sub] == 1 的候選子字串 candidates；一旦找到非空候選，立即取字典序最小者 min(candidates) 作為答案並提前跳出，若皆無符合者則填入空字串。每個字串最多有 O(L^2) 個子字串且切片耗時 O(L)，整體時間與空間複雜度皆為 O(n * L^3)。",
+  "entryPoint": "shortestSubstrings",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def shortestSubstrings(self, arr: List[str]) -> List[str]:",
+    "        freq = Counter()",
+    "        for word in arr:",
+    "            m = len(word)",
+    "            subs = {word[i:j] for i in range(m) for j in range(i + 1, m + 1)}  # <- [NEW] 將目前字串的所有子字串去重，確保重複出現只計次一次",
+    "            for sub in subs:",
+    "                freq[sub] += 1  # <- [NEW] 累計每個子字串出現在多少個不同的字串中",
+    "",
+    "        res: List[str] = []",
+    "        for word in arr:",
+    "            m = len(word)",
+    "            best = \"\"",
+    "            for length in range(1, m + 1):  # <- [NEW] 由短到長枚舉子字串長度，確保首次找到即為最短解答",
+    "                candidates: List[str] = []",
+    "                for i in range(m - length + 1):",
+    "                    sub = word[i:i + length]",
+    "                    if freq[sub] == 1:  # <- [NEW] 僅保留全域出現次數恰好為 1 的唯一子字串",
+    "                        candidates.append(sub)",
+    "                if candidates:",
+    "                    best = min(candidates)  # <- [NEW] 從最短唯一子字串候選中挑選字典序最小者",
+    "                    break",
+    "            res.append(best)",
+    "        return res"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def shortestSubstrings(self, arr: List[str]) -> List[str]:\n        freq = Counter()\n        for word in arr:\n            m = len(word)\n            [[new|subs = {word[i:j] for i in range(m) for j in range(i + 1, m + 1)}|Deduplicate all substrings of the current string so repeated occurrences count once|將目前字串的所有子字串去重，確保重複出現只計次一次]]\n            for sub in subs:\n                [[new|freq[sub] += 1|Count how many distinct strings in arr contain each substring|累計每個子字串出現在多少個不同的字串中]]\n\n        res: List[str] = []\n        for word in arr:\n            m = len(word)\n            best = \"\"\n            [[new|for length in range(1, m + 1):|Search by increasing length so the first match is guaranteed shortest|由短到長枚舉子字串長度，確保首次找到即為最短解答]]\n                candidates: List[str] = []\n                for i in range(m - length + 1):\n                    sub = word[i:i + length]\n                    [[new|if freq[sub] == 1:|Keep only substrings that appear exclusively in the current string|僅保留全域出現次數恰好為 1 的唯一子字串]]\n                        candidates.append(sub)\n                if candidates:\n                    [[new|best = min(candidates)|Pick the lexicographically smallest candidate among shortest unique substrings|從最短唯一子字串候選中挑選字典序最小者]]\n                    break\n            res.append(best)\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "arr": [
+          "cab",
+          "ad",
+          "bad",
+          "c"
+        ]
+      },
+      "expected": [
+        "ab",
+        "",
+        "ba",
+        ""
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "abc",
+          "bcd",
+          "abcd"
+        ]
+      },
+      "expected": [
+        "",
+        "",
+        "abcd"
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "ababab",
+          "a",
+          "b",
+          "ba"
+        ]
+      },
+      "expected": [
+        "ab",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "aaaa",
+          "bb"
+        ]
+      },
+      "expected": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "abc",
+          "abc",
+          "abc"
+        ]
+      },
+      "expected": [
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "a",
+          "b",
+          "a"
+        ]
+      },
+      "expected": [
+        "",
+        "b",
+        ""
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "zyx",
+          "y"
+        ]
+      },
+      "expected": [
+        "x",
+        ""
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "dcba",
+          "d",
+          "c",
+          "b",
+          "a"
+        ]
+      },
+      "expected": [
+        "ba",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "gfnt",
+          "xn",
+          "mdz",
+          "yfmr",
+          "fi",
+          "wwncn",
+          "hkdy"
+        ]
+      },
+      "expected": [
+        "g",
+        "x",
+        "z",
+        "r",
+        "i",
+        "c",
+        "h"
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "a",
+          "ab",
+          "abc",
+          "abcd"
+        ]
+      },
+      "expected": [
+        "",
+        "",
+        "",
+        "d"
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "ab",
+          "bc",
+          "cd",
+          "abc",
+          "bcd",
+          "abcd"
+        ]
+      },
+      "expected": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "abcd"
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "aaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaab"
+        ]
+      },
+      "expected": [
+        "aaaaaaaaaaaaaaaaaaaa",
+        "b"
+      ]
+    },
+    {
+      "input": {
+        "arr": [
+          "racecar",
+          "car",
+          "race"
+        ]
+      },
+      "expected": [
+        "ec",
+        "",
+        ""
+      ]
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "problemId": 3086,
+  "titleSlug": "minimum-moves-to-pick-k-ones",
+  "title": "Minimum Moves to Pick K Ones",
+  "titleZh": "拾起 K 個 1 需要的最少行動次數",
+  "difficulty": "Hard",
+  "rating": 2672.8,
+  "contest": "Weekly Contest 389",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-moves-to-pick-k-ones/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sliding Window",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的二元陣列",
+    "k": "需要拾起的 1 的總數量",
+    "maxChanges": "最多可將 0 改為 1 的操作次數",
+    "pos": "記錄陣列中所有 1 的索引串列",
+    "max_consec": "陣列中最長連續 1 的長度",
+    "cur": "走訪陣列時目前累計的連續 1 長度",
+    "c": "從站立點與其左右相鄰位置可免費或以 1 步取得的 1 個數上限",
+    "size": "用完所有建立操作後仍須靠相鄰交換收集的既有 1 個數",
+    "prefix": "pos 索引串列的前綴和陣列",
+    "min_dist": "長度為 size 的連續 1 視窗到中位數的最小距離總和",
+    "left": "滑動視窗在 pos 中的左端索引",
+    "right": "滑動視窗在 pos 中的右端開區間索引",
+    "mid": "滑動視窗在 pos 中的中位數索引",
+    "median": "滑動視窗中位數對應的原陣列索引位置",
+    "left_cost": "視窗左半部所有 1 移動到中位數的距離總和",
+    "right_cost": "視窗右半部所有 1 移動到中位數的距離總和",
+    "dist": "目前視窗內所有 1 移動到中位數的總距離"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題採用貪心分類搭配滑動視窗與前綴和中位數定理。固定站立位置後，腳下的 1 成本為 0，左右相鄰的 1 成本為 1，利用建立操作在相鄰位置產生 1 再交換過來的成本固定為 2，而距離大於等於 2 的既有 1 則需要等於距離的交換次數。先一次走訪 nums 收集所有 1 的索引至 pos，並求出最長連續 1 的長度 max_consec。令 c = min(k, max_consec, 3)，代表僅靠起點與左右鄰居最多能取得 c 個成本小於 2 的 1（花費 max(0, c - 1) 步）。若 c + maxChanges >= k，其餘 k - c 個 1 皆直接以每次 2 步的建立加交換取得即為最佳解，直接回傳 max(0, c - 1) + 2 * (k - c)。否則必須耗盡全部 maxChanges 次建立操作（花費 2 * maxChanges 步），並從 pos 中挑選 size = k - maxChanges 個既有 1 進行移動；以長度為 size 的滑動視窗枚舉 pos 的連續子陣列，根據中位數性質將站立位置設為視窗中位數 median = pos[mid] 可最小化距離總和，並透過前綴和 prefix 在 O(1) 時間內算出左右兩側移動成本，取最小值加上 2 * maxChanges 即為答案。整體時間與空間複雜度皆為 O(n)。",
+  "entryPoint": "minimumMoves",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumMoves(self, nums: List[int], k: int, maxChanges: int) -> int:",
+    "        pos: List[int] = []",
+    "        max_consec = 0",
+    "        cur = 0",
+    "        for i, val in enumerate(nums):",
+    "            if val == 1:",
+    "                pos.append(i)",
+    "                cur += 1",
+    "                if cur > max_consec:",
+    "                    max_consec = cur",
+    "            else:",
+    "                cur = 0",
+    "",
+    "        c = min(k, max_consec, 3)  # <- [NEW] 最多可從起點與左右相鄰位置取得 3 個成本小於 2 的 1",
+    "        if c + maxChanges >= k:",
+    "            return max(0, c - 1) + 2 * (k - c)  # <- [NEW] 成本小於 2 的 1 加上建立操作已足夠，直接回傳最少步數",
+    "",
+    "        size = k - maxChanges  # <- [NEW] 建立操作全數用盡後，仍須從既有 1 中滑動視窗選取的個數",
+    "        prefix = [0] * (len(pos) + 1)",
+    "        for i, p in enumerate(pos):",
+    "            prefix[i + 1] = prefix[i] + p  # <- [NEW] 建構 1 索引位置的前綴和以在 O(1) 計算視窗距離總和",
+    "",
+    "        min_dist = float(\"inf\")",
+    "        for left in range(len(pos) - size + 1):",
+    "            right = left + size",
+    "            mid = left + size // 2",
+    "            median = pos[mid]  # <- [NEW] 以視窗中位數作為站立索引可使所有 1 移動距離總和最小",
+    "            left_cost = median * (mid - left) - (prefix[mid] - prefix[left])",
+    "            right_cost = (prefix[right] - prefix[mid]) - median * (right - mid)",
+    "            dist = left_cost + right_cost",
+    "            if dist < min_dist:",
+    "                min_dist = dist",
+    "",
+    "        return int(min_dist) + 2 * maxChanges  # <- [NEW] 加上所有建立並相鄰交換所需的 2 * maxChanges 次操作"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumMoves(self, nums: List[int], k: int, maxChanges: int) -> int:\n        pos: List[int] = []\n        max_consec = 0\n        cur = 0\n        for i, val in enumerate(nums):\n            if val == 1:\n                pos.append(i)\n                cur += 1\n                if cur > max_consec:\n                    max_consec = cur\n            else:\n                cur = 0\n\n        [[new|c = min(k, max_consec, 3)|At most 3 ones can be picked with cost under 2 from the start index and its immediate neighbors|最多可從起點與左右相鄰位置取得 3 個成本小於 2 的 1]]\n        if c + maxChanges >= k:\n            [[new|return max(0, c - 1) + 2 * (k - c)|Cheap local ones plus created ones suffice, so return the minimum moves directly|成本小於 2 的 1 加上建立操作已足夠，直接回傳最少步數]]\n\n        [[new|size = k - maxChanges|Number of existing ones to gather via sliding window after using all changes|建立操作全數用盡後，仍須從既有 1 中滑動視窗選取的個數]]\n        prefix = [0] * (len(pos) + 1)\n        for i, p in enumerate(pos):\n            [[new|prefix[i + 1] = prefix[i] + p|Build prefix sums of one-indices to compute window distance sums in O(1)|建構 1 索引位置的前綴和以在 O(1) 計算視窗距離總和]]\n\n        min_dist = float(\"inf\")\n        for left in range(len(pos) - size + 1):\n            right = left + size\n            mid = left + size // 2\n            [[new|median = pos[mid]|Standing at the window median minimizes the total move distance of all ones in the window|以視窗中位數作為站立索引可使所有 1 移動距離總和最小]]\n            left_cost = median * (mid - left) - (prefix[mid] - prefix[left])\n            right_cost = (prefix[right] - prefix[mid]) - median * (right - mid)\n            dist = left_cost + right_cost\n            if dist < min_dist:\n                min_dist = dist\n\n        [[new|return int(min_dist) + 2 * maxChanges|Add 2 * maxChanges moves for all created ones swapped from an adjacent index|加上所有建立並相鄰交換所需的 2 * maxChanges 次操作]]",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "k": 3,
+        "maxChanges": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "k": 2,
+        "maxChanges": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0
+        ],
+        "k": 1,
+        "maxChanges": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          0
+        ],
+        "k": 1,
+        "maxChanges": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "k": 4,
+        "maxChanges": 3
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "k": 2,
+        "maxChanges": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "k": 3,
+        "maxChanges": 0
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "k": 5,
+        "maxChanges": 2
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          1
+        ],
+        "k": 2,
+        "maxChanges": 0
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          1
+        ],
+        "k": 3,
+        "maxChanges": 1
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "k": 3,
+        "maxChanges": 0
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "k": 4,
+        "maxChanges": 0
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "k": 6,
+        "maxChanges": 2
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "k": 6,
+        "maxChanges": 0
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "k": 2,
+        "maxChanges": 0
+      },
+      "expected": 7
+    }
+  ]
+}
