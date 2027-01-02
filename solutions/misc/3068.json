@@ -1,0 +1,426 @@
+{
+  "problemId": 3068,
+  "titleSlug": "find-the-maximum-sum-of-node-values",
+  "title": "Find the Maximum Sum of Node Values",
+  "titleZh": "最大節點價值之和",
+  "difficulty": "Hard",
+  "rating": 2267.7,
+  "contest": "Biweekly Contest 125",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-maximum-sum-of-node-values/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Greedy",
+    "Bit Manipulation",
+    "Tree",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "各節點的初始價值陣列",
+    "k": "每次操作對節點價值執行的互斥或常數",
+    "edges": "樹的無向邊串列，因圖連通故任意偶數個節點皆可同時翻轉",
+    "total": "貪婪選取每個節點原值與互斥或值之較大者後的總和",
+    "flipped_count": "執行互斥或運算後數值嚴格變大的節點個數",
+    "min_diff": "所有節點在原值與互斥或值之間的最小絕對差值",
+    "num": "目前走訪的節點原始價值",
+    "xored": "目前節點價值與 k 執行互斥或後的結果",
+    "diff": "目前節點翻轉與不翻轉之間的絕對差值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "採用 O(n) 時間、O(1) 空間的互斥或奇偶性貪婪演算法。由於題目給定的是一棵連通的無向樹，對任意兩個節點之間唯一路徑上的每條邊各執行一次操作時，所有中間節點都會被互斥或兩次而還原，只有兩端點實際被互斥或一次；因此我們可以對樹中任意偶數個節點同時執行互斥或 k。走訪每個節點時，貪婪累加 max(num, num ^ k) 至 total，以 flipped_count 統計滿足 (num ^ k) > num 的節點數量，並以 min_diff 維護所有節點 abs(num - (num ^ k)) 的最小值。若最後 flipped_count 為偶數，直接回傳 total；若為奇數，則必須放棄一個原本翻轉的節點或額外翻轉一個未翻轉的節點，最小代價恰好為 min_diff，回傳 total - min_diff。",
+  "entryPoint": "maximumValueSum",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumValueSum(self, nums: List[int], k: int, edges: List[List[int]]) -> int:",
+    "        total = 0",
+    "        flipped_count = 0",
+    "        min_diff = abs(nums[0] - (nums[0] ^ k))",
+    "",
+    "        for num in nums:",
+    "            xored = num ^ k  # <- [NEW] 計算目前節點價值與 k 執行互斥或後的數值",
+    "            if xored > num:  # <- [NEW] 若互斥或後數值更大則貪婪取用並累計翻轉次數",
+    "                total += xored",
+    "                flipped_count += 1",
+    "            else:",
+    "                total += num",
+    "            diff = abs(num - xored)",
+    "            if diff < min_diff:",
+    "                min_diff = diff  # <- [NEW] 記錄最小的翻轉或還原代價以備奇數次翻轉時調整",
+    "",
+    "        if flipped_count % 2 == 1:  # <- [NEW] 連通樹上僅能對偶數個節點執行互斥或，奇數時須扣除最小代價",
+    "            return total - min_diff  # <- [NEW] 翻轉個數為奇數時扣除最小差值後回傳最大總和",
+    "        return total"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumValueSum(self, nums: List[int], k: int, edges: List[List[int]]) -> int:\n        total = 0\n        flipped_count = 0\n        min_diff = abs(nums[0] - (nums[0] ^ k))\n\n        for num in nums:\n            [[new|xored = num ^ k|Compute the node value after XORing with k|計算目前節點價值與 k 執行互斥或後的數值]]\n            [[new|if xored > num:|Greedily take the XORed value whenever it increases the sum and count the flip|若互斥或後數值更大則貪婪取用並累計翻轉次數]]\n                total += xored\n                flipped_count += 1\n            else:\n                total += num\n            diff = abs(num - xored)\n            if diff < min_diff:\n                [[new|min_diff = diff|Track the smallest flip-or-unflip penalty to fix odd parity if needed|記錄最小的翻轉或還原代價以備奇數次翻轉時調整]]\n\n        [[new|if flipped_count % 2 == 1:|Only an even number of nodes can be XORed on a connected tree|連通樹上僅能對偶數個節點執行互斥或，奇數時須扣除最小代價]]\n            [[new|return total - min_diff|Subtract the minimum parity-adjustment penalty when flipped_count is odd|翻轉個數為奇數時扣除最小差值後回傳最大總和]]\n        return total\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          1
+        ],
+        "k": 3,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          3
+        ],
+        "k": 7,
+        "edges": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "k": 3,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          5
+        ],
+        "k": 6,
+        "edges": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          7
+        ],
+        "k": 3,
+        "edges": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0
+        ],
+        "k": 1000000000,
+        "edges": [
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "expected": 2000000000
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          3,
+          2
+        ],
+        "k": 5,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          7,
+          7,
+          7,
+          1
+        ],
+        "k": 3,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 25
+    },
+    {
+      "input": {
+        "nums": [
+          24,
+          78,
+          1,
+          97,
+          44
+        ],
+        "k": 6,
+        "edges": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 260
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1000000000,
+          1000000000,
+          1000000000
+        ],
+        "k": 1000000000,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 4000000000
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          0,
+          500000000,
+          123456789
+        ],
+        "k": 536870912,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "expected": 2697198613
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "k": 1,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": 17
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          5
+        ],
+        "k": 6,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "expected": 21
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "k": 25,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "expected": 316
+    }
+  ]
+}
