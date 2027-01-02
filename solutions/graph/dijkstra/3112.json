@@ -1,0 +1,471 @@
+{
+  "problemId": 3112,
+  "titleSlug": "minimum-time-to-visit-disappearing-nodes",
+  "title": "Minimum Time to Visit Disappearing Nodes",
+  "titleZh": "訪問消失節點的最少時間",
+  "difficulty": "Medium",
+  "rating": 1757.0,
+  "contest": "Biweekly Contest 128",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-time-to-visit-disappearing-nodes/",
+  "officialTags": [
+    "Array",
+    "Graph Theory",
+    "Heap (Priority Queue)",
+    "Shortest Path"
+  ],
+  "patternIds": [
+    "graph/dijkstra"
+  ],
+  "templateVariant": "patterns/graph/dijkstra_1.py",
+  "variableMapping": {
+    "n": "無向圖中的節點總數（編號 0 至 n - 1）",
+    "edges": "輸入的邊清單，每筆 [u, v, length] 表示節點 u 與 v 之間耗時 length 的無向邊",
+    "disappear": "各節點的消失時間陣列，抵達節點 i 的時間必須嚴格小於 disappear[i]",
+    "graph": "無向加權鄰接串列，graph[u] 儲存 (相鄰節點, 邊權重) 元組，對應模板中的 graph",
+    "u": "無向邊的其中一端節點編號",
+    "v": "無向邊的另一端節點編號",
+    "length": "該條無向邊的通行耗時",
+    "min_dist": "從起點 0 抵達各節點的最短有效時間陣列，初始為 math.inf，對應模板中的 min_dist",
+    "heap": "最小堆積，儲存 (目前抵達時間, 節點編號)，對應模板中的 heap",
+    "prev_dist": "從最小堆積彈出的當前節點抵達時間，對應模板中的 prev_dist",
+    "node": "目前正在展開鄰邊的節點編號，對應模板中的 node",
+    "next_node": "與當前節點相鄰的下一個節點編號，對應模板中的 next_node",
+    "dist": "從 node 移動至 next_node 的單邊耗時，對應模板中的 dist",
+    "new_dist": "經由 node 抵達 next_node 的候選總時間 prev_dist + dist"
+  },
+  "complexity": {
+    "time": "O((n + m) log n)",
+    "space": "O(n + m)"
+  },
+  "summary": "本題給予一張含 n 個節點與 m 條正權重邊的無向圖（可能不連通、含平行邊與自環），且每個節點 i 會在時間 disappear[i] 消失，求從節點 0 出發於消失前抵達各節點的最少時間。由於所有邊權重皆為正整數，且任何合法最短路徑的前綴也必然嚴格早於沿途各節點的消失時間，因此可直接套用 Dijkstra 演算法模板（patterns/graph/dijkstra_1.py）。實作上先依 edges 建立無向加權鄰接串列 graph（平行邊與自環皆可自然處理），並以 min_dist 記錄各節點的最短抵達時間、以最小堆積 heap 依時間由小到大走訪。從 heap 彈出 (prev_dist, node) 後，若 min_dist[node] < prev_dist 則跳過過時狀態；走訪鄰邊 (next_node, dist) 時計算 new_dist = prev_dist + dist，僅當 new_dist < disappear[next_node] 且 min_dist[next_node] > new_dist 時才鬆弛更新 min_dist[next_node] 並推入堆積。最後將仍為 math.inf 的無法抵達節點轉為 -1 後回傳。時間複雜度為 O((n + m) log n)，空間複雜度為 O(n + m)。",
+  "entryPoint": "minimumTime",
+  "devPreview": [
+    "import heapq",
+    "import math",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumTime(self, n: int, edges: List[List[int]], disappear: List[int]) -> List[int]:",
+    "        graph = [[] for _ in range(n)]  # <- [NEW] 依 edges 建立無向加權鄰接串列（自然處理平行邊與自環）",
+    "        for u, v, length in edges:",
+    "            graph[u].append((v, length))",
+    "            graph[v].append((u, length))",
+    "",
+    "        min_dist = [math.inf] * n",
+    "        min_dist[0] = 0",
+    "        heap = [(0, 0)]",
+    "",
+    "        while heap:",
+    "            prev_dist, node = heapq.heappop(heap)",
+    "            if min_dist[node] < prev_dist:",
+    "                continue",
+    "            for next_node, dist in graph[node]:",
+    "                new_dist = prev_dist + dist",
+    "                if new_dist < disappear[next_node] and min_dist[next_node] > new_dist:  # <- [MOD] 僅在抵達時間嚴格小於 disappear[next_node] 時才鬆弛並更新最短時間",
+    "                    min_dist[next_node] = new_dist",
+    "                    heapq.heappush(heap, (new_dist, next_node))",
+    "",
+    "        return [d if d < math.inf else -1 for d in min_dist]  # <- [MOD] 將無法抵達的無限大距離轉換為 -1 後回傳"
+  ],
+  "annotatedCode": "import heapq\nimport math\nfrom typing import List\n\n\nclass Solution:\n    def minimumTime(self, n: int, edges: List[List[int]], disappear: List[int]) -> List[int]:\n        [[new|graph = [[] for _ in range(n)]|Build undirected weighted adjacency list from edges (handles parallel edges and self-loops)|依 edges 建立無向加權鄰接串列（自然處理平行邊與自環）]]\n        for u, v, length in edges:\n            graph[u].append((v, length))\n            graph[v].append((u, length))\n\n        min_dist = [math.inf] * n\n        min_dist[0] = 0\n        heap = [(0, 0)]\n\n        while heap:\n            prev_dist, node = heapq.heappop(heap)\n            if min_dist[node] < prev_dist:\n                continue\n            for next_node, dist in graph[node]:\n                new_dist = prev_dist + dist\n                [[mod|if new_dist < disappear[next_node] and min_dist[next_node] > new_dist:|Relax neighbor only if arriving strictly before disappear[next_node]|僅在抵達時間嚴格小於 disappear[next_node] 時才鬆弛並更新最短時間]]\n                    min_dist[next_node] = new_dist\n                    heapq.heappush(heap, (new_dist, next_node))\n\n        [[mod|return [d if d < math.inf else -1 for d in min_dist]|Convert unreachable infinite distances to -1 before returning|將無法抵達的無限大距離轉換為 -1 後回傳]]\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            4
+          ]
+        ],
+        "disappear": [
+          1,
+          1,
+          5
+        ]
+      },
+      "expected": [
+        0,
+        -1,
+        4
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            4
+          ]
+        ],
+        "disappear": [
+          1,
+          3,
+          5
+        ]
+      },
+      "expected": [
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "disappear": [
+          1,
+          1
+        ]
+      },
+      "expected": [
+        0,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": [],
+        "disappear": [
+          1
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 1,
+        "edges": [
+          [
+            0,
+            0,
+            5
+          ]
+        ],
+        "disappear": [
+          2
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            0,
+            1,
+            10
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            1,
+            0,
+            7
+          ]
+        ],
+        "disappear": [
+          1,
+          4
+        ]
+      },
+      "expected": [
+        0,
+        3
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "edges": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            0,
+            1,
+            3
+          ]
+        ],
+        "disappear": [
+          1,
+          3
+        ]
+      },
+      "expected": [
+        0,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            2,
+            3,
+            1
+          ]
+        ],
+        "disappear": [
+          1,
+          3,
+          10,
+          10
+        ]
+      },
+      "expected": [
+        0,
+        2,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            3,
+            1
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            2
+          ]
+        ],
+        "disappear": [
+          1,
+          2,
+          4,
+          6
+        ]
+      },
+      "expected": [
+        0,
+        -1,
+        3,
+        5
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2,
+            3,
+            2
+          ]
+        ],
+        "disappear": [
+          1,
+          3,
+          5,
+          7
+        ]
+      },
+      "expected": [
+        0,
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2,
+            3,
+            2
+          ]
+        ],
+        "disappear": [
+          1,
+          3,
+          4,
+          10
+        ]
+      },
+      "expected": [
+        0,
+        2,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "edges": [
+          [
+            0,
+            1,
+            5
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            1,
+            3,
+            2
+          ]
+        ],
+        "disappear": [
+          1,
+          3,
+          2,
+          5
+        ]
+      },
+      "expected": [
+        0,
+        2,
+        1,
+        4
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [],
+        "disappear": [
+          5,
+          5,
+          5
+        ]
+      },
+      "expected": [
+        0,
+        -1,
+        -1
+      ]
+    },
+    {
+      "input": {
+        "n": 3,
+        "edges": [
+          [
+            0,
+            1,
+            100000
+          ],
+          [
+            1,
+            2,
+            100000
+          ],
+          [
+            0,
+            2,
+            99999
+          ]
+        ],
+        "disappear": [
+          1,
+          100000,
+          100000
+        ]
+      },
+      "expected": [
+        0,
+        -1,
+        99999
+      ]
+    }
+  ]
+}

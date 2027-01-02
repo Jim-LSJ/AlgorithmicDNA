@@ -1,0 +1,386 @@
+{
+  "problemId": 3111,
+  "titleSlug": "minimum-rectangles-to-cover-points",
+  "title": "Minimum Rectangles to Cover Points",
+  "titleZh": "覆蓋所有點的最少矩形數目",
+  "difficulty": "Medium",
+  "rating": 1401.3,
+  "contest": "Biweekly Contest 128",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-rectangles-to-cover-points/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "points": "輸入的二維座標點陣列，每個元素為 [xi, yi]",
+    "w": "每個矩形在 x 軸方向所允許的最大寬度",
+    "xs": "將所有點的 x 座標擷取並依非遞減順序排序後的串列",
+    "cover_end": "目前最後一個矩形在 x 軸上所能覆蓋的最右端點（初始為 -1，確保第一個 x >= 0 會觸發新矩形）",
+    "count": "覆蓋所有點所需的最少矩形數量"
+  },
+  "complexity": {
+    "time": "O(n log n)",
+    "space": "O(n)"
+  },
+  "summary": "採用排序結合貪婪（Sorting + Greedy）演算法。由於每個矩形的高度 y2 不受限制，所有點的 y 座標皆不影響覆蓋結果，問題可簡化為一維數線上的區間覆蓋：用最少個寬度為 w 的閉區間 [x1, x1 + w] 覆蓋所有點的 x 座標。先擷取並排序所有點的 x 座標為 xs，並維護目前矩形可覆蓋的最右邊界 cover_end（初始值為 -1）與矩形計數 count。由左至右走訪每個 x，若 x > cover_end，表示該點尚未被覆蓋，貪婪地以 x 作為新矩形的左端點，將 count 加 1 並更新 cover_end = x + w。時間複雜度為 O(n log n)，空間複雜度為 O(n)。",
+  "entryPoint": "minRectanglesToCoverPoints",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minRectanglesToCoverPoints(self, points: List[List[int]], w: int) -> int:",
+    "        xs = sorted(p[0] for p in points)  # <- [NEW] 因矩形高度不受限制，y 座標不影響覆蓋範圍，僅需擷取並排序所有 x 座標",
+    "        cover_end = -1",
+    "        count = 0",
+    "        for x in xs:",
+    "            if x > cover_end:  # <- [NEW] 當目前的 x 座標超出目前矩形所能覆蓋的最右邊界時，開啟一個新矩形",
+    "                count += 1",
+    "                cover_end = x + w  # <- [NEW] 貪婪地將新矩形的左邊界設於 x，使其向右覆蓋至 x + w",
+    "        return count"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minRectanglesToCoverPoints(self, points: List[List[int]], w: int) -> int:\n        [[new|xs = sorted(p[0] for p in points)|Extract and sort x-coordinates since rectangle height is unconstrained and y-values do not affect coverage|因矩形高度不受限制，y 座標不影響覆蓋範圍，僅需擷取並排序所有 x 座標]]\n        cover_end = -1\n        count = 0\n        for x in xs:\n            [[new|if x > cover_end:|Start a new rectangle whenever the current x-coordinate lies beyond the rightmost covered boundary|當目前的 x 座標超出目前矩形所能覆蓋的最右邊界時，開啟一個新矩形]]\n                count += 1\n                [[new|cover_end = x + w|Greedily place the new rectangle starting at x so it covers [x, x + w]|貪婪地將新矩形的左邊界設於 x，使其向右覆蓋至 x + w]]\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "points": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            6
+          ]
+        ],
+        "w": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ]
+        ],
+        "w": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "points": [
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "w": 0
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ]
+        ],
+        "w": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1000000000,
+            1000000000
+          ]
+        ],
+        "w": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "points": [
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            100
+          ],
+          [
+            5,
+            999999999
+          ]
+        ],
+        "w": 0
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            7,
+            9
+          ]
+        ],
+        "w": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "w": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1000000000,
+            500
+          ],
+          [
+            500000000,
+            1000000000
+          ]
+        ],
+        "w": 1000000000
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1000000000,
+            0
+          ],
+          [
+            999999995,
+            1
+          ],
+          [
+            999999990,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "w": 5
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "points": [
+          [
+            10,
+            1
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "w": 0
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "points": [
+          [
+            100,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            101,
+            5
+          ],
+          [
+            105,
+            6
+          ]
+        ],
+        "w": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            10
+          ],
+          [
+            0,
+            20
+          ],
+          [
+            1,
+            30
+          ],
+          [
+            2,
+            40
+          ]
+        ],
+        "w": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "points": [
+          [
+            10,
+            0
+          ],
+          [
+            15,
+            1
+          ],
+          [
+            20,
+            2
+          ],
+          [
+            25,
+            3
+          ],
+          [
+            30,
+            4
+          ]
+        ],
+        "w": 5
+      },
+      "expected": 3
+    }
+  ]
+}
