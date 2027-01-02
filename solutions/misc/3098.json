@@ -1,0 +1,265 @@
+{
+  "problemId": 3098,
+  "titleSlug": "find-the-sum-of-subsequence-powers",
+  "title": "Find the Sum of Subsequence Powers",
+  "titleZh": "求出所有子序列的能量和",
+  "difficulty": "Hard",
+  "rating": 2552.5,
+  "contest": "Biweekly Contest 127",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-sum-of-subsequence-powers/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Sorting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列",
+    "k": "目標子序列的固定長度",
+    "MOD": "取模常數 10^9 + 7",
+    "arr": "由小到大排序後的陣列副本",
+    "n": "陣列長度",
+    "max_gap": "長度為 k 的子序列可能達到的最大相鄰差值上界",
+    "diffs": "排序後的所有可行正差值門檻清單",
+    "ans": "所有長度為 k 的子序列能量總和（對 MOD 取模）",
+    "prev_d": "前一個計算過的差值門檻",
+    "d": "當前枚舉的最小差值門檻",
+    "limit": "雙指標求得每個位置前可合法銜接的前驅索引上界陣列",
+    "p": "尋找合法前驅區間的雙指標",
+    "dp": "當前子序列長度下以各索引結尾的合法子序列數量陣列",
+    "pref": "上一層 dp 陣列的前綴和，用於快速累計合法前驅總數",
+    "ways": "所有相鄰差值皆至少為 d 且長度為 k 的子序列總數"
+  },
+  "complexity": {
+    "time": "O(n^3 * k)",
+    "space": "O(n^2)"
+  },
+  "summary": "採用排序搭配尾端求和恆等式與前綴和優化的動態規劃（Sorting + Tail-Sum Identity + Prefix-Sum DP）。子序列中任兩元素的最小絕對差與順序無關，因此先將陣列排序，使最小差值必定出現在排序後子序列的相鄰元素之間。接著利用尾端求和恆等式，將所有子序列的最小差值總和改寫為各正差值區間 (d - prev_d) 乘以「所有相鄰差值皆至少為 d 的長度 k 子序列個數」之累加。對每個可行門檻 d，先以雙指標在 O(n) 時間內求出每個索引 i 的合法前驅索引上界 limit[i]，再從長度 2 遞推至 k，每一層利用前綴和 pref 以 O(n) 完成狀態轉移。最多有 O(n^2) 個相異差值門檻，總時間複雜度為 O(n^3 * k)，空間複雜度為 O(n^2)。",
+  "entryPoint": "sumOfPowers",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def sumOfPowers(self, nums: List[int], k: int) -> int:",
+    "        MOD = 10 ** 9 + 7",
+    "        arr = sorted(nums)  # <- [NEW] 排序陣列使子序列的最小差值僅出現在相鄰元素之間",
+    "        n = len(arr)",
+    "        max_gap = (arr[-1] - arr[0]) // (k - 1)",
+    "        diffs = sorted({arr[j] - arr[i] for i in range(n) for j in range(i + 1, n) if 0 < arr[j] - arr[i] <= max_gap})  # <- [NEW] 收集所有可行的正差值門檻作為候選最小差值",
+    "        ans = 0",
+    "        prev_d = 0",
+    "        for d in diffs:",
+    "            limit = [0] * n",
+    "            p = 0",
+    "            for i in range(n):",
+    "                while p < i and arr[i] - arr[p] >= d:",
+    "                    p += 1",
+    "                limit[i] = p  # <- [NEW] 以雙指標記錄每個位置前可合法銜接的前驅索引上界",
+    "            dp = [1] * n",
+    "            for _ in range(2, k + 1):",
+    "                pref = [0] * (n + 1)",
+    "                for i in range(n):",
+    "                    pref[i + 1] = (pref[i] + dp[i]) % MOD",
+    "                dp = [pref[lim] for lim in limit]  # <- [NEW] 透過前綴和將長度遞增的狀態轉移簡化為單次查表",
+    "            ways = sum(dp) % MOD",
+    "            if ways == 0:",
+    "                break",
+    "            ans = (ans + (d - prev_d) * ways) % MOD  # <- [NEW] 利用尾端求和恆等式累加每個差值區間的貢獻",
+    "            prev_d = d",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def sumOfPowers(self, nums: List[int], k: int) -> int:\n        MOD = 10 ** 9 + 7\n        [[new|arr = sorted(nums)|Sort array so minimum subsequence gap occurs between adjacent elements|排序陣列使子序列的最小差值僅出現在相鄰元素之間]]\n        n = len(arr)\n        max_gap = (arr[-1] - arr[0]) // (k - 1)\n        [[new|diffs = sorted({arr[j] - arr[i] for i in range(n) for j in range(i + 1, n) if 0 < arr[j] - arr[i] <= max_gap})|Collect feasible positive pairwise gaps as candidate thresholds|收集所有可行的正差值門檻作為候選最小差值]]\n        ans = 0\n        prev_d = 0\n        for d in diffs:\n            limit = [0] * n\n            p = 0\n            for i in range(n):\n                while p < i and arr[i] - arr[p] >= d:\n                    p += 1\n                [[new|limit[i] = p|Record exclusive upper bound of valid predecessors via two pointers|以雙指標記錄每個位置前可合法銜接的前驅索引上界]]\n            dp = [1] * n\n            for _ in range(2, k + 1):\n                pref = [0] * (n + 1)\n                for i in range(n):\n                    pref[i + 1] = (pref[i] + dp[i]) % MOD\n                [[new|dp = [pref[lim] for lim in limit]|Advance subsequence length using prefix sums of valid predecessors|透過前綴和將長度遞增的狀態轉移簡化為單次查表]]\n            ways = sum(dp) % MOD\n            if ways == 0:\n                break\n            [[new|ans = (ans + (d - prev_d) * ways) % MOD|Accumulate contribution of each gap interval via tail-sum identity|利用尾端求和恆等式累加每個差值區間的貢獻]]\n            prev_d = d\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "k": 3
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          3,
+          -1
+        ],
+        "k": 2
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          -100000000,
+          100000000
+        ],
+        "k": 2
+      },
+      "expected": 200000000
+    },
+    {
+      "input": {
+        "nums": [
+          -100000000,
+          0,
+          100000000
+        ],
+        "k": 3
+      },
+      "expected": 100000000
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ],
+        "k": 3
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11
+        ],
+        "k": 4
+      },
+      "expected": 30
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          8,
+          6,
+          4,
+          2,
+          0,
+          -2
+        ],
+        "k": 5
+      },
+      "expected": 42
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -5,
+          -5,
+          10,
+          10
+        ],
+        "k": 2
+      },
+      "expected": 90
+    },
+    {
+      "input": {
+        "nums": [
+          -5,
+          -5,
+          -5,
+          10,
+          10
+        ],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64
+        ],
+        "k": 4
+      },
+      "expected": 140
+    },
+    {
+      "input": {
+        "nums": [
+          -100000000,
+          -50000000,
+          0,
+          50000000,
+          100000000
+        ],
+        "k": 4
+      },
+      "expected": 250000000
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          1,
+          4,
+          1,
+          5,
+          9,
+          2,
+          6,
+          5,
+          3,
+          5,
+          8,
+          9,
+          7,
+          9
+        ],
+        "k": 6
+      },
+      "expected": 1155
+    }
+  ]
+}
