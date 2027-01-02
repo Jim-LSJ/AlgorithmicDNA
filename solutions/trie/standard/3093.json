@@ -1,0 +1,370 @@
+{
+  "problemId": 3093,
+  "titleSlug": "longest-common-suffix-queries",
+  "title": "Longest Common Suffix Queries",
+  "titleZh": "最長公共後綴查詢",
+  "difficulty": "Hard",
+  "rating": 2118.4,
+  "contest": "Weekly Contest 390",
+  "leetcodeUrl": "https://leetcode.com/problems/longest-common-suffix-queries/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Trie"
+  ],
+  "patternIds": [
+    "trie/standard"
+  ],
+  "templateVariant": "patterns/trie/standard_1.py",
+  "variableMapping": {
+    "TrieNode": "字典樹節點類別，以 best_len 與 best_idx 取代 is_end，記錄經過該節點的最短字串長度與最先出現索引",
+    "self.children": "TrieNode 子節點雜湊表，將反轉後的字元對應至下一層 TrieNode",
+    "self.best_len": "經過此節點的所有容器字串中之最短長度，初始值為 10**9",
+    "self.best_idx": "此節點達成 best_len 的最先出現容器索引，初始值為 -1",
+    "wordsContainer": "輸入的候選容器字串陣列",
+    "wordsQuery": "輸入的查詢字串陣列",
+    "root": "反轉字典樹根節點，同時記錄無公共後綴時的全域最短且最早索引",
+    "idx": "容器字串在 wordsContainer 中的索引",
+    "word": "當前正在插入字典樹的容器字串",
+    "word_len": "當前容器字串 word 的長度",
+    "node": "在字典樹中向下走訪的目前節點指標",
+    "ch": "反轉走訪字串時當前處理的單一字元",
+    "ans": "儲存每筆查詢對應最佳容器索引的結果陣列",
+    "query": "當前正在查詢的目標字串"
+  },
+  "complexity": {
+    "time": "O(L + Q)",
+    "space": "O(L)"
+  },
+  "summary": "本題套用「字典樹（trie/standard）」演算法求解最長公共後綴查詢。將後綴比對反轉即可轉換為標準字典樹的前綴比對問題：在每個 TrieNode 中改以 best_len 與 best_idx 取代原本的 is_end，分別記錄經過該節點的所有容器字串之最短長度與最先出現的索引。建樹階段依索引順序走訪 wordsContainer，對每個字串先以嚴格小於條件（word_len < node.best_len）更新根節點 root，確保查詢與所有容器字串皆無公共後綴時仍能取得全域最短且最早的索引；接著沿著 reversed(word) 逐字建立或進入子節點並以同樣的嚴格小於條件更新每個沿途節點，由於索引由小到大遞增，長度相同時不會覆寫，自然滿足「索引較小優先」的規則。查詢階段對每個 query 沿著 reversed(query) 自 root 向下走訪，遇到缺失分支即停止，此時停留節點的 best_idx 即為最長公共後綴下的最佳答案。設容器字串總長度為 L、查詢字串總長度為 Q，時間複雜度為 O(L + Q)，空間複雜度為 O(L)。",
+  "entryPoint": "stringIndices",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self) -> None:",
+    "        self.children: Dict[str, \"TrieNode\"] = {}",
+    "        self.best_len: int = 10**9  # <- [MOD] 以 best_len 取代 is_end，記錄經過此節點的最短字串長度",
+    "        self.best_idx: int = -1  # <- [NEW] 記錄此節點達成最短長度的最先出現索引",
+    "",
+    "",
+    "class Solution:",
+    "    def stringIndices(",
+    "        self, wordsContainer: List[str], wordsQuery: List[str]",
+    "    ) -> List[int]:",
+    "        root = TrieNode()",
+    "",
+    "        for idx, word in enumerate(wordsContainer):",
+    "            word_len = len(word)",
+    "            node = root",
+    "            if word_len < node.best_len:  # <- [NEW] 更新根節點作為無公共後綴時的預設最佳解，嚴格小於可自動保留較早索引",
+    "                node.best_len = word_len",
+    "                node.best_idx = idx",
+    "            for ch in reversed(word):  # <- [MOD] 反轉走訪容器字串，將後綴比對轉為字典樹前綴插入",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "                if word_len < node.best_len:  # <- [MOD] 在每層節點即時更新最短且最早的候選字串，取代原本僅於結尾標記",
+    "                    node.best_len = word_len",
+    "                    node.best_idx = idx",
+    "",
+    "        ans: List[int] = []",
+    "        for query in wordsQuery:",
+    "            node = root",
+    "            for ch in reversed(query):  # <- [MOD] 反轉走訪查詢字串以比對最長公共後綴",
+    "                if ch not in node.children:",
+    "                    break  # <- [MOD] 遇到不存在的子節點時立即停止向下走訪，而非回傳 None",
+    "                node = node.children[ch]",
+    "            ans.append(node.best_idx)  # <- [MOD] 取出最深比對節點所記錄的最佳容器索引作為該筆查詢答案",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass TrieNode:\n    def __init__(self) -> None:\n        self.children: Dict[str, \"TrieNode\"] = {}\n        [[mod|self.best_len: int = 10**9|Replace is_end with best_len to track the shortest word length passing through this node|以 best_len 取代 is_end，記錄經過此節點的最短字串長度]]\n        [[new|self.best_idx: int = -1|Store the earliest container index achieving best_len at this node|記錄此節點達成最短長度的最先出現索引]]\n\n\nclass Solution:\n    def stringIndices(\n        self, wordsContainer: List[str], wordsQuery: List[str]\n    ) -> List[int]:\n        root = TrieNode()\n\n        for idx, word in enumerate(wordsContainer):\n            word_len = len(word)\n            node = root\n            [[new|if word_len < node.best_len:|Update root fallback for queries sharing no common suffix; strict less-than keeps earliest index|更新根節點作為無公共後綴時的預設最佳解，嚴格小於可自動保留較早索引]]\n                node.best_len = word_len\n                node.best_idx = idx\n            [[mod|for ch in reversed(word):|Traverse container words in reverse to convert suffix matching into prefix trie insertion|反轉走訪容器字串，將後綴比對轉為字典樹前綴插入]]\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n                [[mod|if word_len < node.best_len:|Update node best candidate on every prefix step instead of marking word end|在每層節點即時更新最短且最早的候選字串，取代原本僅於結尾標記]]\n                    node.best_len = word_len\n                    node.best_idx = idx\n\n        ans: List[int] = []\n        for query in wordsQuery:\n            node = root\n            [[mod|for ch in reversed(query):|Traverse each query string in reverse to match the longest common suffix|反轉走訪查詢字串以比對最長公共後綴]]\n                if ch not in node.children:\n                    [[mod|break|Stop descending when no branch matches instead of returning None|遇到不存在的子節點時立即停止向下走訪，而非回傳 None]]\n                node = node.children[ch]\n            [[mod|ans.append(node.best_idx)|Record the precomputed best container index at the deepest matched node|取出最深比對節點所記錄的最佳容器索引作為該筆查詢答案]]\n        return ans",
+  "testCases": [
+    {
+      "input": {
+        "wordsContainer": [
+          "abcd",
+          "bcd",
+          "xbcd"
+        ],
+        "wordsQuery": [
+          "cd",
+          "bcd",
+          "xyz"
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "abcdefgh",
+          "poiuygh",
+          "ghghgh"
+        ],
+        "wordsQuery": [
+          "gh",
+          "acbfgh",
+          "acbfegh"
+        ]
+      },
+      "expected": [
+        2,
+        0,
+        2
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "hello"
+        ],
+        "wordsQuery": [
+          "world"
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "abc"
+        ],
+        "wordsQuery": [
+          "abc"
+        ]
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "cat",
+          "dog",
+          "bat"
+        ],
+        "wordsQuery": [
+          "xyz",
+          "zzz"
+        ]
+      },
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "aab",
+          "cab",
+          "dab"
+        ],
+        "wordsQuery": [
+          "ab",
+          "zab",
+          "b"
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "xyz",
+          "ab",
+          "ab",
+          "cab"
+        ],
+        "wordsQuery": [
+          "b",
+          "ab",
+          "cab",
+          "qq"
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        3,
+        1
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "aa",
+          "a",
+          "ba",
+          "cba"
+        ],
+        "wordsQuery": [
+          "a",
+          "ba",
+          "cba",
+          "dcba",
+          "z"
+        ]
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "abcdef",
+          "def",
+          "zdef",
+          "ef"
+        ],
+        "wordsQuery": [
+          "f",
+          "ef",
+          "def"
+        ]
+      },
+      "expected": [
+        3,
+        3,
+        1
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "a",
+          "ba",
+          "cba"
+        ],
+        "wordsQuery": [
+          "zzzzzzzzcba",
+          "zzzzzzzzba",
+          "zzzzzzzza",
+          "zzzzzzzz"
+        ]
+      },
+      "expected": [
+        2,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "a",
+          "zzzzzbc",
+          "yybc"
+        ],
+        "wordsQuery": [
+          "xbc",
+          "zzzzzbc",
+          "bc",
+          "c"
+        ]
+      },
+      "expected": [
+        2,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "test",
+          "test",
+          "test"
+        ],
+        "wordsQuery": [
+          "st",
+          "test",
+          "none"
+        ]
+      },
+      "expected": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "aaaaa",
+          "aaa",
+          "aaaa",
+          "aa",
+          "a"
+        ],
+        "wordsQuery": [
+          "a",
+          "aa",
+          "aaa",
+          "aaaa",
+          "aaaaa",
+          "aaaaaa",
+          "b"
+        ]
+      },
+      "expected": [
+        4,
+        3,
+        1,
+        2,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "input": {
+        "wordsContainer": [
+          "mnpq",
+          "xpq",
+          "ypq",
+          "zpq",
+          "ab",
+          "cb",
+          "q"
+        ],
+        "wordsQuery": [
+          "pq",
+          "xpq",
+          "b",
+          "cb",
+          "k",
+          "q"
+        ]
+      },
+      "expected": [
+        1,
+        1,
+        4,
+        5,
+        6,
+        6
+      ]
+    }
+  ]
+}
