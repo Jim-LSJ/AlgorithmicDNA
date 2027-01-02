@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `3034`
-- **Solved Problems**: `2290` (total solution entries: `2291`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `743`
+- **Next Problem ID**: `3040`
+- **Solved Problems**: `2295` (total solution entries: `2296`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `744`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -168,7 +168,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1198 | **Rating Avg (Min–Max)**: 1594 (1084–3039)
+- **Count**: 1203 | **Rating Avg (Min–Max)**: 1594 (1084–3039)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1368,3 +1368,8 @@
 - [#3030 Find the Grid of Region Average](solutions/misc/3030.json) (Rating: 1896.4)
 - [#3031 Minimum Time to Revert Word to Initial State II](solutions/misc/3031.json) (Rating: 2278.0)
 - [#3033 Modify the Matrix](solutions/misc/3033.json) (Rating: 1180.6)
+- [#3034 Number of Subarrays That Match a Pattern I](solutions/misc/3034.json) (Rating: 1383.8)
+- [#3035 Maximum Palindromes After Operations](solutions/misc/3035.json) (Rating: 1856.6)
+- [#3036 Number of Subarrays That Match a Pattern II](solutions/misc/3036.json) (Rating: 1894.5)
+- [#3038 Maximum Number of Operations With the Same Score I](solutions/misc/3038.json) (Rating: 1201.8)
+- [#3039 Apply Operations to Make String Empty](solutions/misc/3039.json) (Rating: 1423.5)
