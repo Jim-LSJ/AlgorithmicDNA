@@ -1,0 +1,434 @@
+{
+  "problemId": 3025,
+  "titleSlug": "find-the-number-of-ways-to-place-people-i",
+  "title": "Find the Number of Ways to Place People I",
+  "titleZh": "人員站位的方案數 I",
+  "difficulty": "Medium",
+  "rating": 1707.4,
+  "contest": "Biweekly Contest 123",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-number-of-ways-to-place-people-i/",
+  "officialTags": [
+    "Array",
+    "Math",
+    "Geometry",
+    "Sorting",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "points": "輸入的二維座標點陣列，每個元素為 [x, y]",
+    "n": "座標點的總數量",
+    "count": "符合左上對右下且矩形內（含邊界）無其他點的合法點對總數",
+    "i": "枚舉作為左上角點 A 的排序後索引",
+    "y1": "當前左上角點 A 的 y 座標上限",
+    "max_y": "目前已在 A 右下方找到且不超過 y1 的最大 y 座標下界",
+    "j": "枚舉作為右下角點 B 的排序後索引（j > i）",
+    "y2": "當前候選右下角點 B 的 y 座標"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(1)"
+  },
+  "summary": "本題要求統計滿足點 A 位於點 B 左上方（即 x_A <= x_B 且 y_A >= y_B），且以 A、B 為對角所構成之矩形（含退化為線段與邊界）內部不含任何其他點的點對數量。首先將所有點依 x 座標由小到大、x 相同時依 y 座標由大到小排序，確保索引 i 之後的每個點 j 皆滿足 x_i <= x_j，且同垂直線上較高的點必排在較低點之前。固定左上角點 i（高度為 y1）後，維護一個單調遞增變數 max_y（初始化為負無窮大），記錄目前在 i 之後已掃描到且不超過 y1 的最大 y 座標。向右走訪每個候選點 j（高度為 y2）時，唯有當 max_y < y2 <= y1，才能保證兩點之間沒有任何先前已掃描的點落入矩形內或邊界上，此時將答案 count 加 1 並更新 max_y = y2；一旦 max_y 等於 y1，代表已碰到與點 i 同一水平線的點，後續任何點都不可能再滿足嚴格大於 max_y 且不超過 y1，可直接提前跳出內層迴圈。此排序搭配單調掃描演算法的時間複雜度為 O(n^2)，原地排序額外空間複雜度為 O(1)。",
+  "entryPoint": "numberOfPairs",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfPairs(self, points: List[List[int]]) -> int:",
+    "        points.sort(key=lambda p: (p[0], -p[1]))  # <- [NEW] 依 x 遞增、x 相同時依 y 遞減排序，確保後續點皆在右側或正下方",
+    "        n = len(points)",
+    "        count = 0",
+    "        for i in range(n):",
+    "            y1 = points[i][1]",
+    "            max_y = float(\"-inf\")  # <- [NEW] 初始化已見最大合法 y 座標下界，用於過濾矩形內含其他點的點對",
+    "            for j in range(i + 1, n):",
+    "                y2 = points[j][1]",
+    "                if max_y < y2 <= y1:  # <- [NEW] 僅當 y2 嚴格大於 max_y 且不超過 y1 時，矩形內與邊界皆無其他點",
+    "                    count += 1",
+    "                    max_y = y2",
+    "                    if max_y == y1:  # <- [NEW] 若已到達與左上點同高度，後續點皆不可能嚴格大於 max_y，提前結束",
+    "                        break",
+    "        return count"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def numberOfPairs(self, points: List[List[int]]) -> int:\n        [[new|points.sort(key=lambda p: (p[0], -p[1]))|Sort points by ascending x then descending y so later points lie right or directly below|依 x 遞增、x 相同時依 y 遞減排序，確保後續點皆在右側或正下方]]\n        n = len(points)\n        count = 0\n        for i in range(n):\n            y1 = points[i][1]\n            [[new|max_y = float(\"-inf\")|Track the highest valid y seen so far to ensure the rectangle stays empty|初始化已見最大合法 y 座標下界，用於過濾矩形內含其他點的點對]]\n            for j in range(i + 1, n):\n                y2 = points[j][1]\n                [[new|if max_y < y2 <= y1:|Accept pair only when y2 exceeds max_y without exceeding y1, guaranteeing no inner or border point|僅當 y2 嚴格大於 max_y 且不超過 y1 時，矩形內與邊界皆無其他點]]\n                    count += 1\n                    max_y = y2\n                    [[new|if max_y == y1:|Stop scanning early once y1 is reached since no later point can exceed max_y|若已到達與左上點同高度，後續點皆不可能嚴格大於 max_y，提前結束]]\n                        break\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "points": [
+          [
+            6,
+            2
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "points": [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            50
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            50,
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            50
+          ],
+          [
+            50,
+            0
+          ]
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            50,
+            50
+          ]
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "points": [
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            2
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "points": [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            10
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            3
+          ]
+        ]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "points": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 10
+    },
+    {
+      "input": {
+        "points": [
+          [
+            10,
+            20
+          ],
+          [
+            10,
+            15
+          ],
+          [
+            15,
+            20
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            20,
+            10
+          ],
+          [
+            20,
+            25
+          ],
+          [
+            25,
+            10
+          ],
+          [
+            30,
+            5
+          ]
+        ]
+      },
+      "expected": 8
+    }
+  ]
+}

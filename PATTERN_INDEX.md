@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `3022`
-- **Solved Problems**: `2280` (total solution entries: `2281`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `741`
+- **Next Problem ID**: `3028`
+- **Solved Problems**: `2285` (total solution entries: `2286`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `742`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -108,7 +108,7 @@
 | Binary Tree | `binary-tree/preorder-bst` | [preorder-bst_1](patterns/binary-tree/preorder-bst_1.py) | 1 | - | [#449](solutions/binary-tree/preorder-bst/449.json) |
 | Binary Tree | `binary-tree/lca` | [lca_1](patterns/binary-tree/lca_1.py), [lca_2](patterns/binary-tree/lca_2.py) | 4 | 1571 (1534–1607) | [#235](solutions/binary-tree/lca/235.json), [#236](solutions/binary-tree/lca/236.json), [#865](solutions/binary-tree/lca/865.json), [#1123](solutions/binary-tree/lca/1123.json) |
 | Binary Tree | `binary-tree/path-sum` | [path-sum_1](patterns/binary-tree/path-sum_1.py), [path-sum_2](patterns/binary-tree/path-sum_2.py), [path-sum_3](patterns/binary-tree/path-sum_3.py), [path-sum_4](patterns/binary-tree/path-sum_4.py) | 5 | - | [#112](solutions/binary-tree/path-sum/112.json), [#113](solutions/binary-tree/path-sum/113.json), [#124](solutions/binary-tree/path-sum/124.json), [#129](solutions/binary-tree/path-sum/129.json), [#437](solutions/binary-tree/path-sum/437.json) |
-| Prefix Sum | `prefix-sum/subarray-sum` | [subarray-sum_1](patterns/prefix-sum/subarray-sum_1.py) | 19 | 1883 (1451–2445) | [#523](solutions/prefix-sum/subarray-sum/523.json), [#525](solutions/prefix-sum/subarray-sum/525.json), [#560](solutions/prefix-sum/subarray-sum/560.json), [#974](solutions/prefix-sum/subarray-sum/974.json), [#1074](solutions/prefix-sum/subarray-sum/1074.json), [#1124](solutions/prefix-sum/subarray-sum/1124.json), [#1171](solutions/prefix-sum/subarray-sum/1171.json), [#1248](solutions/prefix-sum/subarray-sum/1248.json), [#1371](solutions/prefix-sum/subarray-sum/1371.json), [#1442](solutions/prefix-sum/subarray-sum/1442.json), [#1524](solutions/prefix-sum/subarray-sum/1524.json), [#1546](solutions/prefix-sum/subarray-sum/1546.json), [#1590](solutions/prefix-sum/subarray-sum/1590.json), [#2025](solutions/prefix-sum/subarray-sum/2025.json), [#2488](solutions/prefix-sum/subarray-sum/2488.json), [#2588](solutions/prefix-sum/subarray-sum/2588.json), [#2845](solutions/prefix-sum/subarray-sum/2845.json), [#2947](solutions/prefix-sum/subarray-sum/2947.json), [#2949](solutions/prefix-sum/subarray-sum/2949.json) |
+| Prefix Sum | `prefix-sum/subarray-sum` | [subarray-sum_1](patterns/prefix-sum/subarray-sum_1.py) | 20 | 1879 (1451–2445) | [#523](solutions/prefix-sum/subarray-sum/523.json), [#525](solutions/prefix-sum/subarray-sum/525.json), [#560](solutions/prefix-sum/subarray-sum/560.json), [#974](solutions/prefix-sum/subarray-sum/974.json), [#1074](solutions/prefix-sum/subarray-sum/1074.json), [#1124](solutions/prefix-sum/subarray-sum/1124.json), [#1171](solutions/prefix-sum/subarray-sum/1171.json), [#1248](solutions/prefix-sum/subarray-sum/1248.json), [#1371](solutions/prefix-sum/subarray-sum/1371.json), [#1442](solutions/prefix-sum/subarray-sum/1442.json), [#1524](solutions/prefix-sum/subarray-sum/1524.json), [#1546](solutions/prefix-sum/subarray-sum/1546.json), [#1590](solutions/prefix-sum/subarray-sum/1590.json), [#2025](solutions/prefix-sum/subarray-sum/2025.json), [#2488](solutions/prefix-sum/subarray-sum/2488.json), [#2588](solutions/prefix-sum/subarray-sum/2588.json), [#2845](solutions/prefix-sum/subarray-sum/2845.json), [#2947](solutions/prefix-sum/subarray-sum/2947.json), [#2949](solutions/prefix-sum/subarray-sum/2949.json), [#3026](solutions/prefix-sum/subarray-sum/3026.json) |
 | Quick Select | `quick-select/partition` | [partition_1](patterns/quick-select/partition_1.py), [partition_2](patterns/quick-select/partition_2.py) | 3 | 1214 (1214–1214) | [#75](solutions/quick-select/partition/75.json), [#215](solutions/quick-select/partition/215.json), [#973](solutions/quick-select/partition/973.json) |
 | Linked List | `linked-list/basic` | [basic_1](patterns/linked-list/basic_1.py), [basic_2](patterns/linked-list/basic_2.py) | 12 | 1366 (1311–1428) | [#2](solutions/linked-list/basic/2.json), [#21](solutions/linked-list/basic/21.json), [#82](solutions/linked-list/basic/82.json), [#83](solutions/linked-list/basic/83.json), [#86](solutions/linked-list/basic/86.json), [#138](solutions/linked-list/basic/138.json), [#147](solutions/linked-list/basic/147.json), [#203](solutions/linked-list/basic/203.json), [#1669](solutions/linked-list/basic/1669.json), [#2058](solutions/linked-list/basic/2058.json), [#2181](solutions/linked-list/basic/2181.json), [#2816](solutions/linked-list/basic/2816.json) |
 | Linked List | `linked-list/reverse` | [reverse_1](patterns/linked-list/reverse_1.py), [reverse_2](patterns/linked-list/reverse_2.py) | 5 | 1685 (1685–1685) | [#24](solutions/linked-list/reverse/24.json), [#25](solutions/linked-list/reverse/25.json), [#92](solutions/linked-list/reverse/92.json), [#206](solutions/linked-list/reverse/206.json), [#2074](solutions/linked-list/reverse/2074.json) |
@@ -168,7 +168,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1189 | **Rating Avg (Min–Max)**: 1592 (1084–3039)
+- **Count**: 1193 | **Rating Avg (Min–Max)**: 1594 (1084–3039)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1359,3 +1359,7 @@
 - [#3019 Number of Changing Keys](solutions/misc/3019.json) (Rating: 1175.6)
 - [#3020 Find the Maximum Number of Elements in Subset](solutions/misc/3020.json) (Rating: 1741.4)
 - [#3021 Alice and Bob Playing Flower Game](solutions/misc/3021.json) (Rating: 1581.4)
+- [#3022 Minimize OR of Remaining Elements Using Operations](solutions/misc/3022.json) (Rating: 2917.8)
+- [#3024 Type of Triangle](solutions/misc/3024.json) (Rating: 1134.8)
+- [#3025 Find the Number of Ways to Place People I](solutions/misc/3025.json) (Rating: 1707.4)
+- [#3027 Find the Number of Ways to Place People II](solutions/misc/3027.json) (Rating: 2020.2)
