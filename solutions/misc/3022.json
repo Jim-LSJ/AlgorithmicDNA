@@ -1,0 +1,247 @@
+{
+  "problemId": 3022,
+  "titleSlug": "minimize-or-of-remaining-elements-using-operations",
+  "title": "Minimize OR of Remaining Elements Using Operations",
+  "titleZh": "給定操作次數內使剩餘元素的或值最小",
+  "difficulty": "Hard",
+  "rating": 2917.8,
+  "contest": "Weekly Contest 382",
+  "leetcodeUrl": "https://leetcode.com/problems/minimize-or-of-remaining-elements-using-operations/",
+  "officialTags": [
+    "Array",
+    "Greedy",
+    "Bit Manipulation"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的非負整數陣列，元素值皆小於 2^30",
+    "k": "最多可執行的相鄰位元且（AND）合併操作次數上限",
+    "zero_mask": "已確定可在最終結果中清為 0 的高位元遮罩",
+    "ans": "無法在 k 次操作內清為 0、必須保留為 1 的最小最終或值",
+    "bit": "由最高位元 29 遞減至 0 逐位試探的位元索引",
+    "target_mask": "結合既定零位元遮罩與當前試探位元的目標清零遮罩",
+    "ops": "為使所有分組皆清空 target_mask 位元所需的最少合併次數",
+    "cur_and": "當前連續子陣列的累計位元且（AND）結果，初值 -1 表示全 1 位元",
+    "num": "走訪 nums 時的當前元素"
+  },
+  "complexity": {
+    "time": "O(30 * n)",
+    "space": "O(1)"
+  },
+  "summary": "採用由最高位元（MSB）至最低位元（LSB）的貪婪位元消除演算法。對相鄰元素執行至多 k 次位元且（AND）合併，等價於將陣列切分為至少 n - k 個連續非空子陣列，取各子陣列的位元且後再求整體位元或（OR）。由於高位元對數值大小具決定性，我們維護已確認可清為 0 的遮罩 zero_mask 與被迫保留為 1 的答案 ans，從 bit = 29 遞減至 0 逐位試探目標遮罩 target_mask = zero_mask | (1 << bit)。因位元且具有單調遞減性，由左至右貪婪掃描陣列並維護當前子陣列的累計位元且 cur_and：若 (cur_and & target_mask) 不為 0，代表此元素必須與後續元素合併，令 ops 加 1；否則一旦清零即立刻截斷成合法分組並重設 cur_and = -1。若掃描結束仍有未清零的尾段，該尾段每個元素皆已計入 ops：當前面存在至少一個合法分組時，將尾段併入前一個合法分組恰好需要等量操作且維持合法；若完全沒有合法分組，則 ops == n > k 必然不合法。因此僅需檢查 ops <= k 即可精確判定該位元能否清零。整體走訪 30 個位元各一次線性掃描，時間複雜度為 O(30 * n)，空間複雜度為 O(1)。",
+  "entryPoint": "minOrAfterOperations",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "class Solution:",
+    "    def minOrAfterOperations(self, nums: List[int], k: int) -> int:",
+    "        zero_mask = 0",
+    "        ans = 0",
+    "        for bit in range(29, -1, -1):  # <- [NEW] 由最高位元至最低位元貪婪試探能否將該位元清為 0",
+    "            target_mask = zero_mask | (1 << bit)",
+    "            ops = 0",
+    "            cur_and = -1",
+    "            for num in nums:",
+    "                cur_and &= num",
+    "                if (cur_and & target_mask) != 0:  # <- [NEW] 當前分組尚未清空目標遮罩位元，必須計入一次合併操作",
+    "                    ops += 1",
+    "                else:",
+    "                    cur_and = -1  # <- [NEW] 目標遮罩位元已全數清零，立即切分合法分組並重設累計值",
+    "            if ops <= k:  # <- [NEW] 若所需合併次數不超過 k 則鎖定此位元為 0，否則被迫保留為 1",
+    "                zero_mask = target_mask",
+    "            else:",
+    "                ans |= 1 << bit",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\nclass Solution:\n    def minOrAfterOperations(self, nums: List[int], k: int) -> int:\n        zero_mask = 0\n        ans = 0\n        [[new|for bit in range(29, -1, -1):|Greedily test clearing each bit from MSB down to LSB|由最高位元至最低位元貪婪試探能否將該位元清為 0]]\n            target_mask = zero_mask | (1 << bit)\n            ops = 0\n            cur_and = -1\n            for num in nums:\n                cur_and &= num\n                [[new|if (cur_and & target_mask) != 0:|Current group still has target bits set, so it must merge with another element|當前分組尚未清空目標遮罩位元，必須計入一次合併操作]]\n                    ops += 1\n                else:\n                    [[new|cur_and = -1|Target mask bits are all cleared; finalize this group and reset running AND|目標遮罩位元已全數清零，立即切分合法分組並重設累計值]]\n            [[new|if ops <= k:|Commit bit to zero_mask if merges fit within k, otherwise force this bit to 1|若所需合併次數不超過 k 則鎖定此位元為 0，否則被迫保留為 1]]\n                zero_mask = target_mask\n            else:\n                ans |= 1 << bit\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          5,
+          3,
+          2,
+          7
+        ],
+        "k": 2
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          3,
+          15,
+          14,
+          2,
+          8
+        ],
+        "k": 4
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          7,
+          10,
+          3,
+          9,
+          14,
+          9,
+          4
+        ],
+        "k": 1
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          0
+        ],
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1073741823
+        ],
+        "k": 0
+      },
+      "expected": 1073741823
+    },
+    {
+      "input": {
+        "nums": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "k": 3
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "k": 3
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          15,
+          15,
+          0,
+          15,
+          15
+        ],
+        "k": 2
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          15,
+          15,
+          0,
+          15,
+          15
+        ],
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          5,
+          10,
+          5
+        ],
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          15,
+          14,
+          13,
+          11,
+          7
+        ],
+        "k": 3
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "nums": [
+          15,
+          14,
+          13,
+          11,
+          7
+        ],
+        "k": 4
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          536870912,
+          536870911,
+          536870912,
+          536870911
+        ],
+        "k": 2
+      },
+      "expected": 0
+    }
+  ]
+}

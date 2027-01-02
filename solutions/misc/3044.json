@@ -1,0 +1,375 @@
+{
+  "problemId": 3044,
+  "titleSlug": "most-frequent-prime",
+  "title": "Most Frequent Prime",
+  "titleZh": "出現頻率最高的質數",
+  "difficulty": "Medium",
+  "rating": 1737.2,
+  "contest": "Weekly Contest 385",
+  "leetcodeUrl": "https://leetcode.com/problems/most-frequent-prime/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Math",
+    "Matrix",
+    "Counting",
+    "Enumeration",
+    "Number Theory",
+    "Primality Test",
+    "Sieve Theory",
+    "Prime Number Sieve"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "mat": "輸入的 m × n 二維正整數矩陣，每格為 1 至 9 的個位數",
+    "rows": "矩陣的列數 m",
+    "cols": "矩陣的行數 n",
+    "directions": "八個射線走訪方向的列與行位移量元組",
+    "counts": "記錄大於 10 的質數及其出現頻率的雜湊表",
+    "r": "射線起點的列索引",
+    "c": "射線起點的行索引",
+    "dr": "當前射線方向的列位移量",
+    "dc": "當前射線方向的行位移量",
+    "nr": "沿射線前進時的當前位置列索引",
+    "nc": "沿射線前進時的當前位置行索引",
+    "val": "沿當前射線累積串接而成的十進位整數",
+    "num": "傳入質數檢驗函式 is_prime 的待測整數",
+    "d": "6k ± 1 試除法中遞增檢查的候選因數"
+  },
+  "complexity": {
+    "time": "O(m * n * max(m, n) * sqrt(10^max(m, n)))",
+    "space": "O(m * n * max(m, n))"
+  },
+  "summary": "採用八方向矩陣射線走訪搭配 6k ± 1 試除法質數檢驗。由於矩陣尺寸上限僅為 6 × 6，可直接枚舉每個起點座標 (r, c) 與八個固定方向 (dr, dc)，沿射線逐步將格內數字串接為 val = val * 10 + mat[nr][nc]。每走一步若 val > 10 且通過 is_prime(val) 檢驗，便在雜湊表 counts 中累加其出現頻率。走訪完畢後若無任何符合條件的質數則回傳 -1；否則以 (counts[p], p) 為鍵值取最大值，確保頻率最高者優先、同頻率時回傳數值較大的質數。",
+  "entryPoint": "mostFrequentPrime",
+  "devPreview": [
+    "from collections import defaultdict",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def mostFrequentPrime(self, mat: List[List[int]]) -> int:",
+    "        def is_prime(num: int) -> bool:  # <- [NEW] 以 6k ± 1 試除法判斷整數是否為質數",
+    "            if num < 2:",
+    "                return False",
+    "            if num % 2 == 0 or num % 3 == 0:",
+    "                return num in (2, 3)",
+    "            d = 5",
+    "            while d * d <= num:",
+    "                if num % d == 0 or num % (d + 2) == 0:",
+    "                    return False",
+    "                d += 6",
+    "            return True",
+    "",
+    "        rows, cols = len(mat), len(mat[0])",
+    "        directions = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))  # <- [NEW] 定義矩陣上八個方向的單位位移向量",
+    "        counts = defaultdict(int)",
+    "",
+    "        for r in range(rows):",
+    "            for c in range(cols):",
+    "                for dr, dc in directions:  # <- [NEW] 從起點 (r, c) 朝八個方向逐一發射射線走訪",
+    "                    nr, nc, val = r, c, 0",
+    "                    while 0 <= nr < rows and 0 <= nc < cols:",
+    "                        val = val * 10 + mat[nr][nc]  # <- [NEW] 將當前格子的數字串接至尾端以累加十進位數值",
+    "                        if val > 10 and is_prime(val):  # <- [NEW] 僅統計大於 10 且通過質數檢驗的數值出現次數",
+    "                            counts[val] += 1",
+    "                        nr += dr",
+    "                        nc += dc",
+    "",
+    "        if not counts:",
+    "            return -1",
+    "        return max(counts, key=lambda p: (counts[p], p))  # <- [NEW] 回傳頻率最高的質數，若頻率相同則取數值較大者"
+  ],
+  "annotatedCode": "from collections import defaultdict\nfrom typing import List\n\n\nclass Solution:\n    def mostFrequentPrime(self, mat: List[List[int]]) -> int:\n        [[new|def is_prime(num: int) -> bool:|6k +/- 1 trial-division primality test|以 6k ± 1 試除法判斷整數是否為質數]]\n            if num < 2:\n                return False\n            if num % 2 == 0 or num % 3 == 0:\n                return num in (2, 3)\n            d = 5\n            while d * d <= num:\n                if num % d == 0 or num % (d + 2) == 0:\n                    return False\n                d += 6\n            return True\n\n        rows, cols = len(mat), len(mat[0])\n        [[new|directions = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))|Define all 8 ray directions on the grid|定義矩陣上八個方向的單位位移向量]]\n        counts = defaultdict(int)\n\n        for r in range(rows):\n            for c in range(cols):\n                [[new|for dr, dc in directions:|Cast a ray in each of the 8 directions from (r, c)|從起點 (r, c) 朝八個方向逐一發射射線走訪]]\n                    nr, nc, val = r, c, 0\n                    while 0 <= nr < rows and 0 <= nc < cols:\n                        [[new|val = val * 10 + mat[nr][nc]|Append current cell digit to form the next integer along the ray|將當前格子的數字串接至尾端以累加十進位數值]]\n                        [[new|if val > 10 and is_prime(val):|Count prime numbers strictly greater than 10|僅統計大於 10 且通過質數檢驗的數值出現次數]]\n                            counts[val] += 1\n                        nr += dr\n                        nc += dc\n\n        if not counts:\n            return -1\n        [[new|return max(counts, key=lambda p: (counts[p], p))|Pick prime with highest frequency, breaking ties by largest value|回傳頻率最高的質數，若頻率相同則取數值較大者]]\n",
+  "testCases": [
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 19
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            7
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            9,
+            7,
+            8
+          ],
+          [
+            4,
+            6,
+            5
+          ],
+          [
+            2,
+            8,
+            6
+          ]
+        ]
+      },
+      "expected": 97
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            4
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            2,
+            4,
+            6
+          ],
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            6,
+            8,
+            2
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            3,
+            7
+          ]
+        ]
+      },
+      "expected": 73
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            3,
+            7,
+            9,
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": 31
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            9
+          ],
+          [
+            7
+          ],
+          [
+            3
+          ],
+          [
+            1
+          ],
+          [
+            7
+          ],
+          [
+            9
+          ]
+        ]
+      },
+      "expected": 97
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            9,
+            9
+          ],
+          [
+            9,
+            9
+          ]
+        ]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            7
+          ],
+          [
+            3,
+            9
+          ]
+        ]
+      },
+      "expected": 97
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            1,
+            3,
+            7,
+            9,
+            2,
+            1
+          ],
+          [
+            4,
+            8,
+            5,
+            3,
+            7,
+            9
+          ],
+          [
+            9,
+            1,
+            3,
+            7,
+            4,
+            6
+          ],
+          [
+            2,
+            7,
+            9,
+            1,
+            3,
+            8
+          ],
+          [
+            6,
+            3,
+            1,
+            5,
+            9,
+            7
+          ],
+          [
+            8,
+            9,
+            7,
+            3,
+            1,
+            3
+          ]
+        ]
+      },
+      "expected": 73
+    },
+    {
+      "input": {
+        "mat": [
+          [
+            7,
+            1,
+            9,
+            3,
+            7
+          ],
+          [
+            3,
+            9,
+            1,
+            7,
+            3
+          ],
+          [
+            1,
+            7,
+            3,
+            9,
+            1
+          ],
+          [
+            9,
+            3,
+            7,
+            1,
+            9
+          ]
+        ]
+      },
+      "expected": 73
+    }
+  ]
+}

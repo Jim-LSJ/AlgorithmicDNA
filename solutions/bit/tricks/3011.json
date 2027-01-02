@@ -1,0 +1,250 @@
+{
+  "problemId": 3011,
+  "titleSlug": "find-if-array-can-be-sorted",
+  "title": "Find if Array Can Be Sorted",
+  "titleZh": "判斷一個陣列是否可以變為有序",
+  "difficulty": "Medium",
+  "rating": 1496.6,
+  "contest": "Biweekly Contest 122",
+  "leetcodeUrl": "https://leetcode.com/problems/find-if-array-can-be-sorted/",
+  "officialTags": [
+    "Array",
+    "Bit Manipulation",
+    "Sorting"
+  ],
+  "patternIds": [
+    "bit/tricks"
+  ],
+  "templateVariant": "patterns/bit/tricks_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "count_set_bits": "以 Brian Kernighan 演算法計算二進位位元 1 個數的輔助函式",
+    "n": "傳入輔助函式的整數複本，逐次清除最低位的 1",
+    "count": "累計整數二進位表示中位元 1 的個數",
+    "prev_max": "前一個相同位元 1 個數區段的最大值",
+    "curr_min": "當前相同位元 1 個數區段的最小值",
+    "curr_max": "當前相同位元 1 個數區段的最大值",
+    "curr_bits": "當前連續區段所有元素共有的位元 1 個數",
+    "i": "單趟走訪陣列的當前索引",
+    "num": "當前走訪到的陣列元素值",
+    "bits": "當前元素 num 的二進位位元 1 個數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "由於只有相鄰且二進位中位元 1 個數相同的元素才能交換，陣列會自然被切成若干個「位元 1 個數相同」的極大連續區段：同一區段內可透過氣泡交換任意排序，但任何元素皆無法跨越區段邊界。因此整個陣列能排成遞增序列，若且唯若每個區段的最小值皆大於等於前一個區段的最大值。實作上套用 Brian Kernighan 演算法（patterns/bit/tricks_2.py）計算每個元素的位元 1 個數，並以單趟走訪維護前一段最大值 prev_max 與當前區段的極值 curr_min、curr_max 及位元數 curr_bits；一旦進入新區段前發現 curr_min < prev_max 即回傳 False，走訪結束後再檢查最後一段。由於 nums[i] <= 2^8，每個元素至多清除 8 個位元，單趟時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "canSortArray",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def canSortArray(self, nums: List[int]) -> bool:",
+    "        def count_set_bits(n: int) -> int:",
+    "            count = 0",
+    "            while n:",
+    "                n &= n - 1",
+    "                count += 1",
+    "            return count",
+    "",
+    "        prev_max = 0  # <- [NEW] 記錄前一段相同位元 1 個數區段的最大值",
+    "        curr_min = nums[0]",
+    "        curr_max = nums[0]",
+    "        curr_bits = count_set_bits(nums[0])  # <- [NEW] 記錄當前連續區段的位元 1 個數",
+    "",
+    "        for i in range(1, len(nums)):",
+    "            num = nums[i]",
+    "            bits = count_set_bits(num)",
+    "            if bits == curr_bits:  # <- [NEW] 相同位元 1 個數的連續元素可自由交換排序，更新區段極值",
+    "                if num < curr_min:",
+    "                    curr_min = num",
+    "                if num > curr_max:",
+    "                    curr_max = num",
+    "            else:",
+    "                if curr_min < prev_max:  # <- [NEW] 當前區段最小值不可小於前一段最大值，否則無法跨區段排序",
+    "                    return False",
+    "                prev_max = curr_max",
+    "                curr_min = num",
+    "                curr_max = num",
+    "                curr_bits = bits",
+    "",
+    "        return curr_min >= prev_max  # <- [NEW] 檢查最後一段區段的最小值是否大於等於前一段最大值"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def canSortArray(self, nums: List[int]) -> bool:\n        def count_set_bits(n: int) -> int:\n            count = 0\n            while n:\n                n &= n - 1\n                count += 1\n            return count\n\n        [[new|prev_max = 0|Track maximum value of the previous equal-popcount segment|記錄前一段相同位元 1 個數區段的最大值]]\n        curr_min = nums[0]\n        curr_max = nums[0]\n        [[new|curr_bits = count_set_bits(nums[0])|Record popcount of the current contiguous segment|記錄當前連續區段的位元 1 個數]]\n\n        for i in range(1, len(nums)):\n            num = nums[i]\n            bits = count_set_bits(num)\n            [[new|if bits == curr_bits:|Elements in the same popcount segment can be freely sorted internally|相同位元 1 個數的連續元素可自由交換排序，更新區段極值]]\n                if num < curr_min:\n                    curr_min = num\n                if num > curr_max:\n                    curr_max = num\n            else:\n                [[new|if curr_min < prev_max:|Current segment minimum must be at least previous segment maximum|當前區段最小值不可小於前一段最大值，否則無法跨區段排序]]\n                    return False\n                prev_max = curr_max\n                curr_min = num\n                curr_max = num\n                curr_bits = bits\n\n        [[new|return curr_min >= prev_max|Verify the final segment does not violate ordering with the previous segment|檢查最後一段區段的最小值是否大於等於前一段最大值]]\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          8,
+          4,
+          2,
+          30,
+          15
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          16,
+          8,
+          4,
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          256
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          2
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          2
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          128,
+          64,
+          32,
+          16,
+          8,
+          4,
+          2,
+          1
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          6,
+          5,
+          3,
+          14,
+          11,
+          7
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          2,
+          1,
+          6,
+          5,
+          3,
+          14,
+          11,
+          7
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          1,
+          6,
+          5,
+          3,
+          15,
+          7
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          2,
+          4,
+          2,
+          12,
+          10,
+          12,
+          10
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          255,
+          256
+        ]
+      },
+      "expected": true
+    },
+    {
+      "input": {
+        "nums": [
+          256,
+          255
+        ]
+      },
+      "expected": false
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          2
+        ]
+      },
+      "expected": false
+    }
+  ]
+}

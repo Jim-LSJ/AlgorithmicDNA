@@ -1,0 +1,163 @@
+{
+  "problemId": 3029,
+  "titleSlug": "minimum-time-to-revert-word-to-initial-state-i",
+  "title": "Minimum Time to Revert Word to Initial State I",
+  "titleZh": "將單字恢復初始狀態所需的最短時間 I",
+  "difficulty": "Medium",
+  "rating": 1659.6,
+  "contest": "Weekly Contest 383",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-time-to-revert-word-to-initial-state-i/",
+  "officialTags": [
+    "String",
+    "Rolling Hash",
+    "String Matching",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "word": "輸入的原始小寫英文字串",
+    "k": "每秒從開頭移除並於尾端補上的字元數量",
+    "n": "輸入字串 word 的長度",
+    "z": "Z 陣列，z[i] 表示 word 與後綴 word[i:] 的最長共同前綴長度",
+    "left": "目前 Z-box 區間的左邊界索引",
+    "right": "目前 Z-box 區間的右邊界索引",
+    "i": "目前走訪的字串索引位置"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求計算將長度為 n 的字串 word 恢復至初始狀態所需的最短正整數秒數，每秒必須從開頭移除前 k 個字元並在尾端補上任意 k 個字元。經過 t 秒後，原始字串中尚保留的部分為後綴 word[t*k:]，若此後綴恰好等於 word 的前綴 word[:n - t*k]，則其餘尾端字元可任意補齊，代表在第 t 秒即可恢復原狀；若所有滿足 t*k < n 的倍數索引皆無法匹配，則最壞情況需花費 ceil(n / k) 秒將整個字串完全替換。為了與進階題 LC #3031 保持一致並達到線性時間效能，實作上採用 Z 演算法（Z-algorithm）在 O(n) 時間內計算陣列 z，其中 z[i] 表示 word 與後綴 word[i:] 的最長共同前綴長度。透過維護最右比對區間 Z-box [left, right] 重複利用既有比對結果，每個索引僅被常數次走訪；建構完畢後依序檢查所有 k 的倍數索引 i（i = k, 2k, ... < n），一旦滿足 z[i] >= n - i 即代表整個後綴與前綴完全重合，立即回傳 i // k；否則回傳 (n + k - 1) // k。整體時間複雜度為 O(n)，儲存 Z 陣列所需額外空間複雜度為 O(n)。",
+  "entryPoint": "minimumTimeToInitialState",
+  "devPreview": [
+    "class Solution:",
+    "    def minimumTimeToInitialState(self, word: str, k: int) -> int:",
+    "        n = len(word)",
+    "        z = [0] * n  # <- [NEW] 初始化 Z 陣列，z[i] 紀錄 word 與後綴 word[i:] 的最長共同前綴長度",
+    "        left = 0",
+    "        right = 0",
+    "        for i in range(1, n):",
+    "            if i <= right:  # <- [NEW] 若索引 i 落在目前 Z-box 區間內，直接重複利用已知前綴比對結果",
+    "                z[i] = min(right - i + 1, z[i - left])",
+    "            while i + z[i] < n and word[z[i]] == word[i + z[i]]:",
+    "                z[i] += 1",
+    "            if i + z[i] - 1 > right:  # <- [NEW] 當目前比對右端超出既有右界時，更新 Z-box 左右邊界",
+    "                left = i",
+    "                right = i + z[i] - 1",
+    "        for i in range(k, n, k):",
+    "            if z[i] >= n - i:  # <- [NEW] 檢查移除 i 個字元後的剩餘後綴是否與 word 前綴完全相符",
+    "                return i // k",
+    "        return (n + k - 1) // k  # <- [NEW] 若無任何倍數後綴相符，則需 ceil(n / k) 秒將整個字串完全替換"
+  ],
+  "annotatedCode": "class Solution:\n    def minimumTimeToInitialState(self, word: str, k: int) -> int:\n        n = len(word)\n        [[new|z = [0] * n|Initialize Z-array where z[i] stores the LCP length of word and word[i:]|初始化 Z 陣列，z[i] 紀錄 word 與後綴 word[i:] 的最長共同前綴長度]]\n        left = 0\n        right = 0\n        for i in range(1, n):\n            [[new|if i <= right:|Reuse previous Z-box [left, right] to initialize z[i] in O(1)|若索引 i 落在目前 Z-box 區間內，直接重複利用已知前綴比對結果]]\n                z[i] = min(right - i + 1, z[i - left])\n            while i + z[i] < n and word[z[i]] == word[i + z[i]]:\n                z[i] += 1\n            [[new|if i + z[i] - 1 > right:|Expand Z-box right boundary when current match extends further|當目前比對右端超出既有右界時，更新 Z-box 左右邊界]]\n                left = i\n                right = i + z[i] - 1\n        for i in range(k, n, k):\n            [[new|if z[i] >= n - i:|Check if the remaining suffix starting at step i matches the prefix of word|檢查移除 i 個字元後的剩餘後綴是否與 word 前綴完全相符]]\n                return i // k\n        [[new|return (n + k - 1) // k|Fallback to ceiling(n / k) seconds to replace the entire word|若無任何倍數後綴相符，則需 ceil(n / k) 秒將整個字串完全替換]]\n",
+  "testCases": [
+    {
+      "input": {
+        "word": "abacaba",
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "abacaba",
+        "k": 4
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "abcbabcd",
+        "k": 2
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "word": "a",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "aaaaa",
+        "k": 1
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "aaaaa",
+        "k": 5
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "abcdef",
+        "k": 6
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "abcdef",
+        "k": 1
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "word": "abcdefg",
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word": "abababab",
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "abababab",
+        "k": 3
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "aaabaaa",
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "aabaaab",
+        "k": 3
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word": "ababa",
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcab",
+        "k": 3
+      },
+      "expected": 1
+    }
+  ]
+}

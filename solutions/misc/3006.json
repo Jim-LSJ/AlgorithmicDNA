@@ -1,0 +1,228 @@
+{
+  "problemId": 3006,
+  "titleSlug": "find-beautiful-indices-in-the-given-array-i",
+  "title": "Find Beautiful Indices in the Given Array I",
+  "titleZh": "找出陣列中的美麗索引 I",
+  "difficulty": "Medium",
+  "rating": 1480.1,
+  "contest": "Weekly Contest 380",
+  "leetcodeUrl": "https://leetcode.com/problems/find-beautiful-indices-in-the-given-array-i/",
+  "officialTags": [
+    "Two Pointers",
+    "String",
+    "Binary Search",
+    "Rolling Hash",
+    "String Matching",
+    "Hash Function",
+    "Z Algorithm",
+    "Knuth–Morris–Pratt Algorithm",
+    "Boyer–Moore String-Search Algorithm"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "待搜尋的目標主字串",
+    "a": "需匹配並回傳其起始索引的模式字串 a",
+    "b": "用來驗證距離條件的模式字串 b",
+    "k": "兩個匹配起始索引之間允許的最大距離上限",
+    "lps": "KMP 前綴函式陣列，記錄模式串各前綴的最長相等真前後綴長度",
+    "pos_a": "模式串 a 在 s 中所有匹配的遞增起始索引串列",
+    "pos_b": "模式串 b 在 s 中所有匹配的遞增起始索引串列",
+    "j": "指向 pos_b 的單調推進雙指標",
+    "res": "收集所有符合美麗條件之起始索引的結果串列"
+  },
+  "complexity": {
+    "time": "O(|s| + |a| + |b|)",
+    "space": "O(|s| + |a| + |b|)"
+  },
+  "summary": "採用 KMP 字串匹配演算法搭配雙指標掃描（KMP String Matching + Two Pointers）。先透過輔助函式 kmp_search 建立模式串的前綴函式陣列 lps，並在線性時間內找出模式串 a 與 b 在主字串 s 中所有遞增排列的匹配起始索引 pos_a 與 pos_b；完整匹配後依 lps 回退，確保重疊出現的子字串也能完整收集。由於 pos_a 與 pos_b 皆嚴格遞增，接著走訪 pos_a 中的每個索引 i，單調推進指標 j 以略過所有滿足 pos_b[j] < i - k 的過遠索引，再檢查當前最近的 pos_b[j] 是否滿足 pos_b[j] <= i + k；若是，則存在滿足 |j - i| <= k 的匹配位置，將 i 加入結果串列並回傳。整體時間與空間複雜度皆為 O(|s| + |a| + |b|)。",
+  "entryPoint": "beautifulIndices",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def beautifulIndices(self, s: str, a: str, b: str, k: int) -> List[int]:",
+    "        def kmp_search(text: str, pattern: str) -> List[int]:",
+    "            m = len(pattern)",
+    "            if m > len(text):",
+    "                return []",
+    "            lps = [0] * m  # <- [NEW] 建立 KMP 前綴函式陣列以記錄最長相等前後綴長度",
+    "            length = 0",
+    "            for idx in range(1, m):",
+    "                while length > 0 and pattern[idx] != pattern[length]:",
+    "                    length = lps[length - 1]  # <- [NEW] 字元不符時依前綴表回退至次長相等前後綴位置",
+    "                if pattern[idx] == pattern[length]:",
+    "                    length += 1",
+    "                    lps[idx] = length",
+    "            matches = []",
+    "            matched = 0",
+    "            for idx, ch in enumerate(text):",
+    "                while matched > 0 and ch != pattern[matched]:",
+    "                    matched = lps[matched - 1]",
+    "                if ch == pattern[matched]:",
+    "                    matched += 1",
+    "                    if matched == m:",
+    "                        matches.append(idx - m + 1)",
+    "                        matched = lps[matched - 1]  # <- [NEW] 完整匹配後依前綴表回退以支援重疊子字串搜尋",
+    "            return matches",
+    "",
+    "        pos_a = kmp_search(s, a)  # <- [NEW] 以 KMP 演算法搜尋模式串 a 在 s 中所有遞增起始索引",
+    "        pos_b = kmp_search(s, b)",
+    "        res = []",
+    "        j = 0",
+    "        nb = len(pos_b)",
+    "        for i in pos_a:",
+    "            while j < nb and pos_b[j] < i - k:  # <- [NEW] 推進指標 j 以略過位於 i 左側且距離超過 k 的 b 索引",
+    "                j += 1",
+    "            if j < nb and pos_b[j] <= i + k:  # <- [NEW] 檢查最近且尚未略過的 b 索引是否落在距離 k 之內",
+    "                res.append(i)",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def beautifulIndices(self, s: str, a: str, b: str, k: int) -> List[int]:\n        def kmp_search(text: str, pattern: str) -> List[int]:\n            m = len(pattern)\n            if m > len(text):\n                return []\n            [[new|lps = [0] * m|Build KMP prefix function array for the pattern|建立 KMP 前綴函式陣列以記錄最長相等前後綴長度]]\n            length = 0\n            for idx in range(1, m):\n                while length > 0 and pattern[idx] != pattern[length]:\n                    [[new|length = lps[length - 1]|Fall back along prefix table on character mismatch|字元不符時依前綴表回退至次長相等前後綴位置]]\n                if pattern[idx] == pattern[length]:\n                    length += 1\n                    lps[idx] = length\n            matches = []\n            matched = 0\n            for idx, ch in enumerate(text):\n                while matched > 0 and ch != pattern[matched]:\n                    matched = lps[matched - 1]\n                if ch == pattern[matched]:\n                    matched += 1\n                    if matched == m:\n                        matches.append(idx - m + 1)\n                        [[new|matched = lps[matched - 1]|Shift via prefix table after a full match to detect overlaps|完整匹配後依前綴表回退以支援重疊子字串搜尋]]\n            return matches\n\n        [[new|pos_a = kmp_search(s, a)|Find all sorted start indices of pattern a via KMP|以 KMP 演算法搜尋模式串 a 在 s 中所有遞增起始索引]]\n        pos_b = kmp_search(s, b)\n        res = []\n        j = 0\n        nb = len(pos_b)\n        for i in pos_a:\n            [[new|while j < nb and pos_b[j] < i - k:|Advance pointer j past b indices too far to the left|推進指標 j 以略過位於 i 左側且距離超過 k 的 b 索引]]\n                j += 1\n            [[new|if j < nb and pos_b[j] <= i + k:|Check whether the closest remaining b index is within distance k|檢查最近且尚未略過的 b 索引是否落在距離 k 之內]]\n                res.append(i)\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "isawsquirrelnearmysquirrelhouseohmy",
+        "a": "my",
+        "b": "squirrel",
+        "k": 15
+      },
+      "expected": [
+        16,
+        33
+      ]
+    },
+    {
+      "input": {
+        "s": "abcd",
+        "a": "a",
+        "b": "a",
+        "k": 4
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "s": "aaaa",
+        "a": "aa",
+        "b": "aa",
+        "k": 1
+      },
+      "expected": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "input": {
+        "s": "abababa",
+        "a": "aba",
+        "b": "bab",
+        "k": 1
+      },
+      "expected": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "input": {
+        "s": "abc",
+        "a": "abcd",
+        "b": "a",
+        "k": 2
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "s": "abc",
+        "a": "a",
+        "b": "abcd",
+        "k": 2
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "s": "xyzxyz",
+        "a": "a",
+        "b": "b",
+        "k": 5
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "s": "a",
+        "a": "a",
+        "b": "a",
+        "k": 1
+      },
+      "expected": [
+        0
+      ]
+    },
+    {
+      "input": {
+        "s": "abacaba",
+        "a": "aba",
+        "b": "c",
+        "k": 2
+      },
+      "expected": [
+        4
+      ]
+    },
+    {
+      "input": {
+        "s": "mississippi",
+        "a": "issi",
+        "b": "ppi",
+        "k": 4
+      },
+      "expected": [
+        4
+      ]
+    },
+    {
+      "input": {
+        "s": "mississippi",
+        "a": "issi",
+        "b": "ppi",
+        "k": 3
+      },
+      "expected": []
+    },
+    {
+      "input": {
+        "s": "aaabaaa",
+        "a": "aaa",
+        "b": "b",
+        "k": 3
+      },
+      "expected": [
+        0,
+        4
+      ]
+    },
+    {
+      "input": {
+        "s": "aaabaaa",
+        "a": "aaa",
+        "b": "b",
+        "k": 2
+      },
+      "expected": [
+        4
+      ]
+    }
+  ]
+}

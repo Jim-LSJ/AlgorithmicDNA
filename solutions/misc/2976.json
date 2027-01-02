@@ -1,0 +1,227 @@
+{
+  "problemId": 2976,
+  "titleSlug": "minimum-cost-to-convert-string-i",
+  "title": "Minimum Cost to Convert String I",
+  "titleZh": "轉換字串的最小成本 I",
+  "difficulty": "Medium",
+  "rating": 1882.1,
+  "contest": "Weekly Contest 377",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-convert-string-i/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Graph Theory",
+    "Shortest Path"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "source": "輸入的來源字串",
+    "target": "輸入的目標字串",
+    "original": "每條轉換規則的原始字元陣列",
+    "changed": "每條轉換規則的目標字元陣列",
+    "cost": "每條轉換規則對應的成本陣列",
+    "inf": "代表無法到達的極大成本常數",
+    "dist": "26 x 26 的最短路徑矩陣，記錄任兩小寫字母間的最小轉換成本",
+    "i": "迴圈索引，用於初始化對角線或枚舉 Floyd-Warshall 的起點字母",
+    "src": "當前轉換規則的原始字元",
+    "dst": "當前轉換規則的目標字元",
+    "w": "當前轉換規則的單步轉換成本",
+    "u": "原始字元對應的 0 至 25 字母索引",
+    "v": "目標字元對應的 0 至 25 字母索引",
+    "k": "Floyd-Warshall 演算法枚舉的中繼字母索引",
+    "j": "Floyd-Warshall 演算法枚舉的終點字母索引",
+    "cand": "經由中繼字母 k 轉換的候選路徑總成本",
+    "total": "累加所有字元位置所需的總最小轉換成本",
+    "sc": "來源字串當前位置的字元",
+    "tc": "目標字串當前位置的字元",
+    "step": "將 sc 轉換為 tc 所需的最小成本"
+  },
+  "complexity": {
+    "time": "O(n + m + 26^3)",
+    "space": "O(1)"
+  },
+  "summary": "將 26 個小寫英文字母視為有向加權圖的節點，每組 (original[i], changed[i], cost[i]) 代表一條有向邊，重複邊則保留最小成本。由於節點數固定為 26，使用 Floyd-Warshall 演算法即可預先求出所有字母對之間的最短路徑矩陣 dist。接著同步走訪 source 與 target，將每個位置的字元轉換最小成本累加起來；若任一對字元無法到達（距離仍為無限大），則直接回傳 -1。設 n 為字串長度、m 為轉換規則數，建圖、最短路徑計算與線性走訪的時間複雜度為 O(n + m + 26^3)，僅需常數大小的 26 x 26 距離矩陣，空間複雜度為 O(1)。",
+  "entryPoint": "minimumCost",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumCost(self, source: str, target: str, original: List[str], changed: List[str], cost: List[int]) -> int:",
+    "        inf = 10**18",
+    "        dist = [[inf] * 26 for _ in range(26)]  # <- [NEW] 建立 26 x 26 距離矩陣，記錄任兩小寫字母間的最小轉換成本",
+    "        for i in range(26):",
+    "            dist[i][i] = 0",
+    "",
+    "        for src, dst, w in zip(original, changed, cost):",
+    "            u = ord(src) - 97",
+    "            v = ord(dst) - 97",
+    "            if w < dist[u][v]:  # <- [NEW] 重複有向邊僅保留較小的轉換成本",
+    "                dist[u][v] = w",
+    "",
+    "        for k in range(26):  # <- [NEW] 以 Floyd-Warshall 演算法計算所有字母對之間的最短路徑",
+    "            for i in range(26):",
+    "                if dist[i][k] == inf:",
+    "                    continue",
+    "                for j in range(26):",
+    "                    cand = dist[i][k] + dist[k][j]",
+    "                    if cand < dist[i][j]:  # <- [NEW] 若經由中繼字母 k 更便宜則更新最短距離",
+    "                        dist[i][j] = cand",
+    "",
+    "        total = 0",
+    "        for sc, tc in zip(source, target):",
+    "            if sc == tc:",
+    "                continue",
+    "            step = dist[ord(sc) - 97][ord(tc) - 97]",
+    "            if step == inf:  # <- [NEW] 若該字元對無法轉換則直接回傳 -1",
+    "                return -1",
+    "            total += step",
+    "        return total"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def minimumCost(self, source: str, target: str, original: List[str], changed: List[str], cost: List[int]) -> int:\n        inf = 10**18\n        [[new|dist = [[inf] * 26 for _ in range(26)]|Initialize a 26 x 26 matrix to store minimum conversion costs between letters|建立 26 x 26 距離矩陣，記錄任兩小寫字母間的最小轉換成本]]\n        for i in range(26):\n            dist[i][i] = 0\n\n        for src, dst, w in zip(original, changed, cost):\n            u = ord(src) - 97\n            v = ord(dst) - 97\n            [[new|if w < dist[u][v]:|Keep the minimum cost when duplicate directed edges exist|重複有向邊僅保留較小的轉換成本]]\n                dist[u][v] = w\n\n        [[new|for k in range(26):|Run Floyd-Warshall to compute all-pairs shortest paths across the 26 letters|以 Floyd-Warshall 演算法計算所有字母對之間的最短路徑]]\n            for i in range(26):\n                if dist[i][k] == inf:\n                    continue\n                for j in range(26):\n                    cand = dist[i][k] + dist[k][j]\n                    [[new|if cand < dist[i][j]:|Relax the shortest path if routing through intermediate letter k is cheaper|若經由中繼字母 k 更便宜則更新最短距離]]\n                        dist[i][j] = cand\n\n        total = 0\n        for sc, tc in zip(source, target):\n            if sc == tc:\n                continue\n            step = dist[ord(sc) - 97][ord(tc) - 97]\n            [[new|if step == inf:|Return -1 immediately if the character pair is unreachable|若該字元對無法轉換則直接回傳 -1]]\n                return -1\n            total += step\n        return total\n",
+  "testCases": [
+    {
+      "input": {
+        "source": "abcd",
+        "target": "acbe",
+        "original": ["a", "b", "c", "c", "e", "d"],
+        "changed": ["b", "c", "b", "e", "b", "e"],
+        "cost": [2, 5, 5, 1, 2, 20]
+      },
+      "expected": 28
+    },
+    {
+      "input": {
+        "source": "aaaa",
+        "target": "bbbb",
+        "original": ["a", "c"],
+        "changed": ["c", "b"],
+        "cost": [1, 2]
+      },
+      "expected": 12
+    },
+    {
+      "input": {
+        "source": "abcd",
+        "target": "abce",
+        "original": ["a"],
+        "changed": ["e"],
+        "cost": [10000]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "source": "xyz",
+        "target": "xyz",
+        "original": ["a"],
+        "changed": ["b"],
+        "cost": [5]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "source": "ab",
+        "target": "ba",
+        "original": ["a", "a", "b", "b"],
+        "changed": ["b", "b", "a", "a"],
+        "cost": [10, 3, 7, 2]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "source": "a",
+        "target": "d",
+        "original": ["a", "a", "b", "c"],
+        "changed": ["d", "b", "c", "d"],
+        "cost": [100, 1, 2, 3]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "source": "b",
+        "target": "a",
+        "original": ["a"],
+        "changed": ["b"],
+        "cost": [1]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "source": "ac",
+        "target": "ca",
+        "original": ["a", "b", "c"],
+        "changed": ["b", "c", "a"],
+        "cost": [1, 2, 3]
+      },
+      "expected": 6
+    },
+    {
+      "input": {
+        "source": "az",
+        "target": "za",
+        "original": ["a", "m", "z"],
+        "changed": ["m", "z", "a"],
+        "cost": [4, 5, 6]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "source": "abcde",
+        "target": "abcdf",
+        "original": ["a", "b", "c", "d"],
+        "changed": ["b", "c", "d", "e"],
+        "cost": [1, 1, 1, 1]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "source": "aaaaa",
+        "target": "eeeee",
+        "original": ["a", "b", "c", "d"],
+        "changed": ["b", "c", "d", "e"],
+        "cost": [1000000, 1000000, 1000000, 1000000]
+      },
+      "expected": 20000000
+    },
+    {
+      "input": {
+        "source": "z",
+        "target": "z",
+        "original": ["a", "b"],
+        "changed": ["b", "c"],
+        "cost": [100, 200]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "source": "abac",
+        "target": "dddd",
+        "original": ["a", "a", "b", "c", "b", "c"],
+        "changed": ["b", "d", "c", "d", "d", "b"],
+        "cost": [1, 10, 1, 1, 5, 2]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "source": "aceg",
+        "target": "bdfh",
+        "original": ["a", "c", "e", "g"],
+        "changed": ["b", "d", "f", "h"],
+        "cost": [3, 4, 5, 6]
+      },
+      "expected": 18
+    }
+  ]
+}

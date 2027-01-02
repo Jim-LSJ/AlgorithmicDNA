@@ -1,0 +1,342 @@
+{
+  "problemId": 3036,
+  "titleSlug": "number-of-subarrays-that-match-a-pattern-ii",
+  "title": "Number of Subarrays That Match a Pattern II",
+  "titleZh": "符合模式的子陣列數目 II",
+  "difficulty": "Hard",
+  "rating": 1894.5,
+  "contest": "Weekly Contest 384",
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-subarrays-that-match-a-pattern-ii/",
+  "officialTags": [
+    "Array",
+    "Rolling Hash",
+    "String Matching",
+    "Hash Function"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的整數陣列，長度為 n",
+    "pattern": "由 -1、0、1 組成的目標模式陣列，長度為 m",
+    "m": "模式陣列 pattern 的長度",
+    "lps": "KMP 演算法的最長相等真前綴後綴表（前綴函式表）",
+    "length": "建構 lps 表時目前匹配的前綴長度",
+    "i": "走訪 pattern 或 nums 的當前索引",
+    "count": "符合模式的子陣列總數",
+    "j": "KMP 搜尋階段目前在 pattern 中已匹配的長度狀態",
+    "cmp": "相鄰元素 nums[i] 與 nums[i - 1] 的大小關係（1、0 或 -1）"
+  },
+  "complexity": {
+    "time": "O(n + m)",
+    "space": "O(m)"
+  },
+  "summary": "本題要求計算陣列 nums 中有多少個長度為 m + 1 的子陣列，其相鄰元素的大小關係完全符合 pattern（1 表示嚴格遞增、0 表示相等、-1 表示嚴格遞減）。由於 n 最高可達 10^6，暴力枚舉子陣列的 O(n * m) 作法會逾時，需將相鄰比較序列視為文字並使用 KMP 演算法進行線性時間模式比對。首先在 O(m) 時間內為 pattern 建構最長相等真前綴後綴表 lps，記錄每個位置失配時可安全回退的狀態。接著單次走訪 nums，以 (nums[i] > nums[i - 1]) - (nums[i] < nums[i - 1]) 即時串流產生相鄰比較值 cmp，無須額外配置 O(n) 的輔助陣列；若 cmp 與 pattern[j] 不符，透過 lps[j - 1] 回退狀態 j，相符則推進 j。當 j 達到 m 時即找到一個符合模式的子陣列，將計數 count 加 1，並立即令 j = lps[j - 1] 以支援重疊子陣列的連續計數。整體時間複雜度為 O(n + m)，額外空間複雜度僅為存放 lps 表的 O(m)。",
+  "entryPoint": "countMatchingSubarrays",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countMatchingSubarrays(self, nums: List[int], pattern: List[int]) -> int:",
+    "        m = len(pattern)",
+    "        lps = [0] * m  # <- [NEW] 建立 pattern 的 KMP 最長相等真前綴後綴表",
+    "        length = 0",
+    "        for i in range(1, m):",
+    "            while length > 0 and pattern[i] != pattern[length]:",
+    "                length = lps[length - 1]  # <- [NEW] 預處理失配時依 lps 表回退至較短的相等前綴",
+    "            if pattern[i] == pattern[length]:",
+    "                length += 1",
+    "                lps[i] = length",
+    "        count = 0",
+    "        j = 0",
+    "        for i in range(1, len(nums)):",
+    "            cmp = (nums[i] > nums[i - 1]) - (nums[i] < nums[i - 1])  # <- [NEW] 即時計算相鄰元素的比較關係，省去額外陣列空間",
+    "            while j > 0 and cmp != pattern[j]:",
+    "                j = lps[j - 1]  # <- [NEW] 比對失配時透過 lps 表轉移 KMP 狀態",
+    "            if cmp == pattern[j]:",
+    "                j += 1",
+    "                if j == m:  # <- [NEW] 完整匹配整段 pattern，累計符合條件的子陣列數",
+    "                    count += 1",
+    "                    j = lps[j - 1]  # <- [NEW] 依 lps 表回退狀態以正確統計重疊匹配",
+    "        return count"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countMatchingSubarrays(self, nums: List[int], pattern: List[int]) -> int:\n        m = len(pattern)\n        [[new|lps = [0] * m|Build the KMP longest proper prefix-suffix table for pattern|建立 pattern 的 KMP 最長相等真前綴後綴表]]\n        length = 0\n        for i in range(1, m):\n            while length > 0 and pattern[i] != pattern[length]:\n                [[new|length = lps[length - 1]|Fall back along the LPS table on mismatch during preprocessing|預處理失配時依 lps 表回退至較短的相等前綴]]\n            if pattern[i] == pattern[length]:\n                length += 1\n                lps[i] = length\n        count = 0\n        j = 0\n        for i in range(1, len(nums)):\n            [[new|cmp = (nums[i] > nums[i - 1]) - (nums[i] < nums[i - 1])|Stream the adjacent comparison relation without extra array space|即時計算相鄰元素的比較關係，省去額外陣列空間]]\n            while j > 0 and cmp != pattern[j]:\n                [[new|j = lps[j - 1]|Shift the KMP state via the LPS table on mismatch|比對失配時透過 lps 表轉移 KMP 狀態]]\n            if cmp == pattern[j]:\n                j += 1\n                [[new|if j == m:|Full pattern match found ending at the current index|完整匹配整段 pattern，累計符合條件的子陣列數]]\n                    count += 1\n                    [[new|j = lps[j - 1]|Fall back via the LPS table to allow counting overlapping matches|依 lps 表回退狀態以正確統計重疊匹配]]\n        return count\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "pattern": [
+          1,
+          1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          4,
+          1,
+          3,
+          5,
+          5,
+          3
+        ],
+        "pattern": [
+          1,
+          0,
+          -1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2
+        ],
+        "pattern": [
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5
+        ],
+        "pattern": [
+          -1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          3,
+          2,
+          2
+        ],
+        "pattern": [
+          0
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          7,
+          5,
+          5,
+          4,
+          6,
+          1
+        ],
+        "pattern": [
+          -1
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          4,
+          2,
+          8
+        ],
+        "pattern": [
+          1,
+          0,
+          -1,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          4,
+          4,
+          2,
+          2
+        ],
+        "pattern": [
+          1,
+          0,
+          -1,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "pattern": [
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          2,
+          6,
+          3,
+          7,
+          4,
+          8,
+          1
+        ],
+        "pattern": [
+          1,
+          -1,
+          1,
+          -1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3,
+          2,
+          3,
+          4,
+          3,
+          4,
+          5,
+          5
+        ],
+        "pattern": [
+          1,
+          1,
+          -1,
+          1,
+          1,
+          0
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          10,
+          8,
+          6,
+          4,
+          2
+        ],
+        "pattern": [
+          1,
+          1
+        ]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1000000000,
+          1000000000,
+          1,
+          1000000000,
+          1000000000,
+          1
+        ],
+        "pattern": [
+          1,
+          0,
+          -1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5
+        ],
+        "pattern": [
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          3,
+          3,
+          4,
+          4,
+          2,
+          2,
+          9,
+          1,
+          1,
+          8
+        ],
+        "pattern": [
+          -1,
+          0,
+          1
+        ]
+      },
+      "expected": 3
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "problemId": 2977,
+  "titleSlug": "minimum-cost-to-convert-string-ii",
+  "title": "Minimum Cost to Convert String II",
+  "titleZh": "轉換字串的最小成本 II",
+  "difficulty": "Hard",
+  "rating": 2695.8,
+  "contest": "Weekly Contest 377",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-convert-string-ii/",
+  "officialTags": [
+    "Array",
+    "String",
+    "Dynamic Programming",
+    "Graph Theory",
+    "Trie",
+    "Shortest Path"
+  ],
+  "patternIds": [
+    "dp/linear",
+    "trie/standard"
+  ],
+  "templateVariant": [
+    "patterns/dp/linear_2.py",
+    "patterns/trie/standard_1.py"
+  ],
+  "variableMapping": {
+    "TrieNode": "字典樹節點類別，以 word_id 取代 is_end 為每個轉換規則字串分配唯一整數編號",
+    "self.children": "TrieNode 子節點雜湊表，將字元對應至下一層 TrieNode",
+    "self.word_id": "記錄該節點對應的字串整數編號，未結尾則為 -1",
+    "source": "欲轉換的原始字串",
+    "target": "轉換後的目標字串",
+    "original": "所有轉換規則的來源子字串清單",
+    "changed": "所有轉換規則的目標子字串清單",
+    "cost": "每條轉換規則對應的花費陣列",
+    "root": "字典樹根節點，供插入規則字串與 DP 同步走訪使用",
+    "num_ids": "已分配的不重複規則字串總數，同時為最短路徑圖的節點數",
+    "insert": "將規則字串插入字典樹並回傳其唯一整數編號的輔助函式",
+    "edges": "儲存轉換規則的有向邊清單 (u, v, c)",
+    "inf": "代表不可達狀態的極大整數常數 10**18",
+    "dist": "num_ids x num_ids 的全點對最短路徑矩陣，記錄任意兩規則字串間的最小轉換成本",
+    "n": "輸入字串 source 與 target 的長度",
+    "dp": "一維線性動態規劃陣列，dp[i] 代表將前綴 source[:i] 轉換為 target[:i] 的最小成本",
+    "p_src": "在字典樹上同步追蹤 source[i..j] 的目前節點指標",
+    "p_tgt": "在字典樹上同步追蹤 target[i..j] 的目前節點指標",
+    "cand": "從 dp[i] 經由子字串轉換推進至 dp[j + 1] 的候選總成本"
+  },
+  "complexity": {
+    "time": "O(m^3 + n^2)",
+    "space": "O(m^2 + n + total_len)"
+  },
+  "summary": "本題結合「一維線性動態規劃（dp/linear）」與「字典樹（trie/standard）」並搭配 Floyd-Warshall 全點對最短路徑演算法求解。由於任意兩次操作選取的子字串必須完全不相交或完全相同，因此同一區間的子字串可進行多步串接轉換，不同區間之間則互相獨立。首先將 original 與 changed 中所有出現的規則字串插入字典樹，於結尾節點以 word_id 分配唯一整數編號 0..num_ids - 1，接著建立有向圖（對重複規則取最小成本）並以 Floyd-Warshall 預先計算所有規則字串對之間的最短轉換成本 dist[u][v]。最後執行一維前綴動態規劃：dp[i] 表示將前綴 source[:i] 轉換為 target[:i] 的最小成本。從每個可達索引 i 出發，若 source[i] == target[i] 則可直接以零成本推進至 dp[i + 1]；同時以雙指標 p_src 與 p_tgt 從字典樹根節點同步沿著 source[j] 與 target[j] 向下走訪，一旦任一分支不存在即提前中斷，若兩節點皆具合法 word_id 則以 dp[i] + dist[u][v] 鬆弛 dp[j + 1]。設規則數為 m、字串長度為 n、規則字串總長為 total_len，時間複雜度為 O(m^3 + n^2)，空間複雜度為 O(m^2 + n + total_len)。",
+  "entryPoint": "minimumCost",
+  "devPreview": [
+    "from typing import Dict, List",
+    "",
+    "",
+    "class TrieNode:",
+    "    def __init__(self) -> None:",
+    "        self.children: Dict[str, \"TrieNode\"] = {}",
+    "        self.word_id: int = -1  # <- [MOD] 以整數編號 word_id 取代布林值 is_end，方便直接索引最短路徑矩陣",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumCost(",
+    "        self,",
+    "        source: str,",
+    "        target: str,",
+    "        original: List[str],",
+    "        changed: List[str],",
+    "        cost: List[int],",
+    "    ) -> int:",
+    "        root = TrieNode()",
+    "        num_ids = 0",
+    "",
+    "        def insert(word: str) -> int:",
+    "            nonlocal num_ids",
+    "            node = root",
+    "            for ch in word:",
+    "                if ch not in node.children:",
+    "                    node.children[ch] = TrieNode()",
+    "                node = node.children[ch]",
+    "            if node.word_id == -1:  # <- [MOD] 首次抵達該結尾節點時分配唯一整數編號並遞增計數",
+    "                node.word_id = num_ids",
+    "                num_ids += 1",
+    "            return node.word_id",
+    "",
+    "        edges = []",
+    "        for orig, chg, c in zip(original, changed, cost):",
+    "            u = insert(orig)",
+    "            v = insert(chg)",
+    "            edges.append((u, v, c))",
+    "",
+    "        inf = 10**18",
+    "        dist = [[inf] * num_ids for _ in range(num_ids)]  # <- [NEW] 初始化全點對最短路徑矩陣，儲存規則字串間的最小轉換成本",
+    "        for i in range(num_ids):",
+    "            dist[i][i] = 0",
+    "        for u, v, c in edges:",
+    "            if c < dist[u][v]:  # <- [NEW] 相同起迄字串可能出現多條規則，僅保留最低成本",
+    "                dist[u][v] = c",
+    "",
+    "        for k in range(num_ids):  # <- [NEW] 以 Floyd-Warshall 計算所有規則字串間的多步串接最小轉換成本",
+    "            dk = dist[k]",
+    "            for i in range(num_ids):",
+    "                dik = dist[i][k]",
+    "                if dik == inf:",
+    "                    continue",
+    "                di = dist[i]",
+    "                for j in range(num_ids):",
+    "                    if dik + dk[j] < di[j]:",
+    "                        di[j] = dik + dk[j]",
+    "",
+    "        n = len(source)",
+    "        dp = [inf] * (n + 1)  # <- [MOD] 將前綴 DP 陣列改為記錄最小轉換成本，初始化為不可達極大值",
+    "        dp[0] = 0",
+    "",
+    "        for i in range(n):",
+    "            if dp[i] == inf:",
+    "                continue",
+    "            if source[i] == target[i] and dp[i] < dp[i + 1]:  # <- [NEW] 若當前字元已相等，可直接零成本轉移至下一個索引",
+    "                dp[i + 1] = dp[i]",
+    "",
+    "            p_src = root",
+    "            p_tgt = root",
+    "            for j in range(i, n):  # <- [MOD] 以雙指標同步走訪字典樹比對 source[i..j] 與 target[i..j]，省去切片開銷",
+    "                p_src = p_src.children.get(source[j])",
+    "                p_tgt = p_tgt.children.get(target[j])",
+    "                if p_src is None or p_tgt is None:",
+    "                    break",
+    "                if p_src.word_id != -1 and p_tgt.word_id != -1:  # <- [MOD] 兩端皆為有效規則字串時，以最短轉換成本更新 dp[j + 1] 狀態",
+    "                    cand = dp[i] + dist[p_src.word_id][p_tgt.word_id]",
+    "                    if cand < dp[j + 1]:",
+    "                        dp[j + 1] = cand",
+    "",
+    "        return -1 if dp[n] == inf else dp[n]  # <- [MOD] 若終點狀態仍為不可達則回傳 -1，否則回傳最小總成本"
+  ],
+  "annotatedCode": "from typing import Dict, List\n\n\nclass TrieNode:\n    def __init__(self) -> None:\n        self.children: Dict[str, \"TrieNode\"] = {}\n        [[mod|self.word_id: int = -1|Replace boolean is_end with integer word_id for direct shortest-path matrix indexing|以整數編號 word_id 取代布林值 is_end，方便直接索引最短路徑矩陣]]\n\n\nclass Solution:\n    def minimumCost(\n        self,\n        source: str,\n        target: str,\n        original: List[str],\n        changed: List[str],\n        cost: List[int],\n    ) -> int:\n        root = TrieNode()\n        num_ids = 0\n\n        def insert(word: str) -> int:\n            nonlocal num_ids\n            node = root\n            for ch in word:\n                if ch not in node.children:\n                    node.children[ch] = TrieNode()\n                node = node.children[ch]\n            [[mod|if node.word_id == -1:|Assign a unique integer ID on first visit to this terminal node|首次抵達該結尾節點時分配唯一整數編號並遞增計數]]\n                node.word_id = num_ids\n                num_ids += 1\n            return node.word_id\n\n        edges = []\n        for orig, chg, c in zip(original, changed, cost):\n            u = insert(orig)\n            v = insert(chg)\n            edges.append((u, v, c))\n\n        inf = 10**18\n        [[new|dist = [[inf] * num_ids for _ in range(num_ids)]|Initialize all-pairs shortest-path matrix for rule string conversion costs|初始化全點對最短路徑矩陣，儲存規則字串間的最小轉換成本]]\n        for i in range(num_ids):\n            dist[i][i] = 0\n        for u, v, c in edges:\n            [[new|if c < dist[u][v]:|Keep only the minimum cost when duplicate rules share the same endpoints|相同起迄字串可能出現多條規則，僅保留最低成本]]\n                dist[u][v] = c\n\n        [[new|for k in range(num_ids):|Run Floyd-Warshall to compute minimum multi-hop conversion cost between all rule strings|以 Floyd-Warshall 計算所有規則字串間的多步串接最小轉換成本]]\n            dk = dist[k]\n            for i in range(num_ids):\n                dik = dist[i][k]\n                if dik == inf:\n                    continue\n                di = dist[i]\n                for j in range(num_ids):\n                    if dik + dk[j] < di[j]:\n                        di[j] = dik + dk[j]\n\n        n = len(source)\n        [[mod|dp = [inf] * (n + 1)|Store minimum conversion cost per prefix instead of reachability booleans|將前綴 DP 陣列改為記錄最小轉換成本，初始化為不可達極大值]]\n        dp[0] = 0\n\n        for i in range(n):\n            if dp[i] == inf:\n                continue\n            [[new|if source[i] == target[i] and dp[i] < dp[i + 1]:|Advance one character at zero cost when source and target already match|若當前字元已相等，可直接零成本轉移至下一個索引]]\n                dp[i + 1] = dp[i]\n\n            p_src = root\n            p_tgt = root\n            [[mod|for j in range(i, n):|Walk Trie in lockstep for source[i..j] and target[i..j] to avoid substring slicing|以雙指標同步走訪字典樹比對 source[i..j] 與 target[i..j]，省去切片開銷]]\n                p_src = p_src.children.get(source[j])\n                p_tgt = p_tgt.children.get(target[j])\n                if p_src is None or p_tgt is None:\n                    break\n                [[mod|if p_src.word_id != -1 and p_tgt.word_id != -1:|Relax dp[j + 1] using precomputed shortest conversion cost when both nodes are valid rule strings|兩端皆為有效規則字串時，以最短轉換成本更新 dp[j + 1] 狀態]]\n                    cand = dp[i] + dist[p_src.word_id][p_tgt.word_id]\n                    if cand < dp[j + 1]:\n                        dp[j + 1] = cand\n\n        [[mod|return -1 if dp[n] == inf else dp[n]|Return -1 if target is unreachable, otherwise return the minimum total cost|若終點狀態仍為不可達則回傳 -1，否則回傳最小總成本]]\n",
+  "testCases": [
+    {
+      "input": {
+        "source": "abcd",
+        "target": "acbe",
+        "original": ["a", "b", "c", "c", "e", "d"],
+        "changed": ["b", "c", "b", "e", "b", "e"],
+        "cost": [2, 5, 5, 1, 2, 20]
+      },
+      "expected": 28
+    },
+    {
+      "input": {
+        "source": "abcdefgh",
+        "target": "acdeeghh",
+        "original": ["bcd", "fgh", "thh"],
+        "changed": ["cde", "thh", "ghh"],
+        "cost": [1, 3, 5]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "source": "abcdefgh",
+        "target": "addddddd",
+        "original": ["bcd", "defgh"],
+        "changed": ["ddd", "ddddd"],
+        "cost": [100, 1578]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "source": "abcdef",
+        "target": "abcdef",
+        "original": ["ab", "cd"],
+        "changed": ["xy", "zw"],
+        "cost": [5, 10]
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "source": "a",
+        "target": "b",
+        "original": ["a"],
+        "changed": ["c"],
+        "cost": [10]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "source": "abc",
+        "target": "xyz",
+        "original": ["abc", "abc", "abc"],
+        "changed": ["xyz", "xyz", "xyz"],
+        "cost": [100, 7, 50]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "source": "ab",
+        "target": "ef",
+        "original": ["ab", "cd", "ab"],
+        "changed": ["cd", "ef", "ef"],
+        "cost": [3, 4, 20]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "source": "abcd",
+        "target": "wxyz",
+        "original": ["ab", "cd", "abcd"],
+        "changed": ["wx", "yz", "wxyz"],
+        "cost": [5, 6, 15]
+      },
+      "expected": 11
+    },
+    {
+      "input": {
+        "source": "abcd",
+        "target": "wxyz",
+        "original": ["ab", "cd", "abcd"],
+        "changed": ["wx", "yz", "wxyz"],
+        "cost": [10, 10, 15]
+      },
+      "expected": 15
+    },
+    {
+      "input": {
+        "source": "abcde",
+        "target": "abxyz",
+        "original": ["bc", "cde", "bcd"],
+        "changed": ["xx", "xyz", "yyy"],
+        "cost": [1, 8, 2]
+      },
+      "expected": 8
+    },
+    {
+      "input": {
+        "source": "aabbcc",
+        "target": "xxbbyy",
+        "original": ["aa", "dd", "ee", "cc", "ff"],
+        "changed": ["dd", "ee", "xx", "ff", "yy"],
+        "cost": [2, 3, 4, 5, 6]
+      },
+      "expected": 20
+    },
+    {
+      "input": {
+        "source": "abac",
+        "target": "cdcd",
+        "original": ["ab", "cd", "ac", "ef"],
+        "changed": ["cd", "ab", "ef", "cd"],
+        "cost": [4, 1, 2, 3]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "source": "aaaa",
+        "target": "bbbb",
+        "original": ["a", "c", "aa"],
+        "changed": ["c", "b", "bb"],
+        "cost": [1000000, 1000000, 1500000]
+      },
+      "expected": 3000000
+    },
+    {
+      "input": {
+        "source": "aaaab",
+        "target": "ccccc",
+        "original": ["a", "aa", "aaa", "aaab", "b"],
+        "changed": ["c", "cc", "ccc", "cccc", "c"],
+        "cost": [10, 15, 18, 20, 10]
+      },
+      "expected": 30
+    }
+  ]
+}

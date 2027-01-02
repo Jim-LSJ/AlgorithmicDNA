@@ -1,0 +1,269 @@
+{
+  "problemId": 3015,
+  "titleSlug": "count-the-number-of-houses-at-a-certain-distance-i",
+  "title": "Count the Number of Houses at a Certain Distance I",
+  "titleZh": "按距離統計房屋對數目 I",
+  "difficulty": "Medium",
+  "rating": 1657.5,
+  "contest": "Weekly Contest 381",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-houses-at-a-certain-distance-i/",
+  "officialTags": [
+    "Breadth-First Search",
+    "Graph Theory",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "n": "房屋總數（編號 1 至 n）",
+    "x": "額外捷徑街道的一端房屋編號",
+    "y": "額外捷徑街道的另一端房屋編號",
+    "result": "長度為 n 的結果陣列，索引 k - 1 記錄最短距離為 k 的有序房屋對數目",
+    "i": "無序房屋對中較小的房屋編號",
+    "j": "無序房屋對中較大的房屋編號",
+    "direct": "沿原始鏈狀街道從 i 直達 j 的距離",
+    "via_xy": "從 i 先走到 x、經捷徑至 y 再走到 j 的路徑距離",
+    "via_yx": "從 i 先走到 y、經捷徑至 x 再走到 j 的路徑距離",
+    "dist": "房屋 i 與 j 之間的最短街道距離"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n)"
+  },
+  "summary": "本題圖形為一條 1 至 n 的無向鏈狀圖加上一條連接 x 與 y 的額外邊。對任意一組無序房屋對 (i, j)（1 <= i < j <= n），最短路徑只可能有三種走法：不經捷徑直接沿鏈狀街道走（距離為 j - i）、先走到 x 再經捷徑至 y 後走到 j（距離為 |i - x| + 1 + |j - y|），或反向經由 y 與 x（距離為 |i - y| + 1 + |j - x|）。當 x == y 時，兩條經捷徑的距離皆至少為 j - i + 1，自然不會小於直走距離，無需額外特判。枚舉所有無序對並將有序對 (i, j) 與 (j, i) 的貢獻 2 累加至 result[dist - 1]，時間複雜度為 O(n^2)，包含回傳結果陣列的空間複雜度為 O(n)。",
+  "entryPoint": "countOfPairs",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def countOfPairs(self, n: int, x: int, y: int) -> List[int]:",
+    "        result = [0] * n  # <- [NEW] 初始化結果陣列，以索引 k - 1 統計最短距離為 k 的房屋對數目",
+    "        for i in range(1, n + 1):",
+    "            for j in range(i + 1, n + 1):",
+    "                direct = j - i",
+    "                via_xy = abs(i - x) + 1 + abs(j - y)",
+    "                via_yx = abs(i - y) + 1 + abs(j - x)",
+    "                dist = min(direct, via_xy, via_yx)  # <- [NEW] 最短距離取直走鏈狀街道與雙向經過捷徑 (x, y) 三者中的最小值",
+    "                result[dist - 1] += 2  # <- [NEW] 對稱計入有序對 (i, j) 與 (j, i) 的貢獻",
+    "        return result"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def countOfPairs(self, n: int, x: int, y: int) -> List[int]:\n        [[new|result = [0] * n|Initialize frequency array where index k - 1 counts pairs at shortest distance k|初始化結果陣列，以索引 k - 1 統計最短距離為 k 的房屋對數目]]\n        for i in range(1, n + 1):\n            for j in range(i + 1, n + 1):\n                direct = j - i\n                via_xy = abs(i - x) + 1 + abs(j - y)\n                via_yx = abs(i - y) + 1 + abs(j - x)\n                [[new|dist = min(direct, via_xy, via_yx)|Shortest distance is the minimum of walking directly or taking shortcut (x, y) in either direction|最短距離取直走鏈狀街道與雙向經過捷徑 (x, y) 三者中的最小值]]\n                [[new|result[dist - 1] += 2|Count both ordered pairs (i, j) and (j, i) symmetrically|對稱計入有序對 (i, j) 與 (j, i) 的貢獻]]\n        return result\n",
+  "testCases": [
+    {
+      "input": {
+        "n": 3,
+        "x": 1,
+        "y": 3
+      },
+      "expected": [
+        6,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "x": 2,
+        "y": 4
+      },
+      "expected": [
+        10,
+        8,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 4,
+        "x": 1,
+        "y": 1
+      },
+      "expected": [
+        6,
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "x": 1,
+        "y": 2
+      },
+      "expected": [
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "x": 1,
+        "y": 1
+      },
+      "expected": [
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 2,
+        "x": 2,
+        "y": 1
+      },
+      "expected": [
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 5,
+        "x": 4,
+        "y": 2
+      },
+      "expected": [
+        10,
+        8,
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 6,
+        "x": 2,
+        "y": 3
+      },
+      "expected": [
+        10,
+        8,
+        6,
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 6,
+        "x": 1,
+        "y": 6
+      },
+      "expected": [
+        12,
+        12,
+        6,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 7,
+        "x": 5,
+        "y": 2
+      },
+      "expected": [
+        14,
+        14,
+        10,
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 8,
+        "x": 4,
+        "y": 4
+      },
+      "expected": [
+        14,
+        12,
+        10,
+        8,
+        6,
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 10,
+        "x": 2,
+        "y": 8
+      },
+      "expected": [
+        20,
+        24,
+        28,
+        14,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 12,
+        "x": 9,
+        "y": 3
+      },
+      "expected": [
+        24,
+        28,
+        34,
+        24,
+        16,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "input": {
+        "n": 15,
+        "x": 1,
+        "y": 15
+      },
+      "expected": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "problemId": 3040,
+  "titleSlug": "maximum-number-of-operations-with-the-same-score-ii",
+  "title": "Maximum Number of Operations With the Same Score II",
+  "titleZh": "相同分數的最大操作數目 II",
+  "difficulty": "Medium",
+  "rating": 1708.7,
+  "contest": "Biweekly Contest 124",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-operations-with-the-same-score-ii/",
+  "officialTags": [
+    "Array",
+    "Dynamic Programming",
+    "Memoization"
+  ],
+  "patternIds": [
+    "dp/interval"
+  ],
+  "templateVariant": "patterns/dp/interval_2.py",
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "n": "輸入陣列的長度",
+    "dfs": "帶 @lru_cache(None) 記憶化的區間遞迴函式，回傳閉區間 [left, right] 內以目標分數 target 最多可執行的操作次數",
+    "left": "目前剩餘子陣列閉區間的左邊界索引",
+    "right": "目前剩餘子陣列閉區間的右邊界索引",
+    "target": "由首次操作決定的固定目標分數",
+    "max_ops": "目前閉區間理論上最多可執行的操作次數上限，用於提前剪枝",
+    "res": "目前閉區間嘗試三種合法刪除方式後得到的最大操作次數",
+    "ans": "枚舉三種首次操作後取得的全域最大操作次數"
+  },
+  "complexity": {
+    "time": "O(n^2)",
+    "space": "O(n^2)"
+  },
+  "summary": "本題採用由上而下記憶化區間動態規劃（Interval DP with @lru_cache(None)）求解。由於所有操作必須具有相同分數，第一次刪除方式（首兩項、末兩項或首尾兩項）即唯一決定後續所有操作的目標分數 target，因此最多只需嘗試三種初始分支。固定 target 後，定義 dfs(left, right, target) 為在剩餘閉區間 [left, right] 中，每次刪除首兩項、末兩項或首尾兩項且總和等於 target 時最多可執行的操作次數：當 left >= right 時剩餘元素不足兩個，回傳 0；否則對三種符合總和條件的轉移取最大值，並於達到該區間理論上限 (right - left + 1) // 2 時提前剪枝回傳。此外，因 n 最大為 2000、遞迴深度可達 1000 層，需先以 sys.setrecursionlimit 調高遞迴深度上限，並在計算結束後清除快取。目標分數最多三種、每種對應 O(n^2) 個區間狀態且每個狀態轉移為 O(1)，總時間與空間複雜度皆為 O(n^2)。",
+  "entryPoint": "maxOperations",
+  "devPreview": [
+    "from functools import lru_cache",
+    "import sys",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maxOperations(self, nums: List[int]) -> int:",
+    "        n = len(nums)",
+    "        sys.setrecursionlimit(max(sys.getrecursionlimit(), n + 100))  # <- [NEW] 調高遞迴深度上限，避免最深達 n // 2 層時發生遞迴溢位",
+    "",
+    "        @lru_cache(None)",
+    "        def dfs(left: int, right: int, target: int) -> int:  # <- [MOD] 記憶化區間 DP 狀態，額外攜帶固定的目標分數 target",
+    "            if left >= right:  # <- [MOD] 剩餘元素不足兩個，無法再執行任何操作",
+    "                return 0",
+    "",
+    "            max_ops = (right - left + 1) // 2  # <- [NEW] 此區間最多可執行的操作次數上限，用於提前剪枝",
+    "            res = 0",
+    "            if nums[left] + nums[left + 1] == target:  # <- [MOD] 若首兩元素總和等於目標分數，嘗試刪除前兩項並遞迴求解",
+    "                res = max(res, 1 + dfs(left + 2, right, target))",
+    "                if res == max_ops:",
+    "                    return res",
+    "            if nums[right - 1] + nums[right] == target:  # <- [MOD] 若末兩元素總和等於目標分數，嘗試刪除後兩項並遞迴求解",
+    "                res = max(res, 1 + dfs(left, right - 2, target))",
+    "                if res == max_ops:",
+    "                    return res",
+    "            if nums[left] + nums[right] == target:  # <- [MOD] 若首尾兩元素總和等於目標分數，嘗試刪除兩端並遞迴求解",
+    "                res = max(res, 1 + dfs(left + 1, right - 1, target))",
+    "            return res",
+    "",
+    "        ans = max(  # <- [MOD] 枚舉三種首次刪除方式以決定目標分數，取最大操作次數",
+    "            1 + dfs(2, n - 1, nums[0] + nums[1]),",
+    "            1 + dfs(0, n - 3, nums[-2] + nums[-1]),",
+    "            1 + dfs(1, n - 2, nums[0] + nums[-1]),",
+    "        )",
+    "        dfs.cache_clear()",
+    "        return ans"
+  ],
+  "annotatedCode": "from functools import lru_cache\nimport sys\nfrom typing import List\n\n\nclass Solution:\n    def maxOperations(self, nums: List[int]) -> int:\n        n = len(nums)\n        [[new|sys.setrecursionlimit(max(sys.getrecursionlimit(), n + 100))|Raise recursion limit so depth up to n // 2 never hits RecursionError|調高遞迴深度上限，避免最深達 n // 2 層時發生遞迴溢位]]\n\n        @lru_cache(None)\n        [[mod|def dfs(left: int, right: int, target: int) -> int:|Memoized interval DP state carrying the fixed target score|記憶化區間 DP 狀態，額外攜帶固定的目標分數 target]]\n            [[mod|if left >= right:|Fewer than 2 elements remain, so no further operation is possible|剩餘元素不足兩個，無法再執行任何操作]]\n                return 0\n\n            [[new|max_ops = (right - left + 1) // 2|Theoretical upper bound of operations for early pruning|此區間最多可執行的操作次數上限，用於提前剪枝]]\n            res = 0\n            [[mod|if nums[left] + nums[left + 1] == target:|Try deleting the first two elements when their sum matches target|若首兩元素總和等於目標分數，嘗試刪除前兩項並遞迴求解]]\n                res = max(res, 1 + dfs(left + 2, right, target))\n                if res == max_ops:\n                    return res\n            [[mod|if nums[right - 1] + nums[right] == target:|Try deleting the last two elements when their sum matches target|若末兩元素總和等於目標分數，嘗試刪除後兩項並遞迴求解]]\n                res = max(res, 1 + dfs(left, right - 2, target))\n                if res == max_ops:\n                    return res\n            [[mod|if nums[left] + nums[right] == target:|Try deleting both endpoints when their sum matches target|若首尾兩元素總和等於目標分數，嘗試刪除兩端並遞迴求解]]\n                res = max(res, 1 + dfs(left + 1, right - 1, target))\n            return res\n\n        [[mod|ans = max(|Try all 3 initial moves to fix the target score and take the maximum|枚舉三種首次刪除方式以決定目標分數，取最大操作次數]]\n            1 + dfs(2, n - 1, nums[0] + nums[1]),\n            1 + dfs(0, n - 3, nums[-2] + nums[-1]),\n            1 + dfs(1, n - 2, nums[0] + nums[-1]),\n        )\n        dfs.cache_clear()\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          2,
+          6,
+          1,
+          4
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1000,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          9,
+          2,
+          5,
+          3,
+          4,
+          6
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          9,
+          8,
+          1,
+          2,
+          2,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          1,
+          2,
+          1
+        ]
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3
+        ]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          5,
+          2,
+          4,
+          3,
+          3,
+          4,
+          2,
+          5,
+          1
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          1000,
+          1000,
+          999,
+          1000,
+          1000
+        ]
+      },
+      "expected": 2
+    }
+  ]
+}

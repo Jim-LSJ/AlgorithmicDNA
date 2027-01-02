@@ -1,0 +1,206 @@
+{
+  "problemId": 2999,
+  "titleSlug": "count-the-number-of-powerful-integers",
+  "title": "Count the Number of Powerful Integers",
+  "titleZh": "統計強大整數的數目",
+  "difficulty": "Hard",
+  "rating": 2351.2,
+  "contest": "Biweekly Contest 121",
+  "leetcodeUrl": "https://leetcode.com/problems/count-the-number-of-powerful-integers/",
+  "officialTags": [
+    "Math",
+    "String",
+    "Dynamic Programming"
+  ],
+  "patternIds": [
+    "dp/digit"
+  ],
+  "templateVariant": "patterns/dp/digit_1.py",
+  "variableMapping": {
+    "start": "查詢閉區間的下界正整數",
+    "finish": "查詢閉區間的上界正整數",
+    "limit": "強大整數中每一位數字可允許的最大值上限",
+    "s": "強大整數必須相符的十進位數字後綴字串",
+    "count_up_to": "統計 1 至指定上界內強大整數總數的輔助函式",
+    "bound": "目前統計範圍的十進位整數上界",
+    "digits": "上界轉為十進位後的數字字元序列",
+    "n": "上界十進位表示的總位數",
+    "m": "目標後綴字串的長度",
+    "prefix_len": "後綴之前可自由填入的前綴位數長度",
+    "pos": "目前正在決策的數位索引，由最高位 0 往最低位遞增",
+    "tight": "目前前綴是否貼齊上界前綴的布林旗標",
+    "upper": "受上界約束時本位可填入的最大數字，未受限時為 9",
+    "d": "本位嘗試或強制填入的單一十進位數字",
+    "total": "從目前狀態出發能構成的強大整數累計總數"
+  },
+  "complexity": {
+    "time": "O(L * limit)",
+    "space": "O(L)"
+  },
+  "summary": "採用數位動態規劃（Digit DP）搭配由上而下記憶化遞迴（@lru_cache），實作輔助函式 count_up_to(bound) 統計區間 [1, bound] 內的強大整數總數。設 bound 的十進位長度為 n、後綴 s 的長度為 m，若 n < m 則直接回傳 0；否則令前綴長度 prefix_len = n - m。遞迴狀態定義為 dfs(pos, tight)，分別表示目前數位索引與是否貼齊上界前綴。當 pos < prefix_len 時，可自由枚舉 0 至 min(upper, limit) 的數字（前導零對應位數較短的正整數，且因後綴 s 不含前導零而自然有效）；當 pos >= prefix_len 時，該位強制填入 s[pos - prefix_len]，若該數字大於 upper 或大於 limit 則直接剪枝回傳 0。填完所有位數（pos == n）時回傳 1。最後透過前綴相減 count_up_to(finish) - count_up_to(start - 1) 即得閉區間 [start, finish] 的答案。設 L 為 finish 的十進位位數（至多 16），狀態數為 O(L)，每狀態至多枚舉 limit + 1 種數字，故時間複雜度為 O(L * limit)，空間複雜度為 O(L)。",
+  "entryPoint": "numberOfPowerfulInt",
+  "devPreview": [
+    "from functools import lru_cache",
+    "",
+    "",
+    "class Solution:",
+    "    def numberOfPowerfulInt(self, start: int, finish: int, limit: int, s: str) -> int:",
+    "        def count_up_to(bound: int) -> int:",
+    "            digits = str(bound)",
+    "            n = len(digits)",
+    "            m = len(s)",
+    "            if n < m:  # <- [NEW] 上界位數短於後綴長度時不可能構成強大整數，直接回傳 0",
+    "                return 0",
+    "            prefix_len = n - m",
+    "",
+    "            @lru_cache(None)",
+    "            def dfs(pos: int, tight: bool) -> int:  # <- [MOD] 簡化狀態為數位索引與上界貼齊旗標，無須額外計數參數",
+    "                if pos == n:",
+    "                    return 1  # <- [MOD] 終止條件：所有位數皆合法填畢，計為 1 個強大整數",
+    "",
+    "                upper = int(digits[pos]) if tight else 9",
+    "                if pos >= prefix_len:  # <- [NEW] 進入後綴區段時強制比對並填入目標後綴的對應數字",
+    "                    d = int(s[pos - prefix_len])",
+    "                    if d > upper or d > limit:  # <- [NEW] 若後綴指定數字超過本位上界或允許上限則剪枝回傳 0",
+    "                        return 0",
+    "                    return dfs(pos + 1, tight and (d == upper))",
+    "",
+    "                total = 0",
+    "                for d in range(min(upper, limit) + 1):  # <- [MOD] 前綴區段同時受限於上界數字與最大允許值 limit",
+    "                    total += dfs(pos + 1, tight and (d == upper))",
+    "                return total",
+    "",
+    "            return dfs(0, True)",
+    "",
+    "        return count_up_to(finish) - count_up_to(start - 1)  # <- [MOD] 透過前綴相減計算閉區間內的強大整數總數"
+  ],
+  "annotatedCode": "from functools import lru_cache\n\n\nclass Solution:\n    def numberOfPowerfulInt(self, start: int, finish: int, limit: int, s: str) -> int:\n        def count_up_to(bound: int) -> int:\n            digits = str(bound)\n            n = len(digits)\n            m = len(s)\n            [[new|if n < m:|Return 0 early when bound has fewer digits than suffix s|上界位數短於後綴長度時不可能構成強大整數，直接回傳 0]]\n                return 0\n            prefix_len = n - m\n\n            @lru_cache(None)\n            [[mod|def dfs(pos: int, tight: bool) -> int:|Drop cnt from state and track only digit position and tight flag|簡化狀態為數位索引與上界貼齊旗標，無須額外計數參數]]\n                if pos == n:\n                    [[mod|return 1|Base case: count 1 valid powerful integer once all digits are placed|終止條件：所有位數皆合法填畢，計為 1 個強大整數]]\n\n                upper = int(digits[pos]) if tight else 9\n                [[new|if pos >= prefix_len:|Force the digit to match suffix s once entering the suffix region|進入後綴區段時強制比對並填入目標後綴的對應數字]]\n                    d = int(s[pos - prefix_len])\n                    [[new|if d > upper or d > limit:|Prune if the required suffix digit exceeds upper bound or limit|若後綴指定數字超過本位上界或允許上限則剪枝回傳 0]]\n                        return 0\n                    return dfs(pos + 1, tight and (d == upper))\n\n                total = 0\n                [[mod|for d in range(min(upper, limit) + 1):|Restrict free prefix digits to at most min(upper, limit)|前綴區段同時受限於上界數字與最大允許值 limit]]\n                    total += dfs(pos + 1, tight and (d == upper))\n                return total\n\n            return dfs(0, True)\n\n        [[mod|return count_up_to(finish) - count_up_to(start - 1)|Compute inclusive range count via prefix subtraction|透過前綴相減計算閉區間內的強大整數總數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "start": 1,
+        "finish": 6000,
+        "limit": 4,
+        "s": "124"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "start": 15,
+        "finish": 215,
+        "limit": 6,
+        "s": "10"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "start": 1000,
+        "finish": 2000,
+        "limit": 4,
+        "s": "3000"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "start": 1,
+        "finish": 1,
+        "limit": 1,
+        "s": "1"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "start": 124,
+        "finish": 124,
+        "limit": 4,
+        "s": "124"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "start": 125,
+        "finish": 125,
+        "limit": 4,
+        "s": "124"
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "start": 1,
+        "finish": 999,
+        "limit": 9,
+        "s": "9"
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "start": 1,
+        "finish": 10000,
+        "limit": 1,
+        "s": "10"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "start": 100,
+        "finish": 5555,
+        "limit": 5,
+        "s": "55"
+      },
+      "expected": 35
+    },
+    {
+      "input": {
+        "start": 1,
+        "finish": 971,
+        "limit": 9,
+        "s": "72"
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "start": 1,
+        "finish": 1000000000000000,
+        "limit": 9,
+        "s": "1"
+      },
+      "expected": 100000000000000
+    },
+    {
+      "input": {
+        "start": 1,
+        "finish": 1000000000000000,
+        "limit": 4,
+        "s": "1234"
+      },
+      "expected": 48828125
+    },
+    {
+      "input": {
+        "start": 1000000000000,
+        "finish": 999999999999999,
+        "limit": 5,
+        "s": "43210"
+      },
+      "expected": 60186240
+    },
+    {
+      "input": {
+        "start": 123456789012345,
+        "finish": 123456789012345,
+        "limit": 9,
+        "s": "123456789012345"
+      },
+      "expected": 1
+    }
+  ]
+}

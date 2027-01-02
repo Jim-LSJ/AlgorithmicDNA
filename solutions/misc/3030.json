@@ -1,0 +1,752 @@
+{
+  "problemId": 3030,
+  "titleSlug": "find-the-grid-of-region-average",
+  "title": "Find the Grid of Region Average",
+  "titleZh": "找出網格的區域平均強度",
+  "difficulty": "Medium",
+  "rating": 1896.4,
+  "contest": "Weekly Contest 383",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-grid-of-region-average/",
+  "officialTags": [
+    "Array",
+    "Matrix"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "image": "輸入的 m x n 灰階影像強度矩陣（數值介於 0 到 255）",
+    "threshold": "有效區域內相鄰像素強度差的最大允許門檻值",
+    "m": "影像矩陣的列數",
+    "n": "影像矩陣的行數",
+    "sum_grid": "與影像同大小的二維陣列，累計各像素所屬有效區域的區域平均值總和",
+    "cnt_grid": "與影像同大小的二維陣列，記錄各像素所屬的有效區域個數",
+    "r": "當前 3x3 子網格左上角的列索引",
+    "c": "當前 3x3 子網格左上角的行索引",
+    "valid": "布林旗標，標記當前 3x3 子網格是否滿足所有相鄰像素差不超過門檻",
+    "total": "當前 3x3 子網格內 9 個像素強度的總和",
+    "i": "走訪像素時的列索引",
+    "j": "走訪像素時的行索引",
+    "avg": "當前有效 3x3 區域的平均強度（無條件捨去）",
+    "res": "最終回傳的 m x n 區域平均強度結果矩陣"
+  },
+  "complexity": {
+    "time": "O(m * n)",
+    "space": "O(m * n)"
+  },
+  "summary": "針對 m x n 影像矩陣，枚舉每個可能的 3x3 子網格左上角索引 (r, c)。在每個 3x3 子網格中，同步累加 9 個像素強度 total，並逐一檢查內部共 12 組垂直與水平相鄰像素的絕對差是否皆不超過 threshold；若任一對相鄰像素差超過門檻便提早中止檢查。若該 3x3 子網格為有效區域，計算其無條件捨去平均值 avg = total // 9，並將 avg 累加至對應 9 格的 sum_grid[i][j]，同時將覆蓋次數 cnt_grid[i][j] 加 1。最後走訪整張影像矩陣：若某像素至少屬於一個有效區域（cnt_grid[i][j] > 0），則結果為 sum_grid[i][j] // cnt_grid[i][j]，否則保留原始像素強度 image[i][j] 並回傳結果矩陣。每個 3x3 視窗的檢查與更新皆為常數時間，因此時間複雜度為 O(m * n)，額外空間複雜度為 O(m * n)。",
+  "entryPoint": "resultGrid",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def resultGrid(self, image: List[List[int]], threshold: int) -> List[List[int]]:",
+    "        m, n = len(image), len(image[0])",
+    "        sum_grid = [[0] * n for _ in range(m)]  # <- [NEW] 累計每個像素所屬有效區域的區域平均強度總和",
+    "        cnt_grid = [[0] * n for _ in range(m)]",
+    "        for r in range(m - 2):  # <- [NEW] 枚舉每個 3x3 子網格的左上角列索引",
+    "            for c in range(n - 2):",
+    "                valid = True",
+    "                total = 0",
+    "                for i in range(r, r + 3):",
+    "                    for j in range(c, c + 3):",
+    "                        total += image[i][j]",
+    "                        if i + 1 < r + 3 and abs(image[i][j] - image[i + 1][j]) > threshold:  # <- [NEW] 檢查子網格內垂直相鄰像素的強度差是否超過門檻",
+    "                            valid = False",
+    "                            break",
+    "                        if j + 1 < c + 3 and abs(image[i][j] - image[i][j + 1]) > threshold:  # <- [NEW] 檢查子網格內水平相鄰像素的強度差是否超過門檻",
+    "                            valid = False",
+    "                            break",
+    "                    if not valid:",
+    "                        break",
+    "                if valid:",
+    "                    avg = total // 9  # <- [NEW] 計算有效區域的無條件捨去平均強度並累加至所屬 9 格",
+    "                    for i in range(r, r + 3):",
+    "                        for j in range(c, c + 3):",
+    "                            sum_grid[i][j] += avg",
+    "                            cnt_grid[i][j] += 1",
+    "        res = [[0] * n for _ in range(m)]",
+    "        for i in range(m):",
+    "            for j in range(n):",
+    "                if cnt_grid[i][j] > 0:",
+    "                    res[i][j] = sum_grid[i][j] // cnt_grid[i][j]  # <- [NEW] 對涵蓋該像素的所有區域平均值再取無條件捨去平均",
+    "                else:",
+    "                    res[i][j] = image[i][j]",
+    "        return res"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def resultGrid(self, image: List[List[int]], threshold: int) -> List[List[int]]:\n        m, n = len(image), len(image[0])\n        [[new|sum_grid = [[0] * n for _ in range(m)]|Track cumulative region averages per cell|累計每個像素所屬有效區域的區域平均強度總和]]\n        cnt_grid = [[0] * n for _ in range(m)]\n        [[new|for r in range(m - 2):|Enumerate top-left row of every 3x3 subgrid|枚舉每個 3x3 子網格的左上角列索引]]\n            for c in range(n - 2):\n                valid = True\n                total = 0\n                for i in range(r, r + 3):\n                    for j in range(c, c + 3):\n                        total += image[i][j]\n                        [[new|if i + 1 < r + 3 and abs(image[i][j] - image[i + 1][j]) > threshold:|Verify vertical adjacent pixel difference within threshold|檢查子網格內垂直相鄰像素的強度差是否超過門檻]]\n                            valid = False\n                            break\n                        [[new|if j + 1 < c + 3 and abs(image[i][j] - image[i][j + 1]) > threshold:|Verify horizontal adjacent pixel difference within threshold|檢查子網格內水平相鄰像素的強度差是否超過門檻]]\n                            valid = False\n                            break\n                    if not valid:\n                        break\n                if valid:\n                    [[new|avg = total // 9|Compute floored region average and distribute to its 9 cells|計算有效區域的無條件捨去平均強度並累加至所屬 9 格]]\n                    for i in range(r, r + 3):\n                        for j in range(c, c + 3):\n                            sum_grid[i][j] += avg\n                            cnt_grid[i][j] += 1\n        res = [[0] * n for _ in range(m)]\n        for i in range(m):\n            for j in range(n):\n                if cnt_grid[i][j] > 0:\n                    [[new|res[i][j] = sum_grid[i][j] // cnt_grid[i][j]|Average the floored averages of all regions covering this cell|對涵蓋該像素的所有區域平均值再取無條件捨去平均]]\n                else:\n                    res[i][j] = image[i][j]\n        return res\n",
+  "testCases": [
+    {
+      "input": {
+        "image": [
+          [
+            5,
+            6,
+            7,
+            10
+          ],
+          [
+            8,
+            9,
+            10,
+            10
+          ],
+          [
+            11,
+            12,
+            13,
+            10
+          ]
+        ],
+        "threshold": 3
+      },
+      "expected": [
+        [
+          9,
+          9,
+          9,
+          9
+        ],
+        [
+          9,
+          9,
+          9,
+          9
+        ],
+        [
+          9,
+          9,
+          9,
+          9
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            10,
+            20,
+            30
+          ],
+          [
+            15,
+            25,
+            35
+          ],
+          [
+            20,
+            30,
+            40
+          ],
+          [
+            25,
+            35,
+            45
+          ]
+        ],
+        "threshold": 12
+      },
+      "expected": [
+        [
+          25,
+          25,
+          25
+        ],
+        [
+          27,
+          27,
+          27
+        ],
+        [
+          27,
+          27,
+          27
+        ],
+        [
+          30,
+          30,
+          30
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            5,
+            6,
+            7
+          ],
+          [
+            8,
+            9,
+            10
+          ],
+          [
+            11,
+            12,
+            13
+          ]
+        ],
+        "threshold": 1
+      },
+      "expected": [
+        [
+          5,
+          6,
+          7
+        ],
+        [
+          8,
+          9,
+          10
+        ],
+        [
+          11,
+          12,
+          13
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            5,
+            6,
+            7
+          ],
+          [
+            8,
+            9,
+            10
+          ],
+          [
+            11,
+            12,
+            13
+          ]
+        ],
+        "threshold": 3
+      },
+      "expected": [
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          9,
+          9,
+          9
+        ],
+        [
+          9,
+          9,
+          9
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            5,
+            6,
+            10
+          ],
+          [
+            8,
+            9,
+            10
+          ],
+          [
+            11,
+            12,
+            13
+          ]
+        ],
+        "threshold": 3
+      },
+      "expected": [
+        [
+          5,
+          6,
+          10
+        ],
+        [
+          8,
+          9,
+          10
+        ],
+        [
+          11,
+          12,
+          13
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            5,
+            6,
+            7
+          ],
+          [
+            8,
+            9,
+            10
+          ],
+          [
+            11,
+            12,
+            14
+          ]
+        ],
+        "threshold": 3
+      },
+      "expected": [
+        [
+          5,
+          6,
+          7
+        ],
+        [
+          8,
+          9,
+          10
+        ],
+        [
+          11,
+          12,
+          14
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "threshold": 0
+      },
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "threshold": 0
+      },
+      "expected": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          255,
+          255,
+          255
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            0,
+            5,
+            10
+          ],
+          [
+            5,
+            10,
+            5
+          ],
+          [
+            10,
+            5,
+            0
+          ]
+        ],
+        "threshold": 5
+      },
+      "expected": [
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            3,
+            4,
+            5,
+            6
+          ],
+          [
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "threshold": 2
+      },
+      "expected": [
+        [
+          3,
+          3,
+          3,
+          4
+        ],
+        [
+          3,
+          4,
+          4,
+          4
+        ],
+        [
+          3,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            10,
+            12,
+            14,
+            100
+          ],
+          [
+            11,
+            13,
+            15,
+            100
+          ],
+          [
+            12,
+            14,
+            16,
+            100
+          ],
+          [
+            200,
+            200,
+            200,
+            200
+          ]
+        ],
+        "threshold": 3
+      },
+      "expected": [
+        [
+          13,
+          13,
+          13,
+          100
+        ],
+        [
+          13,
+          13,
+          13,
+          100
+        ],
+        [
+          13,
+          13,
+          13,
+          100
+        ],
+        [
+          200,
+          200,
+          200,
+          200
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            1,
+            2,
+            3,
+            50,
+            51
+          ],
+          [
+            1,
+            2,
+            3,
+            50,
+            51
+          ],
+          [
+            1,
+            2,
+            3,
+            50,
+            51
+          ]
+        ],
+        "threshold": 2
+      },
+      "expected": [
+        [
+          2,
+          2,
+          2,
+          50,
+          51
+        ],
+        [
+          2,
+          2,
+          2,
+          50,
+          51
+        ],
+        [
+          2,
+          2,
+          2,
+          50,
+          51
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            10,
+            11,
+            12
+          ],
+          [
+            20,
+            21,
+            22
+          ],
+          [
+            30,
+            31,
+            32
+          ],
+          [
+            255,
+            255,
+            255
+          ]
+        ],
+        "threshold": 255
+      },
+      "expected": [
+        [
+          11,
+          11,
+          11
+        ],
+        [
+          16,
+          16,
+          16
+        ],
+        [
+          44,
+          44,
+          44
+        ],
+        [
+          61,
+          61,
+          61
+        ],
+        [
+          102,
+          102,
+          102
+        ]
+      ]
+    },
+    {
+      "input": {
+        "image": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          [
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          [
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          [
+            20,
+            21,
+            22,
+            23,
+            24
+          ]
+        ],
+        "threshold": 5
+      },
+      "expected": [
+        [
+          6,
+          6,
+          7,
+          7,
+          8
+        ],
+        [
+          8,
+          9,
+          9,
+          10,
+          10
+        ],
+        [
+          11,
+          11,
+          12,
+          12,
+          13
+        ],
+        [
+          13,
+          14,
+          14,
+          15,
+          15
+        ],
+        [
+          16,
+          16,
+          17,
+          17,
+          18
+        ]
+      ]
+    }
+  ]
+}

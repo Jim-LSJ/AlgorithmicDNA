@@ -1,0 +1,195 @@
+{
+  "problemId": 2975,
+  "titleSlug": "maximum-square-area-by-removing-fences-from-a-field",
+  "title": "Maximum Square Area by Removing Fences From a Field",
+  "titleZh": "移除柵欄得到的正方形田地的最大面積",
+  "difficulty": "Medium",
+  "rating": 1873.0,
+  "contest": "Weekly Contest 377",
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-square-area-by-removing-fences-from-a-field/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "m": "田地的水平邊界最大座標（不可移除的水平邊界位於 1 與 m）",
+    "n": "田地的垂直邊界最大座標（不可移除的垂直邊界位於 1 與 n）",
+    "hFences": "輸入的可移除水平柵欄座標陣列",
+    "vFences": "輸入的可移除垂直柵欄座標陣列",
+    "mod": "取餘數常數 10^9 + 7",
+    "h_lines": "加入邊界 1 與 m 並由小到大排序後的所有水平柵欄座標",
+    "v_lines": "加入邊界 1 與 n 並由小到大排序後的所有垂直柵欄座標",
+    "h_gaps": "儲存所有任兩條水平柵欄之間距離的雜湊集合",
+    "h_len": "水平柵欄座標總數（含上下邊界）",
+    "v_len": "垂直柵欄座標總數（含左右邊界）",
+    "i": "枚舉柵欄配對時較小座標的索引",
+    "j": "枚舉柵欄配對時較大座標的索引",
+    "max_side": "水平與垂直方向皆可構成的最大正方形邊長，無解時維持 -1",
+    "gap": "目前枚舉的兩條垂直柵欄之間的距離"
+  },
+  "complexity": {
+    "time": "O(H^2 + V^2)",
+    "space": "O(H^2)"
+  },
+  "summary": "題目給定一塊邊界位於 (1, 1) 至 (m, n) 的矩形田地與若干可移除的內部水平柵欄 hFences 及垂直柵欄 vFences，要求移除任意數量的內部柵欄（可不移除）後能形成的最大正方形面積，若無法構成正方形則回傳 -1，答案對 10^9 + 7 取餘數。由於內部柵欄皆可獨立移除，只要保留任意兩條水平柵欄並移除其間所有水平柵欄，即可得到高度為兩者座標差的區間；垂直方向同理。因此，我們將不可移除的邊界 1、m 加入 hFences 並排序得到 h_lines，將 1、n 加入 vFences 並排序得到 v_lines。接著枚舉 h_lines 中所有兩兩座標差存入雜湊集合 h_gaps，再枚舉 v_lines 中所有兩兩座標差 gap；凡是同時存在於 h_gaps 中的 gap 皆可構成邊長為 gap 的正方形，持續更新最大邊長 max_side。若 max_side 仍為 -1 則回傳 -1，否則回傳 (max_side * max_side) % (10^9 + 7)。設 H = len(hFences) + 2、V = len(vFences) + 2，兩層迴圈枚舉配對的時間複雜度為 O(H^2 + V^2)，儲存水平距離集合的空間複雜度為 O(H^2)。",
+  "entryPoint": "maximizeSquareArea",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximizeSquareArea(self, m: int, n: int, hFences: List[int], vFences: List[int]) -> int:",
+    "        mod = 10**9 + 7",
+    "        h_lines = sorted(hFences + [1, m])  # <- [NEW] 將不可移除的邊界 1 與 m 加入水平柵欄並排序",
+    "        v_lines = sorted(vFences + [1, n])",
+    "        h_gaps = set()",
+    "        h_len = len(h_lines)",
+    "        for i in range(h_len):",
+    "            for j in range(i + 1, h_len):",
+    "                h_gaps.add(h_lines[j] - h_lines[i])  # <- [NEW] 枚舉所有水平柵欄配對距離並存入雜湊集合",
+    "        max_side = -1",
+    "        v_len = len(v_lines)",
+    "        for i in range(v_len):",
+    "            for j in range(i + 1, v_len):",
+    "                gap = v_lines[j] - v_lines[i]",
+    "                if gap in h_gaps and gap > max_side:  # <- [NEW] 檢查垂直距離是否也存在於水平距離集合中並更新最大邊長",
+    "                    max_side = gap",
+    "        if max_side == -1:",
+    "            return -1",
+    "        return (max_side * max_side) % mod  # <- [NEW] 計算最大正方形面積並對 10^9 + 7 取餘數"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximizeSquareArea(self, m: int, n: int, hFences: List[int], vFences: List[int]) -> int:\n        mod = 10**9 + 7\n        [[new|h_lines = sorted(hFences + [1, m])|Add fixed boundary fences 1 and m to horizontal fences and sort|將不可移除的邊界 1 與 m 加入水平柵欄並排序]]\n        v_lines = sorted(vFences + [1, n])\n        h_gaps = set()\n        h_len = len(h_lines)\n        for i in range(h_len):\n            for j in range(i + 1, h_len):\n                [[new|h_gaps.add(h_lines[j] - h_lines[i])|Record every achievable horizontal span in a hash set|枚舉所有水平柵欄配對距離並存入雜湊集合]]\n        max_side = -1\n        v_len = len(v_lines)\n        for i in range(v_len):\n            for j in range(i + 1, v_len):\n                gap = v_lines[j] - v_lines[i]\n                [[new|if gap in h_gaps and gap > max_side:|Check if the vertical span matches a horizontal span and update max side|檢查垂直距離是否也存在於水平距離集合中並更新最大邊長]]\n                    max_side = gap\n        if max_side == -1:\n            return -1\n        [[new|return (max_side * max_side) % mod|Return the maximum square area modulo 10^9 + 7|計算最大正方形面積並對 10^9 + 7 取餘數]]\n",
+  "testCases": [
+    {
+      "input": {
+        "m": 4,
+        "n": 3,
+        "hFences": [2, 3],
+        "vFences": [2]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "m": 6,
+        "n": 7,
+        "hFences": [2],
+        "vFences": [4]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "m": 4,
+        "n": 5,
+        "hFences": [2],
+        "vFences": [3]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "m": 3,
+        "n": 3,
+        "hFences": [2],
+        "vFences": [2]
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "m": 5,
+        "n": 7,
+        "hFences": [2],
+        "vFences": [2]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "m": 8,
+        "n": 10,
+        "hFences": [3],
+        "vFences": [4, 7]
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "m": 10,
+        "n": 10,
+        "hFences": [8, 3, 5],
+        "vFences": [7, 2]
+      },
+      "expected": 81
+    },
+    {
+      "input": {
+        "m": 20,
+        "n": 25,
+        "hFences": [3, 13],
+        "vFences": [5, 15]
+      },
+      "expected": 100
+    },
+    {
+      "input": {
+        "m": 15,
+        "n": 20,
+        "hFences": [2, 5, 9, 12],
+        "vFences": [3, 7, 11, 16, 18]
+      },
+      "expected": 169
+    },
+    {
+      "input": {
+        "m": 100,
+        "n": 100,
+        "hFences": [25, 50, 75],
+        "vFences": [10, 90]
+      },
+      "expected": 9801
+    },
+    {
+      "input": {
+        "m": 1000000000,
+        "n": 1000000000,
+        "hFences": [2],
+        "vFences": [2]
+      },
+      "expected": 64
+    },
+    {
+      "input": {
+        "m": 1000000000,
+        "n": 999999999,
+        "hFences": [2, 500000000],
+        "vFences": [500000000]
+      },
+      "expected": 81
+    },
+    {
+      "input": {
+        "m": 1000000000,
+        "n": 900000000,
+        "hFences": [100000001],
+        "vFences": [500000000]
+      },
+      "expected": 530000057
+    },
+    {
+      "input": {
+        "m": 1000000000,
+        "n": 999999999,
+        "hFences": [3],
+        "vFences": [5]
+      },
+      "expected": -1
+    }
+  ]
+}

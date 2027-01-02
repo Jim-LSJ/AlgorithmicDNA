@@ -1,0 +1,166 @@
+{
+  "problemId": 2982,
+  "titleSlug": "find-longest-special-substring-that-occurs-thrice-ii",
+  "title": "Find Longest Special Substring That Occurs Thrice II",
+  "titleZh": "找出出現至少三次的最長特殊子字串 II",
+  "difficulty": "Medium",
+  "rating": 1773.0,
+  "contest": "Weekly Contest 378",
+  "leetcodeUrl": "https://leetcode.com/problems/find-longest-special-substring-that-occurs-thrice-ii/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Binary Search",
+    "Sliding Window",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的小寫英文字串",
+    "top3": "記錄 26 個小寫字母各自前三長連續區段長度的二維串列",
+    "n": "輸入字串 s 的總長度",
+    "i": "目前連續相同字元區段的起始索引",
+    "j": "向右掃描以定位連續區段結尾的索引",
+    "run_len": "目前連續相同字元區段的長度",
+    "ranks": "對應字母由大到小排列的前三長連續區段紀錄",
+    "ans": "所有字母中可出現至少三次的最長特殊子字串長度",
+    "l1": "單一字母最長的連續區段長度",
+    "l2": "單一字母次長的連續區段長度",
+    "l3": "單一字母第三長的連續區段長度",
+    "best": "單一字母依前三長區段推算出的最佳長度候選值"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題是 #2981 的進階版，字串長度上限提升至 5 * 10^5，需找出出現至少三次的最長特殊子字串（僅由單一字元組成）長度，若不存在則回傳 -1。由於不同字元互不干擾，我們以單次線性走訪將相鄰相同字元分組，並為 26 個小寫字母各自維護由大到小排列的前三長連續區段長度 l1 >= l2 >= l3。對任一字母而言，三次出現的來源僅有三種最優組合：全部取自最長區段（長度最多 l1 - 2）、兩次取自最長區段且一次取自次長區段（長度最多 min(l1 - 1, l2)），或各取一次自前三長區段（長度最多 l3），因此該字母的最佳長度候選值為 max(l1 - 2, min(l1 - 1, l2), l3)。最後取所有字母的最大值，若結果為 0 則回傳 -1。整體時間複雜度為 O(n)，僅需固定大小的 26 x 3 表格，空間複雜度為 O(1)。",
+  "entryPoint": "maximumLength",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumLength(self, s: str) -> int:",
+    "        top3: List[List[int]] = [[0, 0, 0] for _ in range(26)]",
+    "        n = len(s)",
+    "        i = 0",
+    "        while i < n:",
+    "            j = i",
+    "            while j < n and s[j] == s[i]:  # <- [NEW] 向右擴展索引 j 以量測目前最長的連續相同字元區段",
+    "                j += 1",
+    "            run_len = j - i",
+    "            ranks = top3[ord(s[i]) - ord(\"a\")]  # <- [NEW] 取得對應小寫字母的前三長連續區段紀錄",
+    "            if run_len >= ranks[0]:  # <- [NEW] 以常數時間將目前區段長度插入由大到小排列的前三名紀錄中",
+    "                ranks[2] = ranks[1]",
+    "                ranks[1] = ranks[0]",
+    "                ranks[0] = run_len",
+    "            elif run_len >= ranks[1]:",
+    "                ranks[2] = ranks[1]",
+    "                ranks[1] = run_len",
+    "            elif run_len > ranks[2]:",
+    "                ranks[2] = run_len",
+    "            i = j",
+    "        ans = 0",
+    "        for l1, l2, l3 in top3:",
+    "            best = max(l1 - 2, min(l1 - 1, l2), l3)  # <- [NEW] 依前三長區段計算此字母能出現至少三次的最長特殊子字串長度",
+    "            if best > ans:",
+    "                ans = best",
+    "        return ans if ans > 0 else -1  # <- [NEW] 若不存在出現至少三次的特殊子字串則回傳 -1"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def maximumLength(self, s: str) -> int:\n        top3: List[List[int]] = [[0, 0, 0] for _ in range(26)]\n        n = len(s)\n        i = 0\n        while i < n:\n            j = i\n            [[new|while j < n and s[j] == s[i]:|Expand index j to measure the current maximal identical-character run|向右擴展索引 j 以量測目前最長的連續相同字元區段]]\n                j += 1\n            run_len = j - i\n            [[new|ranks = top3[ord(s[i]) - ord(\"a\")]|Fetch the top-3 run-length record for the current lowercase letter|取得對應小寫字母的前三長連續區段紀錄]]\n            [[new|if run_len >= ranks[0]:|Insert run_len into the descending top-3 slots in O(1) time|以常數時間將目前區段長度插入由大到小排列的前三名紀錄中]]\n                ranks[2] = ranks[1]\n                ranks[1] = ranks[0]\n                ranks[0] = run_len\n            elif run_len >= ranks[1]:\n                ranks[2] = ranks[1]\n                ranks[1] = run_len\n            elif run_len > ranks[2]:\n                ranks[2] = run_len\n            i = j\n        ans = 0\n        for l1, l2, l3 in top3:\n            [[new|best = max(l1 - 2, min(l1 - 1, l2), l3)|Compute the longest special substring occurring at least thrice for this letter|依前三長區段計算此字母能出現至少三次的最長特殊子字串長度]]\n            if best > ans:\n                ans = best\n        [[new|return ans if ans > 0 else -1|Return -1 when no special substring occurs at least three times|若不存在出現至少三次的特殊子字串則回傳 -1]]\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "aaaa"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "abcdef"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s": "abcaba"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aaa"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aab"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s": "aaabaa"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aaabaaa"
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "s": "aaaabaaaabaaaa"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "aaabbbbbbb"
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "s": "ababab"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aabaa"
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "s": "aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+      },
+      "expected": -1
+    },
+    {
+      "input": {
+        "s": "aaaaabaaaaacaaa"
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "s": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      },
+      "expected": 58
+    },
+    {
+      "input": {
+        "s": "abaaacaaaadaaaaeaaafbbbbbbxbbbbbb"
+      },
+      "expected": 5
+    }
+  ]
+}

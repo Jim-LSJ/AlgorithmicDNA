@@ -1,0 +1,243 @@
+{
+  "problemId": 3020,
+  "titleSlug": "find-the-maximum-number-of-elements-in-subset",
+  "title": "Find the Maximum Number of Elements in Subset",
+  "titleZh": "子集中元素的最大數量",
+  "difficulty": "Medium",
+  "rating": 1741.4,
+  "contest": "Weekly Contest 382",
+  "leetcodeUrl": "https://leetcode.com/problems/find-the-maximum-number-of-elements-in-subset/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "Enumeration"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "nums": "輸入的正整數陣列",
+    "count": "記錄各數值在陣列中出現次數的雜湊表",
+    "ans": "符合條件之子集的最大元素數量",
+    "x": "枚舉作為平方鏈起點的不同正整數",
+    "cur": "沿平方鏈逐步平方推進的當前數值",
+    "length": "以 x 為起點所構造出的對稱子集長度"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(n)"
+  },
+  "summary": "本題要求從正整數陣列中選出符合對稱平方序列 [x, x^2, x^4, ..., x^k, ..., x^2, x]（k 為 2 的非負整數次冪）的最大子集長度。首先以雜湊表 Counter(nums) 統計各元素出現次數。對於數值 1，由於 1 的任意次方仍為 1，所有 1 可直接組成任意奇數長度的有效子集，因此初始答案為不超過 count[1] 的最大奇數（若不存在 1 則初始化為 1）。接著針對每個大於 1 的相異起點 x，沿平方鏈 cur -> cur^2 依序擴展：只要 cur 出現次數不少於 2，便可成對放於左右兩側使長度加 2 並將 cur 平方；當迴圈終止時，若當前 cur 恰出現 1 次則可作為唯一中心點使長度加 1，否則代表前一層至少出現 2 次的數值必須退回改當唯一中心點，因此將長度減 1。由於 nums[i] <= 10^9，任意大於 1 的數值最多只需平方 5 次（2 -> 4 -> 16 -> 256 -> 65536 -> 4294967296）即超過值域上限，整體時間複雜度為 O(n)，雜湊表空間複雜度為 O(n)。",
+  "entryPoint": "maximumLength",
+  "devPreview": [
+    "from collections import Counter",
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def maximumLength(self, nums: List[int]) -> int:",
+    "        count = Counter(nums)  # <- [NEW] 以雜湊表統計陣列中每個正整數的出現次數",
+    "        ans = count[1] - (1 if count[1] % 2 == 0 else 0) if 1 in count else 1  # <- [NEW] 特判數值 1：因 1 的任意次方仍為 1，取不超過出現次數的最大奇數",
+    "        for x in count:",
+    "            if x == 1:",
+    "                continue",
+    "            cur = x",
+    "            length = 0",
+    "            while count.get(cur, 0) >= 2:  # <- [NEW] 只要當前數值至少出現兩次，即可對稱成對放置並平方推進至下一層",
+    "                length += 2",
+    "                cur *= cur",
+    "            if count.get(cur, 0) == 1:  # <- [NEW] 若終點恰出現一次則作為唯一中心，否則前一層退回改當中心故長度減一",
+    "                length += 1",
+    "            else:",
+    "                length -= 1",
+    "            if length > ans:",
+    "                ans = length",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import Counter\nfrom typing import List\n\n\nclass Solution:\n    def maximumLength(self, nums: List[int]) -> int:\n        [[new|count = Counter(nums)|Count the frequency of each positive integer in nums|以雜湊表統計陣列中每個正整數的出現次數]]\n        [[new|ans = count[1] - (1 if count[1] % 2 == 0 else 0) if 1 in count else 1|Handle value 1 separately since any power of 1 is 1 so take the largest odd count|特判數值 1：因 1 的任意次方仍為 1，取不超過出現次數的最大奇數]]\n        for x in count:\n            if x == 1:\n                continue\n            cur = x\n            length = 0\n            [[new|while count.get(cur, 0) >= 2:|Expand symmetric pairs by squaring cur while at least two copies remain|只要當前數值至少出現兩次，即可對稱成對放置並平方推進至下一層]]\n                length += 2\n                cur *= cur\n            [[new|if count.get(cur, 0) == 1:|Use a single copy of cur as the center peak, otherwise step back one layer to make the previous value the peak|若終點恰出現一次則作為唯一中心，否則前一層退回改當中心故長度減一]]\n                length += 1\n            else:\n                length -= 1\n            if length > ans:\n                ans = length\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "nums": [
+          5,
+          4,
+          1,
+          2,
+          2
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          3,
+          2,
+          4
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          4,
+          4
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          4,
+          4,
+          16
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          4
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          4,
+          4,
+          16,
+          16,
+          256,
+          256,
+          65536
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          2,
+          2,
+          4,
+          4,
+          16,
+          16,
+          256,
+          256,
+          65536,
+          65536
+        ]
+      },
+      "expected": 9
+    },
+    {
+      "input": {
+        "nums": [
+          3,
+          3,
+          9,
+          9,
+          81,
+          81,
+          6561
+        ]
+      },
+      "expected": 7
+    },
+    {
+      "input": {
+        "nums": [
+          1000000000,
+          1000000000
+        ]
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "nums": [
+          31622,
+          31622,
+          999950884
+        ]
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "nums": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          4,
+          4,
+          16
+        ]
+      },
+      "expected": 7
+    }
+  ]
+}

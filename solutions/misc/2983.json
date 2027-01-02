@@ -1,0 +1,472 @@
+{
+  "problemId": 2983,
+  "titleSlug": "palindrome-rearrangement-queries",
+  "title": "Palindrome Rearrangement Queries",
+  "titleZh": "迴文串重新排列查詢",
+  "difficulty": "Hard",
+  "rating": 2779.8,
+  "contest": "Weekly Contest 378",
+  "leetcodeUrl": "https://leetcode.com/problems/palindrome-rearrangement-queries/",
+  "officialTags": [
+    "Array",
+    "Hash Table",
+    "String",
+    "Prefix Sum"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "s": "輸入的偶數長度小寫英文字串",
+    "queries": "查詢區間串列，每筆為 [a, b, c, d]",
+    "n": "輸入字串 s 的總長度",
+    "m": "輸入字串 s 的半長（n // 2）",
+    "left_half": "字串 s 的前半部",
+    "right_half": "字串 s 的後半部反轉後的結果",
+    "diff_prefix": "記錄左右半部字元相異數量的前綴和串列",
+    "cnt_l": "左半部 26 個小寫字母的前綴頻率表",
+    "cnt_r": "反轉後右半部 26 個小寫字母的前綴頻率表",
+    "range_freq": "計算指定閉區間內 26 個字母頻率的輔助函式",
+    "check": "在 l1 <= l2 正規化條件下驗證單筆查詢是否可重排成迴文的輔助函式",
+    "rem1": "部分重疊時第一區間扣除固定對側需求後剩餘的字母頻率",
+    "rem2": "部分重疊時第二區間扣除固定對側需求後剩餘的字母頻率",
+    "rc": "右半部查詢區間對應到反轉座標後的左端點索引",
+    "rd": "右半部查詢區間對應到反轉座標後的右端點索引",
+    "ans": "對應每筆查詢結果的布林值串列"
+  },
+  "complexity": {
+    "time": "O(26 * (n + q))",
+    "space": "O(26 * n)"
+  },
+  "summary": "將偶數長度字串 s 拆為前半部 left_half = s[:m] 與反轉後的後半部 right_half = s[m:][::-1]（m = n // 2），使迴文條件等價於兩者在每個索引皆相同。預先建立相異位置前綴和 diff_prefix 以及兩半部各自的 26 字母前綴頻率表 cnt_l、cnt_r；若左右整體字元頻率不同，則所有查詢皆回傳 False。處理每筆查詢 [a, b, c, d] 時，先將右半部區間 [c, d] 映射至反轉座標 [n - 1 - d, n - 1 - c]，再利用對稱性正規化使 l1 <= l2，呼叫輔助函式 check 驗證：(1) 兩區間覆蓋範圍之外不可有任何相異字元；(2) 若兩區間呈包含關係（r2 <= r1），外層區間兩側字母頻率須相等；(3) 若兩區間不相交（r1 < l2），兩區間各自與對側字母頻率皆須相等；(4) 若兩區間部分重疊，分別扣除必須對應到對側固定區域的字元頻率後，兩邊剩餘字元頻率皆須非負且完全相同。整體時間複雜度為 O(26 * (n + q))，空間複雜度為 O(26 * n)。",
+  "entryPoint": "canMakePalindromeQueries",
+  "devPreview": [
+    "from typing import List",
+    "",
+    "",
+    "class Solution:",
+    "    def canMakePalindromeQueries(self, s: str, queries: List[List[int]]) -> List[bool]:",
+    "        n = len(s)",
+    "        m = n // 2",
+    "        left_half = s[:m]",
+    "        right_half = s[m:][::-1]  # <- [NEW] 反轉後半字串，使迴文配對對齊於相同索引位置",
+    "        diff_prefix = [0] * (m + 1)",
+    "        cnt_l = [[0] * 26]",
+    "        cnt_r = [[0] * 26]",
+    "        for i in range(m):",
+    "            diff_prefix[i + 1] = diff_prefix[i] + (1 if left_half[i] != right_half[i] else 0)  # <- [NEW] 建立左右半部字元相異位置的前綴和",
+    "            row_l = cnt_l[-1][:]",
+    "            row_l[ord(left_half[i]) - 97] += 1",
+    "            cnt_l.append(row_l)",
+    "            row_r = cnt_r[-1][:]",
+    "            row_r[ord(right_half[i]) - 97] += 1",
+    "            cnt_r.append(row_r)",
+    "        if cnt_l[m] != cnt_r[m]:  # <- [NEW] 若左右兩半部的整體字元頻率不同，直接判定所有查詢皆不可能",
+    "            return [False] * len(queries)",
+    "",
+    "        def range_freq(pref: List[List[int]], l: int, r: int) -> List[int]:",
+    "            return [pref[r + 1][k] - pref[l][k] for k in range(26)]",
+    "",
+    "        def check(",
+    "            l1: int,",
+    "            r1: int,",
+    "            l2: int,",
+    "            r2: int,",
+    "            p1: List[List[int]],",
+    "            p2: List[List[int]],",
+    "        ) -> bool:",
+    "            if diff_prefix[l1] > 0 or diff_prefix[m] - diff_prefix[max(r1, r2) + 1] > 0:  # <- [NEW] 確保兩區間最外側範圍之外沒有任何字元相異位置",
+    "                return False",
+    "            if r1 < l2 and diff_prefix[l2] - diff_prefix[r1 + 1] > 0:  # <- [NEW] 確保互不相交的兩區間中間未覆蓋區域沒有字元相異位置",
+    "                return False",
+    "            if r2 <= r1:  # <- [NEW] 包含情況：外層區間與對側相同範圍的字元頻率必須一致",
+    "                return range_freq(p1, l1, r1) == range_freq(p2, l1, r1)",
+    "            if r1 < l2:  # <- [NEW] 不相交情況：兩區間各自與對側相同範圍的字元頻率皆須一致",
+    "                return (",
+    "                    range_freq(p1, l1, r1) == range_freq(p2, l1, r1)",
+    "                    and range_freq(p1, l2, r2) == range_freq(p2, l2, r2)",
+    "                )",
+    "            f1 = range_freq(p1, l1, r1)",
+    "            need1 = range_freq(p2, l1, l2 - 1)",
+    "            f2 = range_freq(p2, l2, r2)",
+    "            need2 = range_freq(p1, r1 + 1, r2)",
+    "            for k in range(26):",
+    "                rem1 = f1[k] - need1[k]",
+    "                rem2 = f2[k] - need2[k]",
+    "                if rem1 < 0 or rem2 < 0 or rem1 != rem2:  # <- [NEW] 部分重疊情況：扣除固定對側所需字元後，兩邊剩餘字元池須非負且完全相同",
+    "                    return False",
+    "            return True",
+    "",
+    "        ans: List[bool] = []",
+    "        for a, b, c, d in queries:",
+    "            rc, rd = n - 1 - d, n - 1 - c  # <- [NEW] 將右半部查詢區間對應至反轉後的索引座標",
+    "            if a <= rc:  # <- [NEW] 利用對稱性正規化區間順序，確保第一區間起點不大於第二區間",
+    "                ans.append(check(a, b, rc, rd, cnt_l, cnt_r))",
+    "            else:",
+    "                ans.append(check(rc, rd, a, b, cnt_r, cnt_l))",
+    "        return ans"
+  ],
+  "annotatedCode": "from typing import List\n\n\nclass Solution:\n    def canMakePalindromeQueries(self, s: str, queries: List[List[int]]) -> List[bool]:\n        n = len(s)\n        m = n // 2\n        left_half = s[:m]\n        [[new|right_half = s[m:][::-1]|Reverse the second half so palindrome matching aligns at the same index|反轉後半字串，使迴文配對對齊於相同索引位置]]\n        diff_prefix = [0] * (m + 1)\n        cnt_l = [[0] * 26]\n        cnt_r = [[0] * 26]\n        for i in range(m):\n            [[new|diff_prefix[i + 1] = diff_prefix[i] + (1 if left_half[i] != right_half[i] else 0)|Build prefix sum of mismatched positions between left and reversed right halves|建立左右半部字元相異位置的前綴和]]\n            row_l = cnt_l[-1][:]\n            row_l[ord(left_half[i]) - 97] += 1\n            cnt_l.append(row_l)\n            row_r = cnt_r[-1][:]\n            row_r[ord(right_half[i]) - 97] += 1\n            cnt_r.append(row_r)\n        [[new|if cnt_l[m] != cnt_r[m]:|Reject all queries immediately when global character frequencies of the two halves differ|若左右兩半部的整體字元頻率不同，直接判定所有查詢皆不可能]]\n            return [False] * len(queries)\n\n        def range_freq(pref: List[List[int]], l: int, r: int) -> List[int]:\n            return [pref[r + 1][k] - pref[l][k] for k in range(26)]\n\n        def check(\n            l1: int,\n            r1: int,\n            l2: int,\n            r2: int,\n            p1: List[List[int]],\n            p2: List[List[int]],\n        ) -> bool:\n            [[new|if diff_prefix[l1] > 0 or diff_prefix[m] - diff_prefix[max(r1, r2) + 1] > 0:|Ensure no mismatches exist outside the outermost span of the two intervals|確保兩區間最外側範圍之外沒有任何字元相異位置]]\n                return False\n            [[new|if r1 < l2 and diff_prefix[l2] - diff_prefix[r1 + 1] > 0:|Ensure no mismatches exist in the uncovered gap between disjoint intervals|確保互不相交的兩區間中間未覆蓋區域沒有字元相異位置]]\n                return False\n            [[new|if r2 <= r1:|Contained case: the outer interval must match character counts with the opposite half|包含情況：外層區間與對側相同範圍的字元頻率必須一致]]\n                return range_freq(p1, l1, r1) == range_freq(p2, l1, r1)\n            [[new|if r1 < l2:|Disjoint case: both intervals must independently match character counts with the opposite half|不相交情況：兩區間各自與對側相同範圍的字元頻率皆須一致]]\n                return (\n                    range_freq(p1, l1, r1) == range_freq(p2, l1, r1)\n                    and range_freq(p1, l2, r2) == range_freq(p2, l2, r2)\n                )\n            f1 = range_freq(p1, l1, r1)\n            need1 = range_freq(p2, l1, l2 - 1)\n            f2 = range_freq(p2, l2, r2)\n            need2 = range_freq(p1, r1 + 1, r2)\n            for k in range(26):\n                rem1 = f1[k] - need1[k]\n                rem2 = f2[k] - need2[k]\n                [[new|if rem1 < 0 or rem2 < 0 or rem1 != rem2:|Partial overlap case: subtract fixed non-overlapping needs and verify remaining pools match|部分重疊情況：扣除固定對側所需字元後，兩邊剩餘字元池須非負且完全相同]]\n                    return False\n            return True\n\n        ans: List[bool] = []\n        for a, b, c, d in queries:\n            [[new|rc, rd = n - 1 - d, n - 1 - c|Map the right-half query range to its reversed index coordinates|將右半部查詢區間對應至反轉後的索引座標]]\n            [[new|if a <= rc:|Normalize interval order by symmetry so the first interval always starts earlier|利用對稱性正規化區間順序，確保第一區間起點不大於第二區間]]\n                ans.append(check(a, b, rc, rd, cnt_l, cnt_r))\n            else:\n                ans.append(check(rc, rd, a, b, cnt_r, cnt_l))\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "s": "abcabc",
+        "queries": [
+          [
+            1,
+            1,
+            3,
+            5
+          ],
+          [
+            0,
+            2,
+            5,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ]
+    },
+    {
+      "input": {
+        "s": "abbcdecbba",
+        "queries": [
+          [
+            0,
+            2,
+            7,
+            9
+          ]
+        ]
+      },
+      "expected": [
+        false
+      ]
+    },
+    {
+      "input": {
+        "s": "acbcab",
+        "queries": [
+          [
+            1,
+            2,
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        true
+      ]
+    },
+    {
+      "input": {
+        "s": "bacdfefedcba",
+        "queries": [
+          [
+            0,
+            1,
+            6,
+            7
+          ],
+          [
+            4,
+            5,
+            10,
+            11
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ]
+    },
+    {
+      "input": {
+        "s": "baxdfefedyba",
+        "queries": [
+          [
+            0,
+            1,
+            6,
+            7
+          ],
+          [
+            0,
+            2,
+            6,
+            7
+          ]
+        ]
+      },
+      "expected": [
+        false,
+        false
+      ]
+    },
+    {
+      "input": {
+        "s": "badceffedcba",
+        "queries": [
+          [
+            0,
+            3,
+            9,
+            10
+          ],
+          [
+            0,
+            2,
+            9,
+            10
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false
+      ]
+    },
+    {
+      "input": {
+        "s": "badceffedcba",
+        "queries": [
+          [
+            1,
+            2,
+            8,
+            11
+          ],
+          [
+            0,
+            1,
+            8,
+            11
+          ],
+          [
+            1,
+            2,
+            9,
+            11
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "input": {
+        "s": "abcddabc",
+        "queries": [
+          [
+            0,
+            2,
+            4,
+            6
+          ],
+          [
+            0,
+            1,
+            4,
+            6
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false
+      ]
+    },
+    {
+      "input": {
+        "s": "cbaddcba",
+        "queries": [
+          [
+            1,
+            3,
+            5,
+            7
+          ],
+          [
+            1,
+            3,
+            6,
+            7
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false
+      ]
+    },
+    {
+      "input": {
+        "s": "abccddbacc",
+        "queries": [
+          [
+            0,
+            2,
+            6,
+            8
+          ],
+          [
+            0,
+            1,
+            6,
+            8
+          ],
+          [
+            1,
+            3,
+            7,
+            9
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "input": {
+        "s": "abccba",
+        "queries": [
+          [
+            0,
+            0,
+            5,
+            5
+          ],
+          [
+            1,
+            1,
+            3,
+            3
+          ],
+          [
+            2,
+            2,
+            4,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "input": {
+        "s": "aaabbb",
+        "queries": [
+          [
+            0,
+            2,
+            3,
+            5
+          ],
+          [
+            0,
+            1,
+            4,
+            5
+          ]
+        ]
+      },
+      "expected": [
+        false,
+        false
+      ]
+    },
+    {
+      "input": {
+        "s": "aa",
+        "queries": [
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        true
+      ]
+    },
+    {
+      "input": {
+        "s": "ab",
+        "queries": [
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": [
+        false
+      ]
+    },
+    {
+      "input": {
+        "s": "abcedfdefcab",
+        "queries": [
+          [
+            0,
+            5,
+            6,
+            11
+          ],
+          [
+            0,
+            2,
+            9,
+            11
+          ],
+          [
+            0,
+            3,
+            7,
+            10
+          ],
+          [
+            2,
+            5,
+            6,
+            9
+          ],
+          [
+            1,
+            4,
+            7,
+            10
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ]
+}
