@@ -4,9 +4,9 @@
 
 ## Progress Summary
 
-- **Next Problem ID**: `3028`
-- **Solved Problems**: `2285` (total solution entries: `2286`)
-- **Skipped Problems** (non-Algorithms / paidOnly): `742`
+- **Next Problem ID**: `3034`
+- **Solved Problems**: `2290` (total solution entries: `2291`)
+- **Skipped Problems** (non-Algorithms / paidOnly): `743`
 - **Registered Patterns**: `61`
 
 ## Developer Review: Auto-Added Patterns & Variants
@@ -168,7 +168,7 @@
 
 ## Misc / Ad-hoc Problems
 
-- **Count**: 1193 | **Rating Avg (Min–Max)**: 1594 (1084–3039)
+- **Count**: 1198 | **Rating Avg (Min–Max)**: 1594 (1084–3039)
 
 - [#6 Zigzag Conversion](solutions/misc/6.json)
 - [#7 Reverse Integer](solutions/misc/7.json)
@@ -1363,3 +1363,8 @@
 - [#3024 Type of Triangle](solutions/misc/3024.json) (Rating: 1134.8)
 - [#3025 Find the Number of Ways to Place People I](solutions/misc/3025.json) (Rating: 1707.4)
 - [#3027 Find the Number of Ways to Place People II](solutions/misc/3027.json) (Rating: 2020.2)
+- [#3028 Ant on the Boundary](solutions/misc/3028.json) (Rating: 1115.8)
+- [#3029 Minimum Time to Revert Word to Initial State I](solutions/misc/3029.json) (Rating: 1659.6)
+- [#3030 Find the Grid of Region Average](solutions/misc/3030.json) (Rating: 1896.4)
+- [#3031 Minimum Time to Revert Word to Initial State II](solutions/misc/3031.json) (Rating: 2278.0)
+- [#3033 Modify the Matrix](solutions/misc/3033.json) (Rating: 1180.6)
