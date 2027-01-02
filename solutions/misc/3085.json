@@ -1,0 +1,167 @@
+{
+  "problemId": 3085,
+  "titleSlug": "minimum-deletions-to-make-string-k-special",
+  "title": "Minimum Deletions to Make String K-Special",
+  "titleZh": "成為 K 特殊字串需要刪除的最少字元數",
+  "difficulty": "Medium",
+  "rating": 1764.7,
+  "contest": "Weekly Contest 389",
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-deletions-to-make-string-k-special/",
+  "officialTags": [
+    "Hash Table",
+    "String",
+    "Greedy",
+    "Sorting",
+    "Counting"
+  ],
+  "patternIds": [
+    "misc"
+  ],
+  "templateVariant": null,
+  "variableMapping": {
+    "word": "由小寫英文字母組成的輸入字串",
+    "k": "任意兩種保留字元出現次數之間允許的最大差值",
+    "freqs": "輸入字串中各相異字元的出現次數串列（至多 26 個元素）",
+    "ans": "目前找到能使字串成為 K 特殊字串的最少刪除字元數",
+    "base": "目前枚舉的保留字元最低出現次數下界",
+    "deletions": "在目前下界 base 下所需刪除的字元總數",
+    "upper": "在目前下界 base 下允許保留的最高出現次數上限（base + k）",
+    "f": "目前檢查的字元出現次數"
+  },
+  "complexity": {
+    "time": "O(n)",
+    "space": "O(1)"
+  },
+  "summary": "本題採用頻率枚舉與貪心策略。由於 K 特殊字串的條件僅取決於各保留字元的出現次數，與字元在字串中的排列順序無關，先以 Counter 統計 word 中各字元的出現次數 freqs（因僅含小寫英文字母，相異次數至多 26 個）。若決定保留字元的最低出現次數為 base，則所有保留字元的出現次數必須落在區間 [base, base + k] 內：對於次數 f < base 的字元必須全部刪除（花費 f），而次數 f > base + k 的字元只需刪減至 base + k（花費 f - (base + k)）。由於將下界提高至最接近的現有次數絕不會增加刪除數，只需枚舉 freqs 中的每個元素作為 base，計算對應的總刪除次數並取最小值即可回傳。統計頻率需 O(n) 時間，雙層迴圈枚舉至多 26 * 26 次為常數時間，故總時間複雜度為 O(n)，額外空間複雜度為 O(1)。",
+  "entryPoint": "minimumDeletions",
+  "devPreview": [
+    "from collections import Counter",
+    "",
+    "",
+    "class Solution:",
+    "    def minimumDeletions(self, word: str, k: int) -> int:",
+    "        freqs = list(Counter(word).values())  # <- [NEW] 統計各字元出現次數（至多 26 種，僅次數影響結果）",
+    "        ans = len(word)",
+    "",
+    "        for base in freqs:  # <- [NEW] 枚舉每個現有出現次數作為保留字元的最低次數下界",
+    "            deletions = 0",
+    "            upper = base + k",
+    "            for f in freqs:",
+    "                if f < base:",
+    "                    deletions += f  # <- [NEW] 低於下界的字元必須全部刪除",
+    "                elif f > upper:",
+    "                    deletions += f - upper  # <- [NEW] 超過 base + k 的字元僅需刪減超出上限的部分",
+    "            if deletions < ans:",
+    "                ans = deletions",
+    "",
+    "        return ans"
+  ],
+  "annotatedCode": "from collections import Counter\n\n\nclass Solution:\n    def minimumDeletions(self, word: str, k: int) -> int:\n        [[new|freqs = list(Counter(word).values())|Count character frequencies since only counts matter, at most 26 distinct values|統計各字元出現次數（至多 26 種，僅次數影響結果）]]\n        ans = len(word)\n\n        [[new|for base in freqs:|Enumerate each existing frequency as the minimum kept frequency|枚舉每個現有出現次數作為保留字元的最低次數下界]]\n            deletions = 0\n            upper = base + k\n            for f in freqs:\n                if f < base:\n                    [[new|deletions += f|Delete all occurrences of characters with frequency below base|低於下界的字元必須全部刪除]]\n                elif f > upper:\n                    [[new|deletions += f - upper|Trim excess occurrences above base + k to stay within the allowed range|超過 base + k 的字元僅需刪減超出上限的部分]]\n            if deletions < ans:\n                ans = deletions\n\n        return ans\n",
+  "testCases": [
+    {
+      "input": {
+        "word": "aabcaba",
+        "k": 0
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word": "dabdcbdcdcd",
+        "k": 2
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "aaabaaa",
+        "k": 2
+      },
+      "expected": 1
+    },
+    {
+      "input": {
+        "word": "a",
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "aabbcc",
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "aabbbcccc",
+        "k": 2
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "aaabbbccccccc",
+        "k": 1
+      },
+      "expected": 3
+    },
+    {
+      "input": {
+        "word": "abccccccdddddd",
+        "k": 0
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "abbbbccccdddddddddd",
+        "k": 2
+      },
+      "expected": 5
+    },
+    {
+      "input": {
+        "word": "abbbbbccccc",
+        "k": 100
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "abcdefghijklmnopqrstuvwxyz",
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "abbcccdddd",
+        "k": 0
+      },
+      "expected": 4
+    },
+    {
+      "input": {
+        "word": "abbcccdddd",
+        "k": 1
+      },
+      "expected": 2
+    },
+    {
+      "input": {
+        "word": "zzzzzzzzzz",
+        "k": 0
+      },
+      "expected": 0
+    },
+    {
+      "input": {
+        "word": "ccccaaabbddddd",
+        "k": 1
+      },
+      "expected": 3
+    }
+  ]
+}
